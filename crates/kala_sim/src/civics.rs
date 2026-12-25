@@ -90,7 +90,16 @@ impl World {
     #[must_use]
     pub fn building_cost(&self, player: u8, kind: BuildingKind) -> Cost {
         let percent = self.tables.data.rules.policy.industry;
-        self.discounted(player, self.tables.building(kind).cost, Policy::Industry, percent)
+        let cost = self.discounted(player, self.tables.building(kind).cost, Policy::Industry, percent);
+        // Tanpa Kamp Kayu dan tanpa Kayu, pemain tidak akan pernah bisa membangun apa pun lagi. Karena
+        // itu Kamp Kayu pertamanya boleh dibayar dengan Pangan yang ada.
+        let stock = self.players[usize::from(player)].stock();
+        let lost = kind == BuildingKind::LumberCamp && stock[Resource::Wood as usize] < cost.wood;
+        let owns = |row: usize| self.buildings.owner[row] == player && self.buildings.kind[row] == kind;
+        if lost && !self.buildings.rows().any(owns) {
+            return Cost { food: cost.wood.min(stock[Resource::Food as usize]), wood: 0, ..cost };
+        }
+        cost
     }
 
     /// Uang kembali untuk tapak yang dibatalkan. Setelah kebijakan Industri terbuka nilainya selalu harga

@@ -372,6 +372,31 @@ fn eko_1_cancelling_returns_the_full_price() {
     assert!(game.world.building_ids(0, Some(BuildingKind::Barracks)).is_empty());
 }
 
+/// Kayu awal yang habis tanpa Kamp Kayu tidak boleh membuat laga buntu.
+#[test]
+fn eko_5_first_lumber_camp_can_be_paid_with_food() {
+    let mut game = Game::new();
+    game.world.grant(0, &Cost { food: 150, wood: 100, ..Cost::default() });
+    let price = |game: &Game| {
+        let cost = game.world.building_cost(0, BuildingKind::LumberCamp);
+        (cost.food, cost.wood)
+    };
+    assert_eq!((game.stock(0, Resource::Wood), price(&game)), (100, (0, 50)), "biasanya dibayar dengan Kayu");
+    let cell = game.world.map().cell(30, 30).unwrap();
+    game.world.set_deposit(cell, Some(Deposit::Forest), 500);
+    let hands = game.workers(0, 2, 24, 24);
+    let build = |game: &mut Game, kind, x, y| {
+        game.order(0, Command::Build { units: hands.clone(), kind, x, y, queued: false });
+        game.run(1);
+    };
+    build(&mut game, BuildingKind::House, 18, 25);
+    assert_eq!(game.stock(0, Resource::Wood), 40);
+    assert_eq!(price(&game), (50, 0), "Kayunya kurang, jadi Pangan");
+    build(&mut game, BuildingKind::LumberCamp, 27, 27);
+    assert_eq!((game.stock(0, Resource::Food), game.stock(0, Resource::Wood)), (100, 40));
+    assert_eq!(price(&game), (0, 50), "yang kedua dibayar seperti biasa");
+}
+
 #[test]
 fn eko_5_real_match_opening_is_playable() {
     // Modal awal cukup untuk pondok pemburu dan kamp kayu di dekat Balai Kota.
