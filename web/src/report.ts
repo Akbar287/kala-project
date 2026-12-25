@@ -36,12 +36,18 @@ async function recovers(game: Game): Promise<boolean> {
   game.client.lose_gpu();
   if (!game.client.needs_gpu()) return false;
   for (let waited = 0; waited < 10_000 && game.client.needs_gpu(); waited += 100) await wait(100);
-  await wait(500);
+  // Tunggu satu frame sungguhan dari GPU baru, bukan waktu tetap.
+  for (let waited = 0; waited < 5_000 && game.client.draw_calls() === 0; waited += 100) await wait(100);
   return !game.client.needs_gpu() && game.client.draw_calls() > 0;
 }
 
 export async function report(game: Game, label: string): Promise<void> {
   const { client } = game;
+  // Browser menahan gambar di jendela yang tertutup, jadi pengukuran seperti itu tidak sah.
+  let hidden = document.hidden;
+  document.addEventListener('visibilitychange', () => {
+    hidden ||= document.hidden;
+  });
   await wait(1_000);
   // Menjauh sampai semua unit terlihat, jadi yang diukur adalah beban penuh.
   client.zoom(1.7, innerWidth / 2, innerHeight / 2);
@@ -79,6 +85,7 @@ export async function report(game: Game, label: string): Promise<void> {
     units: client.unit_count(),
     seconds: Math.round(measured / 100) / 10,
     expectedSeconds: MEASURE_MS / 1000,
+    hiddenDuringRun: hidden,
     fps: Math.round((frames.length * 10_000) / measured) / 10,
     frameMs: summary(frames),
     drawMs: summary(draws),

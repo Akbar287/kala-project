@@ -8,10 +8,10 @@ Milestone aktif: **M0 Fondasi**, belum selesai. Kodenya sudah lengkap, tetapi se
 |---|---|---|
 | 1.000 unit bergerak di Chrome | Lolos | Chrome 159, WebGPU dan WebGL2, 25 Desember 2026 |
 | 1.000 unit bergerak di Safari | Lolos | Safari 27.0.1, WebGPU dan WebGL2, 25 Desember 2026 |
-| 1.000 unit bergerak di Firefox | Belum diuji | Firefox 162 terpasang, tetapi macOS menunggu izin buka pertama dari pemilik |
+| 1.000 unit bergerak di Firefox | Lolos | Firefox 162, WebGPU dan WebGL2, 25 Desember 2026 |
 | 1.000 unit bergerak di Edge | Belum diuji | Belum dipasang: butuh kata sandi Mac dan ruang disk |
-| `UJI-2` lolos | Lolos | `cargo xtask det`, ditambah tiga replay yang sama di Chrome dan Safari |
-| Laju gambar di satu laptop | Sebagian | Safari 59 fps. Chrome perlu diukur ulang saat laptop diisi daya |
+| `UJI-2` lolos | Lolos | `cargo xtask det`, ditambah tiga replay yang sama di Chrome, Safari, dan Firefox |
+| Laju gambar di satu laptop | Sebagian | Safari 59 fps, Firefox 59,7 fps. Chrome perlu diukur ulang saat laptop diisi daya |
 | Laju gambar di satu ponsel Android | Belum diukur | |
 | Laju gambar di satu iPhone | Belum diukur | |
 | CI | Ditulis, belum pernah dijalankan | Repo belum ada di GitHub |
@@ -25,7 +25,7 @@ Sebagian saja:
 - `TEK-9`: cache 64 flow field sudah ada. Pembatalan per sektor menunggu bangunan di M1.
 - `UI-3`: kamera dan perintah berjalan sudah ada. Memilih unit, grup, dan antrean menyusul di M1.
 
-Diperiksa di browser, belum punya test otomatis: `KEP-6`, `TEK-12`, `TEK-13` (selisih warna WebGPU dan WebGL2 0,00 dari 255 di adegan yang sama), dan `TEK-16` (GPU dimatikan lalu pulih di Chrome dan Safari, kedua jalur).
+Diperiksa di browser, belum punya test otomatis: `KEP-6`, `TEK-12`, `TEK-13` (selisih warna WebGPU dan WebGL2 0,00 dari 255 di adegan yang sama), dan `TEK-16` (GPU dimatikan lalu pulih di Chrome, Safari, dan Firefox, kedua jalur).
 
 ### Hasil ukur
 
@@ -45,6 +45,7 @@ Laju gambar 1.000 unit, jendela sekitar 1200×870 dengan kerapatan 2×, laptop m
 | Browser | WebGPU | WebGL2 | Lama ukur |
 |---|---|---|---|
 | Safari 27.0.1 | 59 fps | 59,4 fps | 8 detik |
+| Firefox 162 | 59,7 fps | 59,7 fps | 20 detik |
 | Chrome 159 | 39,5 lalu 46,4 fps | 59,7 fps | 20 detik |
 | Chrome 159, baterai 17% | 29,8 fps | 29,8 fps | 6 detik |
 | Chrome 159, tanpa batas monitor | 858 fps | 290 fps | 6 detik |
@@ -56,6 +57,8 @@ Angka Chrome yang rendah kemungkinan besar datang dari luar Kala. Saat baterai 1
 1. `cargo xtask dev --release`. Untuk ponsel di Wi-Fi yang sama, tambahkan `--lan` dan buka lewat `https://`.
 2. Buka `/?report=<nama>`, dan sekali lagi dengan `&gl`. Biarkan halaman tetap di depan sampai judulnya menjadi "laporan terkirim", sekitar 25 detik.
 3. Hasil dan tangkapan layarnya ada di `target/reports/`.
+
+Laporan dengan `hiddenDuringRun: true` tidak sah: browser menahan gambar di jendela yang tertutup, dan lajunya bisa turun ke 1 fps. Ulangi pengukurannya.
 
 Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi laju gambarnya sendiri. `web/scripts/capture.mjs` hanya untuk tangkapan layar.
 
