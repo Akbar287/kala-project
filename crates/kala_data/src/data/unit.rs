@@ -258,6 +258,12 @@ impl UnitDef {
         self.vehicle || matches!(self.class, UnitClass::Sge | UnitClass::Nav | UnitClass::Air)
     }
 
+    /// Kapal yang bisa membawa prajurit, bukan pesawat.
+    #[must_use]
+    pub fn is_ferry(&self) -> bool {
+        self.travel.is_water() && self.hold.as_ref().is_some_and(|hold| hold.classes.contains(&UnitClass::Inf))
+    }
+
     pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
         in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
         in_range(&self.id, "supply", self.supply, 0, 30)?;

@@ -3,11 +3,13 @@
 //! Bot memakai [`View`], jadi ia hanya tahu yang terlihat olehnya, dan keluarannya perintah biasa
 //! (`BOT-1`). Semua keputusannya bilangan bulat dan dibatasi jumlah langkah per tick (`BOT-3`).
 
+mod aerial;
 mod economy;
 mod military;
 mod naval;
 mod site;
 
+use aerial::Sky;
 use economy::Reserve;
 use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
 use kala_sim::{Pcg32, Survey, View};
@@ -42,6 +44,7 @@ pub struct Bot {
     threat: Option<Threat>,
     war: War,
     sea: Sea,
+    sky: Sky,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
     seen: [i32; UnitClass::COUNT],
 }
@@ -66,6 +69,7 @@ impl Bot {
             threat: None,
             war: War::default(),
             sea: Sea::default(),
+            sky: Sky::default(),
             seen: [0; UnitClass::COUNT],
         }
     }
@@ -110,6 +114,8 @@ impl Bot {
             .or_else(|| self.upgrade(view))
             .or_else(|| self.train_ship(view))
             .or_else(|| self.sail_fleet(view))
+            .or_else(|| self.train_plane(view))
+            .or_else(|| self.fly(view))
             .or_else(|| self.train_support(view))
             .or_else(|| self.supply(view))
             .or_else(|| self.train_soldier(view))

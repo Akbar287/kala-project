@@ -1,7 +1,7 @@
 //! Perencana militer (`BOT-2`): bertahan, memilih kelas dari matriks §5.3, dan menyerang.
 
 use crate::{Bot, gap, within};
-use kala_data::{BotLevel, BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{BotLevel, BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, Travel, UnitClass};
 use kala_sim::{Duty, OwnUnit, View};
 
 /// Jarak dari Balai Kota yang masih dianggap wilayah yang harus dijaga, di luar radius wilayah.
@@ -82,6 +82,11 @@ impl War {
         self.troops.extend(troops.iter().map(|unit| unit.id));
     }
 
+    /// Unit ini ikut rombongan yang sedang menyerang.
+    pub fn marches(&self, id: EntityId) -> bool {
+        self.troops.contains(&id)
+    }
+
     pub fn disband(&mut self) {
         self.troops.clear();
     }
@@ -99,9 +104,14 @@ impl Bot {
         }
     }
 
-    /// Pasukan darat. Kapal perang diurus perencana laut.
+    /// Pasukan darat. Kapal perang dan pesawat diurus perencana laut dan udara.
     pub(crate) fn soldiers(&self) -> impl Iterator<Item = &OwnUnit> {
-        self.survey.units.iter().filter(|unit| unit.armed && !unit.is_ship())
+        self.survey.units.iter().filter(|unit| unit.armed && unit.travel == Travel::Land)
+    }
+
+    /// Kelas ini bisa menembak pesawat di zaman sekarang (`TMP-3`).
+    fn hits_aircraft(view: &View<'_>, class: UnitClass) -> bool {
+        view.data().matrix.versus_unit(view.me().age(), class, UnitClass::Air) > 0
     }
 
     /// Menghadang penyerang dengan semua pasukan yang ada di rumah, setelah jeda reaksi.
@@ -113,9 +123,9 @@ impl Bot {
         let cities = view.cities().into_iter().filter(|(city, _)| view.is_linked(*city, base));
         let near = cities.flat_map(|(city, radius)| {
             let close = raiders.clone().filter(move |enemy| within(enemy.at, city, radius + WATCH));
-            close.map(move |enemy| (gap(enemy.at, city), enemy.at, city, radius + WATCH))
+            close.map(move |enemy| (enemy.travel.is_air(), gap(enemy.at, city), enemy.at, city, radius + WATCH))
         });
-        let Some((_, at, home, watch)) = near.min() else {
+        let Some((airborne, _, at, home, watch)) = near.min() else {
             self.threat = None;
             return self.leave_shelter();
         };
@@ -128,7 +138,9 @@ impl Bot {
         threat.answered = now;
         // Kota kedua dan seterusnya juga dibantu pasukan dari kota pertama.
         let close = |unit: &&OwnUnit| within(unit.at, home, watch + 10) || within(unit.at, base, watch + 10);
-        let guards = self.soldiers().filter(close);
+        // Kalau penyerangnya hanya pesawat, yang tidak bisa menembaknya tetap di tempat.
+        let useful = |unit: &&OwnUnit| !airborne || Self::hits_aircraft(view, unit.class);
+        let guards = self.soldiers().filter(close).filter(useful);
         let guards: Vec<OwnUnit> = guards.filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
         let ours: i32 = guards.iter().map(|unit| unit.population).sum();
         let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, at, 12));
@@ -178,6 +190,7 @@ impl Bot {
         let share = |class: UnitClass, base: i32| {
             let edge: i32 = UnitClass::LAND
                 .into_iter()
+                .chain([UnitClass::Air])
                 .map(|enemy| {
                     let (ours, theirs) =
                         (data.matrix.versus_unit(age, class, enemy), data.matrix.versus_unit(age, enemy, class));
@@ -200,14 +213,17 @@ impl Bot {
     /// memakai bahan yang sedang kurang itu, supaya gayanya tidak ditentukan harga.
     pub(crate) fn train_soldier(&self, view: &View<'_>) -> Option<Command> {
         let (population, room) = view.me().population();
-        if population + self.berths(view) >= room {
+        if population + self.berths(view) + self.hangars(view) >= room {
             return None;
         }
         let mut options = Vec::new();
         for school in self.survey.buildings.iter().filter(|site| site.works() && site.queue < 2) {
             for unit in view.trainable(school.kind) {
-                let class = view.data().units[usize::from(unit)].class;
-                if class.has_line() {
+                let def = &view.data().units[usize::from(unit)];
+                let class = def.class;
+                // Pasukan payung jauh lebih mahal, dan bot tidak menerjunkannya.
+                let dropped = view.data().building(school.kind).is_some_and(|def| def.drops(class).is_some());
+                if class.has_line() && def.travel == Travel::Land && !dropped {
                     options.push((class, school.id, unit, view.unit_cost(unit)));
                 }
             }

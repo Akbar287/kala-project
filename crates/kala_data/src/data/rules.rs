@@ -399,6 +399,9 @@ pub struct BotLevel {
     pub policies: Vec<(u8, Policy)>,
     /// Yang dikejar di peta yang lawannya hanya bisa dicapai dengan kapal.
     pub sea: SeaPlan,
+    /// Pesawat yang dikejar per zaman, dalam populasi. Kosong berarti tidak pernah membuat pesawat.
+    #[serde(default)]
+    pub air: Vec<i32>,
 }
 
 /// Rencana laut satu tingkat bot.

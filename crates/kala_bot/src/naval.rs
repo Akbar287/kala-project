@@ -5,7 +5,7 @@
 
 use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, UnitClass, UnitDef};
+use kala_data::{BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef};
 use kala_sim::{Duty, EnemyBuilding, OwnUnit, View};
 
 /// Paling lama menunggu pasukan naik ke kapal.
@@ -80,7 +80,7 @@ impl Bot {
         let age = view.me().age();
         let count = |fits: fn(&&OwnUnit) -> bool| self.ships().filter(fits).count() as i32;
         let army = self.landing_force(view).iter().map(|unit| unit.population).sum::<i32>();
-        let seats = view.data().units.iter().filter(|def| def.travel.is_water());
+        let seats = view.data().units.iter().filter(|def| def.is_ferry());
         let seats = seats.filter_map(|def| def.hold.as_ref()).map(|hold| i32::from(hold.capacity)).max().unwrap_or(1);
         let rivals = self.seen[UnitClass::Nav as usize] / 100;
         Navy {
@@ -101,7 +101,7 @@ impl Bot {
 
     /// Kayu yang ditahan untuk kapal pengangkut berikutnya.
     pub(crate) fn ferry_price(&self, view: &View<'_>) -> Cost {
-        let ferry = view.data().units.iter().position(|def| def.travel.is_water() && def.hold.is_some());
+        let ferry = view.data().units.iter().position(UnitDef::is_ferry);
         let ferry = ferry.filter(|_| view.is_overseas() && self.count(BuildingKind::Dock) > 0);
         let ferry = ferry.filter(|_| self.navy(view).ferries > 0);
         ferry.map_or_else(Cost::default, |kind| view.unit_cost(kind as u8))
@@ -130,7 +130,7 @@ impl Bot {
             {
                 return Some(Command::Train { building: dock.id, unit });
             }
-            let ferry = find(|def| def.travel.is_water() && def.hold.is_some()).filter(|_| navy.ferries > 0);
+            let ferry = find(UnitDef::is_ferry).filter(|_| navy.ferries > 0);
             if let Some(unit) = ferry.filter(|kind| self.can_pay(view, &view.unit_cost(*kind))) {
                 return Some(Command::Train { building: dock.id, unit });
             }
@@ -158,7 +158,8 @@ impl Bot {
 
     /// Prajurit dan gerobak yang bisa ikut menyeberang: yang ada di rumah, dan yang pulaunya sudah aman.
     fn landing_force(&self, view: &View<'_>) -> Vec<OwnUnit> {
-        let walkers = self.survey.units.iter().filter(|unit| !unit.is_ship() && (unit.armed || unit.is_support()));
+        let walkers = self.survey.units.iter().filter(|unit| unit.travel == Travel::Land);
+        let walkers = walkers.filter(|unit| unit.armed || unit.is_support());
         walkers.filter(|unit| self.front(view, unit.at).is_none()).copied().collect()
     }
 

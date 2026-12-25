@@ -29,6 +29,8 @@ pub struct OwnUnit {
     pub at: (i32, i32),
     pub population: i32,
     pub armed: bool,
+    /// Sisa HP dalam persen.
+    pub health: i32,
     /// Radius suplainya dalam petak, atau 0 (`EKO-18`).
     pub supply: i32,
     /// Radius ia memulihkan prajurit atau memperbaiki mesin, dalam petak, atau 0.
@@ -36,7 +38,7 @@ pub struct OwnUnit {
     pub travel: Travel,
     /// Kapal nelayan.
     pub fishes: bool,
-    /// Muatannya sekarang dan daya muatnya, dalam tempat populasi. 0 berarti bukan pengangkut.
+    /// Muatannya sekarang dan daya muatnya, dalam tempat populasi. 0 berarti bukan pengangkut prajurit.
     pub load: i32,
     pub capacity: i32,
     pub duty: Duty,
@@ -350,7 +352,9 @@ impl View<'_> {
                     }
                 };
                 let load = world.guests.get(row).copied().unwrap_or(0).into();
-                let hold = def.hold.as_ref().filter(|_| buildings.done[row] && buildings.hp[row] > 0);
+                // Pangkalan Udara hanya menampung pasukan payungnya sendiri.
+                let open = buildings.done[row] && buildings.hp[row] > 0 && def.airdrop.is_none();
+                let hold = def.hold.as_ref().filter(|_| open);
                 out.buildings.push(OwnBuilding {
                     id: buildings.id(row),
                     kind,
@@ -390,13 +394,16 @@ impl View<'_> {
                 }
                 let def = &self.data().units[kind];
                 let (supply, heal) = (def.supply, def.heal.as_ref().map_or(0, |heal| heal.radius));
-                let capacity = def.hold.as_ref().map_or(0, |hold| i32::from(hold.capacity));
+                let hold = def.hold.as_ref().filter(|hold| hold.classes.contains(&UnitClass::Inf));
+                let capacity = hold.map_or(0, |hold| i32::from(hold.capacity));
+                let full = world.players[usize::from(owner)].fighters[kind].hp[usize::from(units.rank[row])];
                 out.units.push(OwnUnit {
                     id: units.id(row),
                     class,
                     at,
                     population,
                     armed,
+                    health: units.hp[row] * 100 / full.max(1),
                     supply,
                     heal,
                     travel: def.travel,
