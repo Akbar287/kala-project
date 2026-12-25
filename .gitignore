@@ -1,0 +1,8 @@
+/target/
+/dist/
+/web/node_modules/
+/web/src/generated/pkg/
+/.tools/
+.DS_Store
+.env
+.env.*
