@@ -7,8 +7,9 @@ use kala_sim::{Duty, OwnBuilding, View};
 
 /// Tunggu sebelum mencari tempat lagi untuk jenis yang tidak kebagian lahan.
 const RETRY_TICKS: u32 = 600;
-/// Pekerja terbanyak untuk satu bangunan baru.
+/// Pembangun untuk satu bangunan baru, ditambah satu tiap sekian pekerja yang dimiliki.
 const BUILDERS: usize = 2;
+const WORKERS_PER_BUILDER: usize = 25;
 const TRADE: u16 = 100;
 /// Stok sebanyak ini lebih baik ditukar dengan harga berapa pun daripada didiamkan.
 const PLENTY: i32 = 800;
@@ -106,8 +107,10 @@ impl Bot {
     }
 
     /// Bangunan yang bisa menghasilkan sumber daya ini, dari yang paling disukai.
-    const fn makers(resource: Resource) -> &'static [BuildingKind] {
+    const fn makers(resource: Resource, age: u8) -> &'static [BuildingKind] {
         match resource {
+            // Hewan buruan habis dalam hitungan menit, jadi hanya untuk pembukaan.
+            Resource::Food if age > 1 => &[BuildingKind::Farm, BuildingKind::Ranch],
             Resource::Food => &[BuildingKind::HuntersLodge, BuildingKind::Farm, BuildingKind::Ranch],
             Resource::Wood => &[BuildingKind::LumberCamp],
             Resource::Mineral => &[BuildingKind::Mine],
@@ -135,7 +138,7 @@ impl Bot {
     /// Masih ada tempat kerjanya, atau masih bisa dibuatkan. Deposit bisa habis (`EKO-6`).
     fn is_reachable(&self, view: &View<'_>, resource: Resource) -> bool {
         self.survey.buildings.iter().any(|site| site.resource == Some(resource))
-            || Self::makers(resource).iter().any(|kind| self.is_open(view, *kind))
+            || Self::makers(resource, view.me().age()).iter().any(|kind| self.is_open(view, *kind))
     }
 
     fn hands_on(&self, resource: Resource) -> i32 {
@@ -215,7 +218,7 @@ impl Bot {
             if free >= short {
                 continue;
             }
-            if let Some(kind) = Self::makers(resource).iter().copied().find(|kind| allowed(*kind)) {
+            if let Some(kind) = Self::makers(resource, age).iter().copied().find(|kind| allowed(*kind)) {
                 return Some((kind, Some(resource)));
             }
         }
@@ -268,9 +271,10 @@ impl Bot {
         let center = (x * TILE + half, y * TILE + half);
         let mut hands: Vec<_> = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ).collect();
         hands.retain(|unit| !matches!(unit.duty, Duty::Working(site) if self.is_unfinished(site)));
+        let crew = BUILDERS + hands.len() / WORKERS_PER_BUILDER;
         // Yang menganggur dulu, lalu yang terdekat.
         hands.sort_by_key(|unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
-        let units: Vec<EntityId> = hands.into_iter().take(BUILDERS).map(|unit| unit.id).collect();
+        let units: Vec<EntityId> = hands.into_iter().take(crew).map(|unit| unit.id).collect();
         let (x, y) = (x as u16, y as u16);
         (!units.is_empty()).then_some(Command::Build { units, kind, x, y, queued: false })
     }

@@ -4,19 +4,45 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 1 dari 7 selesai |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 2 dari 7 selesai |
 
 ## M2 Sepuluh zaman
 
 | Tahap | Status |
 |---|---|
 | 1. Kota dan wilayah | Selesai: `PETA-9`, `BOT-4`, `EKO-1` (pajak), `EKO-7`, `8`, `16`, `17`, `18`, `TMP-7` |
-| 2. Sepuluh zaman di darat | Dikerjakan. `SENI-9` (paket seni padat) selesai |
+| 2. Sepuluh zaman di darat | Selesai: `ZMN-1`, `2`, `3`, `5`, `EKO-1`, `6`, `22`, `TMP-1`, `2`, `7`, `SENI-9`, `BOT-2`, `UJI-3`, `UJI-4` |
 | 3. Laut | Belum |
 | 4. Udara | Belum |
 | 5. Peta lain | Belum |
 | 6. Dagang dan diplomasi | Belum |
 | 7. Penyetelan akhir | Belum |
+
+### Hasil ukur setelah tahap 2
+
+Diukur 25 Desember 2026. Laga dari zaman 1 sampai 10 kecuali disebut lain.
+
+| Laga | Selesai | Lama, nilai tengah | Lewat skor |
+|---|---|---|---|
+| 2 pemain, 60 laga | semua | 42,0 menit (25–62) | 0 |
+| 2 pemain, zaman 7–10, 20 laga | semua | 30,5 menit | 0 |
+
+Sebelum perbaikan pangan bot, 300 laga dua pemain juga semuanya selesai: 5 lewat skor, nilai tengah 43 menit,
+dan pemain 1 menang 156 kali. Empat pemain (8 laga) nilai tengahnya 59 menit.
+
+`UJI-4`, `cargo xtask tempo`, 20 seed. Batas selisih 15%.
+
+| Zaman | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Target §3.1 (menit) | 3 | 7 | 11 | 16 | 21 | 26 | 31 | 36 | 41 |
+| Bot ekonomi | 2,7 | 6,7 | 11,6 | 17,4 | 22,4 | 26,9 | 31,1 | 35,5 | 40,1 |
+
+Bot ekonomi menabung 60, 45, 40, dan 30% di zaman 1 sampai 4, lalu 27% seperti catatan §3.2. Dengan 27% sejak
+awal, zaman 2 sampai 4 terlambat 25–40%.
+
+`UJI-3` di zaman 3, 5, 6, 7, 8, dan 10: pemenangnya sama dengan §5.3, selisih terbesar 10 poin.
+
+Anggaran §14.1: tick 1.600 unit 0,5–0,6 ms di native dan 0,9–1,5 ms di Wasm, tujuh bot 0,02 ms, aset inti 678 KB.
 
 ### Laga bot setelah tahap 1
 
@@ -37,6 +63,20 @@ Pemain 1 menang 112 kali dan pemain 2 menang 128 kali dari 240 laga.
 | Pajak kota (§4.1) | Kekayaan setara setengah pekerja per kota, sejak zaman 2 |
 | Jarak antarkota (`EKO-16`) | Minimal 18 petak |
 | Atrisi (`EKO-18`) | Mulai 10 detik setelah masuk wilayah musuh |
+| Modal mulai di zaman lanjut (`ZMN-5`) | Per zaman yang dilewati: 250 Pangan, 250 Kayu, 150 Mineral, 100 Kekayaan, 50 Pengetahuan, 4 pekerja |
+| Kereta (§4.5) | 8 petak per detik, naik 1 detik |
+| Gaya bangunan (`ZMN-3`) | Berubah di zaman 4, 7, dan 9 |
+| Isi deposit (`EKO-6`) | Logam 1.000, emas 800, minyak 1.000 per petak |
+
+Aturan yang berubah dari M1: Tabib hanya menyembuhkan orang dan mesin diperbaiki Insinyur, Medis dilatih di Rumah
+Sakit, dan Energi bisa ditukar di Pasar sejak zaman 7.
+
+### Yang belum beres di tahap 2
+
+- Laga dua pemain lawan bot mencapai zaman 8 sekitar sepertiga dari semua pemain, dan zaman 10 jarang. Pemain yang
+  ingin melihat zaman akhir bisa memulai dari zaman lanjut. Disetel lagi di tahap 7.
+- Bot belum memakai Rel, Parit, Insinyur, dan mobil suplai.
+- Tampilan laga di ponsel masih sempit. Itu bagian `UI-2` di M8.
 
 ## M1 Inti RTS
 

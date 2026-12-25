@@ -210,3 +210,18 @@ fn uji_4_saving_bot_keeps_the_pace_of_table_3_1() {
     }
     assert!(!game.log.iter().any(|order| matches!(order.command, Command::Move { attack: true, .. })));
 }
+
+/// Hewan buruan cepat habis, jadi pangan zaman lanjut harus datang dari ladang.
+#[test]
+fn bot_2_late_start_never_runs_out_of_food_income() {
+    let data = GameData::shipped();
+    let world = World::new(&data, &Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, 10] });
+    let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, 3, 0)], log: Vec::new() };
+    let mut hungry = 0;
+    for second in 0..10 * 60 {
+        game.run(0, 10);
+        let income = game.world.player(0).income()[Resource::Food as usize];
+        hungry += u32::from(second >= 4 * 60 && income < 300);
+    }
+    assert!(hungry <= 20, "{hungry} detik dengan pangan di bawah 300 per menit");
+}
