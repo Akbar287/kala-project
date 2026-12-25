@@ -144,6 +144,23 @@ fn eko_9_market_takes_a_fee_and_moves_prices() {
 }
 
 #[test]
+fn eko_9_one_big_trade_is_worth_the_same_as_many_small_ones() {
+    let bought = |count: u16, amount: u16| {
+        let mut game = Game::rich();
+        game.place(0, BuildingKind::Market, 28, 20);
+        for _ in 0..count {
+            game.order(0, Command::Trade { sell: Resource::Food, buy: Resource::Wood, amount });
+        }
+        (game.stock(0, Resource::Wood), game.world.player(0).prices().to_vec())
+    };
+    let (small, big) = (bought(20, 100), bought(1, 2000));
+    assert!((small.0 - big.0).abs() <= 1, "{} dibanding {}", small.0, big.0);
+    // Selama dicicil, harganya sempat pulih sedikit.
+    let apart = small.1.iter().zip(&big.1).map(|(a, b)| (a - b).abs()).max();
+    assert!(apart <= Some(10), "harga akhirnya {:?} dan {:?}", small.1, big.1);
+}
+
+#[test]
 fn eko_14_looting_takes_15_percent_of_the_related_stock() {
     let mut game = Game::rich();
     game.place(1, BuildingKind::Farm, 40, 40);

@@ -225,3 +225,15 @@ fn bot_2_late_start_never_runs_out_of_food_income() {
     }
     assert!(hungry <= 20, "{hungry} detik dengan pangan di bawah 300 per menit");
 }
+
+#[test]
+fn bot_2_repairs_a_crippled_town_center() {
+    let mut game = start(5, 2, [0]);
+    game.run(0, 1200);
+    let city = game.world.building_ids(0, Some(BuildingKind::TownCenter))[0];
+    game.world.hurt_building(city, 100_000);
+    assert_eq!(game.world.building_health(city), Some(0));
+    game.run(0, 900);
+    let percent = game.world.building_health(city).unwrap();
+    assert!(percent > 60, "HP {percent}% setelah 90 detik");
+}

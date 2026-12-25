@@ -5,12 +5,14 @@
 
 mod economy;
 mod military;
+mod naval;
 mod site;
 
 use economy::Reserve;
 use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
 use kala_sim::{Pcg32, Survey, View};
 use military::{Threat, War};
+use naval::Sea;
 use site::Search;
 
 /// Satu perintah menghabiskan sekian jatah: 60 detik × 10 tick.
@@ -39,6 +41,7 @@ pub struct Bot {
     locked: Cost,
     threat: Option<Threat>,
     war: War,
+    sea: Sea,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
     seen: [i32; UnitClass::COUNT],
 }
@@ -62,6 +65,7 @@ impl Bot {
             locked: Cost::default(),
             threat: None,
             war: War::default(),
+            sea: Sea::default(),
             seen: [0; UnitClass::COUNT],
         }
     }
@@ -104,6 +108,8 @@ impl Bot {
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
             .or_else(|| self.upgrade(view))
+            .or_else(|| self.train_ship(view))
+            .or_else(|| self.sail_fleet(view))
             .or_else(|| self.train_support(view))
             .or_else(|| self.supply(view))
             .or_else(|| self.train_soldier(view))

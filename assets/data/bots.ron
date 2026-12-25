@@ -1,5 +1,6 @@
 // Tingkat bot §9. Perintah per menit dan jeda reaksi dari spesifikasi, sisanya [awal].
 // Daftar per zaman yang lebih pendek dari sepuluh memakai isi terakhirnya untuk zaman sesudahnya.
+// sea: hanya dipakai di peta kepulauan. fleet dalam populasi.
 // buildings: jenis, pekerja minimal, dan jumlah yang dikejar, dari yang paling dulu dibangun.
 [
     (
@@ -39,6 +40,7 @@
         ],
         focus: [Farming, Industry, Trade, Science, Military],
         policies: [(3, Military), (7, Industry)],
+        sea: (docks: [16, 44], fishers: [0, 2, 3, 4, 5], fleet: [0, 3, 6, 9, 12, 15, 18, 21, 24]),
     ),
     // Bot ekonomi untuk mengukur tempo zaman (UJI-4). Tidak pernah menyerang dan tidak ada di menu.
     // savings: persen pemasukan yang ditabung untuk naik zaman, menurut catatan di bawah tabel §3.2.
@@ -66,5 +68,6 @@
         buildings: [(Barracks, 12, 1), (ArcheryRange, 24, 1), (Market, 26, 1), (Stable, 30, 1), (Barracks, 44, 2), (Factory, 60, 1)],
         focus: [Farming, Industry, Trade, Science, Science],
         policies: [(3, Science)],
+        sea: (docks: [10], fishers: [2, 4, 5], fleet: [0]),
     ),
 ]

@@ -396,6 +396,19 @@ pub struct BotLevel {
     pub focus: Vec<Focus>,
     /// Kebijakan nasional sejak zaman tertentu, urut dari zaman yang paling awal.
     pub policies: Vec<(u8, Policy)>,
+    /// Yang dikejar di peta yang lawannya hanya bisa dicapai dengan kapal.
+    pub sea: SeaPlan,
+}
+
+/// Rencana laut satu tingkat bot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SeaPlan {
+    /// Dermaga ke sekian didirikan setelah pekerjanya sebanyak ini.
+    pub docks: Vec<i32>,
+    /// Kapal nelayan per zaman.
+    pub fishers: Vec<i32>,
+    /// Kapal perang per zaman, dalam populasi.
+    pub fleet: Vec<i32>,
 }
 
 impl BotLevel {
@@ -411,6 +424,9 @@ impl BotLevel {
         self.savings.iter().try_for_each(|percent| in_range(&self.id, "savings", *percent, 1, 100))?;
         if self.focus.is_empty() {
             return invalid(&self.id, "focus harus berisi minimal satu spesialisasi");
+        }
+        if self.sea.docks.is_empty() || self.sea.fishers.is_empty() || self.sea.fleet.is_empty() {
+            return invalid(&self.id, "sea harus berisi docks, fishers, dan fleet");
         }
         if self.army.is_empty() || self.army.iter().any(|(class, share)| !class.has_line() || *share <= 0) {
             return invalid(&self.id, "army hanya boleh berisi kelas tempur dengan angka positif");

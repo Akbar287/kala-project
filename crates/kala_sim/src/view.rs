@@ -2,9 +2,10 @@
 //! mengintip apa yang belum terlihat (`BOT-1`).
 
 use crate::generate::direction;
+use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Policy, Resource, Source, TILE, UnitClass};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Policy, Resource, Source, TILE, Travel, UnitClass};
 
 #[derive(Clone, Copy)]
 pub struct View<'a> {
@@ -32,6 +33,12 @@ pub struct OwnUnit {
     pub supply: i32,
     /// Radius ia memulihkan prajurit atau memperbaiki mesin, dalam petak, atau 0.
     pub heal: i32,
+    pub travel: Travel,
+    /// Kapal nelayan.
+    pub fishes: bool,
+    /// Muatannya sekarang dan daya muatnya, dalam tempat populasi. 0 berarti bukan pengangkut.
+    pub load: i32,
+    pub capacity: i32,
     pub duty: Duty,
 }
 
@@ -41,6 +48,17 @@ impl OwnUnit {
     pub const fn is_support(&self) -> bool {
         self.supply > 0 || self.heal > 0
     }
+
+    #[must_use]
+    pub const fn is_ship(&self) -> bool {
+        self.travel.is_water()
+    }
+
+    /// Kapal yang bisa membawa pasukan.
+    #[must_use]
+    pub const fn is_ferry(&self) -> bool {
+        self.is_ship() && self.capacity > 0
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -48,6 +66,8 @@ pub struct OwnBuilding {
     pub id: EntityId,
     pub kind: BuildingKind,
     pub center: (i32, i32),
+    /// Petak sudut kiri atas tapaknya.
+    pub corner: (i32, i32),
     pub done: bool,
     /// Sisa HP dalam persen.
     pub health: i32,
@@ -61,9 +81,18 @@ pub struct OwnBuilding {
     pub room: i32,
 }
 
+impl OwnBuilding {
+    /// Sudah jadi dan tidak lumpuh, jadi bisa melatih dan meneliti.
+    #[must_use]
+    pub const fn works(&self) -> bool {
+        self.done && self.health > 0
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct EnemyUnit {
     pub class: UnitClass,
+    pub travel: Travel,
     pub at: (i32, i32),
     pub population: i32,
     pub armed: bool,
@@ -171,6 +200,28 @@ impl View<'_> {
         self.data().map_kinds[self.world.map_kind].is_overseas()
     }
 
+    /// Bisa ditempuh dengan berjalan kaki dari titik yang satu ke yang lain.
+    #[must_use]
+    pub fn is_linked(&self, a: (i32, i32), b: (i32, i32)) -> bool {
+        let region = self.world.region_at(Travel::Land, a);
+        region != NO_REGION && region == self.world.region_at(Travel::Land, b)
+    }
+
+    /// Pekerja dari `from` bisa sampai ke tepi tapak ini.
+    #[must_use]
+    pub fn can_walk_to(&self, from: (i32, i32), kind: BuildingKind, corner: (i32, i32)) -> bool {
+        let size = i32::from(self.world.tables.building(kind).size);
+        let center = |x: i32, y: i32| (x * TILE + TILE / 2, y * TILE + TILE / 2);
+        let mut edge = (-1..=size).flat_map(|step| [(step, -1), (step, size), (-1, step), (size, step)]);
+        edge.any(|(dx, dy)| self.is_linked(from, center(corner.0 + dx, corner.1 + dy)))
+    }
+
+    /// Petak ini perairan, dangkal atau dalam.
+    #[must_use]
+    pub fn is_water(&self, x: i32, y: i32) -> bool {
+        self.world.map.cell(x, y).is_some_and(|cell| self.world.map.lane(Travel::Boat).region(cell) != NO_REGION)
+    }
+
     #[must_use]
     pub fn can_place(&self, kind: BuildingKind, x: i32, y: i32) -> bool {
         self.world.can_place(self.player, kind, x, y)
@@ -207,6 +258,13 @@ impl View<'_> {
     #[must_use]
     pub fn trainable(&self, building: BuildingKind) -> Vec<u8> {
         self.world.trainable(self.player, building)
+    }
+
+    /// Unit yang bisa dilatih di satu bangunan sendiri. Kapal besar butuh laut dalam di dekatnya.
+    #[must_use]
+    pub fn trainable_at(&self, building: EntityId) -> Vec<u8> {
+        let row = self.world.buildings.row(building);
+        row.map_or_else(Vec::new, |row| self.world.trainable_at(self.player, row))
     }
 
     #[must_use]
@@ -297,6 +355,7 @@ impl View<'_> {
                     id: buildings.id(row),
                     kind,
                     center,
+                    corner: ((shape.x - shape.half) / TILE, (shape.y - shape.half) / TILE),
                     done: buildings.done[row],
                     health: buildings.hp[row] * 100 / world.building_max_hp(row).max(1),
                     queue: world.building_queues[row].len(),
@@ -331,9 +390,24 @@ impl View<'_> {
                 }
                 let def = &self.data().units[kind];
                 let (supply, heal) = (def.supply, def.heal.as_ref().map_or(0, |heal| heal.radius));
-                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, supply, heal, duty });
+                let capacity = def.hold.as_ref().map_or(0, |hold| i32::from(hold.capacity));
+                out.units.push(OwnUnit {
+                    id: units.id(row),
+                    class,
+                    at,
+                    population,
+                    armed,
+                    supply,
+                    heal,
+                    travel: def.travel,
+                    fishes: def.fishes > 0,
+                    load: if capacity > 0 { world.load_of(units.id(row)) } else { 0 },
+                    capacity,
+                    duty,
+                });
             } else if world.sees(self.player, at.0, at.1) {
-                out.enemies.push(EnemyUnit { class, at, population, armed });
+                let travel = world.tables.kinds[kind].travel;
+                out.enemies.push(EnemyUnit { class, travel, at, population, armed });
             }
         }
     }

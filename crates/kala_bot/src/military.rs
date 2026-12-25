@@ -1,13 +1,13 @@
 //! Perencana militer (`BOT-2`): bertahan, memilih kelas dari matriks §5.3, dan menyerang.
 
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{BotLevel, BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
 use kala_sim::{Duty, OwnUnit, View};
 
 /// Jarak dari Balai Kota yang masih dianggap wilayah yang harus dijaga, di luar radius wilayah.
 const WATCH: i32 = 4;
 /// Jeda sebelum mengulang perintah yang sama ke pasukan.
-const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
+pub const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
 /// Setelah mundur, bot mengumpulkan pasukan lagi selama ini.
 const REGROUP_TICKS: u32 = 60 * TICKS_PER_SECOND;
 /// Infanteri sejauh ini dari kota masih sempat berlindung.
@@ -51,6 +51,42 @@ pub struct War {
     last_scout: u32,
 }
 
+impl War {
+    /// Menit paling awal menyerang sudah lewat, dan pasukan sudah pulih dari kegagalan terakhir.
+    pub fn is_time(&self, level: &BotLevel, now: u32) -> bool {
+        now >= self.not_before.max(level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND)
+    }
+
+    /// Pasukan yang diminta setelah menunggu sejak perintah terakhir.
+    pub fn patience(&self, level: &BotLevel, needed: i32, now: u32) -> i32 {
+        let early = level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        patient(needed, now.saturating_sub(self.last_order.max(self.not_before).max(early)))
+    }
+
+    pub const fn may_order(&self, now: u32) -> bool {
+        now >= self.last_order + REPEAT_TICKS
+    }
+
+    pub const fn ordered(&mut self, now: u32) {
+        self.last_order = now;
+    }
+
+    /// Serangan ini gagal. Yang berikutnya lebih besar, setelah `rest` tick.
+    pub const fn fail(&mut self, now: u32, rest: u32) {
+        self.failed += 1;
+        self.not_before = now + rest;
+    }
+
+    pub fn enlist(&mut self, troops: &[OwnUnit]) {
+        self.troops.clear();
+        self.troops.extend(troops.iter().map(|unit| unit.id));
+    }
+
+    pub fn disband(&mut self) {
+        self.troops.clear();
+    }
+}
+
 impl Bot {
     /// Mengingat kelas lawan yang terlihat, dan pelan-pelan melupakannya.
     pub(crate) fn remember(&mut self) {
@@ -63,15 +99,19 @@ impl Bot {
         }
     }
 
-    fn soldiers(&self) -> impl Iterator<Item = &OwnUnit> {
-        self.survey.units.iter().filter(|unit| unit.armed)
+    /// Pasukan darat. Kapal perang diurus perencana laut.
+    pub(crate) fn soldiers(&self) -> impl Iterator<Item = &OwnUnit> {
+        self.survey.units.iter().filter(|unit| unit.armed && !unit.is_ship())
     }
 
     /// Menghadang penyerang dengan semua pasukan yang ada di rumah, setelah jeda reaksi.
     pub(crate) fn defend(&mut self, view: &View<'_>) -> Option<Command> {
         // Penyerang yang paling dekat dengan salah satu kota sendiri.
-        let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed);
-        let near = view.cities().into_iter().flat_map(|(city, radius)| {
+        let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed && !enemy.travel.is_water());
+        let base = view.home()?;
+        // Kota di pulau lain tidak bisa dibantu dari sini. Pasukan yang ada di sana bertahan sendiri.
+        let cities = view.cities().into_iter().filter(|(city, _)| view.is_linked(*city, base));
+        let near = cities.flat_map(|(city, radius)| {
             let close = raiders.clone().filter(move |enemy| within(enemy.at, city, radius + WATCH));
             close.map(move |enemy| (gap(enemy.at, city), enemy.at, city, radius + WATCH))
         });
@@ -87,7 +127,6 @@ impl Bot {
         }
         threat.answered = now;
         // Kota kedua dan seterusnya juga dibantu pasukan dari kota pertama.
-        let base = view.home()?;
         let close = |unit: &&OwnUnit| within(unit.at, home, watch + 10) || within(unit.at, base, watch + 10);
         let guards = self.soldiers().filter(close);
         let guards: Vec<OwnUnit> = guards.filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
@@ -161,11 +200,11 @@ impl Bot {
     /// memakai bahan yang sedang kurang itu, supaya gayanya tidak ditentukan harga.
     pub(crate) fn train_soldier(&self, view: &View<'_>) -> Option<Command> {
         let (population, room) = view.me().population();
-        if population >= room {
+        if population + self.berths(view) >= room {
             return None;
         }
         let mut options = Vec::new();
-        for school in self.survey.buildings.iter().filter(|site| site.done && site.queue < 2) {
+        for school in self.survey.buildings.iter().filter(|site| site.works() && site.queue < 2) {
             for unit in view.trainable(school.kind) {
                 let class = view.data().units[usize::from(unit)].class;
                 if class.has_line() {
@@ -207,7 +246,7 @@ impl Bot {
         if !wagon && !healer {
             return None;
         }
-        self.survey.buildings.iter().filter(|site| site.done && site.queue == 0).find_map(|school| {
+        self.survey.buildings.iter().filter(|site| site.works() && site.queue == 0).find_map(|school| {
             let fits = |unit: &u8| {
                 let def = &view.data().units[usize::from(*unit)];
                 let heals = def.heal.as_ref().is_some_and(|heal| !heal.machines);
@@ -231,6 +270,7 @@ impl Bot {
         let behind = i64::from(STANDOFF * TILE).min(away);
         let back = |front: i32, home: i32| front + (i64::from(home - front) * behind / away) as i32;
         let (x, y) = (back(front.0, home.0), back(front.1, home.1));
+        let helpers = helpers.filter(|unit| view.is_linked(unit.at, front));
         let late: Vec<EntityId> =
             helpers.filter(|unit| !within(unit.at, (x, y), STANDOFF)).map(|unit| unit.id).collect();
         (!late.is_empty()).then_some(Command::Move { units: late, x, y, attack: false, queued: false })
@@ -238,7 +278,7 @@ impl Bot {
 
     /// Kelas pertama yang lininya tertinggal zaman, bangunannya, dan unit barunya (`ZMN-2`).
     pub(crate) fn outdated(&self, view: &View<'_>) -> Option<(EntityId, UnitClass, u8)> {
-        let schools = self.survey.buildings.iter().filter(|site| site.done && site.queue < 3);
+        let schools = self.survey.buildings.iter().filter(|site| site.works() && site.queue < 3);
         schools.into_iter().find_map(|school| {
             let trains = &view.data().building(school.kind)?.trains;
             trains.iter().find_map(|class| view.upgrade_for(*class).map(|kind| (school.id, *class, kind)))
@@ -262,25 +302,26 @@ impl Bot {
         let guesses: Vec<_> = view.start_guesses().filter(|at| !view.is_explored(*at)).collect();
         if guesses.is_empty() {
             // Semua tempat sudah dilihat: berkeliling secara acak.
-            let side = view.map_size().cast_unsigned();
-            let mut pick = || (self.rng.below(side - 8) + 4).cast_signed() * TILE;
-            return Some((pick(), pick()));
+            return Some(self.anywhere(view));
         }
         guesses.into_iter().min_by_key(|at| (gap(*at, from), *at))
     }
 
     /// Populasi yang dibutuhkan sebelum berangkat. Setiap kegagalan membuat serangan berikutnya lebih
     /// besar, dan lawan yang terlihat lemah tidak dibiarkan pulih.
-    fn needed(&self, view: &View<'_>) -> i32 {
+    pub(crate) fn needed(&self, view: &View<'_>) -> i32 {
         let usual = Self::by_age(&self.level.army_to_attack, view);
         let usual = (usual + 8 * self.war.failed).min(view.me().population().1 * 8 / 10);
-        let known = self.seen.iter().sum::<i32>() / 100;
+        let known = UnitClass::LAND.into_iter().map(|class| self.seen[class as usize]).sum::<i32>() / 100;
         if self.war.last_order == 0 { usual } else { usual.min(known * 2 + 18) }
     }
 
     /// Mengumpulkan pasukan, menyerang kota lawan bersama-sama, dan mundur kalau terlalu banyak yang
     /// gugur. Bala bantuan ikut setelah jumlahnya cukup, bukan satu per satu.
     pub(crate) fn attack(&mut self, view: &View<'_>) -> Option<Command> {
+        if view.is_overseas() {
+            return self.invade(view);
+        }
         let home = view.home()?;
         let now = view.tick();
         if now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
@@ -338,7 +379,7 @@ impl Bot {
     }
 
     /// Mengarahkan pasukan yang sudah sampai: ke lawan dulu, lalu kotanya, lalu mendudukinya.
-    fn besiege(&self, target: (i32, i32), troops: &[OwnUnit]) -> Option<Command> {
+    pub(crate) fn besiege(&self, target: (i32, i32), troops: &[OwnUnit]) -> Option<Command> {
         let city = self
             .survey
             .enemy_buildings
@@ -361,8 +402,12 @@ impl Bot {
         if let Some(city) = city.filter(|_| !near.is_empty()) {
             if city.fallen {
                 // Hanya infanteri yang bisa merebut (`EKO-19`).
-                let foot: Vec<&OwnUnit> = near.iter().copied().filter(|unit| unit.class == UnitClass::Inf).collect();
-                return march(ids(if foot.is_empty() { &near } else { &foot }));
+                let foot = |units: &mut dyn Iterator<Item = &OwnUnit>| -> Vec<EntityId> {
+                    units.filter(|unit| unit.class == UnitClass::Inf).map(|unit| unit.id).collect()
+                };
+                // Kalau yang di dekatnya tidak ada, infanteri lain dalam rombongan dipanggil.
+                let close = foot(&mut near.iter().copied());
+                return march(if close.is_empty() { foot(&mut troops.iter()) } else { close });
             }
             // Selama masih ada penjaga, maju sambil menyerang jauh lebih kuat daripada menembaki kota.
             if theirs * 8 <= ours {
@@ -375,10 +420,13 @@ impl Bot {
 
     /// Pengintai mengunjungi tempat yang belum dilihat.
     pub(crate) fn scout(&mut self, view: &View<'_>) -> Option<Command> {
-        let scout =
-            self.survey.units.iter().find(|unit| {
-                unit.class == UnitClass::Sup && !unit.armed && !unit.is_support() && unit.duty == Duty::Idle
-            });
+        if view.is_overseas() {
+            return self.scout_sea(view);
+        }
+        let scout = self.survey.units.iter().find(|unit| {
+            let scouts = unit.class == UnitClass::Sup && !unit.armed && !unit.is_support() && !unit.is_ship();
+            scouts && unit.duty == Duty::Idle
+        });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();
         let (x, y) = self.unexplored(view, at)?;

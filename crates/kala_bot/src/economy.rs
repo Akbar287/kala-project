@@ -1,16 +1,23 @@
 //! Perencana ekonomi (`BOT-2`): pekerja, bangunan, naik zaman, dan pasar.
 
 use crate::site::Search;
-use crate::{Bot, gap};
+use crate::{Bot, gap, within};
 use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TICKS_PER_SECOND, TILE, UnitClass};
-use kala_sim::{Duty, OwnBuilding, View};
+use kala_sim::{Duty, OwnBuilding, OwnUnit, View};
 
 /// Tunggu sebelum mencari tempat lagi untuk jenis yang tidak kebagian lahan.
 const RETRY_TICKS: u32 = 600;
 /// Pembangun untuk satu bangunan baru, ditambah satu tiap sekian pekerja yang dimiliki.
 const BUILDERS: usize = 2;
 const WORKERS_PER_BUILDER: usize = 25;
+/// Bangunan dengan HP di bawah sekian persen diperbaiki oleh sekian pekerja, kalau tidak ada penyerang
+/// sejauh ini, dalam petak.
+const REPAIR: i32 = 60;
+const MENDERS: usize = 3;
+const DANGER: i32 = 12;
 const TRADE: u16 = 100;
+/// Penukaran terbesar dalam satu perintah, dalam kelipatan [`TRADE`].
+const BULK: i32 = 20;
 /// Stok sebanyak ini lebih baik ditukar dengan harga berapa pun daripada didiamkan.
 const PLENTY: i32 = 800;
 
@@ -73,18 +80,19 @@ impl Bot {
             saved.wood = saved.wood.max(def.cost.wood);
             saved.mineral = saved.mineral.max(def.cost.mineral);
         }
+        saved.wood = saved.wood.max(self.ferry_price(view).wood);
         // Saat diserang semuanya dipakai untuk bertahan.
         self.reserve = Reserve(if self.threat.is_some() { Cost::default() } else { saved });
     }
 
     /// Cukup untuk pekerja dan bangunan, yang hanya menunggu tabungan yang benar-benar disisihkan.
-    fn can_pay(&self, view: &View<'_>, cost: &Cost) -> bool {
+    pub(crate) fn can_pay(&self, view: &View<'_>, cost: &Cost) -> bool {
         let needed = cost.amounts().into_iter().zip(self.locked.amounts());
         view.me().stock().into_iter().zip(needed).all(|(have, (need, kept))| need == 0 || have >= need + kept)
     }
 
     fn town(&self) -> Option<&OwnBuilding> {
-        self.survey.buildings.iter().find(|building| building.kind == BuildingKind::TownCenter && building.done)
+        self.survey.buildings.iter().find(|building| building.kind == BuildingKind::TownCenter && building.works())
     }
 
     /// Pekerja yang dibutuhkan satu sumber daya: pembagian di data, dikurangi kalau stoknya menumpuk.
@@ -163,14 +171,20 @@ impl Bot {
     pub(crate) fn employ(&mut self, view: &View<'_>) -> Option<Command> {
         let workers = || self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ);
         if let Some(site) = self.survey.buildings.iter().find(|building| !building.done && building.staff == 0) {
-            let free = |unit: &&kala_sim::OwnUnit| !matches!(unit.duty, Duty::Working(id) if self.is_unfinished(id));
-            let helper = workers().filter(free).min_by_key(|unit| (gap(unit.at, site.center), unit.id))?;
+            let free = |unit: &&OwnUnit| !matches!(unit.duty, Duty::Working(id) if self.needs_crew(id));
+            let near = |unit: &&OwnUnit| view.can_walk_to(unit.at, site.kind, site.corner);
+            let helper = workers().filter(free).filter(near).min_by_key(|unit| (gap(unit.at, site.center), unit.id))?;
             return Some(Command::Work { units: vec![helper.id], building: site.id, queued: false });
+        }
+        if let Some(order) = self.mend(view) {
+            return Some(order);
         }
         let first = workers().find(|unit| unit.duty == Duty::Idle)?;
         let open = |resource: Option<Resource>| {
             let sites = self.survey.buildings.iter();
             let sites = sites.filter(move |site| site.done && site.staff < site.places && site.resource.is_some());
+            // Pulau yang direbut punya pekerjanya sendiri.
+            let sites = sites.filter(move |site| view.is_linked(site.center, first.at));
             Self::nearest(sites.filter(move |site| resource.is_none() || site.resource == resource), first.at)
         };
         let shortages = self.shortages(view);
@@ -179,19 +193,43 @@ impl Bot {
         // Lebih baik mengerjakan apa saja daripada menganggur.
         let site = site.or_else(|| open(None))?;
         let limit = (site.places - site.staff).min(short.map_or(1, |(gap, _)| *gap)).max(1) as usize;
-        let mut idle: Vec<_> = workers().filter(|unit| unit.duty == Duty::Idle).collect();
+        let idle = workers().filter(|unit| unit.duty == Duty::Idle);
+        let mut idle: Vec<_> = idle.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner)).collect();
         idle.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
         let units = idle.into_iter().take(limit).map(|unit| unit.id).collect();
         Some(Command::Work { units, building: site.id, queued: false })
     }
 
-    fn is_unfinished(&self, id: EntityId) -> bool {
-        self.survey.buildings.iter().any(|building| building.id == id && !building.done)
+    /// Memperbaiki bangunan yang rusak berat setelah penyerangnya pergi. Balai Kota yang lumpuh tidak bisa
+    /// melatih atau naik zaman, jadi ia didahulukan.
+    fn mend(&self, view: &View<'_>) -> Option<Command> {
+        let safe = |site: &&OwnBuilding| {
+            !self.survey.enemies.iter().any(|enemy| enemy.armed && within(enemy.at, site.center, DANGER))
+        };
+        let broken = self.survey.buildings.iter().filter(|site| site.done && site.health < REPAIR && site.staff == 0);
+        let broken =
+            broken.filter(safe).map(|site| (site.kind != BuildingKind::TownCenter, site.health, site.id, site));
+        let mut broken: Vec<_> = broken.collect();
+        broken.sort_by_key(|(other, health, id, _)| (*other, *health, *id));
+        broken.into_iter().find_map(|(.., site)| {
+            let hands = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ);
+            // Yang sedang membangun atau memperbaiki dibiarkan selesai dulu.
+            let hands = hands.filter(|unit| !matches!(unit.duty, Duty::Working(id) if self.needs_crew(id)));
+            let mut hands: Vec<_> = hands.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner)).collect();
+            hands.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
+            let units: Vec<EntityId> = hands.into_iter().take(MENDERS).map(|unit| unit.id).collect();
+            (!units.is_empty()).then_some(Command::Work { units, building: site.id, queued: false })
+        })
+    }
+
+    /// Belum jadi atau masih rusak. Pekerjanya dibiarkan sampai selesai.
+    fn needs_crew(&self, id: EntityId) -> bool {
+        self.survey.buildings.iter().any(|building| building.id == id && building.health < 100)
     }
 
     pub(crate) fn train_worker(&self, view: &View<'_>) -> Option<Command> {
         // Kota yang antreannya paling pendek, jadi kota baru ikut melatih.
-        let towns = self.survey.buildings.iter().filter(|site| site.kind == BuildingKind::TownCenter && site.done);
+        let towns = self.survey.buildings.iter().filter(|site| site.kind == BuildingKind::TownCenter && site.works());
         let coming: usize = towns.clone().map(|town| town.queue).sum();
         let town = towns.min_by_key(|town| (town.queue, town.id)).filter(|town| town.queue < 2)?;
         let kind = view.data().unit_in_line(UnitClass::Civ, 1)?;
@@ -210,6 +248,9 @@ impl Bot {
         let coming = self.survey.buildings.iter().filter(|site| site.kind == BuildingKind::House && !site.done).count();
         if room < limit && coming == 0 && population + 4 + 2 * i32::from(age) >= room && allowed(BuildingKind::House) {
             return Some((BuildingKind::House, None));
+        }
+        if self.wants_dock(view) && allowed(BuildingKind::Dock) {
+            return Some((BuildingKind::Dock, None));
         }
         // Tempat kerja untuk sumber daya yang pekerjanya kurang.
         for (short, resource) in self.shortages(view) {
@@ -270,7 +311,8 @@ impl Bot {
         let half = i32::from(def.size) * TILE / 2;
         let center = (x * TILE + half, y * TILE + half);
         let mut hands: Vec<_> = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ).collect();
-        hands.retain(|unit| !matches!(unit.duty, Duty::Working(site) if self.is_unfinished(site)));
+        hands.retain(|unit| !matches!(unit.duty, Duty::Working(site) if self.needs_crew(site)));
+        hands.retain(|unit| view.can_walk_to(unit.at, kind, (x, y)));
         let crew = BUILDERS + hands.len() / WORKERS_PER_BUILDER;
         // Yang menganggur dulu, lalu yang terdekat.
         hands.sort_by_key(|unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
@@ -298,7 +340,7 @@ impl Bot {
     }
 
     pub(crate) fn research(&mut self, view: &View<'_>) -> Option<Command> {
-        for site in self.survey.buildings.iter().filter(|site| site.done && site.queue == 0) {
+        for site in self.survey.buildings.iter().filter(|site| site.works() && site.queue == 0) {
             let options = view.researchable(site.kind);
             let affordable = options.into_iter().filter(|tech| self.can_spend(view, &view.research_cost(*tech)));
             let choices: Vec<u8> = affordable.collect();
@@ -315,7 +357,7 @@ impl Bot {
 
     /// Menukar yang berlimpah dengan yang paling kurang (`EKO-9`).
     pub(crate) fn trade(&self, view: &View<'_>) -> Option<Command> {
-        self.survey.buildings.iter().find(|site| site.kind == BuildingKind::Market && site.done)?;
+        self.survey.buildings.iter().find(|site| site.kind == BuildingKind::Market && site.works())?;
         let stock = view.me().stock();
         let kept = self.reserve.amounts();
         let spare = |good: Resource| stock[good as usize] - kept[good as usize];
@@ -327,7 +369,9 @@ impl Bot {
         let quote = view.quote(sell, buy, TRADE);
         let last_resort = spare(sell) >= PLENTY || view.me().income()[buy as usize] == 0;
         let worthwhile = quote * 2 >= i32::from(TRADE) || (quote > 0 && last_resort);
-        (spare(sell) >= 200 && spare(buy) < 60 && worthwhile).then_some(Command::Trade { sell, buy, amount: TRADE })
+        // Yang menumpuk dijual banyak sekaligus, supaya jatah perintahnya tidak habis di pasar.
+        let amount = (spare(sell) / 4 / i32::from(TRADE)).clamp(1, BULK) as u16 * TRADE;
+        (spare(sell) >= 200 && spare(buy) < 60 && worthwhile).then_some(Command::Trade { sell, buy, amount })
     }
 
     /// Memindahkan pekerja dari sumber daya yang kelebihan ke yang kekurangan.
@@ -341,7 +385,7 @@ impl Bot {
             .buildings
             .iter()
             .find(|site| site.done && site.resource == Some(to) && site.staff < site.places)?;
-        let leaves = |unit: &&kala_sim::OwnUnit| match unit.duty {
+        let leaves = |unit: &&OwnUnit| match unit.duty {
             Duty::Working(id) => {
                 self.survey.buildings.iter().any(|building| building.id == id && building.resource == Some(from))
             }

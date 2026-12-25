@@ -356,14 +356,29 @@ impl World {
         if !market || sell == buy || amount == 0 || !open(sell) || !open(buy) || !self.players[owner].pay(&price) {
             return;
         }
-        let bought = self.quote(player, sell, buy, amount);
-        let rules = &self.tables.data.rules.market;
-        let shift = i32::from(amount) * rules.shift_per_100;
+        let (bought, prices) = self.exchange(player, sell, buy, amount);
         let state = &mut self.players[owner];
         state.stock[buy as usize] += i64::from(bought) * STOCK_UNIT;
+        (state.prices[sell as usize], state.prices[buy as usize]) = prices;
+    }
+
+    /// Hasil penukaran setelah potongan, dan harga kedua barang sesudahnya. Harganya bergeser tiap 100
+    /// unit, jadi satu penukaran besar tidak lebih murah daripada banyak penukaran kecil.
+    fn exchange(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> (i32, (i32, i32)) {
+        let rules = &self.tables.data.rules.market;
         let (low, high) = (rules.min_price * 100, rules.max_price * 100);
-        state.prices[sell as usize] = (state.prices[sell as usize] - shift).clamp(low, high);
-        state.prices[buy as usize] = (state.prices[buy as usize] + shift).clamp(low, high);
+        let kept = i64::from(100 - self.market_fee(player));
+        let state = &self.players[usize::from(player)];
+        let (mut selling, mut buying) = (state.prices[sell as usize], state.prices[buy as usize]);
+        let (mut left, mut bought) = (i32::from(amount), 0);
+        while left > 0 {
+            let part = left.min(100);
+            bought += (i64::from(part) * i64::from(selling) * kept / (i64::from(buying) * 100)) as i32;
+            let shift = part * rules.shift_per_100;
+            (selling, buying) = ((selling - shift).clamp(low, high), (buying + shift).clamp(low, high));
+            left -= part;
+        }
+        (bought, (selling, buying))
     }
 
     /// Pengetahuan tidak diperdagangkan.
@@ -381,10 +396,7 @@ impl World {
     /// Jumlah yang didapat untuk penukaran ini, setelah potongan.
     #[must_use]
     pub fn quote(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> i32 {
-        let prices = self.players[usize::from(player)].prices;
-        let kept = i64::from(100 - self.market_fee(player));
-        let value = i64::from(amount) * i64::from(prices[sell as usize]) * kept;
-        (value / (i64::from(prices[buy as usize]) * 100)) as i32
+        self.exchange(player, sell, buy, amount).0
     }
 
     /// Penyerang menjarah stok yang terkait dengan bangunan ekonomi (`EKO-14`).

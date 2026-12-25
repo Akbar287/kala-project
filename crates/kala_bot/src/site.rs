@@ -78,7 +78,9 @@ impl Search {
     }
 
     fn score(&self, view: &View<'_>, corner: (i32, i32), home: (i32, i32)) -> Option<i32> {
-        if !view.can_place(self.kind, corner.0, corner.1) {
+        if !view.can_place(self.kind, corner.0, corner.1)
+            || !view.can_walk_to((home.0 * TILE, home.1 * TILE), self.kind, corner)
+        {
             return None;
         }
         let def = view.data().building(self.kind)?;
@@ -86,7 +88,10 @@ impl Search {
         // Lorong satu petak di sekelilingnya, supaya tidak ada yang terkurung. Lahan boleh dilewati.
         let solid = !matches!(def.source, Source::Land(..));
         let edge = |index: i32| (corner.0 - 1 + index % (size + 2), corner.1 - 1 + index / (size + 2));
-        let crowded = (0..(size + 2).pow(2)).map(edge).filter(|(x, y)| !view.is_clear(*x, *y)).count() as i32;
+        // Di tepi laut airnya memang terhalang bagi pejalan kaki.
+        let coastal = def.beside.is_some();
+        let shut = |(x, y): &(i32, i32)| !view.is_clear(*x, *y) && !(coastal && view.is_water(*x, *y));
+        let crowded = (0..(size + 2).pow(2)).map(edge).filter(shut).count() as i32;
         if solid && crowded > 0 {
             return None;
         }

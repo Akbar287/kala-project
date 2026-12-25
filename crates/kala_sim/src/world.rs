@@ -369,6 +369,11 @@ impl World {
     }
 
     #[must_use]
+    pub fn owner(&self, id: EntityId) -> Option<u8> {
+        self.owner_of(id.0)
+    }
+
+    #[must_use]
     pub fn hit_points(&self, id: EntityId) -> Option<i32> {
         if id.is_building() {
             self.buildings.row(id).map(|row| self.buildings.hp[row])

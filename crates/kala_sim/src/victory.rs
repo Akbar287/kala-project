@@ -35,7 +35,7 @@ impl World {
     }
 
     /// Siapa yang menguasai sekitar kota ini. Hanya infanteri yang bisa merebut, dan pemilik kota yang
-    /// masih punya pasukan di sana menahannya.
+    /// masih punya pasukan darat di sana menahannya. Kapal dan penumpangnya tidak menahan kota.
     fn captor_of(&self, row: usize) -> Option<Hold> {
         let shape = self.buildings.shape_of(row);
         let owner = self.buildings.owner[row];
@@ -52,7 +52,8 @@ impl World {
                 let kind = usize::from(self.units.kind[unit]);
                 let who = self.units.owner[unit];
                 if who == owner {
-                    contested |= self.players[usize::from(who)].fighters[kind].attack[0] > 0;
+                    let armed = self.players[usize::from(who)].fighters[kind].attack[0] > 0;
+                    contested |= armed && !self.tables.kinds[kind].travel.is_water();
                 } else if self.tables.kinds[kind].class == UnitClass::Inf {
                     contested |= captor != NOBODY && captor != who;
                     captor = captor.min(who);

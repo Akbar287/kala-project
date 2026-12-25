@@ -3,7 +3,7 @@
 use crate::assets;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
-use kala_data::{Checkpoint, GameData, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
+use kala_data::{BuildingKind, Checkpoint, GameData, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -12,7 +12,7 @@ const MINUTE: u32 = 60 * TICKS_PER_SECOND;
 /// Pengaman saja. Skor sudah menentukan pemenang di menit 75 (`PETA-9`).
 const LIMIT_MINUTES: u32 = 80;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Options {
     games: u64,
     players: u8,
@@ -20,6 +20,8 @@ struct Options {
     seed: u64,
     /// Zaman awal dan zaman akhir (`ZMN-5`).
     ages: [u8; 2],
+    /// Jenis peta (`PETA-2`) menurut namanya di `maps.ron`.
+    kind: String,
     verbose: bool,
 }
 
@@ -48,7 +50,15 @@ pub fn run(args: &[&str]) -> Result {
 }
 
 fn parse(args: &[&str]) -> Result<Options> {
-    let mut options = Options { games: 20, players: 2, size: 0, seed: 1, ages: [1, GameData::AGES], verbose: false };
+    let mut options = Options {
+        games: 20,
+        players: 2,
+        size: 0,
+        seed: 1,
+        ages: [1, GameData::AGES],
+        kind: "continent".into(),
+        verbose: false,
+    };
     let mut rest = args.iter();
     while let Some(flag) = rest.next() {
         if *flag == "--verbose" {
@@ -61,6 +71,7 @@ fn parse(args: &[&str]) -> Result<Options> {
             "--players" => options.players = value.parse()?,
             "--size" => options.size = value.parse()?,
             "--seed" => options.seed = value.parse()?,
+            "--kind" => options.kind = (*value).into(),
             "--ages" => {
                 let (first, last) = value.split_once('-').ok_or("--ages ditulis seperti 4-8")?;
                 options.ages = [first.parse()?, last.parse()?];
@@ -75,6 +86,9 @@ fn parse(args: &[&str]) -> Result<Options> {
 pub fn play_all(args: &[&str]) -> Result {
     let options = parse(args)?;
     let data = assets::game_data()?;
+    let known: Vec<&str> = data.map_kinds.iter().map(|kind| kind.id.as_str()).collect();
+    let kind = known.iter().position(|kind| *kind == options.kind);
+    let kind = kind.ok_or_else(|| format!("jenis peta {:?} tidak ada, pilih dari {known:?}", options.kind))? as u8;
     let next = AtomicU64::new(0);
     let started = Instant::now();
     let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
@@ -86,7 +100,7 @@ pub fn play_all(args: &[&str]) -> Result {
                 if index >= options.games {
                     return done;
                 }
-                done.push(play(&data, options.seed + index, &options));
+                done.push(play(&data, options.seed + index, kind, &options));
             }
         };
         let running: Vec<_> = (0..threads).map(|_| scope.spawn(worker)).collect();
@@ -96,8 +110,8 @@ pub fn play_all(args: &[&str]) -> Result {
     report(&outcomes, &options, started.elapsed().as_secs_f64())
 }
 
-fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
-    let scenario = Scenario::Match { seed, size: options.size, kind: 0, players: options.players, ages: options.ages };
+fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
+    let scenario = Scenario::Match { seed, size: options.size, kind, players: options.players, ages: options.ages };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
@@ -111,7 +125,7 @@ fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
         if options.verbose {
             for order in &orders {
                 let text = format!("{:?}", order.command);
-                trace += &format!("{:>6} p{} {:.140}\n", world.tick(), order.player, text);
+                trace += &format!("{:>6} p{} {:.6000}\n", world.tick(), order.player, text);
             }
         }
         orders.into_iter().for_each(|order| world.queue(order));
@@ -137,6 +151,13 @@ fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
                     me.stock(),
                     me.income()
                 );
+                let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
+                for id in world.ids().into_iter().filter(|id| world.owner(*id) == Some(player)) {
+                    let kind = world.kind_of(id).expect("unit yang ada punya jenis");
+                    *kinds.entry(&data.units[usize::from(kind)].id).or_default() += 1;
+                }
+                let cities = world.building_ids(player, Some(BuildingKind::TownCenter)).len();
+                trace += &format!("   {cities} kota, {kinds:?}\n");
             }
         }
     }
@@ -152,7 +173,7 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
     }
     let finished: Vec<&Outcome> = outcomes.iter().filter(|outcome| outcome.winner.is_some()).collect();
     let by_score = finished.iter().filter(|outcome| outcome.by_score).count();
-    println!("{} laga, {} pemain, {:.0} detik", outcomes.len(), options.players, seconds);
+    println!("{} laga di {}, {} pemain, {:.0} detik", outcomes.len(), options.kind, options.players, seconds);
     println!("  selesai dengan pemenang: {} dari {}, {by_score} lewat skor", finished.len(), outcomes.len());
     for player in 0..options.players {
         let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();

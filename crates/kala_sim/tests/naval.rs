@@ -346,3 +346,17 @@ fn eko_18_ships_are_not_worn_down_by_enemy_territory() {
     game.run(30);
     assert_eq!(game.world.hit_points(raft), full);
 }
+
+#[test]
+fn eko_19_ships_do_not_hold_a_fallen_city() {
+    let mut game = strait();
+    // Kota pemain 1 di tepi laut, dengan kapal perangnya di air dangkal di sebelahnya.
+    let city = game.place(1, BuildingKind::TownCenter, 65, 45);
+    let _guard = unit(&mut game, "raft", 1, 63, 46);
+    game.world.hurt_building(city, 100_000);
+    assert_eq!(game.world.building_health(city), Some(0));
+    let soldiers: Vec<EntityId> = (0..8).map(|step| unit(&mut game, "swordsman", 0, 70, 43 + step)).collect();
+    game.run(16);
+    assert!(soldiers.iter().any(|id| game.world.hit_points(*id).is_some()), "masih ada infanteri di kota");
+    assert_eq!(game.world.owner(city), Some(0), "kapal tidak menahan kota");
+}
