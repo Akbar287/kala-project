@@ -40,6 +40,8 @@ pub struct ArtPack {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Skeleton {
     pub id: String,
+    /// Jarak satu siklus langkah saat berjalan dan berlari, dalam petak.
+    pub stride: [f32; 2],
     pub clips: [ClipRows; Clip::COUNT],
 }
 

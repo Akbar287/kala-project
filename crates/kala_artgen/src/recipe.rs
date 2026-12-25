@@ -97,6 +97,9 @@ pub struct ClipRecipe {
 #[serde(deny_unknown_fields)]
 pub struct Rig {
     pub id: String,
+    /// Jarak satu siklus langkah saat berjalan dan berlari, dalam petak.
+    #[serde(default)]
+    pub stride: [f32; 2],
     /// Rangka yang disalin, dengan beberapa sendi dipindah.
     #[serde(default)]
     pub base: String,
@@ -164,6 +167,7 @@ pub fn derive(rigs: Vec<Rig>) -> Result<Vec<Rig>, ArtError> {
             let base = done.iter().find(|known| known.id == rig.base);
             let base = base.ok_or_else(|| ArtError::new(&rig.id, format!("rangka {} belum ada", rig.base)))?;
             (rig.bones, rig.rest, rig.clips) = (base.bones.clone(), base.rest.clone(), base.clips.clone());
+            rig.stride = base.stride;
         }
         for (id, at) in &rig.moved {
             let bone = rig.bones.iter_mut().find(|bone| bone.id == *id);

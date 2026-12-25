@@ -1,0 +1,190 @@
+//! Menghubungkan nomor di snapshot dengan model di paket seni.
+
+use kala_data::{
+    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, SPRITE_POSES, SPRITE_TURNS, Skeleton, UnitClass, VERTEX_BYTES,
+};
+
+/// Rupa satu jenis unit.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct UnitLook {
+    pub model: usize,
+    pub skeleton: usize,
+    pub sprite: u16,
+    /// Setengah lebar badan dan tinggi, dalam petak.
+    pub radius: f32,
+    pub height: f32,
+    /// Bukan pekerja.
+    pub soldier: bool,
+    /// Tentara yang tugasnya bertempur, bukan pengintai atau tabib.
+    pub fighter: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BuildingLook {
+    pub model: usize,
+    pub size: f32,
+    pub height: f32,
+    /// Jari-jari wilayah di zaman pertama, hanya untuk Balai Kota.
+    pub territory: Option<f32>,
+}
+
+/// Warna satu pemain dalam ruang linear, dan pola panjinya.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Team {
+    pub colour: [f32; 3],
+    pub pattern: f32,
+    pub hex: u32,
+}
+
+/// Model benda selain unit dan bangunan.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Props {
+    pub trees: [usize; 3],
+    pub palm: usize,
+    pub metal: usize,
+    pub gold: usize,
+    pub game: usize,
+    pub rock: usize,
+    pub arrow: usize,
+    pub bolt: usize,
+    pub rubble: usize,
+}
+
+/// Semua yang perlu diketahui tampilan tentang isi permainan.
+#[derive(Debug, Clone)]
+pub struct Looks {
+    pub(crate) units: Vec<Option<UnitLook>>,
+    pub(crate) buildings: Vec<BuildingLook>,
+    pub(crate) skeletons: Vec<Skeleton>,
+    pub(crate) teams: Vec<Team>,
+    pub(crate) props: Props,
+    pub(crate) models: usize,
+    pub(crate) territory_per_age: f32,
+}
+
+impl Looks {
+    /// Kosong kalau paket seni tidak cocok dengan data permainan.
+    #[must_use]
+    pub fn new(data: &GameData, art: &ArtPack) -> Option<Self> {
+        let size = |thousandths: u16| f32::from(thousandths) / 1000.0;
+        let units = data.units.iter().map(|unit| {
+            let model = art.model(&format!("unit-{}", unit.id))?;
+            let shape = &art.models[model];
+            Some(UnitLook {
+                model,
+                skeleton: shape.skeleton?.into(),
+                sprite: shape.sprite?,
+                radius: data.stats(unit.class)?.radius as f32 / 1000.0,
+                height: size(shape.height).min(1.7),
+                soldier: unit.class != UnitClass::Civ,
+                fighter: !matches!(unit.class, UnitClass::Civ | UnitClass::Sup),
+            })
+        });
+        let buildings = BuildingKind::ALL.iter().map(|kind| {
+            let model = art.model(&format!("building-{}", kind.id()))?;
+            Some(BuildingLook {
+                model,
+                size: f32::from(data.building(*kind)?.size),
+                height: size(art.models[model].height),
+                territory: (*kind == BuildingKind::TownCenter).then_some(data.rules.territory_radius as f32),
+            })
+        });
+        let prop = |id: &str| art.model(&format!("prop-{id}"));
+        Some(Self {
+            units: units.collect(),
+            buildings: buildings.collect::<Option<_>>()?,
+            skeletons: art.skeletons.clone(),
+            teams: art
+                .players
+                .iter()
+                .map(|look| Team { colour: linear(look.colour), pattern: look.pattern.into(), hex: look.colour })
+                .collect(),
+            props: Props {
+                trees: [prop("tree-1")?, prop("tree-2")?, prop("tree-3")?],
+                palm: prop("palm")?,
+                metal: prop("metal")?,
+                gold: prop("gold")?,
+                game: prop("game")?,
+                rock: prop("rock")?,
+                arrow: prop("arrow")?,
+                bolt: prop("bolt")?,
+                rubble: prop("rubble")?,
+            },
+            models: art.models.len(),
+            territory_per_age: data.rules.territory_per_age as f32,
+        })
+    }
+
+    pub(crate) fn unit(&self, kind: u8) -> Option<&UnitLook> {
+        self.units.get(usize::from(kind))?.as_ref()
+    }
+
+    pub(crate) fn team(&self, owner: u8) -> Team {
+        self.teams[usize::from(owner) % self.teams.len()]
+    }
+}
+
+/// Dua baris pose yang dicampur, untuk waktu 0 sampai 1 di dalam klip.
+pub(crate) fn pose(rows: ClipRows, time: f32) -> [f32; 3] {
+    let count = f32::from(rows.frames.max(1));
+    let (at, last) =
+        if rows.loops { (time.fract() * count, count) } else { (time.min(1.0) * (count - 1.0), count - 1.0) };
+    let first = at.floor().min(count - 1.0);
+    let next = if rows.loops { (first + 1.0) % last } else { (first + 1.0).min(last) };
+    let base = f32::from(rows.first);
+    [base + first, base + next, at - first]
+}
+
+/// Kolom gambar datar untuk arah hadap dan pose.
+pub(crate) fn sprite_column(yaw: f32, stepping: bool) -> f32 {
+    let turns = SPRITE_TURNS as f32;
+    let turn = (yaw / std::f32::consts::TAU * turns).round().rem_euclid(turns);
+    let pose = if stepping { SPRITE_POSES as f32 - 1.0 } else { 0.0 };
+    turn + pose * turns
+}
+
+/// Warna sRGB menjadi linear.
+pub(crate) fn linear(hex: u32) -> [f32; 3] {
+    [16, 8, 0].map(|shift| {
+        let value = ((hex >> shift) & 0xff) as f32 / 255.0;
+        if value <= 0.040_45 { value / 12.92 } else { ((value + 0.055) / 1.055).powf(2.4) }
+    })
+}
+
+/// Menyatukan dua tingkat detail dalam satu pasang buffer. Nomor titiknya langsung dihitung dari awal
+/// buffer, karena WebGL2 tidak mengenal `base_vertex`.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[must_use]
+pub(crate) fn join_levels(meshes: &[MeshArt; 2]) -> (Vec<u8>, Vec<u16>, [(u32, u32); 2]) {
+    let mut levels = [(0, 0); 2];
+    let (mut vertices, mut indices) = (Vec::new(), Vec::new());
+    for (level, mesh) in levels.iter_mut().zip(meshes) {
+        let base = u16::try_from(vertices.len() / VERTEX_BYTES).expect("satu model jauh di bawah 65.536 titik");
+        *level = (indices.len() as u32, mesh.indices.len() as u32);
+        vertices.extend(&mesh.vertices);
+        indices.extend(mesh.indices.iter().map(|index| base + index));
+    }
+    (vertices, indices, levels)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seni_7_looping_clip_closes_and_single_clip_stops() {
+        let walk = ClipRows { first: 10, frames: 4, loops: true };
+        assert_eq!(pose(walk, 0.0), [10.0, 11.0, 0.0]);
+        assert_eq!(pose(walk, 0.875), [13.0, 10.0, 0.5]);
+        let fall = ClipRows { first: 20, frames: 5, loops: false };
+        assert_eq!(pose(fall, 1.0), [24.0, 24.0, 0.0]);
+        assert_eq!(pose(fall, 7.0), [24.0, 24.0, 0.0]);
+    }
+
+    #[test]
+    fn seni_8_flat_picture_follows_the_facing() {
+        assert_eq!(sprite_column(0.0, false), 0.0);
+        assert_eq!(sprite_column(std::f32::consts::FRAC_PI_2, false), 2.0);
+        assert_eq!(sprite_column(-std::f32::consts::FRAC_PI_2, true), 14.0);
+    }
+}

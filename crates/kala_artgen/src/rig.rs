@@ -49,6 +49,9 @@ impl Rig {
                 return Err(ArtError::new(&self.id, format!("klip menggerakkan tulang {} yang tidak ada", track.bone)));
             }
         }
+        if self.stride.iter().any(|stride| *stride < 0.1) {
+            return Err(ArtError::new(&self.id, "stride belum diisi"));
+        }
         match self.rest.iter().find(|(bone, _)| self.bone(bone).is_none()) {
             Some((bone, _)) => Err(ArtError::new(&self.id, format!("rest menyebut tulang {bone} yang tidak ada"))),
             None => Ok(()),
@@ -103,7 +106,7 @@ impl Rig {
                 poses.extend(pose.iter().flat_map(|mat| mat.0.iter().flatten().map(|value| half(*value))));
             }
         }
-        Ok(Skeleton { id: self.id.clone(), clips })
+        Ok(Skeleton { id: self.id.clone(), stride: self.stride, clips })
     }
 }
 
@@ -130,6 +133,7 @@ mod tests {
         };
         let rig = Rig {
             id: "uji".into(),
+            stride: [1.0; 2],
             base: String::new(),
             moved: Vec::new(),
             bones: vec![bone("root", ""), bone("right", "root"), bone("left", "root")],

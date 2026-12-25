@@ -4,6 +4,7 @@
 [
     (
         id: "human",
+        stride: (1.1, 1.9),
         bones: [
             (id: "root", at: (0.0, 0.0, 0.0)),
             (id: "hips", parent: "root", at: (0.0, 0.54, 0.0)),
@@ -120,6 +121,7 @@
     ),
     (
         id: "horse",
+        stride: (2.0, 3.4),
         bones: [
             (id: "root", at: (0.0, 0.0, 0.0)),
             (id: "hips", parent: "root", at: (0.0, 0.86, -0.4)),
@@ -166,7 +168,7 @@
                 (bone: "hindshin.R", like: ("foreshin.R", 0.75)),
                 (bone: "hind.L", like: ("fore.R", 0.25)),
                 (bone: "hindshin.L", like: ("foreshin.R", 0.25)),
-                (bone: "wheel", spin: 60.0),
+                (bone: "wheel", spin: 360.0),
             ]),
             (seconds: 0.6, tracks: [
                 (bone: "root", turn: [(0.0, (5.0, 0.0, 0.0)), (0.5, (-5.0, 0.0, 0.0))], shift: [(0.0, (0.0, 0.0, 0.0)), (0.3, (0.0, 0.1, 0.0)), (0.6, (0.0, 0.02, 0.0))]),
@@ -181,7 +183,7 @@
                 (bone: "hind.L", like: ("fore.R", 0.38)),
                 (bone: "hindshin.L", like: ("foreshin.R", 0.38)),
                 (bone: "rider", turn: [(0.0, (12.0, 0.0, 0.0)), (0.5, (18.0, 0.0, 0.0))]),
-                (bone: "wheel", spin: 120.0),
+                (bone: "wheel", spin: 540.0),
             ]),
             (seconds: 1.0, tracks: [
                 (bone: "root", shift: [(0.0, (0.0, 0.0, 0.08)), (0.35, (0.0, 0.0, 0.0))]),
@@ -226,6 +228,7 @@
     (
         // Alat beroda dengan dua awak. Awak kanan memakai akhiran .R dan awak kiri .L.
         id: "wheeled",
+        stride: (1.0, 1.0),
         bones: [
             (id: "root", at: (0.0, 0.0, 0.0)),
             (id: "body", parent: "root", at: (0.0, 0.45, 0.0)),
@@ -262,8 +265,8 @@
             ]),
             (seconds: 1.0, tracks: [
                 (bone: "body", shift: [(0.0, (0.0, 0.0, 0.0)), (0.5, (0.0, 0.015, 0.0))]),
-                (bone: "wheel.R", spin: 60.0),
-                (bone: "wheel.L", spin: 60.0),
+                (bone: "wheel.R", spin: 180.0),
+                (bone: "wheel.L", spin: 180.0),
                 (bone: "chest.R", turn: [(0.0, (22.0, 0.0, 0.0))]),
                 (bone: "chest.L", turn: [(0.0, (22.0, 0.0, 0.0))]),
                 (bone: "arms.R", turn: [(0.0, (-86.0, 0.0, 0.0))]),
@@ -278,8 +281,8 @@
                 (bone: "shinin.L", like: ("shinout.R", 0.1)),
             ]),
             (seconds: 0.8, tracks: [
-                (bone: "wheel.R", spin: 60.0),
-                (bone: "wheel.L", spin: 60.0),
+                (bone: "wheel.R", spin: 180.0),
+                (bone: "wheel.L", spin: 180.0),
                 (bone: "chest.R", turn: [(0.0, (26.0, 0.0, 0.0))]),
                 (bone: "chest.L", turn: [(0.0, (26.0, 0.0, 0.0))]),
                 (bone: "arms.R", turn: [(0.0, (-86.0, 0.0, 0.0))]),

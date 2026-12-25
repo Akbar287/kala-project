@@ -1,13 +1,16 @@
-//! Renderer Kala. Hanya mengenal `Snapshot`, tidak mengenal simulasi.
+//! Renderer Kala. Hanya mengenal `Snapshot`, data tampilan, dan paket seni, tidak mengenal simulasi.
 
 mod camera;
 #[cfg(target_arch = "wasm32")]
 mod gpu;
-mod mesh;
+mod ground;
+mod look;
+mod pick;
 mod scene;
 
 pub use camera::{Bounds, Camera};
 #[cfg(target_arch = "wasm32")]
 pub use gpu::{Gpu, GpuError, Marker};
-pub use mesh::{Mesh, Model};
-pub use scene::{Frame, Instances, Scene};
+pub use ground::Ground;
+pub use look::Looks;
+pub use scene::{Frame, Ghost, INSTANCE_FLOATS, SHAPE_FLOATS, SPRITE_FLOATS, Scene};

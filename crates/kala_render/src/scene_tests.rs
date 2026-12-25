@@ -1,0 +1,214 @@
+use super::*;
+use kala_data::{BuildingView, GameData, SnapshotHeader, SnapshotWriter};
+
+fn looks() -> Looks {
+    let data = GameData::shipped();
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/art/");
+    let read = |file: &str| Ok::<_, kala_artgen::ArtError>(std::fs::read_to_string(format!("{folder}{file}")).unwrap());
+    let art = kala_artgen::load(read).unwrap().build(&data).unwrap();
+    Looks::new(&data, &art).unwrap()
+}
+
+struct Stage {
+    scene: Scene,
+    ground: Ground,
+    camera: Camera,
+    frame: Frame,
+}
+
+impl Stage {
+    fn new() -> Self {
+        let looks = looks();
+        let mut camera = Camera::new(128);
+        camera.resize(1600.0, 900.0);
+        camera.look_at(20.0, 20.0);
+        let ground = Ground::new(&looks, 128, &[0; 128 * 128], &[0; 128 * 128]);
+        Self { scene: Scene::new(looks), ground, camera, frame: Frame::default() }
+    }
+
+    fn send(&mut self, now: f64, units: &[UnitView], buildings: &[BuildingView], events: &[[u32; 5]]) {
+        let mut out = Vec::new();
+        let mut writer = SnapshotWriter::begin(&mut out, SnapshotHeader::default());
+        units.iter().for_each(|unit| writer.unit(unit));
+        buildings.iter().for_each(|building| writer.building(building));
+        events.iter().for_each(|event| writer.event(*event));
+        writer.finish(&[]);
+        self.scene.receive(&out, now, &mut self.ground).unwrap();
+    }
+
+    fn draw(&mut self, now: f64, elapsed: f32) {
+        self.scene.build(now, elapsed, &self.camera, &mut self.ground, &mut self.frame);
+    }
+
+    /// Daftar benda untuk unit jenis pertama.
+    fn list(&self) -> &[f32] {
+        &self.frame.models[self.scene.looks.unit(0).unwrap().model]
+    }
+
+    fn drawn_x(&mut self, now: f64) -> f32 {
+        self.draw(now, 0.016);
+        assert_eq!(self.list().len(), INSTANCE_FLOATS);
+        self.list()[0]
+    }
+}
+
+fn unit(id: EntityId, x: i32, y: i32) -> UnitView {
+    UnitView { id: id.0, x: x * TILE, y: y * TILE, hp: 255, face: [127, 0], ..UnitView::default() }
+}
+
+#[test]
+fn kep_4_motion_is_smooth_between_ticks() {
+    let (id, mut stage) = (EntityId::new(3, 0), Stage::new());
+    stage.send(0.0, &[unit(id, 10, 20)], &[], &[]);
+    assert_eq!(stage.drawn_x(0.0), 10.0);
+    stage.send(100.0, &[unit(id, 12, 20)], &[], &[]);
+    assert_eq!(stage.drawn_x(100.0), 10.0);
+    assert_eq!(stage.drawn_x(150.0), 11.0);
+    assert_eq!(stage.drawn_x(200.0), 12.0);
+    assert_eq!(stage.drawn_x(900.0), 12.0, "berhenti di posisi terakhir kalau snapshot terlambat");
+}
+
+#[test]
+fn kep_4_late_snapshot_continues_from_the_drawn_position() {
+    let (id, mut stage) = (EntityId::new(0, 0), Stage::new());
+    stage.send(0.0, &[unit(id, 10, 20)], &[], &[]);
+    stage.send(100.0, &[unit(id, 12, 20)], &[], &[]);
+    assert_eq!(stage.drawn_x(150.0), 11.0);
+    stage.send(150.0, &[unit(id, 14, 20)], &[], &[]);
+    assert_eq!(stage.drawn_x(150.0), 11.0);
+}
+
+#[test]
+fn tek_6_reused_slot_does_not_slide_from_the_old_unit() {
+    let mut stage = Stage::new();
+    stage.send(0.0, &[unit(EntityId::new(0, 0), 10, 20)], &[], &[]);
+    stage.send(100.0, &[unit(EntityId::new(0, 1), 25, 20)], &[], &[]);
+    assert_eq!(stage.drawn_x(100.0), 25.0);
+}
+
+#[test]
+fn tek_14_units_outside_the_view_are_not_drawn() {
+    let mut stage = Stage::new();
+    stage.send(0.0, &[unit(EntityId::new(0, 0), 120, 120)], &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert!(stage.list().is_empty());
+}
+
+#[test]
+fn seni_8_far_zoom_uses_flat_pictures() {
+    let mut stage = Stage::new();
+    stage.send(0.0, &[unit(EntityId::new(0, 0), 20, 20)], &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert_eq!((stage.frame.level, stage.frame.sprites.len()), (0, 0));
+    stage.camera.zoom(1.4, 800.0, 450.0);
+    stage.draw(0.0, 0.016);
+    assert_eq!((stage.frame.level, stage.frame.sprites.len()), (1, 0));
+    stage.camera.zoom(100.0, 800.0, 450.0);
+    stage.draw(0.0, 0.016);
+    assert_eq!(stage.frame.sprites.len(), SPRITE_FLOATS);
+    assert!(stage.list().is_empty());
+}
+
+#[test]
+fn seni_7_swing_lands_when_the_simulation_hits() {
+    let (id, mut stage) = (EntityId::new(0, 0), Stage::new());
+    let fighting = |phase| UnitView { clip: Clip::Melee as u8, phase, ..unit(id, 20, 20) };
+    stage.send(0.0, &[fighting(200)], &[], &[]);
+    stage.draw(1000.0, 1.0);
+    // Pukulan baru: fase kembali ke 0, dan animasinya maju ke awal klip, bukan mundur.
+    stage.send(1000.0, &[fighting(0)], &[], &[]);
+    stage.draw(1100.0, 0.1);
+    let look = *stage.scene.looks.unit(0).unwrap();
+    let first = stage.scene.looks.skeletons[look.skeleton].clips[Clip::Melee as usize].first;
+    assert_eq!(stage.list()[8], f32::from(first));
+}
+
+#[test]
+fn tmp_9_fallen_unit_lies_down_then_fades_away() {
+    let mut stage = Stage::new();
+    let look = u32::from_le_bytes([0, 1, 127, 0]);
+    let at = (20 * TILE).cast_unsigned();
+    stage.send(0.0, &[], &[], &[[event::FELL.into(), at, at, look, 0]]);
+    stage.draw(0.0, 0.5);
+    assert_eq!(stage.list().len(), INSTANCE_FLOATS);
+    assert_eq!(stage.list()[11].fract(), 0.0);
+    stage.draw(0.0, 3.4);
+    assert!(stage.list()[11].fract() > 0.0, "mulai memudar");
+    stage.draw(0.0, 1.0);
+    assert!(stage.list().is_empty());
+}
+
+#[test]
+fn ui_3_picking_prefers_units_and_soldiers() {
+    let mut stage = Stage::new();
+    let kind = |id: &str| GameData::shipped().units.iter().position(|unit| unit.id == id).unwrap() as u8;
+    let (worker, soldier) = (EntityId::new(0, 0), EntityId::new(1, 0));
+    let house = BuildingView { id: 1 << 19, x: 24, y: 19, kind: 1, built: 255, hp: 255, ..BuildingView::default() };
+    let units = [
+        UnitView { kind: kind("worker"), ..unit(worker, 18, 20) },
+        UnitView { kind: kind("clubman"), ..unit(soldier, 21, 20) },
+        UnitView { kind: kind("clubman"), owner: 1, ..unit(EntityId::new(2, 0), 21, 21) },
+    ];
+    stage.send(0.0, &units, &[house], &[]);
+    stage.draw(0.0, 0.016);
+    let (scene, camera) = (&stage.scene, &stage.camera);
+    let [x, y] = camera.project([21.0, 0.5, 20.0]).unwrap();
+    assert_eq!(scene.pick(camera, x, y), soldier.0);
+    let [x, y] = camera.project([25.0, 0.3, 20.0]).unwrap();
+    assert_eq!(scene.pick(camera, x, y), house.id);
+    assert_eq!(scene.pick(camera, 5.0, 5.0), 0);
+    assert_eq!(scene.pick_box(camera, 0, [1600.0, 900.0], [0.0, 0.0]), [soldier.0]);
+    let [x, y] = camera.project([18.0, 0.5, 20.0]).unwrap();
+    assert_eq!(scene.pick_box(camera, 0, [x - 20.0, y - 20.0], [x + 20.0, y + 20.0]), [worker.0]);
+    assert_eq!(scene.army(1).len(), 1);
+}
+
+/// Pemain memulai dengan enam pekerja dan satu pengintai. Kotak pilih harus mengambil pekerjanya.
+#[test]
+fn ui_3_a_scout_does_not_push_workers_out_of_the_box() {
+    let mut stage = Stage::new();
+    let kind = |id: &str| GameData::shipped().units.iter().position(|unit| unit.id == id).unwrap() as u8;
+    let ids = [0, 1, 2].map(|slot| EntityId::new(slot, 0));
+    let everything = |stage: &Stage| stage.scene.pick_box(&stage.camera, 0, [0.0, 0.0], [1600.0, 900.0]);
+    let mut units = vec![
+        UnitView { kind: kind("worker"), ..unit(ids[0], 18, 20) },
+        UnitView { kind: kind("scout"), ..unit(ids[1], 20, 20) },
+    ];
+    stage.send(0.0, &units, &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert_eq!(everything(&stage), [ids[0].0]);
+    units.push(UnitView { kind: kind("clubman"), ..unit(ids[2], 21, 20) });
+    stage.send(100.0, &units, &[], &[]);
+    stage.draw(200.0, 0.016);
+    assert_eq!(everything(&stage), [ids[1].0, ids[2].0], "pendukung ikut bersama petarung");
+}
+
+#[test]
+fn peta_exhausted_deposit_disappears() {
+    let mut stage = Stage::new();
+    let mut deposits = [0; 128 * 128];
+    deposits[20 * 128 + 20] = 2;
+    stage.ground = Ground::new(&stage.scene.looks, 128, &[0; 128 * 128], &deposits);
+    let trees = |stage: &Stage| {
+        let models = stage.scene.looks.props.trees;
+        models.iter().map(|model| stage.frame.models[*model].len()).sum::<usize>()
+    };
+    stage.send(0.0, &[], &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert_eq!(trees(&stage), INSTANCE_FLOATS);
+    stage.send(100.0, &[], &[], &[[event::GROUND.into(), 20 * 128 + 20, 0, 0, 0]]);
+    stage.draw(100.0, 0.016);
+    assert_eq!(trees(&stage), 0);
+}
+
+#[test]
+fn seni_8_levels_share_one_buffer_without_a_base_vertex() {
+    let mesh = |points: usize, indices: &[u16]| kala_data::MeshArt {
+        vertices: vec![0; points * kala_data::VERTEX_BYTES],
+        indices: indices.to_vec(),
+    };
+    let (vertices, indices, levels) = crate::look::join_levels(&[mesh(4, &[0, 1, 3]), mesh(3, &[0, 2, 1])]);
+    assert_eq!(vertices.len(), 7 * kala_data::VERTEX_BYTES);
+    assert_eq!(indices, [0, 1, 3, 4, 6, 5]);
+    assert_eq!(levels, [(0, 3), (3, 3)]);
+}

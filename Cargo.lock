@@ -331,6 +331,7 @@ name = "kala_render"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "kala_artgen",
  "kala_data",
  "thiserror",
  "web-sys",

@@ -1,88 +1,203 @@
 //! Mengubah snapshot 10 kali per detik menjadi gerak halus di setiap frame.
 
-use crate::{Bounds, Model, mesh::linear};
-use kala_data::{EntityId, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitClass};
+use crate::look::{UnitLook, pose, sprite_column};
+use crate::{Bounds, Camera, Ground, Looks};
+use kala_data::{Clip, EntityId, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event};
 
-/// Jumlah angka per benda: posisi 3, ukuran 1, arah 2, langkah 2, warna 3, terang 1.
-pub const INSTANCE_FLOATS: usize = 12;
+/// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
+pub const INSTANCE_FLOATS: usize = 16;
+/// Jumlah angka per gambar datar: posisi 2, petak gambar 2, warna 3, terang 1.
+pub const SPRITE_FLOATS: usize = 8;
+/// Jumlah angka per bentuk datar: posisi dan jenis 4, ukuran dan isian 4, warna 4.
+pub const SHAPE_FLOATS: usize = 12;
+
 const TICK_MS: f64 = 1000.0 / TICKS_PER_SECOND as f64;
-/// Panjang satu siklus langkah kaki, dalam petak.
-const STRIDE: f32 = 1.3;
+/// Perpindahan klip dihaluskan selama ini, dalam detik.
+const BLEND: f32 = 0.16;
+/// Unit yang gugur rebah, diam sebentar, lalu memudar (`TMP-9`).
+const REST: f32 = 2.2;
+const FADE: f32 = 1.0;
+const CLIP_SECONDS: f32 = 1.0 / kala_data::CLIP_FPS as f32;
+/// Tinggi unit di layar yang memisahkan ketiga tingkat detail, dalam piksel (`SENI-8`).
+const DETAIL: [f32; 2] = [36.0, 16.0];
+/// Unit rujukan setinggi ini, dalam petak.
+const BODY: f32 = 1.2;
 
-/// Warna pemain. Daftar lengkap 12 warna beserta pola panjinya menyusul di M1 (`UI-4`).
-const PLAYER_COLOURS: [u32; 4] = [0x0026_6fc4, 0x00d5_4a2b, 0x00e8_b321, 0x0021_9a7a];
+/// Jenis bentuk datar, sama dengan di shader.
+mod shape {
+    pub const SHADOW: f32 = 0.0;
+    pub const BOX_SHADOW: f32 = 1.0;
+    pub const RING: f32 = 2.0;
+    pub const FRAME: f32 = 3.0;
+    pub const PROGRESS: f32 = 4.0;
+    pub const BAR: f32 = 10.0;
+}
 
-/// Data benda untuk satu model, siap dikirim ke GPU.
-#[derive(Debug, Clone, Default)]
-pub struct Instances(pub Vec<f32>);
+/// Cara shader mewarnai satu benda.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Mode {
+    /// Menggelap di dalam kabut.
+    Fogged,
+    Clear,
+    GhostAllowed,
+    GhostBlocked,
+}
 
-impl Instances {
-    #[must_use]
-    pub const fn count(&self) -> usize {
-        self.0.len() / INSTANCE_FLOATS
+/// Satu benda yang akan digambar.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Placed {
+    pub at: [f32; 3],
+    pub scale: f32,
+    pub yaw: f32,
+    pub rise: f32,
+    pub light: f32,
+    pub pose: [f32; 3],
+    pub mode: Mode,
+    /// 0 utuh, mendekati 1 hilang.
+    pub fade: f32,
+    pub colour: [f32; 3],
+    pub pattern: f32,
+}
+
+impl Placed {
+    pub fn new([x, y]: [f32; 2]) -> Self {
+        Self {
+            at: [x, 0.0, y],
+            scale: 1.0,
+            yaw: 0.0,
+            rise: 1.0,
+            light: 1.0,
+            pose: [0.0; 3],
+            mode: Mode::Fogged,
+            fade: 0.0,
+            colour: [1.0; 3],
+            pattern: 0.0,
+        }
     }
 
-    fn push(&mut self, position: [f32; 2], scale: f32, yaw: f32, step: [f32; 2], colour: [f32; 3], light: f32) {
-        let (sin, cos) = yaw.sin_cos();
-        let [r, g, b] = colour;
-        self.0.extend([position[0], 0.0, position[1], scale, cos, sin, step[0], step[1], r, g, b, light]);
+    pub fn write(&self, list: &mut Vec<f32>) {
+        let ([x, y, z], (sin, cos)) = (self.at, self.yaw.sin_cos());
+        let ([a, b, mix], [red, green, blue]) = (self.pose, self.colour);
+        let mode = f32::from(self.mode as u8) + self.fade.clamp(0.0, 0.99);
+        list.extend([x, y, z, self.scale, cos, sin, self.rise, self.light, a, b, mix, mode]);
+        list.extend([red, green, blue, self.pattern]);
     }
 }
 
-/// Benda bergerak untuk satu frame.
+/// Bayangan bangunan yang akan didirikan.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Ghost {
+    pub kind: u8,
+    /// Petak sudut kiri atas.
+    pub x: i32,
+    pub y: i32,
+    pub allowed: bool,
+}
+
+/// Isi satu frame, siap dikirim ke GPU.
 #[derive(Debug, Clone, Default)]
 pub struct Frame {
-    pub infantry: Instances,
-    pub cavalry: Instances,
+    /// Satu daftar per model. Daftar benda diam hanya berubah kalau `statics` benar.
+    pub models: Vec<Vec<f32>>,
+    pub statics: bool,
+    /// Tingkat detail model: 0 dekat, 1 sedang. Tingkat ketiga memakai `sprites`.
+    pub level: usize,
+    pub sprites: Vec<f32>,
+    /// Bayangan, cincin, dan bingkai di tanah.
+    pub shapes: Vec<f32>,
+    /// Bar HP, digambar paling akhir.
+    pub bars: Vec<f32>,
+    pub fog_changed: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
-struct UnitView {
+struct Motion {
     id: Option<u32>,
-    class: u8,
-    owner: u8,
     from: [f32; 2],
     to: [f32; 2],
     drawn: [f32; 2],
     yaw: f32,
     yaw_target: f32,
-    phase: f32,
-    swing: f32,
+    clip: u8,
+    /// Lama klip ini berjalan, dalam detik.
+    clip_age: f32,
+    /// Baris pose terakhir dari klip sebelumnya.
+    last_row: f32,
+    row: f32,
+    /// Bagian siklus langkah yang sudah ditempuh.
+    cycle: f32,
+    phase: [f32; 2],
+    hp: u8,
+    hurt: f32,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Copy)]
+struct Fallen {
+    kind: u8,
+    owner: u8,
+    at: [f32; 2],
+    yaw: f32,
+    age: f32,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Flying {
+    from: [f32; 2],
+    to: [f32; 2],
+    heavy: bool,
+    age: f32,
+    seconds: f32,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Ruin {
+    kind: u8,
+    owner: u8,
+    at: [f32; 2],
+    age: f32,
+}
+
+#[derive(Debug)]
 pub struct Scene {
+    looks: Looks,
     snapshot: Snapshot,
     received_at: f64,
     /// Satu baris per slot entitas.
-    views: Vec<UnitView>,
+    motions: Vec<Motion>,
+    /// Terurut, supaya pencariannya cepat.
+    selected: Vec<u32>,
+    ghost: Option<Ghost>,
+    fallen: Vec<Fallen>,
+    flying: Vec<Flying>,
+    ruins: Vec<Ruin>,
+}
+
+fn position(value: u32) -> f32 {
+    value.cast_signed() as f32 / TILE as f32
+}
+
+fn heading(x: i8, y: i8) -> f32 {
+    f32::from(x).atan2(f32::from(y))
 }
 
 impl Scene {
-    /// Menerima snapshot baru. Gerak dilanjutkan dari posisi yang sedang tampil, jadi kedatangan
-    /// yang tidak rata tidak membuat unit tersentak.
-    pub fn receive(&mut self, bytes: &[u8], now: f64) -> Result<(), SnapshotError> {
-        self.snapshot.read(bytes)?;
-        self.received_at = now;
-        let snapshot = &self.snapshot;
-        let highest = snapshot.ids.iter().map(|id| EntityId(*id).slot() as usize + 1).max().unwrap_or(0);
-        if self.views.len() < highest {
-            self.views.resize(highest, UnitView::default());
+    #[must_use]
+    pub fn new(looks: Looks) -> Self {
+        Self {
+            looks,
+            snapshot: Snapshot::default(),
+            received_at: 0.0,
+            motions: Vec::new(),
+            selected: Vec::new(),
+            ghost: None,
+            fallen: Vec::new(),
+            flying: Vec::new(),
+            ruins: Vec::new(),
         }
-        for (index, &id) in snapshot.ids.iter().enumerate() {
-            let [class, owner, face_x, face_y] = snapshot.looks[index];
-            let to = [snapshot.x[index], snapshot.y[index]].map(|value| value as f32 / TILE as f32);
-            let yaw = f32::from(face_x.cast_signed()).atan2(f32::from(face_y.cast_signed()));
-            let view = &mut self.views[EntityId(id).slot() as usize];
-            if view.id == Some(id) {
-                (view.from, view.to, view.yaw_target) = (view.drawn, to, yaw);
-            } else {
-                *view = UnitView { id: Some(id), from: to, to, drawn: to, yaw, yaw_target: yaw, ..*view };
-                view.phase = (id % 16) as f32 / 16.0;
-            }
-            (view.class, view.owner) = (class, owner);
-        }
-        Ok(())
+    }
+
+    pub(crate) const fn looks(&self) -> &Looks {
+        &self.looks
     }
 
     #[must_use]
@@ -90,51 +205,390 @@ impl Scene {
         &self.snapshot
     }
 
-    /// Menyusun semua unit yang terlihat pada waktu `now`. `elapsed` adalah lama frame dalam detik.
-    pub fn build(&mut self, now: f64, elapsed: f32, visible: &Bounds, frame: &mut Frame) {
-        frame.infantry.0.clear();
-        frame.cavalry.0.clear();
+    pub fn select(&mut self, ids: &[u32]) {
+        self.selected.clear();
+        self.selected.extend_from_slice(ids);
+        self.selected.sort_unstable();
+    }
+
+    pub const fn set_ghost(&mut self, ghost: Option<Ghost>) {
+        self.ghost = ghost;
+    }
+
+    /// Petak sudut kiri atas supaya bangunan ini berada di tengah satu titik.
+    #[must_use]
+    pub fn footprint(&self, kind: u8, at: [f32; 2]) -> Option<[i32; 2]> {
+        let look = self.looks.buildings.get(usize::from(kind))?;
+        Some(at.map(|value| (value - look.size / 2.0).round() as i32))
+    }
+
+    /// Unit yang ada di snapshot terakhir beserta rupa dan posisi tampilnya.
+    pub(crate) fn shown_units(&self) -> impl Iterator<Item = (u32, &UnitView, &UnitLook, [f32; 2])> {
+        self.snapshot.units.iter().filter_map(|unit| {
+            let motion = &self.motions[EntityId(unit.id).slot() as usize];
+            Some((unit.id, unit, self.looks.unit(unit.kind)?, motion.drawn))
+        })
+    }
+
+    /// Posisi tampil satu unit atau tengah satu bangunan.
+    #[must_use]
+    pub fn position_of(&self, id: u32) -> Option<[f32; 2]> {
+        let unit = self.shown_units().find(|(known, ..)| *known == id).map(|(.., at)| at);
+        unit.or_else(|| {
+            let building = self.snapshot.buildings.iter().find(|building| building.id == id)?;
+            let half = self.looks.buildings[usize::from(building.kind)].size / 2.0;
+            Some([f32::from(building.x) + half, f32::from(building.y) + half])
+        })
+    }
+
+    #[must_use]
+    pub fn owner_of(&self, id: u32) -> Option<u8> {
+        let unit = self.snapshot.units.iter().find(|unit| unit.id == id).map(|unit| unit.owner);
+        unit.or_else(|| self.snapshot.buildings.iter().find(|building| building.id == id).map(|found| found.owner))
+    }
+
+    /// Titik berwarna untuk peta mini: petak dan warna pemiliknya. Bangunan digambar lebih dulu.
+    pub fn dots(&self, size: u16) -> impl Iterator<Item = (usize, u32)> {
+        let width = usize::from(size);
+        let buildings = self.snapshot.buildings.iter().flat_map(move |building| {
+            let side = self.looks.buildings[usize::from(building.kind)].size as usize;
+            let hex = self.looks.team(building.owner).hex;
+            let (x, y) = (usize::from(building.x), usize::from(building.y));
+            (0..side * side).map(move |index| ((y + index / side) * width + x + index % side, hex))
+        });
+        let units = self.snapshot.units.iter().map(move |unit| {
+            let cell = |value: i32| (value / TILE).max(0) as usize;
+            (cell(unit.y) * width + cell(unit.x), self.looks.team(unit.owner).hex)
+        });
+        buildings.chain(units)
+    }
+
+    /// Menerima snapshot baru. Gerak dilanjutkan dari posisi yang sedang tampil, jadi kedatangan
+    /// yang tidak rata tidak membuat unit tersentak.
+    pub fn receive(&mut self, bytes: &[u8], now: f64, ground: &mut Ground) -> Result<(), SnapshotError> {
+        let first = self.received_at == 0.0 && self.snapshot.units.is_empty();
+        self.snapshot.read(bytes)?;
+        self.received_at = now;
+        if first {
+            ground.set_fog(&self.snapshot.fog);
+        }
+        let highest = self.snapshot.units.iter().map(|unit| EntityId(unit.id).slot() as usize + 1).max().unwrap_or(0);
+        if self.motions.len() < highest {
+            self.motions.resize(highest, Motion::default());
+        }
+        for unit in &self.snapshot.units {
+            let to = [unit.x, unit.y].map(|value| value as f32 / TILE as f32);
+            let yaw = heading(unit.face[0], unit.face[1]);
+            let phase = f32::from(unit.phase) / 255.0;
+            let motion = &mut self.motions[EntityId(unit.id).slot() as usize];
+            if motion.id == Some(unit.id) {
+                (motion.from, motion.to, motion.yaw_target) = (motion.drawn, to, yaw);
+                // Ayunan baru mulai lagi dari nol, jadi dianggap maju melewati satu.
+                let before = motion.phase[1].fract();
+                motion.phase = [before, if phase < before { phase + 1.0 } else { phase }];
+                if motion.clip != unit.clip {
+                    (motion.clip, motion.clip_age, motion.last_row) = (unit.clip, 0.0, motion.row);
+                }
+                if unit.hp < motion.hp {
+                    motion.hurt = 0.0;
+                }
+            } else {
+                let offset = (unit.id % 16) as f32 / 16.0;
+                *motion = Motion {
+                    id: Some(unit.id),
+                    from: to,
+                    to,
+                    drawn: to,
+                    yaw,
+                    yaw_target: yaw,
+                    clip: unit.clip,
+                    clip_age: 1.0 + offset * 3.0,
+                    cycle: offset,
+                    phase: [phase; 2],
+                    hurt: f32::MAX,
+                    ..Motion::default()
+                };
+            }
+            motion.hp = unit.hp;
+        }
+        for [kind, a, b, c, d] in &self.snapshot.events {
+            match *kind as u8 {
+                event::SHOT => {
+                    let (from, to) = ([position(*a), position(*b)], [position(*c), position(*d)]);
+                    let heavy = kind >> 8 & 1 == 1;
+                    let seconds = (to[0] - from[0]).hypot(to[1] - from[1]) / if heavy { 16.0 } else { 20.0 };
+                    self.flying.push(Flying { from, to, heavy, age: 0.0, seconds: seconds.max(0.08) });
+                }
+                event::FELL => {
+                    let [kind, owner, face_x, face_y] = c.to_le_bytes();
+                    let yaw = heading(face_x.cast_signed(), face_y.cast_signed());
+                    self.fallen.push(Fallen { kind, owner, at: [position(*a), position(*b)], yaw, age: 0.0 });
+                }
+                event::COLLAPSE => {
+                    let [kind, owner, ..] = c.to_le_bytes();
+                    self.ruins.push(Ruin { kind, owner, at: [position(*a), position(*b)], age: 0.0 });
+                }
+                event::GROUND => ground.exhaust(*a),
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Menyusun semua yang terlihat pada waktu `now`. `elapsed` adalah lama frame dalam detik.
+    pub fn build(&mut self, now: f64, elapsed: f32, camera: &Camera, ground: &mut Ground, frame: &mut Frame) {
+        let visible = camera.visible();
+        let body = BODY * camera.pixels_per_tile();
+        frame.models.resize(self.looks.models, Vec::new());
+        frame.level = usize::from(body <= DETAIL[0]);
+        let flat = body < DETAIL[1];
+        for look in self.looks.units.iter().flatten() {
+            frame.models[look.model].clear();
+        }
+        for look in &self.looks.buildings {
+            frame.models[look.model].clear();
+        }
+        let props = self.looks.props;
+        for model in [props.arrow, props.bolt, props.rubble] {
+            frame.models[model].clear();
+        }
+        frame.sprites.clear();
+        frame.shapes.clear();
+        frame.bars.clear();
+        frame.statics = ground.arrange(&visible, &mut frame.models);
+        frame.fog_changed = ground.clear_fog(&self.snapshot.fog, elapsed);
+
+        self.build_buildings(&visible, frame);
+        self.build_units(now, elapsed, &visible, flat, frame);
+        self.build_effects(elapsed, &visible, flat, frame);
+        self.build_ghost(frame);
+    }
+
+    fn build_units(&mut self, now: f64, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
         let progress = ((now - self.received_at) / TICK_MS).clamp(0.0, 1.0) as f32;
         let turn = (elapsed * 10.0).min(1.0);
-        for id in &self.snapshot.ids {
-            let view = &mut self.views[EntityId(*id).slot() as usize];
-            let previous = view.drawn;
-            view.drawn = [0, 1].map(|axis| view.from[axis] + (view.to[axis] - view.from[axis]) * progress);
-            let moved = (view.drawn[0] - previous[0]).hypot(view.drawn[1] - previous[1]);
-            view.phase = (view.phase + moved / STRIDE).fract();
-            let walking = (view.to[0] - view.from[0]).hypot(view.to[1] - view.from[1]) > 0.02;
-            view.swing += (f32::from(u8::from(walking)) - view.swing) * turn;
-            view.yaw += shortest_turn(view.yaw, view.yaw_target) * turn;
-            if !visible.contains(view.drawn[0], view.drawn[1]) {
+        for unit in &self.snapshot.units {
+            let Some(look) = self.looks.unit(unit.kind) else { continue };
+            let skeleton = &self.looks.skeletons[look.skeleton];
+            let motion = &mut self.motions[EntityId(unit.id).slot() as usize];
+            let previous = motion.drawn;
+            motion.drawn = [0, 1].map(|axis| motion.from[axis] + (motion.to[axis] - motion.from[axis]) * progress);
+            let moved = (motion.drawn[0] - previous[0]).hypot(motion.drawn[1] - previous[1]);
+            let running = motion.clip == Clip::Run as u8;
+            motion.cycle = (motion.cycle + moved / skeleton.stride[usize::from(running)]).fract();
+            motion.clip_age += elapsed;
+            motion.hurt += elapsed;
+            motion.yaw += shortest_turn(motion.yaw, motion.yaw_target) * turn;
+            if !visible.contains(motion.drawn[0], motion.drawn[1]) {
                 continue;
             }
-            let list = if view.class == UnitClass::Cav as u8 { &mut frame.cavalry } else { &mut frame.infantry };
-            let colour = linear(PLAYER_COLOURS[usize::from(view.owner) % PLAYER_COLOURS.len()]);
-            let light = 0.94 + (*id % 7) as f32 * 0.02;
-            list.push(view.drawn, 1.0, view.yaw, [view.phase, view.swing], colour, light);
+            let at = motion.drawn;
+            let team = self.looks.team(unit.owner);
+            let light = 0.95 + (unit.id % 7) as f32 * 0.016;
+            let striding = motion.clip == Clip::Walk as u8 || running;
+            if flat {
+                let stepping = striding && motion.cycle < 0.5;
+                let [red, green, blue] = team.colour;
+                let column = sprite_column(motion.yaw, stepping);
+                frame.sprites.extend([at[0], at[1], column, look.sprite.into(), red, green, blue, light]);
+            } else {
+                let attacking = motion.clip == Clip::Melee as u8 || motion.clip == Clip::Shoot as u8;
+                let hurt = skeleton.clips[Clip::Hurt as usize];
+                let hurt_time = motion.hurt / (f32::from(hurt.frames) * CLIP_SECONDS);
+                let rows = skeleton.clips[usize::from(motion.clip).min(Clip::COUNT - 1)];
+                let mut rows = if attacking {
+                    pose(rows, motion.phase[0] + (motion.phase[1] - motion.phase[0]) * progress)
+                } else if striding {
+                    pose(rows, motion.cycle)
+                } else if hurt_time < 1.0 {
+                    pose(hurt, hurt_time)
+                } else {
+                    pose(rows, motion.clip_age / (f32::from(rows.frames) * CLIP_SECONDS))
+                };
+                motion.row = rows[0];
+                if motion.clip_age < BLEND {
+                    rows = [motion.last_row, rows[0], motion.clip_age / BLEND];
+                }
+                let mut placed = Placed::new(at);
+                (placed.yaw, placed.light, placed.pose, placed.mode) = (motion.yaw, light, rows, Mode::Clear);
+                (placed.colour, placed.pattern) = (team.colour, team.pattern);
+                placed.write(&mut frame.models[look.model]);
+                let radius = look.radius * 1.5 + 0.08;
+                shape_at(
+                    &mut frame.shapes,
+                    [at[0] + 0.1, 0.02, at[1] - 0.08],
+                    shape::SHADOW,
+                    [radius; 2],
+                    [0.0; 2],
+                    SHADE,
+                );
+            }
+            let selected = self.selected.binary_search(&unit.id).is_ok();
+            if selected {
+                let radius = look.radius + 0.16;
+                let colour = with_alpha(ring_colour(team.colour), 0.95);
+                shape_at(&mut frame.shapes, [at[0], 0.03, at[1]], shape::RING, [radius; 2], [0.09, 0.0], colour);
+            }
+            if selected || unit.hp < 255 {
+                let width = (look.radius * 1.3).max(0.36);
+                let fill = [f32::from(unit.hp) / 255.0, f32::from(unit.rank)];
+                let above = [at[0], look.height + 0.32, at[1]];
+                shape_at(&mut frame.bars, above, shape::BAR, [width, 0.06], fill, health_colour(fill[0]));
+            }
         }
     }
 
-    /// Menyebar batu dan pohon di petak yang terhalang. Hanya disusun sekali per peta.
-    #[must_use]
-    pub fn obstacles(size: u16, blocked: &[u8]) -> [(Model, Instances); 2] {
-        let (mut rocks, mut pines) = (Instances::default(), Instances::default());
-        for (index, _) in blocked.iter().enumerate().filter(|(_, blocked)| **blocked != 0) {
-            let (x, y) = (index % usize::from(size), index / usize::from(size));
-            // Cukup acak untuk hiasan, dan selalu sama untuk petak yang sama.
-            let noise = |salt: u32| {
-                let mixed = (index as u32 ^ salt).wrapping_mul(0x9e37_79b1);
-                ((mixed ^ (mixed >> 15)).wrapping_mul(0x85eb_ca77) >> 16) as f32 / 65_536.0
-            };
-            let position = [x as f32 + 0.35 + noise(1) * 0.3, y as f32 + 0.35 + noise(2) * 0.3];
-            let (yaw, light) = (noise(3) * std::f32::consts::TAU, 0.85 + noise(4) * 0.3);
-            // Satu gugusan memakai jenis yang sama, jadi terbaca sebagai hutan atau bukit batu.
-            let is_forest = ((x / 9) * 7 + (y / 9) * 13) % 5 != 0;
-            let list = if is_forest { &mut pines } else { &mut rocks };
-            list.push(position, 0.85 + noise(5) * 0.45, yaw, [0.0, 0.0], [1.0; 3], light);
+    fn build_buildings(&self, visible: &Bounds, frame: &mut Frame) {
+        for building in &self.snapshot.buildings {
+            let look = &self.looks.buildings[usize::from(building.kind)];
+            let half = look.size / 2.0;
+            let at = [f32::from(building.x) + half, f32::from(building.y) + half];
+            let team = self.looks.team(building.owner);
+            let ready = building.built == 255;
+            if let Some(radius) = look.territory.filter(|_| ready) {
+                // Batas wilayah, dengan garis putus-putus sewarna pemiliknya (`EKO-16`).
+                let radius = radius + self.looks.territory_per_age * (f32::from(building.age) - 1.0);
+                let dashes = (radius * 2.2).round();
+                let colour = with_alpha(team.colour, 0.55);
+                shape_at(&mut frame.shapes, [at[0], 0.015, at[1]], shape::RING, [radius; 2], [0.13, dashes], colour);
+            }
+            if !visible.contains(at[0], at[1]) {
+                continue;
+            }
+            let mut placed = Placed::new(at);
+            (placed.colour, placed.pattern) = (team.colour, team.pattern);
+            if !ready {
+                placed.rise = 0.12 + 0.88 * f32::from(building.built) / 255.0;
+            }
+            placed.write(&mut frame.models[look.model]);
+            let wide = half + 0.28;
+            shape_at(
+                &mut frame.shapes,
+                [at[0] + 0.16, 0.01, at[1] - 0.14],
+                shape::BOX_SHADOW,
+                [wide; 2],
+                [0.0; 2],
+                SHADE,
+            );
+            let selected = self.selected.binary_search(&building.id).is_ok();
+            if selected {
+                let colour = with_alpha(ring_colour(team.colour), 0.95);
+                let side = half + 0.14;
+                shape_at(&mut frame.shapes, [at[0], 0.03, at[1]], shape::FRAME, [side; 2], [0.1, 0.0], colour);
+            }
+            if building.capture > 0 {
+                let part = f32::from(building.capture) / 255.0;
+                let centre = [at[0], 0.04, at[1]];
+                shape_at(
+                    &mut frame.shapes,
+                    centre,
+                    shape::PROGRESS,
+                    [half + 0.9; 2],
+                    [0.3, part],
+                    [1.0, 0.75, 0.2, 0.9],
+                );
+            }
+            if selected || building.hp < 255 || !ready {
+                let fill = [f32::from(building.hp) / 255.0, 0.0];
+                let above = [at[0], look.height * placed.rise + 0.5, at[1]];
+                shape_at(&mut frame.bars, above, shape::BAR, [half * 0.8, 0.09], fill, health_colour(fill[0]));
+            }
         }
-        [(Model::Rock, rocks), (Model::Pine, pines)]
     }
+
+    fn build_effects(&mut self, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
+        let looks = &self.looks;
+        self.flying.retain_mut(|shot| {
+            shot.age += elapsed;
+            let part = shot.age / shot.seconds;
+            if part >= 1.0 {
+                return false;
+            }
+            let at = [0, 1].map(|axis| shot.from[axis] + (shot.to[axis] - shot.from[axis]) * part);
+            if visible.contains(at[0], at[1]) {
+                let mut placed = Placed::new(at);
+                // Lintasan melengkung: makin jauh sasarannya, makin tinggi.
+                let arc = shot.seconds * 1.6 * 4.0 * part * (1.0 - part);
+                placed.at[1] = 0.75 + arc;
+                placed.yaw = (shot.to[0] - shot.from[0]).atan2(shot.to[1] - shot.from[1]);
+                placed.mode = Mode::Clear;
+                placed.write(&mut frame.models[if shot.heavy { looks.props.bolt } else { looks.props.arrow }]);
+            }
+            true
+        });
+        self.fallen.retain_mut(|body| {
+            body.age += elapsed;
+            let Some(look) = looks.unit(body.kind) else { return false };
+            let clip = looks.skeletons[look.skeleton].clips[Clip::Fall as usize];
+            let seconds = f32::from(clip.frames) * CLIP_SECONDS;
+            let gone = (body.age - seconds - REST) / FADE;
+            if gone >= 1.0 {
+                return false;
+            }
+            if !flat && visible.contains(body.at[0], body.at[1]) {
+                let team = looks.team(body.owner);
+                let mut placed = Placed::new(body.at);
+                (placed.yaw, placed.pose) = (body.yaw, pose(clip, body.age / seconds));
+                (placed.colour, placed.pattern) = (team.colour, team.pattern);
+                placed.fade = gone.max(0.0);
+                placed.write(&mut frame.models[look.model]);
+            }
+            true
+        });
+        self.ruins.retain_mut(|ruin| {
+            const SINK: f32 = 0.7;
+            const STAY: f32 = 14.0;
+            ruin.age += elapsed;
+            let Some(look) = looks.buildings.get(usize::from(ruin.kind)) else { return false };
+            if visible.contains(ruin.at[0], ruin.at[1]) {
+                let team = looks.team(ruin.owner);
+                let mut placed = Placed::new(ruin.at);
+                (placed.colour, placed.pattern) = (team.colour, team.pattern);
+                if ruin.age < SINK {
+                    placed.rise = 1.0 - ruin.age / SINK * 0.9;
+                    placed.write(&mut frame.models[look.model]);
+                }
+                placed.rise = 1.0;
+                placed.scale = look.size * 1.1;
+                placed.fade = ((ruin.age - STAY + 2.0) / 2.0).max(0.0);
+                placed.write(&mut frame.models[looks.props.rubble]);
+            }
+            ruin.age < STAY
+        });
+    }
+
+    fn build_ghost(&self, frame: &mut Frame) {
+        let Some(ghost) = self.ghost else { return };
+        let Some(look) = self.looks.buildings.get(usize::from(ghost.kind)) else { return };
+        let half = look.size / 2.0;
+        let at = [ghost.x as f32 + half, ghost.y as f32 + half];
+        let mut placed = Placed::new(at);
+        placed.mode = if ghost.allowed { Mode::GhostAllowed } else { Mode::GhostBlocked };
+        placed.write(&mut frame.models[look.model]);
+        let colour = if ghost.allowed { [0.25, 1.0, 0.35, 0.95] } else { [1.0, 0.2, 0.12, 0.95] };
+        shape_at(&mut frame.shapes, [at[0], 0.04, at[1]], shape::FRAME, [half + 0.06; 2], [0.1, 0.0], colour);
+    }
+}
+
+const SHADE: [f32; 4] = [0.02, 0.03, 0.05, 0.62];
+
+fn shape_at(list: &mut Vec<f32>, at: [f32; 3], kind: f32, size: [f32; 2], fill: [f32; 2], colour: [f32; 4]) {
+    list.extend([at[0], at[1], at[2], kind, size[0], size[1], fill[0], fill[1]]);
+    list.extend(colour);
+}
+
+const fn with_alpha([red, green, blue]: [f32; 3], alpha: f32) -> [f32; 4] {
+    [red, green, blue, alpha]
+}
+
+/// Cincin pilihan memakai warna pemain yang diterangkan, supaya terbaca di rumput gelap.
+fn ring_colour(colour: [f32; 3]) -> [f32; 3] {
+    colour.map(|value| value * 0.45 + 0.55)
+}
+
+fn health_colour(part: f32) -> [f32; 4] {
+    let (red, green) = if part > 0.5 { (2.0 - part * 2.0, 0.75) } else { (0.95, part * 1.5) };
+    [red * 0.9, green, 0.08, 1.0]
 }
 
 /// Selisih sudut terpendek, dari −π sampai π.
@@ -144,67 +598,5 @@ fn shortest_turn(from: f32, to: f32) -> f32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use kala_data::{SnapshotHeader, SnapshotWriter};
-
-    const EVERYWHERE: Bounds = Bounds { min: [-1.0e9; 2], max: [1.0e9; 2] };
-
-    fn snapshot(id: EntityId, x: i32) -> Vec<u8> {
-        let mut out = Vec::new();
-        let mut writer = SnapshotWriter::begin(&mut out, SnapshotHeader { count: 1, ..SnapshotHeader::default() });
-        writer.ids([id.0].into_iter());
-        writer.positions([x * TILE].into_iter());
-        writer.positions([0].into_iter());
-        writer.looks([(UnitClass::Inf, 0, 127, 0)].into_iter());
-        out
-    }
-
-    fn drawn_x(scene: &mut Scene, now: f64) -> f32 {
-        let mut frame = Frame::default();
-        scene.build(now, 0.016, &EVERYWHERE, &mut frame);
-        assert_eq!(frame.infantry.count(), 1);
-        frame.infantry.0[0]
-    }
-
-    #[test]
-    fn kep_4_motion_is_smooth_between_ticks() {
-        let id = EntityId::new(3, 0);
-        let mut scene = Scene::default();
-        scene.receive(&snapshot(id, 10), 0.0).unwrap();
-        assert_eq!(drawn_x(&mut scene, 0.0), 10.0);
-        scene.receive(&snapshot(id, 12), 100.0).unwrap();
-        assert_eq!(drawn_x(&mut scene, 100.0), 10.0);
-        assert_eq!(drawn_x(&mut scene, 150.0), 11.0);
-        assert_eq!(drawn_x(&mut scene, 200.0), 12.0);
-        assert_eq!(drawn_x(&mut scene, 900.0), 12.0, "berhenti di posisi terakhir kalau snapshot terlambat");
-    }
-
-    #[test]
-    fn kep_4_late_snapshot_continues_from_the_drawn_position() {
-        let id = EntityId::new(0, 0);
-        let mut scene = Scene::default();
-        scene.receive(&snapshot(id, 0), 0.0).unwrap();
-        scene.receive(&snapshot(id, 2), 100.0).unwrap();
-        assert_eq!(drawn_x(&mut scene, 150.0), 1.0);
-        scene.receive(&snapshot(id, 4), 150.0).unwrap();
-        assert_eq!(drawn_x(&mut scene, 150.0), 1.0);
-    }
-
-    #[test]
-    fn tek_6_reused_slot_does_not_slide_from_the_old_unit() {
-        let mut scene = Scene::default();
-        scene.receive(&snapshot(EntityId::new(0, 0), 0), 0.0).unwrap();
-        scene.receive(&snapshot(EntityId::new(0, 1), 50), 100.0).unwrap();
-        assert_eq!(drawn_x(&mut scene, 100.0), 50.0);
-    }
-
-    #[test]
-    fn tek_14_units_outside_the_view_are_not_drawn() {
-        let mut scene = Scene::default();
-        scene.receive(&snapshot(EntityId::new(0, 0), 90), 0.0).unwrap();
-        let mut frame = Frame::default();
-        scene.build(0.0, 0.016, &Bounds { min: [0.0; 2], max: [50.0; 2] }, &mut frame);
-        assert_eq!(frame.infantry.count() + frame.cavalry.count(), 0);
-    }
-}
+#[path = "scene_tests.rs"]
+mod tests;

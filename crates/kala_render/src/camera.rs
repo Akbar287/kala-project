@@ -1,7 +1,7 @@
 //! Kamera miring khas RTS (`KEP-7`). Satu satuan dunia adalah satu petak, sumbu y ke atas.
 
-/// Kemiringan kamera terhadap tanah, dalam radian.
-const PITCH: f32 = 0.95;
+/// Kemiringan kamera terhadap tanah, dalam radian. Gambar datar unit memakai sudut yang sama.
+pub(crate) const PITCH: f32 = 0.95;
 const FIELD_OF_VIEW: f32 = 0.56;
 const NEAR: f32 = 1.0;
 const FAR: f32 = 400.0;
@@ -21,6 +21,12 @@ impl Bounds {
     #[must_use]
     pub fn contains(&self, x: f32, y: f32) -> bool {
         x >= self.min[0] && x <= self.max[0] && y >= self.min[1] && y <= self.max[1]
+    }
+
+    /// Kotak lain seluruhnya ada di dalam kotak ini.
+    #[must_use]
+    pub fn covers(&self, other: &Self) -> bool {
+        self.contains(other.min[0], other.min[1]) && self.contains(other.max[0], other.max[1])
     }
 }
 
@@ -73,9 +79,31 @@ impl Camera {
         [self.focus[0], self.distance * PITCH.sin(), self.focus[1] + self.distance * PITCH.cos()]
     }
 
+    /// Piksel CSS per petak di tengah layar.
+    #[must_use]
+    pub fn pixels_per_tile(&self) -> f32 {
+        self.viewport[1] / (2.0 * self.distance * (FIELD_OF_VIEW / 2.0).tan())
+    }
+
+    /// Posisi satu titik dunia di layar, dalam piksel CSS.
+    #[must_use]
+    pub fn project(&self, point: [f32; 3]) -> Option<[f32; 2]> {
+        let m = self.view_projection();
+        let row = |r: usize| m[0][r] * point[0] + m[1][r] * point[1] + m[2][r] * point[2] + m[3][r];
+        let w = row(3);
+        let [width, height] = self.viewport;
+        (w > 0.0).then(|| [(row(0) / w + 1.0) / 2.0 * width, (1.0 - row(1) / w) / 2.0 * height])
+    }
+
     /// Titik tanah di bawah satu posisi layar.
     #[must_use]
     pub fn ground_at(&self, x: f32, y: f32) -> Option<[f32; 2]> {
+        self.plane_at(x, y, 0.0)
+    }
+
+    /// Titik pada bidang datar setinggi `height` di bawah satu posisi layar.
+    #[must_use]
+    pub fn plane_at(&self, x: f32, y: f32, height: f32) -> Option<[f32; 2]> {
         let half = (FIELD_OF_VIEW / 2.0).tan();
         let right = (2.0 * x / self.viewport[0] - 1.0) * half * self.viewport[0] / self.viewport[1];
         let up = (1.0 - 2.0 * y / self.viewport[1]) * half;
@@ -86,19 +114,24 @@ impl Camera {
             return None;
         }
         let eye = self.eye();
-        let distance = -eye[1] / ray[1];
+        let distance = (height - eye[1]) / ray[1];
         Some([eye[0] + ray[0] * distance, eye[2] + ray[2] * distance])
+    }
+
+    /// Empat sudut layar di tanah, searah jarum jam dari kiri atas.
+    #[must_use]
+    pub fn corners(&self) -> [[f32; 2]; 4] {
+        let [width, height] = self.viewport;
+        [(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)]
+            .map(|(x, y)| self.ground_at(x, y).unwrap_or([if x == 0.0 { 0.0 } else { self.map_size }, 0.0]))
     }
 
     /// Bagian tanah yang terlihat, ditambah ruang untuk benda tinggi di tepi layar.
     #[must_use]
     pub fn visible(&self) -> Bounds {
         const MARGIN: f32 = 3.0;
-        let [width, height] = self.viewport;
         let mut bounds = Bounds { min: [f32::MAX; 2], max: [f32::MIN; 2] };
-        for (x, y) in [(0.0, 0.0), (width, 0.0), (0.0, height), (width, height)] {
-            // Pojok yang mengarah ke langit berarti semuanya sampai batas peta.
-            let corner = self.ground_at(x, y).unwrap_or([if x == 0.0 { 0.0 } else { self.map_size }, 0.0]);
+        for corner in self.corners() {
             for axis in 0..2 {
                 bounds.min[axis] = bounds.min[axis].min(corner[axis] - MARGIN);
                 bounds.max[axis] = bounds.max[axis].max(corner[axis] + MARGIN);
@@ -127,12 +160,8 @@ impl Camera {
 mod tests {
     use super::*;
 
-    fn project(camera: &Camera, point: [f32; 3]) -> [f32; 3] {
-        let m = camera.view_projection();
-        let row = |r: usize| m[0][r] * point[0] + m[1][r] * point[1] + m[2][r] * point[2] + m[3][r];
-        let w = row(3);
-        let [width, height] = camera.viewport;
-        [(row(0) / w + 1.0) / 2.0 * width, (1.0 - row(1) / w) / 2.0 * height, row(2) / w]
+    fn project(camera: &Camera, point: [f32; 3]) -> [f32; 2] {
+        camera.project(point).unwrap()
     }
 
     fn camera() -> Camera {
@@ -148,7 +177,6 @@ mod tests {
             let ground = camera.ground_at(x, y).unwrap();
             let screen = project(&camera, [ground[0], 0.0, ground[1]]);
             assert!((screen[0] - x).abs() < 0.1 && (screen[1] - y).abs() < 0.1, "{x},{y} menjadi {screen:?}");
-            assert!((0.0..=1.0).contains(&screen[2]));
         }
     }
 

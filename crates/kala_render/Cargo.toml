@@ -15,5 +15,9 @@ thiserror.workspace = true
 web-sys = { workspace = true, features = ["HtmlCanvasElement"] }
 wgpu.workspace = true
 
+[dev-dependencies]
+kala_artgen.workspace = true
+kala_data = { workspace = true, features = ["tooling"] }
+
 [lints]
 workspace = true

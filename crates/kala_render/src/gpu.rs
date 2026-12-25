@@ -1,16 +1,17 @@
 //! Jalur GPU lewat `wgpu`. Satu kode untuk WebGPU dan WebGL2 (`TEK-11`, `TEK-12`).
 
-use crate::mesh::VERTEX_FLOATS;
-use crate::scene::INSTANCE_FLOATS;
-use crate::{Camera, Frame, Instances, Mesh, Model};
+use crate::camera::PITCH;
+use crate::look::linear;
+use crate::{Camera, Frame, Ground, INSTANCE_FLOATS, SHAPE_FLOATS, SPRITE_FLOATS};
+use kala_data::{ArtPack, MeshArt, POSE_TEXELS, SPRITE_CENTER, SPRITE_SPAN, VERTEX_BYTES};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use thiserror::Error;
 use web_sys::HtmlCanvasElement;
 
 const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth24Plus;
-/// Matriks 16 angka, lalu tiga vektor.
-const GLOBAL_FLOATS: usize = 28;
+/// Matriks 16 angka, lalu lima vektor.
+const GLOBAL_FLOATS: usize = 36;
 /// Arah menuju matahari, sudah bernilai panjang satu.
 const SUN: [f32; 4] = [-0.48, 0.744, 0.464, 0.0];
 /// Lama penanda perintah tampil, dalam detik.
@@ -32,17 +33,25 @@ pub enum GpuError {
 #[derive(Debug, Clone, Copy)]
 pub struct Marker {
     pub at: [f32; 2],
+    pub attack: bool,
     /// Umur dalam detik.
     pub age: f32,
 }
 
-/// Satu model beserta daftar benda yang memakainya.
+/// Daftar angka di GPU yang tumbuh kalau perlu.
+struct List {
+    buffer: wgpu::Buffer,
+    stride: usize,
+    count: u32,
+}
+
+/// Satu model dengan dua tingkat detailnya.
 struct Batch {
     vertices: wgpu::Buffer,
     indices: wgpu::Buffer,
-    index_count: u32,
-    instances: wgpu::Buffer,
-    instance_count: u32,
+    /// Awal dan jumlah indeks tiap tingkat.
+    levels: [(u32, u32); 2],
+    instances: List,
 }
 
 /// Tekstur yang ukurannya mengikuti kanvas.
@@ -50,6 +59,15 @@ struct Targets {
     depth: wgpu::TextureView,
     /// Kosong kalau perangkat tidak mendukung penghalusan tepi.
     colour: Option<wgpu::TextureView>,
+}
+
+/// Isi satu pertandingan di GPU: model, medan, dan kabut.
+struct World {
+    batches: Vec<Batch>,
+    bindings: wgpu::BindGroup,
+    fog: wgpu::Texture,
+    map_size: u32,
+    sprite_grid: [f32; 2],
 }
 
 pub struct Gpu {
@@ -63,11 +81,12 @@ pub struct Gpu {
     max_side: u32,
     targets: Targets,
     globals: wgpu::Buffer,
-    bindings: wgpu::BindGroup,
-    ground: wgpu::RenderPipeline,
-    shadow: wgpu::RenderPipeline,
-    models: wgpu::RenderPipeline,
-    batches: [Batch; 4],
+    layout: wgpu::BindGroupLayout,
+    pipelines: Pipelines,
+    sprites: List,
+    shapes: List,
+    bars: List,
+    world: Option<World>,
     backend: &'static str,
     lost: Arc<AtomicBool>,
     draw_calls: u32,
@@ -130,32 +149,18 @@ impl Gpu {
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("globals"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: false,
-                    min_binding_size: None,
-                },
-                count: None,
-            }],
-        });
-        let bindings = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("globals"),
-            layout: &layout,
-            entries: &[wgpu::BindGroupEntry { binding: 0, resource: globals.as_entire_binding() }],
-        });
+        let layout = binding_layout(&device);
         let pipelines = Pipelines::new(&device, &layout, format, samples);
         let targets = Targets::new(&device, &config, format, samples);
-        let batches = Model::ALL.map(|model| Batch::new(&device, &queue, &model.mesh()));
         let backend = match adapter.get_info().backend {
             wgpu::Backend::BrowserWebGpu => "WebGPU",
             _ => "WebGL2",
         };
+        let list = |stride| List::new(&device, stride);
         Ok(Self {
+            sprites: list(SPRITE_FLOATS),
+            shapes: list(SHAPE_FLOATS),
+            bars: list(SHAPE_FLOATS),
             surface,
             device,
             queue,
@@ -165,11 +170,9 @@ impl Gpu {
             max_side,
             targets,
             globals,
-            bindings,
-            ground: pipelines.ground,
-            shadow: pipelines.shadow,
-            models: pipelines.models,
-            batches,
+            layout,
+            pipelines,
+            world: None,
             backend,
             lost,
             draw_calls: 0,
@@ -208,14 +211,70 @@ impl Gpu {
         }
     }
 
-    /// Mengirim benda yang tidak bergerak. Cukup sekali per peta.
-    pub fn set_obstacles(&mut self, obstacles: &[(Model, Instances)]) {
-        for (model, instances) in obstacles {
-            self.batches[*model as usize].fill(&self.device, &self.queue, instances);
-        }
+    /// Mengirim model, pose, gambar, dan medan. Cukup sekali per pertandingan.
+    pub fn load(&mut self, art: &ArtPack, ground: &Ground) {
+        let (device, queue) = (&self.device, &self.queue);
+        let map_size = u32::from(ground.size());
+        let poses: &[u8] = bytemuck::cast_slice(&art.poses);
+        let rows = (art.poses.len() / (POSE_TEXELS * 4)) as u32;
+        let texture = |label, [width, height]: [u32; 2], format, bytes: &[u8]| {
+            let texture = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some(label),
+                size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                view_formats: &[],
+                texture_binding_view_dimension: None,
+            });
+            fill(queue, &texture, bytes);
+            texture
+        };
+        let poses = texture("pose", [POSE_TEXELS as u32, rows], wgpu::TextureFormat::Rgba16Float, poses);
+        let terrain = texture("medan", [map_size; 2], wgpu::TextureFormat::Rgba8UnormSrgb, &ground.texture());
+        let fog = texture("kabut", [map_size; 2], wgpu::TextureFormat::R8Unorm, ground.fog());
+        let sheet = &art.sprites;
+        let sheet_size = [sheet.width() as u32, sheet.height() as u32];
+        let sprites = texture("gambar unit", sheet_size, wgpu::TextureFormat::Rgba8UnormSrgb, &sheet.pixels);
+        let sampler = |filter| {
+            device.create_sampler(&wgpu::SamplerDescriptor {
+                mag_filter: filter,
+                min_filter: filter,
+                ..Default::default()
+            })
+        };
+        let (smooth, sharp) = (sampler(wgpu::FilterMode::Linear), sampler(wgpu::FilterMode::Nearest));
+        let views = [&poses, &terrain, &fog, &sprites]
+            .map(|texture| texture.create_view(&wgpu::TextureViewDescriptor::default()));
+        let resources = [
+            self.globals.as_entire_binding(),
+            wgpu::BindingResource::TextureView(&views[0]),
+            wgpu::BindingResource::TextureView(&views[1]),
+            wgpu::BindingResource::TextureView(&views[2]),
+            wgpu::BindingResource::Sampler(&smooth),
+            wgpu::BindingResource::TextureView(&views[3]),
+            wgpu::BindingResource::Sampler(&sharp),
+        ];
+        let entries: Vec<_> =
+            (0..).zip(resources).map(|(binding, resource)| wgpu::BindGroupEntry { binding, resource }).collect();
+        let bindings = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("dunia"),
+            layout: &self.layout,
+            entries: &entries,
+        });
+        self.world = Some(World {
+            batches: art.models.iter().map(|model| Batch::new(device, queue, &model.meshes)).collect(),
+            bindings,
+            fog,
+            map_size,
+            sprite_grid: [f32::from(sheet.columns), f32::from(sheet.rows)],
+        });
     }
 
-    pub fn draw(&mut self, camera: &Camera, map_size: u16, marker: Option<Marker>, frame: &Frame) {
+    /// Menggambar satu frame. `statics` memaksa benda diam dikirim ulang, misalnya setelah `load`.
+    pub fn draw(&mut self, camera: &Camera, marker: Option<Marker>, seconds: f32, ground: &Ground, frame: &Frame) {
         let texture = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(texture) => texture,
             wgpu::CurrentSurfaceTexture::Suboptimal(texture) => {
@@ -235,9 +294,18 @@ impl Gpu {
             | wgpu::CurrentSurfaceTexture::Occluded
             | wgpu::CurrentSurfaceTexture::Validation => return,
         };
-        self.write_globals(camera, map_size, marker);
-        self.batches[Model::Infantry as usize].fill(&self.device, &self.queue, &frame.infantry);
-        self.batches[Model::Cavalry as usize].fill(&self.device, &self.queue, &frame.cavalry);
+        let (device, queue) = (&self.device, &self.queue);
+        let Some(world) = &mut self.world else { return };
+        write_globals(queue, &self.globals, camera, world, marker, seconds);
+        if frame.fog_changed {
+            fill(queue, &world.fog, ground.fog());
+        }
+        for (batch, list) in world.batches.iter_mut().zip(&frame.models) {
+            batch.instances.fill(device, queue, list);
+        }
+        self.sprites.fill(device, queue, &frame.sprites);
+        self.shapes.fill(device, queue, &frame.shapes);
+        self.bars.fill(device, queue, &frame.bars);
 
         let screen = texture
             .texture
@@ -246,7 +314,7 @@ impl Gpu {
             Some(smooth) => (smooth, Some(&screen), wgpu::StoreOp::Discard),
             None => (&screen, None, wgpu::StoreOp::Store),
         };
-        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         let mut calls = 1;
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -264,48 +332,105 @@ impl Gpu {
                 }),
                 ..Default::default()
             });
-            pass.set_bind_group(0, &self.bindings, &[]);
-            pass.set_pipeline(&self.ground);
+            pass.set_bind_group(0, &world.bindings, &[]);
+            pass.set_pipeline(&self.pipelines.ground);
             pass.draw(0..6, 0..1);
-            let visible = || self.batches.iter().filter(|batch| batch.instance_count > 0);
-            pass.set_pipeline(&self.shadow);
-            for batch in visible() {
-                pass.set_vertex_buffer(0, batch.instances.slice(..));
-                pass.draw(0..6, 0..batch.instance_count);
-                calls += 1;
-            }
-            pass.set_pipeline(&self.models);
-            for batch in visible() {
+            let mut flat = |pass: &mut wgpu::RenderPass<'_>, pipeline, list: &List| {
+                if list.count > 0 {
+                    pass.set_pipeline(pipeline);
+                    pass.set_vertex_buffer(0, list.buffer.slice(..));
+                    pass.draw(0..6, 0..list.count);
+                    calls += 1;
+                }
+            };
+            flat(&mut pass, &self.pipelines.shapes, &self.shapes);
+            pass.set_pipeline(&self.pipelines.models);
+            for batch in world.batches.iter().filter(|batch| batch.instances.count > 0) {
+                let (first, count) = batch.levels[frame.level.min(1)];
                 pass.set_vertex_buffer(0, batch.vertices.slice(..));
-                pass.set_vertex_buffer(1, batch.instances.slice(..));
+                pass.set_vertex_buffer(1, batch.instances.buffer.slice(..));
                 pass.set_index_buffer(batch.indices.slice(..), wgpu::IndexFormat::Uint16);
-                pass.draw_indexed(0..batch.index_count, 0, 0..batch.instance_count);
-                calls += 1;
+                pass.draw_indexed(first..first + count, 0, 0..batch.instances.count);
             }
+            flat(&mut pass, &self.pipelines.sprites, &self.sprites);
+            flat(&mut pass, &self.pipelines.bars, &self.bars);
+            calls += world.batches.iter().filter(|batch| batch.instances.count > 0).count() as u32;
         }
-        self.queue.submit([encoder.finish()]);
-        self.queue.present(texture);
+        queue.submit([encoder.finish()]);
+        queue.present(texture);
         self.draw_calls = calls;
-    }
-
-    fn write_globals(&self, camera: &Camera, map_size: u16, marker: Option<Marker>) {
-        let mut globals = [0.0_f32; GLOBAL_FLOATS];
-        for (column, values) in camera.view_projection().iter().enumerate() {
-            globals[column * 4..][..4].copy_from_slice(values);
-        }
-        globals[16..20].copy_from_slice(&SUN);
-        globals[20] = f32::from(map_size);
-        if let Some(marker) = marker.filter(|marker| marker.age < MARKER_SECONDS) {
-            globals[24..].copy_from_slice(&[marker.at[0], marker.at[1], marker.age, 1.0]);
-        }
-        self.queue.write_buffer(&self.globals, 0, bytemuck::cast_slice(&globals));
     }
 }
 
+fn write_globals(
+    queue: &wgpu::Queue,
+    buffer: &wgpu::Buffer,
+    camera: &Camera,
+    world: &World,
+    marker: Option<Marker>,
+    seconds: f32,
+) {
+    let mut globals = [0.0_f32; GLOBAL_FLOATS];
+    for (column, values) in camera.view_projection().iter().enumerate() {
+        globals[column * 4..][..4].copy_from_slice(values);
+    }
+    globals[16..20].copy_from_slice(&SUN);
+    globals[20..24].copy_from_slice(&[world.map_size as f32, seconds, SPRITE_SPAN, SPRITE_CENTER]);
+    if let Some(marker) = marker.filter(|marker| marker.age < MARKER_SECONDS) {
+        globals[24..28].copy_from_slice(&[marker.at[0], marker.at[1], marker.age, 1.0]);
+        globals[28..31].copy_from_slice(&linear(if marker.attack { 0x00ff_4a2c } else { 0x00ff_dc78 }));
+    }
+    let [columns, rows] = world.sprite_grid;
+    globals[32..].copy_from_slice(&[columns, PITCH.cos(), -PITCH.sin(), rows]);
+    queue.write_buffer(buffer, 0, bytemuck::cast_slice(&globals));
+}
+
+/// Mengisi seluruh tekstur.
+fn fill(queue: &wgpu::Queue, texture: &wgpu::Texture, bytes: &[u8]) {
+    let size = texture.size();
+    let layout = wgpu::TexelCopyBufferLayout {
+        offset: 0,
+        bytes_per_row: Some(bytes.len() as u32 / size.height),
+        rows_per_image: Some(size.height),
+    };
+    queue.write_texture(texture.as_image_copy(), bytes, layout, size);
+}
+
+fn binding_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    let texture = |filterable| wgpu::BindingType::Texture {
+        sample_type: wgpu::TextureSampleType::Float { filterable },
+        view_dimension: wgpu::TextureViewDimension::D2,
+        multisampled: false,
+    };
+    let kinds = [
+        wgpu::BindingType::Buffer {
+            ty: wgpu::BufferBindingType::Uniform,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        },
+        texture(false),
+        texture(true),
+        texture(true),
+        wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+        texture(true),
+        wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+    ];
+    let entries: Vec<_> = (0..)
+        .zip(kinds)
+        .map(|(binding, ty)| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
+            ty,
+            count: None,
+        })
+        .collect();
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("dunia"), entries: &entries })
+}
+
 impl Batch {
-    fn new(device: &wgpu::Device, queue: &wgpu::Queue, mesh: &Mesh) -> Self {
+    fn new(device: &wgpu::Device, queue: &wgpu::Queue, meshes: &[MeshArt; 2]) -> Self {
+        let (vertices, mut indices, levels) = crate::look::join_levels(meshes);
         // Ukuran tulis buffer harus kelipatan 4 byte, sedangkan satu indeks hanya 2 byte.
-        let mut indices = mesh.indices.clone();
         indices.resize(indices.len().next_multiple_of(2), 0);
         let buffer = |label, bytes: &[u8], usage| {
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -318,33 +443,39 @@ impl Batch {
             buffer
         };
         Self {
-            vertices: buffer("titik", bytemuck::cast_slice(&mesh.vertices), wgpu::BufferUsages::VERTEX),
+            vertices: buffer("titik", &vertices, wgpu::BufferUsages::VERTEX),
             indices: buffer("indeks", bytemuck::cast_slice(&indices), wgpu::BufferUsages::INDEX),
-            index_count: mesh.indices.len() as u32,
-            instances: instance_buffer(device, 256),
-            instance_count: 0,
+            levels,
+            instances: List::new(device, INSTANCE_FLOATS),
         }
-    }
-
-    fn fill(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, instances: &Instances) {
-        let bytes: &[u8] = bytemuck::cast_slice(&instances.0);
-        if bytes.len() as u64 > self.instances.size() {
-            self.instances = instance_buffer(device, instances.count().next_power_of_two());
-        }
-        if !bytes.is_empty() {
-            queue.write_buffer(&self.instances, 0, bytes);
-        }
-        self.instance_count = instances.count() as u32;
     }
 }
 
-fn instance_buffer(device: &wgpu::Device, count: usize) -> wgpu::Buffer {
-    device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("benda"),
-        size: (count * INSTANCE_FLOATS * 4) as u64,
-        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    })
+impl List {
+    fn new(device: &wgpu::Device, stride: usize) -> Self {
+        Self { buffer: Self::buffer(device, stride, 64), stride, count: 0 }
+    }
+
+    fn buffer(device: &wgpu::Device, stride: usize, count: usize) -> wgpu::Buffer {
+        device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("benda"),
+            size: (count * stride * 4) as u64,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        })
+    }
+
+    fn fill(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, values: &[f32]) {
+        let bytes: &[u8] = bytemuck::cast_slice(values);
+        let count = values.len() / self.stride;
+        if bytes.len() as u64 > self.buffer.size() {
+            self.buffer = Self::buffer(device, self.stride, count.next_power_of_two());
+        }
+        if !bytes.is_empty() {
+            queue.write_buffer(&self.buffer, 0, bytes);
+        }
+        self.count = count as u32;
+    }
 }
 
 impl Targets {
@@ -374,36 +505,58 @@ impl Targets {
 
 struct Pipelines {
     ground: wgpu::RenderPipeline,
-    shadow: wgpu::RenderPipeline,
+    shapes: wgpu::RenderPipeline,
     models: wgpu::RenderPipeline,
+    sprites: wgpu::RenderPipeline,
+    bars: wgpu::RenderPipeline,
+}
+
+/// Cara satu jalur gambar memperlakukan kedalaman dan warna.
+#[derive(Clone, Copy, PartialEq)]
+enum Style {
+    /// Menutupi yang di belakangnya.
+    Solid,
+    /// Sama, tetapi terlihat dari dua sisi.
+    Sheet,
+    /// Tembus pandang di atas tanah.
+    Decal,
+    /// Selalu di depan.
+    Front,
 }
 
 impl Pipelines {
-    fn new(device: &wgpu::Device, globals: &wgpu::BindGroupLayout, format: wgpu::TextureFormat, samples: u32) -> Self {
+    fn new(device: &wgpu::Device, bindings: &wgpu::BindGroupLayout, format: wgpu::TextureFormat, samples: u32) -> Self {
+        const VERTEX: [wgpu::VertexAttribute; 3] =
+            wgpu::vertex_attr_array![0 => Snorm16x4, 1 => Snorm8x4, 2 => Unorm8x4];
+        const INSTANCE: [wgpu::VertexAttribute; 4] =
+            wgpu::vertex_attr_array![3 => Float32x4, 4 => Float32x4, 5 => Float32x4, 6 => Float32x4];
+        const SPRITE: [wgpu::VertexAttribute; 2] = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4];
+        const SHAPE: [wgpu::VertexAttribute; 3] =
+            wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4];
         let shader = device.create_shader_module(wgpu::include_wgsl!("shader.wgsl"));
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("dunia"),
-            bind_group_layouts: &[Some(globals)],
+            bind_group_layouts: &[Some(bindings)],
             immediate_size: 0,
         });
-        const VERTEX: [wgpu::VertexAttribute; 3] =
-            wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x4, 2 => Float32x4];
-        const INSTANCE: [wgpu::VertexAttribute; 3] =
-            wgpu::vertex_attr_array![3 => Float32x4, 4 => Float32x4, 5 => Float32x4];
         let vertices = wgpu::VertexBufferLayout {
-            array_stride: (VERTEX_FLOATS * 4) as u64,
+            array_stride: VERTEX_BYTES as u64,
             step_mode: wgpu::VertexStepMode::Vertex,
             attributes: &VERTEX,
         };
-        let instances = wgpu::VertexBufferLayout {
-            array_stride: (INSTANCE_FLOATS * 4) as u64,
-            step_mode: wgpu::VertexStepMode::Instance,
-            attributes: &INSTANCE,
-        };
-        // Bayangan hanya butuh posisi benda.
-        let places = wgpu::VertexBufferLayout { attributes: &INSTANCE[..1], ..instances.clone() };
+        fn per_instance(floats: usize, attributes: &[wgpu::VertexAttribute]) -> wgpu::VertexBufferLayout<'_> {
+            wgpu::VertexBufferLayout {
+                array_stride: (floats * 4) as u64,
+                step_mode: wgpu::VertexStepMode::Instance,
+                attributes,
+            }
+        }
+        let shapes = per_instance(SHAPE_FLOATS, &SHAPE);
 
-        let pipeline = |label, vertex, fragment, buffers: &[Option<wgpu::VertexBufferLayout<'_>>], solid: bool| {
+        let pipeline = |label, vertex, fragment, buffers: &[Option<wgpu::VertexBufferLayout<'_>>], style: Style| {
+            let writes_depth = matches!(style, Style::Solid | Style::Sheet);
+            let depth_compare =
+                if style == Style::Front { wgpu::CompareFunction::Always } else { wgpu::CompareFunction::LessEqual };
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(label),
                 layout: Some(&layout),
@@ -413,11 +566,14 @@ impl Pipelines {
                     compilation_options: wgpu::PipelineCompilationOptions::default(),
                     buffers,
                 },
-                primitive: wgpu::PrimitiveState { cull_mode: solid.then_some(wgpu::Face::Back), ..Default::default() },
+                primitive: wgpu::PrimitiveState {
+                    cull_mode: (style == Style::Solid).then_some(wgpu::Face::Back),
+                    ..Default::default()
+                },
                 depth_stencil: Some(wgpu::DepthStencilState {
                     format: DEPTH_FORMAT,
-                    depth_write_enabled: Some(solid),
-                    depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                    depth_write_enabled: Some(writes_depth),
+                    depth_compare: Some(depth_compare),
                     stencil: wgpu::StencilState::default(),
                     bias: wgpu::DepthBiasState::default(),
                 }),
@@ -428,7 +584,7 @@ impl Pipelines {
                     compilation_options: wgpu::PipelineCompilationOptions::default(),
                     targets: &[Some(wgpu::ColorTargetState {
                         format,
-                        blend: (!solid).then_some(wgpu::BlendState::ALPHA_BLENDING),
+                        blend: (!writes_depth).then_some(wgpu::BlendState::ALPHA_BLENDING),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
                 }),
@@ -437,9 +593,23 @@ impl Pipelines {
             })
         };
         Self {
-            ground: pipeline("tanah", "ground_vertex", "ground_fragment", &[], false),
-            shadow: pipeline("bayangan", "shadow_vertex", "shadow_fragment", &[Some(places)], false),
-            models: pipeline("model", "model_vertex", "model_fragment", &[Some(vertices), Some(instances)], true),
+            ground: pipeline("tanah", "ground_vertex", "ground_fragment", &[], Style::Decal),
+            shapes: pipeline("bentuk", "shape_vertex", "shape_fragment", &[Some(shapes.clone())], Style::Decal),
+            models: pipeline(
+                "model",
+                "model_vertex",
+                "model_fragment",
+                &[Some(vertices), Some(per_instance(INSTANCE_FLOATS, &INSTANCE))],
+                Style::Solid,
+            ),
+            sprites: pipeline(
+                "gambar unit",
+                "sprite_vertex",
+                "sprite_fragment",
+                &[Some(per_instance(SPRITE_FLOATS, &SPRITE))],
+                Style::Sheet,
+            ),
+            bars: pipeline("bar", "shape_vertex", "shape_fragment", &[Some(shapes)], Style::Front),
         }
     }
 }
