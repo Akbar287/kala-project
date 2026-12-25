@@ -18,6 +18,18 @@ fn pack() -> ArtPack {
     load(read).expect("resep terbaca").build(&data()).expect("resep sah")
 }
 
+/// Unit tanpa warna pemain tidak bisa dibedakan kawan dan lawannya.
+#[test]
+fn seni_2_units_without_player_colour_are_rejected() {
+    let faded = |file: &str| {
+        let text = std::fs::read_to_string(root().join("art").join(file)).expect("resep ada");
+        let parts = file == "parts.ron" || file == "units.ron";
+        Ok::<_, ArtError>(if parts { text.replace("\"team\"", "\"wood\"") } else { text })
+    };
+    let error = load(faded).expect("resep terbaca").build(&data()).expect_err("harus ditolak");
+    assert!(error.to_string().contains("berwarna pemain"), "{error}");
+}
+
 #[test]
 fn seni_3_same_recipes_give_same_bytes() {
     let first = pack().encode();
