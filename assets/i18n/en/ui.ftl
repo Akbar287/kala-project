@@ -74,6 +74,7 @@ pick-staff = { $count } of { $cap } workers
 pick-output = { $value } { $item } per minute
 pick-building = Under construction: { $percent }%
 pick-enemy = Belongs to player { $player }
+pick-several = { $count } units
 pick-rank = Veteran { $rank }
 pick-waiting = Waiting for room
 pick-cancel = Cancel { $item }
@@ -107,6 +108,7 @@ reason-population = Your troop places are full. This unit waits until there is a
 # Mode hints
 mode-build = Choose a place for { $item }. Right-click or press Esc to cancel.
 mode-build-touch = Tap a place for { $item }.
+mode-blocked = You cannot build here. Find open ground inside your borders; lodges, camps, and mines must be near their deposit.
 mode-attack = Choose where to attack.
 mode-rally = Choose a rally point for new units.
 

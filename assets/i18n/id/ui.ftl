@@ -71,6 +71,7 @@ pick-staff = { $count } dari { $cap } pekerja
 pick-output = { $value } { $item } per menit
 pick-building = Sedang dibangun: { $percent }%
 pick-enemy = Milik pemain { $player }
+pick-several = { $count } unit
 pick-rank = Veteran { $rank }
 pick-waiting = Menunggu tempat
 pick-cancel = Batalkan { $item }
@@ -104,6 +105,7 @@ reason-population = Tempat pasukan penuh. Unit ini menunggu sampai ada Rumah bar
 # Petunjuk mode
 mode-build = Pilih tempat untuk { $item }. Klik kanan atau Esc untuk batal.
 mode-build-touch = Ketuk tempat untuk { $item }.
+mode-blocked = Tidak bisa dibangun di sini. Cari tempat kosong di wilayahmu; pondok, kamp, dan tambang harus dekat depositnya.
 mode-attack = Pilih tujuan serangan.
 mode-rally = Pilih titik kumpul untuk unit baru.
 

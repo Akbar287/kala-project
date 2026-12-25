@@ -33,6 +33,8 @@ export interface Team {
   pattern: boolean[];
 }
 
+/** Lama kabar "tidak bisa dibangun di sini" terbaca. */
+const REFUSAL_MS = 2500;
 const SLOTS = 12;
 /** Papan ketik untuk kisi 4×3, mengikuti letak tombolnya. WASD tetap untuk kamera. */
 export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C', 'V'] as const;
@@ -86,6 +88,7 @@ export class Hud {
   private page = 0;
   private infoShown = '';
   private modeKey: [string, string] | undefined;
+  private refusal: ReturnType<typeof setTimeout> | undefined;
   private guideSeen = false;
   private lastAttack = 0;
 
@@ -250,7 +253,9 @@ export class Hud {
     const total = selection.groups.reduce((sum, group) => sum + group.count, 0);
     const portrait = this.icons.create(first.key, 'portrait');
     portrait.style.setProperty('--team', this.teams[selection.owner]?.colour ?? '#888');
-    const heading = make('h2', '', text(first.key), total > 1 ? make('small', '', ` ×${total}`) : '');
+    const mixed = selection.groups.length > 1;
+    const title = mixed ? text('pick-several', { count: total }) : text(first.key);
+    const heading = make('h2', '', title, total > 1 && !mixed ? make('small', '', ` ×${total}`) : '');
     const body = make('div', 'details', heading);
     if (!own) body.append(make('p', 'bad', text('pick-enemy', { player: selection.owner + 1 })));
     if (selection.rank > 0) body.append(make('p', 'good', text('pick-rank', { rank: selection.rank })));
@@ -263,7 +268,7 @@ export class Hud {
     body.append(health);
     if (selection.built < 100) body.append(make('p', '', text('pick-building', { percent: selection.built })));
 
-    if (selection.groups.length > 1) {
+    if (mixed) {
       const groups = selection.groups.map((group) => {
         const item = make('span', 'group', this.icons.create(group.key, 'icon-m'), String(group.count));
         item.title = text(group.key);
@@ -382,8 +387,18 @@ export class Hud {
     this.showBanner();
   }
 
+  /** Tempat yang dipilih tidak bisa dipakai. */
+  refuse(): void {
+    clearTimeout(this.refusal);
+    this.mode.classList.add('refused');
+    write(this.mode, text('mode-blocked'));
+    this.refusal = setTimeout(() => this.showBanner(), REFUSAL_MS);
+  }
+
   /** Pita di atas layar: cara memakai mode yang aktif, atau arti perintah saat jeda. */
   private showBanner(): void {
+    clearTimeout(this.refusal);
+    this.mode.classList.remove('refused');
     const [hint, item] = this.modeKey ?? ['pause-hint', ''];
     this.mode.hidden = !this.modeKey && this.pauseButton.getAttribute('aria-pressed') !== 'true';
     write(this.mode, text(hint, { item: text(item) }));

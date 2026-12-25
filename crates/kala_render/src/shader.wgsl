@@ -24,10 +24,10 @@ fn linear(colour: vec3f) -> vec3f {
     return select(pow((colour + 0.055) / 1.055, vec3f(2.4)), colour / 12.92, colour <= vec3f(0.04045));
 }
 
-// Kecerahan di satu titik: hampir hitam sebelum dijelajahi, redup kalau hanya pernah terlihat.
+// Kecerahan di satu titik: hitam sebelum dijelajahi supaya isinya tetap rahasia, redup kalau hanya pernah terlihat.
 fn sight(at: vec2f) -> f32 {
     let value = textureSampleLevel(fog, smooth_sampler, at / globals.map.x, 0.0).r;
-    return mix(0.012, 0.36, smoothstep(0.0, 0.47, value)) + 0.64 * smoothstep(0.47, 1.0, value);
+    return mix(0.0, 0.36, smoothstep(0.0, 0.47, value)) + 0.64 * smoothstep(0.47, 1.0, value);
 }
 
 fn shade(colour: vec3f, normal: vec3f) -> vec3f {

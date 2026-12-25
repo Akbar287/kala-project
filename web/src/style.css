@@ -303,6 +303,11 @@ button:disabled {
   font-weight: 700;
 }
 
+.mode.refused {
+  background: #c23a21;
+  color: #fff;
+}
+
 .paused::before {
   content: "";
   position: fixed;
@@ -891,8 +896,9 @@ button:disabled {
     grid-column: 1 / -1;
   }
 
-  .ages {
-    display: none;
+  .small,
+  .clock {
+    padding: 0.35rem 0.5rem;
   }
 }
 

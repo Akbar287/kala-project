@@ -3,6 +3,7 @@ import type { Alert, Panel, PointMode } from './generated/messages';
 import type { Hud } from './hud';
 import { SLOT_KEYS } from './hud';
 import type { Controls, Point } from './input';
+import { lineOfCells } from './line';
 import type { Listener, Session } from './session';
 
 /** Sama dengan `EntityId::FIRST_BUILDING`: nomor sebesar ini ke atas adalah bangunan. */
@@ -29,7 +30,10 @@ export class Match implements Controls, Listener {
   private groups: number[][] = Array.from({ length: 9 }, () => []);
   private mode: Mode | undefined;
   private ghost: [number, number] | undefined;
-  private placed: string | undefined;
+  /** Petak tembok terakhir selama tarikan ini. */
+  private lastWall: [number, number] | undefined;
+  /** Tempat yang sudah diklik dan menunggu jawaban worker, dengan pilihan antreannya. */
+  private readonly asked = new Map<string, { queued: boolean; keep: boolean }>();
   private queueNext = false;
   private idleTurn = 0;
   private ended = false;
@@ -167,7 +171,8 @@ export class Match implements Controls, Listener {
     const active = this.mode !== undefined;
     this.mode = undefined;
     this.ghost = undefined;
-    this.placed = undefined;
+    this.lastWall = undefined;
+    this.asked.clear();
     this.session.client.hide_ghost();
     this.hud.setMode();
     return active;
@@ -186,20 +191,25 @@ export class Match implements Controls, Listener {
     const { mode } = this;
     const { client } = this.session;
     if (!mode) return;
-    const queued = keep || this.queueNext || mode.used;
     if (mode.build) {
       const [kind] = mode.build;
       const [x, y] = client.footprint(kind, at.x, at.y) ?? [];
-      if (x === undefined || y === undefined) return;
-      this.session.point('build', x * TILE, y * TILE, 0, queued, kind);
-    } else {
-      const [x, y] = client.ground(at.x, at.y) ?? [];
-      if (x === undefined || y === undefined) return;
-      this.session.point(mode.mode, x, y, 0, queued);
-      client.mark(x, y, mode.mode === 'attack', performance.now());
+      if (x !== undefined && y !== undefined) this.askToBuild(kind, x, y, keep);
+      return;
     }
+    const [x, y] = client.ground(at.x, at.y) ?? [];
+    if (x === undefined || y === undefined) return;
+    this.session.point(mode.mode, x, y, 0, keep || this.queueNext || mode.used);
+    client.mark(x, y, mode.mode === 'attack', performance.now());
     mode.used = true;
     if (!keep) this.cancel();
+  }
+
+  /** Bangunan baru didirikan setelah worker memastikan tempatnya boleh dipakai. */
+  private askToBuild(kind: number, x: number, y: number, keep: boolean): void {
+    const queued = keep || this.queueNext || this.mode?.used === true;
+    this.asked.set(`${x},${y}`, { queued, keep });
+    this.session.askGhost(kind, x, y);
   }
 
   order(at: Point, queued: boolean): void {
@@ -251,16 +261,35 @@ export class Match implements Controls, Listener {
       this.ghost = [x, y];
       this.session.askGhost(kind, x, y);
     }
-    const place = `${x},${y}`;
-    if (pressed && this.isWall && this.placed !== place) {
-      this.placed = place;
-      this.use(at, true);
+    if (!this.isWall) return;
+    if (!pressed) {
+      this.lastWall = undefined;
+      return;
     }
+    // Mouse yang cepat melompati petak, jadi celahnya diisi supaya temboknya tidak berlubang.
+    const from = this.lastWall;
+    const cells = from ? lineOfCells(from, [x, y]) : [[x, y] as const];
+    for (const [cellX, cellY] of cells) this.askToBuild(kind, cellX, cellY, true);
+    this.lastWall = [x, y];
   }
 
   /** Jawaban worker: boleh atau tidaknya bangunan berdiri di petak yang ditunjuk. */
   showGhost(kind: number, x: number, y: number, allowed: boolean): void {
-    if (this.mode?.build?.[0] === kind) this.session.client.show_ghost(kind, x, y, allowed);
+    const { mode } = this;
+    if (mode?.build?.[0] !== kind) return;
+    this.session.client.show_ghost(kind, x, y, allowed);
+    const place = `${x},${y}`;
+    const wish = this.asked.get(place);
+    if (!wish) return;
+    this.asked.delete(place);
+    if (!allowed) {
+      // Mode tetap aktif supaya pemain bisa langsung memilih tempat lain.
+      if (!this.isWall) this.hud.refuse();
+      return;
+    }
+    this.session.point('build', x * TILE, y * TILE, 0, wish.queued || mode.used, kind);
+    mode.used = true;
+    if (!wish.keep) this.cancel();
   }
 
   band(from?: Point, to?: Point): void {
