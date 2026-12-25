@@ -1,5 +1,6 @@
 use crate::hash::{Hasher, Word};
 use kala_data::{EntityId, Formation, Stance};
+use serde::{Deserialize, Serialize};
 
 /// Unit tanpa tujuan.
 pub(crate) const NO_GOAL: u32 = u32::MAX;
@@ -8,7 +9,7 @@ pub(crate) const NONE: u32 = u32::MAX;
 
 /// Apa yang sedang dikerjakan unit. Mengejar musuh bukan tugas sendiri: itu terjadi selama `target`
 /// terisi, lalu unit kembali ke tugasnya.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub(crate) enum Task {
     #[default]
     Idle,
@@ -39,7 +40,7 @@ impl Word for Task {
 }
 
 /// Perintah yang menunggu giliran (`UI-3`, tombol Shift).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Step {
     pub task: Task,
     pub site: u32,
@@ -53,7 +54,7 @@ pub(crate) struct Step {
 macro_rules! columns {
     ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $type:ty = $default:expr,)* }) => {
         $(#[$meta])*
-        #[derive(Debug, Clone, Default)]
+        #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
         pub(crate) struct $name {
             pub generation: Vec<u16>,
             pub alive: Vec<bool>,

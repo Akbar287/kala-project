@@ -7,6 +7,7 @@ use crate::map::NO_BUILDING;
 use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
 use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, Travel, UnitClass};
+use serde::{Deserialize, Serialize};
 
 impl Word for BuildingKind {
     fn word(self) -> u32 {
@@ -71,14 +72,14 @@ columns! {
 }
 
 /// Satu pekerjaan di antrean bangunan. Biayanya disimpan supaya bisa dikembalikan utuh.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Job {
     pub what: JobKind,
     pub ticks: u32,
     pub paid: Cost,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum JobKind {
     Train(u8),
     Research(u8),

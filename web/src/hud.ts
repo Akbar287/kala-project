@@ -42,6 +42,7 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy']);
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
+  'alert-not-saved',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
 ]);
 const ALERT_MS = 9000;

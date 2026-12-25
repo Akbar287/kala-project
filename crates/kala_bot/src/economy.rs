@@ -4,6 +4,7 @@ use crate::site::Search;
 use crate::{Bot, gap, within};
 use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TICKS_PER_SECOND, TILE, UnitClass};
 use kala_sim::{Duty, OwnBuilding, OwnUnit, View};
+use serde::{Deserialize, Serialize};
 
 /// Tunggu sebelum mencari tempat lagi untuk jenis yang tidak kebagian lahan.
 const RETRY_TICKS: u32 = 600;
@@ -22,7 +23,7 @@ const BULK: i32 = 20;
 const PLENTY: i32 = 800;
 
 /// Sumber daya yang ditabung untuk naik zaman.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct Reserve(Cost);
 
 impl Reserve {

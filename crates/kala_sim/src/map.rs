@@ -5,6 +5,7 @@ use crate::flow::{STRAIGHT, Scan};
 use crate::hash::Hasher;
 use crate::lane::{Lane, NO_REGION};
 use kala_data::{Deposit, GameData, Terrain, Travel};
+use serde::{Deserialize, Serialize};
 
 /// Tanpa bangunan.
 pub(crate) const NO_BUILDING: u32 = u32::MAX;
@@ -12,7 +13,7 @@ pub(crate) const NO_BUILDING: u32 = u32::MAX;
 /// Peta persegi. Setiap petak punya medan, dan mungkin deposit atau bangunan.
 ///
 /// Tanpa menyebut lajur, `Map` dibaca sebagai lajur darat.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Map {
     lanes: [Lane; Travel::ALL.len()],
     terrain: Vec<Terrain>,

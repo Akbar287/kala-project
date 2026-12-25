@@ -7,6 +7,7 @@ use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
 use kala_data::{BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef};
 use kala_sim::{Duty, EnemyBuilding, OwnUnit, View};
+use serde::{Deserialize, Serialize};
 
 /// Paling lama menunggu pasukan naik ke kapal.
 const BOARDING_TICKS: u32 = 60 * TICKS_PER_SECOND;
@@ -23,7 +24,7 @@ const PATROL: i32 = 22;
 /// Kapal pengintai menunggu selama ini sebelum tujuan berikutnya.
 const SCOUT_TICKS: u32 = 5 * TICKS_PER_SECOND;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Sea {
     crossing: Option<Crossing>,
     not_before: u32,
@@ -36,7 +37,7 @@ pub struct Sea {
 }
 
 /// Satu rombongan yang menyeberang bersama.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct Crossing {
     /// Kapal dan pasukan yang belum disuruh naik.
     waiting: Vec<(EntityId, Vec<EntityId>)>,

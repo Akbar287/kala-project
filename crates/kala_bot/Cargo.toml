@@ -8,6 +8,8 @@ publish.workspace = true
 [dependencies]
 kala_data.workspace = true
 kala_sim.workspace = true
+postcard.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 kala_data = { workspace = true, features = ["tooling"] }

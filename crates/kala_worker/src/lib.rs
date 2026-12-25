@@ -2,9 +2,9 @@
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::Uint8Array;
-use kala_bot::Bot;
-use kala_data::{Command, EntityId, GameData, PlayerCommand, PointMode, Replay, Scenario, to_json};
-use kala_sim::{World, run_replay};
+use kala_bot::{Bot, Saved, write as write_saved};
+use kala_data::{Command, EntityId, GameData, PlayerCommand, PointMode, Replay, Scenario, fingerprint, to_json};
+use kala_sim::{World, run_replay_resumed};
 use wasm_bindgen::prelude::*;
 
 /// Pemain di perangkat ini. Multiplayer (M6) akan mengaturnya dari lobi.
@@ -23,6 +23,8 @@ pub struct Sim {
     panel_is_new: bool,
     /// Kerumunan dan pertempuran uji ditampilkan tanpa kabut.
     viewer: Option<u8>,
+    /// Sidik data permainan, untuk simpanan (`TEK-17`).
+    content: u64,
 }
 
 #[wasm_bindgen]
@@ -41,6 +43,7 @@ impl Sim {
         ages: &[u8],
         watch: bool,
     ) -> Result<Sim, JsError> {
+        let content = fingerprint(data);
         let data = GameData::decode(data)?;
         let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
         let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages };
@@ -49,13 +52,35 @@ impl Sim {
         let bots = (first..world.player_count())
             .map(|player| (player, Bot::new(&data.bots, level.into(), seed.into(), player)))
             .collect();
-        Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER)))
+        Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER), content))
+    }
+
+    /// Melanjutkan simpanan (`TEK-17`). Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
+    pub fn resume(data: &[u8], file: &[u8]) -> Result<Sim, JsError> {
+        let content = fingerprint(data);
+        let saved = Saved::read(&GameData::decode(data)?, content, file).map_err(|error| JsError::new(error.key()))?;
+        let mut sim = Self::wrap(saved.world, saved.bots, Some(LOCAL_PLAYER), content);
+        sim.next_seq = saved.next_seq;
+        Ok(sim)
+    }
+
+    pub fn save(&self) -> Vec<u8> {
+        write_saved(self.content, &self.world, &self.bots, self.next_seq)
+    }
+
+    /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan.
+    pub fn is_worth_saving(&self) -> bool {
+        self.viewer.is_some() && !self.is_over() && self.bots.iter().all(|(player, _)| *player != LOCAL_PLAYER)
+    }
+
+    pub fn tick(&self) -> u32 {
+        self.world.tick()
     }
 
     #[wasm_bindgen]
     pub fn crowd(data: &[u8], seed: u32, map_size: u16, units: u32) -> Result<Sim, JsError> {
         let scenario = Scenario::Crowd { seed: seed.into(), map_size, units };
-        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None))
+        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None, 0))
     }
 
     #[wasm_bindgen]
@@ -73,10 +98,10 @@ impl Sim {
         } else {
             Scenario::Battle { seed, map_size, units, players }
         };
-        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None))
+        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None, 0))
     }
 
-    fn wrap(world: World, bots: Vec<(u8, Bot)>, viewer: Option<u8>) -> Self {
+    fn wrap(world: World, bots: Vec<(u8, Bot)>, viewer: Option<u8>, content: u64) -> Self {
         let mut sim = Self {
             world,
             bots,
@@ -86,6 +111,7 @@ impl Sim {
             panel: String::new(),
             panel_is_new: false,
             viewer,
+            content,
         };
         sim.world.write_snapshot(sim.viewer, &mut sim.snapshot);
         sim.refresh_panel();
@@ -209,7 +235,8 @@ fn explain_panics() {
     std::panic::set_hook(Box::new(|info| wasm_bindgen::throw_str(&info.to_string())));
 }
 
-/// Hasil menjalankan satu replay emas di mesin Wasm ini (`UJI-2`).
+/// Hasil menjalankan satu replay emas di mesin Wasm ini (`UJI-2`), dengan simpan dan muat di tengahnya
+/// (`TEK-17`).
 #[wasm_bindgen]
 pub struct GoldenRun {
     name: String,
@@ -239,7 +266,7 @@ impl GoldenRun {
 #[wasm_bindgen]
 pub fn run_golden(data: &[u8], replay: &[u8]) -> Result<GoldenRun, JsError> {
     let replay = Replay::decode(replay)?;
-    let result = run_replay(&GameData::decode(data)?, &replay);
+    let result = run_replay_resumed(&GameData::decode(data)?, &replay);
     Ok(GoldenRun {
         first_difference: replay.first_difference(&result),
         final_hash: result.last().map_or(0, |point| point.hash),

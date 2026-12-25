@@ -1,6 +1,7 @@
 // Simulasi berjalan di sini, terpisah dari layar (`KEP-6`): 10 tick per detik di semua perangkat.
-import type { Alert, FromWorker, Panel, PointMode, ReplayResult, Setup, ToWorker } from './generated/messages';
+import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import init, { run_golden, Sim } from './generated/pkg/kala_worker/kala_worker.js';
+import { clearAuto, KEPT_SLOT, writeAuto, writeSlot } from './slots';
 
 interface Port {
   postMessage(message: FromWorker, transfer: Transferable[]): void;
@@ -9,6 +10,8 @@ interface Port {
 
 /** Setelah tersendat, simulasi mengejar paling banyak sekian tick sekaligus. */
 const MAX_CATCH_UP = 3;
+/** Simpan otomatis tiap 2 menit permainan (`TEK-17`). */
+const SAVE_EVERY = 1200;
 const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop'];
 
 const port = self as unknown as Port;
@@ -18,6 +21,10 @@ let tickLength = 100;
 let nextTick = 0;
 let paused = false;
 let spare: ArrayBuffer[] = [];
+/** Menulis satu per satu, supaya dua simpanan tidak berebut file yang sama. */
+let writing: Promise<void> = Promise.resolve();
+/** Simpanan otomatis yang ada sekarang berasal dari laga ini. */
+let autosaved = false;
 
 function send(message: FromWorker, transfer: Transferable[] = []): void {
   port.postMessage(message, transfer);
@@ -36,6 +43,33 @@ function sendPanel(source: Sim): void {
   if (panel !== undefined) send({ type: 'panel', panel: JSON.parse(panel) as Panel });
 }
 
+function save(source: Sim, to: SaveTo): void {
+  if (to === 'file') {
+    const file = source.save().slice().buffer;
+    send({ type: 'saved', to, done: true, file }, [file]);
+    return;
+  }
+  if (to === 'auto' && !source.is_worth_saving()) {
+    send({ type: 'saved', to, done: true, file: null });
+    return;
+  }
+  const bytes = source.save();
+  autosaved ||= to === 'auto';
+  writing = writing
+    .then(() => (to === 'auto' ? writeAuto(bytes) : writeSlot(KEPT_SLOT, bytes)))
+    .then(() => send({ type: 'saved', to, done: true, file: null }))
+    .catch((error: unknown) => {
+      console.warn('gagal menyimpan:', error);
+      send({ type: 'saved', to, done: false, file: null });
+    });
+}
+
+function forgetFinished(source: Sim): void {
+  if (!autosaved || !source.is_over()) return;
+  autosaved = false;
+  writing = writing.then(clearAuto).catch((error: unknown) => console.warn(error));
+}
+
 function loop(): void {
   if (!sim) return;
   const now = performance.now();
@@ -48,6 +82,8 @@ function loop(): void {
       sendSnapshot(sim, performance.now() - start);
       const alerts = sim.alerts();
       if (alerts !== undefined) send({ type: 'alerts', alerts: JSON.parse(alerts) as Alert[] });
+      if (sim.tick() % SAVE_EVERY === 0 && sim.is_worth_saving()) save(sim, 'auto');
+      forgetFinished(sim);
       nextTick += tickLength;
     }
     sendPanel(sim);
@@ -78,24 +114,37 @@ function verify(data: ArrayBuffer, replays: ArrayBuffer[]): ReplayResult[] {
   });
 }
 
+/** Mengirim peta dan gambar pertama, lalu menjalankan jamnya. */
+function begin(source: Sim, speed: number): void {
+  sim = source;
+  tickLength = 100 / Math.max(1, speed);
+  const terrain = source.terrain().slice().buffer;
+  const deposits = source.deposits().slice().buffer;
+  const [x = 0, y = 0] = source.focus();
+  const map = { size: source.map_size(), terrain, deposits, player: source.player(), focus: [x, y] as [number, number] };
+  send({ type: 'map', ...map }, [terrain, deposits]);
+  sendSnapshot(source, 0);
+  sendPanel(source);
+  nextTick = performance.now() + tickLength;
+  loop();
+}
+
 async function handle(message: ToWorker): Promise<void> {
   await ready;
   switch (message.type) {
     case 'start': {
-      sim = create(new Uint8Array(message.data), message.setup);
-      tickLength = 100 / Math.max(1, message.speed);
-      for (let tick = 0; tick < message.skip; tick += 1) sim.step();
-      const terrain = sim.terrain().slice().buffer;
-      const deposits = sim.deposits().slice().buffer;
-      const [x = 0, y = 0] = sim.focus();
-      const map = { size: sim.map_size(), terrain, deposits, player: sim.player(), focus: [x, y] as [number, number] };
-      send({ type: 'map', ...map }, [terrain, deposits]);
-      sendSnapshot(sim, 0);
-      sendPanel(sim);
-      nextTick = performance.now() + tickLength;
-      loop();
+      const made = create(new Uint8Array(message.data), message.setup);
+      for (let tick = 0; tick < message.skip; tick += 1) made.step();
+      begin(made, message.speed);
       break;
     }
+    case 'resume':
+      autosaved = true;
+      begin(Sim.resume(new Uint8Array(message.data), new Uint8Array(message.file)), message.speed);
+      break;
+    case 'save':
+      if (sim) save(sim, message.to);
+      break;
     case 'select':
       sim?.select(new Uint32Array(message.ids));
       if (sim) sendPanel(sim);

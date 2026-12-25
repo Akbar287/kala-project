@@ -302,6 +302,8 @@ version = "0.1.0"
 dependencies = [
  "kala_data",
  "kala_sim",
+ "postcard",
+ "serde",
 ]
 
 [[package]]
@@ -324,6 +326,7 @@ dependencies = [
  "serde",
  "thiserror",
  "ts-rs",
+ "xxhash-rust",
 ]
 
 [[package]]
@@ -343,6 +346,8 @@ name = "kala_sim"
 version = "0.1.0"
 dependencies = [
  "kala_data",
+ "postcard",
+ "serde",
  "xxhash-rust",
 ]
 

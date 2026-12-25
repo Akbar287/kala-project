@@ -3,6 +3,7 @@
 use crate::{Bot, gap, within};
 use kala_data::{BotLevel, BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, Travel, UnitClass};
 use kala_sim::{Duty, OwnUnit, View};
+use serde::{Deserialize, Serialize};
 
 /// Jarak dari Balai Kota yang masih dianggap wilayah yang harus dijaga, di luar radius wilayah.
 const WATCH: i32 = 4;
@@ -20,7 +21,7 @@ const STANDOFF: i32 = 4;
 const GATHER_TICKS: u32 = 120 * TICKS_PER_SECOND;
 
 /// Musuh bersenjata yang terlihat di dekat kota.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Threat {
     since: u32,
     answered: u32,
@@ -36,7 +37,7 @@ fn patient(needed: i32, waited: u32) -> i32 {
     needed * (10 - late) / 10
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct War {
     /// Pasukan yang sedang menyerang dan populasinya saat berangkat. Kosong berarti di rumah.
     troops: Vec<EntityId>,

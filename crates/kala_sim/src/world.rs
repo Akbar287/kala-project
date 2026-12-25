@@ -13,6 +13,7 @@ use kala_data::{
     BuildingKind, EntityId, GameData, Missile, Pact, PlayerCommand, Resource, Scenario, TICKS_PER_SECOND, TILE,
     Terrain, Travel, UnitClass, UnitDef,
 };
+use serde::{Deserialize, Serialize};
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
 const HASH_EVERY: u32 = 10;
@@ -122,7 +123,7 @@ pub enum Event {
 }
 
 /// Cara pertandingan berakhir (§8.3).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Ending {
     /// Semua lawan kehilangan seluruh kota (`PETA-5`).
     Conquest,
@@ -155,7 +156,7 @@ pub struct World {
     /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
     pub(crate) contest: bool,
     /// Nomor jenis peta di data.
-    pub(crate) map_kind: usize,
+    pub(crate) map_kind: u8,
     /// Zaman tertinggi yang bisa dicapai di laga ini (`ZMN-5`).
     pub(crate) last_age: u8,
     pub(crate) winner: Option<u8>,
@@ -287,14 +288,7 @@ impl World {
     pub fn with_map(data: &GameData, seed: u64, mut map: Map, players: u8) -> Self {
         let tables = Tables::new(data);
         map.refresh_regions();
-        let flow = Travel::ALL.map(|travel| {
-            let mut flow = FlowCache::default();
-            // Pesawat terbang lurus, jadi lajurnya tidak butuh peta jalan.
-            if !travel.is_air() {
-                flow.sync(map.lane(travel));
-            }
-            flow
-        });
+        let flow = Self::flows(&map);
         let seats = usize::from(players);
         let mut world = Self {
             tick: 0,

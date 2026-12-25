@@ -9,6 +9,7 @@ mod data;
 mod json;
 mod messages;
 mod replay;
+mod save;
 mod snapshot;
 
 pub use art::{
@@ -27,9 +28,10 @@ pub use data::{
 pub use json::{JsonError, to_json};
 pub use messages::{
     Alert, Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine,
-    Selection, Setup, ToWorker,
+    SaveTo, Selection, Setup, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};
+pub use save::{SAVE_VERSION, SaveError, SaveInfo, fingerprint, read_save, write_save};
 pub use snapshot::{
     BuildingView, Clip, NEUTRAL, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitView, event,
 };

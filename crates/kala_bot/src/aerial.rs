@@ -7,6 +7,7 @@ use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
 use kala_data::{BuildingKind, Command, EntityId, UnitClass};
 use kala_sim::{Duty, EnemyBuilding, OwnBuilding, OwnUnit, View};
+use serde::{Deserialize, Serialize};
 
 /// Pesawat dengan HP di bawah sekian persen pulang untuk diperbaiki, dan berangkat lagi di atas ini.
 const DAMAGED: i32 = 45;
@@ -20,7 +21,7 @@ const FLAK: i32 = 11;
 /// Pesawat sudah sampai kalau sedekat ini dengan tujuannya, dalam petak.
 const ARRIVED: i32 = 8;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Sky {
     last_order: u32,
 }

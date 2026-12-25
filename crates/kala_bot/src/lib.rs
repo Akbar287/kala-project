@@ -8,6 +8,7 @@ mod commerce;
 mod economy;
 mod military;
 mod naval;
+mod save;
 mod site;
 
 use aerial::Sky;
@@ -18,6 +19,9 @@ use military::{Threat, War};
 use naval::Sea;
 use site::Search;
 
+pub use save::{Saved, write};
+use serde::{Deserialize, Serialize};
+
 /// Satu perintah menghabiskan sekian jatah: 60 detik × 10 tick.
 const COMMAND_COST: i32 = 600;
 /// Jatah yang boleh ditabung, supaya bot tidak memberi puluhan perintah sekaligus.
@@ -25,17 +29,19 @@ const SAVED_COMMANDS: i32 = 3;
 /// Kalau tidak ada yang perlu dikerjakan, bot melihat lagi setelah sekian tick.
 const LOOK_EVERY: u32 = 5;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Bot {
     level: BotLevel,
     rng: Pcg32,
     seq: u32,
     allowance: i32,
     rest_until: u32,
+    /// Dibaca ulang setiap kali bot berpikir.
+    #[serde(skip)]
     survey: Survey,
     search: Option<Search>,
     /// Jenis bangunan yang baru saja tidak menemukan tempat, dan kapan boleh dicoba lagi.
-    no_room: [u32; BuildingKind::ALL.len()],
+    no_room: Vec<u32>,
     /// Yang sedang ditabung.
     reserve: Reserve,
     /// Pemasukan yang disisihkan untuk naik zaman, dalam perseratus kali per menit.
@@ -65,7 +71,7 @@ impl Bot {
             rest_until: u32::from(player) % LOOK_EVERY,
             survey: Survey::default(),
             search: None,
-            no_room: [0; BuildingKind::ALL.len()],
+            no_room: vec![0; BuildingKind::ALL.len()],
             reserve: Reserve::default(),
             bank: 0,
             locked: Cost::default(),

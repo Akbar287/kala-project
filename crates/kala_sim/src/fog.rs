@@ -3,6 +3,7 @@
 use crate::World;
 use crate::hash::Hasher;
 use kala_data::{Pact, TICKS_PER_SECOND, TILE, Terrain};
+use serde::{Deserialize, Serialize};
 
 /// Belum pernah terlihat, pernah terlihat, terlihat sekarang, dan terlihat dari dekat.
 pub(crate) const UNSEEN: u8 = 0;
@@ -11,7 +12,7 @@ pub(crate) const VISIBLE: u8 = 2;
 /// Cukup dekat untuk melihat unit yang bersembunyi di hutan (§4.4).
 pub(crate) const CLOSE: u8 = 3;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub(crate) struct Fog {
     size: i32,
     /// Satu lapisan per pemain. Kosong berarti pertandingan tanpa kabut.

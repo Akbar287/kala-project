@@ -1,7 +1,7 @@
 //! Titik masuk Wasm di main thread: kamera, pilihan, dan renderer.
 #![cfg(target_arch = "wasm32")]
 
-use kala_data::{ArtPack, GameData, TILE};
+use kala_data::{ArtPack, GameData, TILE, fingerprint, read_save, to_json};
 use kala_render::{Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
@@ -260,6 +260,13 @@ fn explain_panics() {
 pub fn age_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     let data = GameData::decode(data)?;
     Ok(data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id)).collect())
+}
+
+/// Ringkasan simpanan (`TEK-17`) sebagai JSON. Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
+#[wasm_bindgen]
+pub fn save_info(data: &[u8], file: &[u8]) -> Result<String, JsError> {
+    let (info, _) = read_save(fingerprint(data), file).map_err(|error| JsError::new(error.key()))?;
+    Ok(to_json(&info)?)
 }
 
 /// Jenis peta (`PETA-2`), urut seperti di data: namanya, lalu 1 kalau lawannya di seberang laut.

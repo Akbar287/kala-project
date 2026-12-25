@@ -4,11 +4,12 @@
 use crate::avoid::length;
 use crate::world::World;
 use kala_data::{BuildingKind, TILE, Travel};
+use serde::{Deserialize, Serialize};
 
 /// Petak yang tidak dikuasai kota mana pun.
 const NO_CITY: u16 = u16::MAX;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub(crate) struct Territory {
     /// Baris Balai Kota pemilik tiap petak. Kosong sebelum ada kota.
     cities: Vec<u16>,

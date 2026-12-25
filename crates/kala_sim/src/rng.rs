@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+
 /// Pembangkit acak PCG32 (`TEK-2`). Satu-satunya sumber acak di simulasi.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pcg32 {
     state: u64,
     increment: u64,

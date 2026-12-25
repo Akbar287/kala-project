@@ -8,6 +8,7 @@ use crate::players::STOCK_UNIT;
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::{Event, World};
 use kala_data::{BuildingKind, Cost, EntityId, Find, Resource, TICKS_PER_SECOND, TILE, UnitClass};
+use serde::{Deserialize, Serialize};
 
 /// Pengaruh dihitung per detik dalam seperenam puluh poin.
 const SWAY_UNIT: i32 = 60;
@@ -15,7 +16,7 @@ const SWAY_UNIT: i32 = 60;
 const EXPLORE_RANGE: i32 = TILE * 3 / 2;
 
 /// Pengaruh tiap pemain di satu kota netral.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Sway {
     pub town: u32,
     pub by: [i32; 8],

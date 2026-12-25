@@ -2,6 +2,7 @@
 
 use kala_data::{BuildingKind, Deposit, Resource, Source, TILE};
 use kala_sim::View;
+use serde::{Deserialize, Serialize};
 
 /// Tempat yang diperiksa per tick.
 const STEPS: i32 = 20;
@@ -10,7 +11,7 @@ const CITY_REACH: i32 = 11;
 /// Kota baru dicari sejauh ini dari kota pertama, petak.
 const FRONTIER: i32 = 42;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Search {
     pub kind: BuildingKind,
     /// Tambang hanya mau deposit yang menghasilkan ini.

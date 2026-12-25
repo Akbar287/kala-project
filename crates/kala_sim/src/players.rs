@@ -3,13 +3,14 @@
 use crate::hash::Hasher;
 use crate::tables::{Fighter, Perks, Tables};
 use kala_data::{Cost, Policy, Resource, UnitClass};
+use serde::{Deserialize, Serialize};
 
 /// Stok disimpan dalam 1/60.000 satuan, supaya hasil per detik selalu bilangan bulat.
 pub(crate) const STOCK_UNIT: i64 = 60_000;
 /// Harga pasar awal, dalam seperseratus persen (`EKO-9`).
 pub(crate) const BASE_PRICE: i32 = 10_000;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Player {
     pub(crate) stock: [i64; Resource::COUNT],
     /// Pemasukan per menit sebelum dan sesudah batas niaga, untuk ditampilkan.

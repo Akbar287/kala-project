@@ -1,6 +1,7 @@
 // Layar di luar permainan: menu mulai, jeda, dan akhir pertandingan (§8.2, `KEP-10`).
 import { button, find, make, write } from './dom';
-import { language, number, setLanguage, text } from './i18n';
+import { clock, language, number, setLanguage, text } from './i18n';
+import type { SavedMatch } from './saves';
 
 export interface KindChoice {
   readonly id: string;
@@ -82,6 +83,10 @@ export class Menu {
   private choice: Choice;
   private endFacts: EndFacts | undefined;
   private textSize: number;
+  private saves: readonly SavedMatch[] = [];
+  /** Alasan file simpanan yang baru dibuka ditolak. */
+  private fileProblem: string | undefined;
+  private canSave = false;
 
   constructor(
     private readonly maps: readonly MapChoice[],
@@ -95,6 +100,11 @@ export class Menu {
       resign(): void;
       leave(): void;
       again(): void;
+      load(save: SavedMatch): void;
+      openFile(file: File): void;
+      /** Menyimpan di browser. `false` kalau browser menolak. */
+      save(): Promise<boolean>;
+      download(): void;
       translate(): void;
     },
   ) {
@@ -112,6 +122,7 @@ export class Menu {
   }
 
   showStart(): void {
+    this.fileProblem = undefined;
     this.start.hidden = false;
     this.start.querySelector<HTMLButtonElement>('.primary')?.focus({ preventScroll: true });
   }
@@ -120,7 +131,23 @@ export class Menu {
     this.start.hidden = true;
   }
 
-  openPause(): void {
+  get chosen(): Choice {
+    return { ...this.choice };
+  }
+
+  showSaves(saves: readonly SavedMatch[]): void {
+    this.saves = saves;
+    this.drawStart();
+  }
+
+  refuseFile(key: string): void {
+    this.fileProblem = key;
+    this.drawStart();
+  }
+
+  openPause(canSave: boolean): void {
+    this.canSave = canSave;
+    this.drawPause();
     if (!this.pause.open) this.pause.showModal();
   }
 
@@ -180,6 +207,41 @@ export class Menu {
       return element;
     });
     return make('fieldset', 'field', make('legend', '', text('pause-text-size')), make('div', 'options', ...sizes));
+  }
+
+  /** Laga yang bisa dilanjutkan, dan tombol untuk membuka file simpanan (`TEK-17`). */
+  private savedMatches(): HTMLElement {
+    const saves = this.saves.map((save) => {
+      const { info } = save;
+      const kind = this.kinds[info.map_kind]?.id;
+      return button(
+        'option tall', () => this.actions.load(save),
+        make('strong', '', text(save.key)),
+        make('span', '', `${text(this.ages[info.age - 1] ?? '')}, ${clock(info.tick / 10)}`),
+        make('span', '', text('save-map', { kind: kind ? text(`kind-${kind}`) : '', count: info.players })),
+      );
+    });
+    const input = make('input');
+    input.type = 'file';
+    input.accept = '.kala';
+    input.hidden = true;
+    input.addEventListener('change', () => {
+      const [file] = input.files ?? [];
+      if (file) this.actions.openFile(file);
+    });
+    const open = button(
+      'option tall', () => input.click(),
+      make('strong', '', text('save-open')), make('span', '', text('save-open-about')),
+    );
+    const field = make(
+      'fieldset', 'field', make('legend', '', text('menu-saves')), make('div', 'options', ...saves, open), input,
+    );
+    if (this.fileProblem) {
+      const problem = make('p', 'problem', text(this.fileProblem));
+      problem.setAttribute('role', 'alert');
+      field.append(problem);
+    }
+    return field;
   }
 
   private drawStart(): void {
@@ -252,11 +314,30 @@ export class Menu {
     const nameOf = (item: Element | null | undefined): string | null | undefined =>
       item?.getAttribute('aria-label') ?? item?.textContent;
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
-    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, kindField, mapField, launch);
+    // Yang punya simpanan biasanya datang untuk melanjutkan, jadi simpanannya di atas.
+    const fields: HTMLElement[] = [rivalField, ageField, kindField, mapField];
+    if (this.saves.length > 0) fields.unshift(this.savedMatches());
+    else fields.push(this.savedMatches());
+    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), ...fields, launch);
     // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
     if (focused) {
       [...this.start.querySelectorAll('button')].find((item) => nameOf(item) === focused && !item.disabled)?.focus();
     }
+  }
+
+  private saveField(): HTMLElement {
+    const status = make('p', 'status', text('pause-save-about'));
+    status.setAttribute('role', 'status');
+    const keep = button('option', () => {
+      keep.disabled = true;
+      void this.actions.save().then((done) => {
+        keep.disabled = false;
+        status.classList.toggle('problem', !done);
+        write(status, text(done ? 'save-done' : 'save-refused'));
+      });
+    }, text('pause-save'));
+    const copy = button('option', () => this.actions.download(), text('pause-download'));
+    return make('fieldset', 'field', make('legend', '', text('pause-saving')), make('div', 'options', keep, copy), status);
   }
 
   private drawPause(): void {
@@ -268,6 +349,7 @@ export class Menu {
     this.pause.replaceChildren(
       make('h2', '', text('pause-title')),
       act('primary', 'pause-resume', () => this.actions.resume()),
+      ...(this.canSave ? [this.saveField()] : []),
       this.sizePicker(),
       make(
         'div', 'foot', this.languageButton(),

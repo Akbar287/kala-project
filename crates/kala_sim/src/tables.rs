@@ -4,6 +4,7 @@ use kala_data::{
     BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Route, Stat, TICKS_PER_SECOND, TILE, TimeOf,
     Travel, UnitClass, UnitDef,
 };
+use serde::{Deserialize, Serialize};
 
 /// Tingkat veteran, termasuk tingkat nol (`TMP-5`).
 pub(crate) const RANKS: usize = 4;
@@ -19,7 +20,7 @@ pub(crate) const fn units_of(milli_tiles: i32) -> i32 {
 }
 
 /// Stat satu jenis unit milik satu pemain, setelah pengganda zaman dan bonus riset.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub(crate) struct Fighter {
     pub hp: [i32; RANKS],
     pub attack: [i32; RANKS],

@@ -5,9 +5,10 @@ use crate::players::STOCK_UNIT;
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{Pact, Resource, TICKS_PER_SECOND};
+use serde::{Deserialize, Serialize};
 
 /// Hubungan satu pemain dengan satu pemain lain. `pact`, `next`, dan `lapse` selalu sama di kedua arah.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Bond {
     /// Yang sedang berlaku.
     pub pact: Pact,

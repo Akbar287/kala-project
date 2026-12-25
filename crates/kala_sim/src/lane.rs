@@ -4,11 +4,12 @@
 //! lajurnya.
 
 use kala_data::TILE;
+use serde::{Deserialize, Serialize};
 
 /// Petak yang tidak termasuk daerah mana pun.
 pub(crate) const NO_REGION: u16 = 0;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Lane {
     size: u16,
     /// Biaya satu langkah lurus di petak ini, atau 0 kalau terhalang.

@@ -1,5 +1,5 @@
 // Satu pertandingan: worker yang menjalankan simulasi, dan `Client` yang menggambarnya.
-import type { Alert, FromWorker, Panel, PointMode, ReplayResult, Setup, ToWorker } from './generated/messages';
+import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import { type Art, Client, create_gpu } from './generated/pkg/kala_client/kala_client.js';
 
 const MAX_PIXEL_RATIO = 2;
@@ -18,14 +18,25 @@ export interface Assets {
 
 export class GpuUnavailable extends Error {}
 
+/** Laga baru, atau simpanan yang dilanjutkan (`TEK-17`). */
+export type Beginning = { setup: Setup; skip: number } | { file: ArrayBuffer };
+
+export interface SaveResult {
+  done: boolean;
+  file: ArrayBuffer | null;
+}
+
 export class Session {
   readonly size: number;
   /** Titik awal kamera, dalam petak. */
   readonly focus: readonly [number, number];
   listener: Listener | undefined;
   onTick: ((tickMs: number) => void) | undefined;
+  /** Simpanan otomatis yang dimulai worker sendiri sudah ditulis, atau ditolak browser. */
+  onAutosave: ((done: boolean) => void) | undefined;
   tickMs = 0;
   private canvasNow: HTMLCanvasElement | undefined;
+  private readonly savers = new Map<SaveTo, ((result: SaveResult) => void)[]>();
   private replaysDone: ((results: ReplayResult[]) => void) | undefined;
   private restoring = false;
   private lastPanel: Panel | undefined;
@@ -45,9 +56,9 @@ export class Session {
 
   static async open(
     assets: Assets,
-    setup: Setup,
+    beginning: Beginning,
     world: HTMLElement,
-    options: { speed: number; skip: number; forceGl: boolean },
+    options: { speed: number; forceGl: boolean },
   ): Promise<Session> {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     const session = await new Promise<Session>((resolve, reject) => {
@@ -69,8 +80,13 @@ export class Session {
         }
       };
       const data = assets.data.slice(0);
-      const { speed, skip } = options;
-      worker.postMessage({ type: 'start', data, setup, speed, skip } satisfies ToWorker, [data]);
+      const { speed } = options;
+      if ('file' in beginning) {
+        const file = beginning.file.slice(0);
+        worker.postMessage({ type: 'resume', data, file, speed } satisfies ToWorker, [data, file]);
+      } else {
+        worker.postMessage({ type: 'start', data, ...beginning, speed } satisfies ToWorker, [data]);
+      }
     });
     await session.prepareGpu();
     return session;
@@ -114,6 +130,13 @@ export class Session {
       case 'replays':
         this.replaysDone?.(message.results);
         break;
+      case 'saved': {
+        const waiting = this.savers.get(message.to) ?? [];
+        this.savers.delete(message.to);
+        waiting.forEach((finish) => finish({ done: message.done, file: message.file }));
+        if (message.to === 'auto') this.onAutosave?.(message.done);
+        break;
+      }
     }
   }
 
@@ -146,6 +169,13 @@ export class Session {
 
   resign(): void {
     this.send({ type: 'resign' });
+  }
+
+  save(to: SaveTo): Promise<SaveResult> {
+    return new Promise((resolve) => {
+      this.savers.set(to, [...(this.savers.get(to) ?? []), resolve]);
+      this.send({ type: 'save', to });
+    });
   }
 
   verifyReplays(replays: ArrayBuffer[]): Promise<ReplayResult[]> {

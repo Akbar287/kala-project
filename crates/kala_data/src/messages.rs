@@ -49,6 +49,18 @@ impl PointMode {
     pub const ALL: [Self; 5] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop];
 }
 
+/// Ke mana simpanan ditulis (`TEK-17`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "tooling", derive(TS), ts(rename_all = "camelCase"))]
+pub enum SaveTo {
+    /// Penyimpanan browser, menimpa simpanan otomatis yang paling lama.
+    Auto,
+    /// Penyimpanan browser, satu simpanan yang hanya diganti atas permintaan pemain.
+    Kept,
+    /// Dikirim ke main thread untuk diunduh.
+    File,
+}
+
 /// Pesan dari main thread ke worker.
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
@@ -60,6 +72,15 @@ pub enum ToWorker {
         setup: Setup,
         speed: u8,
         skip: u32,
+    },
+    /// Melanjutkan simpanan (`TEK-17`).
+    Resume {
+        data: Buffer,
+        file: Buffer,
+        speed: u8,
+    },
+    Save {
+        to: SaveTo,
     },
     /// Yang sedang dipilih pemain: ID sebagai `Uint32Array`.
     Select {
@@ -129,6 +150,12 @@ pub enum FromWorker {
     },
     Replays {
         results: Vec<ReplayResult>,
+    },
+    /// `file` hanya terisi untuk `SaveTo::File`. `done` salah kalau browser menolak menyimpan.
+    Saved {
+        to: SaveTo,
+        done: bool,
+        file: Option<Buffer>,
     },
     Failed {
         message: String,
@@ -318,6 +345,8 @@ pub fn typescript() -> String {
         Buffer::decl(&cfg),
         Setup::decl(&cfg),
         PointMode::decl(&cfg),
+        SaveTo::decl(&cfg),
+        crate::SaveInfo::decl(&cfg),
         ReplayResult::decl(&cfg),
         Alert::decl(&cfg),
         Amount::decl(&cfg),

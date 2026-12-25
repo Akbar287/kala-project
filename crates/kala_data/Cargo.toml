@@ -15,6 +15,7 @@ ron = { workspace = true, optional = true }
 serde.workspace = true
 thiserror.workspace = true
 ts-rs = { workspace = true, optional = true }
+xxhash-rust.workspace = true
 
 [lints]
 workspace = true

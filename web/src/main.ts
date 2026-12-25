@@ -11,7 +11,8 @@ import { Icons } from './icons';
 import { attachInput, type Controls } from './input';
 import { Match } from './match';
 import { type Choice, type KindChoice, Menu, Notice, StatsLine } from './menu';
-import { type Assets, GpuUnavailable, Session } from './session';
+import { download, inspect, listSaves, type SaveFile } from './saves';
+import { type Assets, type Beginning, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
 const LOCAL_PLAYER = 0;
@@ -19,6 +20,8 @@ const LOCAL_PLAYER = 0;
 const LAST_AGE = 10;
 /** Pertandingan di belakang menu mulai dari menit ke-10, saat kotanya sudah ramai. */
 const BACKDROP_START = 6000;
+/** Keluar ke menu tidak boleh tertahan oleh penyimpanan browser yang macet. */
+const SAVE_PATIENCE = 2000;
 
 function setting(name: string, fallback: number, max: number): number {
   const value = Number.parseInt(query.get(name) ?? '', 10);
@@ -116,8 +119,16 @@ class App {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
       resign: () => now((match) => match.resign()),
-      leave: () => this.showMenu(),
-      again: () => this.setup && void this.play({ ...this.setup, seed: randomSeed() }),
+      leave: () => void this.leave(),
+      again: () => {
+        // Simpanan tidak mencatat pilihan menunya, jadi yang dipakai pilihan terakhir di menu.
+        if (this.setup) void this.play({ ...this.setup, seed: randomSeed() });
+        else this.playChoice(this.menu.chosen);
+      },
+      load: (save) => void this.resume(save),
+      openFile: (file) => void this.openFile(file),
+      save: async () => (await this.match?.session.save('kept'))?.done ?? false,
+      download: () => void this.downloadSave(),
       translate: () => this.translate(),
     });
     const controls: Controls = {
@@ -136,7 +147,10 @@ class App {
     new ResizeObserver(() => (this.match?.session ?? this.backdrop)?.fit()).observe(this.world);
     // Pemain yang membuka tab lain tidak boleh kalah karena tidak melihat.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.setup?.type === 'match' && !this.match?.paused) this.openPause();
+      if (!document.hidden || !this.isPlaying) return;
+      // Browser ponsel sering menutup tab yang tidak terlihat.
+      void this.match?.session.save('auto');
+      if (!this.match?.paused) this.openPause();
     });
     this.translate();
     requestAnimationFrame((time) => this.frame(time, time));
@@ -154,8 +168,36 @@ class App {
 
   private openPause(): void {
     if (!this.match) return;
-    if (this.match.panel?.winner == null) this.match.setPaused(true);
-    this.menu.openPause();
+    const running = this.match.panel?.winner == null;
+    if (running) this.match.setPaused(true);
+    this.menu.openPause(running && this.isPlaying);
+  }
+
+  /** Laga yang dimainkan orang, baru atau dari simpanan. Hanya ini yang disimpan (`TEK-17`). */
+  private get isPlaying(): boolean {
+    return this.match !== undefined && (this.setup === undefined || this.setup.type === 'match');
+  }
+
+  private async leave(): Promise<void> {
+    const { turn } = this;
+    if (this.isPlaying) {
+      const patience = new Promise((resolve) => setTimeout(resolve, SAVE_PATIENCE));
+      await Promise.race([this.match?.session.save('auto'), patience]);
+    }
+    if (turn === this.turn) this.showMenu();
+  }
+
+  private async downloadSave(): Promise<void> {
+    const saved = await this.match?.session.save('file');
+    if (saved?.file) download(saved.file, this.match?.panel?.tick ?? 0);
+  }
+
+  private async openFile(file: File): Promise<void> {
+    try {
+      await this.resume(inspect(this.assets.data, await file.arrayBuffer()));
+    } catch (error) {
+      this.menu.refuseFile(error instanceof Error ? error.message : 'save-error-damaged');
+    }
   }
 
   private playChoice({ rivals, map, kind, ages }: Choice): void {
@@ -170,7 +212,16 @@ class App {
     this.hud.visible = false;
   }
 
-  async play(setup: Setup): Promise<void> {
+  play(setup: Setup): Promise<void> {
+    const kind = 'kind' in setup ? setup.kind : undefined;
+    return this.launch({ setup, skip: setting('skip', 0, 60_000) }, setup, kind);
+  }
+
+  private resume(save: SaveFile): Promise<void> {
+    return this.launch({ file: save.bytes }, undefined, save.info.map_kind);
+  }
+
+  private async launch(beginning: Beginning, setup: Setup | undefined, kind: number | undefined): Promise<void> {
     this.turn += 1;
     const { turn } = this;
     this.clear();
@@ -179,13 +230,19 @@ class App {
     this.notice.set('loading');
     this.setup = setup;
     try {
-      const session = await this.open(setup, Math.max(1, setting('speed', 1, 50)), setting('skip', 0, 60_000));
+      const session = await this.open(beginning, Math.max(1, setting('speed', 1, 50)));
       if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
-      const overseas = 'kind' in setup && (this.kinds[setup.kind]?.overseas ?? false);
-      this.hud.reset(setup.type === 'match', overseas);
-      this.hud.visible = setup.type === 'match' || setup.type === 'watch';
+      const type = setup?.type ?? 'match';
+      this.hud.reset(type === 'match', kind !== undefined && (this.kinds[kind]?.overseas ?? false));
+      this.hud.visible = type === 'match' || type === 'watch';
       const match = new Match(session, this.hud, this.world);
+      session.onAutosave = (done) => {
+        if (done) return;
+        // Sekali saja. Laga tetap bisa diunduh dari menu jeda.
+        session.onAutosave = undefined;
+        match.alerts([{ key: 'alert-not-saved', item: null, player: null, amount: null, at: null }]);
+      };
       match.onMenu = () => this.openPause();
       match.onEnd = (won) => {
         const { panel } = match;
@@ -205,8 +262,8 @@ class App {
     }
   }
 
-  private open(setup: Setup, speed: number, skip: number): Promise<Session> {
-    return Session.open(this.assets, setup, this.world, { speed, skip, forceGl: query.has('gl') });
+  private open(beginning: Beginning, speed: number): Promise<Session> {
+    return Session.open(this.assets, beginning, this.world, { speed, forceGl: query.has('gl') });
   }
 
   fail(error: unknown): void {
@@ -220,8 +277,12 @@ class App {
     this.clear();
     this.notice.set(undefined);
     this.menu.showStart();
+    void listSaves(this.assets.data).then((saves) => turn === this.turn && this.menu.showSaves(saves));
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
-    this.open({ type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE] }, 1, BACKDROP_START)
+    const setup: Setup = {
+      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE],
+    };
+    this.open({ setup, skip: BACKDROP_START }, 1)
       .then((session) => {
         if (turn !== this.turn) return session.close();
         this.backdrop = session;

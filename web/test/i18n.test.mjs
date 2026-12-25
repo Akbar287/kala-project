@@ -41,6 +41,7 @@ const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map(
 const panel = read(new URL('../../crates/kala_sim/src/panel.rs', import.meta.url));
 /** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
+const refusals = read(new URL('../../crates/kala_data/src/save.rs', import.meta.url));
 const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {
@@ -48,7 +49,7 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const groups = [...new Set(keys.map((key) => key.split('-')[0]))].join('|');
   const key = `((?:${groups})(?:-[a-z]+)+|loading)`;
   const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
-  const inPanel = found(panel + choices, new RegExp(`"${key}"`, 'g'));
+  const inPanel = found(panel + choices + refusals, new RegExp(`"${key}"`, 'g'));
   const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
   const kinds = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z-]+)",\s+start_distance/g);
   assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3 && kinds.length >= 4);
