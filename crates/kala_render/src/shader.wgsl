@@ -140,11 +140,17 @@ struct Flat {
 
 // Unit di zoom terjauh: gambar datar yang selalu menghadap kamera (`SENI-8`).
 @vertex
-fn sprite_vertex(@builtin(vertex_index) index: u32, @location(0) place: vec4f, @location(1) team: vec4f) -> Flat {
+fn sprite_vertex(
+    @builtin(vertex_index) index: u32,
+    @location(0) place: vec4f,
+    @location(1) team: vec4f,
+    @location(2) span: f32,
+) -> Flat {
     let corner = quad_corner(index);
-    let half = globals.map.z * 0.5;
+    let half = span * 0.5;
+    let middle = globals.map.w * span / globals.map.z;
     let up = vec3f(0.0, globals.lens.y, globals.lens.z) * corner.y * half;
-    let world = vec3f(place.x + corner.x * half, globals.map.w, place.y) + up;
+    let world = vec3f(place.x + corner.x * half, middle, place.y) + up;
     var out: Flat;
     out.clip = globals.view_projection * vec4f(world, 1.0);
     let inner = vec2f(corner.x * 0.5 + 0.5, 0.5 - corner.y * 0.5);

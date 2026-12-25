@@ -7,7 +7,7 @@ use kala_data::{Clip, EntityId, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE,
 /// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
 pub const INSTANCE_FLOATS: usize = 16;
 /// Jumlah angka per gambar datar: posisi 2, petak gambar 2, warna 3, terang 1.
-pub const SPRITE_FLOATS: usize = 8;
+pub const SPRITE_FLOATS: usize = 9;
 /// Jumlah angka per bentuk datar: posisi dan jenis 4, ukuran dan isian 4, warna 4.
 pub const SHAPE_FLOATS: usize = 12;
 
@@ -398,8 +398,9 @@ impl Scene {
             if flat {
                 let stepping = striding && motion.cycle < 0.5;
                 let [red, green, blue] = team.colour;
-                let column = sprite_column(motion.yaw, stepping);
-                frame.sprites.extend([at[0], at[1], column, look.sprite.into(), red, green, blue, light]);
+                let [column, row, span] = look.sprite;
+                let column = column + sprite_column(motion.yaw, stepping);
+                frame.sprites.extend([at[0], at[1], column, row, red, green, blue, light, span]);
             } else {
                 let attacking = motion.clip == Clip::Melee as u8 || motion.clip == Clip::Shoot as u8;
                 let hurt = skeleton.clips[Clip::Hurt as usize];

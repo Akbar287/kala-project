@@ -9,8 +9,8 @@ mod recipe;
 mod rig;
 
 use kala_data::{
-    ArtPack, BuildingKind, GameData, Image, ModelArt, POSE_TEXELS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN,
-    SPRITE_TURNS, UnitClass,
+    ArtPack, BuildingKind, GameData, Image, ModelArt, POSE_TEXELS, SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES,
+    SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, UnitClass,
 };
 use math::{Mat, half};
 use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
@@ -18,6 +18,7 @@ use raster::{Shot, draw};
 pub use recipe::Recipes;
 use recipe::{Rig, Shape};
 use serde::de::DeserializeOwned;
+use std::collections::BTreeMap;
 
 /// Berkas resep yang dibaca dari `assets/art/`.
 pub const FILES: [&str; 8] =
@@ -130,6 +131,7 @@ impl Recipes {
             radius: (radius * 1000.0) as u16,
             meshes: [meshes[0].pack(), meshes[1].pack()],
             sprite: None,
+            span: 0,
         };
         Ok((art, meshes.swap_remove(0)))
     }
@@ -160,11 +162,15 @@ impl Recipes {
                 return Err(ArtError::new(&id, format!("hanya {share:.0}% berwarna pemain, minimal {TEAM_SHARE:.0}%")));
             }
             art.sprite = Some((sprites.len() / (SPRITE_TURNS * SPRITE_POSES)) as u16);
+            // Kapal dan pesawat jauh lebih besar daripada prajurit.
+            let span = SPRITE_SPAN.max(faces.extent().1 * 2.2);
+            art.span = (span * 1000.0) as u16;
+            let center = [0.0, SPRITE_CENTER * span / SPRITE_SPAN, 0.0];
             for (clip, time) in [(0, 0.0), (1, 0.0)] {
                 let pose = rig.pose(&rig.clips[clip], time);
                 for turn in 0..SPRITE_TURNS {
                     let yaw = 360.0 * turn as f32 / SPRITE_TURNS as f32;
-                    let shot = Shot { yaw, pitch: GAME_PITCH, center: [0.0, SPRITE_CENTER, 0.0], span: SPRITE_SPAN };
+                    let shot = Shot { yaw, pitch: GAME_PITCH, center, span };
                     sprites.push(draw(&faces, &pose, &shot, SPRITE_SIZE.into()));
                 }
             }
@@ -200,11 +206,13 @@ impl Recipes {
         {
             return Err(ArtError::new("icons.ron", format!("ikon {missing} belum ada")));
         }
+        sprites.chunks_mut(SPRITE_TURNS * SPRITE_POSES).for_each(limit_colours);
+        icons.iter_mut().for_each(|(_, cell)| limit_colours(std::slice::from_mut(cell)));
         Ok(ArtPack {
             skeletons,
             poses,
             models,
-            sprites: sheet(SPRITE_SIZE, (SPRITE_TURNS * SPRITE_POSES) as u16, &sprites),
+            sprites: sheet(SPRITE_SIZE, (SPRITE_TURNS * SPRITE_POSES * SPRITES_PER_ROW) as u16, &sprites),
             icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons.iter().map(|(_, cell)| cell.clone()).collect::<Vec<_>>()),
             icon_names: icons.into_iter().map(|(name, _)| name).collect(),
             players: self.players.clone(),
@@ -225,6 +233,43 @@ impl Recipes {
             shapes.extend(&part.ok_or_else(|| ArtError::new(unit, format!("bagian {name} tidak ada")))?.shapes);
         }
         Ok(shapes)
+    }
+}
+
+/// Mengurangi warna satu kelompok gambar sampai muat di satu palet (`SENI-9`).
+fn limit_colours(cells: &mut [Vec<u8>]) {
+    let mut step = 1;
+    loop {
+        let mut counts: BTreeMap<[u8; 4], usize> = BTreeMap::new();
+        for pixel in cells.iter().flat_map(|cell| cell.as_chunks::<4>().0) {
+            *counts.entry(*pixel).or_default() += 1;
+        }
+        counts.remove(&[0; 4]);
+        if counts.len() <= SHEET_COLOURS {
+            return;
+        }
+        // Sekali dibulatkan halus, lalu warna yang jarang ikut warna terdekat yang sering dipakai.
+        let mut common: Vec<([u8; 4], usize)> = counts.into_iter().collect();
+        common.sort_by_key(|(colour, count)| (std::cmp::Reverse(*count), *colour));
+        common.truncate(SHEET_COLOURS);
+        for pixel in cells.iter_mut().flat_map(|cell| cell.as_chunks_mut::<4>().0) {
+            if pixel[3] == 0 {
+                continue;
+            }
+            if step == 1 {
+                (0..3).for_each(|channel| pixel[channel] = (pixel[channel] & !3) | 2);
+                continue;
+            }
+            let distance = |colour: &[u8; 4]| {
+                let part = |channel: usize| i32::from(colour[channel]) - i32::from(pixel[channel]);
+                (0..3).map(|channel| part(channel) * part(channel)).sum::<i32>()
+            };
+            let same_kind = common.iter().filter(|(colour, _)| colour[3] == pixel[3]);
+            if let Some((colour, _)) = same_kind.min_by_key(|(colour, _)| distance(colour)) {
+                *pixel = *colour;
+            }
+        }
+        step += 1;
     }
 }
 

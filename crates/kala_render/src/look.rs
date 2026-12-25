@@ -1,7 +1,8 @@
 //! Menghubungkan nomor di snapshot dengan model di paket seni.
 
 use kala_data::{
-    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, SPRITE_POSES, SPRITE_TURNS, Skeleton, UnitClass, VERTEX_BYTES,
+    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, SPRITE_POSES, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton,
+    UnitClass, VERTEX_BYTES,
 };
 
 /// Rupa satu jenis unit.
@@ -9,7 +10,8 @@ use kala_data::{
 pub(crate) struct UnitLook {
     pub model: usize,
     pub skeleton: usize,
-    pub sprite: u16,
+    /// Kolom pertama dan baris di lembar gambar datar, lalu sisinya dalam petak.
+    pub sprite: [f32; 3],
     /// Setengah lebar badan dan tinggi, dalam petak.
     pub radius: f32,
     pub height: f32,
@@ -70,7 +72,7 @@ impl Looks {
             Some(UnitLook {
                 model,
                 skeleton: shape.skeleton?.into(),
-                sprite: shape.sprite?,
+                sprite: sprite_place(shape.sprite?, shape.span),
                 radius: data.stats(unit.class)?.radius as f32 / 1000.0,
                 height: size(shape.height).min(1.7),
                 soldier: unit.class != UnitClass::Civ,
@@ -130,6 +132,11 @@ pub(crate) fn pose(rows: ClipRows, time: f32) -> [f32; 3] {
     [base + first, base + next, at - first]
 }
 
+fn sprite_place(index: u16, span: u16) -> [f32; 3] {
+    let (row, slot) = (usize::from(index) / SPRITES_PER_ROW, usize::from(index) % SPRITES_PER_ROW);
+    [(slot * SPRITE_TURNS * SPRITE_POSES) as f32, row as f32, f32::from(span) / 1000.0]
+}
+
 /// Kolom gambar datar untuk arah hadap dan pose.
 pub(crate) fn sprite_column(yaw: f32, stepping: bool) -> f32 {
     let turns = SPRITE_TURNS as f32;
@@ -174,6 +181,12 @@ mod tests {
         let fall = ClipRows { first: 20, frames: 5, loops: false };
         assert_eq!(pose(fall, 1.0), [24.0, 24.0, 0.0]);
         assert_eq!(pose(fall, 7.0), [24.0, 24.0, 0.0]);
+    }
+
+    #[test]
+    fn seni_8_flat_pictures_share_rows() {
+        assert_eq!(sprite_place(0, 3100), [0.0, 0.0, 3.1]);
+        assert_eq!(sprite_place(5, 6000), [32.0, 1.0, 6.0]);
     }
 
     #[test]

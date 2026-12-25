@@ -18,10 +18,11 @@ const MATCH_TICKS: u32 = 12_000;
 const BOT_LIMIT_MS: f64 = 1.0;
 
 /// Ukuran berkas setelah Brotli: nama, pola di `dist/assets/`, target KB, batas gagal KB.
-const SIZES: [(&str, &str, u32, u32); 3] = [
+const SIZES: [(&str, &str, u32, u32); 4] = [
     ("Wasm klien", "^kala_client.*[.]wasm$", 1536, 2560),
     ("Wasm worker", "^kala_worker.*[.]wasm$", 512, 1024),
     ("HUD (JS dan CSS)", "[.](js|css)$", 200, 350),
+    ("Aset inti (data dan seni)", "^(core|art).*[.]bin$", 5120, 8192),
 ];
 
 pub fn run() -> Result {

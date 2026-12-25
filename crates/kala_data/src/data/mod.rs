@@ -41,6 +41,8 @@ pub enum DataError {
     Binary(postcard::Error),
     #[error("{file}: {error}")]
     Ron { file: &'static str, error: String },
+    #[error("paket seni rusak")]
+    Packed,
     #[error("{item}: {problem}")]
     Invalid { item: String, problem: String },
 }

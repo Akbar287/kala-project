@@ -13,7 +13,7 @@ mod snapshot;
 
 pub use art::{
     ArtPack, BONES, CLIP_FPS, ClipRows, Image, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
-    SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, Skeleton, VERTEX_BYTES,
+    SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, VERTEX_BYTES,
 };
 pub use command::{Command, EntityId, Focus, Formation, PlayerCommand, Policy, Stance};
 pub use data::{

@@ -1,6 +1,10 @@
 //! Paket seni yang dibuat `kala_artgen` dan dibaca renderer (`SENI-3`). Semua sudah siap kirim ke GPU.
 
-use crate::{Clip, DataError};
+mod pack;
+mod squeeze;
+
+use crate::Clip;
+pub use pack::SHEET_COLOURS;
 use serde::{Deserialize, Serialize};
 
 /// Tulang per rangka (`SENI-4`).
@@ -14,15 +18,18 @@ pub const CLIP_FPS: u32 = 12;
 pub const VERTEX_BYTES: usize = 16;
 /// Posisi disimpan sebagai pecahan dari jarak ini, dalam petak.
 pub const POSITION_RANGE: f32 = 8.0;
-/// Bagian dunia yang masuk satu gambar datar, dalam petak. Tengahnya setinggi `SPRITE_CENTER`.
+/// Bagian dunia yang masuk satu gambar datar, dalam petak. Tengahnya setinggi `SPRITE_CENTER`. Unit
+/// besar memakai `ModelArt::span`, dan tingginya ikut membesar.
 pub const SPRITE_SPAN: f32 = 3.1;
 pub const SPRITE_CENTER: f32 = 0.62;
 /// Arah pandang di gambar datar unit.
 pub const SPRITE_TURNS: usize = 8;
 /// Pose per arah di gambar datar: diam dan melangkah.
 pub const SPRITE_POSES: usize = 2;
+/// Unit per baris di lembar gambar datar. Dengan ini lembarnya muat di batas 2.048 piksel WebGL2.
+pub const SPRITES_PER_ROW: usize = 3;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ArtPack {
     pub skeletons: Vec<Skeleton>,
     /// Baris pose, masing-masing `POSE_TEXELS × 4` angka setengah presisi. Baris 0 tidak mengubah
@@ -37,7 +44,7 @@ pub struct ArtPack {
     pub players: Vec<PlayerLook>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Skeleton {
     pub id: String,
     /// Jarak satu siklus langkah saat berjalan dan berlari, dalam petak.
@@ -46,14 +53,14 @@ pub struct Skeleton {
 }
 
 /// Letak satu klip di tekstur pose.
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClipRows {
     pub first: u16,
     pub frames: u16,
     pub loops: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelArt {
     /// `unit-…`, `building-…`, atau `prop-…`.
     pub id: String,
@@ -63,18 +70,20 @@ pub struct ModelArt {
     pub radius: u16,
     /// Maksimal 900 dan 300 segitiga (`SENI-8`).
     pub meshes: [MeshArt; 2],
-    /// Baris di `ArtPack::sprites`.
+    /// Urutan unit di `ArtPack::sprites`.
     pub sprite: Option<u16>,
+    /// Sisi gambar datarnya, dalam seperseribu petak.
+    pub span: u16,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MeshArt {
     pub vertices: Vec<u8>,
     pub indices: Vec<u16>,
 }
 
 /// Kisi gambar persegi. Kanal alfa: 0 kosong, sekitar 160 warna biasa, 255 warna pemain.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Image {
     pub cell: u16,
     pub columns: u16,
@@ -83,7 +92,7 @@ pub struct Image {
 }
 
 /// Warna pemain dan pola panjinya (`UI-4`): sembilan petak, satu bit per petak.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerLook {
     pub id: String,
     pub colour: u32,
@@ -91,15 +100,6 @@ pub struct PlayerLook {
 }
 
 impl ArtPack {
-    #[must_use]
-    pub fn encode(&self) -> Vec<u8> {
-        postcard::to_stdvec(self).expect("menulis ke Vec tidak bisa gagal")
-    }
-
-    pub fn decode(bytes: &[u8]) -> Result<Self, DataError> {
-        postcard::from_bytes(bytes).map_err(DataError::Binary)
-    }
-
     #[must_use]
     pub fn model(&self, id: &str) -> Option<usize> {
         self.models.iter().position(|model| model.id == id)
@@ -117,13 +117,20 @@ impl Image {
         self.cell as usize * self.rows as usize
     }
 
-    /// Menempelkan gambar satu petak.
-    pub fn put(&mut self, index: usize, cell: &[u8]) {
+    /// Letak byte tiap baris piksel satu petak.
+    fn cell_rows(&self, index: usize) -> impl Iterator<Item = std::ops::Range<usize>> + use<> {
         let (size, width) = (usize::from(self.cell), self.width());
         let (column, row) = (index % usize::from(self.columns), index / usize::from(self.columns));
-        for y in 0..size {
+        (0..size).map(move |y| {
             let from = ((row * size + y) * width + column * size) * 4;
-            self.pixels[from..from + size * 4].copy_from_slice(&cell[y * size * 4..][..size * 4]);
+            from..from + size * 4
+        })
+    }
+
+    /// Menempelkan gambar satu petak.
+    pub fn put(&mut self, index: usize, cell: &[u8]) {
+        for (row, line) in self.cell_rows(index).zip(cell.chunks_exact(usize::from(self.cell) * 4)) {
+            self.pixels[row].copy_from_slice(line);
         }
     }
 

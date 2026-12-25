@@ -4,8 +4,39 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 1 dari 7 selesai |
 
-M2 belum dimulai.
+## M2 Sepuluh zaman
+
+| Tahap | Status |
+|---|---|
+| 1. Kota dan wilayah | Selesai: `PETA-9`, `BOT-4`, `EKO-1` (pajak), `EKO-7`, `8`, `16`, `17`, `18`, `TMP-7` |
+| 2. Sepuluh zaman di darat | Dikerjakan. `SENI-9` (paket seni padat) selesai |
+| 3. Laut | Belum |
+| 4. Udara | Belum |
+| 5. Peta lain | Belum |
+| 6. Dagang dan diplomasi | Belum |
+| 7. Penyetelan akhir | Belum |
+
+### Laga bot setelah tahap 1
+
+Diukur 25 Desember 2026 dengan `cargo xtask match`, masih sampai zaman 3, sebelum pajak kota.
+
+| Laga | Selesai | Lama, nilai tengah | Lewat skor |
+|---|---|---|---|
+| 2 pemain, 240 laga | semua | 32–33 menit | 0 |
+| 4 pemain, 8 laga | semua | 44,2 menit | 0 |
+| 8 pemain, 6 laga | semua | 64,8 menit | 1 |
+
+Pemain 1 menang 112 kali dan pemain 2 menang 128 kali dari 240 laga.
+
+### Angka `[awal]` baru di M2
+
+| Aturan | Angka |
+|---|---|
+| Pajak kota (§4.1) | Kekayaan setara setengah pekerja per kota, sejak zaman 2 |
+| Jarak antarkota (`EKO-16`) | Minimal 18 petak |
+| Atrisi (`EKO-18`) | Mulai 10 detik setelah masuk wilayah musuh |
 
 ## M1 Inti RTS
 

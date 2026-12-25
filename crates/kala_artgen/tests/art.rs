@@ -34,7 +34,15 @@ fn seni_2_units_without_player_colour_are_rejected() {
 fn seni_3_same_recipes_give_same_bytes() {
     let first = pack().encode();
     assert_eq!(first, pack().encode());
-    assert!(ArtPack::decode(&first).is_ok());
+}
+
+/// Paket yang dipadatkan harus kembali sama persis.
+#[test]
+fn seni_9_packed_art_opens_unchanged() {
+    let made = pack();
+    let bytes = made.encode();
+    assert!(ArtPack::decode(&bytes).expect("terbaca") == made, "isi paket berubah");
+    assert!(ArtPack::decode(&bytes[..bytes.len() / 2]).is_err());
 }
 
 #[test]
@@ -57,6 +65,16 @@ fn seni_8_models_stay_within_triangle_limits() {
             let vertices = mesh.vertices.len() / VERTEX_BYTES;
             assert!(mesh.indices.iter().all(|index| usize::from(*index) < vertices));
         }
+    }
+}
+
+/// Gambar datar harus muat di batas tekstur WebGL2, dan unit besar tidak terpotong.
+#[test]
+fn seni_8_flat_pictures_fit_webgl2() {
+    let pack = pack();
+    assert!(pack.sprites.width() <= 2048 && pack.sprites.height() <= 2048);
+    for model in pack.models.iter().filter(|model| model.sprite.is_some()) {
+        assert!(model.span >= model.radius * 2, "{} terpotong", model.id);
     }
 }
 
