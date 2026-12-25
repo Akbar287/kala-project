@@ -145,9 +145,12 @@ impl Bot {
     }
 
     pub(crate) fn train_worker(&self, view: &View<'_>) -> Option<Command> {
-        let town = self.town().filter(|town| town.queue < 2)?;
+        // Kota yang antreannya paling pendek, jadi kota baru ikut melatih.
+        let towns = self.survey.buildings.iter().filter(|site| site.kind == BuildingKind::TownCenter && site.done);
+        let coming: usize = towns.clone().map(|town| town.queue).sum();
+        let town = towns.min_by_key(|town| (town.queue, town.id)).filter(|town| town.queue < 2)?;
         let kind = view.data().unit_in_line(UnitClass::Civ, 1)?;
-        let enough = view.me().workers() + town.queue as i32 >= Self::by_age(&self.level.workers, view);
+        let enough = view.me().workers() + coming as i32 >= Self::by_age(&self.level.workers, view);
         let affordable = view.unit_cost(kind).food <= view.me().stock()[Resource::Food as usize];
         (!enough && affordable).then_some(Command::Train { building: town.id, unit: kind })
     }
@@ -174,6 +177,15 @@ impl Bot {
                 return Some((kind, Some(resource)));
             }
         }
+        // Kota baru membuka lahan dan deposit baru (`EKO-16`).
+        if view.has_room_for_city()
+            && age >= 3
+            && workers >= 20
+            && self.threat.is_none()
+            && allowed(BuildingKind::TownCenter)
+        {
+            return Some((BuildingKind::TownCenter, None));
+        }
         // Bangunan militer menyusul setelah ekonominya jalan.
         let army = [
             (BuildingKind::Barracks, 8, 1),
@@ -194,7 +206,10 @@ impl Bot {
     pub(crate) fn build(&mut self, view: &View<'_>) -> Option<Command> {
         let Some(search) = self.search.take_if(|search| search.finished) else {
             if self.search.is_none() {
-                self.search = self.next_building(view).map(|(kind, wanted)| Search::new(kind, wanted));
+                let centers: Vec<_> = self.survey.buildings.iter().map(|building| building.center).collect();
+                self.search = self
+                    .next_building(view)
+                    .map(|(kind, wanted)| Search::new(kind, wanted, Search::around(kind, view, &centers)));
             }
             return None;
         };

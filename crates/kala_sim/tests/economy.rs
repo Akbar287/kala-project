@@ -256,7 +256,8 @@ fn eko_1_reservoir_and_river_help_farms() {
 
 #[test]
 fn zmn_1_only_one_age_research_at_a_time() {
-    let mut game = Game::rich();
+    let mut game = Game::with(&GameData { max_age: 3, ..GameData::shipped() });
+    game.world.grant(0, &Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, ..Cost::default() });
     let town = game.town(0);
     game.order(0, Command::AdvanceAge { building: town });
     game.order(0, Command::AdvanceAge { building: town });
@@ -270,7 +271,7 @@ fn zmn_1_only_one_age_research_at_a_time() {
     assert_eq!(game.world.player(0).age(), 3);
     game.order(0, Command::AdvanceAge { building: town });
     game.run(50);
-    assert_eq!(game.world.player(0).age(), 3, "M1 berhenti di zaman 3");
+    assert_eq!(game.world.player(0).age(), 3, "tidak melewati zaman terakhir pertandingan");
 }
 
 #[test]
@@ -308,7 +309,7 @@ fn zmn_4_players_behind_pay_less() {
     assert_eq!(game.world.advance_cost(0).unwrap().total(), 270);
     // 400, 150, dan 150 dikurangi 5%, dibulatkan per sumber daya: 380 + 143 + 143.
     assert_eq!(game.world.advance_cost(1).unwrap().total(), 666);
-    assert_eq!(game.world.advance_cost(2), None);
+    assert_eq!(game.world.advance_cost(2).unwrap().total(), 1300);
 }
 
 #[test]

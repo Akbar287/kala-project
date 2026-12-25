@@ -207,6 +207,8 @@ pub struct Rules {
     pub worker_cost_step: i32,
     pub territory_radius: i32,
     pub territory_per_age: i32,
+    /// Jarak terdekat antara dua Balai Kota, petak.
+    pub city_spacing: i32,
     /// Peningkatan lini seharga sekian unit (`ZMN-2`).
     pub upgrade_cost_units: i32,
     pub upgrade_seconds: i32,
@@ -251,6 +253,7 @@ impl Rules {
             ("worker_cost_step", self.worker_cost_step, 0, 100),
             ("territory_radius", self.territory_radius, 4, 40),
             ("territory_per_age", self.territory_per_age, 0, 5),
+            ("city_spacing", self.city_spacing, 5, 60),
             ("upgrade_seconds", self.upgrade_seconds, 1, 600),
             ("upgrade_spread_seconds", self.upgrade_spread_seconds, 1, 600),
             ("market.fee", self.market.fee, 0, 90),

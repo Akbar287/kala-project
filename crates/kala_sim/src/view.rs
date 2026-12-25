@@ -116,9 +116,22 @@ impl View<'_> {
         self.world.city_center(self.player)
     }
 
+    /// Pusat semua kota sendiri yang sudah berdiri, dari yang terlama, dan radius wilayahnya dalam petak.
     #[must_use]
-    pub fn territory_radius(&self) -> i32 {
-        self.world.territory_radius(self.player)
+    pub fn cities(&self) -> Vec<((i32, i32), i32)> {
+        let mut own: Vec<usize> = self.world.cities(self.player).collect();
+        own.sort_by_key(|row| (self.world.buildings.founded[*row], *row));
+        let place = |row: usize| {
+            let shape = self.world.buildings.shape_of(row);
+            ((shape.x, shape.y), self.world.city_radius(row))
+        };
+        own.into_iter().map(place).collect()
+    }
+
+    /// Masih boleh mendirikan kota di zaman ini.
+    #[must_use]
+    pub fn has_room_for_city(&self) -> bool {
+        self.world.city_count(self.player) < self.world.city_limit(self.player)
     }
 
     #[must_use]
@@ -151,6 +164,14 @@ impl View<'_> {
             self.world.deposit_cells(corner, size).filter(|(_, cell)| self.world.fog.explored(self.player, *cell));
         let amounts = known.filter_map(|(_, cell)| self.world.map.deposit_at(cell));
         Some((deposit, amounts.filter(|(kind, _)| *kind == deposit).map(|(_, amount)| i32::from(amount)).sum()))
+    }
+
+    /// Isi semua deposit yang sudah diketahui di sekitar satu petak.
+    #[must_use]
+    pub fn riches(&self, center: (i32, i32), radius: i32) -> i32 {
+        let map = &self.world.map;
+        let known = map.disc(center, radius).filter(|cell| self.world.fog.explored(self.player, *cell));
+        known.filter_map(|cell| map.deposit_at(cell)).map(|(_, amount)| i32::from(amount)).sum()
     }
 
     /// Petak ini bebas dilalui dan tidak ditempati bangunan apa pun.

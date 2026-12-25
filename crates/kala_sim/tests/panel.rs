@@ -50,6 +50,28 @@ fn ui_1_command_grid_never_needs_more_than_12_slots() {
 }
 
 #[test]
+fn ui_1_long_lists_continue_on_the_next_page() {
+    let mut world = start();
+    world.set_age(0, 3);
+    let panel = world.panel(0, &workers(&world));
+    let opens = |page: u8| panel.buttons.iter().filter(move |button| button.page == page).filter_map(|b| b.open);
+    // Dari halaman pertama bisa mencapai semua halaman, dan dari setiap halaman bisa kembali.
+    let mut known = vec![0];
+    while let Some(next) = known.iter().flat_map(|page| opens(*page)).find(|page| !known.contains(page)) {
+        known.push(next);
+    }
+    assert!(panel.buttons.iter().all(|button| known.contains(&button.page)));
+    assert!(
+        known
+            .iter()
+            .filter(|page| **page > 0)
+            .all(|page| { panel.buttons.iter().any(|button| button.page == *page && button.key == "menu-back") })
+    );
+    let farm = panel.buttons.iter().filter(|button| button.key == "building-farm").count();
+    assert_eq!(farm, 1, "tidak ada tombol yang hilang atau ganda");
+}
+
+#[test]
 fn ui_1_buttons_carry_ready_made_commands() {
     let mut world = start();
     let town = world.building_ids(0, Some(BuildingKind::TownCenter))[0];

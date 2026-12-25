@@ -30,6 +30,7 @@ mod shape {
     pub const RING: f32 = 2.0;
     pub const FRAME: f32 = 3.0;
     pub const PROGRESS: f32 = 4.0;
+    pub const DOT: f32 = 5.0;
     pub const BAR: f32 = 10.0;
 }
 
@@ -247,6 +248,12 @@ impl Scene {
         unit.or_else(|| self.snapshot.buildings.iter().find(|building| building.id == id).map(|found| found.owner))
     }
 
+    /// Warna semua pemain, untuk peta mini.
+    #[must_use]
+    pub fn tints(&self) -> Vec<u32> {
+        self.looks.teams.iter().map(|team| team.hex).collect()
+    }
+
     /// Titik berwarna untuk peta mini: petak dan warna pemiliknya. Bangunan digambar lebih dulu.
     pub fn dots(&self, size: u16) -> impl Iterator<Item = (usize, u32)> {
         let width = usize::from(size);
@@ -272,6 +279,7 @@ impl Scene {
         if first {
             ground.set_fog(&self.snapshot.fog);
         }
+        ground.set_borders(&self.snapshot.fog);
         let highest = self.snapshot.units.iter().map(|unit| EntityId(unit.id).slot() as usize + 1).max().unwrap_or(0);
         if self.motions.len() < highest {
             self.motions.resize(highest, Motion::default());
@@ -358,6 +366,7 @@ impl Scene {
         frame.statics = ground.arrange(&visible, &mut frame.models);
         frame.fog_changed = ground.clear_fog(&self.snapshot.fog, elapsed);
 
+        self.build_borders(&visible, ground, frame);
         self.build_buildings(&visible, frame);
         self.build_units(now, elapsed, &visible, flat, frame);
         self.build_effects(elapsed, &visible, flat, frame);
@@ -438,6 +447,14 @@ impl Scene {
         }
     }
 
+    /// Batas wilayah: deretan titik sewarna pemiliknya (`EKO-16`).
+    fn build_borders(&self, visible: &Bounds, ground: &Ground, frame: &mut Frame) {
+        for (at, owner) in ground.borders().iter().filter(|(at, _)| visible.contains(at[0], at[1])) {
+            let colour = with_alpha(ring_colour(self.looks.team(*owner).colour), 0.9);
+            shape_at(&mut frame.shapes, [at[0], 0.015, at[1]], shape::DOT, [0.2; 2], [0.0; 2], colour);
+        }
+    }
+
     fn build_buildings(&self, visible: &Bounds, frame: &mut Frame) {
         for building in &self.snapshot.buildings {
             let look = &self.looks.buildings[usize::from(building.kind)];
@@ -445,13 +462,6 @@ impl Scene {
             let at = [f32::from(building.x) + half, f32::from(building.y) + half];
             let team = self.looks.team(building.owner);
             let ready = building.built == 255;
-            if let Some(radius) = look.territory.filter(|_| ready) {
-                // Batas wilayah, dengan garis putus-putus sewarna pemiliknya (`EKO-16`).
-                let radius = radius + self.looks.territory_per_age * (f32::from(building.age) - 1.0);
-                let dashes = (radius * 2.2).round();
-                let colour = with_alpha(team.colour, 0.55);
-                shape_at(&mut frame.shapes, [at[0], 0.015, at[1]], shape::RING, [radius; 2], [0.13, dashes], colour);
-            }
             if !visible.contains(at[0], at[1]) {
                 continue;
             }

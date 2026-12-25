@@ -63,10 +63,13 @@ impl Bot {
 
     /// Menghadang penyerang dengan semua pasukan yang ada di rumah, setelah jeda reaksi.
     pub(crate) fn defend(&mut self, view: &View<'_>) -> Option<Command> {
-        let home = view.home()?;
-        let watch = view.territory_radius() + WATCH;
-        let raider = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, home, watch));
-        let Some(at) = raider.map(|enemy| enemy.at).min_by_key(|at| (gap(*at, home), *at)) else {
+        // Penyerang yang paling dekat dengan salah satu kota sendiri.
+        let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed);
+        let near = view.cities().into_iter().flat_map(|(city, radius)| {
+            let close = raiders.clone().filter(move |enemy| within(enemy.at, city, radius + WATCH));
+            close.map(move |enemy| (gap(enemy.at, city), enemy.at, city, radius + WATCH))
+        });
+        let Some((_, at, home, watch)) = near.min() else {
             self.threat = None;
             return None;
         };
@@ -77,7 +80,10 @@ impl Bot {
             return None;
         }
         threat.answered = now;
-        let guards = self.soldiers().filter(|unit| within(unit.at, home, watch + 10));
+        // Kota kedua dan seterusnya juga dibantu pasukan dari kota pertama.
+        let base = view.home()?;
+        let close = |unit: &&OwnUnit| within(unit.at, home, watch + 10) || within(unit.at, base, watch + 10);
+        let guards = self.soldiers().filter(close);
         let guards: Vec<OwnUnit> = guards.filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
         let ours: i32 = guards.iter().map(|unit| unit.population).sum();
         let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, at, 12));

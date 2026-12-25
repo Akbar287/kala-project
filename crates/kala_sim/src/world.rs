@@ -4,6 +4,7 @@ use crate::fog::Fog;
 use crate::hash::Hasher;
 use crate::players::Player;
 use crate::tables::Tables;
+use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{BuildingKind, EntityId, GameData, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, UnitClass};
@@ -81,6 +82,7 @@ pub struct World {
     pub(crate) buildings: Buildings,
     pub(crate) building_queues: Vec<Vec<Job>>,
     pub(crate) fog: Fog,
+    pub(crate) territory: Territory,
     /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
     pub(crate) contest: bool,
     pub(crate) winner: Option<u8>,
@@ -178,6 +180,7 @@ impl World {
             buildings: Buildings::default(),
             building_queues: Vec::new(),
             fog: Fog::default(),
+            territory: Territory::default(),
             contest: false,
             winner: None,
             ending: None,

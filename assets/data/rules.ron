@@ -6,6 +6,7 @@
     worker_cost_step: 2, // EKO-2
     territory_radius: 14, // EKO-16
     territory_per_age: 1, // EKO-16
+    city_spacing: 18, // [awal]
     upgrade_cost_units: 2, // ZMN-2
     upgrade_seconds: 20, // [awal]
     upgrade_spread_seconds: 20, // ZMN-2

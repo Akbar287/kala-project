@@ -32,7 +32,7 @@ impl Stage {
         units.iter().for_each(|unit| writer.unit(unit));
         buildings.iter().for_each(|building| writer.building(building));
         events.iter().for_each(|event| writer.event(*event));
-        writer.finish(&[]);
+        writer.finish(std::iter::empty());
         self.scene.receive(&out, now, &mut self.ground).unwrap();
     }
 

@@ -14,7 +14,8 @@ pub struct Game {
 impl Game {
     /// Dua kota di padang rumput datar, tanpa kabut dan tanpa deposit.
     pub fn new() -> Self {
-        Self::with(&GameData::shipped())
+        // Semua zaman dibuka, walaupun isinya belum lengkap.
+        Self::with(&GameData { max_age: GameData::AGES, ..GameData::shipped() })
     }
 
     pub fn with(data: &GameData) -> Self {

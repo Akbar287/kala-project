@@ -75,6 +75,8 @@ building-university = Universitas
     .about = Tempat kerja 6 pekerja Pengetahuan, dan tempat riset zaman Klasik.
 building-siege-workshop = Bengkel Pengepungan
     .about = Membuat alat pengepung.
+building-culture-hall = Balai Budaya
+    .about = Memperluas wilayah kota terdekat sejauh 2 petak. Satu untuk tiap kota sudah cukup.
 
 tech-woven-basket = Keranjang Anyam
     .about = Semua hasil Pangan naik 10%.

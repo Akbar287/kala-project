@@ -5,20 +5,42 @@ use kala_sim::View;
 
 /// Tempat yang diperiksa per tick.
 const STEPS: i32 = 20;
+/// Deposit sejauh ini dari kota baru ikut dinilai, petak.
+const CITY_REACH: i32 = 11;
+/// Kota baru dicari sejauh ini dari kota pertama, petak.
+const FRONTIER: i32 = 42;
 
 #[derive(Debug, Clone)]
 pub struct Search {
     pub kind: BuildingKind,
     /// Tambang hanya mau deposit yang menghasilkan ini.
     pub wanted: Option<Resource>,
+    /// Pusat kota yang diperiksa dan radiusnya, dari yang paling diutamakan.
+    around: Vec<((i32, i32), i32)>,
     next: i32,
     best: Option<(i32, (i32, i32))>,
     pub finished: bool,
 }
 
 impl Search {
-    pub const fn new(kind: BuildingKind, wanted: Option<Resource>) -> Self {
-        Self { kind, wanted, next: 0, best: None, finished: false }
+    pub const fn new(kind: BuildingKind, wanted: Option<Resource>, around: Vec<((i32, i32), i32)>) -> Self {
+        Self { kind, wanted, around, next: 0, best: None, finished: false }
+    }
+
+    /// Daerah yang diperiksa untuk satu jenis bangunan. Bangunan ekonomi mengisi kota yang paling sepi
+    /// dulu, sisanya dekat kota pertama.
+    pub fn around(kind: BuildingKind, view: &View<'_>, centers: &[(i32, i32)]) -> Vec<((i32, i32), i32)> {
+        let mut cities = view.cities();
+        if kind == BuildingKind::TownCenter {
+            cities.truncate(1);
+            cities.iter_mut().for_each(|(_, radius)| *radius = FRONTIER);
+        } else if view.data().building(kind).is_some_and(|def| def.source != Source::None) {
+            let crowd = |(at, radius): &((i32, i32), i32)| {
+                centers.iter().filter(|center| crate::within(**center, *at, *radius)).count()
+            };
+            cities.sort_by_key(crowd);
+        }
+        cities
     }
 
     /// Petak sudut kiri atas yang terbaik.
@@ -27,19 +49,26 @@ impl Search {
     }
 
     pub fn advance(&mut self, view: &View<'_>) {
-        let Some(home) = view.home().filter(|_| !self.finished) else {
+        let Some((home, radius)) = self.around.first().copied().filter(|_| !self.finished) else {
             self.finished = true;
             return;
         };
-        let radius = view.territory_radius();
-        let side = 2 * radius + 1;
-        let (left, top) = (home.0 / TILE - radius, home.1 / TILE - radius);
+        // Tempat kota cukup diperiksa jarang-jarang, karena daerahnya jauh lebih luas.
+        let stride = if self.kind == BuildingKind::TownCenter { 3 } else { 1 };
+        let side = 2 * radius / stride + 1;
+        // Kisi yang jarang dipusatkan di kota, supaya semua titik awal diperiksa dengan cara yang sama.
+        let half = view.data().building(self.kind).map_or(0, |def| i32::from(def.size) / 2);
+        let shift = radius + if stride > 1 { half } else { 0 };
+        let (left, top) = (home.0 / TILE - shift, home.1 / TILE - shift);
         for _ in 0..STEPS {
             if self.next >= side * side {
-                self.finished = true;
+                // Kota berikutnya hanya diperiksa kalau yang ini penuh.
+                self.around.remove(0);
+                self.next = 0;
+                self.finished = self.best.is_some() || self.around.is_empty();
                 return;
             }
-            let corner = (left + self.next % side, top + self.next / side);
+            let corner = (left + self.next % side * stride, top + self.next / side * stride);
             self.next += 1;
             let score = self.score(view, corner, (home.0 / TILE, home.1 / TILE));
             if let Some(score) = score.filter(|score| self.best.is_none_or(|(best, _)| *score > best)) {
@@ -65,6 +94,11 @@ impl Search {
         // Halaman Balai Kota dibiarkan kosong untuk pasukan dan pekerja baru.
         if away < 4 + size / 2 {
             return None;
+        }
+        if self.kind == BuildingKind::TownCenter {
+            // Dekat dengan banyak deposit, tetapi tidak terlalu jauh dari rumah.
+            let riches = view.riches((corner.0 + size / 2, corner.1 + size / 2), CITY_REACH);
+            return Some(riches.min(12_000) / 10 - 25 * away);
         }
         Some(match &def.source {
             Source::Deposits(_) => {

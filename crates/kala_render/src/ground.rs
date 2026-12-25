@@ -34,6 +34,10 @@ pub struct Ground {
     /// Daerah yang benda diamnya sudah disusun.
     covered: Option<Bounds>,
     fog: Vec<u8>,
+    /// Pemilik wilayah tiap petak ditambah satu, atau 0.
+    owners: Vec<u8>,
+    /// Titik di sepanjang batas wilayah, beserta pemiliknya. Disusun ulang hanya saat batasnya berubah.
+    borders: Vec<([f32; 2], u8)>,
 }
 
 impl Ground {
@@ -48,6 +52,8 @@ impl Ground {
             props: looks.props,
             covered: None,
             fog: vec![255; cells],
+            owners: vec![0; cells],
+            borders: Vec::new(),
         }
     }
 
@@ -67,7 +73,7 @@ impl Ground {
         let step = (elapsed * 700.0).clamp(1.0, 255.0) as u8;
         let mut changed = false;
         for (shown, level) in self.fog.iter_mut().zip(levels) {
-            let target = FOG[usize::from(*level).min(3)];
+            let target = FOG[usize::from(*level & 0x0f).min(3)];
             if *shown != target {
                 changed = true;
                 let away = shown.abs_diff(target).min(step);
@@ -79,7 +85,42 @@ impl Ground {
 
     /// Langsung memakai kabut simulasi, untuk snapshot pertama.
     pub fn set_fog(&mut self, levels: &[u8]) {
-        self.fog.iter_mut().zip(levels).for_each(|(shown, level)| *shown = FOG[usize::from(*level).min(3)]);
+        self.fog.iter_mut().zip(levels).for_each(|(shown, level)| *shown = FOG[usize::from(*level & 0x0f).min(3)]);
+    }
+
+    /// Memperbarui batas wilayah dari empat bit atas kabut (`EKO-16`).
+    pub fn set_borders(&mut self, levels: &[u8]) {
+        if self.owners.iter().zip(levels).all(|(owner, level)| *owner == level >> 4) {
+            return;
+        }
+        self.owners.iter_mut().zip(levels).for_each(|(owner, level)| *owner = level >> 4);
+        self.borders.clear();
+        let size = usize::from(self.size);
+        for (cell, owner) in self.owners.iter().enumerate().filter(|(_, owner)| **owner > 0) {
+            let (x, y) = (cell % size, cell / size);
+            // Hanya ke tetangga yang sudah dikenal, supaya tepi kabut tidak tampak seperti batas.
+            let differs = |inside: bool, other: usize| {
+                inside && self.owners[other] != *owner && levels.get(other).is_some_and(|level| level & 0x0f > 0)
+            };
+            let sides = [
+                (differs(x > 0, cell.wrapping_sub(1)), [0.12, 0.5]),
+                (differs(x + 1 < size, cell + 1), [0.88, 0.5]),
+                (differs(y > 0, cell.wrapping_sub(size)), [0.5, 0.12]),
+                (differs(y + 1 < size, cell + size), [0.5, 0.88]),
+            ];
+            let points = sides.iter().filter(|(edge, _)| *edge);
+            let (count, sum) = points.fold((0.0, [0.0; 2]), |(count, sum): (f32, [f32; 2]), (_, at)| {
+                (count + 1.0, [sum[0] + at[0], sum[1] + at[1]])
+            });
+            // Satu titik per petak tepi. Di sudut letaknya di tengah, jadi garisnya miring dengan halus.
+            if count > 0.0 {
+                self.borders.push(([x as f32 + sum[0] / count, y as f32 + sum[1] / count], owner - 1));
+            }
+        }
+    }
+
+    pub(crate) fn borders(&self) -> &[([f32; 2], u8)] {
+        &self.borders
     }
 
     /// Deposit di petak ini habis.
@@ -147,9 +188,9 @@ impl Ground {
         true
     }
 
-    /// Peta mini RGBA, satu piksel per petak. `dots` berisi petak dan warnanya.
+    /// Peta mini RGBA, satu piksel per petak. `dots` berisi petak dan warnanya, `tints` warna tiap pemain.
     #[must_use]
-    pub fn minimap(&self, dots: impl Iterator<Item = (usize, u32)>) -> Vec<u8> {
+    pub fn minimap(&self, tints: &[u32], dots: impl Iterator<Item = (usize, u32)>) -> Vec<u8> {
         const MARKS: [u32; 4] = [0x00a9_7a4a, 0x002f_4a26, 0x009f_b4c8, 0x00f0_c23c];
         let mut pixels = Vec::with_capacity(self.terrain.len() * 4);
         for (cell, kind) in self.terrain.iter().enumerate() {
@@ -159,6 +200,11 @@ impl Ground {
             }
             let fog = u32::from(self.fog[cell]);
             let light = if fog < 120 { fog * 5 / 6 } else { 100 + (fog - 120) * 155 / 135 };
+            if let Some(hex) = tints.get(usize::from(self.owners[cell]).wrapping_sub(1)) {
+                // Wilayah diwarnai tipis sewarna pemiliknya.
+                let mix = |value: u8, shift: u32| ((u32::from(value) * 7 + ((hex >> shift) & 0xff) * 3) / 10) as u8;
+                (r, g, b) = (mix(r, 16), mix(g, 8), mix(b, 0));
+            }
             pixels.extend([r, g, b].map(|value| (u32::from(value) * light / 255) as u8));
             pixels.push(255);
         }

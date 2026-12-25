@@ -90,6 +90,7 @@ group-label = Group { $number }
 menu-economy = Economy buildings
 menu-military = Military buildings
 menu-back = Back
+menu-more = More
 action-build = Build { $item }
 action-train = Train { $item }
 action-upgrade = Upgrade to { $item }
@@ -109,11 +110,12 @@ trade-title = Trade { $sold } { $sell } for { $bought } { $buy }
 time-seconds = { $value } seconds
 reason-cost = You do not have enough resources yet.
 reason-population = Your troop places are full. This unit waits until there is a new House.
+reason-city-limit = You already have as many cities as this age allows. Advance to unlock the next one.
 
 # Mode hints
 mode-build = Choose a place for { $item }. Right-click or press Esc to cancel.
 mode-build-touch = Tap a place for { $item }.
-mode-blocked = You cannot build here. Find open ground inside your borders; lodges, camps, and mines must be near their deposit.
+mode-blocked = You cannot build here. Find open ground inside your borders; lodges, camps, and mines must be near their deposit. A new city can stand outside your borders, but not close to another city.
 mode-attack = Choose where to attack.
 mode-rally = Choose a rally point for new units.
 

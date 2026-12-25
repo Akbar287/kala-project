@@ -47,6 +47,8 @@ columns! {
         capture: u16 = 0,
         /// Bergejolak sampai tick ini.
         unrest: u32 = 0,
+        /// Tick saat selesai dibangun. Menentukan kota mana yang lebih tua (`EKO-17`).
+        founded: u32 = 0,
         /// Pemain yang pernah melihatnya, satu bit per pemain.
         seen: u8 = 0,
     }
@@ -131,27 +133,9 @@ impl World {
         self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age)
     }
 
-    /// Balai Kota milik pemain ini.
+    /// Kota milik pemain ini yang sudah berdiri.
     pub(crate) fn cities(&self, owner: u8) -> impl Iterator<Item = usize> + '_ {
-        self.buildings.rows().filter(move |row| {
-            self.buildings.owner[*row] == owner && self.buildings.kind[*row] == BuildingKind::TownCenter
-        })
-    }
-
-    /// Radius wilayah dalam petak (`EKO-16`).
-    #[must_use]
-    pub fn territory_radius(&self, owner: u8) -> i32 {
-        let rules = &self.tables.data.rules;
-        rules.territory_radius + rules.territory_per_age * (i32::from(self.players[usize::from(owner)].age) - 1)
-    }
-
-    /// Posisi ini ada di wilayah pemain.
-    pub(crate) fn in_territory(&self, owner: u8, (x, y): (i32, i32)) -> bool {
-        let radius = self.territory_radius(owner) * TILE;
-        self.cities(owner).any(|row| {
-            let shape = self.buildings.shape_of(row);
-            crate::avoid::length(shape.x - x, shape.y - y) <= radius
-        })
+        self.buildings.rows().filter(move |row| self.buildings.owner[*row] == owner && self.is_city(*row))
     }
 
     /// Deposit yang akan dikerjakan bangunan ini kalau berdiri di sana: yang paling dekat.
@@ -185,9 +169,12 @@ impl World {
         if !def.offered || def.age > player.age || player.defeated {
             return false;
         }
-        let half = i32::from(def.size) * TILE / 2;
         self.site_is_clear(owner, kind, x, y)
-            && self.in_territory(owner, (x * TILE + half, y * TILE + half))
+            && if kind == BuildingKind::TownCenter {
+                self.may_settle(owner, (x, y), def.size)
+            } else {
+                self.is_home_ground(owner, (x, y), def.size)
+            }
             && footprint((x, y), def.size)
                 .all(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.fog.explored(owner, cell)))
             && (!matches!(def.source, Source::Deposits(_)) || self.deposit_for(kind, (x, y)).is_some())
@@ -263,6 +250,10 @@ impl World {
     /// Bangunan selesai. Kelas unit yang baru pertama kali bisa dilatih langsung memakai lini zaman ini.
     pub(crate) fn finish_building(&mut self, row: usize) {
         self.buildings.done[row] = true;
+        self.buildings.founded[row] = self.tick;
+        if self.shapes_borders(row) {
+            self.redraw_borders();
+        }
         let owner = usize::from(self.buildings.owner[row]);
         let age = self.players[owner].age;
         for class in self.tables.building(self.buildings.kind[row]).trains.clone() {
@@ -273,10 +264,15 @@ impl World {
         }
     }
 
+    /// Batas wilayah bergantung pada bangunan ini.
+    fn shapes_borders(&self, row: usize) -> bool {
+        self.is_city(row) || self.tables.building(self.buildings.kind[row]).territory > 0
+    }
+
     pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
         let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
         self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
-        if self.buildings.hp[row] > 0 || self.buildings.kind[row] == BuildingKind::TownCenter {
+        if self.buildings.hp[row] > 0 || self.is_city(row) {
             // Kota ber-HP 0 menunggu direbut (`EKO-19`).
             return;
         }
@@ -304,7 +300,11 @@ impl World {
         });
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.
         self.building_queues[row].clear();
+        let shaped = self.shapes_borders(row);
         self.buildings.remove(row);
+        if shaped {
+            self.redraw_borders();
+        }
         for unit in 0..self.units.len() {
             if self.units.alive[unit] && self.units.site[unit] == id {
                 self.next_step(unit);

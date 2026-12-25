@@ -35,7 +35,10 @@ impl World {
             }
         }
         let fog_turn = |viewer: u8| self.tick as usize % self.players.len() == usize::from(viewer) || self.tick <= 1;
-        writer.finish(viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[], |viewer| self.fog.layer(viewer)));
+        let fog = viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[][..], |viewer| self.fog.layer(viewer));
+        // Pemilik wilayah menumpang di empat bit atas, hanya di petak yang sudah dikenal.
+        let owners = self.owners().chain(std::iter::repeat(0));
+        writer.finish(fog.iter().zip(owners).map(|(level, owner)| if *level == 0 { 0 } else { level | owner << 4 }));
     }
 
     fn unit_view(&self, row: usize) -> UnitView {

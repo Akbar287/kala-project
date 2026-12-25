@@ -4,7 +4,7 @@
 mod common;
 
 use common::Game;
-use kala_data::{BuildingKind, GameData};
+use kala_data::{BuildingKind, Command, GameData, Resource};
 use kala_sim::Ending;
 
 #[test]
@@ -40,4 +40,110 @@ fn peta_5_conquest_still_ends_the_match_early() {
     game.order(1, kala_data::Command::Resign);
     game.order(2, kala_data::Command::Resign);
     assert_eq!((game.world.winner(), game.world.ending()), (Some(0), Some(Ending::Conquest)));
+}
+
+#[test]
+fn eko_16_each_city_claims_a_circle_that_grows_with_age() {
+    let mut game = Game::new();
+    // Pusat Balai Kota pemain 0 ada di petak 22, radiusnya 14.
+    assert_eq!(game.world.territory_at(35, 22), Some(0));
+    assert_eq!(game.world.territory_at(36, 22), None);
+    game.world.set_age(0, 2);
+    assert_eq!(game.world.territory_at(36, 22), Some(0), "bertambah satu petak tiap zaman");
+    assert_eq!(game.world.territory_at(37, 22), None);
+    assert!(game.world.can_place(0, BuildingKind::House, 33, 22));
+    assert!(!game.world.can_place(0, BuildingKind::House, 38, 22), "di luar wilayah");
+    assert!(!game.world.can_place(0, BuildingKind::House, 66, 66), "wilayah pemain lain");
+}
+
+#[test]
+fn eko_16_new_cities_are_limited_by_age_and_distance() {
+    let mut game = Game::rich();
+    let town = BuildingKind::TownCenter;
+    game.world.set_age(0, 2);
+    assert!(!game.world.can_place(0, town, 45, 30), "kota kedua baru di zaman 3");
+    game.world.set_age(0, 3);
+    assert!(game.world.can_place(0, town, 45, 30), "kota baru boleh di luar wilayah sendiri");
+    assert!(!game.world.can_place(0, town, 30, 20), "terlalu dekat dengan kota sendiri");
+    assert!(!game.world.can_place(0, town, 62, 62), "wilayah lawan");
+    let crew = game.workers(0, 5, 44, 28);
+    game.order(0, Command::Build { units: crew, kind: town, x: 45, y: 30, queued: false });
+    assert_eq!(game.world.building_ids(0, Some(town)).len(), 2);
+    assert_eq!(game.world.territory_at(47, 40), None, "kota yang belum jadi belum punya wilayah");
+    assert!(!game.world.can_place(0, town, 20, 45), "tapak yang belum jadi ikut dihitung");
+    game.run(60);
+    assert_eq!(game.world.territory_at(47, 40), Some(0));
+    assert!(game.world.can_place(0, BuildingKind::House, 47, 40));
+    game.world.set_age(0, 4);
+    assert!(game.world.can_place(0, town, 20, 45), "zaman 4 membuka kota ketiga");
+}
+
+#[test]
+fn eko_17_the_stronger_influence_owns_the_cell() {
+    let mut game = Game::new();
+    // Kota ini berpusat di petak 42, jadi tengah antara keduanya ada di garis 32.
+    let town = game.place(1, BuildingKind::TownCenter, 40, 20);
+    assert_eq!((game.world.territory_at(31, 22), game.world.territory_at(32, 22)), (Some(0), Some(1)));
+    game.world.set_age(1, 5);
+    assert_eq!(game.world.territory_at(31, 22), Some(1), "zaman yang lebih maju mendorong batasnya");
+    game.world.hurt_building(town, 1_000_000);
+    assert_eq!(game.world.territory_at(31, 22), Some(1), "kota yang jatuh tetap berwilayah sampai direbut");
+}
+
+#[test]
+fn eko_17_ties_go_to_the_older_city() {
+    let mut game = Game::new();
+    game.run(1);
+    // Tapaknya selisih satu petak ganjil, jadi satu lajur petak berjarak sama dari keduanya.
+    game.place(1, BuildingKind::TownCenter, 41, 20);
+    let line: Vec<_> = (30..35).map(|x| game.world.territory_at(x, 22)).collect();
+    assert_eq!(line, [Some(0), Some(0), Some(0), Some(1), Some(1)]);
+}
+
+#[test]
+fn eko_16_culture_hall_widens_its_own_city() {
+    let mut game = Game::new();
+    game.world.set_age(0, 3);
+    assert_eq!((game.world.territory_at(37, 22), game.world.territory_at(38, 22)), (Some(0), None));
+    game.place(0, BuildingKind::CultureHall, 26, 24);
+    assert_eq!((game.world.territory_at(39, 22), game.world.territory_at(40, 22)), (Some(0), None));
+    game.place(0, BuildingKind::CultureHall, 26, 30);
+    assert_eq!(game.world.territory_at(40, 22), None, "yang kedua tidak menambah lagi");
+}
+
+/// Merebut kota: HP-nya dihabiskan, lalu infanteri menunggu di sebelahnya.
+fn seize(game: &mut Game, city: kala_data::EntityId, by: u8, x: i32, y: i32) {
+    game.world.hurt_building(city, 1_000_000);
+    (0..4).for_each(|index| {
+        game.unit(5, by, x + index, y);
+    });
+    game.run(16);
+}
+
+#[test]
+fn eko_19_buildings_follow_their_city() {
+    let mut game = Game::new();
+    let second = game.place(1, BuildingKind::TownCenter, 70, 45);
+    let near = game.place(1, BuildingKind::Farm, 76, 45);
+    let far = game.place(1, BuildingKind::Barracks, 78, 72);
+    seize(&mut game, second, 0, 70, 50);
+    let own = game.world.building_ids(0, None);
+    assert!(own.contains(&second) && own.contains(&near), "ladang di wilayah kota ikut direbut");
+    assert_eq!(game.world.building_ids(1, None).len(), 2);
+    assert!(game.world.building_ids(1, None).contains(&far), "bangunan kota lain tetap");
+    assert!(!game.world.player(1).is_defeated(), "masih punya satu kota");
+    let crew = game.workers(0, 5, 76, 45);
+    game.work(0, &crew, near);
+    game.run(5);
+    assert_eq!(game.income(0, Resource::Food), 75, "separuh hasil selama bergejolak");
+}
+
+#[test]
+fn peta_5_an_unfinished_city_does_not_save_its_owner() {
+    let mut game = Game::rich();
+    game.world.set_age(1, 3);
+    game.world.place_building(1, BuildingKind::TownCenter, 40, 70, false).unwrap();
+    let city = game.town(1);
+    seize(&mut game, city, 0, 70, 75);
+    assert!(game.world.player(1).is_defeated());
 }

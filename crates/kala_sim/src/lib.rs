@@ -22,6 +22,7 @@ mod rng;
 mod snapshot;
 mod start;
 mod tables;
+mod territory;
 mod trial;
 mod units;
 mod victory;

@@ -87,6 +87,7 @@ group-label = Grup { $number }
 menu-economy = Bangunan ekonomi
 menu-military = Bangunan militer
 menu-back = Kembali
+menu-more = Berikutnya
 action-build = Bangun { $item }
 action-train = Latih { $item }
 action-upgrade = Tingkatkan ke { $item }
@@ -106,11 +107,12 @@ trade-title = Tukar { $sold } { $sell } menjadi { $bought } { $buy }
 time-seconds = { $value } detik
 reason-cost = Sumber dayamu belum cukup.
 reason-population = Tempat pasukan penuh. Unit ini menunggu sampai ada Rumah baru.
+reason-city-limit = Jumlah kotamu sudah mencapai batas zaman ini. Naik zaman untuk membuka kota berikutnya.
 
 # Petunjuk mode
 mode-build = Pilih tempat untuk { $item }. Klik kanan atau Esc untuk batal.
 mode-build-touch = Ketuk tempat untuk { $item }.
-mode-blocked = Tidak bisa dibangun di sini. Cari tempat kosong di wilayahmu; pondok, kamp, dan tambang harus dekat depositnya.
+mode-blocked = Tidak bisa dibangun di sini. Cari tempat kosong di wilayahmu; pondok, kamp, dan tambang harus dekat depositnya. Kota baru boleh di luar wilayah, asal tidak berimpitan dengan kota lain.
 mode-attack = Pilih tujuan serangan.
 mode-rally = Pilih titik kumpul untuk unit baru.
 

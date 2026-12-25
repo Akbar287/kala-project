@@ -287,6 +287,7 @@ impl World {
             let after = self.building_max_hp(row);
             self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * i64::from(after) / i64::from(before)) as i32;
         }
+        self.redraw_borders();
         self.events.push(Event::Advanced { player: owner, age: self.players[usize::from(owner)].age });
     }
 

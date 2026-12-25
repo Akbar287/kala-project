@@ -16,7 +16,7 @@ fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
     writer.unit(&UnitView { id: 5, ..UNIT });
     writer.building(&BUILDING);
     writer.event([event::SHOT.into(), 1, 2, 3, 4]);
-    writer.finish(fog);
+    writer.finish(fog.iter().copied());
     out
 }
 

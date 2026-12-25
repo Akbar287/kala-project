@@ -10,7 +10,7 @@ const NOBODY: u8 = u8::MAX;
 impl World {
     pub(crate) fn capture_cities(&mut self) {
         for row in 0..self.buildings.len() {
-            if !self.buildings.alive[row] || self.buildings.kind[row] != kala_data::BuildingKind::TownCenter {
+            if !self.buildings.alive[row] || !self.is_city(row) {
                 continue;
             }
             let captor = if self.buildings.hp[row] > 0 { None } else { self.captor_of(row) };
@@ -72,23 +72,42 @@ impl World {
         let (unrest, percent) = (rules.unrest_seconds.cast_unsigned() * TICKS_PER_SECOND, rules.capture_hp_percent);
         let loser = self.buildings.owner[row];
         self.plunder(loser, captor, &Resource::ALL);
-        self.building_queues[row].clear();
-        self.buildings.owner[row] = captor;
+        // Bangunan di wilayah kota itu ikut berganti pemilik.
+        let inside = |other: &usize| self.buildings.owner[*other] == loser && self.city_of(*other) == Some(row);
+        let taken: Vec<usize> = self.buildings.rows().filter(inside).collect();
+        for other in taken {
+            self.hand_over(other, captor);
+        }
+        self.hand_over(row, captor);
         self.buildings.hp[row] = self.building_max_hp(row) * percent / 100;
         self.buildings.unrest[row] = self.tick + unrest;
-        self.buildings.seen[row] |= 1 << captor;
+        (self.buildings.captor[row], self.buildings.capture[row]) = (NOBODY, 0);
+        self.redraw_borders();
+        self.events.push(Event::Captured { by: captor, from: loser });
+        if self.cities(loser).next().is_none() {
+            self.defeat(loser);
+        }
+    }
+
+    /// Memindahkan satu bangunan ke pemilik baru. Persentase HP-nya tetap, antreannya hilang.
+    fn hand_over(&mut self, row: usize, owner: u8) {
+        if self.buildings.owner[row] == owner {
+            return;
+        }
+        let before = i64::from(self.building_max_hp(row));
+        self.buildings.owner[row] = owner;
+        let after = i64::from(self.building_max_hp(row));
+        self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * after / before) as i32;
+        self.buildings.seen[row] |= 1 << owner;
+        self.building_queues[row].clear();
+        self.buildings.progress[row] = 0;
         (self.buildings.rally_x[row], self.buildings.rally_y[row]) = (-1, -1);
-        (self.buildings.captor[row], self.buildings.capture[row], self.buildings.progress[row]) = (NOBODY, 0, 0);
         let id = self.buildings.id(row).0;
         for unit in 0..self.units.len() {
             if self.units.alive[unit] && (self.units.target[unit] == id || self.units.site[unit] == id) {
                 self.units.target[unit] = NONE;
                 self.next_step(unit);
             }
-        }
-        self.events.push(Event::Captured { by: captor, from: loser });
-        if self.cities(loser).next().is_none() {
-            self.defeat(loser);
         }
     }
 

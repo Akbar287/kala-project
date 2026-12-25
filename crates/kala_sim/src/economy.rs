@@ -95,7 +95,6 @@ impl World {
         let owner = usize::from(self.buildings.owner[row]);
         let player = &self.players[owner];
         let crew = i64::from(self.crew[row].min(def.workers));
-        let shape = self.buildings.shape_of(row);
         let (resource, ground, boost) = match &def.source {
             Source::None => return None,
             Source::Indoor(resource) => (*resource, 100, 0),
@@ -120,7 +119,7 @@ impl World {
         // Satu pekerja menghasilkan `worker_rate` per menit: `worker_rate × 60.000 / 60` per detik.
         let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
         let mut amount = crew * rate * i64::from(100 + percent + boost) / 100 * i64::from(ground) / 100;
-        if self.is_restless(self.buildings.owner[row], (shape.x, shape.y)) {
+        if self.is_restless(row) {
             amount = amount * i64::from(self.tables.data.rules.unrest_output) / 100;
         }
         if let Some(deposit) = self.buildings.deposit[row] {
@@ -151,12 +150,8 @@ impl World {
     }
 
     /// Kota yang baru direbut membuat bangunan di wilayahnya berproduksi separuh (`EKO-19`).
-    pub(crate) fn is_restless(&self, owner: u8, (x, y): (i32, i32)) -> bool {
-        let radius = self.territory_radius(owner) * TILE;
-        self.cities(owner).any(|city| {
-            let shape = self.buildings.shape_of(city);
-            self.buildings.unrest[city] > self.tick && crate::avoid::length(shape.x - x, shape.y - y) <= radius
-        })
+    pub(crate) fn is_restless(&self, building: usize) -> bool {
+        self.city_of(building).is_some_and(|city| self.buildings.unrest[city] > self.tick)
     }
 
     /// Mengambil dari deposit terdekat. Mengembalikan jumlah yang benar-benar didapat.

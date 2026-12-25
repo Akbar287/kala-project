@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 const MAGIC: [u8; 4] = *b"KALA";
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 const HEADER_WORDS: usize = 11;
 const UNIT_WORDS: usize = 5;
 const BUILDING_WORDS: usize = 3;
@@ -17,7 +17,8 @@ pub struct SnapshotHeader {
     pub units: u32,
     pub buildings: u32,
     pub events: u32,
-    /// Byte kabut perang, satu per petak, atau 0 kalau kabutnya tidak berubah di tick ini.
+    /// Byte kabut perang, satu per petak, atau 0 kalau kabutnya tidak berubah di tick ini. Empat bit
+    /// bawah berisi tingkat kabut, empat bit atas pemilik wilayah ditambah satu.
     pub fog: u32,
     /// Pemenang ditambah satu, atau 0.
     pub winner: u32,
@@ -151,9 +152,10 @@ impl<'a> SnapshotWriter<'a> {
         self.header.events += 1;
     }
 
-    pub fn finish(mut self, fog: &[u8]) {
-        self.out.extend_from_slice(fog);
-        self.header.fog = fog.len() as u32;
+    pub fn finish(mut self, fog: impl Iterator<Item = u8>) {
+        let before = self.out.len();
+        self.out.extend(fog);
+        self.header.fog = (self.out.len() - before) as u32;
         let header = self.header;
         let hash = [header.hash as u32, (header.hash >> 32) as u32];
         let words = [

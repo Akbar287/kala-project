@@ -22,10 +22,11 @@ pub enum BuildingKind {
     Plantation,
     University,
     SiegeWorkshop,
+    CultureHall,
 }
 
 impl BuildingKind {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::TownCenter,
         Self::House,
         Self::Farm,
@@ -43,6 +44,7 @@ impl BuildingKind {
         Self::Plantation,
         Self::University,
         Self::SiegeWorkshop,
+        Self::CultureHall,
     ];
 
     /// Kunci untuk teks dan aset, misalnya `town-center`.
@@ -66,6 +68,7 @@ impl BuildingKind {
             Self::Plantation => "plantation",
             Self::University => "university",
             Self::SiegeWorkshop => "siege-workshop",
+            Self::CultureHall => "culture-hall",
         }
     }
 }
@@ -133,6 +136,9 @@ pub struct BuildingDef {
     pub attack: Option<BuildingAttack>,
     #[serde(default)]
     pub boost: Option<FieldBoost>,
+    /// Petak yang ditambahkan ke wilayah kota terdekat (§4.5).
+    #[serde(default)]
+    pub territory: i32,
     /// `false` untuk bangunan yang tidak bisa didirikan pemain di versi ini.
     #[serde(default = "yes")]
     pub offered: bool,
@@ -154,6 +160,7 @@ impl BuildingDef {
         in_range(name, "build_seconds", self.build_seconds, 1, 600)?;
         in_range(name, "sight", self.sight, 1, 20)?;
         in_range(name, "housing", self.housing, 0, 200)?;
+        in_range(name, "territory", self.territory, 0, 10)?;
         in_range(name, "workers", self.workers.into(), 0, 20)?;
         if let Some(attack) = self.attack {
             in_range(name, "attack", attack.attack, 1, 10_000)?;

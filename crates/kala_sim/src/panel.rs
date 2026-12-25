@@ -12,6 +12,10 @@ use kala_data::{
 /// Halaman kisi perintah pekerja.
 const PAGE_ECONOMY: u8 = 1;
 const PAGE_MILITARY: u8 = 2;
+/// Halaman sambungan bernomor halaman pertamanya ditambah kelipatan ini.
+const PAGE_STEP: u8 = 16;
+/// Tempat di satu halaman kisi (`UI-1`).
+const GRID: usize = 12;
 /// Jumlah yang ditukar sekali tekan di Pasar.
 const TRADE_AMOUNT: u16 = 100;
 /// Hitung mundur `PETA-9` tampil selama sekian detik terakhir.
@@ -73,7 +77,7 @@ impl World {
             } else {
                 Some(self.describe_units(&units))
             },
-            buttons: buttons.list,
+            buttons: buttons.paged(),
             winner: self.winner,
             by_score: self.ending == Some(Ending::Score),
             time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && self.winner.is_none()),
@@ -321,6 +325,43 @@ impl Buttons<'_> {
         self.list.last_mut().expect("baru saja ditambah")
     }
 
+    /// Membagi tombol ke kisi 12 tempat. Halaman selain yang pertama selalu punya tombol kembali, dan
+    /// yang kepenuhan disambung ke halaman berikutnya.
+    fn paged(self) -> Vec<Button> {
+        let mut pages: Vec<(u8, Vec<Button>)> = Vec::new();
+        for button in self.list {
+            match pages.iter_mut().find(|(page, _)| *page == button.page) {
+                Some((_, list)) => list.push(button),
+                None => pages.push((button.page, vec![button])),
+            }
+        }
+        let mut out = Buttons { world: self.world, player: self.player, list: Vec::new() };
+        for (first, list) in pages {
+            let (mut page, mut left) = (first, list.len());
+            let mut buttons = list.into_iter();
+            loop {
+                // Satu tempat untuk "kembali", satu lagi untuk "berikutnya" kalau belum muat semua.
+                let back = usize::from(page > 0);
+                let room = if left <= GRID - back { left } else { GRID - 1 - back };
+                for (slot, button) in buttons.by_ref().take(room).enumerate() {
+                    out.list.push(Button { page, slot: slot as u8, ..button });
+                }
+                left -= room;
+                if left > 0 {
+                    out.push(page, "menu-more", "action-open").open = Some(page + PAGE_STEP);
+                }
+                if back > 0 {
+                    out.push(page, "menu-back", "action-open").open = Some(page.saturating_sub(PAGE_STEP));
+                }
+                if left == 0 {
+                    break;
+                }
+                page += PAGE_STEP;
+            }
+        }
+        out.list
+    }
+
     /// Mengisi biaya, dan mematikan tombol kalau stoknya kurang.
     fn price(&mut self, cost: &Cost, seconds: i32) {
         let affordable = self.world.player(self.player).can_pay(cost);
@@ -339,15 +380,24 @@ impl Buttons<'_> {
         if rows.iter().any(|row| world.is_worker(*row)) {
             self.push(0, "menu-economy", "action-open").open = Some(PAGE_ECONOMY);
             self.push(0, "menu-military", "action-open").open = Some(PAGE_MILITARY);
-            for def in world.tables.data.buildings.iter().filter(|def| def.offered && def.age <= state.age) {
-                let military = !def.trains.is_empty() || def.attack.is_some() || def.kind == BuildingKind::Wall;
+            let (cities, city_limit) = (world.city_count(self.player), world.city_limit(self.player));
+            let open = |def: &&kala_data::BuildingDef| {
+                // Kota kedua baru dikenal setelah zamannya mengizinkan (`EKO-16`).
+                let known = def.kind != BuildingKind::TownCenter || city_limit > 1;
+                def.offered && def.age <= state.age && known
+            };
+            for def in world.tables.data.buildings.iter().filter(open) {
+                let military = (!def.trains.is_empty() && def.kind != BuildingKind::TownCenter)
+                    || def.attack.is_some()
+                    || def.kind == BuildingKind::Wall;
                 let page = if military { PAGE_MILITARY } else { PAGE_ECONOMY };
                 let button = self.push(page, format!("building-{}", def.kind.id()), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
                 self.price(&def.cost, def.build_seconds);
-            }
-            for page in [PAGE_ECONOMY, PAGE_MILITARY] {
-                self.push(page, "menu-back", "action-open").open = Some(0);
+                if def.kind == BuildingKind::TownCenter && cities >= city_limit {
+                    let button = self.list.last_mut().expect("baru saja ditambah");
+                    (button.enabled, button.reason) = (false, Some("reason-city-limit"));
+                }
             }
         }
         if armed {

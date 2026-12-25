@@ -75,6 +75,8 @@ building-university = University
     .about = Work for 6 Knowledge workers, and home to Classical Age research.
 building-siege-workshop = Siege Workshop
     .about = Builds siege engines.
+building-culture-hall = Culture Hall
+    .about = Pushes the border of the nearest city out by 2 tiles. One per city is enough.
 
 tech-woven-basket = Woven Basket
     .about = All Food income rises by 10%.

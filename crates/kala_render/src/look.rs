@@ -24,8 +24,6 @@ pub(crate) struct BuildingLook {
     pub model: usize,
     pub size: f32,
     pub height: f32,
-    /// Jari-jari wilayah di zaman pertama, hanya untuk Balai Kota.
-    pub territory: Option<f32>,
 }
 
 /// Warna satu pemain dalam ruang linear, dan pola panjinya.
@@ -59,7 +57,6 @@ pub struct Looks {
     pub(crate) teams: Vec<Team>,
     pub(crate) props: Props,
     pub(crate) models: usize,
-    pub(crate) territory_per_age: f32,
 }
 
 impl Looks {
@@ -86,7 +83,6 @@ impl Looks {
                 model,
                 size: f32::from(data.building(*kind)?.size),
                 height: size(art.models[model].height),
-                territory: (*kind == BuildingKind::TownCenter).then_some(data.rules.territory_radius as f32),
             })
         });
         let prop = |id: &str| art.model(&format!("prop-{id}"));
@@ -111,7 +107,6 @@ impl Looks {
                 rubble: prop("rubble")?,
             },
             models: art.models.len(),
-            territory_per_age: data.rules.territory_per_age as f32,
         })
     }
 

@@ -223,7 +223,7 @@ impl Client {
 
     /// Peta mini RGBA, satu piksel per petak.
     pub fn minimap(&self) -> Vec<u8> {
-        self.ground.minimap(self.scene.dots(self.ground.size()))
+        self.ground.minimap(&self.scene.tints(), self.scene.dots(self.ground.size()))
     }
 
     /// Empat sudut layar di peta, dalam petak: x dan y bergantian.

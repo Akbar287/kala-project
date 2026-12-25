@@ -222,6 +222,8 @@ fn shape_fragment(in: Shape) -> @location(0) vec4f {
     } else if in.kind < 4.5 {
         alpha *= line_at((1.0 - reach) * in.size.x - width * 0.5 - blur, width, blur);
         alpha *= select(0.25, 1.0, angle < in.size.w);
+    } else if in.kind < 5.5 {
+        alpha *= 1.0 - smoothstep(0.62, 1.0, reach);
     } else {
         let along = in.at.x * 0.5 + 0.5;
         // Unit veteran memakai bingkai emas (`TMP-5`).
