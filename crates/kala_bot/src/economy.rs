@@ -340,7 +340,8 @@ impl Bot {
         let mut hands: Vec<_> = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ).collect();
         hands.retain(|unit| !matches!(unit.duty, Duty::Working(site) if self.needs_crew(site)));
         hands.retain(|unit| view.can_walk_to(unit.at, kind, (x, y)));
-        let crew = BUILDERS + hands.len() / WORKERS_PER_BUILDER;
+        let spare = if self.is_crowded() { self.idle as usize / 5 } else { 0 };
+        let crew = BUILDERS + hands.len() / WORKERS_PER_BUILDER + spare;
         // Yang menganggur dulu, lalu yang terdekat.
         hands.sort_by_key(|unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
         let units: Vec<EntityId> = hands.into_iter().take(crew).map(|unit| unit.id).collect();

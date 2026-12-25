@@ -594,6 +594,12 @@ pub struct TradePlan {
     pub hire_above: i32,
     /// Jeda antara dua tawaran perjanjian.
     pub parley_minutes: i32,
+    /// Zaman terakhir bot menawarkan damai sendiri. Tawaran pemain tetap ia pertimbangkan.
+    #[serde(default)]
+    pub parley_age: u8,
+    /// Bot mengakhiri damai dan dagang setelah sekian menit. 0 berarti tidak pernah.
+    #[serde(default)]
+    pub truce_minutes: i32,
 }
 
 /// Rencana laut satu tingkat bot.

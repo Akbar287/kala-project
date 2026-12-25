@@ -428,6 +428,14 @@ impl Bot {
             }
             // Selama masih ada penjaga, maju sambil menyerang jauh lebih kuat daripada menembaki kota.
             if theirs * 8 <= ours {
+                // Yang di dekatnya sudah menyerang, jadi giliran memanggil yang berhenti di kejauhan.
+                // Kalau tidak, satu unit bisa menggempur kota sendirian sampai laga berakhir.
+                let busy = near.iter().all(|unit| unit.duty == Duty::Fighting);
+                let far = troops.iter().filter(|unit| unit.duty == Duty::Idle && !within(unit.at, target, 12));
+                let far: Vec<&OwnUnit> = far.filter(|_| busy).collect();
+                if !far.is_empty() {
+                    return march(ids(&far));
+                }
                 return Some(Command::Attack { units: ids(&near), target: city.id, queued: false });
             }
         }
@@ -454,7 +462,40 @@ impl Bot {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used)]
     use super::*;
+    use kala_data::{PlayerCommand, Scenario};
+    use kala_sim::World;
+
+    /// Satu unit yang sudah sampai tidak boleh menggempur kota sendirian sementara sisanya diam di kejauhan.
+    #[test]
+    fn bot_2_calls_the_rest_of_the_army_to_the_siege() {
+        let data = GameData::shipped();
+        let mut world = World::new(&data, &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [3, 10] });
+        let sword = data.unit_in_line(UnitClass::Inf, 3).unwrap();
+        let city = world.city_center(1).unwrap();
+        let near = world.spawn(sword, 0, city.0, city.1 + 6 * TILE).unwrap();
+        let spots = (0..100).map(|index| (city.0 + (index % 10 - 5) * TILE, city.1 + (16 + index / 10) * TILE));
+        let far: Vec<EntityId> = spots.filter_map(|(x, y)| world.spawn(sword, 0, x, y)).take(20).collect();
+        assert!(far.len() >= 10);
+        // Kabut dibuka sekali per detik.
+        (0..11).for_each(|_| world.step());
+        let mut bot = Bot::new(&data.bots, 0, 5, 0);
+        let mut order = |world: &World| {
+            world.view(0).survey(&mut bot.survey);
+            bot.survey.enemies.clear();
+            let troops: Vec<OwnUnit> = bot.soldiers().copied().collect();
+            bot.besiege(city, &troops).unwrap()
+        };
+        // Yang dekat sudah bertempur, jadi yang jauh dipanggil dulu, lalu kotanya digempur.
+        let called = order(&world);
+        let all = |units: &[EntityId]| far.iter().all(|id| units.contains(id));
+        assert!(matches!(&called, Command::Move { units, .. } if all(units)), "{called:?}");
+        world.queue(PlayerCommand { tick: world.tick() + 1, player: 0, seq: 1, command: called });
+        (0..5).for_each(|_| world.step());
+        let siege = order(&world);
+        assert!(matches!(&siege, Command::Attack { units, .. } if units.contains(&near)), "{siege:?}");
+    }
 
     #[test]
     fn bot_2_waits_a_while_then_attacks_with_what_it_has() {

@@ -121,6 +121,40 @@ fn eko_13_bot_makes_peace_only_while_another_rival_stands() {
     assert_eq!(game.world.pact(0, 1), Pact::War, "tinggal berdua, jadi perjanjiannya diakhiri");
 }
 
+/// Damai dengan bot ada masa berlakunya. Tanpa ini, laga empat pemain sering berhenti berperang dan
+/// diputus skor.
+#[test]
+fn eko_13_truce_with_a_bot_runs_out() {
+    let mut game = start(4, 3, 3, &[1]);
+    let minutes = GameData::shipped().bots[0].trade.truce_minutes.cast_unsigned();
+    assert!(minutes > 0);
+    game.order(0, Command::Pact { with: 1, pact: Pact::Peace });
+    game.run(20);
+    assert_eq!(game.world.pact(0, 1), Pact::Peace);
+    game.run((minutes - 1) * 60);
+    assert_eq!(game.world.pact(0, 1), Pact::Peace, "masih berlaku");
+    game.run(90);
+    assert_eq!(game.world.pact(0, 1), Pact::War, "sudah habis masa berlakunya");
+    game.order(0, Command::Pact { with: 1, pact: Pact::Peace });
+    game.run(20);
+    assert_eq!(game.world.pact(0, 1), Pact::Peace, "boleh ditawari lagi");
+}
+
+/// Di zaman akhir bot tidak lagi menawarkan damai, tetapi masih menerimanya dari pemain.
+#[test]
+fn eko_13_bots_stop_offering_peace_in_late_ages() {
+    let last = GameData::shipped().bots[0].trade.parley_age;
+    for (age, offers) in [(last, true), (last + 1, false)] {
+        let mut game = start(6, 4, age, &[1, 2, 3]);
+        game.run(5 * 60);
+        let offered = game.log.iter().any(|order| matches!(order.command, Command::Pact { pact: Pact::Trade, .. }));
+        assert_eq!(offered, offers, "zaman {age}");
+        game.order(0, Command::Pact { with: 1, pact: Pact::Peace });
+        game.run(20);
+        assert!(offers || game.world.pact(0, 1) == Pact::Peace, "tawaran pemain diterima di zaman {age}");
+    }
+}
+
 #[test]
 fn eko_13_bot_refuses_peace_in_a_duel() {
     let mut game = start(4, 2, 3, &[1]);

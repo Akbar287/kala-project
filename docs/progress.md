@@ -50,7 +50,7 @@ begitu juga simpanan di Safari dan Firefox.
 |---|---|
 | Rute dagang | Jarak 14 sampai 80 petak. Rute sejauh 40 petak setara satu pekerja |
 | Barang langka | Satu pedagang duduk di sana dan mengirim bonusnya. Diserang berarti bonusnya hilang |
-| Kota netral | Pengaruh datang dari Balai Budaya di dekatnya dan dari rute dagang. Kota yang diserang marah selama 60 detik |
+| Kota netral | Pengaruh datang dari setiap Balai Budaya dan dari rute dagang ke sana. Kota yang diserang marah selama 60 detik |
 | Perjanjian | Damai dan dagang mulai zaman 3, aliansi mulai zaman 6. Tawaran berlaku 60 detik, dan berakhir 20 detik setelah dibatalkan. Sekutu menang bersama |
 | Reruntuhan | Sumber daya dikali zaman penemunya, atau peta di sekitarnya terbuka |
 | Tentara bayaran | Tiap kubu menyimpan enam prajurit dan mengisi satu tiap 20 detik |

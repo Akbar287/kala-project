@@ -84,7 +84,18 @@ impl Bot {
         }
         let now = view.tick();
         let pause = self.level.trade.parley_minutes.cast_unsigned() * MINUTE;
-        if pause == 0 || now < self.parley || friends().next().is_some() || foes().count() < 2 {
+        // Damai yang tidak pernah berakhir membuat laga banyak pemain berhenti berperang.
+        let truce = friends().find(|(_, pact)| *pact < Pact::Alliance).map(|(other, _)| *other);
+        self.truce = truce.map(|_| self.truce.unwrap_or(now));
+        if let Some((with, since)) = truce.zip(self.truce) {
+            let length = self.level.trade.truce_minutes.cast_unsigned() * MINUTE;
+            if length > 0 && now >= since + length {
+                self.parley = now + pause;
+                return Some(Command::Pact { with, pact: Pact::War });
+            }
+        }
+        let late = view.me().age() > self.level.trade.parley_age;
+        if pause == 0 || late || now < self.parley || friends().next().is_some() || foes().count() < 2 {
             return None;
         }
         self.parley = now + pause;

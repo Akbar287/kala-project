@@ -14,7 +14,7 @@ mod site;
 use aerial::Sky;
 use economy::Reserve;
 use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
-use kala_sim::{Pcg32, Survey, View};
+use kala_sim::{Duty, OwnUnit, Pcg32, Survey, View};
 use military::{Threat, War};
 use naval::Sea;
 use site::Search;
@@ -28,6 +28,10 @@ const COMMAND_COST: i32 = 600;
 const SAVED_COMMANDS: i32 = 3;
 /// Kalau tidak ada yang perlu dikerjakan, bot melihat lagi setelah sekian tick.
 const LOOK_EVERY: u32 = 5;
+/// Penganggur sebanyak ini berarti tempat kerja jauh tertinggal dari pekerjanya. Tempat bangunan dicari
+/// sekian kali lebih cepat, dan pembangunnya ditambah.
+const CROWD: u32 = 8;
+const HASTE: u32 = 5;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Bot {
@@ -40,6 +44,8 @@ pub struct Bot {
     #[serde(skip)]
     survey: Survey,
     search: Option<Search>,
+    /// Pekerja yang menganggur saat terakhir dilihat.
+    idle: u32,
     /// Jenis bangunan yang baru saja tidak menemukan tempat, dan kapan boleh dicoba lagi.
     no_room: Vec<u32>,
     /// Yang sedang ditabung.
@@ -54,6 +60,8 @@ pub struct Bot {
     sky: Sky,
     /// Kapan paling cepat menawarkan perjanjian lagi (`EKO-13`).
     parley: u32,
+    /// Kapan damai yang sekarang terlihat pertama kali.
+    truce: Option<u32>,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
     seen: [i32; UnitClass::COUNT],
 }
@@ -71,6 +79,7 @@ impl Bot {
             rest_until: u32::from(player) % LOOK_EVERY,
             survey: Survey::default(),
             search: None,
+            idle: 0,
             no_room: vec![0; BuildingKind::ALL.len()],
             reserve: Reserve::default(),
             bank: 0,
@@ -81,6 +90,7 @@ impl Bot {
             sky: Sky::default(),
             // Tawaran para bot tidak datang bersamaan.
             parley: u32::from(player) * 30 * kala_data::TICKS_PER_SECOND,
+            truce: None,
             seen: [0; UnitClass::COUNT],
         }
     }
@@ -91,8 +101,9 @@ impl Bot {
             return None;
         }
         self.allowance = (self.allowance + self.level.commands_per_minute).min(COMMAND_COST * SAVED_COMMANDS);
+        let turns = if self.is_crowded() { HASTE } else { 1 };
         if let Some(search) = &mut self.search {
-            search.advance(view);
+            (0..turns).for_each(|_| search.advance(view));
         }
         self.set_aside(view);
         if self.allowance < COMMAND_COST || view.tick() < self.rest_until {
@@ -100,6 +111,8 @@ impl Bot {
         }
         view.survey(&mut self.survey);
         self.remember();
+        let idle = |unit: &&OwnUnit| unit.class == UnitClass::Civ && unit.duty == Duty::Idle;
+        self.idle = self.survey.units.iter().filter(idle).count() as u32;
         let Some(command) = self.decide(view) else {
             self.rest_until = view.tick() + LOOK_EVERY;
             return None;
@@ -152,6 +165,11 @@ impl Bot {
         let stock = view.me().stock();
         let needed = cost.amounts().into_iter().zip(self.reserve.amounts());
         stock.into_iter().zip(needed).all(|(have, (need, kept))| need == 0 || have >= need + kept)
+    }
+
+    /// Banyak pekerja menunggu tempat kerja, misalnya di awal laga yang mulai dari zaman akhir.
+    const fn is_crowded(&self) -> bool {
+        self.idle >= CROWD
     }
 
     fn count(&self, kind: BuildingKind) -> usize {

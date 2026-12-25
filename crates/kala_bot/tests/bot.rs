@@ -226,6 +226,19 @@ fn bot_2_late_start_never_runs_out_of_food_income() {
     assert!(hungry <= 20, "{hungry} detik dengan pangan di bawah 300 per menit");
 }
 
+/// Laga yang dimulai dari zaman akhir memberi puluhan pekerja sekaligus. Mereka tidak boleh berdiri diam.
+#[test]
+fn bot_2_late_start_puts_its_workers_to_work() {
+    let data = GameData::shipped();
+    for (seed, age) in [(1, 8), (2, 8), (3, 10), (4, 10), (5, 6)] {
+        let world = World::new(&data, &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [age, 10] });
+        let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, seed, 0)], log: Vec::new() };
+        game.run(0, 75 * 10);
+        let (idle, all) = (game.world.idle_workers(0).len(), game.world.player(0).workers() as usize);
+        assert!(idle * 4 <= all, "seed {seed} zaman {age}: {idle} dari {all} pekerja menganggur setelah 75 detik");
+    }
+}
+
 #[test]
 fn bot_2_repairs_a_crippled_town_center() {
     let mut game = start(5, 2, [0]);
