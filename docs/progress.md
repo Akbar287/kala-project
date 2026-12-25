@@ -3,7 +3,7 @@
 | Milestone | Status |
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
-| **M1 Inti RTS** | Kriteria §16 lolos. Menunggu satu keputusan (`BOT-4`) dan penilaian pemilik proyek setelah bermain |
+| **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 
 M2 belum dimulai.
 
@@ -29,10 +29,7 @@ Di kedua laga itu pihak pemain dijalankan bot (`?watch`). Belum ada manusia yang
 | Hanya menahan bahan yang sedang kurang, bukan seluruh tabungan | 392 dari 400 |
 | Versi di `m1/inti-rts`, gaya belum terasa | 400 dari 400 |
 
-Percobaan terakhir disimpan di cabang lokal `m1/bot-4-gaya-dari-data` lengkap dengan test-nya. Dua jalan keluar:
-
-1. Tetap memakai versi sekarang, lalu menggabungkan cabang itu di M2 bersama `PETA-9`, yang memutuskan pemenang lewat skor setelah 75 menit. Ini yang disarankan, karena gaya bangsa baru dibutuhkan di M3.
-2. Menggabungkannya sekarang dan menerima sekitar 2% laga bot tanpa pemenang sampai M2.
+Percobaan terakhir disimpan di cabang lokal `m1/bot-4-gaya-dari-data` lengkap dengan test-nya. Pemilik proyek memilih menundanya: cabang itu digabung di M2 bersama `PETA-9`, yang memutuskan pemenang lewat skor setelah 75 menit. Gaya bangsa baru dibutuhkan di M3.
 
 **Laga ramai kadang tidak selesai.** Setelah 75 menit, 1 dari 12 laga empat pemain dan 2 dari 12 laga delapan pemain belum punya pemenang. `PETA-9` di M2 menutup lubang ini.
 
@@ -176,3 +173,4 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 25 Desember 2026 | Animasi disimpan per tulang, bukan per titik model seperti di `SENI-7`, supaya aset inti tetap di bawah 5 MB |
 | 25 Desember 2026 | Pendobrak dan riset Roda belum ditawarkan. Pengintai dan Tabib dilatih di Balai Kota |
 | 25 Desember 2026 | Pekerja adalah unit sungguhan yang berjalan dan bisa diserang |
+| 25 Desember 2026 | `BOT-4` digabung di M2 bersama `PETA-9`, bukan di M1 |
