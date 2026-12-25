@@ -6,7 +6,7 @@ use crate::lane::NO_REGION;
 use crate::map::NO_BUILDING;
 use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, Travel, UnitClass};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, SiteRefusal, Source, TILE, Travel, UnitClass};
 use serde::{Deserialize, Serialize};
 
 impl Word for BuildingKind {
@@ -183,28 +183,53 @@ impl World {
     /// Apakah pemain boleh mendirikan bangunan ini di sini. Biaya tidak diperiksa.
     #[must_use]
     pub fn can_place(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
-        let Some(player) = self.players.get(usize::from(owner)) else { return false };
+        self.site_refusal(owner, kind, x, y).is_none()
+    }
+
+    /// Mengapa bangunan ini tidak boleh berdiri di sini, atau `None` kalau boleh.
+    #[must_use]
+    pub fn site_refusal(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
-        if !def.offered || def.age > player.age || player.defeated {
-            return false;
+        let player = self.players.get(usize::from(owner));
+        if !player.is_some_and(|player| def.offered && def.age <= player.age && !player.defeated) {
+            return Some(SiteRefusal::Unavailable);
         }
-        self.site_is_clear(owner, kind, x, y)
-            && if kind == BuildingKind::TownCenter {
-                self.may_settle(owner, (x, y), def.size)
-            } else if def.outside {
-                self.is_unclaimed(owner, (x, y), def.size)
+        let unseen = |(x, y)| self.map.cell(x, y).is_some_and(|cell| !self.fog.explored(owner, cell));
+        if footprint((x, y), def.size).any(unseen) {
+            return Some(SiteRefusal::Unexplored);
+        }
+        let rooted = if def.bridge {
+            self.is_anchored((x, y))
+        } else {
+            def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
+        };
+        self.obstacle(owner, kind, (x, y)).or_else(|| self.border_refusal(owner, kind, (x, y))).or_else(|| {
+            if matches!(def.source, Source::Deposits(_)) && self.deposit_for(kind, (x, y)).is_none() {
+                Some(SiteRefusal::Deposit)
+            } else if !self.is_beside(kind, (x, y)) {
+                let sea = def.beside.as_ref().is_some_and(|beside| beside.waters > 0);
+                Some(if sea { SiteRefusal::Shore } else { SiteRefusal::Beside })
             } else {
-                self.is_home_ground(owner, (x, y), def.size)
+                (!rooted).then_some(if def.bridge { SiteRefusal::Unanchored } else { SiteRefusal::Shore })
             }
-            && footprint((x, y), def.size)
-                .all(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.fog.explored(owner, cell)))
-            && (!matches!(def.source, Source::Deposits(_)) || self.deposit_for(kind, (x, y)).is_some())
-            && self.is_beside(kind, (x, y))
-            && if def.bridge {
-                self.is_anchored((x, y))
-            } else {
-                def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
-            }
+        })
+    }
+
+    fn border_refusal(&self, owner: u8, kind: BuildingKind, corner: (i32, i32)) -> Option<SiteRefusal> {
+        let def = self.tables.building(kind);
+        let town = kind == BuildingKind::TownCenter;
+        if !(town || def.outside) {
+            let foreign = || !self.is_unclaimed(owner, corner, def.size);
+            let home = self.is_home_ground(owner, corner, def.size);
+            return (!home).then(|| if foreign() { SiteRefusal::Foreign } else { SiteRefusal::Outside });
+        }
+        if town && self.city_count(owner) >= self.city_limit(owner) {
+            return Some(SiteRefusal::CityLimit);
+        }
+        if !self.is_unclaimed(owner, corner, def.size) {
+            return Some(SiteRefusal::Foreign);
+        }
+        (town && !self.is_apart(corner, def.size)).then_some(SiteRefusal::CityClose)
     }
 
     /// Jembatan bersambung ke daratan atau ke jembatan lain.
@@ -232,28 +257,32 @@ impl World {
         })
     }
 
-    fn site_is_clear(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
+    /// Medan, bangunan, deposit, atau pasukan yang menghalangi tapak ini.
+    fn obstacle(&self, owner: u8, kind: BuildingKind, (x, y): (i32, i32)) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let lane = self.map.lane(if def.on.is_empty() { Travel::Land } else { Travel::Boat });
-        let ground = footprint((x, y), def.size).all(|(x, y)| {
-            self.map.cell(x, y).is_some_and(|cell| {
-                let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
-                let suits = terrain.is_some_and(|terrain| match def.source {
-                    Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
-                    _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
-                    _ => terrain.buildable,
-                });
-                suits
-                    && self.map.building_at(cell).is_none()
-                    && (def.bridge || self.map.deposit_at(cell).is_none())
-                    && lane.is_free(cell)
-            })
-        });
+        let hurdle = |(x, y)| {
+            let Some(cell) = self.map.cell(x, y) else { return Some(SiteRefusal::Ground) };
+            let taken = self.map.building_at(cell).is_some() || !def.bridge && self.map.deposit_at(cell).is_some();
+            let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
+            let suits = terrain.is_some_and(|terrain| match def.source {
+                Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
+                _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
+                _ => terrain.buildable,
+            });
+            if taken {
+                Some(SiteRefusal::Occupied)
+            } else {
+                (!suits || !lane.is_free(cell)).then_some(SiteRefusal::Ground)
+            }
+        };
         let inside = |row: usize| {
             let (ux, uy) = (self.units.x[row] / TILE, self.units.y[row] / TILE);
             (x..x + i32::from(def.size)).contains(&ux) && (y..y + i32::from(def.size)).contains(&uy)
         };
-        ground && (def.is_open() || !self.units.rows().any(|row| self.units.owner[row] != owner && inside(row)))
+        let guarded = || !def.is_open() && self.units.rows().any(|row| self.units.owner[row] != owner && inside(row));
+        let hurdle = footprint((x, y), def.size).find_map(hurdle);
+        hurdle.or_else(|| guarded().then_some(SiteRefusal::Occupied))
     }
 
     /// Meletakkan bangunan tanpa memeriksa aturan. `done` untuk bangunan awal pertandingan.

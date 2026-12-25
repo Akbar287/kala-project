@@ -490,11 +490,11 @@ export class Hud {
     this.showBanner();
   }
 
-  /** Tempat yang dipilih tidak bisa dipakai. */
-  refuse(): void {
+  /** Tempat yang dipilih tidak bisa dipakai, beserta alasannya. */
+  refuse(reason: string): void {
     clearTimeout(this.refusal);
     this.mode.classList.add('refused');
-    write(this.mode, text('mode-blocked'));
+    write(this.mode, text('mode-blocked', { reason: text(reason) }));
     this.refusal = setTimeout(() => this.showBanner(), REFUSAL_MS);
   }
 

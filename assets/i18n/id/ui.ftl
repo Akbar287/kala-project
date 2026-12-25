@@ -216,10 +216,23 @@ reason-pact-rival = Aliansi butuh lawan bersama yang masih bertahan.
 # Petunjuk mode
 mode-build = Pilih tempat untuk { $item }. Klik kanan atau Esc untuk batal.
 mode-build-touch = Ketuk tempat untuk { $item }.
-mode-blocked = Tidak bisa dibangun di sini. Cari tempat kosong di wilayahmu; pondok, kamp, dan tambang harus dekat depositnya. Kota baru boleh di luar wilayah, asal tidak berimpitan dengan kota lain.
+mode-blocked = Tidak bisa dibangun di sini. { $reason }
 mode-attack = Pilih tujuan serangan.
 mode-rally = Pilih titik kumpul untuk unit baru.
 mode-drop = Pilih tempat mendarat. Paling jauh 40 petak dari pangkalan, dan harus sedang terlihat.
+
+# Alasan sebuah tempat ditolak
+site-unavailable = Bangunan ini belum terbuka.
+site-unexplored = Tempat ini belum dijelajahi.
+site-ground = Tanahnya tidak cocok untuk bangunan ini.
+site-occupied = Tempat ini sudah terisi.
+site-outside = Tempat ini di luar wilayahmu.
+site-foreign = Tempat ini di wilayah pemain lain.
+site-city-close = Terlalu dekat dengan kota lain.
+site-deposit = Harus di dekat sumber daya yang dikerjakannya.
+site-beside = Harus di samping medan yang disebut di keterangannya.
+site-shore = Harus di tepi laut atau danau yang luas.
+site-unanchored = Jembatan harus bersambung ke daratan atau ke jembatan lain.
 
 # Kabar
 alert-researched = Riset selesai: { $item }

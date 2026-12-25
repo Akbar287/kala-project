@@ -56,6 +56,38 @@ fn eko_16_each_city_claims_a_circle_that_grows_with_age() {
     assert!(!game.world.can_place(0, BuildingKind::House, 66, 66), "wilayah pemain lain");
 }
 
+/// Pemain diberi tahu sebabnya, bukan hanya bayangan merah.
+#[test]
+fn eko_16_a_refused_site_says_why() {
+    use kala_data::{Deposit, SiteRefusal, Terrain};
+    let mut game = Game::rich();
+    let why = |game: &Game, kind, x, y| game.world.site_refusal(0, kind, x, y);
+    let (house, town) = (BuildingKind::House, BuildingKind::TownCenter);
+    assert_eq!(why(&game, house, 26, 26), None);
+    assert_eq!(why(&game, house, 38, 22), Some(SiteRefusal::Outside));
+    assert_eq!(why(&game, house, 21, 21), Some(SiteRefusal::Occupied), "sudah ada Balai Kota");
+    assert_eq!(why(&game, house, -3, 21), Some(SiteRefusal::Ground), "di luar peta");
+    let put = |game: &mut Game, x, y, terrain, deposit| {
+        let cell = game.world.map().cell(x, y).unwrap();
+        game.world.set_terrain(cell, terrain);
+        game.world.set_deposit(cell, deposit, 500);
+    };
+    put(&mut game, 12, 21, Terrain::Deep, None);
+    assert_eq!(why(&game, house, 12, 21), Some(SiteRefusal::Ground));
+    put(&mut game, 30, 28, Terrain::Grass, Some(Deposit::Forest));
+    assert_eq!(why(&game, house, 30, 28), Some(SiteRefusal::Occupied));
+    assert_eq!(why(&game, BuildingKind::LumberCamp, 27, 28), None);
+    assert_eq!(why(&game, BuildingKind::Mine, 27, 28), Some(SiteRefusal::Deposit));
+    assert_eq!(why(&game, BuildingKind::Dock, 26, 28), Some(SiteRefusal::Shore));
+    assert_eq!(why(&game, town, 45, 30), Some(SiteRefusal::CityLimit));
+    assert_eq!(why(&game, BuildingKind::Fortress, 26, 26), Some(SiteRefusal::Unavailable), "zamannya belum tiba");
+    game.world.set_age(0, 3);
+    assert_eq!(why(&game, town, 30, 20), Some(SiteRefusal::CityClose));
+    assert_eq!(why(&game, town, 62, 62), Some(SiteRefusal::Foreign));
+    game.world.set_age(0, 8);
+    assert_eq!(why(&game, BuildingKind::GeothermalPlant, 26, 26), Some(SiteRefusal::Beside));
+}
+
 #[test]
 fn eko_16_new_cities_are_limited_by_age_and_distance() {
     let mut game = Game::rich();

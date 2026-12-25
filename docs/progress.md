@@ -18,6 +18,51 @@
 | 6. Dagang dan diplomasi | Selesai: `EKO-10`, `11`, `12`, `13`, `15`, `21`, `22` (Roda, Perisai Drone), `EKO-6` (isi deposit), `TEK-17`, `BOT-2` |
 | 7. Penyetelan akhir | Belum |
 
+### Hasil ukur setelah tahap 7
+
+Diukur 26 Desember 2026, dari zaman 1 sampai 10. Semua laga punya pemenang.
+
+| Laga | Lama, nilai tengah | Lewat skor | Menang per posisi |
+|---|---|---|---|
+| Benua, 2 pemain, 100 laga | 43,2 menit (30–67) | 0 | 48 dan 52 |
+| Kepulauan, 2 pemain, 60 laga | 47,6 menit | 7 | 31 dan 29 |
+| Delta, Gurun, Sungai, Pegunungan, Salju, Stepa, masing-masing 30 laga | 42,1 sampai 46,8 menit | 1 dari 180 | |
+
+| Empat pemain, 24 laga | Lewat skor, sebelum | Sesudah |
+|---|---|---|
+| Benua | 8 | 0 |
+| Stepa | 7 | 0 |
+| Utara Bersalju | 8 | 2 |
+| Gurun | | 1 |
+| Kepulauan | 23 | 20 |
+
+| Mulai dari zaman akhir, 30 laga | Lama, nilai tengah |
+|---|---|
+| Zaman 6 sampai 10 | 24,8 menit |
+| Zaman 8 sampai 10 | 23,5 menit |
+| Zaman 10 saja | 23,3 menit |
+
+`UJI-4` 20 seed: selisih terbesar 7,7% di zaman 3. `UJI-3`: pemenang sama di semua zaman, selisih terbesar 10 poin.
+`UJI-2`: replay emas `m2_ten_ages` memainkan satu laga penuh sampai zaman 10, hash native dan Wasm sama.
+
+### Aturan baru di tahap 7 `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Damai dengan bot | Berakhir setelah 8 menit. Bot tidak menawarkan damai lagi setelah zaman 5, tetapi masih menerima tawaran pemain |
+| Kamp Kayu pertama (`EKO-5`) | Dibayar dengan Pangan kalau Kayu pemain habis dan ia belum punya satu pun. Tanpa ini laganya buntu |
+| Bangunan yang ditolak (`EKO-16`) | Pemain diberi tahu sebabnya: terisi, di luar wilayah, belum dijelajahi, dan seterusnya |
+
+### Yang belum beres di tahap 7
+
+- **Kepulauan dengan empat pemain.** 20 dari 24 laga diputus lewat skor di menit 75. Tiga cara sudah dicoba: kapal
+  angkut diperbanyak, bot mengejar lawan terlemah, dan damai dimatikan. Para bot saling merebut kota bergiliran
+  sampai Kayu dan Mineral di pulau habis. Pilihannya: deposit dan jarak pulau disetel khusus untuk empat pemain,
+  atau batas waktu skornya dipercepat di peta ini.
+- **Zaman 10 jarang tercapai** kalau dua bot bertarung dari zaman 1 di Benua (4 dari 200 pemain).
+- Bot belum memakai Rel, Parit, Insinyur, mobil suplai, Jembatan, Anjungan Lepas Pantai, pasukan payung, Kapal Induk,
+  dan Pusat Antariksa. Pemain bisa memakainya.
+
 ### Hasil ukur setelah tahap 6
 
 Diukur 26 Desember 2026, dari zaman 1 sampai 10, setelah isi deposit dinaikkan (`EKO-6`). Semua laga punya pemenang.
@@ -134,9 +179,10 @@ Bot membuat pesawat, tetapi belum memakai pasukan payung, Kapal Induk, dan Pusat
 
 ### Yang belum beres di tahap 4
 
-- **Pemain 1 sedikit diuntungkan.** Ia menang 361 dari 650 laga bot (56%). Sebabnya belum dicari. Masuk tahap 7.
+- **Pemain 1 sedikit diuntungkan.** Ia menang 361 dari 650 laga bot (56%). Setelah tahap 6 dan 7 selisihnya hilang:
+  79 lawan 81 dari 160 laga.
 - **Bot lambat membuka laga zaman akhir.** Kalau laga dimulai dari zaman 8, sekitar 24 dari 34 pekerjanya masih
-  diam sampai menit 2. Masuk tahap 7.
+  diam sampai menit 2. Beres di tahap 7: rata-rata 0,5 pekerja diam di menit 1.
 
 ### Hasil ukur setelah tahap 3
 

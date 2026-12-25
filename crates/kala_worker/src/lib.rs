@@ -174,9 +174,14 @@ impl Sim {
         self.give(Command::Resign);
     }
 
-    pub fn can_place(&self, kind: u8, x: i32, y: i32) -> bool {
-        let kind = kala_data::BuildingKind::ALL.get(usize::from(kind));
-        kind.is_some_and(|kind| self.world.can_place(LOCAL_PLAYER, *kind, x, y))
+    /// Kunci teks alasannya kalau bangunan ini tidak boleh berdiri di sini.
+    pub fn site_refusal(&self, kind: u8, x: i32, y: i32) -> Option<String> {
+        let kind = kala_data::BuildingKind::ALL.get(usize::from(kind)).copied();
+        let refusal = match kind {
+            Some(kind) => self.world.site_refusal(LOCAL_PLAYER, kind, x, y),
+            None => Some(kala_data::SiteRefusal::Unavailable),
+        };
+        refusal.map(|refusal| refusal.key().to_owned())
     }
 
     /// Panel sebagai JSON kalau berubah sejak terakhir diambil.

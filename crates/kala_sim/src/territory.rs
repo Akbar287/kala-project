@@ -195,9 +195,8 @@ impl World {
         self.supplied = supplied;
     }
 
-    /// Kota baru: jumlahnya belum penuh, bukan di wilayah orang lain, dan tidak berimpitan dengan kota
-    /// mana pun.
-    pub(crate) fn may_settle(&self, owner: u8, corner: (i32, i32), size: u8) -> bool {
+    /// Kota baru di sini tidak berimpitan dengan kota mana pun.
+    pub(crate) fn is_apart(&self, corner: (i32, i32), size: u8) -> bool {
         let spacing = self.tables.data.rules.city_spacing * TILE;
         let half = i32::from(size) * TILE / 2;
         let (x, y) = (corner.0 * TILE + half, corner.1 * TILE + half);
@@ -205,8 +204,6 @@ impl World {
             let shape = self.buildings.shape_of(row);
             self.buildings.kind[row] != BuildingKind::TownCenter || length(shape.x - x, shape.y - y) >= spacing
         };
-        self.city_count(owner) < self.city_limit(owner)
-            && self.is_unclaimed(owner, corner, size)
-            && self.buildings.rows().all(clear)
+        self.buildings.rows().all(clear)
     }
 }

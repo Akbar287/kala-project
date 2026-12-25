@@ -41,7 +41,7 @@ const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map(
 const panel = read(new URL('../../crates/kala_sim/src/panel.rs', import.meta.url));
 /** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
-const refusals = read(new URL('../../crates/kala_data/src/save.rs', import.meta.url));
+const refusals = ['save', 'messages'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
 const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {

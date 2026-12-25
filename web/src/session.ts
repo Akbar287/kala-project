@@ -8,7 +8,7 @@ const GPU_ATTEMPTS = 3;
 export interface Listener {
   receivePanel(panel: Panel): void;
   alerts(alerts: Alert[]): void;
-  showGhost(kind: number, x: number, y: number, allowed: boolean): void;
+  showGhost(kind: number, x: number, y: number, refusal: string | null): void;
 }
 
 export interface Assets {
@@ -125,7 +125,7 @@ export class Session {
         this.listener?.alerts(message.alerts);
         break;
       case 'ghost':
-        this.listener?.showGhost(message.kind, message.x, message.y, message.allowed);
+        this.listener?.showGhost(message.kind, message.x, message.y, message.refusal);
         break;
       case 'replays':
         this.replaysDone?.(message.results);

@@ -162,7 +162,7 @@ async function handle(message: ToWorker): Promise<void> {
       break;
     case 'ghost': {
       const { kind, x, y } = message;
-      if (sim) send({ type: 'ghost', kind, x, y, allowed: sim.can_place(kind, x, y) });
+      if (sim) send({ type: 'ghost', kind, x, y, refusal: sim.site_refusal(kind, x, y) ?? null });
       break;
     }
     case 'pause':

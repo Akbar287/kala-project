@@ -219,10 +219,23 @@ reason-pact-rival = An alliance needs a common enemy who is still standing.
 # Mode hints
 mode-build = Choose a place for { $item }. Right-click or press Esc to cancel.
 mode-build-touch = Tap a place for { $item }.
-mode-blocked = You cannot build here. Find open ground inside your borders; lodges, camps, and mines must be near their deposit. A new city can stand outside your borders, but not close to another city.
+mode-blocked = You cannot build here. { $reason }
 mode-attack = Choose where to attack.
 mode-drop = Choose where to land. Up to 40 tiles from the base, and it must be in sight.
 mode-rally = Choose a rally point for new units.
+
+# Why a site is refused
+site-unavailable = This building is not open yet.
+site-unexplored = You have not explored this place.
+site-ground = The ground does not suit this building.
+site-occupied = Something already stands here.
+site-outside = This place is outside your borders.
+site-foreign = This place is inside another player's borders.
+site-city-close = Too close to another city.
+site-deposit = It must be near the resource it works.
+site-beside = It must be beside the terrain named in its description.
+site-shore = It must be on the shore of a sea or a wide lake.
+site-unanchored = A bridge must connect to land or to another bridge.
 
 # News
 alert-researched = Research complete: { $item }

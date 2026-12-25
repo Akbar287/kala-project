@@ -49,6 +49,44 @@ impl PointMode {
     pub const ALL: [Self; 5] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop];
 }
 
+/// Mengapa sebuah bangunan tidak boleh berdiri di satu tempat (`EKO-16`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SiteRefusal {
+    Unavailable,
+    Unexplored,
+    Ground,
+    Occupied,
+    Outside,
+    Foreign,
+    CityLimit,
+    CityClose,
+    Deposit,
+    Beside,
+    Shore,
+    Unanchored,
+}
+
+impl SiteRefusal {
+    /// Kunci teksnya di `assets/i18n/`.
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Unavailable => "site-unavailable",
+            Self::Unexplored => "site-unexplored",
+            Self::Ground => "site-ground",
+            Self::Occupied => "site-occupied",
+            Self::Outside => "site-outside",
+            Self::Foreign => "site-foreign",
+            Self::CityLimit => "reason-city-limit",
+            Self::CityClose => "site-city-close",
+            Self::Deposit => "site-deposit",
+            Self::Beside => "site-beside",
+            Self::Shore => "site-shore",
+            Self::Unanchored => "site-unanchored",
+        }
+    }
+}
+
 /// Ke mana simpanan ditulis (`TEK-17`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(rename_all = "camelCase"))]
@@ -146,7 +184,8 @@ pub enum FromWorker {
         kind: u8,
         x: i32,
         y: i32,
-        allowed: bool,
+        /// Kunci teks alasannya kalau tidak boleh.
+        refusal: Option<String>,
     },
     Replays {
         results: Vec<ReplayResult>,

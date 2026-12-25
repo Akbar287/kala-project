@@ -274,18 +274,18 @@ export class Match implements Controls, Listener {
     this.lastCell = [x, y];
   }
 
-  /** Jawaban worker: boleh atau tidaknya bangunan berdiri di petak yang ditunjuk. */
-  showGhost(kind: number, x: number, y: number, allowed: boolean): void {
+  /** Jawaban worker untuk petak yang ditunjuk: boleh, atau alasan mengapa tidak. */
+  showGhost(kind: number, x: number, y: number, refusal: string | null): void {
     const { mode } = this;
     if (mode?.build?.[0] !== kind) return;
-    this.session.client.show_ghost(kind, x, y, allowed);
+    this.session.client.show_ghost(kind, x, y, refusal === null);
     const place = `${x},${y}`;
     const wish = this.asked.get(place);
     if (!wish) return;
     this.asked.delete(place);
-    if (!allowed) {
+    if (refusal !== null) {
       // Mode tetap aktif supaya pemain bisa langsung memilih tempat lain.
-      if (!this.isLine) this.hud.refuse();
+      if (!this.isLine) this.hud.refuse(refusal);
       return;
     }
     this.session.point('build', x * TILE, y * TILE, 0, wish.queued || mode.used, kind);
