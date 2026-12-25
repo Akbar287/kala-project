@@ -1,0 +1,8 @@
+// Stat dasar kelas unit, §5.2. M0 baru memakai kecepatan dan ukuran badan INF dan CAV.
+// speed: seperseribu petak per detik. radius: seperseribu petak [awal].
+(
+    classes: [
+        (class: Inf, speed: 1050, radius: 300),
+        (class: Cav, speed: 1900, radius: 420),
+    ],
+)

@@ -1,0 +1,11 @@
+allow-unwrap-in-tests = true
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "urutan iterasi tidak deterministik" },
+  { path = "std::collections::HashSet", reason = "urutan iterasi tidak deterministik" },
+  { path = "f32", reason = "simulasi hanya bilangan bulat" },
+  { path = "f64", reason = "simulasi hanya bilangan bulat" },
+]
+disallowed-methods = [
+  { path = "std::time::Instant::now", reason = "waktu sistem merusak determinisme" },
+  { path = "std::time::SystemTime::now", reason = "waktu sistem merusak determinisme" },
+]

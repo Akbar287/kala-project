@@ -1,0 +1,39 @@
+use crate::{DataError, PlayerCommand};
+use serde::{Deserialize, Serialize};
+
+/// Pengaturan awal satu pertandingan. Bersama log perintah, ini cukup untuk mengulang semuanya.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Scenario {
+    pub seed: u64,
+    /// Sisi peta persegi dalam petak.
+    pub map_size: u16,
+    pub units: u32,
+}
+
+/// Hash keadaan pada satu tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Checkpoint {
+    pub tick: u32,
+    pub hash: u64,
+}
+
+/// Replay (`TEK-18`): pengaturan dan log perintah. Replay emas juga membawa hash yang diharapkan.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Replay {
+    pub name: String,
+    pub scenario: Scenario,
+    pub ticks: u32,
+    pub commands: Vec<PlayerCommand>,
+    pub checkpoints: Vec<Checkpoint>,
+}
+
+impl Replay {
+    #[must_use]
+    pub fn encode(&self) -> Vec<u8> {
+        postcard::to_stdvec(self).expect("menulis ke Vec tidak bisa gagal")
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, DataError> {
+        postcard::from_bytes(bytes).map_err(DataError::Binary)
+    }
+}
