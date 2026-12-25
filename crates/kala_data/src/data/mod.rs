@@ -8,10 +8,10 @@ mod unit;
 pub use building::{BuildingAttack, BuildingDef, BuildingKind, FieldBoost, LandUse, Source};
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Terrain, TerrainDef};
 pub use rules::{
-    AgeDef, BotLevel, Category, Cost, Effect, FocusRules, MarketRules, PolicyRules, Resource, Rules, ScoreRules, Stat,
-    TechDef, TimeOf,
+    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, FocusRules, MarketRules, PolicyRules, Resource, Rules,
+    ScoreRules, Stat, TechDef, TimeOf,
 };
-pub use unit::{Heal, Matrix, UnitClass, UnitDef, UnitStats};
+pub use unit::{Heal, Hold, Matrix, UnitClass, UnitDef, UnitStats};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -126,7 +126,7 @@ impl GameData {
         self.map_sizes.iter().try_for_each(MapSize::validate)?;
         self.matrix.validate()?;
         for unit in &self.units {
-            in_range(&unit.id, "zaman", unit.age.into(), 1, Self::AGES.into())?;
+            unit.validate()?;
             if self.stats(unit.class).is_none() {
                 return invalid(&unit.id, format!("kelas {:?} belum punya stat", unit.class));
             }

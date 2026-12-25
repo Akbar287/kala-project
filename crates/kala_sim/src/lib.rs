@@ -5,6 +5,7 @@
 
 mod avoid;
 mod buildings;
+mod cargo;
 mod civics;
 mod combat;
 mod economy;

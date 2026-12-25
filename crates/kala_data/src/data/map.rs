@@ -40,6 +40,9 @@ pub struct TerrainDef {
     pub farm: i32,
     pub ranch: i32,
     pub plantation: i32,
+    /// HP yang hilang per detik di luar wilayah sendiri tanpa suplai, per sepuluh ribu.
+    #[serde(default)]
+    pub attrition: i32,
     /// Bangunan selain ladang boleh berdiri di sini.
     pub buildable: bool,
 }

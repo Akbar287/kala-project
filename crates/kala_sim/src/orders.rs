@@ -85,6 +85,18 @@ impl World {
             Command::Resign => self.defeat(player),
             Command::Specialize { city, focus } => self.order_specialize(player, city, focus),
             Command::Policy { policy } => self.order_policy(player, policy),
+            Command::Board { units, into, queued } => {
+                let rows = self.own_rows(player, units);
+                self.order_board(player, &rows, into, queued);
+            }
+            Command::Unload { from, x, y } => self.order_unload(player, &from, (x, y)),
+        }
+    }
+
+    fn order_unload(&mut self, player: u8, from: &[EntityId], (x, y): (i32, i32)) {
+        let at = self.map.cell_at(x, y).map(|_| (x, y));
+        for id in from.iter().filter(|id| self.owner_of(id.0) == Some(player)).copied().collect::<Vec<_>>() {
+            self.unload(id, at.filter(|_| !id.is_building()));
         }
     }
 
@@ -93,7 +105,8 @@ impl World {
         ids.sort_unstable();
         ids.dedup();
         let rows = ids.into_iter().filter_map(|id| self.units.row(id));
-        rows.filter(|row| self.units.owner[*row] == player && self.units.hp[*row] > 0).collect()
+        rows.filter(|row| self.units.owner[*row] == player && self.units.hp[*row] > 0 && self.units.is_out(*row))
+            .collect()
     }
 
     pub(crate) fn own_building(&self, player: u8, id: EntityId) -> Option<usize> {
@@ -135,7 +148,7 @@ impl World {
     /// Unit sampai di tempat berdirinya.
     pub(crate) fn arrive(&mut self, row: usize) {
         match self.units.task[row] {
-            Task::Work => self.units.halt(row),
+            Task::Work | Task::Board => self.units.halt(row),
             Task::Idle => {
                 let home = (self.units.home_x[row], self.units.home_y[row]);
                 self.units.idle(row);

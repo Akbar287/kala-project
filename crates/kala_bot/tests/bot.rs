@@ -95,6 +95,11 @@ fn bot_2_answers_cavalry_with_spears() {
         game.world.set_age(0, 3);
         game.world.set_age(1, 3);
         let (x, y) = game.world.city_center(0).unwrap();
+        // Gerobak suplai menjaga mereka dari atrisi di wilayah lawan (`EKO-18`).
+        let wagon = game.world.data().units.iter().position(|unit| unit.supply > 0).unwrap() as u8;
+        if enemy.is_some() {
+            game.world.spawn(wagon, 1, x, y + 14 * 1024);
+        }
         for index in 0..12 {
             if let Some(kind) = enemy.and_then(|class| game.world.data().unit_in_line(class, 3)) {
                 let id = game.world.spawn(kind, 1, x + 1024 * (index - 6), y + 9 * 1024);
@@ -137,4 +142,30 @@ fn bot_4_style_comes_from_data() {
     let (many, few) =
         (spears([(UnitClass::Acv, 90), (UnitClass::Inf, 10)]), spears([(UnitClass::Acv, 10), (UnitClass::Inf, 90)]));
     assert!(many > few * 2, "tombak {many} lawan {few}");
+}
+
+/// `TMP-7`: infanteri yang kalah jumlah berlindung di Balai Kota, lalu keluar setelah aman.
+#[test]
+fn bot_2_shelters_infantry_when_outnumbered() {
+    let mut game = start(8, 2, [0]);
+    game.world.set_age(0, 3);
+    game.world.set_age(1, 3);
+    let (x, y) = game.world.city_center(0).unwrap();
+    let sword = game.world.data().unit_in_line(UnitClass::Inf, 3).unwrap();
+    let horse = game.world.data().unit_in_line(UnitClass::Cav, 3).unwrap();
+    let ours: Vec<_> = (0..4).filter_map(|i| game.world.spawn(sword, 0, x + 1024 * (i - 2), y + 4 * 1024)).collect();
+    let raiders: Vec<_> =
+        (0..16).filter_map(|i| game.world.spawn(horse, 1, x + 1024 * (i - 8), y + 12 * 1024)).collect();
+    let stance = Command::Stance { units: raiders.clone(), stance: kala_data::Stance::HoldFire };
+    game.world.queue(PlayerCommand { tick: 1, player: 1, seq: 0, command: stance });
+    game.run(0, 400);
+    let hall = game.world.building_ids(0, Some(kala_data::BuildingKind::TownCenter))[0];
+    assert!(!game.world.guests_of(hall).is_empty(), "infanteri tetap di luar");
+
+    for raider in raiders {
+        game.world.despawn(raider);
+    }
+    game.run(0, 400);
+    assert!(game.world.guests_of(hall).is_empty(), "infanteri tidak keluar lagi");
+    assert!(ours.iter().any(|id| game.world.position(*id).is_some()));
 }

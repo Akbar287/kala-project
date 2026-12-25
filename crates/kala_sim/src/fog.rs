@@ -74,7 +74,7 @@ impl World {
         let owner = player as u8;
         let mut stamps = std::mem::take(&mut self.fog.stamps);
         stamps.clear();
-        for row in self.units.rows().filter(|row| self.units.owner[*row] == owner) {
+        for row in self.units.rows_out().filter(|row| self.units.owner[*row] == owner) {
             let sight = self.players[player].fighters[usize::from(self.units.kind[row])].sight;
             stamps.extend(self.map.cell_at(self.units.x[row], self.units.y[row]).map(|cell| (cell, sight)));
         }

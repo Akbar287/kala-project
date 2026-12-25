@@ -20,16 +20,21 @@ pub(crate) const fn land_yield(terrain: &TerrainDef, land: LandUse) -> i32 {
 impl World {
     /// Menghitung ulang angka yang diturunkan dari tabel unit dan bangunan.
     pub(crate) fn census(&mut self) {
-        let Self { players, units, tables, buildings, crew, .. } = self;
+        let Self { players, units, tables, buildings, crew, guests, .. } = self;
         for player in players.iter_mut() {
             (player.workers, player.population, player.population_cap) = (0, 0, 0);
         }
         crew.clear();
         crew.resize(buildings.len(), 0);
+        guests.clear();
+        guests.resize(buildings.len(), 0);
         for row in units.rows() {
             let kind = &tables.kinds[usize::from(units.kind[row])];
             let player = &mut players[usize::from(units.owner[row])];
             player.population += kind.population;
+            if let Some(host) = buildings.row(kala_data::EntityId(units.inside[row])) {
+                guests[host] = guests[host].saturating_add(1);
+            }
             if kind.class == UnitClass::Civ {
                 player.workers += 1;
                 if units.task[row] == Task::Work

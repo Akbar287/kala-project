@@ -1,5 +1,5 @@
 use super::unit::yes;
-use super::{Cost, DataError, Deposit, Resource, UnitClass, in_range, invalid};
+use super::{Cost, DataError, Deposit, Hold, Resource, UnitClass, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Bangunan umum §4.5 yang sudah ada di permainan. Urutannya menjadi nomor di snapshot.
@@ -136,6 +136,9 @@ pub struct BuildingDef {
     pub attack: Option<BuildingAttack>,
     #[serde(default)]
     pub boost: Option<FieldBoost>,
+    /// Garnisun (`TMP-7`).
+    #[serde(default)]
+    pub hold: Option<Hold>,
     /// Petak yang ditambahkan ke wilayah kota terdekat (§4.5).
     #[serde(default)]
     pub territory: i32,
@@ -162,6 +165,7 @@ impl BuildingDef {
         in_range(name, "housing", self.housing, 0, 200)?;
         in_range(name, "territory", self.territory, 0, 10)?;
         in_range(name, "workers", self.workers.into(), 0, 20)?;
+        self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(name))?;
         if let Some(attack) = self.attack {
             in_range(name, "attack", attack.attack, 1, 10_000)?;
             in_range(name, "cooldown", attack.cooldown, 1, 600)?;

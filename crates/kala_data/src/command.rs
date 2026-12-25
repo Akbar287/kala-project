@@ -200,6 +200,18 @@ pub enum Command {
     Policy {
         policy: Policy,
     },
+    /// Masuk ke bangunan atau kendaraan sendiri (`TMP-7`).
+    Board {
+        units: Vec<EntityId>,
+        into: EntityId,
+        queued: bool,
+    },
+    /// Menurunkan semua muatan. Titik di luar peta berarti di tempat.
+    Unload {
+        from: Vec<EntityId>,
+        x: i32,
+        y: i32,
+    },
 }
 
 impl Command {

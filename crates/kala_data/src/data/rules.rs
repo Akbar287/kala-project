@@ -207,6 +207,16 @@ pub struct FocusRules {
     pub change_seconds: i32,
 }
 
+/// Atrisi di wilayah musuh (`EKO-18`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AttritionRules {
+    /// Zaman pemilik wilayah yang memulainya.
+    pub age: u8,
+    /// HP maksimum yang hilang per detik, per sepuluh ribu.
+    pub per_10k: i32,
+    pub grace_seconds: i32,
+}
+
 /// Kebijakan nasional (`EKO-8`). Semua angka selain zaman dan waktu dalam persen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PolicyRules {
@@ -267,6 +277,9 @@ pub struct Rules {
     pub score: ScoreRules,
     pub focus: FocusRules,
     pub policy: PolicyRules,
+    pub attrition: AttritionRules,
+    /// Tambahan serangan bangunan per unit garnisun, persen (`TMP-7`).
+    pub garrison_percent: i32,
 }
 
 impl Rules {
@@ -299,6 +312,9 @@ impl Rules {
             ("focus.percent", self.focus.percent, 0, 100),
             ("focus.change_seconds", self.focus.change_seconds, 0, 600),
             ("policy.wait_seconds", self.policy.wait_seconds, 0, 600),
+            ("attrition.per_10k", self.attrition.per_10k, 0, 1_000),
+            ("attrition.grace_seconds", self.attrition.grace_seconds, 0, 600),
+            ("garrison_percent", self.garrison_percent, 0, 100),
             ("policy.food", self.policy.food, 0, 100),
             ("policy.commerce", self.policy.commerce, 0, 100),
             ("policy.research", self.policy.research, 0, 90),

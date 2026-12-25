@@ -20,6 +20,8 @@ pub(crate) enum Task {
     Attack,
     /// Bekerja, membangun, atau memperbaiki `site`.
     Work,
+    /// Masuk ke `site`.
+    Board,
 }
 
 impl Word for Task {
@@ -126,6 +128,10 @@ columns! {
         rank: u8 = 0,
         /// Detik yang sudah dilewati menunggu peningkatan lini (`ZMN-2`).
         refit: u8 = 0,
+        /// Bangunan atau kendaraan yang memuat unit ini, atau `NONE`.
+        inside: u32 = NONE,
+        /// Detik tanpa suplai di wilayah musuh atau medan berat (`EKO-18`).
+        exposed: u16 = 0,
         /// Petak tujuan bersama satu kelompok, atau `NO_GOAL`.
         goal: u32 = NO_GOAL,
         /// Tempat berdiri unit ini sendiri di sekitar tujuan.
@@ -161,6 +167,15 @@ impl Units {
     pub fn row(&self, id: EntityId) -> Option<usize> {
         let row = id.slot() as usize;
         (row < self.len() && self.alive[row] && self.generation[row] == id.generation()).then_some(row)
+    }
+
+    /// Unit ini ada di peta, bukan di dalam bangunan atau kendaraan.
+    pub fn is_out(&self, row: usize) -> bool {
+        self.alive[row] && self.inside[row] == NONE
+    }
+
+    pub fn rows_out(&self) -> impl Iterator<Item = usize> + '_ {
+        (0..self.len()).filter(|row| self.is_out(*row))
     }
 
     pub fn id(&self, row: usize) -> EntityId {

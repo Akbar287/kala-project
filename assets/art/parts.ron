@@ -306,4 +306,16 @@
         (form: Box, at: (-0.33, 0.28, -0.72), size: (0.13, 0.26, 0.16), paint: "wool", bone: "legin.R", mirror: true),
         (form: Box, at: (-0.33, 0.0, -0.72), size: (0.1, 0.3, 0.13), paint: "leather-dark", bone: "shinin.R", mirror: true),
     ]),
+    // Gerobak Suplai: bak kayu beratap kain sewarna pemain.
+    (id: "car-wagon", shapes: [
+        (form: Box, at: (0.0, 0.4, -1.2), size: (0.74, 0.1, 1.05), paint: "wood-dark", bone: "root"),
+        (form: Box, at: (-0.36, 0.5, -1.2), size: (0.05, 0.24, 1.05), paint: "wood", bone: "root", mirror: true),
+        (form: Box, at: (0.0, 0.56, -1.2), size: (0.8, 0.5, 0.98), taper: 0.86, paint: "team", bone: "root"),
+        (form: Roof, at: (0.0, 1.02, -1.2), size: (0.74, 0.32, 0.92), paint: "team", bone: "root"),
+        (form: Box, at: (0.0, 0.6, -0.69), size: (0.5, 0.36, 0.05), paint: "linen-dark", bone: "root", fine: true),
+        (form: Box, at: (0.0, 0.42, -0.42), size: (0.07, 0.07, 1.0), turn: (-6.0, 0.0, 0.0), paint: "wood", bone: "root", fine: true),
+        (form: Round, at: (-0.46, 0.27, -1.2), size: (0.62, 0.08, 0.62), turn: (0.0, 0.0, 90.0), sides: 8, paint: "wood", bone: "wheel", mirror: true),
+        (form: Box, at: (-0.5, 0.27, -1.2), size: (0.02, 0.07, 0.54), paint: "wood-dark", bone: "wheel", mirror: true, fine: true),
+        (form: Box, at: (-0.5, 0.03, -1.2), size: (0.02, 0.54, 0.07), paint: "wood-dark", bone: "wheel", mirror: true, fine: true),
+    ]),
 ]

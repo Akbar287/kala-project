@@ -28,6 +28,8 @@ pub struct OwnUnit {
     pub at: (i32, i32),
     pub population: i32,
     pub armed: bool,
+    /// Radius suplainya dalam petak, atau 0 (`EKO-18`).
+    pub supply: i32,
     pub duty: Duty,
 }
 
@@ -44,6 +46,9 @@ pub struct OwnBuilding {
     pub staff: i32,
     pub places: i32,
     pub resource: Option<Resource>,
+    /// Pasukan di dalamnya, dan tempat yang masih kosong (`TMP-7`).
+    pub load: i32,
+    pub room: i32,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -264,6 +269,8 @@ impl View<'_> {
                         buildings.deposit[row].and_then(|kind| self.data().deposit(kind)).map(|def| def.resource)
                     }
                 };
+                let load = world.guests.get(row).copied().unwrap_or(0).into();
+                let hold = def.hold.as_ref().filter(|_| buildings.done[row] && buildings.hp[row] > 0);
                 out.buildings.push(OwnBuilding {
                     id: buildings.id(row),
                     kind,
@@ -274,13 +281,15 @@ impl View<'_> {
                     staff: 0,
                     places: def.workers.into(),
                     resource,
+                    load,
+                    room: hold.map_or(0, |hold| i32::from(hold.capacity) - load).max(0),
                 });
             } else if buildings.seen[row] & (1 << self.player) != 0 {
                 let fallen = buildings.hp[row] <= 0;
                 out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, fallen });
             }
         }
-        for row in units.rows() {
+        for row in units.rows_out() {
             let (owner, at) = (units.owner[row], (units.x[row], units.y[row]));
             let kind = usize::from(units.kind[row]);
             let (class, population) = (world.tables.kinds[kind].class, world.tables.kinds[kind].population);
@@ -291,14 +300,15 @@ impl View<'_> {
                     Task::Attack => Duty::Fighting,
                     _ if units.target[row] != crate::units::NONE => Duty::Fighting,
                     Task::Idle => Duty::Idle,
-                    Task::Move | Task::AttackMove => Duty::Moving,
+                    Task::Move | Task::AttackMove | Task::Board => Duty::Moving,
                 };
                 if let Duty::Working(site) = duty
                     && let Ok(index) = out.buildings.binary_search_by_key(&site.slot(), |building| building.id.slot())
                 {
                     out.buildings[index].staff += 1;
                 }
-                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, duty });
+                let supply = self.data().units[kind].supply;
+                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, supply, duty });
             } else if world.sees(self.player, at.0, at.1) {
                 out.enemies.push(EnemyUnit { class, at, population, armed });
             }

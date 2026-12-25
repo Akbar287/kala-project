@@ -246,7 +246,7 @@ impl World {
         let shape = self.buildings.shape_of(building);
         for row in 0..self.units.len() {
             let here = (self.units.x[row], self.units.y[row]);
-            if !self.units.alive[row] || shape.nearest_point(here) != here {
+            if !self.units.is_out(row) || shape.nearest_point(here) != here {
                 continue;
             }
             let cell = self.map.cell_at(here.0, here.1).and_then(|cell| self.open_cell_near(cell, here));
@@ -281,6 +281,9 @@ impl World {
     pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
         let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
         self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
+        if self.buildings.hp[row] == 0 {
+            self.unload(EntityId(id), None);
+        }
         if self.buildings.hp[row] > 0 || self.is_city(row) {
             // Kota ber-HP 0 menunggu direbut (`EKO-19`).
             return;
@@ -307,6 +310,7 @@ impl World {
             kind: self.buildings.kind[row],
             owner: self.buildings.owner[row],
         });
+        self.unload(EntityId(id), None);
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.
         self.building_queues[row].clear();
         let shaped = self.shapes_borders(row);

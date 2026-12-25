@@ -346,7 +346,7 @@ impl World {
     /// Tabib menyembuhkan kawan yang terluka di sekitarnya, sekali per detik.
     pub(crate) fn heal_units(&mut self) {
         for row in 0..self.units.len() {
-            if !self.units.alive[row] {
+            if !self.units.is_out(row) {
                 continue;
             }
             let Some(heal) = self.tables.data.units[usize::from(self.units.kind[row])].heal else { continue };

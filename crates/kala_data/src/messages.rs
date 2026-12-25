@@ -230,6 +230,8 @@ pub struct Selection {
     /// Sepersepuluh petak.
     pub range: i32,
     pub rank: u8,
+    /// Tempat di dalamnya yang terpakai dan batasnya, untuk garnisun dan angkutan.
+    pub load: Option<[i32; 2]>,
     /// Kemajuan pembangunan dalam persen.
     pub built: i32,
     /// Pekerja di tempat ini dan batasnya.

@@ -32,5 +32,7 @@
     // PETA-9 menyebut menitnya, isi skornya [awal].
     score: (minutes: 75, per_city: 500, per_age: 300, value_per_point: 10),
     focus: (age: 3, percent: 15, change_seconds: 60), // EKO-7
+    attrition: (age: 3, per_10k: 50, grace_seconds: 10), // EKO-18
+    garrison_percent: 5, // TMP-7
     policy: (age: 3, industry_age: 7, wait_seconds: 120, food: 10, commerce: 10, research: 10, units: 8, industry: 10), // EKO-8
 )

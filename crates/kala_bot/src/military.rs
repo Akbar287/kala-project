@@ -10,6 +10,10 @@ const WATCH: i32 = 4;
 const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
 /// Setelah mundur, bot mengumpulkan pasukan lagi selama ini.
 const REGROUP_TICKS: u32 = 60 * TICKS_PER_SECOND;
+/// Infanteri sejauh ini dari kota masih sempat berlindung.
+const SHELTER: i32 = 12;
+/// Gerobak suplai terbanyak.
+const WAGONS: i32 = 2;
 /// Paling lama menunggu yang tertinggal sebelum menyerbu.
 const GATHER_TICKS: u32 = 120 * TICKS_PER_SECOND;
 
@@ -71,7 +75,7 @@ impl Bot {
         });
         let Some((_, at, home, watch)) = near.min() else {
             self.threat = None;
-            return None;
+            return self.leave_shelter();
         };
         let now = view.tick();
         let threat = self.threat.get_or_insert(Threat { since: now, answered: 0 });
@@ -90,12 +94,40 @@ impl Bot {
         let theirs: i32 = raiders.map(|enemy| enemy.population).sum();
         // Kalau kalah jumlah, bertahan di bawah tembakan Balai Kota, bukan maju satu per satu.
         let meet = ours * 4 >= theirs * 3 || within(at, home, 9);
+        if meet && let Some(order) = self.leave_shelter() {
+            return Some(order);
+        }
+        if !meet && let Some(order) = self.take_shelter(&guards) {
+            return Some(order);
+        }
         let useful = |unit: &&OwnUnit| {
             if meet { unit.duty != Duty::Fighting } else { !within(unit.at, home, 6) }
         };
         let units: Vec<EntityId> = guards.iter().filter(useful).map(|unit| unit.id).collect();
         let (x, y) = if meet { at } else { (home.0, home.1 + 4 * TILE) };
         (!units.is_empty()).then_some(Command::Move { units, x, y, attack: meet, queued: false })
+    }
+
+    /// Infanteri yang kalah jumlah masuk ke kota terdekat dan memperkuat tembakannya (`TMP-7`).
+    fn take_shelter(&self, guards: &[OwnUnit]) -> Option<Command> {
+        let open = self.survey.buildings.iter().filter(|site| site.room > 0);
+        let (hall, units) = open
+            .map(|site| {
+                let foot = guards.iter().filter(|unit| matches!(unit.class, UnitClass::Inf | UnitClass::Acv));
+                let mut near: Vec<&OwnUnit> = foot.filter(|unit| within(unit.at, site.center, SHELTER)).collect();
+                near.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
+                near.truncate(site.room.cast_unsigned() as usize);
+                (site.id, near.into_iter().map(|unit| unit.id).collect::<Vec<_>>())
+            })
+            .max_by_key(|(id, units)| (units.len(), std::cmp::Reverse(*id)))?;
+        (!units.is_empty()).then_some(Command::Board { units, into: hall, queued: false })
+    }
+
+    /// Semua yang berlindung keluar lagi begitu keadaan aman atau jumlahnya cukup.
+    fn leave_shelter(&self) -> Option<Command> {
+        let from: Vec<EntityId> =
+            self.survey.buildings.iter().filter(|site| site.load > 0).map(|site| site.id).collect();
+        (!from.is_empty()).then_some(Command::Unload { from, x: -1, y: -1 })
     }
 
     /// Kelas yang paling dibutuhkan: pembagian dasar dari data, digeser oleh pasukan lawan yang
@@ -156,6 +188,34 @@ impl Bot {
         let class = self.next_class(view.data(), &classes(&options))?;
         let (_, building, unit, _) = options.into_iter().find(|(option, ..)| *option == class)?;
         Some(Command::Train { building, unit })
+    }
+
+    /// Gerobak suplai yang menyertai pasukan, supaya tidak habis oleh atrisi (`EKO-18`).
+    pub(crate) fn train_supply(&self, view: &View<'_>) -> Option<Command> {
+        let army: i32 = self.soldiers().map(|unit| unit.population).sum();
+        let have = self.survey.units.iter().filter(|unit| unit.supply > 0).count() as i32;
+        if have >= WAGONS || army < 10 * (have + 1) {
+            return None;
+        }
+        self.survey.buildings.iter().filter(|site| site.done && site.queue == 0).find_map(|school| {
+            let options = view.trainable(school.kind);
+            let unit = options.into_iter().rfind(|unit| view.data().units[usize::from(*unit)].supply > 0)?;
+            let affordable = self.can_spend(view, &view.unit_cost(unit));
+            affordable.then_some(Command::Train { building: school.id, unit })
+        })
+    }
+
+    /// Gerobak yang tertinggal mengikuti pasukan yang paling depan.
+    pub(crate) fn supply(&self, view: &View<'_>) -> Option<Command> {
+        let home = view.home()?;
+        let troops = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id));
+        let front =
+            troops.max_by_key(|unit| (gap(unit.at, home), unit.id)).map_or((home.0, home.1 + 5 * TILE), |u| u.at);
+        let wagons = self.survey.units.iter().filter(|unit| unit.supply > 0 && unit.duty == Duty::Idle);
+        let late: Vec<EntityId> =
+            wagons.filter(|unit| !within(unit.at, front, unit.supply - 3)).map(|unit| unit.id).collect();
+        let (x, y) = front;
+        (!late.is_empty()).then_some(Command::Move { units: late, x, y, attack: false, queued: false })
     }
 
     /// Kelas pertama yang lininya tertinggal zaman, bangunannya, dan unit barunya (`ZMN-2`).
@@ -297,11 +357,10 @@ impl Bot {
 
     /// Pengintai mengunjungi tempat yang belum dilihat.
     pub(crate) fn scout(&mut self, view: &View<'_>) -> Option<Command> {
-        let scout = self
-            .survey
-            .units
-            .iter()
-            .find(|unit| unit.class == UnitClass::Sup && !unit.armed && unit.duty == Duty::Idle);
+        let scout =
+            self.survey.units.iter().find(|unit| {
+                unit.class == UnitClass::Sup && !unit.armed && unit.supply == 0 && unit.duty == Duty::Idle
+            });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();
         let (x, y) = self.unexplored(view, at)?;

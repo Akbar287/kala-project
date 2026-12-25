@@ -17,10 +17,10 @@ pub use art::{
 };
 pub use command::{Command, EntityId, Focus, Formation, PlayerCommand, Policy, Stance};
 pub use data::{
-    AgeDef, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError, Deposit,
-    DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, LandUse, MapKind, MapSize, MarketRules, Matrix,
-    Neutral, PolicyRules, Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass,
-    UnitDef, UnitStats,
+    AgeDef, AttritionRules, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError,
+    Deposit, DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, Hold, LandUse, MapKind, MapSize, MarketRules,
+    Matrix, Neutral, PolicyRules, Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf,
+    UnitClass, UnitDef, UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{

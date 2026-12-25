@@ -138,6 +138,53 @@ impl World {
         self.tables.data.age(self.players[usize::from(player)].age).city_limit
     }
 
+    /// Atrisi sekali per detik (`EKO-18`, §4.4): di wilayah musuh sejak zaman 3 pemiliknya, atau di gurun
+    /// dan salju di luar wilayah sendiri. Suplai di dekatnya menghentikannya.
+    pub(crate) fn wear_down(&mut self) {
+        let mut supplied = std::mem::take(&mut self.supplied);
+        supplied.clear();
+        supplied.resize(self.map.cells(), 0);
+        for row in self.units.rows_out() {
+            let radius = self.tables.data.units[usize::from(self.units.kind[row])].supply;
+            let Some(cell) = self.map.cell_at(self.units.x[row], self.units.y[row]).filter(|_| radius > 0) else {
+                continue;
+            };
+            let near: Vec<u32> = self.map.disc(self.map.cell_xy(cell), radius).collect();
+            near.into_iter().for_each(|cell| supplied[cell as usize] |= 1 << self.units.owner[row]);
+        }
+        let rules = self.tables.data.rules.attrition.clone();
+        for row in 0..self.units.len() {
+            if !self.units.is_out(row) || self.units.hp[row] <= 0 {
+                continue;
+            }
+            let owner = self.units.owner[row];
+            let here = (self.units.x[row], self.units.y[row]);
+            let Some(cell) = self.map.cell_at(here.0, here.1) else { continue };
+            let lord = self.land_owner(here);
+            let hostile = lord.is_some_and(|lord| lord != owner && self.players[usize::from(lord)].age >= rules.age);
+            let harsh = self.tables.data.terrain(self.map.terrain_at(cell)).map_or(0, |terrain| terrain.attrition);
+            let harsh = if lord == Some(owner) { 0 } else { harsh };
+            let loss = if hostile { rules.per_10k } else { 0 }.max(harsh);
+            if loss == 0 || supplied[cell as usize] & 1 << owner != 0 {
+                self.units.exposed[row] = 0;
+                continue;
+            }
+            self.units.exposed[row] = self.units.exposed[row].saturating_add(1);
+            let seconds = i64::from(self.units.exposed[row]) - i64::from(rules.grace_seconds);
+            if seconds <= 0 {
+                continue;
+            }
+            let fighter = &self.players[usize::from(owner)].fighters[usize::from(self.units.kind[row])];
+            let full = i64::from(fighter.hp[usize::from(self.units.rank[row])]) * i64::from(loss);
+            // Selisih dua pembagian, jadi jumlahnya tepat walaupun tiap detiknya tidak bulat.
+            self.units.hp[row] -= (full * seconds / 10_000 - full * (seconds - 1) / 10_000) as i32;
+            if self.units.hp[row] <= 0 {
+                self.dying.push(row as u32);
+            }
+        }
+        self.supplied = supplied;
+    }
+
     /// Kota baru: jumlahnya belum penuh, bukan di wilayah orang lain, dan tidak berimpitan dengan kota
     /// mana pun.
     pub(crate) fn may_settle(&self, owner: u8, corner: (i32, i32), size: u8) -> bool {

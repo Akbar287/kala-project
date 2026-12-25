@@ -43,7 +43,7 @@ impl World {
         if id.is_building() {
             return self.buildings.shape(id);
         }
-        let row = self.units.row(id).filter(|row| self.units.hp[*row] > 0)?;
+        let row = self.units.row(id).filter(|row| self.units.hp[*row] > 0 && self.units.is_out(*row))?;
         let radius = self.tables.kinds[usize::from(self.units.kind[row])].radius;
         Some(Shape { x: self.units.x[row], y: self.units.y[row], half: 0, radius })
     }
@@ -67,7 +67,7 @@ impl World {
     /// Langkah 5 §12.4: seperempat unit memilih musuh terdekat yang terlihat.
     pub(crate) fn find_targets(&mut self) {
         for row in (self.tick as usize % TARGET_TURNS..self.units.len()).step_by(TARGET_TURNS) {
-            if !self.units.alive[row] {
+            if !self.units.is_out(row) {
                 continue;
             }
             let owner = self.units.owner[row];
@@ -77,7 +77,7 @@ impl World {
             let looks = match task {
                 Task::Idle => self.units.stance[row] != Stance::HoldFire,
                 Task::AttackMove => true,
-                Task::Move | Task::Attack | Task::Work => false,
+                Task::Move | Task::Attack | Task::Work | Task::Board => false,
             };
             if !armed || !looks {
                 continue;
@@ -328,6 +328,7 @@ impl World {
             let Some(to) = self.shape(target) else { continue };
             self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), heavy: false });
             let power = self.tables.powered(attack.attack, self.players[usize::from(owner)].age);
+            let power = power * (100 + self.garrison_bonus(row)) / 100;
             // Serangan bangunan memakai pengganda 100 untuk semua sasaran.
             self.wound(target, power, kala_data::UnitClass::Civ as usize, None);
         }

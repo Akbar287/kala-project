@@ -23,7 +23,9 @@ fn data_2_all_files_are_valid_and_survive_packing() {
 #[test]
 fn data_3_validator_rejects_bad_content() {
     assert!(rejected("units.ron", "\"scout\"", "\"worker\"").contains("lebih dari sekali"));
-    assert!(rejected("units.ron", "age: 3, offered", "age: 11, offered").contains("zaman"));
+    assert!(rejected("units.ron", "age: 3, supply", "age: 11, supply").contains("zaman"));
+    assert!(rejected("units.ron", "supply: 8", "supply: 80").contains("supply"));
+    assert!(rejected("buildings.ron", "capacity: 10", "capacity: 0").contains("capacity"));
     assert!(rejected("units.ron", "speed: 1050", "speed: 0").contains("speed"));
     assert!(rejected("units.ron", "radius: 510", "radius: 5000").contains("radius"));
     assert!(rejected("buildings.ron", "kind: House", "kind: Farm").contains("lebih dari sekali"));

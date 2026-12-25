@@ -33,7 +33,7 @@ impl Grid {
         let cells = (self.width * self.width) as usize;
         self.starts.clear();
         self.starts.resize(cells + 1, 0);
-        for row in units.rows() {
+        for row in units.rows_out() {
             let cell = self.cell(units, row);
             self.starts[cell + 1] += 1;
         }
@@ -43,7 +43,7 @@ impl Grid {
         self.rows.clear();
         self.rows.resize(self.starts[cells] as usize, 0);
         // Mengisi dari belakang membuat tiap kotak terurut menurut ID (`TEK-4`).
-        for row in (0..units.len()).rev().filter(|row| units.alive[*row]) {
+        for row in (0..units.len()).rev().filter(|row| units.is_out(*row)) {
             let cell = self.cell(units, row);
             let end = &mut self.starts[cell + 1];
             *end -= 1;

@@ -18,7 +18,7 @@ impl World {
         let viewer = viewer.filter(|player| !self.players[usize::from(*player)].defeated && self.winner.is_none());
         let header = SnapshotHeader { tick: self.tick, hash_tick, hash, winner, ..SnapshotHeader::default() };
         let mut writer = SnapshotWriter::begin(out, header);
-        for row in self.units.rows() {
+        for row in self.units.rows_out() {
             let (x, y) = (self.units.x[row], self.units.y[row]);
             if viewer.is_none_or(|viewer| self.units.owner[row] == viewer || self.sees(viewer, x, y)) {
                 writer.unit(&self.unit_view(row));

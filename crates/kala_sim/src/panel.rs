@@ -171,6 +171,10 @@ impl World {
             armor: fighter.armor,
             range: fighter.range * 10 / TILE,
             rank: self.units.rank[row],
+            load: self
+                .hold_of(self.units.id(row))
+                .filter(|_| rows.len() == 1)
+                .map(|hold| [self.load_of(self.units.id(row)), i32::from(hold.capacity)]),
             built: 100,
             staff: None,
             output: None,
@@ -212,10 +216,13 @@ impl World {
             owner,
             hp: self.buildings.hp[row],
             max_hp: self.building_max_hp(row),
-            attack: def.attack.map_or(0, |attack| self.tables.powered(attack.attack, age)),
+            attack: def
+                .attack
+                .map_or(0, |attack| self.tables.powered(attack.attack, age) * (100 + self.garrison_bonus(row)) / 100),
             armor: self.tables.powered(def.armor, age),
             range: def.attack.map_or(0, |attack| attack.range / 100),
             rank: 0,
+            load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),
             output: resource.filter(|_| staffed).map(|resource| Amount {
@@ -265,6 +272,7 @@ impl World {
                     Some((building, _)) if building.is_building() && self.wants_hands(&units, building) => {
                         Some(Command::Work { units, building, queued })
                     }
+                    Some((into, _)) if self.wants_guests(&units, into) => Some(Command::Board { units, into, queued }),
                     _ => Some(Command::Move { units, x, y, attack: false, queued }),
                 }
             }
@@ -275,6 +283,11 @@ impl World {
     fn building_under(&self, player: u8, x: i32, y: i32) -> Option<EntityId> {
         let id = self.map.cell_at(x, y).and_then(|cell| self.map.building_at(cell)).map(EntityId)?;
         self.own_building(player, id).map(|_| id)
+    }
+
+    /// Ada unit terpilih yang bisa masuk ke sini.
+    fn wants_guests(&self, units: &[EntityId], into: EntityId) -> bool {
+        units.iter().filter_map(|id| self.units.row(*id)).any(|row| self.fits(row, into))
     }
 
     fn wants_hands(&self, units: &[EntityId], building: EntityId) -> bool {
@@ -289,7 +302,7 @@ impl World {
     /// Semua tentara pemain ini, untuk tombol "pilih semua tentara".
     #[must_use]
     pub fn soldiers(&self, player: u8) -> Vec<EntityId> {
-        let own = self.units.rows().filter(|row| self.units.owner[*row] == player);
+        let own = self.units.rows_out().filter(|row| self.units.owner[*row] == player);
         let armed = own
             .filter(|row| self.players[usize::from(player)].fighters[usize::from(self.units.kind[*row])].attack[0] > 0);
         armed.map(|row| self.units.id(row)).collect()
@@ -474,6 +487,10 @@ impl Buttons<'_> {
             self.push(0, format!("age-{}", next.id), "action-advance").command =
                 Some(Command::AdvanceAge { building: id }.to_hex());
             self.price(&cost, next.research_seconds);
+        }
+        if world.load_of(id) > 0 {
+            self.push(0, "action-unload", "action-order").command =
+                Some(Command::Unload { from: vec![id], x: -1, y: -1 }.to_hex());
         }
         if kind == BuildingKind::Market {
             self.trades();

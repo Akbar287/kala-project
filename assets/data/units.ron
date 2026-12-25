@@ -16,8 +16,7 @@
         (id: "worker", class: Civ, age: 1),
         (id: "scout", class: Sup, age: 1, sight: Some(12)),
         (id: "healer", class: Sup, age: 2, heal: Some((hp_per_second: 3, radius: 4))),
-        // Penghenti atrisi. Atrisi baru ada di M2, jadi sebelum itu unit ini tidak bermanfaat.
-        (id: "supply-wagon", class: Sup, age: 3, offered: false),
+        (id: "supply-wagon", class: Sup, age: 3, supply: 8),
         (id: "clubman", class: Inf, age: 1),
         (id: "axeman", class: Inf, age: 2),
         (id: "swordsman", class: Inf, age: 3),

@@ -1,4 +1,4 @@
-use super::{Cost, DataError, in_range, invalid};
+use super::{Cost, DataError, GameData, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Kelas unit §3.3. Urutannya menjadi nomor di snapshot, jadi kelas baru ditambah di belakang.
@@ -90,12 +90,43 @@ pub struct UnitDef {
     pub sight: Option<i32>,
     #[serde(default)]
     pub heal: Option<Heal>,
+    /// Radius suplai yang menghentikan atrisi, petak. 0 berarti bukan unit suplai (`EKO-18`).
+    #[serde(default)]
+    pub supply: i32,
+    /// Unit yang bisa diangkut.
+    #[serde(default)]
+    pub hold: Option<Hold>,
     /// Kendaraan di luar SGE, NAV, dan AIR, yang selalu dihitung kendaraan (`EKO-8`).
     #[serde(default)]
     pub vehicle: bool,
     /// `false` untuk unit yang datanya ada tetapi belum bisa dilatih.
     #[serde(default = "yes")]
     pub offered: bool,
+}
+
+/// Muatan bangunan atau kendaraan. Unit memakai tempat sebanyak populasinya.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Hold {
+    pub capacity: u8,
+    pub classes: Vec<UnitClass>,
+}
+
+impl Hold {
+    pub(crate) fn validate(&self, item: &str) -> Result<(), DataError> {
+        in_range(item, "capacity", self.capacity.into(), 1, 200)?;
+        if self.classes.is_empty() {
+            return invalid(item, "muatannya tidak menerima kelas apa pun");
+        }
+        Ok(())
+    }
+}
+
+impl UnitDef {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
+        in_range(&self.id, "supply", self.supply, 0, 30)?;
+        self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(&self.id))
+    }
 }
 
 pub(crate) const fn yes() -> bool {

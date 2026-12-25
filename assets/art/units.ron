@@ -4,6 +4,7 @@
     (id: "worker", rig: "human", parts: ["legs-trousers", "body-apron", "head-straw", "right-pick", "back-basket"]),
     (id: "scout", rig: "human", parts: ["legs-trousers", "body-tunic", "head-hood", "right-torch", "back-pack"]),
     (id: "healer", rig: "human", parts: ["legs-trousers", "body-robe", "head-veil", "right-staff", "left-pouch"]),
+    (id: "supply-wagon", rig: "chariot", parts: ["mount-horse", "car-wagon"]),
     (id: "clubman", rig: "human", parts: ["legs-bare", "body-hide", "head-hair", "right-club", "left-hideshield"]),
     (id: "axeman", rig: "human", parts: ["legs-kilt", "body-hide", "head-cap", "right-axe", "left-roundshield"]),
     (id: "swordsman", rig: "human", parts: ["legs-greaves", "body-cuirass", "head-crest", "right-sword", "left-scutum"]),

@@ -93,6 +93,10 @@ pub struct World {
     pub(crate) events: Vec<Event>,
     /// Pekerja yang sedang bekerja di tiap bangunan, dihitung ulang tiap tick.
     pub(crate) crew: Vec<u8>,
+    /// Garnisun di tiap bangunan, dihitung ulang tiap tick.
+    pub(crate) guests: Vec<u8>,
+    /// Petak yang terjangkau suplai, satu bit per pemain. Hanya buffer kerja.
+    pub(crate) supplied: Vec<u8>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -189,6 +193,8 @@ impl World {
             flow,
             events: Vec::new(),
             crew: Vec::new(),
+            guests: Vec::new(),
+            supplied: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
             arrived: Vec::new(),
@@ -256,12 +262,14 @@ impl World {
         self.grid.rebuild(&self.units, self.map.size());
         if every_second {
             self.heal_units();
+            self.wear_down();
         }
         self.find_targets();
         self.attack();
         self.buildings_attack();
         self.end_attacks();
         self.move_units();
+        self.board_units();
         self.capture_cities();
         self.bury();
         self.check_victory();
@@ -380,7 +388,7 @@ impl World {
     /// Pekerja yang tidak punya tugas.
     #[must_use]
     pub fn idle_workers(&self, player: u8) -> Vec<EntityId> {
-        let own = self.units.rows().filter(|row| self.units.owner[*row] == player && self.is_worker(*row));
+        let own = self.units.rows_out().filter(|row| self.units.owner[*row] == player && self.is_worker(*row));
         own.filter(|row| self.units.task[*row] == Task::Idle).map(|row| self.units.id(row)).collect()
     }
 
@@ -405,6 +413,11 @@ impl World {
     pub fn learn(&mut self, player: u8, tech: u8) {
         self.players[usize::from(player)].techs |= 1 << tech;
         self.refresh_fighters(player.into());
+    }
+
+    /// Mengubah medan satu petak. Untuk test.
+    pub fn set_terrain(&mut self, cell: u32, terrain: kala_data::Terrain) {
+        self.map.set_terrain(cell, terrain);
     }
 
     /// Mengurangi HP bangunan tanpa penyerang. Untuk test dan laga uji.

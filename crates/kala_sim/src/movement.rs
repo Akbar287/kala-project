@@ -27,7 +27,7 @@ impl World {
         arrived.clear();
         for row in 0..self.units.len() {
             let here = (self.units.x[row], self.units.y[row]);
-            if !self.units.alive[row] {
+            if !self.units.is_out(row) {
                 next.push(here);
                 continue;
             }

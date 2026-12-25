@@ -287,6 +287,10 @@ export class Hud {
       if (selection.range > 10) fact('pick-range', number(selection.range / 10, 1));
       if (facts.childElementCount > 0) body.append(facts);
     }
+    if (selection.load) {
+      const [count, cap] = selection.load;
+      body.append(make('p', '', text('pick-load', { count, cap })));
+    }
     if (selection.staff) {
       const [count, cap] = selection.staff;
       const staff = make('p', count === 0 ? 'bad' : '', text('pick-staff', { count, cap }));
