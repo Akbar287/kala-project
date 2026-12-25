@@ -202,10 +202,8 @@ impl Bot {
         let reserve: Vec<OwnUnit> =
             self.soldiers().filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
         let ready: i32 = reserve.iter().map(|unit| unit.population).sum();
-        if troops.is_empty() {
-            if now < early || ready < needed || self.threat.is_some() {
-                return None;
-            }
+        if troops.is_empty() && (now < early || ready < needed || self.threat.is_some()) {
+            return None;
         }
         let front = troops.first().map_or(home, |unit| unit.at);
         let target = self.target(view, front)?;
