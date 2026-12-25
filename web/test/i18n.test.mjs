@@ -64,6 +64,34 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   assert.deepEqual(keys.filter((word) => !used.has(word)), [], 'teks yang tidak dipakai');
 });
 
+/** Angka di penjelasan sebuah nama, tanpa nomor zaman. */
+function figures(source, key) {
+  const { about } = source.bundle.getMessage(key).attributes;
+  const words = typeof about === 'string' ? about.replace(/(zaman|age) \d+/gi, '') : '';
+  return found(words, /(\d+(?:[.,]\d+)?)/g).map((digits) => Number(digits.replace(',', '.'))).sort((a, b) => a - b);
+}
+
+test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa', () => {
+  const [id, en] = ['id', 'en'].map((language) => messages(language, 'names.ftl'));
+  for (const key of id.keys) assert.deepEqual(figures(id, key), figures(en, key), `angka ${key} berbeda antarbahasa`);
+  const kinds = new Map([...read(new URL('../../crates/kala_data/src/data/building.rs', import.meta.url))
+    .matchAll(/^    (\w+) => "([a-z-]+)"/gm)].map(([, kind, name]) => [kind, `building-${name}`]));
+  const rows = (file, start) => [...read(new URL(`../../assets/data/${file}.ron`, import.meta.url)).matchAll(start)];
+  const about = [
+    ...rows('buildings', /^    \(kind: (\w+),.*$/gm).map(([row, kind]) => [kinds.get(kind), row]),
+    ...rows('techs', /^    \(id: "([a-z-]+)",.*$/gm).map(([row, name]) => [`tech-${name}`, row]),
+  ].filter(([, row]) => !row.includes('offered: false'));
+  assert.ok(about.length >= 60);
+  for (const [key, row] of about) {
+    // Persen di data kadang ditulis dari 100, dan jarak dalam seperseribu petak.
+    // Bonus Rel ditulis di bangunan yang disambungnya.
+    const source = key === 'building-rail' ? rows('buildings', /rail_boost: \d+/g).join() : row;
+    const known = found(source, /(\d+)/g).map(Number).flatMap((value) => [value, value - 100, 100 - value, value / 100, value / 1000]);
+    const stale = figures(id, key).filter((value) => !known.includes(value));
+    assert.deepEqual(stale, [], `${key}: angka ini tidak ada di datanya`);
+  }
+});
+
 test('ui_1 setiap tombol HUD punya ikon', () => {
   const recipes = (file) => found(read(new URL(`../../assets/art/${file}.ron`, import.meta.url)), /^    \(id: "([a-z-]+)"/gm);
   const icons = [
