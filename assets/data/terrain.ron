@@ -17,10 +17,10 @@
     deposits: [
         (kind: Game, resource: Food, amount: 150, blocks: false),
         // Spesifikasi menyebut hutan tumbuh "perlahan", angkanya [awal].
-        (kind: Forest, resource: Wood, amount: 200, blocks: false, regrow_seconds: 40),
-        (kind: Metal, resource: Mineral, amount: 1000, blocks: true),
-        (kind: Gold, resource: Wealth, amount: 800, blocks: true),
-        (kind: Oil, resource: Energy, amount: 1000, blocks: false),
+        (kind: Forest, resource: Wood, amount: 300, blocks: false, regrow_seconds: 40),
+        (kind: Metal, resource: Mineral, amount: 2500, blocks: true),
+        (kind: Gold, resource: Wealth, amount: 2000, blocks: true),
+        (kind: Oil, resource: Energy, amount: 2500, blocks: false),
         (kind: Fish, resource: Food, amount: 400, blocks: false, regrow_seconds: 4),
     ],
 )
