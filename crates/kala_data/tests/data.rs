@@ -4,6 +4,7 @@
 use kala_data::{BuildingKind, Cost, DataError, GameData, Resource, Source, Sources, UnitClass};
 
 /// Mengubah satu file RON dan mengembalikan alasan penolakannya.
+#[track_caller]
 fn rejected(file: &str, from: &str, to: &str) -> String {
     let changed = Sources::shipped().with(file, |text| {
         assert!(text.contains(from), "{file} tidak memuat {from:?}");
@@ -29,7 +30,9 @@ fn data_3_validator_rejects_bad_content() {
     assert!(rejected("units.ron", "speed: 1050", "speed: 0").contains("speed"));
     assert!(rejected("units.ron", "radius: 510", "radius: 5000").contains("radius"));
     assert!(rejected("buildings.ron", "kind: House", "kind: Farm").contains("lebih dari sekali"));
-    assert!(rejected("buildings.ron", "trains: [Sge]", "trains: [Air]").contains("yang tidak ada"));
+    // Pangkalan Udara tanpa satu pun pesawat.
+    let grounded = Sources::shipped().with("units.ron", |text| text.replace("class: Air, age", "class: Nav, age"));
+    assert!(grounded.build().map(|_| ()).expect_err("seharusnya ditolak").to_string().contains("yang tidak ada"));
     assert!(rejected("buildings.ron", "trains: [Sge]", "trains: [Nav]").contains("tepi air"));
     assert!(rejected("matrix.ron", "(Sge, (95", "(Nav, (95").contains("Sge"));
     assert!(rejected("matrix.ron", "(9, [", "(2, [").contains("urut"));

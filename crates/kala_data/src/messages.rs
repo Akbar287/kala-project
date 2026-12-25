@@ -23,8 +23,8 @@ pub enum Setup {
     Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2] },
     /// Kerumunan untuk mengukur laju gambar.
     Crowd { seed: u32, map_size: u16, units: u32 },
-    /// Pertempuran besar untuk mengukur laju gambar.
-    Battle { seed: u32, map_size: u16, units: u32, players: u8 },
+    /// Pertempuran besar untuk mengukur laju gambar. `combined` menambah kapal dan pesawat.
+    Battle { seed: u32, map_size: u16, units: u32, players: u8, combined: bool },
 }
 
 /// Arti klik di peta. Nomornya dikirim ke Rust.
@@ -40,6 +40,13 @@ pub enum PointMode {
     Build,
     /// Titik kumpul bangunan.
     Rally,
+    /// Tempat mendarat pasukan payung (`TMP-10`).
+    Drop,
+}
+
+impl PointMode {
+    /// Urutan nomornya di pesan ke worker.
+    pub const ALL: [Self; 5] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop];
 }
 
 /// Pesan dari main thread ke worker.

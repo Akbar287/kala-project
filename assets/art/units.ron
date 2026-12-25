@@ -71,4 +71,12 @@
     (id: "fishing-boat", rig: "boat", parts: ["hull-fishing", "wake-small"]),
     (id: "scout-boat", rig: "boat", parts: ["hull-scout", "wake-small"]),
     (id: "transport-ship", rig: "ship", parts: ["hull-transport", "wake-medium"]),
+    (id: "observation-balloon", rig: "hover", parts: ["air-balloon"]),
+    (id: "fighter", rig: "plane", parts: ["air-fighter"]),
+    (id: "bomber", rig: "plane", parts: ["air-bomber"]),
+    (id: "jet", rig: "plane", parts: ["air-jet"]),
+    (id: "helicopter", rig: "hover", parts: ["air-helicopter"]),
+    (id: "recon-drone", rig: "hover", parts: ["air-recon"]),
+    (id: "drone-swarm", rig: "hover", parts: ["air-swarm"]),
+    (id: "aircraft-carrier", rig: "flagship", parts: ["hull-carrier", "wake-large"]),
 ]

@@ -83,6 +83,7 @@ impl Rig {
                 }
                 shift = sample(&source.shift, time, clip.once);
                 turn[0] += source.spin * time;
+                turn = std::array::from_fn(|axis| turn[axis] + source.whirl[axis] * time);
             }
             let parent = self.bone(&bone.parent);
             let origin = parent.map_or([0.0; 3], |parent| self.bones[parent].at);
@@ -106,7 +107,7 @@ impl Rig {
                 poses.extend(pose.iter().flat_map(|mat| mat.0.iter().flatten().map(|value| half(*value))));
             }
         }
-        Ok(Skeleton { id: self.id.clone(), stride: self.stride, clips })
+        Ok(Skeleton { id: self.id.clone(), stride: self.stride, flight: self.flight, clips })
     }
 }
 
@@ -123,6 +124,7 @@ mod tests {
             turn,
             shift: Vec::new(),
             spin: 0.0,
+            whirl: [0.0; 3],
             like,
         };
         let fall = vec![(0.0, [0.0; 3]), (1.0, [90.0, 0.0, 0.0])];
@@ -134,6 +136,7 @@ mod tests {
         let rig = Rig {
             id: "uji".into(),
             stride: [1.0; 2],
+            flight: [0.0; 2],
             base: String::new(),
             moved: Vec::new(),
             bones: vec![bone("root", ""), bone("right", "root"), bone("left", "root")],

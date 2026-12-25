@@ -135,6 +135,8 @@ action-stop = Berhenti
 action-demolish = Batalkan pembangunan
 action-rally = Titik kumpul
 action-unload = Keluarkan pasukan
+action-drop = Terjunkan pasukan payung
+    .about = Paling jauh 40 petak dari pangkalan, di daratan yang sedang terlihat.
 stance-aggressive = Sikap agresif
 stance-defensive = Sikap bertahan
 stance-hold-fire = Tahan tembakan
@@ -156,6 +158,7 @@ mode-build-touch = Ketuk tempat untuk { $item }.
 mode-blocked = Tidak bisa dibangun di sini. Cari tempat kosong di wilayahmu; pondok, kamp, dan tambang harus dekat depositnya. Kota baru boleh di luar wilayah, asal tidak berimpitan dengan kota lain.
 mode-attack = Pilih tujuan serangan.
 mode-rally = Pilih titik kumpul untuk unit baru.
+mode-drop = Pilih tempat mendarat. Paling jauh 40 petak dari pangkalan, dan harus sedang terlihat.
 
 # Kabar
 alert-researched = Riset selesai: { $item }
@@ -166,6 +169,8 @@ alert-defeated = Pemain { $player } kalah
 alert-building-lost = Bangunan hancur: { $item }
 alert-attacked = Pasukanmu gugur. Klik untuk melihat.
 alert-last-call = Waktu hampir habis. Skor tertinggi akan menang.
+alert-satellite = Satelitmu lewat. Seluruh peta terlihat sebentar.
+alert-no-drop = Tidak bisa terjun di sana. Pilih daratan yang terlihat, paling jauh 40 petak dari pangkalan.
 
 # Langkah pertama
 guide-title = Langkah pertama

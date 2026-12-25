@@ -1,0 +1,21 @@
+(
+    name: "m2_combined",
+    scenario: Combined(seed:5,map_size:128,units:150,players:4),
+    ticks: 1200,
+    commands: [
+    ],
+    checkpoints: [
+        (tick: 100, hash: 0x1fd5ed19ee2cd88c),
+        (tick: 200, hash: 0x31607b4553f82aaa),
+        (tick: 300, hash: 0x0df747371359347e),
+        (tick: 400, hash: 0xe5365faded242edd),
+        (tick: 500, hash: 0x77e69c392084fbec),
+        (tick: 600, hash: 0x360a3e2beb348be9),
+        (tick: 700, hash: 0x2ed821cd0381e45e),
+        (tick: 800, hash: 0x494e468081f85ab8),
+        (tick: 900, hash: 0x3fe3e08d5d677ee8),
+        (tick: 1000, hash: 0x1a91a05f0d4017cf),
+        (tick: 1100, hash: 0xe8c65b96c6684117),
+        (tick: 1200, hash: 0x37118ef5e4e51bd0),
+    ],
+)

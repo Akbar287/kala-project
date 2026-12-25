@@ -251,3 +251,85 @@ fn eko_22_rails_turn_towards_their_neighbours() {
     assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20), building(3, BuildingKind::Station, 20, 21, 7)]), 4);
     assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20), building(3, BuildingKind::Hospital, 20, 21, 7)]), 2);
 }
+
+fn plane(stage: &Stage, id: &str) -> (u8, UnitLook) {
+    let kind = GameData::shipped().unit_index(id).expect("unitnya ada");
+    (kind, *stage.scene.looks.unit(kind).expect("ada rupanya"))
+}
+
+/// Pesawat tampak di atas unit darat, dan yang menunggu berputar di sekitar tempatnya (`TMP-3`).
+#[test]
+fn tmp_3_waiting_aircraft_circle_above_their_place() {
+    let mut stage = Stage::new();
+    let (kind, look) = plane(&stage, "fighter");
+    let id = EntityId::new(0, 0);
+    let fighter = UnitView { kind, ..unit(id, 20, 20) };
+    let mut seen = Vec::new();
+    for step in 0..80 {
+        let now = f64::from(step) * 100.0;
+        stage.send(now, &[fighter], &[], &[]);
+        stage.draw(now + 100.0, 0.1);
+        let list = &stage.frame.models[look.model];
+        assert_eq!(list[1], look.altitude);
+        seen.push([list[0], list[2]]);
+    }
+    let away = |at: &[f32; 2]| (at[0] - 20.0).hypot(at[1] - 20.0);
+    assert!(seen.iter().all(|at| away(at) <= look.orbit + 0.01));
+    assert!(seen[40..].iter().all(|at| away(at) > look.orbit * 0.9), "berputar penuh");
+    let sides = [seen[40..].iter().any(|at| at[0] < 19.0), seen[40..].iter().any(|at| at[0] > 21.0)];
+    assert_eq!(sides, [true; 2]);
+    // Klik mengenai pesawatnya, bukan tanah di bawahnya.
+    let [x, z] = seen[79];
+    let [x, y] = stage.camera.project([x, look.altitude + 0.3, z]).unwrap();
+    assert_eq!(stage.scene.pick(&stage.camera, x, y), id.0);
+    // Begitu terbang lagi, gambarnya kembali ke tempat menurut simulasi.
+    for step in 0..30 {
+        let now = 8000.0 + f64::from(step) * 100.0;
+        let moving = UnitView { x: fighter.x + step * 200, ..fighter };
+        stage.send(now, &[moving], &[], &[]);
+        stage.draw(now + 100.0, 0.1);
+        seen.push([stage.frame.models[look.model][0], moving.x as f32 / TILE as f32]);
+    }
+    let [drawn, wanted] = seen[109];
+    assert!((drawn - wanted).abs() < 0.1, "{drawn} dan {wanted}");
+}
+
+#[test]
+fn tmp_3_shots_and_wrecks_come_from_the_sky() {
+    let mut stage = Stage::new();
+    let (kind, look) = plane(&stage, "helicopter");
+    let id = EntityId::new(0, 0);
+    let at = |x: i32| (x * TILE).cast_unsigned();
+    let shot = u32::from(event::SHOT) | (Missile::Bullet as u32) << 8;
+    let bullets = stage.scene.looks.props.missiles[Missile::Bullet as usize];
+    let flyer = UnitView { kind, ..unit(id, 20, 20) };
+    // Dari pesawat ke darat: bit ke-16.
+    stage.send(0.0, &[flyer], &[], &[[shot | 1 << 16, at(20), at(20), at(24), at(20)]]);
+    stage.draw(0.0, 0.001);
+    assert!(stage.frame.models[bullets][1] > look.altitude);
+    stage.draw(0.0, 0.08);
+    assert!(stage.frame.models[bullets][1] < 1.5);
+    // Yang tertembak jatuh, bukan rebah di udara.
+    let fell = u32::from_le_bytes([kind, 1, 127, 0]);
+    stage.send(100.0, &[], &[], &[[event::FELL.into(), at(20), at(20), fell, 0]]);
+    stage.draw(100.0, 0.05);
+    assert!(stage.frame.models[look.model][1] > look.altitude * 0.9);
+    stage.draw(100.0, 2.0);
+    assert_eq!(stage.frame.models[look.model][1], 0.0);
+}
+
+#[test]
+fn tmp_10_paratroopers_float_down() {
+    let mut stage = Stage::new();
+    let id = EntityId::new(0, 0);
+    let chute = stage.scene.looks.props.parachute;
+    stage.send(0.0, &[unit(id, 20, 20)], &[], &[[event::DROPPED.into(), id.0, 0, 0, 0]]);
+    stage.draw(0.0, 0.1);
+    assert_eq!(stage.frame.models[chute].len(), INSTANCE_FLOATS);
+    let high = stage.list()[1];
+    stage.draw(0.0, 0.7);
+    assert!(stage.list()[1] < high && stage.list()[1] > 1.0);
+    stage.draw(0.0, 0.9);
+    assert!(stage.frame.models[chute].is_empty());
+    assert_eq!(stage.list()[1], 0.0);
+}

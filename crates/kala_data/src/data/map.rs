@@ -58,6 +58,7 @@ impl TerrainDef {
             Travel::Land => self.speed,
             Travel::Boat => self.boat,
             Travel::Ship => self.ship,
+            Travel::Air => 100,
         }
     }
 }

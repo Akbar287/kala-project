@@ -16,7 +16,7 @@
     (kind: Stable, age: 2, menu: Military, cost: (wood: 120, mineral: 60), size: 3, hp: 850, armor: 1, build_seconds: 25, sight: 6, trains: [Cav], renamed: Some((8, "garage"))),
     (kind: Ranch, age: 2, cost: (wood: 80), size: 3, hp: 300, build_seconds: 15, sight: 4, workers: 5, source: Land(Food, Ranch)),
     (kind: Reservoir, age: 2, cost: (wood: 80, mineral: 60), size: 2, hp: 450, build_seconds: 20, sight: 4, boost: Some((land: Farm, radius: 6, percent: 10))),
-    (kind: Tower, age: 2, menu: Military, cost: (mineral: 100), size: 2, hp: 900, armor: 3, build_seconds: 25, sight: 10, attack: Some((attack: 14, cooldown: 12, range: 8000))),
+    (kind: Tower, age: 2, menu: Military, cost: (mineral: 100), size: 2, hp: 900, armor: 3, build_seconds: 25, sight: 10, attack: Some((attack: 14, cooldown: 12, range: 8000, antiair: 8))),
     (kind: Wall, age: 2, menu: Military, cost: (mineral: 5), size: 1, hp: 600, armor: 4, build_seconds: 4, sight: 2, line: true),
     (kind: Market, age: 2, cost: (wood: 150), size: 3, hp: 700, build_seconds: 25, sight: 6),
     (kind: Plantation, age: 2, cost: (wood: 120), size: 3, hp: 300, build_seconds: 15, sight: 4, workers: 5, source: Land(Wealth, Plantation)),
@@ -39,4 +39,7 @@
     (kind: Bunker, age: 8, menu: Military, cost: (mineral: 200), size: 2, hp: 1100, armor: 5, build_seconds: 30, sight: 9, attack: Some((attack: 14, cooldown: 8, range: 7000)), hold: Some((capacity: 10, classes: [Inf, Acv, Rng]))),
     (kind: Bridge, age: 3, menu: Industry, cost: (mineral: 20), size: 1, hp: 500, armor: 3, build_seconds: 5, sight: 2, open: true, line: true, on: [Shallow, Deep], bridge: true),
     (kind: OffshorePlatform, age: 8, menu: Industry, cost: (mineral: 500), size: 3, hp: 900, armor: 2, build_seconds: 45, sight: 8, workers: 5, source: Indoor(Energy), output: 160, on: [Deep]),
+    // Udara. Pasukan payung TMP-10: laju terbangnya [awal]. Satelit §4.5 lewat berkala, angkanya [awal].
+    (kind: AirBase, age: 8, menu: Military, cost: (mineral: 400, wealth: 200), size: 4, hp: 1400, armor: 3, build_seconds: 45, sight: 9, trains: [Air], hold: Some((capacity: 10, classes: [Inf])), airdrop: Some((classes: [Inf], cost_percent: 150, radius: 40, speed: 8, board_seconds: 2)), heal: Some((hp_per_second: 4, radius: 6, machines: true, planes: true))),
+    (kind: SpaceCenter, age: 9, menu: Industry, cost: (mineral: 800, wealth: 600), size: 4, hp: 1300, armor: 2, build_seconds: 60, sight: 8, satellite: Some((every_seconds: 90, seconds: 10))),
 ]

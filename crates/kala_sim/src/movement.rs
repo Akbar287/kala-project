@@ -41,7 +41,8 @@ impl World {
             let walk = match self.pursue(row, speed) {
                 Some(walk) => walk,
                 None => {
-                    match steer(self.map.lane(travel), &mut self.flow[travel as usize], &mut self.units, row, speed) {
+                    let flow = &mut self.flow[travel as usize];
+                    match steer(self.map.lane(travel), travel, flow, &mut self.units, row, speed) {
                         Walk::By(walk) => walk,
                         Walk::Arrived(walk) => {
                             arrived.push(row as u32);
@@ -102,7 +103,7 @@ impl World {
         let stop = resize(way, distance, (distance - self.reach(row, &shape)).max(1));
         let travel = self.travel_of(row);
         let lane = self.map.lane(travel);
-        if lane.line_is_free(here, (here.0 + stop.0, here.1 + stop.1)) {
+        if travel.is_air() || lane.line_is_free(here, (here.0 + stop.0, here.1 + stop.1)) {
             return Some(direct(point));
         }
         // Sasaran yang tidak bisa didekati lagi ditunggu di tempat, bukan dikejar.
@@ -162,7 +163,7 @@ impl World {
 }
 
 /// Langkah menuju tujuan perintah.
-fn steer(map: &Lane, flow: &mut FlowCache, units: &mut Units, row: usize, speed: i32) -> Walk {
+fn steer(map: &Lane, travel: Travel, flow: &mut FlowCache, units: &mut Units, row: usize, speed: i32) -> Walk {
     let goal = units.goal[row];
     if goal == NO_GOAL {
         return Walk::By((0, 0));
@@ -193,6 +194,9 @@ fn steer(map: &Lane, flow: &mut FlowCache, units: &mut Units, row: usize, speed:
         if map.is_free_at(x + walk.0, y + walk.1) {
             return Walk::By(walk);
         }
+    }
+    if travel.is_air() {
+        return Walk::By(toward((goal_x, goal_y)));
     }
     let Some(cell) = map.cell_at(x, y) else { return Walk::By((0, 0)) };
     let field = flow.ensure(map, goal);

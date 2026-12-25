@@ -19,8 +19,7 @@ impl World {
         let header = SnapshotHeader { tick: self.tick, hash_tick, hash, winner, ..SnapshotHeader::default() };
         let mut writer = SnapshotWriter::begin(out, header);
         for row in self.units.rows_out() {
-            let (x, y) = (self.units.x[row], self.units.y[row]);
-            if viewer.is_none_or(|viewer| self.units.owner[row] == viewer || self.sees(viewer, x, y)) {
+            if viewer.is_none_or(|viewer| self.units.owner[row] == viewer || self.sees_unit(viewer, row)) {
                 writer.unit(&self.unit_view(row));
             }
         }
@@ -102,8 +101,9 @@ impl World {
         let word = |value: i32| value.cast_unsigned();
         let two = |a: u8, b: u8| u32::from(a) | (u32::from(b) << 8);
         Some(match *event {
-            Event::Shot { from, to, missile } if visible(from) || visible(to) => {
-                let kind = u32::from(event::SHOT) | ((missile as u32) << 8);
+            Event::Shot { from, to, missile, high } if visible(from) || visible(to) => {
+                let high = u32::from(high[0]) | (u32::from(high[1]) << 1);
+                let kind = u32::from(event::SHOT) | ((missile as u32) << 8) | (high << 16);
                 [kind, word(from.0), word(from.1), word(to.0), word(to.1)]
             }
             Event::Fell { at, kind, owner, face } if visible(at) => {
@@ -112,6 +112,9 @@ impl World {
             }
             Event::Collapse { at, kind, owner, age } if visible(at) => {
                 [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, owner), age.into()]
+            }
+            Event::Dropped { unit } if self.shape(unit.0).is_some_and(|shape| visible((shape.x, shape.y))) => {
+                [event::DROPPED.into(), unit.0, 0, 0, 0]
             }
             Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],

@@ -7,7 +7,7 @@ use crate::avoid::length;
 use crate::lane::NO_REGION;
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{EntityId, Hold, TILE, Travel};
+use kala_data::{EntityId, Hold, TILE, Travel, UnitClass};
 
 /// Jarak dari tepi yang cukup untuk masuk.
 const DOOR: i32 = 2 * TILE;
@@ -52,11 +52,19 @@ impl World {
         self.tables.kinds[usize::from(self.units.kind[row])].population.max(1)
     }
 
-    /// Unit ini boleh masuk, kalau masih ada tempat.
+    /// Unit ini boleh masuk, kalau masih ada tempat. Pasukan payung hanya bisa dilatih di pangkalannya.
     pub(crate) fn fits(&self, row: usize, into: EntityId) -> bool {
         let class = self.tables.kinds[usize::from(self.units.kind[row])].class;
-        let walks = self.travel_of(row) == Travel::Land;
-        walks && self.units.id(row) != into && self.hold_of(into).is_some_and(|hold| hold.classes.contains(&class))
+        if self.drops(into, class) {
+            return false;
+        }
+        let floats = self.travel_of(row).is_water();
+        !floats && self.units.id(row) != into && self.hold_of(into).is_some_and(|hold| hold.classes.contains(&class))
+    }
+
+    /// Masih ada `needed` tempat di dalam.
+    pub(crate) fn has_room(&self, into: EntityId, needed: i32) -> bool {
+        self.hold_of(into).is_some_and(|hold| i32::from(hold.capacity) - self.load_of(into) >= needed)
     }
 
     pub(crate) fn order_board(&mut self, player: u8, rows: &[usize], into: EntityId, queued: bool) {
@@ -71,7 +79,10 @@ impl World {
                 continue;
             }
             let region = self.region_of(row);
-            let (goal, near) = if let Some(ship) = ship {
+            let (goal, near) = if self.travel_of(row).is_air() {
+                // Pesawat langsung menuju tempat mendaratnya di mana pun.
+                (self.map.cell_at(shape.x, shape.y), TILE)
+            } else if let Some(ship) = ship {
                 // Penumpang dari pulau yang sama bertemu kapal di satu pantai.
                 if pier.is_none_or(|(at, _)| at != region) {
                     let Some(found) = self.pier(ship, row) else { continue };
@@ -144,7 +155,8 @@ impl World {
         let (travel, region) = (self.travel_of(row), self.region_of(row));
         let lane = self.map.lane(travel);
         let Some(to) = lane.cell_at(at.0, at.1) else { return false };
-        if self.hold_of(self.units.id(row)).is_none()
+        let lands = |hold: &Hold| !hold.classes.contains(&UnitClass::Air);
+        if !self.hold_of(self.units.id(row)).is_some_and(lands)
             || (travel.is_water() && (self.map.region(to) == NO_REGION || lane.region(to) != NO_REGION))
         {
             return false;
@@ -202,10 +214,16 @@ impl World {
             };
             let here = (self.units.x[row], self.units.y[row]);
             if shape.distance(here) > self.doorway(into) + shape.radius {
+                // Kapal Induk boleh sambil berlayar: pesawatnya mengejar.
+                if self.travel_of(row).is_air()
+                    && let Some(cell) = self.map.cell_at(shape.x, shape.y)
+                {
+                    self.units.goal[row] = cell;
+                    (self.units.slot_x[row], self.units.slot_y[row]) = (shape.x, shape.y);
+                }
                 continue;
             }
-            let room = self.hold_of(into).map_or(0, |hold| i32::from(hold.capacity)) - self.load_of(into);
-            if room >= self.room_for(row) {
+            if self.has_room(into, self.room_for(row)) {
                 self.unit_queues[row].clear();
                 self.units.idle(row);
                 self.units.inside[row] = into.0;
@@ -225,8 +243,12 @@ impl World {
             length(x - here.0, y - here.1) > self.doorway(id) + TILE / 2
         };
         let shore = self.map.cell_at(here.0, here.1).and_then(|cell| self.map.nearest_free(cell));
-        if !self.travel_of(row).is_water() || shore.is_some_and(|cell| !far(cell)) {
-            self.set_down(&rows, here);
+        let ashore = !self.travel_of(row).is_water() || shore.is_some_and(|cell| !far(cell));
+        let (flyers, walkers): (Vec<usize>, Vec<usize>) =
+            rows.into_iter().partition(|row| self.travel_of(*row).is_air());
+        self.set_down(Travel::Air, &flyers, here);
+        if ashore {
+            self.set_down(Travel::Land, &walkers, here);
         }
     }
 
@@ -236,29 +258,40 @@ impl World {
         let (x, y) = (shape.x, shape.y + shape.half + TILE);
         // Penumpang kereta yang belum sampai hanya ikut turun kalau stasiunnya hancur.
         let ruined = self.buildings.row(id).is_some_and(|row| self.buildings.hp[row] <= 0);
-        let rows: Vec<usize> = self.guest_rows(id).filter(|row| ruined || self.units.ride[*row] == 0).collect();
-        self.set_down(&rows, (x, y));
+        let (mut rows, flying): (Vec<usize>, Vec<usize>) =
+            self.guest_rows(id).partition(|row| self.units.ride[*row] == 0);
+        if ruined && self.launches(id) {
+            // Yang sudah terbang tetap mendarat di tujuannya.
+            for row in flying {
+                self.touch_down(&[row], (self.units.x[row], self.units.y[row]));
+            }
+        } else if ruined {
+            rows.extend(flying);
+            rows.sort_unstable();
+        }
+        self.set_down(Travel::Land, &rows, (x, y));
     }
 
     /// Menaruh unit di petak bebas sekitar satu titik. Yang tidak kebagian tempat tetap di dalam.
-    pub(crate) fn set_down(&mut self, rows: &[usize], (x, y): (i32, i32)) {
-        let Some(center) = self.map.cell_at(x, y).filter(|_| !rows.is_empty()) else { return };
-        let Some(nearest) = self.map.nearest_free(center) else { return };
+    pub(crate) fn set_down(&mut self, travel: Travel, rows: &[usize], (x, y): (i32, i32)) {
+        let lane = self.map.lane(travel);
+        let Some(center) = lane.cell_at(x, y).filter(|_| !rows.is_empty()) else { return };
+        let Some(nearest) = lane.nearest_free(center) else { return };
         let mut cells = std::mem::take(&mut self.cells);
-        let flow = &mut self.flow[Travel::Land as usize];
-        flow.nearest_cells(&self.map, nearest, rows.len(), &mut cells);
+        let flow = &mut self.flow[travel as usize];
+        flow.nearest_cells(lane, nearest, rows.len(), &mut cells);
         if cells.len() < rows.len() {
             // Petak terdekat bisa terkurung, misalnya di antara dermaga dan air. Cari yang lapang.
             let reach = self.tables.data.rules.naval.landing_reach;
-            let mut others: Vec<u32> = self.map.disc(self.map.cell_xy(center), reach).collect();
-            others.retain(|cell| self.map.is_free(*cell) && !cells.contains(cell));
+            let mut others: Vec<u32> = lane.disc(lane.cell_xy(center), reach).collect();
+            others.retain(|cell| lane.is_free(*cell) && !cells.contains(cell));
             others.sort_by_key(|cell| {
-                let (at_x, at_y) = self.map.cell_center(*cell);
+                let (at_x, at_y) = lane.cell_center(*cell);
                 (length(at_x - x, at_y - y), *cell)
             });
             let mut wide = Vec::new();
             for other in others {
-                flow.nearest_cells(&self.map, other, rows.len(), &mut wide);
+                flow.nearest_cells(lane, other, rows.len(), &mut wide);
                 if wide.len() > cells.len() {
                     std::mem::swap(&mut cells, &mut wide);
                 }

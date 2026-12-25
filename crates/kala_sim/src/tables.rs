@@ -1,7 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
 use kala_data::{
-    BuildingKind, Cost, Effect, GameData, Resource, Stat, TICKS_PER_SECOND, TILE, TimeOf, Travel, UnitClass,
+    BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Stat, TICKS_PER_SECOND, TILE, TimeOf, Travel,
+    UnitClass,
 };
 
 /// Tingkat veteran, termasuk tingkat nol (`TMP-5`).
@@ -88,7 +89,10 @@ impl Tables {
                 travel: unit.travel,
                 age: unit.age,
                 machine: unit.is_machine(),
-                against: CLASSES.map(|target| data.matrix.versus_unit(unit.age, unit.class, target)),
+                against: CLASSES.map(|target| {
+                    let blind = unit.ground_only && target == UnitClass::Air;
+                    if blind { 0 } else { data.matrix.versus_unit(unit.age, unit.class, target) }
+                }),
                 versus_building: data.matrix.versus_building(unit.age, unit.class),
                 train_seconds: stats.train_seconds,
                 cost: stats.cost,
@@ -100,9 +104,13 @@ impl Tables {
         Self { kinds: kinds.collect(), data: data.clone() }
     }
 
-    /// Pengganda serangan bangunan: sama untuk semua sasaran.
-    pub const fn building_against(&self) -> Against {
-        [self.data.matrix.other; UnitClass::COUNT]
+    /// Pengganda serangan bangunan: sama untuk semua sasaran, kecuali udara (`TMP-3`).
+    pub fn building_against(&self, attack: &BuildingAttack, age: u8) -> Against {
+        let mut against = [self.data.matrix.other; UnitClass::COUNT];
+        if attack.antiair == 0 || age < attack.antiair {
+            against[UnitClass::Air as usize] = 0;
+        }
+        against
     }
 
     pub fn building(&self, kind: BuildingKind) -> &kala_data::BuildingDef {

@@ -10,6 +10,8 @@ use std::time::Instant;
 /// 1.600 unit yang berjalan bersama ke lima tujuan, lalu 1.600 unit dari delapan pemain yang bertempur.
 const CROWD: Scenario = Scenario::Crowd { seed: 7, map_size: 256, units: 1600 };
 const BATTLE: Scenario = Scenario::Battle { seed: 7, map_size: 256, units: 200, players: 8 };
+/// Pertempuran yang sama dengan kapal dan pesawat.
+const COMBINED: Scenario = Scenario::Combined { seed: 7, map_size: 256, units: 200, players: 8 };
 const TICKS: u32 = 1500;
 /// Laga delapan pemain untuk mengukur bot: 20 menit permainan.
 const MATCH: Scenario = Scenario::Match { seed: 7, size: 2, kind: 0, players: 8, ages: [1, 10] };
@@ -59,9 +61,10 @@ pub fn run() -> Result {
 fn average_within_limit(report: &str) -> Result {
     let averages: Vec<f64> =
         report.lines().filter_map(|line| line.split_once("rata-rata ")?.1.split(' ').next()?.parse().ok()).collect();
-    let [crowd, battle, bots] = averages[..] else { return Err("laporan tick tidak lengkap".into()) };
-    if crowd.max(battle) > 8.0 {
-        return Err(format!("tick rata-rata {:.2} ms melewati 8 ms", crowd.max(battle)).into());
+    let [crowd, battle, combined, bots] = averages[..] else { return Err("laporan tick tidak lengkap".into()) };
+    let slowest = crowd.max(battle).max(combined);
+    if slowest > 8.0 {
+        return Err(format!("tick rata-rata {slowest:.2} ms melewati 8 ms").into());
     }
     if bots > BOT_LIMIT_MS {
         Err(format!("bot rata-rata {bots:.2} ms melewati {BOT_LIMIT_MS} ms").into())
@@ -90,9 +93,11 @@ pub fn native_tick() -> Result {
     }
     report("bergerak, native", &mut times);
 
-    let mut world = World::new(&data, &BATTLE);
-    let mut times: Vec<f64> = (0..TICKS).map(|_| timed_step(&mut world, &mut snapshot)).collect();
-    report(&format!("bertempur, native (tersisa {})", world.ids().len()), &mut times);
+    for (name, scenario) in [("bertempur", &BATTLE), ("darat, laut, udara", &COMBINED)] {
+        let mut world = World::new(&data, scenario);
+        let mut times: Vec<f64> = (0..TICKS).map(|_| timed_step(&mut world, &mut snapshot)).collect();
+        report(&format!("{name}, native (tersisa {})", world.ids().len()), &mut times);
+    }
 
     let mut world = World::new(&data, &MATCH);
     let mut bots: Vec<_> = (1..8).map(|player| (player, Bot::new(&data.bots, 0, 7, player))).collect();

@@ -3,7 +3,7 @@
 use crate::World;
 use crate::avoid::length;
 use crate::buildings::footprint;
-use kala_data::{EntityId, TICKS_PER_SECOND, TILE};
+use kala_data::{EntityId, TICKS_PER_SECOND, TILE, Travel};
 
 impl World {
     /// Menomori kelompok rel dan stasiun yang saling bersentuhan. Hasilnya di `rails`, per bangunan:
@@ -105,13 +105,16 @@ impl World {
     pub(crate) fn finish_rides(&mut self) {
         let due = |world: &Self, row: &usize| world.units.ride[*row] != 0 && world.units.ride[*row] <= world.tick;
         loop {
-            let first = self.units.rows().find(|row| due(self, row));
-            let Some(host) = first.map(|row| self.units.inside[row]) else { break };
-            let all = self.units.rows().filter(|row| self.units.inside[*row] == host && due(self, row));
-            let rows: Vec<usize> = all.collect();
+            let Some(first) = self.units.rows().find(|row| due(self, row)) else { break };
+            let (host, to) = (self.units.inside[first], (self.units.x[first], self.units.y[first]));
+            let same = |row: &usize| self.units.inside[*row] == host && (self.units.x[*row], self.units.y[*row]) == to;
+            let rows: Vec<usize> = self.units.rows().filter(|row| same(row) && due(self, row)).collect();
             rows.iter().for_each(|row| self.units.ride[*row] = 0);
-            if let Some(shape) = self.shape(host) {
-                self.set_down(&rows, (shape.x, shape.y + shape.half + TILE));
+            let Some(shape) = self.shape(host) else { continue };
+            if (shape.x, shape.y) == to {
+                self.set_down(Travel::Land, &rows, (shape.x, shape.y + shape.half + TILE));
+            } else {
+                self.touch_down(&rows, to);
             }
         }
     }

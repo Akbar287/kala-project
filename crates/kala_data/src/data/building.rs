@@ -62,6 +62,8 @@ building_kinds! {
     Dock => "dock",
     Bridge => "bridge",
     OffshorePlatform => "offshore-platform",
+    AirBase => "air-base",
+    SpaceCenter => "space-center",
 }
 
 /// Cara lahan dipakai, untuk mencari pengali hasilnya di `terrain.ron`.
@@ -91,6 +93,30 @@ pub struct BuildingAttack {
     pub cooldown: i32,
     /// Seperseribu petak, dari tepi bangunan.
     pub range: i32,
+    /// Bisa menembak pesawat sejak zaman ini (`TMP-3`). 0 berarti tidak pernah.
+    #[serde(default)]
+    pub antiair: u8,
+}
+
+/// Penerjunan pasukan payung (`TMP-10`). Pasukannya dilatih di sini dan menunggu di dalam.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Airdrop {
+    pub classes: Vec<UnitClass>,
+    /// Harga dibanding melatih di tempat biasa, persen.
+    pub cost_percent: i32,
+    /// Petak dari tengah bangunan ke titik terjun.
+    pub radius: i32,
+    /// Petak per detik.
+    pub speed: i32,
+    /// Detik sebelum pesawatnya berangkat.
+    pub board_seconds: i32,
+}
+
+/// Seluruh peta terlihat selama `seconds` tiap `every_seconds` (§4.5, Pusat Antariksa).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Satellite {
+    pub every_seconds: i32,
+    pub seconds: i32,
 }
 
 /// Bonus hasil untuk lahan di sekitar, misalnya Waduk.
@@ -209,6 +235,10 @@ pub struct BuildingDef {
     /// Garnisun (`TMP-7`).
     #[serde(default)]
     pub hold: Option<Hold>,
+    #[serde(default)]
+    pub airdrop: Option<Airdrop>,
+    #[serde(default)]
+    pub satellite: Option<Satellite>,
     /// Petak yang ditambahkan ke wilayah kota terdekat (§4.5).
     #[serde(default)]
     pub territory: i32,
@@ -228,6 +258,12 @@ impl BuildingDef {
     #[must_use]
     pub fn name_at(&self, age: u8) -> &str {
         self.renamed.as_ref().filter(|(from, _)| age >= *from).map_or(self.kind.id(), |(_, name)| name)
+    }
+
+    /// Kelas ini dilatih di sini sebagai pasukan payung.
+    #[must_use]
+    pub fn drops(&self, class: UnitClass) -> Option<&Airdrop> {
+        self.airdrop.as_ref().filter(|drop| drop.classes.contains(&class))
     }
 
     pub(crate) fn validate(&self) -> Result<(), DataError> {
@@ -258,6 +294,21 @@ impl BuildingDef {
             in_range(name, "attack", attack.attack, 1, 10_000)?;
             in_range(name, "cooldown", attack.cooldown, 1, 600)?;
             in_range(name, "range", attack.range, 1, 20_000)?;
+            in_range(name, "antiair", attack.antiair.into(), 0, 10)?;
+        }
+        if let Some(drop) = &self.airdrop {
+            in_range(name, "cost_percent", drop.cost_percent, 100, 400)?;
+            in_range(name, "radius", drop.radius, 1, 200)?;
+            in_range(name, "speed", drop.speed, 1, 40)?;
+            in_range(name, "board_seconds", drop.board_seconds, 0, 60)?;
+            let room = |class: &UnitClass| self.hold.as_ref().is_some_and(|hold| hold.classes.contains(class));
+            if !drop.classes.iter().all(room) {
+                return invalid(name, "pasukan payungnya tidak muat di dalam");
+            }
+        }
+        if let Some(satellite) = self.satellite {
+            in_range(name, "seconds", satellite.seconds, 1, satellite.every_seconds)?;
+            in_range(name, "every_seconds", satellite.every_seconds, 1, 3_600)?;
         }
         if (self.workers > 0) != (self.source != Source::None) {
             return invalid(name, "pekerja dan asal hasil harus diisi berpasangan");

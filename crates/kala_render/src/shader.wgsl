@@ -144,11 +144,13 @@ fn sprite_vertex(
     @builtin(vertex_index) index: u32,
     @location(0) place: vec4f,
     @location(1) team: vec4f,
-    @location(2) span: f32,
+    @location(2) size: vec2f,
 ) -> Flat {
     let corner = quad_corner(index);
+    // Sisi gambarnya, lalu tinggi terbangnya.
+    let span = size.x;
     let half = span * 0.5;
-    let middle = globals.map.w * span / globals.map.z;
+    let middle = globals.map.w * span / globals.map.z + size.y;
     let up = vec3f(0.0, globals.lens.y, globals.lens.z) * corner.y * half;
     let world = vec3f(place.x + corner.x * half, middle, place.y) + up;
     var out: Flat;

@@ -27,7 +27,8 @@ function setting(name: string, fallback: number, max: number): number {
 
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
-/** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `?watch`, `?crowd=1000`, `?battle=1600`. */
+/** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `?watch`, `?crowd=1000`, `?battle=1600`,
+ * dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
 function setupFromQuery(): Setup | undefined {
   const seed = setting('seed', 2026, 2 ** 31);
   const players = setting('players', 2, 8);
@@ -40,7 +41,7 @@ function setupFromQuery(): Setup | undefined {
     // Jumlahnya untuk semua pemain, seperti di anggaran §14.1.
     const sides = Math.max(2, setting('players', 8, 8));
     const units = Math.floor(setting('battle', 1600, 6400) / sides);
-    return { type: 'battle', seed, map_size, units, players: sides };
+    return { type: 'battle', seed, map_size, units, players: sides, combined: query.has('combined') };
   }
   if (query.has('crowd') || query.has('report')) {
     return { type: 'crowd', seed, map_size, units: setting('crowd', 1000, 6400) };

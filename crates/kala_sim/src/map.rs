@@ -44,14 +44,14 @@ impl Map {
         let cells = usize::from(size) * usize::from(size);
         let plain = [STRAIGHT as u8; Terrain::ALL.len()];
         Self {
-            lanes: [Lane::new(size, STRAIGHT as u8), Lane::new(size, 0), Lane::new(size, 0)],
+            lanes: [STRAIGHT as u8, 0, 0, STRAIGHT as u8].map(|slowness| Lane::new(size, slowness)),
             terrain: vec![Terrain::Grass; cells],
             deposit: vec![None; cells],
             amount: vec![0; cells],
             building: vec![NO_BUILDING; cells],
             solid: vec![false; cells],
             bridge: vec![false; cells],
-            terrain_slowness: [plain, [0; Terrain::ALL.len()], [0; Terrain::ALL.len()]],
+            terrain_slowness: [plain, [0; Terrain::ALL.len()], [0; Terrain::ALL.len()], plain],
             deposit_blocks: [false; Deposit::ALL.len()],
             stale: [true; Travel::ALL.len()],
         }
@@ -61,17 +61,22 @@ impl Map {
     #[must_use]
     pub fn grassland(data: &GameData, size: u16) -> Self {
         let mut map = Self::open(size);
+        map.apply_terrain_rules(data);
+        map
+    }
+
+    /// Memakai data medan dan deposit untuk petak yang diubah sesudah ini.
+    pub(crate) fn apply_terrain_rules(&mut self, data: &GameData) {
         for terrain in &data.terrain {
             for travel in Travel::ALL {
                 let speed = terrain.speed_for(travel);
                 let slowness = if speed == 0 { 0 } else { (STRAIGHT as i32 * 100 + speed / 2) / speed };
-                map.terrain_slowness[travel as usize][terrain.kind as usize] = slowness as u8;
+                self.terrain_slowness[travel as usize][terrain.kind as usize] = slowness as u8;
             }
         }
         for deposit in &data.deposits {
-            map.deposit_blocks[deposit.kind as usize] = deposit.blocks;
+            self.deposit_blocks[deposit.kind as usize] = deposit.blocks;
         }
-        map
     }
 
     /// Menyebar gugusan rintangan untuk lapangan ukur. Bagian tengah dibiarkan kosong untuk tempat
@@ -176,6 +181,9 @@ impl Map {
 
     /// Biaya jalan di petak ini kalau tidak ada bangunan yang menghalangi.
     fn ground(&self, travel: Travel, cell: u32) -> u8 {
+        if travel.is_air() {
+            return STRAIGHT as u8;
+        }
         let index = cell as usize;
         let rock = self.deposit[index].is_some_and(|deposit| self.deposit_blocks[deposit as usize]);
         let closed = self.solid[index] && self.building[index] == NO_BUILDING;
@@ -193,7 +201,7 @@ impl Map {
         for travel in Travel::ALL {
             let ground = self.ground(travel, cell);
             let lane = &mut self.lanes[travel as usize];
-            lane.set_slowness(cell, if self.solid[cell as usize] { 0 } else { ground });
+            lane.set_slowness(cell, if self.solid[cell as usize] && !travel.is_air() { 0 } else { ground });
             self.stale[travel as usize] |= (lane.region(cell) != NO_REGION) != (ground != 0);
         }
     }

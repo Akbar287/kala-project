@@ -57,6 +57,8 @@ pub struct Skeleton {
     pub id: String,
     /// Jarak satu siklus langkah saat berjalan dan berlari, dalam petak.
     pub stride: [f32; 2],
+    /// Tinggi terbang dan jari-jari putaran saat menunggu, dalam petak. Nol untuk yang menapak.
+    pub flight: [f32; 2],
     pub clips: [ClipRows; Clip::COUNT],
 }
 

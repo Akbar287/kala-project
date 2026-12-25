@@ -2,9 +2,9 @@
 
 export type Buffer = ArrayBuffer;
 
-export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, };
+export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
-export type PointMode = "smart" | "attack" | "build" | "rally";
+export type PointMode = "smart" | "attack" | "build" | "rally" | "drop";
 
 export type ReplayResult = { name: string, matches: boolean, final_hash: string, };
 

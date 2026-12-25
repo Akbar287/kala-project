@@ -305,7 +305,9 @@ impl World {
         self.set_span(row, true);
         let owner = usize::from(self.buildings.owner[row]);
         let age = self.players[owner].age;
-        for class in self.tables.building(self.buildings.kind[row]).trains.clone() {
+        let def = self.tables.building(self.buildings.kind[row]);
+        let dropped = def.airdrop.iter().flat_map(|drop| &drop.classes);
+        for class in def.trains.iter().chain(dropped).copied().collect::<Vec<_>>() {
             let line = self.tables.data.unit_in_line(class, age);
             if let Some(kind) = line.filter(|_| class.has_line() && self.players[owner].lines[class as usize] == 0) {
                 self.players[owner].lines[class as usize] = self.tables.kinds[usize::from(kind)].age;

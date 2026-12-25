@@ -79,6 +79,9 @@ pub struct Track {
     /// Putaran tetap di sumbu x selama satu klip, dalam derajat. Untuk roda.
     #[serde(default)]
     pub spin: f32,
+    /// Putaran tetap di sumbu x, y, z selama satu klip, dalam derajat. Untuk baling-baling.
+    #[serde(default)]
+    pub whirl: Vec3,
     /// Memakai gerak tulang lain di klip ini, digeser sekian bagian klip.
     #[serde(default)]
     pub like: Option<(String, f32)>,
@@ -100,6 +103,9 @@ pub struct Rig {
     /// Jarak satu siklus langkah saat berjalan dan berlari, dalam petak.
     #[serde(default)]
     pub stride: [f32; 2],
+    /// Tinggi terbang dan jari-jari putaran saat menunggu, dalam petak.
+    #[serde(default)]
+    pub flight: [f32; 2],
     /// Rangka yang disalin, dengan beberapa sendi dipindah.
     #[serde(default)]
     pub base: String,

@@ -132,7 +132,10 @@ impl World {
         let last_call = self.tick.is_multiple_of(TICKS_PER_SECOND)
             && self.winner.is_none()
             && self.seconds_left().is_some_and(|left| left == LAST_CALL || left == 60);
-        alerts.chain(last_call.then(|| alert("alert-last-call"))).collect()
+        let passes = self.tick.is_multiple_of(TICKS_PER_SECOND)
+            && self.satellite_phase(player).is_some_and(|(second, _)| second == 0);
+        let alerts = alerts.chain(last_call.then(|| alert("alert-last-call")));
+        alerts.chain(passes.then(|| alert("alert-satellite"))).collect()
     }
 
     /// Sisa detik sampai skor menentukan pemenang.
@@ -258,6 +261,9 @@ impl World {
             if mode == PointMode::Smart && self.is_station_under(player, building, x, y) {
                 return Some(Command::Unload { from: vec![building], x, y });
             }
+            if mode == PointMode::Drop {
+                return self.can_drop(building, (x, y)).then(|| Command::Unload { from: vec![building], x, y });
+            }
             return matches!(mode, PointMode::Smart | PointMode::Rally).then_some(Command::Rally { building, x, y });
         }
         match mode {
@@ -267,7 +273,7 @@ impl World {
                 Some(Command::Build { units, kind, x, y, queued })
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
-            PointMode::Rally => None,
+            PointMode::Rally | PointMode::Drop => None,
             PointMode::Smart => {
                 let target =
                     self.owner_of(target.0).map_or_else(|| self.building_under(player, x, y), |_| Some(target));
@@ -481,7 +487,7 @@ impl Buttons<'_> {
             let seconds = world.tables.kinds[usize::from(unit)].train_seconds;
             self.push(0, world.unit_key(unit), "action-train").command =
                 Some(Command::Train { building: id, unit }.to_hex());
-            self.price(&world.unit_cost(self.player, unit), seconds);
+            self.price(&world.unit_cost_at(self.player, kind, unit), seconds);
             let state = world.player(self.player);
             let needed = world.tables.kinds[usize::from(unit)].population;
             let button = self.list.last_mut().expect("baru saja ditambah");
@@ -510,6 +516,9 @@ impl Buttons<'_> {
             self.push(0, format!("age-{}", next.id), "action-advance").command =
                 Some(Command::AdvanceAge { building: id }.to_hex());
             self.price(&cost, next.research_seconds);
+        }
+        if world.is_ready_to_drop(id) {
+            self.push(0, "action-drop", "action-order").mode = Some(PointMode::Drop);
         }
         if world.load_of(id) > 0 {
             self.push(0, "action-unload", "action-order").command =

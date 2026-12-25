@@ -53,7 +53,7 @@ impl Clip {
 
 /// Jenis kejadian di snapshot. Kata-kata sesudahnya bergantung pada jenisnya.
 pub mod event {
-    /// x, y awal; x, y akhir. Bit 8 menandai proyektil berat.
+    /// x, y awal; x, y akhir. Bit 8–15 jenis proyektilnya, bit 16 dan 17 penembak dan sasaran di udara.
     pub const SHOT: u8 = 1;
     /// Unit gugur: x, y, rupa.
     pub const FELL: u8 = 2;
@@ -70,6 +70,8 @@ pub mod event {
     pub const RESEARCHED: u8 = 8;
     /// Lini naik: pemain dan nomor unit barunya.
     pub const UPGRADED: u8 = 9;
+    /// Penerjun sampai di tanah: ID unitnya.
+    pub const DROPPED: u8 = 10;
 }
 
 /// Satu unit di snapshot.

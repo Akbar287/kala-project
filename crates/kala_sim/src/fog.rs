@@ -2,7 +2,7 @@
 
 use crate::World;
 use crate::hash::Hasher;
-use kala_data::{TILE, Terrain};
+use kala_data::{TICKS_PER_SECOND, TILE, Terrain};
 
 /// Belum pernah terlihat, pernah terlihat, terlihat sekarang, dan terlihat dari dekat.
 pub(crate) const UNSEEN: u8 = 0;
@@ -91,6 +91,9 @@ impl World {
         stamps.sort_unstable();
         stamps.dedup();
         let close = self.tables.data.rules.forest_reveal;
+        if self.satellite_over(owner) {
+            self.fog.layers[player].fill(VISIBLE);
+        }
         for (cell, sight) in &stamps {
             self.fog.stamp(player, *cell, *sight, VISIBLE);
             self.fog.stamp(player, *cell, close.min(*sight), CLOSE);
@@ -107,6 +110,21 @@ impl World {
         }
     }
 
+    /// Satelit pemain ini sedang lewat (§4.5, Pusat Antariksa).
+    #[must_use]
+    pub fn satellite_over(&self, player: u8) -> bool {
+        self.satellite_phase(player).is_some_and(|(second, length)| second < length)
+    }
+
+    /// Detik sejak satelit pemain ini terakhir lewat, dan lama satu lintasannya.
+    pub(crate) fn satellite_phase(&self, player: u8) -> Option<(i32, i32)> {
+        let own = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player);
+        let mut ready = own.filter(|row| self.buildings.done[*row] && self.buildings.hp[*row] > 0);
+        let satellite = ready.find_map(|row| self.tables.building(self.buildings.kind[row]).satellite)?;
+        let second = (self.tick / TICKS_PER_SECOND).cast_signed() % satellite.every_seconds;
+        Some((second, satellite.seconds))
+    }
+
     /// Pemain melihat unit di posisi ini. Hutan menyembunyikan unit dari jarak jauh (§4.4).
     #[must_use]
     pub fn sees(&self, player: u8, x: i32, y: i32) -> bool {
@@ -114,5 +132,15 @@ impl World {
             let needed = if self.map.terrain_at(cell) == Terrain::Forest { CLOSE } else { VISIBLE };
             self.fog.level(player, cell) >= needed
         })
+    }
+
+    /// Pemain melihat unit ini. Pesawat tidak bisa bersembunyi di hutan.
+    pub(crate) fn sees_unit(&self, player: u8, row: usize) -> bool {
+        let (x, y) = (self.units.x[row], self.units.y[row]);
+        if self.travel_of(row).is_air() {
+            self.map.cell_at(x, y).is_some_and(|cell| self.fog.level(player, cell) >= VISIBLE)
+        } else {
+            self.sees(player, x, y)
+        }
     }
 }

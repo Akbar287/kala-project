@@ -404,7 +404,7 @@ export class Hud {
   /** Petunjuk singkat selama pemain memilih tempat di peta. */
   setMode(mode?: PointMode, key = ''): void {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
-    const hints = { smart: '', attack: 'mode-attack', rally: 'mode-rally', build: touch };
+    const hints = { smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', build: touch };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
     this.showBanner();
   }
@@ -451,7 +451,7 @@ export class Hud {
       const line = button('news-item', () => at && this.actions.lookAt(at[0] / 1024, at[1] / 1024));
       if (alert.item) line.append(this.icons.create(alert.item, 'icon-m'));
       line.append(text(alert.key, values));
-      line.classList.toggle('bad', ['alert-attacked', 'alert-building-lost'].includes(alert.key));
+      line.classList.toggle('bad', ['alert-attacked', 'alert-building-lost', 'alert-no-drop'].includes(alert.key));
       this.news.append(line);
       while (this.news.childElementCount > MAX_ALERTS) this.news.firstElementChild?.remove();
       setTimeout(() => line.remove(), ALERT_MS);

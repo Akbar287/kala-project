@@ -11,6 +11,8 @@ pub enum Scenario {
     /// Pertandingan sungguhan. `size` dan `kind` adalah nomor di `maps.ron`, `ages` zaman awal dan
     /// zaman akhirnya (`ZMN-5`).
     Match { seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2] },
+    /// Seperti `Battle`, ditambah armada di danau tengah dan pesawat. Tujuh dari sepuluh unit di darat.
+    Combined { seed: u64, map_size: u16, units: u32, players: u8 },
 }
 
 /// Hash keadaan pada satu tick.

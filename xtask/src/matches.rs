@@ -213,7 +213,10 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
 pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Replay {
     let mut world = World::new(data, &scenario);
     let seed = match scenario {
-        Scenario::Match { seed, .. } | Scenario::Battle { seed, .. } | Scenario::Crowd { seed, .. } => seed,
+        Scenario::Match { seed, .. }
+        | Scenario::Battle { seed, .. }
+        | Scenario::Combined { seed, .. }
+        | Scenario::Crowd { seed, .. } => seed,
     };
     let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();

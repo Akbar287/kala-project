@@ -27,6 +27,14 @@ impl World {
         Cost { energy: unit.cost.energy * count, ..scaled }
     }
 
+    /// Harga melatih unit ini di bangunan itu. Pasukan payung lebih mahal (`TMP-10`).
+    #[must_use]
+    pub fn unit_cost_at(&self, player: u8, building: BuildingKind, kind: u8) -> Cost {
+        let cost = self.unit_cost(player, kind);
+        let class = self.tables.kinds[usize::from(kind)].class;
+        self.tables.building(building).drops(class).map_or(cost, |drop| cost.scaled(i64::from(drop.cost_percent), 100))
+    }
+
     fn workers_in_training(&self, player: u8) -> i32 {
         let jobs = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player);
         let jobs = jobs.flat_map(|row| self.building_queues[row].iter());
@@ -47,12 +55,16 @@ impl World {
         let retired = |id: &str| all.iter().any(|unit| unit.offered && unit.age <= state.age && unit.replaces == id);
         let fits = all.iter().enumerate().filter(|(_, unit)| {
             unit.offered
-                && if unit.at.is_empty() { def.trains.contains(&unit.class) } else { unit.at.contains(&building) }
+                && if unit.at.is_empty() {
+                    def.trains.contains(&unit.class) || def.drops(unit.class).is_some()
+                } else {
+                    unit.at.contains(&building)
+                }
                 && (!def.machines || unit.is_machine() || unit.class == UnitClass::Sup)
                 && if unit.side {
                     // Pilihan samping tetap ada setelah lini utamanya naik (`ZMN-2`).
                     unit.age <= state.lines[unit.class as usize]
-                } else if unit.class.has_line() {
+                } else if unit.class.has_line() && !unit.unarmed {
                     state.lines[unit.class as usize] == unit.age
                 } else {
                     unit.age <= state.age && !retired(&unit.id)
@@ -151,7 +163,8 @@ impl World {
         let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
         let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].techs);
         let ticks = self.drilled(row, ticks);
-        self.enqueue(player, row, JobKind::Train(kind), ticks, self.unit_cost(player, kind));
+        let cost = self.unit_cost_at(player, self.buildings.kind[row], kind);
+        self.enqueue(player, row, JobKind::Train(kind), ticks, cost);
     }
 
     pub(crate) fn order_research(&mut self, player: u8, building: EntityId, tech: u8) {
@@ -273,14 +286,19 @@ impl World {
         let player = usize::from(owner);
         match what {
             JobKind::Train(kind) => {
-                let Some(cell) = self.launch_cell(row, kind, self.gathering_point(row)) else { return false };
-                let needed = self.tables.kinds[usize::from(kind)].population;
-                let state = &mut self.players[player];
-                if needed > 0 && state.population + needed > state.population_cap {
+                let Kind { class, population: needed, .. } = self.tables.kinds[usize::from(kind)];
+                let waits = self.tables.building(self.buildings.kind[row]).drops(class).is_some();
+                let cell = self.launch_cell(row, kind, self.gathering_point(row));
+                let full = self.players[player].population + needed > self.players[player].population_cap;
+                if needed > 0 && full || cell.is_none() || waits && !self.has_room(self.buildings.id(row), needed) {
                     return false;
                 }
-                state.population += needed;
-                self.muster(row, kind, cell);
+                self.players[player].population += needed;
+                if waits {
+                    self.enlist(row, kind);
+                } else if let Some(cell) = cell {
+                    self.muster(row, kind, cell);
+                }
             }
             JobKind::Research(tech) => {
                 self.players[player].techs |= 1 << tech;
@@ -392,8 +410,8 @@ impl World {
     fn newer_line(&self, owner: u8, kind: u8) -> Option<u8> {
         let unit = &self.tables.kinds[usize::from(kind)];
         let line = self.players[usize::from(owner)].lines[unit.class as usize];
-        let side = self.tables.data.units[usize::from(kind)].side;
-        (unit.class.has_line() && !side && line > unit.age)
+        let leads = self.tables.data.units[usize::from(kind)].fits_line();
+        (unit.class.has_line() && leads && line > unit.age)
             .then(|| self.tables.data.unit_in_line(unit.class, line))
             .flatten()
     }
@@ -406,7 +424,7 @@ impl World {
             }
             let Some(heal) = self.tables.data.units[usize::from(self.units.kind[row])].heal else { continue };
             let owner = self.units.owner[row];
-            if heal.machines {
+            if heal.machines && !heal.is_special() {
                 self.repair_nearby(row, heal.radius);
             }
             let here = (self.units.x[row], self.units.y[row]);
@@ -421,7 +439,8 @@ impl World {
                 |other| {
                     let away = (self.units.x[other] - here.0, self.units.y[other] - here.1);
                     let near = crate::avoid::length(away.0, away.1) <= heal.radius * TILE;
-                    let fits = self.tables.kinds[usize::from(self.units.kind[other])].machine == heal.machines;
+                    let Kind { machine, travel, .. } = self.tables.kinds[usize::from(self.units.kind[other])];
+                    let fits = heal.treats(machine, travel);
                     if near && fits && self.units.owner[other] == owner && self.units.hp[other] > 0 && other != row {
                         let gap = missing(self, other);
                         if gap > worst.0 {
@@ -435,7 +454,25 @@ impl World {
                 self.units.hp[worst.1 as usize] += heal.hp_per_second.min(worst.0);
             }
         }
+        self.treat_guests();
         self.treat_patients();
+    }
+
+    /// Kendaraan yang merawat, misalnya Kapal Induk, juga merawat semua muatannya.
+    fn treat_guests(&mut self) {
+        for row in 0..self.units.len() {
+            if !self.units.alive[row] || self.units.inside[row] == NONE {
+                continue;
+            }
+            let Some(host) = self.units.row(EntityId(self.units.inside[row])) else { continue };
+            let Some(heal) = self.tables.data.units[usize::from(self.units.kind[host])].heal else { continue };
+            let kind = usize::from(self.units.kind[row]);
+            if heal.treats(self.tables.kinds[kind].machine, self.tables.kinds[kind].travel) {
+                let fighter = &self.players[usize::from(self.units.owner[row])].fighters[kind];
+                let full = fighter.hp[usize::from(self.units.rank[row])];
+                self.units.hp[row] = (self.units.hp[row] + heal.hp_per_second).min(full);
+            }
+        }
     }
 
     /// Insinyur memperbaiki bangunan terdekat yang rusak, secepat satu pekerja.
@@ -471,7 +508,7 @@ impl World {
                 }
                 let kind = usize::from(self.units.kind[row]);
                 let Kind { machine, travel, .. } = self.tables.kinds[kind];
-                if machine == heal.machines && (!heal.ships || travel.is_water()) {
+                if heal.treats(machine, travel) {
                     let full = self.players[usize::from(owner)].fighters[kind].hp[usize::from(self.units.rank[row])];
                     self.units.hp[row] = (self.units.hp[row] + gain).min(full);
                 }

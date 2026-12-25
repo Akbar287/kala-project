@@ -89,12 +89,32 @@ impl World {
                 // Petarung jarak dekat menyelesaikan lawannya dulu.
                 continue;
             }
-            let found = ranged.then(|| self.weakest_in_range(here, owner, fighter.range)).flatten();
-            let found = found.or_else(|| self.nearest_enemy(here, owner, sight, Some(row)));
+            let against = &self.tables.kinds[usize::from(self.units.kind[row])].against;
+            let found = ranged.then(|| self.weakest_in_range(here, owner, fighter.range, against)).flatten();
+            let found = found.or_else(|| self.nearest_enemy(here, owner, sight, against, Some(row)));
             let found =
                 found.or_else(|| (task == Task::AttackMove).then(|| self.nearest_enemy_building(row, sight)).flatten());
             self.units.target[row] = found.filter(|id| self.may_pursue(row, *id)).unwrap_or(NONE);
         }
+    }
+
+    /// Pengganda ini berlaku untuk unit itu, misalnya bukan pedang melawan pesawat (`TMP-3`).
+    fn can_hit(&self, against: &Against, row: usize) -> bool {
+        against[self.tables.kinds[usize::from(self.units.kind[row])].class as usize] > 0
+    }
+
+    /// Sasaran ini sedang terbang.
+    fn is_high(&self, target: u32) -> bool {
+        self.units.row(EntityId(target)).is_some_and(|row| self.travel_of(row).is_air())
+    }
+
+    /// Unit ini punya senjata yang mempan terhadap sasaran itu.
+    pub(crate) fn can_harm(&self, row: usize, target: EntityId) -> bool {
+        let kind = usize::from(self.units.kind[row]);
+        let armed = self.players[usize::from(self.units.owner[row])].fighters[kind].attack[0] > 0;
+        armed
+            && (target.is_building()
+                || self.units.row(target).is_some_and(|other| self.can_hit(&self.tables.kinds[kind].against, other)))
     }
 
     /// Sasaran ini terjangkau sekarang, atau bisa didekati lewat lajur unit itu sendiri.
@@ -124,18 +144,18 @@ impl World {
 
     /// Sasaran penembak: di jarak yang sama, musuh yang sudah terluka didahulukan. Pekerja dan
     /// pendukung baru ditembak kalau tidak ada yang bersenjata.
-    fn weakest_in_range(&self, here: (i32, i32), owner: u8, range: i32) -> Option<u32> {
+    fn weakest_in_range(&self, here: (i32, i32), owner: u8, range: i32, against: &Against) -> Option<u32> {
         let units = &self.units;
         let mut best: Option<(bool, i32, i32, u32)> = None;
         self.grid.around(
             here,
             range,
             |row| {
-                if units.owner[row] == owner || units.hp[row] <= 0 {
+                if units.owner[row] == owner || units.hp[row] <= 0 || !self.can_hit(against, row) {
                     return;
                 }
                 let distance = length(units.x[row] - here.0, units.y[row] - here.1);
-                if distance > range || !self.sees(owner, units.x[row], units.y[row]) {
+                if distance > range || !self.sees_unit(owner, row) {
                     return;
                 }
                 let fighter = &self.players[usize::from(units.owner[row])].fighters[usize::from(units.kind[row])];
@@ -151,7 +171,14 @@ impl World {
 
     /// Musuh terdekat yang bisa melawan, atau kalau tidak ada, musuh terdekat apa pun.
     /// `by` membatasi pilihan ke musuh yang bisa dihadapi unit itu.
-    pub(crate) fn nearest_enemy(&self, here: (i32, i32), owner: u8, radius: i32, by: Option<usize>) -> Option<u32> {
+    fn nearest_enemy(
+        &self,
+        here: (i32, i32),
+        owner: u8,
+        radius: i32,
+        against: &Against,
+        by: Option<usize>,
+    ) -> Option<u32> {
         let units = &self.units;
         let mut armed = (radius, NONE);
         let mut other = (radius, NONE);
@@ -160,7 +187,7 @@ impl World {
             here,
             radius,
             |row| {
-                if units.owner[row] == owner || units.hp[row] <= 0 {
+                if units.owner[row] == owner || units.hp[row] <= 0 || !self.can_hit(against, row) {
                     return;
                 }
                 let distance = length(units.x[row] - here.0, units.y[row] - here.1);
@@ -169,7 +196,7 @@ impl World {
                 // Jarak yang sama dimenangkan ID terkecil (`TEK-4`).
                 let better = distance < slot.0 || (distance == slot.0 && units.id(row).0 < slot.1);
                 let engages = |by: usize| self.shape(units.id(row).0).is_some_and(|shape| self.can_engage(by, &shape));
-                if better && self.sees(owner, units.x[row], units.y[row]) && by.is_none_or(engages) {
+                if better && self.sees_unit(owner, row) && by.is_none_or(engages) {
                     *slot = (distance, units.id(row).0);
                     if fighter.attack[0] > 0 {
                         best.set(distance);
@@ -235,6 +262,7 @@ impl World {
                 from: (self.units.x[row], self.units.y[row]),
                 to: point,
                 missile: self.tables.data.units[kind].missile,
+                high: [self.travel_of(row).is_air(), self.is_high(target)],
             });
         }
         let attack = fighter.attack[rank];
@@ -245,6 +273,8 @@ impl World {
             self.wound(target, attack, &against, Some(row));
         }
         if fighter.splash > 0 {
+            // Ledakan di darat tidak mengenai pesawat di atasnya, dan sebaliknya.
+            let high = self.is_high(target);
             let mut hit = std::mem::take(&mut self.scratch);
             hit.clear();
             self.grid.around(
@@ -252,7 +282,8 @@ impl World {
                 fighter.splash,
                 |other| {
                     let away = (self.units.x[other] - shape.x, self.units.y[other] - shape.y);
-                    if self.units.owner[other] != owner && length(away.0, away.1) <= fighter.splash {
+                    let level = self.travel_of(other).is_air() == high;
+                    if level && self.units.owner[other] != owner && length(away.0, away.1) <= fighter.splash {
                         hit.push(self.units.id(other).0);
                     }
                 },
@@ -299,8 +330,7 @@ impl World {
         if let Some(by) = by
             && idle
             && self.units.stance[row] == Stance::Aggressive
-            && self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].attack[0]
-                > 0
+            && self.can_harm(row, self.units.id(by))
             && self.shape(self.units.id(by).0).is_some_and(|shape| self.can_engage(row, &shape))
         {
             self.units.target[row] = self.units.id(by).0;
@@ -345,19 +375,22 @@ impl World {
             let Some(shape) = self.buildings.shape(self.buildings.id(row)) else { continue };
             let owner = self.buildings.owner[row];
             let reach = units_of(attack.range) + shape.half;
-            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach, None) else {
+            let age = self.players[usize::from(owner)].age;
+            let against = self.tables.building_against(&attack, age);
+            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach, &against, None) else {
                 // Tidak perlu mencari lagi tiap tick.
                 self.buildings.cooldown[row] = 3;
                 continue;
             };
             self.buildings.cooldown[row] = attack.cooldown as u16;
             let Some(to) = self.shape(target) else { continue };
-            let armed = self.players[usize::from(owner)].age >= self.tables.data.rules.firearms_age;
+            let armed = age >= self.tables.data.rules.firearms_age;
             let missile = if armed { Missile::Bullet } else { Missile::Arrow };
-            self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), missile });
-            let power = self.tables.powered(attack.attack, self.players[usize::from(owner)].age);
+            let high = [false, self.is_high(target)];
+            self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), missile, high });
+            let power = self.tables.powered(attack.attack, age);
             let power = power * (100 + self.garrison_bonus(row)) / 100;
-            self.wound(target, power, &self.tables.building_against(), None);
+            self.wound(target, power, &against, None);
         }
     }
 }

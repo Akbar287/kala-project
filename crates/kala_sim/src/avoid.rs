@@ -2,7 +2,7 @@
 
 use crate::tables::Kind;
 use crate::units::{NO_GOAL, Units};
-use kala_data::TILE;
+use kala_data::{TILE, Travel};
 
 const CELL: i32 = 2 * TILE;
 const MAX_NEIGHBOURS: u32 = 8;
@@ -17,6 +17,15 @@ pub(crate) fn length(dx: i32, dy: i32) -> i32 {
 pub(crate) fn resize((dx, dy): (i32, i32), length: i32, target: i32) -> (i32, i32) {
     let scale = |value: i32| (i64::from(value) * i64::from(target) / i64::from(length.max(1))) as i32;
     (scale(dx), scale(dy))
+}
+
+/// Darat, laut, dan udara tidak saling mendorong.
+const fn level(travel: Travel) -> u8 {
+    match travel {
+        Travel::Land => 0,
+        Travel::Boat | Travel::Ship => 1,
+        Travel::Air => 2,
+    }
 }
 
 /// Daftar unit per kotak kisi, disusun ulang tiap tick tanpa alokasi baru.
@@ -109,7 +118,7 @@ impl Grid {
                     let kind = &kinds[usize::from(units.kind[other])];
                     let reach = radius + kind.radius;
                     let away = (x - units.x[other], y - units.y[other]);
-                    let apart = kind.travel.is_water() != travel.is_water();
+                    let apart = level(kind.travel) != level(travel);
                     if other == row || apart || away.0.abs() >= reach || away.1.abs() >= reach {
                         continue;
                     }

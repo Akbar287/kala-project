@@ -59,8 +59,20 @@ impl Sim {
     }
 
     #[wasm_bindgen]
-    pub fn battle(data: &[u8], seed: u32, map_size: u16, units: u32, players: u8) -> Result<Sim, JsError> {
-        let scenario = Scenario::Battle { seed: seed.into(), map_size, units, players };
+    pub fn battle(
+        data: &[u8],
+        seed: u32,
+        map_size: u16,
+        units: u32,
+        players: u8,
+        combined: bool,
+    ) -> Result<Sim, JsError> {
+        let seed = seed.into();
+        let scenario = if combined {
+            Scenario::Combined { seed, map_size, units, players }
+        } else {
+            Scenario::Battle { seed, map_size, units, players }
+        };
         Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None))
     }
 
@@ -112,15 +124,17 @@ impl Sim {
         self.refresh_panel();
     }
 
-    /// Klik di peta untuk yang sedang dipilih. `mode` mengikuti urutan [`PointMode`].
-    pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: u32, queued: bool) {
-        let modes = [PointMode::Smart, PointMode::Attack, PointMode::Build, PointMode::Rally];
-        let Some(mode) = modes.get(usize::from(mode)) else { return };
+    /// Klik di peta untuk yang sedang dipilih. `mode` mengikuti urutan [`PointMode`]. Hasilnya salah
+    /// kalau klik itu tidak menjadi perintah, misalnya terjun di tempat yang tidak terlihat.
+    pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: u32, queued: bool) -> bool {
+        let Some(mode) = PointMode::ALL.get(usize::from(mode)) else { return false };
         let target = EntityId(target);
         let command = self.world.point(LOCAL_PLAYER, &self.selected, *mode, kind, (x, y), target, queued);
+        let known = command.is_some();
         if let Some(command) = command {
             self.give(command);
         }
+        known
     }
 
     /// Tombol panel. Teks yang rusak diabaikan.

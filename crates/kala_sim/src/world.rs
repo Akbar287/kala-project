@@ -8,7 +8,8 @@ use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, Travel, UnitClass,
+    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, Terrain, Travel,
+    UnitClass, UnitDef,
 };
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
@@ -21,6 +22,8 @@ pub enum Event {
         from: (i32, i32),
         to: (i32, i32),
         missile: Missile,
+        /// Penembak dan sasarannya sedang di udara.
+        high: [bool; 2],
     },
     /// Unit gugur di sini.
     Fell {
@@ -57,6 +60,10 @@ pub enum Event {
     },
     Defeated {
         player: u8,
+    },
+    /// Penerjun sampai di tanah.
+    Dropped {
+        unit: EntityId,
     },
     Won {
         player: u8,
@@ -121,7 +128,12 @@ impl World {
     pub fn new(data: &GameData, scenario: &Scenario) -> Self {
         let mut world = match *scenario {
             Scenario::Crowd { seed, map_size, units } => Self::crowd(data, seed, map_size, units),
-            Scenario::Battle { seed, map_size, units, players } => Self::battle(data, seed, map_size, units, players),
+            Scenario::Battle { seed, map_size, units, players } => {
+                Self::battle(data, seed, map_size, units, players, false)
+            }
+            Scenario::Combined { seed, map_size, units, players } => {
+                Self::battle(data, seed, map_size, units, players, true)
+            }
             Scenario::Match { seed, size, kind, players, ages } => {
                 Self::start_match(data, seed, size, kind, players, ages)
             }
@@ -142,9 +154,16 @@ impl World {
     }
 
     /// Pasukan campuran semua pemain yang langsung bertemu di tengah, untuk mengukur beban tempur.
-    fn battle(data: &GameData, seed: u64, map_size: u16, units: u32, players: u8) -> Self {
+    /// `combined` menambah danau di tengah, armada, dan pesawat.
+    fn battle(data: &GameData, seed: u64, map_size: u16, units: u32, players: u8, combined: bool) -> Self {
         let mut rng = Pcg32::new(seed, 1);
-        let map = Map::scattered(map_size.clamp(64, 256), &mut rng);
+        let mut map = Map::scattered(map_size.clamp(64, 256), &mut rng);
+        let lake = i32::from(map.size()) / 10;
+        if combined {
+            map.apply_terrain_rules(data);
+            let water: Vec<u32> = map.disc(map.cell_xy(map.center_cell()), lake).collect();
+            water.into_iter().for_each(|cell| map.set_terrain(cell, Terrain::Deep));
+        }
         let mut world = Self::with_map(data, seed, map, players.clamp(2, 8));
         world.rng = rng;
         world.fog = Fog::new(world.map.size(), world.players.len());
@@ -157,12 +176,36 @@ impl World {
             let classes =
                 [UnitClass::Inf, UnitClass::Rng, UnitClass::Acv, UnitClass::Inf, UnitClass::Cav, UnitClass::Sge];
             let before = world.units.len();
-            world.gather_crowd(player as u8, start.unwrap_or(0), units, &classes);
+            let away = if combined { units * 3 / 20 } else { 0 };
+            world.gather_crowd(player as u8, start.unwrap_or(0), units - away * 2, &classes);
+            if combined {
+                let berth = |way: i32| side / 2 + way * lake * 7 / 10 / 1000;
+                let berth = world.map.cell(berth(dx), berth(dy)).unwrap_or(0);
+                world.gather_fleet(player as u8, Travel::Ship, berth, away);
+                world.gather_fleet(player as u8, Travel::Air, start.unwrap_or(0), away);
+            }
             let rows: Vec<usize> = (before..world.units.len()).collect();
             world.order_move(&rows, (side * TILE / 2, side * TILE / 2), Task::AttackMove, false);
         }
         (0..world.players.len()).for_each(|player| world.reveal(player));
         world
+    }
+
+    /// Kapal atau pesawat zaman tertinggi yang terbuka, semua jenisnya berselang-seling.
+    fn gather_fleet(&mut self, owner: u8, travel: Travel, start: u32, count: u32) {
+        let data = &self.tables.data;
+        let fits = |unit: &UnitDef| {
+            let newest = data.unit_in_line(unit.class, data.max_age);
+            let current = unit.side || newest.is_some_and(|kind| data.units[usize::from(kind)].id == unit.id);
+            unit.travel == travel && !unit.unarmed && unit.class.has_line() && current
+        };
+        let kinds: Vec<u8> = (0..data.units.len()).filter(|kind| fits(&data.units[*kind])).map(|at| at as u8).collect();
+        let mut cells = Vec::new();
+        self.flow[travel as usize].nearest_cells(self.map.lane(travel), start, count as usize, &mut cells);
+        for (cell, kind) in cells.into_iter().zip(kinds.into_iter().cycle()) {
+            let (x, y) = self.map.cell_center(cell);
+            self.spawn(kind, owner, x, y);
+        }
     }
 
     /// Unit zaman tertinggi yang terbuka, berselang-seling menurut kelas. INF empat kali lebih banyak
@@ -187,7 +230,10 @@ impl World {
         map.refresh_regions();
         let flow = Travel::ALL.map(|travel| {
             let mut flow = FlowCache::default();
-            flow.sync(map.lane(travel));
+            // Pesawat terbang lurus, jadi lajurnya tidak butuh peta jalan.
+            if !travel.is_air() {
+                flow.sync(map.lane(travel));
+            }
             flow
         });
         Self {
@@ -229,6 +275,11 @@ impl World {
         if !self.map.lane(self.tables.kinds[usize::from(kind)].travel).is_free_at(x, y) {
             return None;
         }
+        self.recruit(kind, owner, (x, y), hp)
+    }
+
+    /// Unit baru tanpa memeriksa apakah tempatnya bisa dipijak.
+    pub(crate) fn recruit(&mut self, kind: u8, owner: u8, (x, y): (i32, i32), hp: i32) -> Option<EntityId> {
         let id = self.units.spawn(kind, owner, x, y, hp)?;
         let row = id.slot() as usize;
         if self.unit_queues.len() <= row {

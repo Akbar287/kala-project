@@ -36,14 +36,21 @@ pub enum Travel {
     Boat,
     /// Kapal besar: hanya laut dalam.
     Ship,
+    /// Pesawat: ke mana saja di dalam peta.
+    Air,
 }
 
 impl Travel {
-    pub const ALL: [Self; 3] = [Self::Land, Self::Boat, Self::Ship];
+    pub const ALL: [Self; 4] = [Self::Land, Self::Boat, Self::Ship, Self::Air];
 
     #[must_use]
     pub const fn is_water(self) -> bool {
-        !matches!(self, Self::Land)
+        matches!(self, Self::Boat | Self::Ship)
+    }
+
+    #[must_use]
+    pub const fn is_air(self) -> bool {
+        matches!(self, Self::Air)
     }
 }
 
@@ -153,10 +160,12 @@ pub enum Missile {
     Bullet,
     Shell,
     Rocket,
+    Bomb,
 }
 
 impl Missile {
-    pub const ALL: [Self; 6] = [Self::Arrow, Self::Bolt, Self::Stone, Self::Bullet, Self::Shell, Self::Rocket];
+    pub const ALL: [Self; 7] =
+        [Self::Arrow, Self::Bolt, Self::Stone, Self::Bullet, Self::Shell, Self::Rocket, Self::Bomb];
 
     /// Nama benda di `assets/art/props.ron`.
     #[must_use]
@@ -168,6 +177,7 @@ impl Missile {
             Self::Bullet => "bullet",
             Self::Shell => "shell",
             Self::Rocket => "rocket",
+            Self::Bomb => "bomb",
         }
     }
 }
@@ -204,6 +214,12 @@ pub struct UnitDef {
     /// Pilihan samping di lini kelasnya: dilatih sendiri, bukan tujuan peningkatan (`ZMN-2`).
     #[serde(default)]
     pub side: bool,
+    /// Pengintai tanpa senjata walaupun kelasnya bersenjata. Seperti unit pendukung, ia di luar lini.
+    #[serde(default)]
+    pub unarmed: bool,
+    /// Hanya bisa menyerang yang di darat dan di laut, walaupun kelasnya bisa menyerang udara.
+    #[serde(default)]
+    pub ground_only: bool,
     /// Bermesin. SGE, NAV, dan AIR selalu dihitung kendaraan (`EKO-8`).
     #[serde(default)]
     pub vehicle: bool,
@@ -230,6 +246,12 @@ impl Hold {
 }
 
 impl UnitDef {
+    /// Unit utama kelasnya, bukan pilihan samping atau pengintai (`ZMN-2`).
+    #[must_use]
+    pub const fn fits_line(&self) -> bool {
+        !self.side && !self.unarmed
+    }
+
     /// Badannya mesin: diperbaiki insinyur, bukan disembuhkan tabib.
     #[must_use]
     pub const fn is_machine(&self) -> bool {
@@ -267,6 +289,23 @@ pub struct Heal {
     /// Hanya kapal, misalnya di Dermaga.
     #[serde(default)]
     pub ships: bool,
+    /// Hanya pesawat, misalnya di Pangkalan Udara.
+    #[serde(default)]
+    pub planes: bool,
+}
+
+impl Heal {
+    /// Merawat unit yang bergerak seperti ini.
+    #[must_use]
+    pub const fn treats(&self, machine: bool, travel: Travel) -> bool {
+        machine == self.machines && (!self.ships || travel.is_water()) && (!self.planes || travel.is_air())
+    }
+
+    /// Hanya untuk satu macam kendaraan, jadi tidak ikut memperbaiki bangunan.
+    #[must_use]
+    pub const fn is_special(&self) -> bool {
+        self.ships || self.planes
+    }
 }
 
 /// Kolom matriks: lima kelas darat, kapal, pesawat, lalu bangunan.

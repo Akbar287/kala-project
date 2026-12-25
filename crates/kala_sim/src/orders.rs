@@ -40,8 +40,7 @@ impl World {
                     return;
                 }
                 for row in self.own_rows(player, units) {
-                    let kind = usize::from(self.units.kind[row]);
-                    if self.players[usize::from(player)].fighters[kind].attack[0] > 0 {
+                    if self.can_harm(row, target) {
                         self.give(
                             row,
                             Step { task: Task::Attack, site: target.0, goal: NO_GOAL, slot: (0, 0), near: 0 },
@@ -100,8 +99,12 @@ impl World {
         let at = self.map.cell_at(x, y).map(|_| (x, y));
         for id in from.iter().filter(|id| self.owner_of(id.0) == Some(player)).copied().collect::<Vec<_>>() {
             if let Some(at) = at.filter(|_| id.is_building()) {
-                // Bangunan tidak bisa menurunkan di tempat jauh, kecuali lewat rel ke stasiun lain.
-                self.depart(id, at);
+                // Bangunan tidak bisa menurunkan di tempat jauh, kecuali lewat rel atau pesawat.
+                if self.can_drop(id, at) {
+                    self.airdrop(id, at);
+                } else {
+                    self.depart(id, at);
+                }
             } else if let Some((row, at)) = self.units.row(id).zip(at) {
                 self.order_landing(row, at, false, &mut Vec::new());
             } else {

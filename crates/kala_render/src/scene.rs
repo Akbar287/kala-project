@@ -8,8 +8,8 @@ use kala_data::{
 
 /// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
 pub const INSTANCE_FLOATS: usize = 16;
-/// Jumlah angka per gambar datar: posisi 2, petak gambar 2, warna 3, terang 1.
-pub const SPRITE_FLOATS: usize = 9;
+/// Jumlah angka per gambar datar: posisi 2, petak gambar 2, warna 3, terang 1, sisi 1, tinggi terbang 1.
+pub const SPRITE_FLOATS: usize = 10;
 /// Jumlah angka per bentuk datar: posisi dan jenis 4, ukuran dan isian 4, warna 4.
 pub const SHAPE_FLOATS: usize = 12;
 
@@ -24,6 +24,16 @@ const CLIP_SECONDS: f32 = 1.0 / kala_data::CLIP_FPS as f32;
 const DETAIL: [f32; 2] = [36.0, 16.0];
 /// Unit rujukan setinggi ini, dalam petak.
 const BODY: f32 = 1.2;
+
+/// Laju pesawat yang berputar menunggu, dalam petak per detik.
+const ORBIT_SPEED: f32 = 3.2;
+/// Penerjun melayang turun selama ini, dari setinggi ini.
+const DESCENT: f32 = 1.5;
+const JUMP: f32 = 6.0;
+/// Tinggi pesawat yang sudah tidak ada di snapshot, misalnya karena baru saja jatuh.
+const HIGH: f32 = 3.4;
+/// Tinggi badan yang mengeluarkan atau menerima tembakan.
+const CHEST: f32 = 0.75;
 
 /// Jenis bentuk datar, sama dengan di shader.
 mod shape {
@@ -119,7 +129,14 @@ struct Motion {
     id: Option<u32>,
     from: [f32; 2],
     to: [f32; 2],
+    /// Tempatnya menurut simulasi, lalu tempat gambarnya. Hanya berbeda untuk pesawat yang berputar.
+    place: [f32; 2],
     drawn: [f32; 2],
+    /// Seberapa jauh putarannya sudah melebar, 0 sampai 1, dan sudutnya sekarang.
+    circling: f32,
+    angle: f32,
+    /// Detik sejak turun dengan parasut.
+    descent: f32,
     yaw: f32,
     yaw_target: f32,
     clip: u8,
@@ -138,6 +155,7 @@ struct Motion {
 #[derive(Debug, Clone, Copy)]
 struct Fallen {
     kind: u8,
+    altitude: f32,
     owner: u8,
     at: [f32; 2],
     yaw: f32,
@@ -148,6 +166,8 @@ struct Fallen {
 struct Flying {
     from: [f32; 2],
     to: [f32; 2],
+    /// Tinggi kedua ujungnya.
+    heights: [f32; 2],
     missile: Missile,
     age: f32,
     seconds: f32,
@@ -178,6 +198,27 @@ pub struct Scene {
     ruins: Vec<Ruin>,
     /// Petak rel, stasiun, dan parit yang tampak, terurut.
     joints: Vec<(u8, u8, u8)>,
+}
+
+impl Motion {
+    /// Pesawat tidak bisa berhenti di udara, jadi selama menunggu gambarnya berputar di sekitar tempatnya.
+    /// Simulasi tidak tahu soal putaran ini.
+    fn circle(&mut self, orbit: f32, elapsed: f32) {
+        let still = (self.to[0] - self.from[0]).hypot(self.to[1] - self.from[1]) < 0.01;
+        if still && self.circling < 0.01 {
+            // Mulai dari arah terbangnya, supaya tidak berbelok mendadak.
+            self.angle = -self.yaw;
+        }
+        let part = (elapsed * if still { 1.5 } else { 3.0 }).min(1.0);
+        self.circling += (f32::from(still) - self.circling) * part;
+        self.angle = (self.angle + elapsed * ORBIT_SPEED / orbit).rem_euclid(std::f32::consts::TAU);
+        let (sin, cos) = self.angle.sin_cos();
+        let reach = orbit * self.circling;
+        self.drawn = [self.place[0] + cos * reach, self.place[1] + sin * reach];
+        if still {
+            self.yaw_target = -self.angle;
+        }
+    }
 }
 
 fn position(value: u32) -> f32 {
@@ -298,7 +339,7 @@ impl Scene {
             let phase = f32::from(unit.phase) / 255.0;
             let motion = &mut self.motions[EntityId(unit.id).slot() as usize];
             if motion.id == Some(unit.id) {
-                (motion.from, motion.to, motion.yaw_target) = (motion.drawn, to, yaw);
+                (motion.from, motion.to, motion.yaw_target) = (motion.place, to, yaw);
                 // Ayunan baru mulai lagi dari nol, jadi dianggap maju melewati satu.
                 let before = motion.phase[1].fract();
                 motion.phase = [before, if phase < before { phase + 1.0 } else { phase }];
@@ -314,7 +355,9 @@ impl Scene {
                     id: Some(unit.id),
                     from: to,
                     to,
+                    place: to,
                     drawn: to,
+                    descent: f32::MAX,
                     yaw,
                     yaw_target: yaw,
                     clip: unit.clip,
@@ -331,15 +374,29 @@ impl Scene {
         for [kind, a, b, c, d] in &self.snapshot.events {
             match *kind as u8 {
                 event::SHOT => {
-                    let (from, to) = ([position(*a), position(*b)], [position(*c), position(*d)]);
                     let missile = Missile::ALL.get((kind >> 8 & 0xff) as usize).copied().unwrap_or_default();
-                    let seconds = (to[0] - from[0]).hypot(to[1] - from[1]) / speed(missile);
-                    self.flying.push(Flying { from, to, missile, age: 0.0, seconds: seconds.max(0.08) });
+                    let (from, start) = self.muzzle([*a, *b], kind >> 16 & 1 != 0);
+                    let (to, end) = self.muzzle([*c, *d], kind >> 17 & 1 != 0);
+                    let seconds = (to[0] - from[0]).hypot(to[1] - from[1]).max((start - end).abs()) / speed(missile);
+                    let heights = [start, end];
+                    self.flying.push(Flying { from, to, heights, missile, age: 0.0, seconds: seconds.max(0.08) });
                 }
                 event::FELL => {
                     let [kind, owner, face_x, face_y] = c.to_le_bytes();
-                    let yaw = heading(face_x.cast_signed(), face_y.cast_signed());
-                    self.fallen.push(Fallen { kind, owner, at: [position(*a), position(*b)], yaw, age: 0.0 });
+                    let mut yaw = heading(face_x.cast_signed(), face_y.cast_signed());
+                    let mut at = [position(*a), position(*b)];
+                    let altitude = self.looks.unit(kind).map_or(0.0, |look| look.altitude);
+                    let lost = self.motions.iter().find(|motion| motion.to == at && motion.circling > 0.0);
+                    if let Some(motion) = lost.filter(|_| altitude > 0.0) {
+                        (at, yaw) = (motion.drawn, motion.yaw);
+                    }
+                    self.fallen.push(Fallen { kind, altitude, owner, at, yaw, age: 0.0 });
+                }
+                event::DROPPED => {
+                    let motion = self.motions.get_mut(EntityId(*a).slot() as usize);
+                    if let Some(motion) = motion.filter(|motion| motion.id == Some(*a)) {
+                        motion.descent = 0.0;
+                    }
                 }
                 event::COLLAPSE => {
                     let [kind, owner, ..] = c.to_le_bytes();
@@ -350,6 +407,19 @@ impl Scene {
             }
         }
         Ok(())
+    }
+
+    /// Letak dan tinggi ujung satu tembakan. Pesawat digambar di jalur putarannya, bukan di tempatnya
+    /// menurut simulasi.
+    fn muzzle(&self, [x, y]: [u32; 2], high: bool) -> ([f32; 2], f32) {
+        let at = [position(x), position(y)];
+        if !high {
+            return (at, CHEST);
+        }
+        let here = |unit: &&UnitView| unit.x == x.cast_signed() && unit.y == y.cast_signed();
+        let Some(unit) = self.snapshot.units.iter().find(here) else { return (at, HIGH) };
+        let altitude = self.looks.unit(unit.kind).map_or(0.0, |look| look.altitude + look.height * 0.4);
+        (self.motions[EntityId(unit.id).slot() as usize].drawn, altitude)
     }
 
     /// Menyusun semua yang terlihat pada waktu `now`. `elapsed` adalah lama frame dalam detik.
@@ -366,7 +436,7 @@ impl Scene {
             frame.models[*model].clear();
         }
         let props = self.looks.props;
-        for model in props.missiles.into_iter().chain([props.rubble]) {
+        for model in props.missiles.into_iter().chain([props.rubble, props.parachute]) {
             frame.models[model].clear();
         }
         frame.sprites.clear();
@@ -390,12 +460,17 @@ impl Scene {
             let skeleton = &self.looks.skeletons[look.skeleton];
             let motion = &mut self.motions[EntityId(unit.id).slot() as usize];
             let previous = motion.drawn;
-            motion.drawn = [0, 1].map(|axis| motion.from[axis] + (motion.to[axis] - motion.from[axis]) * progress);
+            motion.place = [0, 1].map(|axis| motion.from[axis] + (motion.to[axis] - motion.from[axis]) * progress);
+            motion.drawn = motion.place;
+            if look.orbit > 0.0 {
+                motion.circle(look.orbit, elapsed);
+            }
             let moved = (motion.drawn[0] - previous[0]).hypot(motion.drawn[1] - previous[1]);
             let running = motion.clip == Clip::Run as u8;
             motion.cycle = (motion.cycle + moved / skeleton.stride[usize::from(running)]).fract();
             motion.clip_age += elapsed;
             motion.hurt += elapsed;
+            motion.descent += elapsed;
             motion.yaw += shortest_turn(motion.yaw, motion.yaw_target) * turn;
             if !visible.contains(motion.drawn[0], motion.drawn[1]) {
                 continue;
@@ -409,7 +484,7 @@ impl Scene {
                 let [red, green, blue] = team.colour;
                 let [column, row, span] = look.sprite;
                 let column = column + sprite_column(motion.yaw, stepping);
-                frame.sprites.extend([at[0], at[1], column, row, red, green, blue, light, span]);
+                frame.sprites.extend([at[0], at[1], column, row, red, green, blue, light, span, look.altitude]);
             } else {
                 let attacking = motion.clip == Clip::Melee as u8 || motion.clip == Clip::Shoot as u8;
                 let hurt = skeleton.clips[Clip::Hurt as usize];
@@ -431,11 +506,18 @@ impl Scene {
                 let mut placed = Placed::new(at);
                 (placed.yaw, placed.light, placed.pose, placed.mode) = (motion.yaw, light, rows, Mode::Clear);
                 (placed.colour, placed.pattern) = (team.colour, team.pattern);
+                placed.at[1] = look.altitude;
+                if motion.descent < DESCENT {
+                    placed.at[1] = JUMP * (1.0 - motion.descent / DESCENT);
+                    Placed { pose: [0.0; 3], ..placed }.write(&mut frame.models[self.looks.props.parachute]);
+                }
+                let high = placed.at[1];
                 placed.write(&mut frame.models[look.model]);
                 let radius = look.radius * 1.5 + 0.08;
+                // Makin tinggi terbangnya, makin jauh bayangannya jatuh.
                 shape_at(
                     &mut frame.shapes,
-                    [at[0] + 0.1, 0.02, at[1] - 0.08],
+                    [at[0] + 0.1 + high * 0.3, 0.02, at[1] - 0.08 - high * 0.24],
                     shape::SHADOW,
                     [radius; 2],
                     [0.0; 2],
@@ -446,12 +528,13 @@ impl Scene {
             if selected {
                 let radius = look.radius + 0.16;
                 let colour = with_alpha(ring_colour(team.colour), 0.95);
-                shape_at(&mut frame.shapes, [at[0], 0.03, at[1]], shape::RING, [radius; 2], [0.09, 0.0], colour);
+                let around = [at[0], look.altitude + 0.03, at[1]];
+                shape_at(&mut frame.shapes, around, shape::RING, [radius; 2], [0.09, 0.0], colour);
             }
             if selected || unit.hp < 255 {
                 let width = (look.radius * 1.3).max(0.36);
                 let fill = [f32::from(unit.hp) / 255.0, f32::from(unit.rank)];
-                let above = [at[0], look.height + 0.32, at[1]];
+                let above = [at[0], look.altitude + look.height + 0.32, at[1]];
                 shape_at(&mut frame.bars, above, shape::BAR, [width, 0.06], fill, health_colour(fill[0]));
             }
         }
@@ -565,10 +648,13 @@ impl Scene {
             let at = [0, 1].map(|axis| shot.from[axis] + (shot.to[axis] - shot.from[axis]) * part);
             if visible.contains(at[0], at[1]) {
                 let mut placed = Placed::new(at);
-                // Lintasan melengkung: makin jauh sasarannya, makin tinggi. Peluru lurus.
-                let curve = if shot.missile == Missile::Bullet { 0.0 } else { 1.6 };
+                // Lintasan melengkung: makin jauh sasarannya, makin tinggi. Peluru lurus, bom jatuh.
+                let [start, end] = shot.heights;
+                let level = start == end;
+                let curve = if shot.missile == Missile::Bullet || !level { 0.0 } else { 1.6 };
                 let arc = shot.seconds * curve * 4.0 * part * (1.0 - part);
-                placed.at[1] = 0.75 + arc;
+                let sunk = if shot.missile == Missile::Bomb { part * part } else { part };
+                placed.at[1] = start + (end - start) * sunk + arc;
                 placed.yaw = (shot.to[0] - shot.from[0]).atan2(shot.to[1] - shot.from[1]);
                 placed.mode = Mode::Clear;
                 placed.write(&mut frame.models[looks.props.missiles[shot.missile as usize]]);
@@ -590,6 +676,8 @@ impl Scene {
                 (placed.yaw, placed.pose) = (body.yaw, pose(clip, body.age / seconds));
                 (placed.colour, placed.pattern) = (team.colour, team.pattern);
                 placed.fade = gone.max(0.0);
+                let part = (body.age / seconds).min(1.0);
+                placed.at[1] = body.altitude * (1.0 - part * part);
                 placed.write(&mut frame.models[look.model]);
             }
             true
@@ -637,6 +725,7 @@ impl Scene {
 /// Laju benda yang ditembakkan, dalam petak per detik.
 const fn speed(missile: Missile) -> f32 {
     match missile {
+        Missile::Bomb => 5.0,
         Missile::Bolt | Missile::Stone => 16.0,
         Missile::Arrow => 20.0,
         Missile::Rocket => 22.0,

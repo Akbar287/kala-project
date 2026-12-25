@@ -138,6 +138,8 @@ action-stop = Stop
 action-demolish = Cancel construction
 action-rally = Rally point
 action-unload = Send troops out
+action-drop = Drop paratroopers
+    .about = Up to 40 tiles from the base, on land you can see right now.
 stance-aggressive = Aggressive stance
 stance-defensive = Defensive stance
 stance-hold-fire = Hold fire
@@ -158,6 +160,7 @@ mode-build = Choose a place for { $item }. Right-click or press Esc to cancel.
 mode-build-touch = Tap a place for { $item }.
 mode-blocked = You cannot build here. Find open ground inside your borders; lodges, camps, and mines must be near their deposit. A new city can stand outside your borders, but not close to another city.
 mode-attack = Choose where to attack.
+mode-drop = Choose where to land. Up to 40 tiles from the base, and it must be in sight.
 mode-rally = Choose a rally point for new units.
 
 # News
@@ -169,6 +172,8 @@ alert-defeated = Player { $player } has been defeated
 alert-building-lost = Building destroyed: { $item }
 alert-attacked = You are losing troops. Click to look.
 alert-last-call = Time is almost up. The highest score will win.
+alert-satellite = Your satellite is passing over. The whole map is visible for a moment.
+alert-no-drop = You cannot drop there. Choose land in sight, up to 40 tiles from the base.
 
 # First steps
 guide-title = First steps

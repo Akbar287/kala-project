@@ -12,7 +12,7 @@ impl Scene {
     pub fn pick(&self, camera: &Camera, x: f32, y: f32) -> u32 {
         let scale = camera.pixels_per_tile();
         let near = self.shown_units().filter_map(|(id, _, look, at)| {
-            let [sx, sy] = camera.project([at[0], look.height * 0.5, at[1]])?;
+            let [sx, sy] = camera.project([at[0], look.altitude + look.height * 0.5, at[1]])?;
             // Badan lebih tinggi daripada lebarnya.
             let reach = (look.radius * scale).max(REACH);
             let away = ((sx - x) / reach).hypot((sy - y) / (reach * 1.35));
@@ -42,7 +42,7 @@ impl Scene {
         let inside = |axis: usize, value: f32| value >= from[axis].min(to[axis]) && value <= from[axis].max(to[axis]);
         let mut found = Vec::new();
         for (id, view, look, at) in self.shown_units().filter(|(_, view, ..)| view.owner == player) {
-            let screen = camera.project([at[0], look.height * 0.5, at[1]]);
+            let screen = camera.project([at[0], look.altitude + look.height * 0.5, at[1]]);
             if screen.is_some_and(|screen| inside(0, screen[0]) && inside(1, screen[1])) {
                 debug_assert_eq!(view.owner, player);
                 found.push((id, look));

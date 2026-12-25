@@ -9,7 +9,7 @@ interface Port {
 
 /** Setelah tersendat, simulasi mengejar paling banyak sekian tick sekaligus. */
 const MAX_CATCH_UP = 3;
-const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally'];
+const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop'];
 
 const port = self as unknown as Port;
 const ready = init();
@@ -67,7 +67,7 @@ function create(data: Uint8Array, setup: Setup): Sim {
     case 'crowd':
       return Sim.crowd(data, setup.seed, setup.map_size, setup.units);
     case 'battle':
-      return Sim.battle(data, setup.seed, setup.map_size, setup.units, setup.players);
+      return Sim.battle(data, setup.seed, setup.map_size, setup.units, setup.players, setup.combined);
   }
 }
 
@@ -100,9 +100,14 @@ async function handle(message: ToWorker): Promise<void> {
       sim?.select(new Uint32Array(message.ids));
       if (sim) sendPanel(sim);
       break;
-    case 'point':
-      sim?.point(MODES.indexOf(message.mode), message.kind, message.x, message.y, message.target, message.queued);
+    case 'point': {
+      const { mode, kind, x, y, target, queued } = message;
+      const known = sim?.point(MODES.indexOf(mode), kind, x, y, target, queued);
+      if (!known && mode === 'drop') {
+        send({ type: 'alerts', alerts: [{ key: 'alert-no-drop', item: null, player: null, at: null }] });
+      }
       break;
+    }
     case 'press':
       sim?.press(message.command);
       break;

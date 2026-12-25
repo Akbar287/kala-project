@@ -15,6 +15,9 @@ pub(crate) struct UnitLook {
     /// Setengah lebar badan dan tinggi, dalam petak.
     pub radius: f32,
     pub height: f32,
+    /// Tinggi terbang dan jari-jari putaran saat menunggu, dalam petak. Nol untuk yang menapak.
+    pub altitude: f32,
+    pub orbit: f32,
     /// Bukan pekerja.
     pub soldier: bool,
     /// Tentara yang tugasnya bertempur, bukan pengintai atau tabib.
@@ -55,6 +58,7 @@ pub(crate) struct Props {
     pub game: usize,
     pub rock: usize,
     pub missiles: [usize; Missile::ALL.len()],
+    pub parachute: usize,
     pub rubble: usize,
 }
 
@@ -79,9 +83,13 @@ impl Looks {
         let units = data.units.iter().map(|unit| {
             let model = art.model(&format!("unit-{}", unit.id))?;
             let shape = &art.models[model];
+            let skeleton = usize::from(shape.skeleton?);
+            let [altitude, orbit] = art.skeletons.get(skeleton)?.flight;
             Some(UnitLook {
                 model,
-                skeleton: shape.skeleton?.into(),
+                skeleton,
+                altitude,
+                orbit,
                 sprite: sprite_place(shape.sprite?, shape.span),
                 radius: data.unit_stats(unit)?.radius as f32 / 1000.0,
                 height: size(shape.height).min(1.7),
@@ -108,6 +116,7 @@ impl Looks {
             })
         });
         let prop = |id: &str| art.model(&format!("prop-{id}"));
+        let missiles = Missile::ALL.iter().map(|missile| prop(missile.id())).collect::<Option<Vec<_>>>()?;
         Some(Self {
             units: units.collect(),
             buildings: buildings.collect::<Option<_>>()?,
@@ -124,14 +133,8 @@ impl Looks {
                 gold: prop("gold")?,
                 game: prop("game")?,
                 rock: prop("rock")?,
-                missiles: [
-                    prop(Missile::ALL[0].id())?,
-                    prop(Missile::ALL[1].id())?,
-                    prop(Missile::ALL[2].id())?,
-                    prop(Missile::ALL[3].id())?,
-                    prop(Missile::ALL[4].id())?,
-                    prop(Missile::ALL[5].id())?,
-                ],
+                missiles: missiles.try_into().ok()?,
+                parachute: prop("parachute")?,
                 oil: prop("oil")?,
                 fish: prop("fish")?,
                 rubble: prop("rubble")?,

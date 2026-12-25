@@ -34,4 +34,5 @@ measure('bergerak, Wasm', crowd, (tick) => {
   const [x, y] = targets[(tick / 300) % targets.length];
   crowd.point(SMART, 0, x * TILE, y * TILE, 0, false);
 });
-measure('bertempur, Wasm', Sim.battle(data, 7, 256, 200, 8));
+measure('bertempur, Wasm', Sim.battle(data, 7, 256, 200, 8, false));
+measure('darat, laut, udara, Wasm', Sim.battle(data, 7, 256, 200, 8, true));

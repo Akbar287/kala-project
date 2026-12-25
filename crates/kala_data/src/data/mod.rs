@@ -6,7 +6,8 @@ mod rules;
 mod unit;
 
 pub use building::{
-    Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Source,
+    Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Satellite,
+    Source,
 };
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use rules::{
@@ -86,7 +87,8 @@ impl GameData {
     /// Stat dasar satu unit: stat kelasnya dengan angka khususnya sendiri.
     #[must_use]
     pub fn unit_stats(&self, unit: &UnitDef) -> Option<UnitStats> {
-        self.stats(unit.class).map(|stats| stats.tuned(&unit.tune))
+        let stats = self.stats(unit.class).map(|stats| stats.tuned(&unit.tune));
+        stats.map(|stats| if unit.unarmed { UnitStats { attack: 0, ..stats } } else { stats })
     }
 
     #[must_use]
@@ -109,8 +111,11 @@ impl GameData {
     /// Unit terbaru di lini satu kelas sampai zaman tertentu.
     #[must_use]
     pub fn unit_in_line(&self, class: UnitClass, age: u8) -> Option<u8> {
-        let line =
-            self.units.iter().enumerate().filter(|(_, unit)| unit.class == class && unit.age <= age && !unit.side);
+        let line = self
+            .units
+            .iter()
+            .enumerate()
+            .filter(|(_, unit)| unit.class == class && unit.age <= age && unit.fits_line());
         line.max_by_key(|(index, unit)| (unit.age, std::cmp::Reverse(*index))).map(|(index, _)| index as u8)
     }
 
