@@ -72,6 +72,21 @@ fn ui_1_long_lists_continue_on_the_next_page() {
     assert_eq!(farm, 1, "tidak ada tombol yang hilang atau ganda");
 }
 
+/// Tanpa Universitas pemain tidak bisa keluar dari zaman 3, jadi tombolnya tidak boleh tersembunyi.
+#[test]
+fn ui_1_buildings_every_match_needs_are_on_the_first_page() {
+    let mut world = start();
+    for age in 1..=10 {
+        world.set_age(0, age);
+        let panel = world.panel(0, &workers(&world));
+        let page = |id: &str| panel.buttons.iter().find(|b| b.key == format!("building-{id}")).map(|b| b.page);
+        let needed = [("house", 1), ("farm", 1), ("lumber-camp", 1), ("mine", 1), ("market", 2), ("university", 3)];
+        for (id, _) in needed.into_iter().filter(|(_, from)| *from <= age) {
+            assert_eq!(page(id), Some(1), "{id} di zaman {age}");
+        }
+    }
+}
+
 #[test]
 fn ui_1_buttons_carry_ready_made_commands() {
     let mut world = start();

@@ -9,6 +9,8 @@
     (kind: HuntersLodge, age: 1, cost: (wood: 40), size: 2, hp: 300, build_seconds: 10, sight: 6, workers: 6, source: Deposits([Game])),
     (kind: LumberCamp, age: 1, cost: (wood: 50), size: 2, hp: 300, build_seconds: 12, sight: 6, workers: 8, source: Deposits([Forest])),
     (kind: Mine, age: 1, cost: (wood: 60), size: 2, hp: 350, build_seconds: 15, sight: 6, workers: 8, source: Deposits([Metal, Gold]), rail_boost: 20),
+    (kind: Market, age: 2, cost: (wood: 150), size: 3, hp: 700, build_seconds: 25, sight: 6, routes: 5),
+    (kind: University, age: 3, cost: (wood: 200, wealth: 100), size: 3, hp: 900, build_seconds: 30, sight: 6, workers: 6, source: Indoor(Knowledge)),
     // Dermaga boleh di luar wilayah sendiri (EKO-16). Ia juga memperbaiki kapal di dekatnya.
     (kind: Dock, age: 1, cost: (wood: 120), size: 3, hp: 900, armor: 1, build_seconds: 25, sight: 8, routes: 5, trains: [Nav], outside: true, beside: Some((terrain: [Shallow, Deep], radius: 1, waters: 100)), heal: Some((hp_per_second: 4, radius: 5, machines: true, ships: true))),
     (kind: Barracks, age: 1, menu: Military, cost: (wood: 100), size: 3, hp: 900, armor: 1, build_seconds: 25, sight: 6, trains: [Inf, Acv]),
@@ -18,9 +20,7 @@
     (kind: Reservoir, age: 2, cost: (wood: 80, mineral: 60), size: 2, hp: 450, build_seconds: 20, sight: 4, boost: Some((land: Farm, radius: 6, percent: 10))),
     (kind: Tower, age: 2, menu: Military, cost: (mineral: 100), size: 2, hp: 900, armor: 3, build_seconds: 25, sight: 10, attack: Some((attack: 14, cooldown: 12, range: 8000, antiair: 8))),
     (kind: Wall, age: 2, menu: Military, cost: (mineral: 5), size: 1, hp: 600, armor: 4, build_seconds: 4, sight: 2, line: true),
-    (kind: Market, age: 2, cost: (wood: 150), size: 3, hp: 700, build_seconds: 25, sight: 6, routes: 5),
     (kind: Plantation, age: 2, cost: (wood: 120), size: 3, hp: 300, build_seconds: 15, sight: 4, workers: 5, source: Land(Wealth, Plantation)),
-    (kind: University, age: 3, cost: (wood: 200, wealth: 100), size: 3, hp: 900, build_seconds: 30, sight: 6, workers: 6, source: Indoor(Knowledge)),
     (kind: SiegeWorkshop, age: 3, menu: Military, cost: (wood: 200, mineral: 150), size: 3, hp: 900, armor: 1, build_seconds: 30, sight: 6, trains: [Sge], renamed: Some((7, "artillery-factory"))),
     (kind: CultureHall, age: 3, cost: (wood: 150, wealth: 100), size: 3, hp: 800, build_seconds: 30, sight: 8, territory: 2, influence: 4),
     (kind: Hospital, age: 4, menu: Military, cost: (wood: 150, wealth: 100), size: 3, hp: 800, build_seconds: 30, sight: 6, trains: [Sup], heal: Some((hp_per_second: 2, radius: 6))),
