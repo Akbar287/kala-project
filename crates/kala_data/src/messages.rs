@@ -45,9 +45,13 @@ pub enum PointMode {
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum ToWorker {
+    /// `speed` lebih dari 1 mempercepat jam untuk pengujian. Aturan permainannya tidak berubah.
+    /// `skip` adalah jumlah tick yang dijalankan sebelum gambar pertama.
     Start {
         data: Buffer,
         setup: Setup,
+        speed: u8,
+        skip: u32,
     },
     /// Yang sedang dipilih pemain: ID sebagai `Uint32Array`.
     Select {
@@ -75,6 +79,7 @@ pub enum ToWorker {
     Pause {
         paused: bool,
     },
+    Resign,
     /// Mengembalikan buffer snapshot yang sudah dibaca supaya bisa dipakai lagi.
     Recycle {
         buffer: Buffer,
@@ -104,6 +109,9 @@ pub enum FromWorker {
     },
     Panel {
         panel: Box<Panel>,
+    },
+    Alerts {
+        alerts: Vec<Alert>,
     },
     Ghost {
         kind: u8,

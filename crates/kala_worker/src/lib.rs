@@ -177,6 +177,12 @@ impl Sim {
     }
 }
 
+/// Tanpa ini, kesalahan di Rust hanya terlihat sebagai "unreachable".
+#[wasm_bindgen(start)]
+fn explain_panics() {
+    std::panic::set_hook(Box::new(|info| wasm_bindgen::throw_str(&info.to_string())));
+}
+
 /// Hasil menjalankan satu replay emas di mesin Wasm ini (`UJI-2`).
 #[wasm_bindgen]
 pub struct GoldenRun {

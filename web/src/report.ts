@@ -1,6 +1,7 @@
 // Mode ukur `?report=<nama>`. Hanya dimuat di server pengembang, tidak ikut ke rilis.
 // `&seconds=<n>` memendekkan pengukuran untuk percobaan. Angka resmi memakai 20 detik.
-import type { Game } from './main';
+import type { App } from './main';
+import type { Session } from './session';
 
 const MEASURE_MS = Number(new URLSearchParams(location.search).get('seconds') ?? 20) * 1000;
 const ORDER_EVERY_MS = MEASURE_MS / 5;
@@ -21,28 +22,39 @@ function summary(values: number[]): { average: number; p99: number; worst: numbe
 }
 
 /** Gambar kanvas harus diambil di frame yang sama dengan saat menggambar, sebelum buffernya dilepas. */
-function screenshot(game: Game): Promise<string> {
+function screenshot(app: App, session: Session): Promise<string> {
   return new Promise((resolve) => {
-    const previous = game.onFrame;
-    game.onFrame = (frameMs, drawMs) => {
-      game.onFrame = previous;
+    const previous = app.onFrame;
+    app.onFrame = (frameMs, drawMs) => {
+      app.onFrame = previous;
       previous?.(frameMs, drawMs);
-      resolve(game.canvas().toDataURL('image/png'));
+      resolve(session.canvas.toDataURL('image/png'));
     };
   });
 }
 
-async function recovers(game: Game): Promise<boolean> {
-  game.client.lose_gpu();
-  if (!game.client.needs_gpu()) return false;
-  for (let waited = 0; waited < 10_000 && game.client.needs_gpu(); waited += 100) await wait(100);
+async function recovers({ client }: Session): Promise<boolean> {
+  client.lose_gpu();
+  if (!client.needs_gpu()) return false;
+  for (let waited = 0; waited < 10_000 && client.needs_gpu(); waited += 100) await wait(100);
   // Tunggu satu frame sungguhan dari GPU baru, bukan waktu tetap.
-  for (let waited = 0; waited < 5_000 && game.client.draw_calls() === 0; waited += 100) await wait(100);
-  return !game.client.needs_gpu() && game.client.draw_calls() > 0;
+  for (let waited = 0; waited < 5_000 && client.draw_calls() === 0; waited += 100) await wait(100);
+  return !client.needs_gpu() && client.draw_calls() > 0;
 }
 
-export async function report(game: Game, label: string): Promise<void> {
-  const { client } = game;
+/** Semua tentara sendiri bergerak ke satu titik layar. */
+function march(session: Session, x: number, y: number): void {
+  const { client } = session;
+  const [gx, gy] = client.ground(x, y) ?? [];
+  if (gx === undefined || gy === undefined) return;
+  session.select([...client.army()]);
+  session.point('smart', gx, gy);
+}
+
+export async function report(app: App, label: string): Promise<void> {
+  const { session } = app;
+  if (!session) throw new Error('pertandingan untuk diukur tidak berjalan');
+  const { client } = session;
   // Browser menahan gambar di jendela yang tertutup, jadi pengukuran seperti itu tidak sah.
   let hidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
@@ -55,8 +67,8 @@ export async function report(game: Game, label: string): Promise<void> {
   const frames: number[] = [];
   const draws: number[] = [];
   const ticks: number[] = [];
-  game.onTick = (tickMs) => ticks.push(tickMs);
-  game.onFrame = (frameMs, drawMs) => {
+  session.onTick = (tickMs) => ticks.push(tickMs);
+  app.onFrame = (frameMs, drawMs) => {
     frames.push(frameMs);
     draws.push(drawMs);
   };
@@ -64,18 +76,18 @@ export async function report(game: Game, label: string): Promise<void> {
   const started = performance.now();
   let picture = '';
   for (const [index, [x, y]] of targets.entries()) {
-    game.order(innerWidth * x, innerHeight * y);
+    march(session, innerWidth * x, innerHeight * y);
     await wait(started + (index + 1) * ORDER_EVERY_MS - performance.now() - ORDER_EVERY_MS / 4);
-    if (index === 0) picture = await screenshot(game);
+    if (index === 0) picture = await screenshot(app, session);
     await wait(started + (index + 1) * ORDER_EVERY_MS - performance.now());
   }
   const measured = performance.now() - started;
-  game.onFrame = undefined;
-  game.onTick = undefined;
+  app.onFrame = undefined;
+  session.onTick = undefined;
   const movedHash = client.state_hash();
 
   const replays = await Promise.all(Object.values(replayUrls).map(async (url) => (await fetch(url)).arrayBuffer()));
-  const replayResults = await game.verifyReplays(replays);
+  const replayResults = await session.verifyReplays(replays);
   const backend = client.backend();
   const result = {
     label,
@@ -94,7 +106,7 @@ export async function report(game: Game, label: string): Promise<void> {
     drawCalls: client.draw_calls(),
     stateChanged: startHash !== movedHash,
     replays: replayResults,
-    gpuRecovered: await recovers(game),
+    gpuRecovered: await recovers(session),
     backendAfterRecovery: client.backend(),
     screenshot: picture,
   };

@@ -1,183 +1,278 @@
+// Titik awal halaman: memuat aset, lalu berpindah antara menu dan pertandingan.
 import './style.css';
-import type { FromWorker, ReplayResult, ToWorker } from './generated/messages';
+import type { Setup } from './generated/messages';
+import artUrl from './generated/pkg/art.bin?url';
 import dataUrl from './generated/pkg/core.bin?url';
-import init, { Client, create_gpu } from './generated/pkg/kala_client/kala_client.js';
-import { Hud } from './hud';
-import { attachInput } from './input';
-
-const MAX_PIXEL_RATIO = 2;
-const GPU_ATTEMPTS = 3;
+import init, { Art, map_choices } from './generated/pkg/kala_client/kala_client.js';
+import { find } from './dom';
+import { Hud, type Team } from './hud';
+import { clock, language, setLanguage, text } from './i18n';
+import { Icons } from './icons';
+import { attachInput, type Controls } from './input';
+import { Match } from './match';
+import { type Choice, Menu, Notice, StatsLine } from './menu';
+import { type Assets, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
+const LOCAL_PLAYER = 0;
+/** Pertandingan di belakang menu mulai dari menit ke-10, saat kotanya sudah ramai. */
+const BACKDROP_START = 6000;
 
 function setting(name: string, fallback: number, max: number): number {
   const value = Number.parseInt(query.get(name) ?? '', 10);
-  return Number.isFinite(value) ? Math.min(Math.max(value, 1), max) : fallback;
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : fallback;
 }
 
-/** Permainan yang sedang berjalan. Mode ukur memakainya lewat antarmuka ini. */
-export interface Game {
-  readonly client: Client;
-  readonly data: ArrayBuffer;
-  canvas(): HTMLCanvasElement;
-  order(x: number, y: number): void;
-  verifyReplays(replays: ArrayBuffer[]): Promise<ReplayResult[]>;
-  /** Dipanggil setelah tiap frame dengan lama frame dan lama menggambar, dalam milidetik. */
+const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
+
+/** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `?watch`, `?crowd=1000`, `?battle=1600`. */
+function setupFromQuery(): Setup | undefined {
+  const seed = setting('seed', 2026, 2 ** 31);
+  const players = setting('players', 2, 8);
+  const match = { seed, size: setting('size', 0, 2), players, level: 0 };
+  if (query.has('play')) return { type: 'match', ...match };
+  if (query.has('watch')) return { type: 'watch', ...match };
+  const map_size = setting('map', 256, 256);
+  if (query.has('battle')) {
+    // Jumlahnya untuk semua pemain, seperti di anggaran §14.1.
+    const sides = Math.max(2, setting('players', 8, 8));
+    const units = Math.floor(setting('battle', 1600, 6400) / sides);
+    return { type: 'battle', seed, map_size, units, players: sides };
+  }
+  if (query.has('crowd') || query.has('report')) {
+    return { type: 'crowd', seed, map_size, units: setting('crowd', 1000, 6400) };
+  }
+  return undefined;
+}
+
+async function load(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+function teamsOf(art: Art): Team[] {
+  const values = [...art.players()];
+  const teams: Team[] = [];
+  for (let index = 0; index < values.length; index += 2) {
+    const [colour = 0, pattern = 0] = values.slice(index, index + 2);
+    teams.push({
+      colour: `#${colour.toString(16).padStart(6, '0')}`,
+      pattern: Array.from({ length: 9 }, (_, cell) => ((pattern >> (8 - cell)) & 1) === 1),
+    });
+  }
+  return teams;
+}
+
+class App {
+  readonly world = find('world', HTMLElement);
+  private readonly hud: Hud;
+  private readonly menu: Menu;
+  private readonly stats = new StatsLine();
+  private readonly showsStats = query.has('stats') || query.has('report');
+  private match: Match | undefined;
+  /** Pertandingan bot yang berjalan di belakang menu. */
+  private backdrop: Session | undefined;
+  private setup: Setup | undefined;
+  private readonly moveCamera: (elapsed: number) => void;
   onFrame: ((frameMs: number, drawMs: number) => void) | undefined;
-  onTick: ((tickMs: number) => void) | undefined;
-}
+  /** Berubah tiap kali layar berganti, supaya pemuatan yang terlambat tidak menimpa yang baru. */
+  private turn = 0;
 
-async function start(hud: Hud): Promise<void> {
-  hud.setNotice('loading');
-  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  const send = (message: ToWorker, transfer: Transferable[] = []): void => worker.postMessage(message, transfer);
-  const [response] = await Promise.all([fetch(dataUrl), init()]);
-  if (!response.ok) throw new Error(`data permainan: HTTP ${response.status}`);
-  const data = await response.arrayBuffer();
-
-  let game: Game | undefined;
-  let tickMs = 0;
-  let replaysDone: ((results: ReplayResult[]) => void) | undefined;
-
-  const started = new Promise<Client>((resolve, reject) => {
-    let client: Client | undefined;
-    worker.onerror = (event) => reject(new Error(event.message || 'worker gagal dimuat'));
-    worker.onmessage = ({ data: message }: MessageEvent<FromWorker>) => {
-      switch (message.type) {
-        case 'map':
-          client = new Client(message.size, new Uint8Array(message.blocked));
-          break;
-        case 'snapshot':
-          if (!client) break;
-          client.receive(new Uint8Array(message.buffer), performance.now());
-          send({ type: 'recycle', buffer: message.buffer }, [message.buffer]);
-          tickMs += (message.tick_ms - tickMs) * 0.1;
-          game?.onTick?.(message.tick_ms);
-          resolve(client);
-          break;
-        case 'replays':
-          replaysDone?.(message.results);
-          break;
-        case 'failed':
-          console.error(message.message);
-          reject(new Error(message.message));
-          break;
-      }
+  constructor(
+    private readonly assets: Assets,
+    icons: Icons,
+    private readonly notice: Notice,
+  ) {
+    const now = (run: (match: Match) => void): void => {
+      if (this.match) run(this.match);
     };
-  });
-  const copy = data.slice(0);
-  const units = setting('units', 1000, 6400);
-  const world = { seed: setting('seed', 2026, 2 ** 31), map_size: setting('map', 256, 256), units };
-  send({ type: 'start', data: copy, ...world }, [copy]);
-  const client = await started;
-
-  let canvas = await prepareGpu(hud, client);
-  hud.setNotice(undefined);
-
-  const order = (x: number, y: number): void => {
-    const bytes = client.move_order(x, y, performance.now());
-    if (!bytes) return;
-    hud.dismissHint();
-    const buffer = bytes.slice().buffer;
-    send({ type: 'command', bytes: buffer }, [buffer]);
-  };
-  const running: Game = {
-    client,
-    data,
-    order,
-    canvas: () => canvas,
-    verifyReplays: (replays) =>
-      new Promise((resolve) => {
-        replaysDone = resolve;
-        send({ type: 'verifyReplays', data: data.slice(0), replays }, replays);
+    this.hud = new Hud(icons, teamsOf(assets.art), {
+      press: (command) => now((match) => match.press(command)),
+      begin: (mode, key, build) => now((match) => match.begin(mode, key, build)),
+      lookAt: (x, y) => now((match) => match.lookAt(x, y)),
+      orderAt: (x, y) => now((match) => match.orderAt(x, y)),
+      selectIdle: () => now((match) => match.selectIdle()),
+      selectArmy: () => now((match) => match.selectArmy()),
+      recall: (group) => now((match) => match.recall(group)),
+      toggleQueue: () => this.match?.toggleQueue() ?? false,
+      togglePause: () => now((match) => match.togglePause()),
+      openMenu: () => this.openPause(),
+    });
+    const maps = map_choices(new Uint8Array(assets.data)).map((line) => {
+      const [id = '', size, players] = line.split(':');
+      return { id, size: Number(size), players: Number(players) };
+    });
+    this.menu = new Menu(maps, {
+      play: (choice) => this.playChoice(choice),
+      resume: () => now((match) => match.setPaused(false)),
+      resign: () => now((match) => {
+        match.setPaused(false);
+        match.session.resign();
       }),
-    onFrame: undefined,
-    onTick: undefined,
-  };
-  game = running;
-  const moveCamera = attachInput(hud.world, {
-    pan: (dx, dy) => client.pan(dx, dy),
-    zoom: (factor, x, y) => client.zoom(factor, x, y),
-    order,
-  });
-
-  new ResizeObserver(() => fit(hud.world, canvas, client)).observe(hud.world);
-
-  let previous = performance.now();
-  let frames = 0;
-  let counted = previous;
-  let restoring = false;
-  const frame = (now: number): void => {
-    const elapsed = Math.max(0, now - previous);
-    previous = now;
-    moveCamera(Math.min(elapsed, 100) / 1000);
-    const before = performance.now();
-    client.draw(before);
-    running.onFrame?.(elapsed, performance.now() - before);
-    frames += 1;
-    if (now - counted >= 500) {
-      const fps = (frames * 1000) / (now - counted);
-      hud.show({ fps, tickMs, units: client.unit_count(), backend: client.backend() });
-      frames = 0;
-      counted = now;
-    }
-    if (client.needs_gpu() && !restoring) {
-      // Simulasi tetap berjalan di worker selama tampilan dibuat ulang (`TEK-16`).
-      restoring = true;
-      hud.setNotice('gpu-restoring');
-      prepareGpu(hud, client)
-        .then((next) => {
-          canvas = next;
-          hud.setNotice(undefined);
-          restoring = false;
-        })
-        .catch((error: unknown) => {
-          console.error(error);
-          hud.setNotice('error-gpu');
-        });
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-
-  if (import.meta.env.DEV && query.has('report')) {
-    const { report } = await import('./report');
-    await report(running, query.get('report') || 'tanpa-nama');
+      leave: () => this.showMenu(),
+      again: () => this.setup && void this.play({ ...this.setup, seed: randomSeed() }),
+      translate: () => this.translate(),
+    });
+    const controls: Controls = {
+      pan: (dx, dy) => now((match) => match.pan(dx, dy)),
+      zoom: (factor, x, y) => now((match) => match.zoom(factor, x, y)),
+      select: (at, add, same) => now((match) => match.select(at, add, same)),
+      selectBox: (from, to, add) => now((match) => match.selectBox(from, to, add)),
+      order: (at, queued) => now((match) => match.order(at, queued)),
+      tap: (at, same) => now((match) => match.tap(at, same)),
+      hover: (at, pressed) => now((match) => match.hover(at, pressed)),
+      band: (from, to) => now((match) => match.band(from, to)),
+      isPlacing: () => this.match?.isPlacing() ?? false,
+      key: (event) => this.match?.key(event) ?? false,
+    };
+    this.moveCamera = attachInput(this.world, controls);
+    new ResizeObserver(() => (this.match?.session ?? this.backdrop)?.fit()).observe(this.world);
+    // Pemain yang membuka tab lain tidak boleh kalah karena tidak melihat.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.setup?.type === 'match' && !this.match?.paused) this.openPause();
+    });
+    this.translate();
+    requestAnimationFrame((time) => this.frame(time, time));
   }
-}
 
-/** Kanvas yang GPU-nya hilang tidak bisa dipakai lagi, jadi selalu mulai dari kanvas baru. */
-async function prepareGpu(hud: Hud, client: Client): Promise<HTMLCanvasElement> {
-  let failure: unknown;
-  for (let attempt = 0; attempt < GPU_ATTEMPTS; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
-    const canvas = document.createElement('canvas');
-    hud.world.replaceChildren(canvas);
-    fit(hud.world, canvas, client);
+  get session(): Session | undefined {
+    return this.match?.session;
+  }
+
+  private translate(): void {
+    this.world.setAttribute('aria-label', text('world-label'));
+    this.hud.translate();
+    this.notice.translate();
+  }
+
+  private openPause(): void {
+    if (!this.match) return;
+    if (this.match.panel?.winner == null) this.match.setPaused(true);
+    this.menu.openPause();
+  }
+
+  private playChoice({ rivals, map }: Choice): void {
+    void this.play({ type: 'match', seed: randomSeed(), size: map, players: rivals + 1, level: 0 });
+  }
+
+  private clear(): void {
+    this.match?.close();
+    this.backdrop?.close();
+    this.match = undefined;
+    this.backdrop = undefined;
+    this.hud.visible = false;
+  }
+
+  async play(setup: Setup): Promise<void> {
+    this.turn += 1;
+    const { turn } = this;
+    this.clear();
+    this.menu.hideStart();
+    this.menu.closeEnd();
+    this.notice.set('loading');
+    this.setup = setup;
     try {
-      client.attach(await create_gpu(canvas, query.has('gl')));
-      canvas.addEventListener('webglcontextlost', () => client.lose_gpu(), { once: true });
-      return canvas;
+      const session = await this.open(setup, Math.max(1, setting('speed', 1, 50)), setting('skip', 0, 60_000));
+      if (turn !== this.turn) return session.close();
+      this.notice.set(undefined);
+      this.hud.reset(setup.type === 'match');
+      this.hud.visible = setup.type === 'match' || setup.type === 'watch';
+      const match = new Match(session, this.hud, this.world);
+      match.onMenu = () => this.openPause();
+      match.onEnd = (won) => {
+        const { panel } = match;
+        this.menu.openEnd({ won, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '' });
+      };
+      this.match = match;
+      this.hud.setPaused(false);
+      if (match.panel) match.receivePanel(match.panel);
+      this.world.focus({ preventScroll: true });
     } catch (error) {
-      failure = error;
+      this.fail(error);
     }
   }
-  throw new GpuUnavailable(String(failure));
+
+  private open(setup: Setup, speed: number, skip: number): Promise<Session> {
+    return Session.open(this.assets, setup, this.world, { speed, skip, forceGl: query.has('gl') });
+  }
+
+  fail(error: unknown): void {
+    console.error(error);
+    this.notice.set(error instanceof GpuUnavailable ? 'error-gpu' : 'error-start');
+  }
+
+  showMenu(): void {
+    this.turn += 1;
+    const { turn } = this;
+    this.clear();
+    this.notice.set(undefined);
+    this.menu.showStart();
+    // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
+    this.open({ type: 'watch', seed: randomSeed(), size: 0, players: 2, level: 0 }, 1, BACKDROP_START)
+      .then((session) => {
+        if (turn !== this.turn) return session.close();
+        this.backdrop = session;
+        session.client.zoom(0.62, innerWidth / 2, innerHeight / 2);
+      })
+      .catch((error: unknown) => this.fail(error));
+  }
+
+  private counted = 0;
+  private frames = 0;
+
+  private frame(now: number, previous: number): void {
+    requestAnimationFrame((time) => this.frame(time, now));
+    const session = this.match?.session ?? this.backdrop;
+    if (!session) return;
+    const elapsed = Math.max(0, now - previous);
+    if (this.match) {
+      this.moveCamera(Math.min(elapsed, 100) / 1000);
+    } else {
+      const [x, y] = session.focus;
+      const turn = now / 26_000;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 6;
+      session.client.look_at(x + Math.sin(turn) * calm - 4, y + Math.cos(turn) * calm);
+    }
+    const before = performance.now();
+    session.client.draw(before);
+    this.onFrame?.(elapsed, performance.now() - before);
+    if (this.match && this.hud.visible) this.hud.minimap.draw(session.client, session.size, before);
+    session.restoreGpu((key) => this.notice.set(key));
+    this.frames += 1;
+    if (now - this.counted >= 500) {
+      const fps = (this.frames * 1000) / (now - this.counted);
+      const { client, tickMs } = session;
+      if (this.showsStats) {
+        this.stats.show({ fps, tickMs, units: client.unit_count(), backend: client.backend() });
+      }
+      this.frames = 0;
+      this.counted = now;
+    }
+  }
 }
 
-class GpuUnavailable extends Error {}
-
-function fit(world: HTMLElement, canvas: HTMLCanvasElement, client: Client): void {
-  const { clientWidth: width, clientHeight: height } = world;
-  if (width === 0 || height === 0) return;
-  const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
-  canvas.width = Math.floor(width * ratio);
-  canvas.height = Math.floor(height * ratio);
-  client.resize(width, height, ratio);
+async function start(): Promise<void> {
+  setLanguage(language());
+  const notice = new Notice();
+  notice.set('loading');
+  try {
+    const [data, artBytes] = await Promise.all([load(dataUrl), load(artUrl), init()]);
+    const art = new Art(new Uint8Array(artBytes));
+    const app = new App({ data, art }, await Icons.create(art, LOCAL_PLAYER), notice);
+    if (import.meta.env.DEV) Object.assign(window, { kala: app });
+    const setup = setupFromQuery();
+    if (setup) await app.play(setup);
+    else app.showMenu();
+    if (import.meta.env.DEV && query.has('report')) {
+      const { report } = await import('./report');
+      await report(app, query.get('report') || 'tanpa-nama');
+    }
+  } catch (error) {
+    console.error(error);
+    notice.set('error-start');
+  }
 }
 
-const hud = new Hud();
-start(hud).catch((error: unknown) => {
-  console.error(error);
-  hud.setNotice(error instanceof GpuUnavailable ? 'error-gpu' : 'error-start');
-});
+export type { App };
+void start();

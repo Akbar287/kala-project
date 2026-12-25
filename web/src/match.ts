@@ -1,0 +1,341 @@
+// Pertandingan yang sedang dimainkan: pilihan, grup, dan arti setiap klik.
+import type { Alert, Panel, PointMode } from './generated/messages';
+import type { Hud } from './hud';
+import { SLOT_KEYS } from './hud';
+import type { Controls, Point } from './input';
+import type { Listener, Session } from './session';
+
+/** Sama dengan `EntityId::FIRST_BUILDING`: nomor sebesar ini ke atas adalah bangunan. */
+const SLOT_BITS = 20;
+const FIRST_BUILDING = 2 ** 19;
+const TILE = 1024;
+
+const isBuilding = (id: number): boolean => id % 2 ** SLOT_BITS >= FIRST_BUILDING;
+
+interface Mode {
+  mode: PointMode;
+  key: string;
+  build: [number, number] | null;
+  /** Sudah pernah dipakai, jadi klik berikutnya masuk antrean. */
+  used: boolean;
+}
+
+export class Match implements Controls, Listener {
+  panel: Panel | undefined;
+  paused = false;
+  onEnd: ((won: boolean) => void) | undefined;
+  onMenu: (() => void) | undefined;
+  private selection: number[] = [];
+  private groups: number[][] = Array.from({ length: 9 }, () => []);
+  private mode: Mode | undefined;
+  private ghost: [number, number] | undefined;
+  private placed: string | undefined;
+  private queueNext = false;
+  private idleTurn = 0;
+  private ended = false;
+  private lastPlace: [number, number] | undefined;
+  private readonly bandBox = document.createElement('div');
+
+  constructor(
+    readonly session: Session,
+    private readonly hud: Hud,
+    world: HTMLElement,
+  ) {
+    this.bandBox.className = 'band';
+    this.bandBox.hidden = true;
+    world.append(this.bandBox);
+    session.listen(this);
+  }
+
+  close(): void {
+    this.bandBox.remove();
+    this.session.close();
+  }
+
+  // --- Kabar dari simulasi
+
+  /** Panel lengkap terakhir dari worker. */
+  receivePanel(panel: Panel): void {
+    this.panel = panel;
+    this.hud.show(panel);
+    const lost = panel.players[panel.player]?.defeated === true;
+    if (!this.ended && (panel.winner !== null || lost)) {
+      this.ended = true;
+      this.cancel();
+      this.onEnd?.(panel.winner === panel.player);
+    }
+  }
+
+  alerts(alerts: Alert[]): void {
+    this.hud.announce(alerts);
+    const last = alerts.findLast((alert) => alert.at !== null)?.at;
+    if (last) this.lastPlace = [last[0] / TILE, last[1] / TILE];
+  }
+
+  // --- Pilihan
+
+  private choose(ids: number[], add = false): void {
+    let next = ids;
+    if (add) {
+      const kept = this.selection.filter((id) => !ids.includes(id));
+      // Shift+klik pada unit yang sudah terpilih melepasnya.
+      next = ids.length === 1 && kept.length < this.selection.length ? kept : [...kept, ...ids];
+      // Unit dan bangunan tidak dicampur dalam satu pilihan.
+      const units = next.filter((id) => !isBuilding(id));
+      if (units.length > 0) next = units;
+    }
+    this.selection = next;
+    this.session.select(next);
+    this.hud.openPage(0);
+  }
+
+  private get commandsUnits(): boolean {
+    const [first] = this.selection;
+    return first !== undefined && !isBuilding(first) && this.session.client.is_own(first);
+  }
+
+  private get hasWorkers(): boolean {
+    return this.panel?.buttons.some((button) => button.key === 'menu-economy') ?? false;
+  }
+
+  select(at: Point, add: boolean, same: boolean): void {
+    if (this.mode) {
+      // Tembok sudah didirikan saat tombol ditekan, supaya bisa ditarik berderet.
+      if (!this.isWall) this.use(at, add);
+      return;
+    }
+    const id = this.session.client.pick(at.x, at.y);
+    if (id === 0) {
+      if (!add) this.choose([]);
+    } else if (same && !isBuilding(id)) {
+      this.choose([...this.session.client.pick_same(id)], add);
+    } else {
+      this.choose([id], add);
+    }
+  }
+
+  selectBox(from: Point, to: Point, add: boolean): void {
+    const ids = [...this.session.client.pick_box(from.x, from.y, to.x, to.y)];
+    if (ids.length > 0 || !add) this.choose(ids, add);
+  }
+
+  selectIdle(): void {
+    const idle = this.panel?.idle_workers ?? [];
+    const id = idle[this.idleTurn % Math.max(idle.length, 1)];
+    if (id === undefined) return;
+    this.idleTurn += 1;
+    this.choose([id]);
+    this.jumpTo(id);
+  }
+
+  selectArmy(): void {
+    this.choose([...this.session.client.army()]);
+  }
+
+  recall(group: number): void {
+    const ids = this.groups[group - 1] ?? [];
+    const alive = ids.filter((id) => this.session.client.position_of(id) !== undefined);
+    const again = alive.length > 0 && alive.length === this.selection.length && alive.every((id) => this.selection.includes(id));
+    const [first] = alive;
+    if (again && first !== undefined) this.jumpTo(first);
+    else if (alive.length > 0) this.choose(alive);
+  }
+
+  private assign(group: number): void {
+    this.groups = this.groups.map((ids, index) => (index === group - 1 ? [...this.selection] : ids));
+    this.hud.setGroups(this.groups.map((ids) => ids.length));
+  }
+
+  private jumpTo(id: number): void {
+    const [x, y] = this.session.client.position_of(id) ?? [];
+    if (x !== undefined && y !== undefined) this.lookAt(x, y);
+  }
+
+  // --- Perintah
+
+  press(command: string): void {
+    this.session.press(command);
+  }
+
+  begin(mode: PointMode, key: string, build: [number, number] | null): void {
+    this.mode = { mode, key, build, used: false };
+    this.ghost = undefined;
+    this.hud.setMode(mode, key);
+  }
+
+  private cancel(): boolean {
+    const active = this.mode !== undefined;
+    this.mode = undefined;
+    this.ghost = undefined;
+    this.placed = undefined;
+    this.session.client.hide_ghost();
+    this.hud.setMode();
+    return active;
+  }
+
+  isPlacing(): boolean {
+    return this.mode !== undefined;
+  }
+
+  private get isWall(): boolean {
+    return this.mode?.build?.[1] === 1;
+  }
+
+  /** Memakai mode yang sedang aktif di satu titik layar. `keep` membiarkan mode tetap aktif. */
+  private use(at: Point, keep: boolean): void {
+    const { mode } = this;
+    const { client } = this.session;
+    if (!mode) return;
+    const queued = keep || this.queueNext || mode.used;
+    if (mode.build) {
+      const [kind] = mode.build;
+      const [x, y] = client.footprint(kind, at.x, at.y) ?? [];
+      if (x === undefined || y === undefined) return;
+      this.session.point('build', x * TILE, y * TILE, 0, queued, kind);
+    } else {
+      const [x, y] = client.ground(at.x, at.y) ?? [];
+      if (x === undefined || y === undefined) return;
+      this.session.point(mode.mode, x, y, 0, queued);
+      client.mark(x, y, mode.mode === 'attack', performance.now());
+    }
+    mode.used = true;
+    if (!keep) this.cancel();
+  }
+
+  order(at: Point, queued: boolean): void {
+    if (this.cancel()) return;
+    const { client } = this.session;
+    const [x, y] = client.ground(at.x, at.y) ?? [];
+    if (x === undefined || y === undefined || this.selection.length === 0) return;
+    const target = client.pick(at.x, at.y);
+    this.session.point('smart', x, y, target, queued || this.queueNext);
+    client.mark(x, y, target !== 0 && !client.is_own(target), performance.now());
+  }
+
+  /** Perintah dari peta mini, dalam petak. */
+  orderAt(x: number, y: number): void {
+    const [px, py] = [Math.floor(x * TILE), Math.floor(y * TILE)];
+    const attack = this.mode?.mode === 'attack';
+    if (!this.commandsUnits) return;
+    this.session.point(attack ? 'attack' : 'smart', px, py, 0, this.queueNext);
+    this.session.client.mark(px, py, attack, performance.now());
+    this.cancel();
+  }
+
+  tap(at: Point, same: boolean): void {
+    if (this.mode) {
+      if (this.isWall) this.use(at, true);
+      else this.use(at, false);
+      return;
+    }
+    const { client } = this.session;
+    const id = client.pick(at.x, at.y);
+    const own = id !== 0 && client.is_own(id);
+    // Bangunan sendiri menerima pekerja; selain itu ketukan pada milik sendiri berarti memilih.
+    const chooses = own && !(isBuilding(id) && this.hasWorkers);
+    if (this.commandsUnits && !chooses) this.order(at, false);
+    else this.select(at, false, same);
+  }
+
+  toggleQueue(): boolean {
+    this.queueNext = !this.queueNext;
+    return this.queueNext;
+  }
+
+  hover(at: Point, pressed: boolean): void {
+    if (!this.mode?.build) return;
+    const [kind] = this.mode.build;
+    const [x, y] = this.session.client.footprint(kind, at.x, at.y) ?? [];
+    if (x === undefined || y === undefined) return;
+    if (this.ghost?.[0] !== x || this.ghost[1] !== y) {
+      this.ghost = [x, y];
+      this.session.askGhost(kind, x, y);
+    }
+    const place = `${x},${y}`;
+    if (pressed && this.isWall && this.placed !== place) {
+      this.placed = place;
+      this.use(at, true);
+    }
+  }
+
+  /** Jawaban worker: boleh atau tidaknya bangunan berdiri di petak yang ditunjuk. */
+  showGhost(kind: number, x: number, y: number, allowed: boolean): void {
+    if (this.mode?.build?.[0] === kind) this.session.client.show_ghost(kind, x, y, allowed);
+  }
+
+  band(from?: Point, to?: Point): void {
+    this.bandBox.hidden = !from || !to;
+    if (!from || !to) return;
+    const { style } = this.bandBox;
+    style.left = `${Math.min(from.x, to.x)}px`;
+    style.top = `${Math.min(from.y, to.y)}px`;
+    style.width = `${Math.abs(from.x - to.x)}px`;
+    style.height = `${Math.abs(from.y - to.y)}px`;
+  }
+
+  // --- Kamera
+
+  pan(dx: number, dy: number): void {
+    this.session.client.pan(dx, dy);
+  }
+
+  zoom(factor: number, x: number, y: number): void {
+    this.session.client.zoom(factor, x, y);
+  }
+
+  lookAt(x: number, y: number): void {
+    this.session.client.look_at(x, y);
+  }
+
+  // --- Jeda dan papan ketik
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.session.pause(paused);
+    this.hud.setPaused(paused);
+  }
+
+  togglePause(): void {
+    if (!this.ended) this.setPaused(!this.paused);
+  }
+
+  openMenu(): void {
+    this.onMenu?.();
+  }
+
+  key(event: KeyboardEvent): boolean {
+    const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code)?.[1];
+    if (digit) {
+      // Alt+angka tersedia untuk browser yang memakai Ctrl+angka sendiri.
+      if (event.ctrlKey || event.metaKey || event.altKey) this.assign(Number(digit));
+      else this.recall(Number(digit));
+      return true;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return false;
+    const slot = SLOT_KEYS.findIndex((key) => event.code === `Key${key}`);
+    if (slot >= 0) {
+      this.hud.activate(slot);
+      return true;
+    }
+    switch (event.code) {
+      case 'Escape':
+        if (!this.cancel()) this.openMenu();
+        return true;
+      case 'KeyP':
+        this.togglePause();
+        return true;
+      case 'Period':
+        this.selectIdle();
+        return true;
+      case 'Comma':
+        this.selectArmy();
+        return true;
+      case 'Space':
+        if (this.lastPlace) this.lookAt(...this.lastPlace);
+        else this.lookAt(...this.session.focus);
+        return true;
+      default:
+        return false;
+    }
+  }
+}

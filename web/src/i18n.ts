@@ -1,16 +1,19 @@
 // Teks antarmuka (`UI-5`, `KEP-10`). Tidak ada teks langsung di kode.
 import { FluentBundle, FluentResource } from '@fluent/bundle';
-import en from '../../assets/i18n/en/ui.ftl?raw';
-import id from '../../assets/i18n/id/ui.ftl?raw';
+import enNames from '../../assets/i18n/en/names.ftl?raw';
+import enUi from '../../assets/i18n/en/ui.ftl?raw';
+import idNames from '../../assets/i18n/id/names.ftl?raw';
+import idUi from '../../assets/i18n/id/ui.ftl?raw';
 
 export type Language = 'id' | 'en';
+type Values = Record<string, string | number>;
 
 const STORAGE_KEY = 'kala.language';
-const bundles: Record<Language, FluentBundle> = { id: bundle('id', id), en: bundle('en', en) };
+const bundles: Record<Language, FluentBundle> = { id: bundle('id', idUi, idNames), en: bundle('en', enUi, enNames) };
 
-function bundle(language: Language, source: string): FluentBundle {
+function bundle(language: Language, ...sources: string[]): FluentBundle {
   const result = new FluentBundle(language, { useIsolating: false });
-  result.addResource(new FluentResource(source));
+  for (const source of sources) result.addResource(new FluentResource(source));
   return result;
 }
 
@@ -38,6 +41,7 @@ export function language(): Language {
 
 export function setLanguage(next: Language): void {
   current = next;
+  document.documentElement.lang = next;
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {
@@ -45,12 +49,24 @@ export function setLanguage(next: Language): void {
   }
 }
 
-export function text(key: string, args?: Record<string, string | number>): string {
+export function text(key: string, values?: Values): string {
   const source = bundles[current];
   const message = source.getMessage(key);
-  return message?.value ? source.formatPattern(message.value, args) : key;
+  return message?.value ? source.formatPattern(message.value, values) : key;
+}
+
+/** Penjelasan satu benda, atau kosong kalau tidak ada. */
+export function about(key: string): string {
+  const source = bundles[current];
+  const pattern = source.getMessage(key)?.attributes.about;
+  return pattern ? source.formatPattern(pattern) : '';
 }
 
 export function number(value: number, digits = 0): string {
   return value.toLocaleString(current, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Lama dalam menit dan detik, misalnya 12:05. */
+export function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }

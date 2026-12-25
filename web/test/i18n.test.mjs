@@ -14,9 +14,10 @@ function messages(language, file) {
   return { bundle, keys };
 }
 
+/** Isian yang dipakai satu pesan, termasuk di penjelasannya. */
 function variables(source, key) {
-  const line = source.bundle.getMessage(key)?.value;
-  return JSON.stringify(line).match(/"type":"var","name":"[^"]+"/g)?.sort() ?? [];
+  const message = JSON.stringify(source.bundle.getMessage(key));
+  return [...new Set(message.match(/"type":"var","name":"[^"]+"/g))].sort();
 }
 
 test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
@@ -29,15 +30,39 @@ test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
     for (const key of id.keys) {
       assert.ok(id.bundle.getMessage(key)?.value && en.bundle.getMessage(key)?.value, `${file}: ${key} kosong`);
       assert.deepEqual(variables(id, key), variables(en, key), `${file}: isian ${key} berbeda`);
+      const [aboutId, aboutEn] = [id, en].map(({ bundle }) => Object.keys(bundle.getMessage(key).attributes).sort());
+      assert.deepEqual(aboutId, aboutEn, `${file}: penjelasan ${key} hanya ada di satu bahasa`);
     }
   }
 });
 
-test('ui_5 semua kunci yang dipakai kode memang ada', () => {
+const read = (url) => readFileSync(url, 'utf8');
+const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map((file) => read(new URL(file, sources)));
+const panel = read(new URL('../../crates/kala_sim/src/panel.rs', import.meta.url));
+const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
+
+test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {
   const { keys } = messages('id', 'ui.ftl');
-  const code = readdirSync(sources).filter((file) => file.endsWith('.ts')).map((file) => readFileSync(new URL(file, sources), 'utf8'));
-  const used = [...code.join('\n').matchAll(/'((?:stat|hint|error|language|gpu|world)-[a-z-]+|loading)'/g)].map((match) => match[1]);
-  assert.ok(used.length >= 10);
-  assert.deepEqual([...new Set(used)].filter((key) => !keys.includes(key)), []);
-  assert.deepEqual(keys.filter((key) => !used.includes(key)), [], 'teks yang tidak dipakai');
+  const groups = [...new Set(keys.map((key) => key.split('-')[0]))].join('|');
+  const key = `((?:${groups})(?:-[a-z]+)+|loading)`;
+  const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
+  const inPanel = found(panel, new RegExp(`"${key}"`, 'g'));
+  const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
+  assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3);
+  const used = new Set([...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`)]);
+  // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
+  const silent = ['action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade'];
+  const words = [...used].filter((word) => !silent.includes(word));
+  assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
+  assert.deepEqual(keys.filter((word) => !used.has(word)), [], 'teks yang tidak dipakai');
+});
+
+test('ui_1 setiap tombol HUD punya ikon', () => {
+  const icons = found(read(new URL('../../assets/art/icons.ron', import.meta.url)), /id: "([a-z-]+)"/g);
+  const buttons = [
+    ...found(panel, /push\(\w+, "([a-z-]+)"/g),
+    ...found(panel, /\("((?:stance|formation)-[a-z-]+)", /g),
+  ];
+  assert.ok(buttons.length >= 12);
+  assert.deepEqual(buttons.filter((button) => !icons.includes(button)), []);
 });

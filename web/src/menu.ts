@@ -1,0 +1,281 @@
+// Layar di luar permainan: menu mulai, jeda, dan akhir pertandingan (§8.2, `KEP-10`).
+import { button, find, make, write } from './dom';
+import { language, number, setLanguage, text } from './i18n';
+
+export interface MapChoice {
+  id: string;
+  size: number;
+  players: number;
+}
+
+export interface Choice {
+  rivals: number;
+  /** Nomor ukuran peta. */
+  map: number;
+}
+
+export interface EndFacts {
+  won: boolean;
+  duration: string;
+  age: string;
+}
+
+const MAX_RIVALS = 7;
+const TEXT_SIZES = [80, 100, 125, 150] as const;
+const TEXT_KEY = 'kala.text-size';
+const CHOICE_KEY = 'kala.choice';
+
+/** Tanda KALA dari segitiga dan balok, meniru deret tumpal pada kain tenun. */
+const WORDMARK = `<svg viewBox="0 0 236 64" aria-hidden="true"><path d="M0 0h12v64H0z M16 32 46 0h-16L16 15z M16 32l30 32H30L16 49z"/><path class="tumpal" d="M82 0l30 64H52z"/><path d="M118 0h12v52h30v12h-42z"/><path class="tumpal" d="M202 0l30 64h-60z"/><path class="eye" d="M82 38l9 18H73z M202 38l9 18h-18z"/></svg>`;
+
+function remember(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Pilihan tetap berlaku sampai halaman ditutup.
+  }
+}
+
+function recall(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function savedChoice(maps: number): Choice {
+  const [rivals = 1, map = 0] = (recall(CHOICE_KEY) ?? '').split(':').map(Number);
+  const valid = Number.isInteger(rivals) && rivals >= 1 && rivals <= MAX_RIVALS && map >= 0 && map < maps;
+  return valid ? { rivals, map } : { rivals: 1, map: 0 };
+}
+
+export class Menu {
+  private readonly start = find('menu', HTMLElement);
+  private readonly pause = make('dialog', 'sheet');
+  private readonly end = make('dialog', 'sheet end');
+  private choice: Choice;
+  private endFacts: EndFacts | undefined;
+  private textSize: number;
+
+  constructor(
+    private readonly maps: readonly MapChoice[],
+    private readonly actions: {
+      play(choice: Choice): void;
+      resume(): void;
+      resign(): void;
+      leave(): void;
+      again(): void;
+      translate(): void;
+    },
+  ) {
+    this.choice = savedChoice(maps.length);
+    this.fitMap();
+    this.textSize = Number(recall(TEXT_KEY)) || 100;
+    this.applyTextSize();
+    document.body.append(this.pause, this.end);
+    this.pause.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      this.closePause();
+      this.actions.resume();
+    });
+    this.translate();
+  }
+
+  showStart(): void {
+    this.start.hidden = false;
+    this.start.querySelector<HTMLButtonElement>('.primary')?.focus({ preventScroll: true });
+  }
+
+  hideStart(): void {
+    this.start.hidden = true;
+  }
+
+  openPause(): void {
+    if (!this.pause.open) this.pause.showModal();
+  }
+
+  closePause(): void {
+    if (this.pause.open) this.pause.close();
+  }
+
+  openEnd(facts: EndFacts): void {
+    this.endFacts = facts;
+    this.closePause();
+    this.translate();
+    if (!this.end.open) this.end.showModal();
+  }
+
+  closeEnd(): void {
+    if (this.end.open) this.end.close();
+  }
+
+  /** Peta harus cukup untuk semua pemain. */
+  private fitMap(): void {
+    const needed = this.choice.rivals + 1;
+    if ((this.maps[this.choice.map]?.players ?? 0) >= needed) return;
+    const roomy = this.maps.findIndex((map) => map.players >= needed);
+    this.choice.map = roomy < 0 ? this.maps.length - 1 : roomy;
+  }
+
+  private change(choice: Partial<Choice>): void {
+    this.choice = { ...this.choice, ...choice };
+    this.fitMap();
+    remember(CHOICE_KEY, `${this.choice.rivals}:${this.choice.map}`);
+    this.drawStart();
+  }
+
+  private applyTextSize(): void {
+    document.documentElement.style.setProperty('--text-size', String(this.textSize / 100));
+  }
+
+  private languageButton(): HTMLButtonElement {
+    const element = button('plain', () => {
+      setLanguage(language() === 'id' ? 'en' : 'id');
+      this.translate();
+      this.actions.translate();
+    }, text('language-switch'));
+    element.setAttribute('aria-label', text('language-switch-label'));
+    return element;
+  }
+
+  private sizePicker(): HTMLElement {
+    const sizes = TEXT_SIZES.map((size) => {
+      const element = button('option', () => {
+        this.textSize = size;
+        remember(TEXT_KEY, String(size));
+        this.applyTextSize();
+        this.translate();
+      }, `${size}%`);
+      element.setAttribute('aria-pressed', String(size === this.textSize));
+      return element;
+    });
+    return make('fieldset', 'field', make('legend', '', text('pause-text-size')), make('div', 'options', ...sizes));
+  }
+
+  private drawStart(): void {
+    const { rivals, map } = this.choice;
+    const mark = make('h1', 'wordmark');
+    mark.innerHTML = WORDMARK;
+    mark.setAttribute('aria-label', 'Kala');
+
+    const step = (by: number, sign: string): HTMLButtonElement => {
+      const element = button('option step', () => this.change({ rivals: this.choice.rivals + by }), sign);
+      element.disabled = rivals + by < 1 || rivals + by > MAX_RIVALS;
+      return element;
+    };
+    const count = make('output', '', text('menu-rivals-value', { count: rivals }));
+    const rivalField = make(
+      'fieldset', 'field', make('legend', '', text('menu-rivals')),
+      make('div', 'options', step(-1, '−'), count, step(1, '+')),
+    );
+    const sizes = this.maps.map((choice, index) => {
+      const element = button(
+        'option tall', () => this.change({ map: index }),
+        make('strong', '', text(`map-${choice.id}`)),
+        make('span', '', text('map-size', { size: choice.size })),
+        make('span', '', text('map-room', { count: choice.players })),
+      );
+      element.disabled = choice.players < rivals + 1;
+      element.setAttribute('aria-pressed', String(index === map));
+      return element;
+    });
+    const mapField = make(
+      'fieldset', 'field', make('legend', '', text('menu-map')), make('div', 'options', ...sizes),
+    );
+    const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
+    const foot = make('div', 'foot', this.languageButton());
+    const focused = this.start.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
+    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, mapField, play, foot);
+    // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
+    if (focused) {
+      [...this.start.querySelectorAll('button')].find((item) => item.textContent === focused && !item.disabled)?.focus();
+    }
+  }
+
+  private drawPause(): void {
+    const act = (name: string, key: string, run: () => void): HTMLButtonElement =>
+      button(name, () => {
+        this.closePause();
+        run();
+      }, text(key));
+    this.pause.replaceChildren(
+      make('h2', '', text('pause-title')),
+      act('primary', 'pause-resume', () => this.actions.resume()),
+      this.sizePicker(),
+      make(
+        'div', 'foot', this.languageButton(),
+        act('plain', 'pause-resign', () => this.actions.resign()),
+        act('plain', 'pause-leave', () => this.actions.leave()),
+      ),
+    );
+  }
+
+  private drawEnd(): void {
+    const facts = this.endFacts;
+    if (!facts) return;
+    const act = (name: string, key: string, run: () => void): HTMLButtonElement =>
+      button(name, () => {
+        this.closeEnd();
+        run();
+      }, text(key));
+    const line = (key: string, value: string): HTMLElement =>
+      make('div', '', make('dt', '', text(key)), make('dd', '', value));
+    this.end.classList.toggle('won', facts.won);
+    this.end.replaceChildren(
+      make('h2', '', text(facts.won ? 'end-won' : 'end-lost')),
+      make('p', '', text(facts.won ? 'end-won-about' : 'end-lost-about')),
+      make('dl', 'facts', line('end-duration', facts.duration), line('end-age', text(facts.age))),
+      act('primary', 'end-again', () => this.actions.again()),
+      make(
+        'div', 'foot',
+        act('plain', 'end-watch', () => undefined),
+        act('plain', 'pause-leave', () => this.actions.leave()),
+      ),
+    );
+  }
+
+  translate(): void {
+    this.drawStart();
+    this.drawPause();
+    this.drawEnd();
+  }
+}
+
+/** Kabar yang menutupi layar: sedang memuat, atau permainan tidak bisa berjalan. */
+export class Notice {
+  private readonly box = find('notice', HTMLElement);
+  private key: string | undefined;
+
+  set(key: 'loading' | 'gpu-restoring' | 'error-gpu' | 'error-start' | undefined): void {
+    this.key = key;
+    this.translate();
+  }
+
+  translate(): void {
+    const { key } = this;
+    if (!key) {
+      this.box.replaceChildren();
+    } else if (key.startsWith('error')) {
+      this.box.replaceChildren(make('strong', '', text('error-title')), make('p', '', text(key)));
+    } else {
+      this.box.replaceChildren(make('strong', '', text(key)));
+    }
+  }
+}
+
+/** Angka teknis, hanya tampil dengan `?stats` atau di mode ukur. */
+export class StatsLine {
+  private readonly root = find('stats', HTMLElement);
+
+  show(stats: { fps: number; tickMs: number; units: number; backend: string }): void {
+    this.root.hidden = false;
+    const values = [
+      ['stat-fps', text('stat-fps-value', { value: number(stats.fps) })],
+      ['stat-tick', text('stat-tick-value', { value: number(stats.tickMs, 2) })],
+      ['stat-units', number(stats.units)],
+      ['stat-gpu', stats.backend],
+    ];
+    write(this.root, values.map(([key = '', value]) => `${text(key)} ${value}`).join(' · '));
+  }
+}

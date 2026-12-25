@@ -1,4 +1,4 @@
-# Teks HUD. Kunci yang sama wajib ada di en/ui.ftl.
+# Teks HUD dan menu. Kunci yang sama wajib ada di en/ui.ftl.
 loading = Menyiapkan dunia…
 stat-fps = Laju gambar
 stat-fps-value = { $value } fps
@@ -6,8 +6,6 @@ stat-tick = Waktu tick
 stat-tick-value = { $value } ms
 stat-units = Unit
 stat-gpu = GPU
-hint-mouse = Klik tanah untuk memindahkan semua unit. Geser kamera dengan WASD, tepi layar, atau tombol tengah. Zoom dengan roda.
-hint-touch = Ketuk tanah untuk memindahkan semua unit. Geser kamera dengan satu jari. Cubit untuk zoom.
 language-switch = English
 language-switch-label = Ganti bahasa ke Inggris
 world-label = Peta permainan
@@ -15,3 +13,114 @@ gpu-restoring = Memulihkan tampilan…
 error-title = Permainan tidak bisa ditampilkan
 error-gpu = Browser ini tidak menyediakan WebGPU maupun WebGL2. Perbarui browser, atau aktifkan akselerasi grafis di pengaturannya, lalu muat ulang halaman.
 error-start = Ada bagian permainan yang gagal dimuat. Periksa koneksi, lalu muat ulang halaman.
+
+# Menu mulai
+menu-tagline = Dari Zaman Batu sampai Zaman Klasik. Bangun kotamu, lalu rebut kota lawan.
+menu-rivals = Lawan
+menu-rivals-value = { $count } bot, tingkat Mudah
+menu-map = Ukuran peta
+map-small = Kecil
+map-medium = Sedang
+map-large = Besar
+map-size = { $size } × { $size } petak
+map-room = Muat { $count } pemain
+menu-start = Mulai bermain
+
+# Jeda dan akhir
+pause-title = Dijeda
+pause-hint = Perintah yang kamu beri sekarang dijalankan saat permainan dilanjutkan.
+pause-resume = Lanjutkan
+pause-resign = Menyerah
+pause-leave = Keluar ke menu
+pause-text-size = Ukuran teks
+end-won = Kemenangan
+end-won-about = Semua kota lawan sudah jatuh ke tanganmu.
+end-lost = Kekalahan
+end-lost-about = Kota terakhirmu sudah jatuh.
+end-duration = Lama pertandingan
+end-age = Zaman terakhir
+end-again = Main lagi
+end-watch = Lihat peta
+
+# Bilah atas
+bar-income-about = Pemasukan { $value } per menit. Batas niaga { $cap } per menit.
+bar-capped = Pemasukan ini sudah menyentuh batas niaga { $cap } per menit, jadi sebagian hasilnya terbuang. Pindahkan pekerja atau naik zaman.
+bar-population = Pasukan
+bar-population-about = { $count } dari { $cap } tempat pasukan terpakai. Bangun Rumah untuk menambah tempat. Pekerja tidak dihitung.
+bar-workers = Pekerja
+bar-workers-about = Kamu punya { $count } pekerja.
+bar-idle = Menganggur: { $count }
+bar-idle-about = Pilih pekerja yang menganggur satu per satu.
+bar-army = Semua tentara
+bar-army-about = Pilih semua tentaramu.
+bar-advancing = Menuju zaman berikutnya: { $percent }%
+bar-pause = Jeda
+bar-menu = Menu
+bar-queue = Antre
+bar-queue-about = Perintah berikutnya ditambahkan ke antrean, bukan menggantikan yang sedang berjalan.
+
+# Pilihan
+pick-none = Belum ada yang dipilih
+pick-none-mouse = Klik unit atau bangunan. Seret untuk memilih beberapa unit sekaligus.
+pick-none-touch = Ketuk unit atau bangunan. Tahan lalu seret untuk memilih beberapa unit.
+pick-hp = Nyawa
+pick-attack = Serangan
+pick-armor = Armor
+pick-range = Jangkauan
+pick-staff = { $count } dari { $cap } pekerja
+pick-output = { $value } { $item } per menit
+pick-building = Sedang dibangun: { $percent }%
+pick-enemy = Milik pemain { $player }
+pick-rank = Veteran { $rank }
+pick-waiting = Menunggu tempat
+pick-cancel = Batalkan { $item }
+minimap-label = Peta mini. Klik untuk memindahkan pandangan.
+group-label = Grup { $number }
+
+# Tombol perintah
+menu-economy = Bangunan ekonomi
+menu-military = Bangunan militer
+menu-back = Kembali
+action-build = Bangun { $item }
+action-train = Latih { $item }
+action-upgrade = Tingkatkan ke { $item }
+action-research = Riset { $item }
+action-advance = Naik ke { $item }
+action-attack-move = Maju sambil menyerang
+action-stop = Berhenti
+action-demolish = Batalkan pembangunan
+action-rally = Titik kumpul
+stance-aggressive = Sikap agresif
+stance-defensive = Sikap bertahan
+stance-hold-fire = Tahan tembakan
+formation-line = Formasi baris
+formation-box = Formasi kotak
+formation-spread = Formasi menyebar
+trade-title = Tukar { $sold } { $sell } menjadi { $bought } { $buy }
+time-seconds = { $value } detik
+reason-cost = Sumber dayamu belum cukup.
+reason-population = Tempat pasukan penuh. Unit ini menunggu sampai ada Rumah baru.
+
+# Petunjuk mode
+mode-build = Pilih tempat untuk { $item }. Klik kanan atau Esc untuk batal.
+mode-build-touch = Ketuk tempat untuk { $item }.
+mode-attack = Pilih tujuan serangan.
+mode-rally = Pilih titik kumpul untuk unit baru.
+
+# Kabar
+alert-researched = Riset selesai: { $item }
+alert-upgraded = Pasukan meningkat menjadi { $item }
+alert-advanced = Kamu memasuki { $item }
+alert-rival-advanced = Pemain { $player } memasuki { $item }
+alert-defeated = Pemain { $player } kalah
+alert-building-lost = Bangunan hancur: { $item }
+alert-attacked = Pasukanmu gugur. Klik untuk melihat.
+
+# Langkah pertama
+guide-title = Langkah pertama
+guide-gather = Pilih pekerja, lalu klik kanan bangunan tempat mereka bekerja.
+guide-gather-touch = Ketuk pekerja, lalu ketuk bangunan tempat mereka bekerja.
+guide-build = Bangun Pondok Pemburu dekat hewan dan Kamp Kayu dekat hutan.
+guide-train = Pilih Balai Kota untuk melatih pekerja dan naik zaman.
+guide-fight = Bangun Barak, latih infanteri, lalu rebut Balai Kota lawan.
+guide-close = Mengerti

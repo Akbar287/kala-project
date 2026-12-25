@@ -1,13 +1,10 @@
-//! Titik masuk Wasm di main thread: kamera, perintah, dan renderer.
+//! Titik masuk Wasm di main thread: kamera, pilihan, dan renderer.
 #![cfg(target_arch = "wasm32")]
 
-use kala_data::{Command, EntityId, TILE};
-use kala_render::{Camera, Frame, Gpu, Instances, Marker, Model, Scene};
+use kala_data::{ArtPack, GameData, TILE};
+use kala_render::{Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
-
-/// Pemain di perangkat ini, sama dengan di worker.
-const LOCAL_PLAYER: u8 = 0;
 
 /// GPU yang siap dipasang ke `Client`.
 #[wasm_bindgen]
@@ -20,39 +17,91 @@ pub async fn create_gpu(canvas: HtmlCanvasElement, force_gl: bool) -> Result<Gpu
     Ok(GpuHandle(Gpu::new(canvas, force_gl).await?))
 }
 
+/// Paket seni, dibaca sekali dan dipakai semua pertandingan.
+#[wasm_bindgen]
+pub struct Art(ArtPack);
+
+#[wasm_bindgen]
+impl Art {
+    #[wasm_bindgen(constructor)]
+    pub fn new(bytes: &[u8]) -> Result<Art, JsError> {
+        Ok(Self(ArtPack::decode(bytes)?))
+    }
+
+    /// Lembar ikon RGBA. Bagian berwarna pemain sudah diwarnai untuk `player`.
+    pub fn icons(&self, player: u8) -> Vec<u8> {
+        let look = &self.0.players[usize::from(player) % self.0.players.len()];
+        let tint = [16, 8, 0].map(|shift| (look.colour >> shift) & 0xff);
+        let mut pixels = self.0.icons.pixels.clone();
+        for pixel in pixels.as_chunks_mut::<4>().0 {
+            if pixel[3] == 255 {
+                for (value, tint) in pixel.iter_mut().zip(tint) {
+                    *value = (u32::from(*value) * tint / 255) as u8;
+                }
+            }
+            pixel[3] = if pixel[3] == 0 { 0 } else { 255 };
+        }
+        pixels
+    }
+
+    pub fn icon_names(&self) -> Vec<String> {
+        self.0.icon_names.clone()
+    }
+
+    /// Lebar, tinggi, dan sisi satu ikon dalam piksel.
+    pub fn icon_sizes(&self) -> Vec<u32> {
+        let icons = &self.0.icons;
+        vec![icons.width() as u32, icons.height() as u32, icons.cell.into()]
+    }
+
+    /// Warna tiap pemain, lalu pola panjinya.
+    pub fn players(&self) -> Vec<u32> {
+        self.0.players.iter().flat_map(|look| [look.colour, look.pattern.into()]).collect()
+    }
+}
+
 #[wasm_bindgen]
 pub struct Client {
     camera: Camera,
     scene: Scene,
+    ground: Ground,
     frame: Frame,
-    map_size: u16,
-    obstacles: Vec<(Model, Instances)>,
+    player: u8,
     gpu: Option<Gpu>,
     canvas_size: (u32, u32),
-    marker: Option<([f32; 2], f64)>,
+    marker: Option<([f32; 2], bool, f64)>,
     last_frame: f64,
 }
 
 #[wasm_bindgen]
 impl Client {
     #[wasm_bindgen(constructor)]
-    pub fn new(map_size: u16, blocked: &[u8]) -> Self {
-        Self {
-            camera: Camera::new(map_size),
-            scene: Scene::default(),
+    pub fn new(
+        data: &[u8],
+        art: &Art,
+        size: u16,
+        terrain: &[u8],
+        deposits: &[u8],
+        player: u8,
+    ) -> Result<Client, JsError> {
+        let looks = Looks::new(&GameData::decode(data)?, &art.0).ok_or(JsError::new("paket seni tidak cocok"))?;
+        let ground = Ground::new(&looks, size, terrain, deposits);
+        Ok(Self {
+            camera: Camera::new(size),
+            scene: Scene::new(looks),
+            ground,
             frame: Frame::default(),
-            map_size,
-            obstacles: Scene::obstacles(map_size, blocked).into(),
+            player,
             gpu: None,
             canvas_size: (1, 1),
             marker: None,
             last_frame: 0.0,
-        }
+        })
     }
 
-    pub fn attach(&mut self, gpu: GpuHandle) {
+    pub fn attach(&mut self, gpu: GpuHandle, art: &Art) {
         let mut gpu = gpu.0;
-        gpu.set_obstacles(&self.obstacles);
+        gpu.load(&art.0, &self.ground);
         gpu.resize(self.canvas_size.0, self.canvas_size.1);
         self.gpu = Some(gpu);
     }
@@ -87,16 +136,18 @@ impl Client {
     }
 
     pub fn receive(&mut self, snapshot: &[u8], now: f64) -> Result<(), JsError> {
-        Ok(self.scene.receive(snapshot, now)?)
+        Ok(self.scene.receive(snapshot, now, &mut self.ground)?)
     }
 
     pub fn draw(&mut self, now: f64) {
         let elapsed = ((now - self.last_frame) / 1000.0).clamp(0.0, 0.25) as f32;
         self.last_frame = now;
-        self.scene.build(now, elapsed, &self.camera.visible(), &mut self.frame);
-        let marker = self.marker.map(|(at, since)| Marker { at, age: ((now - since) / 1000.0) as f32 });
+        self.scene.build(now, elapsed, &self.camera, &mut self.ground, &mut self.frame);
+        let marker = self.marker.map(|(at, attack, since)| Marker { at, attack, age: ((now - since) / 1000.0) as f32 });
         if let Some(gpu) = self.gpu.as_mut().filter(|gpu| !gpu.is_lost()) {
-            gpu.draw(&self.camera, self.map_size, marker, &self.frame);
+            // Waktu berputar tiap seribu detik supaya riak air tetap halus dalam angka 32-bit.
+            let seconds = (now / 1000.0 % 1000.0) as f32;
+            gpu.draw(&self.camera, marker, seconds, &self.ground, &self.frame);
         }
     }
 
@@ -108,19 +159,76 @@ impl Client {
         self.camera.zoom(factor, x, y);
     }
 
-    /// Perintah berjalan untuk semua unit sendiri ke titik layar ini. Kosong kalau di luar peta.
-    pub fn move_order(&mut self, x: f32, y: f32, now: f64) -> Option<Vec<u8>> {
+    /// Menaruh satu titik peta di tengah layar, dalam petak.
+    pub fn look_at(&mut self, x: f32, y: f32) {
+        self.camera.look_at(x, y);
+    }
+
+    /// Titik peta di bawah satu posisi layar, dalam satuan simulasi. Kosong kalau di luar peta.
+    pub fn ground(&self, x: f32, y: f32) -> Option<Vec<i32>> {
         let at = self.camera.ground_at(x, y)?;
-        let limit = f32::from(self.map_size);
-        if !at.iter().all(|value| (0.0..limit).contains(value)) {
-            return None;
-        }
-        let snapshot = self.scene.snapshot();
-        let mine = snapshot.ids.iter().zip(&snapshot.looks).filter(|(_, look)| look[1] == LOCAL_PLAYER);
-        let units = mine.map(|(id, _)| EntityId(*id)).collect();
-        let [x, y] = at.map(|value| (value * TILE as f32) as i32);
-        self.marker = Some((at, now));
-        Some(Command::Move { units, x, y }.encode())
+        let limit = f32::from(self.ground.size());
+        at.iter()
+            .all(|value| (0.0..limit).contains(value))
+            .then(|| at.map(|value| (value * TILE as f32) as i32).to_vec())
+    }
+
+    /// Entitas di bawah satu posisi layar, atau 0.
+    pub fn pick(&self, x: f32, y: f32) -> u32 {
+        self.scene.pick(&self.camera, x, y)
+    }
+
+    pub fn pick_box(&self, from_x: f32, from_y: f32, to_x: f32, to_y: f32) -> Vec<u32> {
+        self.scene.pick_box(&self.camera, self.player, [from_x, from_y], [to_x, to_y])
+    }
+
+    pub fn pick_same(&self, id: u32) -> Vec<u32> {
+        self.scene.pick_same(&self.camera, id)
+    }
+
+    pub fn army(&self) -> Vec<u32> {
+        self.scene.army(self.player)
+    }
+
+    pub fn is_own(&self, id: u32) -> bool {
+        self.scene.owner_of(id) == Some(self.player)
+    }
+
+    /// Letak satu entitas dalam petak.
+    pub fn position_of(&self, id: u32) -> Option<Vec<f32>> {
+        self.scene.position_of(id).map(|at| at.to_vec())
+    }
+
+    pub fn select(&mut self, ids: &[u32]) {
+        self.scene.select(ids);
+    }
+
+    /// Petak sudut kiri atas bangunan yang berpusat di satu posisi layar.
+    pub fn footprint(&self, kind: u8, x: f32, y: f32) -> Option<Vec<i32>> {
+        self.scene.footprint(kind, self.camera.ground_at(x, y)?).map(|at| at.to_vec())
+    }
+
+    pub fn show_ghost(&mut self, kind: u8, x: i32, y: i32, allowed: bool) {
+        self.scene.set_ghost(Some(Ghost { kind, x, y, allowed }));
+    }
+
+    pub fn hide_ghost(&mut self) {
+        self.scene.set_ghost(None);
+    }
+
+    /// Menandai titik perintah di tanah, dalam satuan simulasi.
+    pub fn mark(&mut self, x: i32, y: i32, attack: bool, now: f64) {
+        self.marker = Some(([x, y].map(|value| value as f32 / TILE as f32), attack, now));
+    }
+
+    /// Peta mini RGBA, satu piksel per petak.
+    pub fn minimap(&self) -> Vec<u8> {
+        self.ground.minimap(self.scene.dots(self.ground.size()))
+    }
+
+    /// Empat sudut layar di peta, dalam petak: x dan y bergantian.
+    pub fn corners(&self) -> Vec<f32> {
+        self.camera.corners().concat()
     }
 
     pub fn tick(&self) -> u32 {
@@ -128,10 +236,23 @@ impl Client {
     }
 
     pub fn unit_count(&self) -> u32 {
-        self.scene.snapshot().header.count
+        self.scene.snapshot().header.units
     }
 
     pub fn state_hash(&self) -> String {
         format!("{:016x}", self.scene.snapshot().header.hash)
     }
+}
+
+/// Tanpa ini, kesalahan di Rust hanya terlihat sebagai "unreachable".
+#[wasm_bindgen(start)]
+fn explain_panics() {
+    std::panic::set_hook(Box::new(|info| wasm_bindgen::throw_str(&info.to_string())));
+}
+
+/// Pilihan ukuran peta (`PETA-1`): nama, sisi, dan jumlah pemain, dipisah titik dua.
+#[wasm_bindgen]
+pub fn map_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
+    let data = GameData::decode(data)?;
+    Ok(data.map_sizes.iter().map(|map| format!("{}:{}:{}", map.id, map.size, map.players)).collect())
 }
