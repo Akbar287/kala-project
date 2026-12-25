@@ -98,7 +98,8 @@ impl World {
             }
             let against = &self.tables.kinds[usize::from(self.units.kind[row])].against;
             let found = ranged.then(|| self.weakest_in_range(here, owner, fighter.range, against)).flatten();
-            let found = found.or_else(|| self.nearest_enemy(here, owner, sight, against, Some(row)));
+            let found =
+                found.or_else(|| self.nearest_enemy(here, owner, sight, |row| self.can_hit(against, row), Some(row)));
             let found =
                 found.or_else(|| (task == Task::AttackMove).then(|| self.nearest_enemy_building(row, sight)).flatten());
             self.units.target[row] = found.filter(|id| self.may_pursue(row, *id)).unwrap_or(NONE);
@@ -183,7 +184,7 @@ impl World {
         here: (i32, i32),
         owner: u8,
         radius: i32,
-        against: &Against,
+        can_hit: impl Fn(usize) -> bool,
         by: Option<usize>,
     ) -> Option<u32> {
         let units = &self.units;
@@ -194,7 +195,7 @@ impl World {
             here,
             radius,
             |row| {
-                if !self.is_foe(owner, units.owner[row]) || units.hp[row] <= 0 || !self.can_hit(against, row) {
+                if !self.is_foe(owner, units.owner[row]) || units.hp[row] <= 0 || !can_hit(row) {
                     return;
                 }
                 let distance = length(units.x[row] - here.0, units.y[row] - here.1);
@@ -377,7 +378,8 @@ impl World {
             if !self.buildings.alive[row] {
                 continue;
             }
-            let Some(attack) = self.tables.building(self.buildings.kind[row]).attack else { continue };
+            let kind = self.buildings.kind[row];
+            let Some(attack) = self.tables.building(kind).attack else { continue };
             self.buildings.cooldown[row] = self.buildings.cooldown[row].saturating_sub(1);
             if self.buildings.cooldown[row] > 0 || !self.buildings.done[row] || self.buildings.hp[row] <= 0 {
                 continue;
@@ -389,12 +391,19 @@ impl World {
             }
             let reach = units_of(attack.range) + shape.half;
             let age = self.players[usize::from(owner)].age;
-            let against = self.tables.building_against(&attack, age);
-            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach, &against, None) else {
+            let perks = self.players[usize::from(owner)].perks();
+            let mut against = self.tables.building_against(&attack, age);
+            let versus = |unit: usize| self.tables.building_versus(kind, self.units.kind[unit], perks);
+            let can_hit = |unit: usize| self.can_hit(&against, unit) || versus(unit) > 0;
+            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach, can_hit, None) else {
                 // Tidak perlu mencari lagi tiap tick.
                 self.buildings.cooldown[row] = 3;
                 continue;
             };
+            if let Some(unit) = self.units.row(EntityId(target)) {
+                let class = self.tables.kinds[usize::from(self.units.kind[unit])].class;
+                against[class as usize] += versus(unit);
+            }
             self.buildings.cooldown[row] = attack.cooldown as u16;
             let Some(to) = self.shape(target) else { continue };
             let armed = age >= self.tables.data.rules.firearms_age;

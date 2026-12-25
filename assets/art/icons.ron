@@ -380,6 +380,14 @@
         (form: Box, at: (0.1, 0.78, 0.0), size: (0.62, 0.12, 0.12), turn: (0.0, 0.0, 10.0), paint: "hazard"),
         (form: Box, at: (-0.18, 0.72, 0.0), size: (0.16, 0.1, 0.26), paint: "graphite"),
     ]),
+    (id: "tech-drone-shield", shapes: [
+        (form: Box, at: (0.0, 0.3, 0.0), size: (0.86, 0.6, 0.12), paint: "steel-light"),
+        (form: Box, at: (0.0, -0.04, 0.0), size: (0.6, 0.6, 0.12), turn: (0.0, 0.0, 45.0), paint: "steel-light"),
+        (form: Box, at: (0.0, 0.36, 0.06), size: (0.68, 0.44, 0.06), paint: "team"),
+        (form: Ball, at: (0.0, 0.46, 0.14), size: (0.22, 0.16, 0.12), sides: 7, paint: "black"),
+        (form: Box, at: (0.0, 0.52, 0.13), size: (0.54, 0.05, 0.05), paint: "graphite"),
+        (form: Box, at: (-0.25, 0.6, 0.14), size: (0.24, 0.05, 0.06), paint: "white", mirror: true),
+    ]),
     (id: "age-medieval", shapes: [
         (form: Box, at: (0.0, 0.0, 0.0), size: (0.9, 0.62, 0.5), paint: "stone"),
         (form: Round, at: (-0.44, 0.0, 0.1), size: (0.34, 0.9, 0.34), sides: 8, paint: "stone-light", mirror: true),

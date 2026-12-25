@@ -116,6 +116,36 @@ fn tmp_3_towers_hit_aircraft_from_age_8() {
     assert_eq!(game.world.hit_points(plane), Some(before));
 }
 
+/// HP yang hilang dari satu pesawat musuh setelah lima detik di dekat satu bangunan.
+fn shot_down(by: BuildingKind, target: &str, shielded: bool) -> i32 {
+    let mut game = modern(10);
+    game.place(0, by, 26, 20);
+    if shielded {
+        let shield = game.world.data().techs.iter().position(|tech| tech.id == "drone-shield").unwrap();
+        game.world.learn(0, shield as u8);
+    }
+    let plane = unit(&mut game, target, 1, 31, 21);
+    hold_fire(&mut game, 1, plane);
+    let before = game.world.hit_points(plane).unwrap();
+    game.run(2);
+    before - game.world.hit_points(plane).unwrap_or(0)
+}
+
+/// Perisai Drone §4.6: menara dan benteng +100% serangan ke drone. Benteng, yang biasanya tidak
+/// menembak ke udara, jadi bisa menembak drone.
+#[test]
+fn eko_22_drone_shield_guards_towers_and_fortresses() {
+    let (plain, shielded) =
+        (shot_down(BuildingKind::Tower, "drone-swarm", false), shot_down(BuildingKind::Tower, "drone-swarm", true));
+    assert!(plain > 0 && shielded >= plain * 2, "menara: {plain} lalu {shielded}");
+    assert_eq!(shot_down(BuildingKind::Fortress, "drone-swarm", false), 0);
+    assert!(shot_down(BuildingKind::Fortress, "drone-swarm", true) > 0, "benteng menembak drone");
+    let planes = |shielded| shot_down(BuildingKind::Tower, "fighter", shielded);
+    assert_eq!(planes(true), planes(false), "pesawat biasa tidak terpengaruh");
+    assert_eq!(shot_down(BuildingKind::Fortress, "fighter", true), 0);
+    assert_eq!(shot_down(BuildingKind::TownCenter, "drone-swarm", true), 0, "Balai Kota tidak ikut");
+}
+
 #[test]
 fn tmp_3_units_without_antiair_ignore_aircraft() {
     let mut game = modern(8);

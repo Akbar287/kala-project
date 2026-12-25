@@ -145,8 +145,19 @@ pub enum Effect {
         flat: i32,
         percent: i32,
     },
-    /// Jarak pandang bangunan, semua jenis kalau `building` kosong.
-    BuildingStat { stat: Stat, building: Option<BuildingKind>, flat: i32 },
+    /// Stat bangunan, semua jenis kalau `building` kosong. `Sight` memakai `flat`, dalam petak.
+    /// `Attack` memakai `percent` dan hanya berlaku terhadap unit di `versus`: angkanya ditambahkan
+    /// ke pengganda serangan, jadi 100 menggandakan menara dan membuat benteng bisa menembak mereka.
+    BuildingStat {
+        stat: Stat,
+        building: Option<BuildingKind>,
+        #[serde(default)]
+        flat: i32,
+        #[serde(default)]
+        percent: i32,
+        #[serde(default)]
+        versus: Vec<String>,
+    },
     /// Potongan penukaran di Pasar, persen dari potongan semula.
     MarketFee { percent: i32 },
     /// Lama pekerjaan. Angka negatif berarti lebih cepat.
@@ -165,10 +176,23 @@ pub enum Route {
 
 impl Effect {
     fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
-        if let Self::Stat { units, .. } = self
-            && let Some(id) = units.iter().find(|id| data.unit_index(id).is_none())
-        {
+        let named = match self {
+            Self::Stat { units, .. } => units.as_slice(),
+            Self::BuildingStat { versus, .. } => versus.as_slice(),
+            _ => &[],
+        };
+        if let Some(id) = named.iter().find(|id| data.unit_index(id).is_none()) {
             return invalid(item, format!("efeknya menyebut unit {id} yang tidak ada"));
+        }
+        if let Self::BuildingStat { stat, flat, percent, versus, .. } = self {
+            let used = match stat {
+                Stat::Sight => *flat != 0 && *percent == 0 && versus.is_empty(),
+                Stat::Attack => *flat == 0 && *percent > 0 && !versus.is_empty(),
+                _ => false,
+            };
+            if !used {
+                return invalid(item, "efek bangunan ini tidak dikenal simulasi");
+            }
         }
         Ok(())
     }

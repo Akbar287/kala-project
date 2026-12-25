@@ -224,12 +224,28 @@ impl Tables {
     /// Tambahan pandang satu jenis bangunan dalam petak.
     pub fn building_sight_bonus(&self, kind: BuildingKind, perks: Perks) -> i32 {
         let sight = self.effects(perks).map(|effect| match effect {
-            Effect::BuildingStat { stat: Stat::Sight, building, flat } if building.is_none_or(|only| only == kind) => {
+            Effect::BuildingStat { stat: Stat::Sight, building, flat, .. }
+                if building.is_none_or(|only| only == kind) =>
+            {
                 *flat
             }
             _ => 0,
         });
         sight.sum()
+    }
+
+    /// Tambahan pengganda serangan satu jenis bangunan terhadap satu jenis unit, dalam poin persen.
+    pub fn building_versus(&self, kind: BuildingKind, unit: u8, perks: Perks) -> i32 {
+        let id = &self.data.units[usize::from(unit)].id;
+        let bonus = |effect: &Effect| match effect {
+            Effect::BuildingStat { stat: Stat::Attack, building, percent, versus, .. }
+                if building.is_none_or(|only| only == kind) && versus.contains(id) =>
+            {
+                *percent
+            }
+            _ => 0,
+        };
+        self.effects(perks).map(bonus).sum()
     }
 
     /// Potongan penukaran di Pasar setelah riset, persen.

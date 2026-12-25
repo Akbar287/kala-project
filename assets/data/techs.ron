@@ -29,8 +29,8 @@
     (id: "precision-guidance", age: 9, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Stat(stat: Attack, classes: [Sge, Air], flat: 0, percent: 10)]),
     (id: "fiber-network", age: 9, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Time(of: Research, percent: -10)]),
     (id: "automated-warehouse", age: 10, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Gather(resource: Food, building: None, percent: 8), Gather(resource: Wood, building: None, percent: 8), Gather(resource: Mineral, building: None, percent: 8), Gather(resource: Wealth, building: None, percent: 8), Gather(resource: Knowledge, building: None, percent: 8), Gather(resource: Energy, building: None, percent: 8)]),
-    // Butuh drone, menyusul bersama unit udara.
-    (id: "drone-shield", age: 10, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
+    // [awal] Benteng tidak menembak ke udara (`TMP-3`). Dengan riset ini ia menembak drone saja.
+    (id: "drone-shield", age: 10, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [BuildingStat(stat: Attack, building: Some(Tower), percent: 100, versus: ["recon-drone", "drone-swarm"]), BuildingStat(stat: Attack, building: Some(Fortress), percent: 100, versus: ["recon-drone", "drone-swarm"])]),
     // Kepercayaan publik baru ada di M4.
     (id: "ai-audit", age: 10, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
 ]
