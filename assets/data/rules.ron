@@ -34,5 +34,6 @@
     focus: (age: 3, percent: 15, change_seconds: 60), // EKO-7
     attrition: (age: 3, per_10k: 50, grace_seconds: 10), // EKO-18
     garrison_percent: 5, // TMP-7
+    city_tax: (age: 2, percent: 50), // §4.1, setengah hasil satu pekerja [awal]
     policy: (age: 3, industry_age: 7, wait_seconds: 120, food: 10, commerce: 10, research: 10, units: 8, industry: 10), // EKO-8
 )

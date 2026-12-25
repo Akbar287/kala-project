@@ -44,7 +44,7 @@ unit-ballista = Ballista
     .about = Has the longest reach. Wrecks buildings and lines of archers but needs an escort.
 
 building-town-center = Town Center
-    .about = The heart of a city. Lose every city and you lose the match.
+    .about = The heart of a city. Earns a little Wealth from age 2 and can shelter 10 infantry. Lose every city and you lose the match.
 building-house = House
     .about = Makes room for 10 more troops.
 building-farm = Farm

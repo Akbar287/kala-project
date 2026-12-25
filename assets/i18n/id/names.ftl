@@ -44,7 +44,7 @@ unit-ballista = Balista
     .about = Jangkauannya paling jauh. Menghancurkan bangunan dan barisan pemanah, tetapi perlu dikawal.
 
 building-town-center = Balai Kota
-    .about = Pusat kota. Kalau semua kotamu direbut, kamu kalah.
+    .about = Pusat kota. Memberi sedikit Kekayaan sejak zaman 2 dan bisa melindungi 10 infanteri. Kalau semua kotamu direbut, kamu kalah.
 building-house = Rumah
     .about = Menambah 10 tempat untuk pasukan.
 building-farm = Ladang

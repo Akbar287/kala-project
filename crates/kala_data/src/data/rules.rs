@@ -280,6 +280,14 @@ pub struct Rules {
     pub attrition: AttritionRules,
     /// Tambahan serangan bangunan per unit garnisun, persen (`TMP-7`).
     pub garrison_percent: i32,
+    pub city_tax: TaxRules,
+}
+
+/// Pajak kota §4.1: Kekayaan per kota dalam persen hasil satu pekerja.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaxRules {
+    pub age: u8,
+    pub percent: i32,
 }
 
 impl Rules {
@@ -315,6 +323,8 @@ impl Rules {
             ("attrition.per_10k", self.attrition.per_10k, 0, 1_000),
             ("attrition.grace_seconds", self.attrition.grace_seconds, 0, 600),
             ("garrison_percent", self.garrison_percent, 0, 100),
+            ("city_tax.age", self.city_tax.age.into(), 1, 10),
+            ("city_tax.percent", self.city_tax.percent, 0, 1_000),
             ("policy.food", self.policy.food, 0, 100),
             ("policy.commerce", self.policy.commerce, 0, 100),
             ("policy.research", self.policy.research, 0, 90),

@@ -67,7 +67,13 @@ impl World {
     pub(crate) fn run_economy(&mut self) {
         let mut raw = vec![[0_i64; Resource::COUNT]; self.players.len()];
         for row in 0..self.buildings.len() {
-            if !self.buildings.alive[row] || !self.buildings.done[row] || self.crew[row] == 0 {
+            if !self.buildings.alive[row] || !self.buildings.done[row] {
+                continue;
+            }
+            if self.buildings.kind[row] == BuildingKind::TownCenter {
+                raw[usize::from(self.buildings.owner[row])][Resource::Wealth as usize] += self.city_tax(row);
+            }
+            if self.crew[row] == 0 {
                 continue;
             }
             if let Some((resource, amount)) = self.harvest(row) {
@@ -110,19 +116,7 @@ impl World {
                 (self.tables.data.deposit(deposit)?.resource, 100, 0)
             }
         };
-        let percent: i32 = self
-            .tables
-            .effects(player.techs)
-            .map(|effect| match effect {
-                Effect::Gather { resource: what, building, percent }
-                    if *what == resource && building.is_none_or(|only| only == kind) =>
-                {
-                    *percent
-                }
-                _ => 0,
-            })
-            .sum();
-        let percent = percent + self.civic_harvest(row, resource);
+        let percent = self.gather_bonus(row, resource) + self.civic_harvest(row, resource);
         // Satu pekerja menghasilkan `worker_rate` per menit: `worker_rate × 60.000 / 60` per detik.
         let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
         let mut amount = crew * rate * i64::from(100 + percent + boost) / 100 * i64::from(ground) / 100;
@@ -133,6 +127,33 @@ impl World {
             amount = self.dig(row, deposit, amount);
         }
         Some((resource, amount))
+    }
+
+    /// Bonus riset untuk satu bangunan penghasil, dalam persen.
+    fn gather_bonus(&self, row: usize, resource: Resource) -> i32 {
+        let kind = self.buildings.kind[row];
+        let bonus = |effect: &Effect| match effect {
+            Effect::Gather { resource: what, building, percent }
+                if *what == resource && building.is_none_or(|only| only == kind) =>
+            {
+                *percent
+            }
+            _ => 0,
+        };
+        self.tables.effects(self.players[usize::from(self.buildings.owner[row])].techs).map(bonus).sum()
+    }
+
+    /// Pajak satu kota selama satu detik (§4.1). Datang tanpa pekerja.
+    fn city_tax(&self, row: usize) -> i64 {
+        let rules = &self.tables.data.rules;
+        let age = self.players[usize::from(self.buildings.owner[row])].age;
+        if age < rules.city_tax.age {
+            return 0;
+        }
+        let bonus = self.gather_bonus(row, Resource::Wealth) + self.civic_harvest(row, Resource::Wealth);
+        let base = i64::from(self.tables.data.age(age).worker_rate) * STOCK_UNIT / 60;
+        let tax = base * i64::from(rules.city_tax.percent) / 100 * i64::from(100 + bonus) / 100;
+        if self.is_restless(row) { tax * i64::from(rules.unrest_output) / 100 } else { tax }
     }
 
     /// Rata-rata hasil medan di bawah lahan.

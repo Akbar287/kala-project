@@ -147,3 +147,18 @@ fn peta_5_an_unfinished_city_does_not_save_its_owner() {
     seize(&mut game, city, 0, 70, 75);
     assert!(game.world.player(1).is_defeated());
 }
+
+/// §4.1: tiap kota memberi pajak setara setengah pekerja, sejak Kekayaan dikenal di zaman 2.
+#[test]
+fn eko_1_every_city_pays_a_small_tax() {
+    let mut game = Game::new();
+    game.run(2);
+    assert_eq!(game.income(0, Resource::Wealth), 0, "Kekayaan belum dikenal di zaman 1");
+    game.world.set_age(0, 2);
+    game.run(2);
+    assert_eq!(game.income(0, Resource::Wealth), 16, "setengah dari 33");
+    game.world.set_age(0, 3);
+    game.place(0, BuildingKind::TownCenter, 20, 45);
+    game.run(2);
+    assert_eq!(game.income(0, Resource::Wealth), 36, "dua kota, masing-masing setengah dari 36");
+}
