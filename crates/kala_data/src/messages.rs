@@ -16,10 +16,11 @@ pub struct Buffer;
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum Setup {
-    /// Lawan bot. `size` dan `level` adalah nomor di `maps.ron` dan `bots.ron`.
-    Match { seed: u32, size: u8, players: u8, level: u8 },
+    /// Lawan bot. `size` dan `level` adalah nomor di `maps.ron` dan `bots.ron`, `ages` zaman awal dan
+    /// zaman akhirnya (`ZMN-5`).
+    Match { seed: u32, size: u8, players: u8, level: u8, ages: [u8; 2] },
     /// Bot memainkan semua pihak, termasuk pemain ini.
-    Watch { seed: u32, size: u8, players: u8, level: u8 },
+    Watch { seed: u32, size: u8, players: u8, level: u8, ages: [u8; 2] },
     /// Kerumunan untuk mengukur laju gambar.
     Crowd { seed: u32, map_size: u16, units: u32 },
     /// Pertempuran besar untuk mengukur laju gambar.

@@ -16,14 +16,24 @@ const SAME: Record<string, string> = {
   'policy-science': 'building-university',
   'policy-military': 'building-barracks',
   'policy-industry': 'building-mine',
+  'building-garage': 'building-stable',
+  'building-artillery-factory': 'building-siege-workshop',
 };
 
 export class Icons {
+  /** Zaman pemain ini. Ikon bangunan mengikuti gaya zamannya (`ZMN-3`). */
+  age = 1;
   private readonly places = new Map<string, [number, number]>();
   private readonly columns: number;
   private readonly rows: number;
 
-  private constructor(names: string[], width: number, height: number, cell: number) {
+  private constructor(
+    names: string[],
+    private readonly styles: Uint8Array,
+    width: number,
+    height: number,
+    cell: number,
+  ) {
     this.columns = width / cell;
     this.rows = height / cell;
     names.forEach((name, index) => this.places.set(name, [index % this.columns, Math.floor(index / this.columns)]));
@@ -37,12 +47,21 @@ export class Icons {
     canvas.getContext('2d')?.putImageData(pixels, 0, 0);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     if (blob) document.documentElement.style.setProperty('--icons', `url("${URL.createObjectURL(blob)}")`);
-    return new Icons(art.icon_names(), width, height, cell);
+    return new Icons(art.icon_names(), art.building_styles(), width, height, cell);
+  }
+
+  /** Bangunan memakai gaya terbaru yang sudah dicapai, atau gaya pertamanya kalau belum terbuka. */
+  private styled(name: string): string {
+    if (!name.startsWith('building-')) return name;
+    const known = [...this.styles]
+      .map((age, style) => ({ age, name: style === 0 ? name : `${name}-${style + 1}` }))
+      .filter((style) => this.places.has(style.name));
+    return (known.findLast((style) => style.age <= this.age) ?? known[0])?.name ?? name;
   }
 
   /** Menampilkan satu ikon di elemen berkelas `icon`. Elemen tanpa gambar dibiarkan kosong. */
   show(element: HTMLElement, key: string): void {
-    const name = key.startsWith('trade-') ? (key.split('-')[1] ?? key) : (SAME[key] ?? key);
+    const name = this.styled(key.startsWith('trade-') ? (key.split('-')[1] ?? key) : (SAME[key] ?? key));
     if (element.dataset.icon === name) return;
     element.dataset.icon = name;
     const place = this.places.get(name);

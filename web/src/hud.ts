@@ -197,6 +197,7 @@ export class Hud {
     write(this.population, `${number(panel.population)}/${number(panel.population_cap)}`);
     this.troops.classList.toggle('capped', panel.population >= panel.population_cap && panel.population > 0);
     write(this.workers, number(panel.workers));
+    this.icons.age = panel.age_number;
     write(this.ageName, text(panel.age));
     this.icons.show(this.ageIcon, panel.age);
     this.ageMeter.style.setProperty('--part', `${panel.advancing ?? 0}%`);

@@ -37,7 +37,7 @@ impl World {
         self.guest_rows(id).map(|row| self.room_for(row)).sum()
     }
 
-    fn room_for(&self, row: usize) -> i32 {
+    pub(crate) fn room_for(&self, row: usize) -> i32 {
         self.tables.kinds[usize::from(self.units.kind[row])].population.max(1)
     }
 
@@ -97,7 +97,9 @@ impl World {
     pub(crate) fn unload(&mut self, id: EntityId, at: Option<(i32, i32)>) {
         let Some(shape) = self.shape(id.0) else { return };
         let (x, y) = at.unwrap_or((shape.x, shape.y + shape.half + TILE));
-        let rows: Vec<usize> = self.guest_rows(id).collect();
+        // Penumpang kereta yang belum sampai hanya ikut turun kalau stasiunnya hancur.
+        let ruined = self.buildings.row(id).is_some_and(|row| self.buildings.hp[row] <= 0);
+        let rows: Vec<usize> = self.guest_rows(id).filter(|row| ruined || self.units.ride[*row] == 0).collect();
         self.set_down(&rows, (x, y));
     }
 
@@ -109,7 +111,7 @@ impl World {
         self.flow.nearest_cells(&self.map, start, rows.len(), &mut cells);
         for (&row, &cell) in rows.iter().zip(&cells) {
             (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
-            self.units.inside[row] = NONE;
+            (self.units.inside[row], self.units.ride[row]) = (NONE, 0);
             self.units.idle(row);
         }
         self.cells = cells;

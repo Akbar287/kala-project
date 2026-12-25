@@ -2,6 +2,11 @@
 (
     start_stock: (food: 150, wood: 100, mineral: 50), // EKO-5
     start_workers: 6, // EKO-5
+    // ZMN-5 untuk tiap zaman yang dilewati [awal].
+    late_start: (stock: (food: 250, wood: 250, mineral: 150, wealth: 100, knowledge: 50), workers: 4),
+    firearms_age: 5, // §3.3, lini senjata api
+    restyle_seconds: 10, // ZMN-3
+    rail: (speed: 8, board_seconds: 1), // §4.5, angkanya [awal]
     worker_cost_base: 40, // EKO-2
     worker_cost_step: 2, // EKO-2
     territory_radius: 14, // EKO-16

@@ -2,7 +2,7 @@
 //! Test aturan bot §9.
 
 use kala_bot::Bot;
-use kala_data::{Command, GameData, PlayerCommand, Scenario, UnitClass};
+use kala_data::{BuildingKind, Command, GameData, PlayerCommand, Resource, Scenario, UnitClass};
 use kala_sim::{Survey, World};
 
 struct Match {
@@ -13,7 +13,7 @@ struct Match {
 
 fn start(seed: u64, players: u8, bots: impl IntoIterator<Item = u8>) -> Match {
     let data = GameData::shipped();
-    let world = World::new(&data, &Scenario::Match { seed, size: 0, kind: 0, players });
+    let world = World::new(&data, &Scenario::Match { seed, size: 0, kind: 0, players, ages: [1, 10] });
     let bots = bots.into_iter().map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     Match { world, bots, log: Vec::new() }
 }
@@ -168,4 +168,45 @@ fn bot_2_shelters_infantry_when_outnumbered() {
     game.run(0, 400);
     assert!(game.world.guests_of(hall).is_empty(), "infanteri tidak keluar lagi");
     assert!(ours.iter().any(|id| game.world.position(*id).is_some()));
+}
+
+/// `ZMN-5`: laga yang dimulai di Zaman Industri memakai energi, pabrik, dan unit zaman itu.
+#[test]
+fn bot_2_uses_energy_and_factories_in_late_ages() {
+    let data = GameData::shipped();
+    let world = World::new(&data, &Scenario::Match { seed: 8, size: 0, kind: 0, players: 2, ages: [7, 10] });
+    let bots = vec![Bot::new(&data.bots, 0, 8, 0)];
+    let mut game = Match { world, bots, log: Vec::new() };
+    game.run(0, 14 * 600);
+    let built = |wanted: &[BuildingKind]| {
+        game.log.iter().any(|order| matches!(order.command, Command::Build { kind, .. } if wanted.contains(&kind)))
+    };
+    let income = game.world.player(0).income()[Resource::Energy as usize];
+    assert!(income > 0 || game.world.player(0).age() > 7, "energi {income} per menit");
+    assert!(built(&[BuildingKind::EnergyWell, BuildingKind::HydroPlant, BuildingKind::GeothermalPlant]));
+    assert!(built(&[BuildingKind::Factory]) && built(&[BuildingKind::Hospital]) && built(&[BuildingKind::Fortress]));
+    let modern = game.log.iter().any(|order| match order.command {
+        Command::Train { unit, .. } => data.units[usize::from(unit)].age >= 7,
+        _ => false,
+    });
+    assert!(modern, "tidak ada unit Zaman Industri");
+}
+
+/// `UJI-4`: bot ekonomi mencapai Zaman Pertengahan tepat waktu tanpa pernah menyerang.
+/// Sepuluh zaman dan 20 seed diukur `cargo xtask tempo`.
+#[test]
+fn uji_4_saving_bot_keeps_the_pace_of_table_3_1() {
+    let data = GameData::shipped();
+    let level = data.bots.iter().position(|bot| !bot.savings.is_empty()).expect("ada bot ekonomi");
+    assert_ne!(level, 0, "bot pertama dipakai menu");
+    let mut game = start(3, 2, []);
+    game.bots.push(Bot::new(&data.bots, level, 3, 0));
+    for (age, minute) in [(2_u8, 3_u32), (3, 7), (4, 11)] {
+        while game.world.player(0).age() < age {
+            game.run(0, 10);
+            assert!(game.world.tick() * 100 <= minute * 600 * 115, "zaman {age} terlambat");
+        }
+        assert!(game.world.tick() * 100 >= minute * 600 * 85, "zaman {age} terlalu cepat");
+    }
+    assert!(!game.log.iter().any(|order| matches!(order.command, Command::Move { attack: true, .. })));
 }

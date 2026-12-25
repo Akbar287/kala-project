@@ -12,8 +12,10 @@ const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
 const REGROUP_TICKS: u32 = 60 * TICKS_PER_SECOND;
 /// Infanteri sejauh ini dari kota masih sempat berlindung.
 const SHELTER: i32 = 12;
-/// Gerobak suplai terbanyak.
-const WAGONS: i32 = 2;
+/// Gerobak suplai terbanyak, dan tabib terbanyak.
+const SUPPORT: i32 = 2;
+/// Jarak mereka di belakang garis depan, dalam petak.
+const STANDOFF: i32 = 4;
 /// Paling lama menunggu yang tertinggal sebelum menyerbu.
 const GATHER_TICKS: u32 = 120 * TICKS_PER_SECOND;
 
@@ -132,13 +134,14 @@ impl Bot {
 
     /// Kelas yang paling dibutuhkan: pembagian dasar dari data, digeser oleh pasukan lawan yang
     /// terlihat.
-    fn next_class(&self, data: &GameData, open: &[UnitClass]) -> Option<UnitClass> {
+    fn next_class(&self, data: &GameData, age: u8, open: &[UnitClass]) -> Option<UnitClass> {
         let enemies: i32 = self.seen.iter().sum();
         let share = |class: UnitClass, base: i32| {
             let edge: i32 = UnitClass::LAND
                 .into_iter()
                 .map(|enemy| {
-                    let (ours, theirs) = (data.matrix.versus_unit(class, enemy), data.matrix.versus_unit(enemy, class));
+                    let (ours, theirs) =
+                        (data.matrix.versus_unit(age, class, enemy), data.matrix.versus_unit(age, enemy, class));
                     self.seen[enemy as usize] / 10 * (ours - theirs)
                 })
                 .sum();
@@ -178,43 +181,58 @@ impl Bot {
         let hopeful =
             |cost: &Cost| (0..stock.len()).all(|slot| income[slot] > 0 || stock[slot] >= cost.amounts()[slot]);
         options.retain(|(.., cost)| hopeful(cost));
-        let wanted = self.next_class(view.data(), &classes(&options))?;
+        let wanted = self.next_class(view.data(), view.me().age(), &classes(&options))?;
         let price = options.iter().find(|(class, ..)| *class == wanted).map(|(.., cost)| *cost)?;
         // Bahan yang masih kurang untuk kelas itu tidak boleh dipakai kelas lain.
         let kept = self.reserve.amounts();
         let short = |slot: usize| stock[slot] < price.amounts()[slot] + kept[slot];
         let harmless = |cost: &Cost| (0..stock.len()).all(|slot| cost.amounts()[slot] == 0 || !short(slot));
         options.retain(|(class, .., cost)| self.can_spend(view, cost) && (*class == wanted || harmless(cost)));
-        let class = self.next_class(view.data(), &classes(&options))?;
+        let class = self.next_class(view.data(), view.me().age(), &classes(&options))?;
         let (_, building, unit, _) = options.into_iter().find(|(option, ..)| *option == class)?;
         Some(Command::Train { building, unit })
     }
 
-    /// Gerobak suplai yang menyertai pasukan, supaya tidak habis oleh atrisi (`EKO-18`).
-    pub(crate) fn train_supply(&self, view: &View<'_>) -> Option<Command> {
+    /// Gerobak suplai dan tabib yang menyertai pasukan (`EKO-18`).
+    pub(crate) fn train_support(&self, view: &View<'_>) -> Option<Command> {
         let army: i32 = self.soldiers().map(|unit| unit.population).sum();
-        let have = self.survey.units.iter().filter(|unit| unit.supply > 0).count() as i32;
-        if have >= WAGONS || army < 10 * (have + 1) {
+        let wants = |healers: bool| {
+            let have = self.survey.units.iter().filter(|unit| if healers { unit.heal > 0 } else { unit.supply > 0 });
+            let have = have.count() as i32;
+            // Tabib baru berguna setelah pasukannya cukup besar.
+            let per_unit = if healers { 20 } else { 10 };
+            have < SUPPORT && army >= per_unit * (have + 1)
+        };
+        let (wagon, healer) = (wants(false), wants(true) && self.count(BuildingKind::Hospital) > 0);
+        if !wagon && !healer {
             return None;
         }
         self.survey.buildings.iter().filter(|site| site.done && site.queue == 0).find_map(|school| {
-            let options = view.trainable(school.kind);
-            let unit = options.into_iter().rfind(|unit| view.data().units[usize::from(*unit)].supply > 0)?;
+            let fits = |unit: &u8| {
+                let def = &view.data().units[usize::from(*unit)];
+                let heals = def.heal.as_ref().is_some_and(|heal| !heal.machines);
+                (wagon && def.supply > 0) || (healer && heals)
+            };
+            let unit = view.trainable(school.kind).into_iter().rfind(fits)?;
             let affordable = self.can_spend(view, &view.unit_cost(unit));
             affordable.then_some(Command::Train { building: school.id, unit })
         })
     }
 
-    /// Gerobak yang tertinggal mengikuti pasukan yang paling depan.
+    /// Gerobak dan tabib yang tertinggal mengikuti pasukan yang paling depan.
     pub(crate) fn supply(&self, view: &View<'_>) -> Option<Command> {
         let home = view.home()?;
         let troops = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id));
         let front =
             troops.max_by_key(|unit| (gap(unit.at, home), unit.id)).map_or((home.0, home.1 + 5 * TILE), |u| u.at);
-        let wagons = self.survey.units.iter().filter(|unit| unit.supply > 0 && unit.duty == Duty::Idle);
+        let helpers = self.survey.units.iter().filter(|unit| unit.is_support() && unit.duty == Duty::Idle);
+        // Berhenti sedikit di belakang garis depan, di sisi rumah.
+        let away = gap(front, home).isqrt().max(1);
+        let behind = i64::from(STANDOFF * TILE).min(away);
+        let back = |front: i32, home: i32| front + (i64::from(home - front) * behind / away) as i32;
+        let (x, y) = (back(front.0, home.0), back(front.1, home.1));
         let late: Vec<EntityId> =
-            wagons.filter(|unit| !within(unit.at, front, unit.supply - 3)).map(|unit| unit.id).collect();
-        let (x, y) = front;
+            helpers.filter(|unit| !within(unit.at, (x, y), STANDOFF)).map(|unit| unit.id).collect();
         (!late.is_empty()).then_some(Command::Move { units: late, x, y, attack: false, queued: false })
     }
 
@@ -359,7 +377,7 @@ impl Bot {
     pub(crate) fn scout(&mut self, view: &View<'_>) -> Option<Command> {
         let scout =
             self.survey.units.iter().find(|unit| {
-                unit.class == UnitClass::Sup && !unit.armed && unit.supply == 0 && unit.duty == Duty::Idle
+                unit.class == UnitClass::Sup && !unit.armed && !unit.is_support() && unit.duty == Duty::Idle
             });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();

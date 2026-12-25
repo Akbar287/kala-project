@@ -42,6 +42,14 @@ pub struct ArtPack {
     /// Nama tiap ikon, urut dari kiri atas.
     pub icon_names: Vec<String>,
     pub players: Vec<PlayerLook>,
+    /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
+    pub styles: Vec<u8>,
+}
+
+/// Nama model dan ikon satu bangunan dalam satu gaya, mulai dari 0.
+#[must_use]
+pub fn building_model(kind: crate::BuildingKind, style: usize) -> String {
+    if style == 0 { format!("building-{}", kind.id()) } else { format!("building-{}-{}", kind.id(), style + 1) }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

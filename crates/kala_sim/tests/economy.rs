@@ -112,14 +112,16 @@ fn eko_6_deposits_run_out_and_forests_grow_back() {
     let taken = 6 * full - left(&game);
     let earned = game.stock(0, Resource::Wood);
     assert!((taken - earned).abs() <= 6, "diambil {taken}, diterima {earned}");
-    // 720 kayu dengan laju 180 per menit habis dalam empat menit lebih sedikit.
-    game.run(200);
+    // Lajunya 180 kayu per menit, jadi 6 petak habis dalam `6 × isi / 3` detik lebih sedikit.
+    let seconds = 2 * full + 20;
+    game.run(seconds as u32 - 60);
     assert_eq!(left(&game), 0);
     assert!(forest.iter().all(|cell| game.world.map().terrain_at(*cell) == Terrain::Grass));
     assert_eq!(game.world.idle_workers(0).len(), 6, "pekerja menganggur setelah hutannya habis");
     // Hutan yang masih ada isinya tumbuh satu satuan tiap 40 detik.
     let grown = game.world.map().deposit_at(untouched).unwrap().1;
-    assert!((46..=47).contains(&grown), "260 detik dibagi 40, sekarang {grown}");
+    let expected = 40 + (seconds / 40) as u16;
+    assert!((expected..=expected + 1).contains(&grown), "{seconds} detik dibagi 40, sekarang {grown}");
 }
 
 #[test]
@@ -358,7 +360,10 @@ fn eko_5_real_match_opening_is_playable() {
     // Modal awal cukup untuk pondok pemburu dan kamp kayu di dekat Balai Kota.
     for seed in 0..10 {
         let mut game = Game {
-            world: World::new(&GameData::shipped(), &Scenario::Match { seed, size: 0, kind: 0, players: 2 }),
+            world: World::new(
+                &GameData::shipped(),
+                &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [1, 10] },
+            ),
             seq: 0,
         };
         let (x, y) = game.world.city_center(0).map(|(x, y)| (x / TILE, y / TILE)).unwrap();

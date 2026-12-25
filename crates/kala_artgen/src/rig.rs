@@ -139,6 +139,8 @@ mod tests {
             bones: vec![bone("root", ""), bone("right", "root"), bone("left", "root")],
             rest: Vec::new(),
             clips: Vec::new(),
+            still: Vec::new(),
+            swap: Vec::new(),
         };
         let pose = rig.pose(&clip, 1.0);
         assert_eq!(pose[1], pose[2]);

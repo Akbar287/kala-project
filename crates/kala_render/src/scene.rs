@@ -1,8 +1,10 @@
 //! Mengubah snapshot 10 kali per detik menjadi gerak halus di setiap frame.
 
-use crate::look::{UnitLook, pose, sprite_column};
+use crate::look::{TRACKS, UnitLook, pose, sprite_column};
 use crate::{Bounds, Camera, Ground, Looks};
-use kala_data::{Clip, EntityId, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event};
+use kala_data::{
+    BuildingView, Clip, EntityId, Missile, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event,
+};
 
 /// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
 pub const INSTANCE_FLOATS: usize = 16;
@@ -89,6 +91,7 @@ impl Placed {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Ghost {
     pub kind: u8,
+    pub owner: u8,
     /// Petak sudut kiri atas.
     pub x: i32,
     pub y: i32,
@@ -145,7 +148,7 @@ struct Fallen {
 struct Flying {
     from: [f32; 2],
     to: [f32; 2],
-    heavy: bool,
+    missile: Missile,
     age: f32,
     seconds: f32,
 }
@@ -156,6 +159,8 @@ struct Ruin {
     owner: u8,
     at: [f32; 2],
     age: f32,
+    /// Zaman pemiliknya saat runtuh.
+    era: u8,
 }
 
 #[derive(Debug)]
@@ -171,6 +176,8 @@ pub struct Scene {
     fallen: Vec<Fallen>,
     flying: Vec<Flying>,
     ruins: Vec<Ruin>,
+    /// Petak rel, stasiun, dan parit yang tampak, terurut.
+    joints: Vec<(u8, u8, u8)>,
 }
 
 fn position(value: u32) -> f32 {
@@ -194,6 +201,7 @@ impl Scene {
             fallen: Vec::new(),
             flying: Vec::new(),
             ruins: Vec::new(),
+            joints: Vec::new(),
         }
     }
 
@@ -319,13 +327,14 @@ impl Scene {
             }
             motion.hp = unit.hp;
         }
+        self.trace_joints();
         for [kind, a, b, c, d] in &self.snapshot.events {
             match *kind as u8 {
                 event::SHOT => {
                     let (from, to) = ([position(*a), position(*b)], [position(*c), position(*d)]);
-                    let heavy = kind >> 8 & 1 == 1;
-                    let seconds = (to[0] - from[0]).hypot(to[1] - from[1]) / if heavy { 16.0 } else { 20.0 };
-                    self.flying.push(Flying { from, to, heavy, age: 0.0, seconds: seconds.max(0.08) });
+                    let missile = Missile::ALL.get((kind >> 8 & 0xff) as usize).copied().unwrap_or_default();
+                    let seconds = (to[0] - from[0]).hypot(to[1] - from[1]) / speed(missile);
+                    self.flying.push(Flying { from, to, missile, age: 0.0, seconds: seconds.max(0.08) });
                 }
                 event::FELL => {
                     let [kind, owner, face_x, face_y] = c.to_le_bytes();
@@ -334,7 +343,7 @@ impl Scene {
                 }
                 event::COLLAPSE => {
                     let [kind, owner, ..] = c.to_le_bytes();
-                    self.ruins.push(Ruin { kind, owner, at: [position(*a), position(*b)], age: 0.0 });
+                    self.ruins.push(Ruin { kind, owner, at: [position(*a), position(*b)], age: 0.0, era: *d as u8 });
                 }
                 event::GROUND => ground.exhaust(*a),
                 _ => {}
@@ -353,11 +362,11 @@ impl Scene {
         for look in self.looks.units.iter().flatten() {
             frame.models[look.model].clear();
         }
-        for look in &self.looks.buildings {
-            frame.models[look.model].clear();
+        for (model, _) in self.looks.buildings.iter().flat_map(|look| &look.styles) {
+            frame.models[*model].clear();
         }
         let props = self.looks.props;
-        for model in [props.arrow, props.bolt, props.rubble] {
+        for model in props.missiles.into_iter().chain([props.rubble]) {
             frame.models[model].clear();
         }
         frame.sprites.clear();
@@ -456,10 +465,35 @@ impl Scene {
         }
     }
 
+    /// Mencatat petak rel dan parit, supaya tiap ruas tahu ke mana ia menyambung.
+    fn trace_joints(&mut self) {
+        self.joints.clear();
+        for building in &self.snapshot.buildings {
+            let Some(look) = self.looks.buildings.get(usize::from(building.kind)) else { continue };
+            if look.joined || look.track {
+                let network = if look.track { TRACKS } else { building.kind };
+                let side = look.size as u8;
+                let cells = (0..side * side).map(|index| (index % side, index / side));
+                self.joints.extend(cells.map(|(x, y)| (network, building.x + x, building.y + y)));
+            }
+        }
+        self.joints.sort_unstable();
+    }
+
+    /// Apakah ada sambungan ke arah z dan ke arah x.
+    fn joins(&self, network: u8, building: &BuildingView) -> [bool; 2] {
+        let known = |x: i32, y: i32| {
+            let cell = u8::try_from(x).ok().zip(u8::try_from(y).ok());
+            cell.is_some_and(|(x, y)| self.joints.binary_search(&(network, x, y)).is_ok())
+        };
+        let (x, y) = (i32::from(building.x), i32::from(building.y));
+        [known(x, y - 1) || known(x, y + 1), known(x - 1, y) || known(x + 1, y)]
+    }
+
     fn build_buildings(&self, visible: &Bounds, frame: &mut Frame) {
         for building in &self.snapshot.buildings {
-            let look = &self.looks.buildings[usize::from(building.kind)];
-            let half = look.size / 2.0;
+            let Some((model, height)) = self.looks.building(building.kind, building.age) else { continue };
+            let half = self.looks.buildings[usize::from(building.kind)].size / 2.0;
             let at = [f32::from(building.x) + half, f32::from(building.y) + half];
             let team = self.looks.team(building.owner);
             let ready = building.built == 255;
@@ -471,16 +505,29 @@ impl Scene {
             if !ready {
                 placed.rise = 0.12 + 0.88 * f32::from(building.built) / 255.0;
             }
-            placed.write(&mut frame.models[look.model]);
-            let wide = half + 0.28;
-            shape_at(
-                &mut frame.shapes,
-                [at[0] + 0.16, 0.01, at[1] - 0.14],
-                shape::BOX_SHADOW,
-                [wide; 2],
-                [0.0; 2],
-                SHADE,
-            );
+            let list = &mut frame.models[model];
+            if let Some(network) = self.looks.network(building.kind) {
+                // Belokan dan simpang digambar sebagai dua arah yang bersilang.
+                let [along, across] = self.joins(network, building);
+                if along || !across {
+                    placed.write(list);
+                }
+                if across {
+                    placed.yaw = std::f32::consts::FRAC_PI_2;
+                    placed.write(list);
+                }
+            } else {
+                placed.write(list);
+                let wide = half + 0.28;
+                shape_at(
+                    &mut frame.shapes,
+                    [at[0] + 0.16, 0.01, at[1] - 0.14],
+                    shape::BOX_SHADOW,
+                    [wide; 2],
+                    [0.0; 2],
+                    SHADE,
+                );
+            }
             let selected = self.selected.binary_search(&building.id).is_ok();
             if selected {
                 let colour = with_alpha(ring_colour(team.colour), 0.95);
@@ -501,7 +548,7 @@ impl Scene {
             }
             if selected || building.hp < 255 || !ready {
                 let fill = [f32::from(building.hp) / 255.0, 0.0];
-                let above = [at[0], look.height * placed.rise + 0.5, at[1]];
+                let above = [at[0], height * placed.rise + 0.5, at[1]];
                 shape_at(&mut frame.bars, above, shape::BAR, [half * 0.8, 0.09], fill, health_colour(fill[0]));
             }
         }
@@ -518,12 +565,13 @@ impl Scene {
             let at = [0, 1].map(|axis| shot.from[axis] + (shot.to[axis] - shot.from[axis]) * part);
             if visible.contains(at[0], at[1]) {
                 let mut placed = Placed::new(at);
-                // Lintasan melengkung: makin jauh sasarannya, makin tinggi.
-                let arc = shot.seconds * 1.6 * 4.0 * part * (1.0 - part);
+                // Lintasan melengkung: makin jauh sasarannya, makin tinggi. Peluru lurus.
+                let curve = if shot.missile == Missile::Bullet { 0.0 } else { 1.6 };
+                let arc = shot.seconds * curve * 4.0 * part * (1.0 - part);
                 placed.at[1] = 0.75 + arc;
                 placed.yaw = (shot.to[0] - shot.from[0]).atan2(shot.to[1] - shot.from[1]);
                 placed.mode = Mode::Clear;
-                placed.write(&mut frame.models[if shot.heavy { looks.props.bolt } else { looks.props.arrow }]);
+                placed.write(&mut frame.models[looks.props.missiles[shot.missile as usize]]);
             }
             true
         });
@@ -557,7 +605,9 @@ impl Scene {
                 (placed.colour, placed.pattern) = (team.colour, team.pattern);
                 if ruin.age < SINK {
                     placed.rise = 1.0 - ruin.age / SINK * 0.9;
-                    placed.write(&mut frame.models[look.model]);
+                    if let Some((model, _)) = looks.building(ruin.kind, ruin.era) {
+                        placed.write(&mut frame.models[model]);
+                    }
                 }
                 placed.rise = 1.0;
                 placed.scale = look.size * 1.1;
@@ -571,13 +621,27 @@ impl Scene {
     fn build_ghost(&self, frame: &mut Frame) {
         let Some(ghost) = self.ghost else { return };
         let Some(look) = self.looks.buildings.get(usize::from(ghost.kind)) else { return };
+        let own = self.snapshot.buildings.iter().filter(|building| building.owner == ghost.owner);
+        let age = own.map(|building| building.age).max().unwrap_or(1);
+        let Some((model, _)) = self.looks.building(ghost.kind, age) else { return };
         let half = look.size / 2.0;
         let at = [ghost.x as f32 + half, ghost.y as f32 + half];
         let mut placed = Placed::new(at);
         placed.mode = if ghost.allowed { Mode::GhostAllowed } else { Mode::GhostBlocked };
-        placed.write(&mut frame.models[look.model]);
+        placed.write(&mut frame.models[model]);
         let colour = if ghost.allowed { [0.25, 1.0, 0.35, 0.95] } else { [1.0, 0.2, 0.12, 0.95] };
         shape_at(&mut frame.shapes, [at[0], 0.04, at[1]], shape::FRAME, [half + 0.06; 2], [0.1, 0.0], colour);
+    }
+}
+
+/// Laju benda yang ditembakkan, dalam petak per detik.
+const fn speed(missile: Missile) -> f32 {
+    match missile {
+        Missile::Bolt | Missile::Stone => 16.0,
+        Missile::Arrow => 20.0,
+        Missile::Rocket => 22.0,
+        Missile::Shell => 30.0,
+        Missile::Bullet => 45.0,
     }
 }
 

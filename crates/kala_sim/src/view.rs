@@ -30,7 +30,17 @@ pub struct OwnUnit {
     pub armed: bool,
     /// Radius suplainya dalam petak, atau 0 (`EKO-18`).
     pub supply: i32,
+    /// Radius ia memulihkan prajurit atau memperbaiki mesin, dalam petak, atau 0.
+    pub heal: i32,
     pub duty: Duty,
+}
+
+impl OwnUnit {
+    /// Menyertai pasukan, jadi bukan pengintai.
+    #[must_use]
+    pub const fn is_support(&self) -> bool {
+        self.supply > 0 || self.heal > 0
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -248,6 +258,12 @@ impl View<'_> {
         self.world.quote(self.player, sell, buy, amount)
     }
 
+    /// Pasar menerima barang ini di zaman sekarang (`EKO-9`).
+    #[must_use]
+    pub fn may_trade(&self, good: Resource) -> bool {
+        good != Resource::Knowledge && World::is_open(good, self.me().age())
+    }
+
     /// Mencatat semua milik sendiri dan semua lawan yang terlihat sekarang.
     pub fn survey(&self, out: &mut Survey) {
         let world = self.world;
@@ -307,8 +323,9 @@ impl View<'_> {
                 {
                     out.buildings[index].staff += 1;
                 }
-                let supply = self.data().units[kind].supply;
-                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, supply, duty });
+                let def = &self.data().units[kind];
+                let (supply, heal) = (def.supply, def.heal.as_ref().map_or(0, |heal| heal.radius));
+                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, supply, heal, duty });
             } else if world.sees(self.player, at.0, at.1) {
                 out.enemies.push(EnemyUnit { class, at, population, armed });
             }

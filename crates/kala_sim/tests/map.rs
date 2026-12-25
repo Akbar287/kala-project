@@ -7,7 +7,7 @@ use kala_sim::{Map, World};
 const INF: u8 = 6;
 
 fn start(seed: u64, size: u8, players: u8) -> World {
-    World::new(&GameData::shipped(), &Scenario::Match { seed, size, kind: 0, players })
+    World::new(&GameData::shipped(), &Scenario::Match { seed, size, kind: 0, players, ages: [1, 10] })
 }
 
 /// Posisi Balai Kota tiap pemain, dalam petak.
@@ -18,9 +18,9 @@ fn towns(world: &World) -> Vec<(i32, i32)> {
 }
 
 /// Isi deposit dalam 25 petak dari Balai Kota, per sumber daya.
-fn wealth_around(world: &World, (x, y): (i32, i32)) -> [i64; 4] {
+fn wealth_around(world: &World, (x, y): (i32, i32)) -> [i64; Deposit::ALL.len()] {
     let map = world.map();
-    let mut total = [0; 4];
+    let mut total = [0; Deposit::ALL.len()];
     for cell in 0..map.cells() as u32 {
         let (cx, cy) = map.cell_xy(cell);
         // Titik awal berada di antara petak, jadi jaraknya diukur dalam setengah petak.

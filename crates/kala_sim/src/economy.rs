@@ -65,6 +65,8 @@ impl World {
 
     /// Langkah 2 §12.4, sekali per detik.
     pub(crate) fn run_economy(&mut self) {
+        self.connect_rails();
+        let boosters: Vec<usize> = self.buildings.rows().filter(|row| self.boosts_city(*row)).collect();
         let mut raw = vec![[0_i64; Resource::COUNT]; self.players.len()];
         for row in 0..self.buildings.len() {
             if !self.buildings.alive[row] || !self.buildings.done[row] {
@@ -76,7 +78,7 @@ impl World {
             if self.crew[row] == 0 {
                 continue;
             }
-            if let Some((resource, amount)) = self.harvest(row) {
+            if let Some((resource, amount)) = self.harvest(row, &boosters) {
                 raw[usize::from(self.buildings.owner[row])][resource as usize] += amount;
             }
         }
@@ -101,7 +103,7 @@ impl World {
     }
 
     /// Hasil satu bangunan selama satu detik, dalam satuan stok.
-    fn harvest(&mut self, row: usize) -> Option<(Resource, i64)> {
+    fn harvest(&mut self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
         let kind = self.buildings.kind[row];
         let def = self.tables.building(kind);
         let owner = usize::from(self.buildings.owner[row]);
@@ -109,14 +111,17 @@ impl World {
         let crew = i64::from(self.crew[row].min(def.workers));
         let (resource, ground, boost) = match &def.source {
             Source::None => return None,
-            Source::Indoor(resource) => (*resource, 100, 0),
+            Source::Indoor(resource) => (*resource, def.output, 0),
             Source::Land(resource, land) => (*resource, self.ground_yield(row, *land), self.field_boost(row, *land)),
             Source::Deposits(_) => {
                 let deposit = self.buildings.deposit[row]?;
                 (self.tables.data.deposit(deposit)?.resource, 100, 0)
             }
         };
-        let percent = self.gather_bonus(row, resource) + self.civic_harvest(row, resource);
+        let percent = self.gather_bonus(row, resource)
+            + self.civic_harvest(row, resource)
+            + self.city_boost(row, resource, boosters)
+            + self.rail_boost(row);
         // Satu pekerja menghasilkan `worker_rate` per menit: `worker_rate × 60.000 / 60` per detik.
         let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
         let mut amount = crew * rate * i64::from(100 + percent + boost) / 100 * i64::from(ground) / 100;
@@ -131,16 +136,32 @@ impl World {
 
     /// Bonus riset untuk satu bangunan penghasil, dalam persen.
     fn gather_bonus(&self, row: usize, resource: Resource) -> i32 {
-        let kind = self.buildings.kind[row];
+        self.research_bonus(row, resource, None) + self.research_bonus(row, resource, Some(self.buildings.kind[row]))
+    }
+
+    /// Riset pemilik bangunan ini untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan.
+    fn research_bonus(&self, row: usize, resource: Resource, only: Option<BuildingKind>) -> i32 {
         let bonus = |effect: &Effect| match effect {
-            Effect::Gather { resource: what, building, percent }
-                if *what == resource && building.is_none_or(|only| only == kind) =>
-            {
-                *percent
-            }
+            Effect::Gather { resource: what, building, percent } if *what == resource && *building == only => *percent,
             _ => 0,
         };
         self.tables.effects(self.players[usize::from(self.buildings.owner[row])].techs).map(bonus).sum()
+    }
+
+    fn boosts_city(&self, row: usize) -> bool {
+        self.buildings.done[row] && self.tables.building(self.buildings.kind[row]).city_boost.is_some()
+    }
+
+    /// Bonus Pabrik di kota yang sama. Beberapa pabrik di satu kota tidak bertumpuk (§4.5).
+    fn city_boost(&self, row: usize, resource: Resource, boosters: &[usize]) -> i32 {
+        let near = boosters.iter().filter(|other| self.buildings.owner[**other] == self.buildings.owner[row]);
+        let boosts = near.filter_map(|other| {
+            let kind = self.buildings.kind[*other];
+            let boost = self.tables.building(kind).city_boost.as_ref()?;
+            let helps = boost.resources.contains(&resource) && self.city_of(*other) == self.city_of(row);
+            helps.then(|| boost.percent + self.research_bonus(*other, resource, Some(kind)))
+        });
+        boosts.max().unwrap_or(0)
     }
 
     /// Pajak satu kota selama satu detik (§4.1). Datang tanpa pekerja.
@@ -251,7 +272,8 @@ impl World {
 
     /// Menukar sumber daya di Pasar (`EKO-9`).
     pub(crate) fn trade(&mut self, player: u8, sell: Resource, buy: Resource, amount: u16) {
-        let open = |resource| Self::is_traded(resource);
+        let age = self.players[usize::from(player)].age;
+        let open = |resource| Self::is_traded(resource) && Self::is_open(resource, age);
         let market = self.buildings.rows().any(|row| {
             self.buildings.owner[row] == player
                 && self.buildings.kind[row] == BuildingKind::Market
@@ -272,17 +294,23 @@ impl World {
         state.prices[buy as usize] = (state.prices[buy as usize] + shift).clamp(low, high);
     }
 
-    /// Pengetahuan tidak diperdagangkan; Energi baru ada di zaman 7.
+    /// Pengetahuan tidak diperdagangkan.
     #[must_use]
     pub const fn is_traded(resource: Resource) -> bool {
-        matches!(resource, Resource::Food | Resource::Wood | Resource::Mineral | Resource::Wealth)
+        !matches!(resource, Resource::Knowledge)
+    }
+
+    /// Potongan penukaran pemain ini, persen.
+    #[must_use]
+    pub fn market_fee(&self, player: u8) -> i32 {
+        self.tables.market_fee(self.players[usize::from(player)].techs)
     }
 
     /// Jumlah yang didapat untuk penukaran ini, setelah potongan.
     #[must_use]
     pub fn quote(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> i32 {
         let prices = self.players[usize::from(player)].prices;
-        let kept = i64::from(100 - self.tables.data.rules.market.fee);
+        let kept = i64::from(100 - self.market_fee(player));
         let value = i64::from(amount) * i64::from(prices[sell as usize]) * kept;
         (value / (i64::from(prices[buy as usize]) * 100)) as i32
     }

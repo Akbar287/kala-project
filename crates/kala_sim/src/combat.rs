@@ -1,10 +1,10 @@
 //! Memilih sasaran, menyerang, dan gugur (§5).
 
 use crate::avoid::length;
-use crate::tables::{damage, units_of};
+use crate::tables::{Against, damage, units_of};
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{EntityId, Stance, TILE};
+use kala_data::{EntityId, Missile, Stance, TILE};
 
 /// Sasaran dicari oleh seperempat unit tiap tick (§12.4).
 const TARGET_TURNS: usize = 4;
@@ -214,22 +214,22 @@ impl World {
         let (owner, kind, rank) =
             (self.units.owner[row], usize::from(self.units.kind[row]), usize::from(self.units.rank[row]));
         let fighter = self.players[usize::from(owner)].fighters[kind];
-        let class = self.tables.kinds[kind].class as usize;
+        let (against, versus_building) = (self.tables.kinds[kind].against, self.tables.kinds[kind].versus_building);
         self.units.cooldown[row] = fighter.cooldown;
         let point = shape.nearest_point((self.units.x[row], self.units.y[row]));
         if fighter.range > MELEE_RANGE {
             self.events.push(Event::Shot {
                 from: (self.units.x[row], self.units.y[row]),
                 to: point,
-                heavy: fighter.splash > 0,
+                missile: self.tables.data.units[kind].missile,
             });
         }
         let attack = fighter.attack[rank];
         if EntityId(target).is_building() {
-            let hit = damage(attack, self.tables.versus_building[class], self.building_armor(target));
+            let hit = damage(attack, versus_building, self.building_armor(target));
             self.damage_building(target, hit, owner, Some(row));
         } else if fighter.splash == 0 {
-            self.wound(target, attack, class, Some(row));
+            self.wound(target, attack, &against, Some(row));
         }
         if fighter.splash > 0 {
             let mut hit = std::mem::take(&mut self.scratch);
@@ -245,18 +245,30 @@ impl World {
                 },
                 |_| false,
             );
-            hit.iter().for_each(|id| self.wound(*id, attack, class, Some(row)));
+            hit.iter().for_each(|id| self.wound(*id, attack, &against, Some(row)));
             self.scratch = hit;
         }
     }
 
-    /// Melukai satu unit. `class` adalah kelas penyerang, untuk matriks §5.3.
-    pub(crate) fn wound(&mut self, id: u32, attack: i32, class: usize, by: Option<usize>) {
+    /// Potongan kerusakan dari parit sendiri di bawah unit ini, persen.
+    fn cover_of(&self, row: usize) -> i32 {
+        let cell = self.map.cell_at(self.units.x[row], self.units.y[row]);
+        let site = cell.and_then(|cell| self.map.building_at(cell)).and_then(|id| self.buildings.row(EntityId(id)));
+        let site =
+            site.filter(|site| self.buildings.done[*site] && self.buildings.owner[*site] == self.units.owner[row]);
+        let cover = site.and_then(|site| self.tables.building(self.buildings.kind[site]).cover.as_ref());
+        let class = self.tables.kinds[usize::from(self.units.kind[row])].class;
+        cover.filter(|cover| cover.classes.contains(&class)).map_or(0, |cover| cover.percent)
+    }
+
+    /// Melukai satu unit. `against` adalah pengganda penyerangnya (§5.3).
+    pub(crate) fn wound(&mut self, id: u32, attack: i32, against: &Against, by: Option<usize>) {
         let Some(row) = self.units.row(EntityId(id)).filter(|row| self.units.hp[*row] > 0) else { return };
         let kind = usize::from(self.units.kind[row]);
         let owner = usize::from(self.units.owner[row]);
         let armor = self.players[owner].fighters[kind].armor;
-        let hit = damage(attack, self.tables.matrix[class][self.tables.kinds[kind].class as usize], armor);
+        let hit = damage(attack, against[self.tables.kinds[kind].class as usize], armor);
+        let hit = (hit * (100 - self.cover_of(row)) / 100).max(1);
         self.units.hp[row] -= hit;
         if self.units.hp[row] > 0 {
             self.answer(row, by);
@@ -326,11 +338,12 @@ impl World {
             };
             self.buildings.cooldown[row] = attack.cooldown as u16;
             let Some(to) = self.shape(target) else { continue };
-            self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), heavy: false });
+            let armed = self.players[usize::from(owner)].age >= self.tables.data.rules.firearms_age;
+            let missile = if armed { Missile::Bullet } else { Missile::Arrow };
+            self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), missile });
             let power = self.tables.powered(attack.attack, self.players[usize::from(owner)].age);
             let power = power * (100 + self.garrison_bonus(row)) / 100;
-            // Serangan bangunan memakai pengganda 100 untuk semua sasaran.
-            self.wound(target, power, kala_data::UnitClass::Civ as usize, None);
+            self.wound(target, power, &self.tables.building_against(), None);
         }
     }
 }

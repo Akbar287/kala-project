@@ -1,11 +1,55 @@
-// Matriks pengganda §5.3 dalam persen. Kolom: INF, ACV, RNG, CAV, SGE, bangunan.
+// Matriks pengganda §5.3 dalam persen. Kolom: INF, ACV, RNG, CAV, SGE, NAV, AIR, bangunan.
+// 0 berarti tidak bisa diserang (TMP-3). Yang menentukan adalah zaman lahir unit penyerang.
+// Era 1 adalah tabel §5.3. Era sesudahnya [uji], dicari dengan `cargo xtask duel --tune A-B` supaya
+// hasil sepuluh duel UJI-3 tetap sama walaupun jangkauannya berubah. Kolom NAV serta baris Nav dan Air [awal].
 (
-    rows: [
-        (Inf, (100, 95, 110, 75, 160, 60)),
-        (Acv, (90, 100, 65, 155, 185, 40)),
-        (Rng, (130, 80, 100, 105, 65, 20)),
-        (Cav, (75, 85, 125, 100, 230, 40)),
-        (Sge, (95, 95, 95, 55, 100, 400)),
+    eras: [
+        (1, [
+            (Inf, (100, 95, 110, 75, 160, 60, 0, 60)),
+            (Acv, (90, 100, 65, 155, 185, 60, 0, 40)),
+            (Rng, (130, 80, 100, 105, 65, 60, 0, 20)),
+            (Cav, (75, 85, 125, 100, 230, 60, 0, 40)),
+            (Sge, (95, 95, 95, 55, 100, 150, 0, 400)),
+            (Nav, (100, 100, 100, 100, 100, 100, 0, 100)),
+            (Air, (100, 100, 100, 100, 100, 100, 100, 100)),
+        ]),
+        // Zaman 4: kelasnya sama dengan zaman 3, hanya pembulatan stat yang bergeser.
+        (4, [
+            (Inf, (100, 97, 108, 68, 166, 60, 0, 60)),
+            (Acv, (88, 100, 59, 164, 178, 60, 0, 40)),
+            (Rng, (133, 88, 100, 105, 48, 60, 0, 20)),
+            (Cav, (83, 80, 125, 100, 196, 60, 0, 40)),
+            (Sge, (91, 99, 128, 64, 100, 150, 0, 400)),
+        ]),
+        // Zaman 5 dan 6: INF menembak dari 3 petak.
+        (5, [
+            (Inf, (100, 72, 85, 62, 160, 60, 0, 60)),
+            (Acv, (119, 100, 59, 164, 178, 60, 0, 40)),
+            (Rng, (168, 88, 100, 105, 48, 60, 0, 20)),
+            (Cav, (91, 80, 125, 100, 196, 60, 0, 40)),
+            (Sge, (210, 99, 128, 64, 100, 150, 0, 400)),
+        ]),
+        // Zaman 7: ACV ikut menembak dari 3 petak.
+        (7, [
+            (Inf, (100, 88, 83, 59, 160, 60, 0, 60)),
+            (Acv, (97, 100, 49, 130, 164, 60, 0, 40)),
+            (Rng, (172, 106, 100, 103, 47, 60, 0, 20)),
+            (Cav, (95, 102, 128, 100, 196, 60, 0, 40)),
+            (Sge, (210, 107, 130, 64, 100, 150, 0, 400)),
+        ]),
+        // Zaman 8: tank menembak dari 5 petak. RNG dan NAV bisa menyerang udara.
+        (8, [
+            (Inf, (100, 88, 87, 68, 137, 60, 0, 60)),
+            (Acv, (97, 100, 52, 158, 124, 60, 0, 40)),
+            (Rng, (165, 99, 100, 121, 49, 60, 60, 20)),
+            (Cav, (83, 83, 109, 100, 96, 60, 0, 40)),
+            (Sge, (210, 194, 125, 131, 100, 150, 0, 400)),
+            (Nav, (100, 100, 100, 100, 100, 100, 100, 100)),
+        ]),
+        // Zaman 9: peluru kendali ACV paling ampuh melawan udara.
+        (9, [
+            (Acv, (97, 100, 52, 158, 124, 60, 150, 40)),
+        ]),
     ],
     // Sasaran SUP dan pekerja, juga serangan bangunan, tidak ada di §5.3 [awal].
     other: 100,

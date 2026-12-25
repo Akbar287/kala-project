@@ -1,6 +1,6 @@
-// Bangunan umum §4.5 untuk zaman 1 sampai 3. Zaman, biaya, dan fungsinya dari spesifikasi.
+// Bangunan umum §4.5 di darat. Zaman, biaya, dan fungsinya dari spesifikasi.
 // Yang tidak ada di sana dan masih [awal]: size, hp, armor, build_seconds, sight, attack, dan jumlah
-// pekerja selain Ladang, Kamp Kayu, dan Tambang.
+// pekerja selain Ladang, Kamp Kayu, dan Tambang, serta output, heal, dan syarat tempat pembangkit.
 [
     // Kota kedua sampai kelima dibatasi `city_limit` di ages.ron, jadi baru bisa didirikan sejak zaman 3.
     (kind: TownCenter, age: 1, cost: (wood: 400, mineral: 200), size: 4, hp: 2400, armor: 2, build_seconds: 90, sight: 12, housing: 15, trains: [Civ, Sup], attack: Some((attack: 12, cooldown: 10, range: 7000)), hold: Some((capacity: 10, classes: [Inf, Acv]))),
@@ -8,17 +8,31 @@
     (kind: Farm, age: 1, cost: (wood: 50), size: 3, hp: 250, build_seconds: 12, sight: 4, workers: 5, source: Land(Food, Farm)),
     (kind: HuntersLodge, age: 1, cost: (wood: 40), size: 2, hp: 300, build_seconds: 10, sight: 6, workers: 6, source: Deposits([Game])),
     (kind: LumberCamp, age: 1, cost: (wood: 50), size: 2, hp: 300, build_seconds: 12, sight: 6, workers: 8, source: Deposits([Forest])),
-    (kind: Mine, age: 1, cost: (wood: 60), size: 2, hp: 350, build_seconds: 15, sight: 6, workers: 8, source: Deposits([Metal, Gold])),
-    (kind: Barracks, age: 1, cost: (wood: 100), size: 3, hp: 900, armor: 1, build_seconds: 25, sight: 6, trains: [Inf, Acv]),
-    (kind: ArcheryRange, age: 2, cost: (wood: 120, mineral: 40), size: 3, hp: 800, armor: 1, build_seconds: 25, sight: 6, trains: [Rng]),
-    (kind: Stable, age: 2, cost: (wood: 120, mineral: 60), size: 3, hp: 850, armor: 1, build_seconds: 25, sight: 6, trains: [Cav]),
+    (kind: Mine, age: 1, cost: (wood: 60), size: 2, hp: 350, build_seconds: 15, sight: 6, workers: 8, source: Deposits([Metal, Gold]), rail_boost: 20),
+    (kind: Barracks, age: 1, menu: Military, cost: (wood: 100), size: 3, hp: 900, armor: 1, build_seconds: 25, sight: 6, trains: [Inf, Acv]),
+    (kind: ArcheryRange, age: 2, menu: Military, cost: (wood: 120, mineral: 40), size: 3, hp: 800, armor: 1, build_seconds: 25, sight: 6, trains: [Rng]),
+    (kind: Stable, age: 2, menu: Military, cost: (wood: 120, mineral: 60), size: 3, hp: 850, armor: 1, build_seconds: 25, sight: 6, trains: [Cav], renamed: Some((8, "garage"))),
     (kind: Ranch, age: 2, cost: (wood: 80), size: 3, hp: 300, build_seconds: 15, sight: 4, workers: 5, source: Land(Food, Ranch)),
     (kind: Reservoir, age: 2, cost: (wood: 80, mineral: 60), size: 2, hp: 450, build_seconds: 20, sight: 4, boost: Some((land: Farm, radius: 6, percent: 10))),
-    (kind: Tower, age: 2, cost: (mineral: 100), size: 2, hp: 900, armor: 3, build_seconds: 25, sight: 10, attack: Some((attack: 14, cooldown: 12, range: 8000))),
-    (kind: Wall, age: 2, cost: (mineral: 5), size: 1, hp: 600, armor: 4, build_seconds: 4, sight: 2),
+    (kind: Tower, age: 2, menu: Military, cost: (mineral: 100), size: 2, hp: 900, armor: 3, build_seconds: 25, sight: 10, attack: Some((attack: 14, cooldown: 12, range: 8000))),
+    (kind: Wall, age: 2, menu: Military, cost: (mineral: 5), size: 1, hp: 600, armor: 4, build_seconds: 4, sight: 2, line: true),
     (kind: Market, age: 2, cost: (wood: 150), size: 3, hp: 700, build_seconds: 25, sight: 6),
     (kind: Plantation, age: 2, cost: (wood: 120), size: 3, hp: 300, build_seconds: 15, sight: 4, workers: 5, source: Land(Wealth, Plantation)),
     (kind: University, age: 3, cost: (wood: 200, wealth: 100), size: 3, hp: 900, build_seconds: 30, sight: 6, workers: 6, source: Indoor(Knowledge)),
-    (kind: SiegeWorkshop, age: 3, cost: (wood: 200, mineral: 150), size: 3, hp: 900, armor: 1, build_seconds: 30, sight: 6, trains: [Sge]),
+    (kind: SiegeWorkshop, age: 3, menu: Military, cost: (wood: 200, mineral: 150), size: 3, hp: 900, armor: 1, build_seconds: 30, sight: 6, trains: [Sge], renamed: Some((7, "artillery-factory"))),
     (kind: CultureHall, age: 3, cost: (wood: 150, wealth: 100), size: 3, hp: 800, build_seconds: 30, sight: 8, territory: 2),
+    (kind: Hospital, age: 4, menu: Military, cost: (wood: 150, wealth: 100), size: 3, hp: 800, build_seconds: 30, sight: 6, trains: [Sup], heal: Some((hp_per_second: 2, radius: 6))),
+    (kind: Fortress, age: 4, menu: Military, cost: (mineral: 500), size: 4, hp: 3200, armor: 5, build_seconds: 70, sight: 12, attack: Some((attack: 16, cooldown: 10, range: 9000)), hold: Some((capacity: 20, classes: [Inf, Acv])), territory: 3),
+    (kind: Factory, age: 7, menu: Industry, cost: (mineral: 400, wealth: 300), size: 4, hp: 1100, armor: 1, build_seconds: 45, sight: 6, trains: [Cav, Sge], machines: true, city_boost: Some((resources: [Wood, Mineral], percent: 20))),
+    (kind: Station, age: 7, menu: Industry, cost: (mineral: 150), size: 3, hp: 800, build_seconds: 30, sight: 6, track: true, hold: Some((capacity: 30, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ]))),
+    (kind: Rail, age: 7, menu: Industry, cost: (mineral: 4), size: 1, hp: 200, build_seconds: 2, sight: 1, track: true, open: true, line: true),
+    (kind: EnergyWell, age: 7, menu: Industry, cost: (mineral: 250), size: 2, hp: 500, build_seconds: 25, sight: 6, workers: 6, source: Deposits([Oil]), rail_boost: 20),
+    (kind: HydroPlant, age: 7, menu: Industry, cost: (mineral: 300), size: 3, hp: 700, build_seconds: 40, sight: 6, workers: 5, source: Indoor(Energy), beside: Some((terrain: [Riverbank, Shallow, Deep], radius: 2))),
+    (kind: GeothermalPlant, age: 8, menu: Industry, cost: (mineral: 400), size: 3, hp: 700, build_seconds: 40, sight: 6, workers: 5, source: Indoor(Energy), output: 120, beside: Some((terrain: [Mountain], radius: 3))),
+    (kind: NuclearPlant, age: 8, menu: Industry, cost: (mineral: 800), size: 4, hp: 1200, armor: 2, build_seconds: 60, sight: 6, workers: 6, source: Indoor(Energy), output: 150),
+    (kind: WindFarm, age: 9, menu: Industry, cost: (mineral: 350), size: 3, hp: 400, build_seconds: 30, sight: 6, workers: 3, source: Indoor(Energy), output: 130),
+    (kind: SolarFarm, age: 9, menu: Industry, cost: (mineral: 450), size: 3, hp: 400, build_seconds: 30, sight: 6, workers: 3, source: Indoor(Energy), output: 160),
+    (kind: FusionPlant, age: 10, menu: Industry, cost: (mineral: 800), size: 4, hp: 1200, armor: 2, build_seconds: 60, sight: 6, workers: 6, source: Indoor(Energy), output: 220),
+    (kind: Trench, age: 8, menu: Military, cost: (mineral: 30), size: 1, hp: 300, armor: 4, build_seconds: 6, sight: 2, open: true, line: true, cover: Some((classes: [Inf, Acv, Rng], percent: 30))),
+    (kind: Bunker, age: 8, menu: Military, cost: (mineral: 200), size: 2, hp: 1100, armor: 5, build_seconds: 30, sight: 9, attack: Some((attack: 14, cooldown: 8, range: 7000)), hold: Some((capacity: 10, classes: [Inf, Acv, Rng]))),
 ]

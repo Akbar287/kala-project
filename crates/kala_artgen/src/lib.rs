@@ -7,22 +7,32 @@ mod png;
 mod raster;
 mod recipe;
 mod rig;
+mod style;
 
 use kala_data::{
-    ArtPack, BuildingKind, GameData, Image, ModelArt, POSE_TEXELS, SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES,
+    ArtPack, BuildingKind, Clip, GameData, Image, ModelArt, POSE_TEXELS, SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES,
     SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, UnitClass,
 };
 use math::{Mat, half};
 use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
 use raster::{Shot, draw};
 pub use recipe::Recipes;
-use recipe::{Rig, Shape};
+use recipe::{Rig, Shape, StillRecipe, Vec3};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 
 /// Berkas resep yang dibaca dari `assets/art/`.
-pub const FILES: [&str; 8] =
-    ["palette.ron", "players.ron", "rigs.ron", "parts.ron", "units.ron", "buildings.ron", "props.ron", "icons.ron"];
+pub const FILES: [&str; 9] = [
+    "palette.ron",
+    "players.ron",
+    "rigs.ron",
+    "parts.ron",
+    "units.ron",
+    "buildings.ron",
+    "props.ron",
+    "icons.ron",
+    "styles.ron",
+];
 
 /// Batas segitiga per tingkat detail (`SENI-8`).
 const TRIANGLES: [usize; 2] = [900, 300];
@@ -30,7 +40,7 @@ const TRIANGLES: [usize; 2] = [900, 300];
 const TEAM_SHARE: f32 = 15.0;
 const SPRITE_SIZE: u16 = 40;
 const ICON_SIZE: u16 = 96;
-const ICON_COLUMNS: u16 = 8;
+const ICON_COLUMNS: u16 = 16;
 /// Kemiringan kamera permainan, dalam derajat. Sama dengan `PITCH` di renderer.
 const GAME_PITCH: f32 = 54.4;
 
@@ -62,6 +72,7 @@ pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) 
         buildings: parse(FILES[5], &texts[5])?,
         props: parse(FILES[6], &texts[6])?,
         icons: parse(FILES[7], &texts[7])?,
+        styles: parse(FILES[8], &texts[8])?,
     })
 }
 
@@ -116,7 +127,18 @@ impl Recipes {
     ) -> Result<(ModelArt, Faces), ArtError> {
         let mut meshes = Vec::new();
         for (level, limit) in TRIANGLES.into_iter().enumerate() {
-            let faces = self.faces(&id, shapes.clone(), rig.map(|(_, rig)| rig), level == 1)?;
+            let rig = rig.map(|(_, rig)| rig);
+            let mut faces = self.faces(&id, shapes.clone(), rig, level == 1)?;
+            if level == 1 && faces.triangles() > limit {
+                // Dari jauh, bentuk terkecil yang pertama hilang dari pandangan.
+                let mut kept: Vec<&Shape> = shapes.clone().filter(|shape| !shape.fine).collect();
+                let area = |[x, y, z]: Vec3| x * y + y * z + z * x;
+                while faces.triangles() > limit && kept.len() > 1 {
+                    let least = (0..kept.len()).min_by(|a, b| area(kept[*a].size).total_cmp(&area(kept[*b].size)));
+                    kept.remove(least.expect("daftar berisi"));
+                    faces = self.faces(&id, kept.iter().copied(), rig, true)?;
+                }
+            }
             let count = faces.triangles();
             if count == 0 || count > limit {
                 return Err(ArtError::new(&id, format!("tingkat {level} punya {count} segitiga, batasnya {limit}")));
@@ -134,6 +156,38 @@ impl Recipes {
             span: 0,
         };
         Ok((art, meshes.swap_remove(0)))
+    }
+
+    /// Semua resep yang melewati batas, sekaligus. `build` berhenti di masalah pertama.
+    pub fn problems(&self, data: &GameData) -> Vec<ArtError> {
+        let mut found = Vec::new();
+        for unit in data.units.iter().filter(|unit| unit.offered) {
+            let Some(recipe) = self.units.iter().find(|recipe| recipe.id == unit.id) else {
+                found.push(ArtError::new(&unit.id, "unit ini belum punya resep"));
+                continue;
+            };
+            let rig = self.rigs.iter().find(|rig| rig.id == recipe.rig);
+            let made = self
+                .layers(&recipe.id, &recipe.parts)
+                .and_then(|shapes| self.model(unit.id.clone(), shapes.iter().copied(), rig.map(|rig| (0, rig))));
+            match made {
+                Ok((_, faces)) if faces.team_share() < TEAM_SHARE => {
+                    let share = faces.team_share();
+                    found.push(ArtError::new(&unit.id, format!("hanya {share:.0}% berwarna pemain")));
+                }
+                Ok(_) => {}
+                Err(error) => found.push(error),
+            }
+        }
+        for recipe in &self.buildings {
+            for (style, shapes) in self.styled(recipe).into_iter().flatten() {
+                found.extend(self.model(format!("{} gaya {style}", recipe.id), shapes.iter(), None).err());
+            }
+        }
+        for recipe in self.props.iter().chain(&self.icons) {
+            found.extend(self.model(recipe.id.clone(), recipe.shapes.iter(), None).err());
+        }
+        found
     }
 
     /// Membuat paket seni lengkap untuk semua yang bisa muncul di permainan.
@@ -184,11 +238,13 @@ impl Recipes {
         for kind in BuildingKind::ALL {
             let recipe = self.buildings.iter().find(|recipe| recipe.id == kind.id());
             let recipe = recipe.ok_or_else(|| ArtError::new(kind.id(), "bangunan ini belum punya resep"))?;
-            let id = format!("building-{}", kind.id());
-            let (art, faces) = self.model(id.clone(), recipe.shapes.iter(), None)?;
-            let shot = Shot::framed(&faces, &[], 38.0, 30.0, 1.06);
-            icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
-            models.push(art);
+            for (style, shapes) in self.styled(recipe)? {
+                let id = kala_data::building_model(kind, style);
+                let (art, faces) = self.model(id.clone(), shapes.iter(), None)?;
+                let shot = Shot::framed(&faces, &[], 38.0, 30.0, 1.06);
+                icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
+                models.push(art);
+            }
         }
         for recipe in &self.props {
             models.push(self.model(format!("prop-{}", recipe.id), recipe.shapes.iter(), None)?.0);
@@ -200,7 +256,7 @@ impl Recipes {
         }
         let needed = data.techs.iter().filter(|tech| tech.offered).map(|tech| format!("tech-{}", tech.id));
         let ages = data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id));
-        let goods = kala_data::Resource::ALL.into_iter().take(5).map(|good| good.id().to_owned());
+        let goods = kala_data::Resource::ALL.map(|good| good.id().to_owned());
         if let Some(missing) =
             needed.chain(ages).chain(goods).find(|wanted| !icons.iter().any(|(name, _)| name == wanted))
         {
@@ -216,7 +272,33 @@ impl Recipes {
             icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons.iter().map(|(_, cell)| cell.clone()).collect::<Vec<_>>()),
             icon_names: icons.into_iter().map(|(name, _)| name).collect(),
             players: self.players.clone(),
+            styles: self.styles.iter().map(|style| style.age).collect(),
         })
+    }
+
+    /// Semua gaya satu bangunan, mulai dari gaya resepnya (`ZMN-3`).
+    fn styled(&self, recipe: &StillRecipe) -> Result<Vec<(usize, Vec<Shape>)>, ArtError> {
+        if recipe.style >= self.styles.len() {
+            return Err(ArtError::new(&recipe.id, format!("gaya {} tidak ada", recipe.style)));
+        }
+        // Bentuk yang ditulis sendiri untuk satu gaya tetap mendapat jendela gaya itu.
+        let glazed = |shapes: &[Shape], index: usize| {
+            let mut shapes = shapes.to_vec();
+            shapes.extend(style::windows(&shapes, &self.styles[index]));
+            shapes
+        };
+        let mut out = vec![(recipe.style, glazed(&recipe.shapes, recipe.style))];
+        let mut base = &recipe.shapes;
+        for (index, style) in self.styles.iter().enumerate().skip(recipe.style + 1) {
+            let own = recipe.later.iter().find(|(wanted, _)| *wanted == index);
+            if let Some((_, shapes)) = own {
+                base = shapes;
+                out.push((index, glazed(shapes, index)));
+            } else {
+                out.push((index, style::restyle(base, style)));
+            }
+        }
+        Ok(out)
     }
 
     /// Bentuk semua bagian unit. Satu lapisan hanya boleh diisi satu bagian (`SENI-4`).
@@ -292,6 +374,40 @@ pub fn preview(image: &Image, team: u32) -> Vec<u8> {
         _ => [*r, *g, *b, 255],
     });
     png::encode(image.width(), image.height(), &pixels.collect::<Vec<u8>>())
+}
+
+/// Semua unit dalam pose diam dan menyerang, bersebelahan, untuk membandingkan siluetnya.
+pub fn unit_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError> {
+    let mut cells = Vec::new();
+    for recipe in &recipes.units {
+        let rig = recipes.rigs.iter().find(|rig| rig.id == recipe.rig);
+        let rig = rig.ok_or_else(|| ArtError::new(&recipe.id, "rangkanya tidak ada"))?;
+        let shapes = recipes.layers(&recipe.id, &recipe.parts)?;
+        let faces = recipes.faces(&recipe.id, shapes.into_iter(), Some(rig), false)?;
+        let clips = [rig.clips.first(), rig.clips.get(Clip::Shoot as usize)];
+        cells.extend(clips.into_iter().flatten().map(|clip| {
+            let shot = Shot { yaw: 48.0, pitch: 24.0, center: [0.0, 0.85, 0.0], span: 3.0 };
+            draw(&faces, &rig.pose(clip, 0.0), &shot, cell.into())
+        }));
+    }
+    Ok(sheet(cell, 12, &cells))
+}
+
+/// Tiap bangunan dalam semua gayanya, satu baris empat gaya. Gaya yang belum ada dikosongkan.
+pub fn building_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError> {
+    let mut cells = Vec::new();
+    for recipe in &recipes.buildings {
+        let styled = recipes.styled(recipe)?;
+        for style in 0..recipes.styles.len() {
+            let Some((_, shapes)) = styled.iter().find(|(known, _)| *known == style) else {
+                cells.push(vec![0; usize::from(cell) * usize::from(cell) * 4]);
+                continue;
+            };
+            let faces = recipes.faces(&recipe.id, shapes.iter(), None, false)?;
+            cells.push(draw(&faces, &[], &Shot::framed(&faces, &[], 38.0, 30.0, 1.06), cell.into()));
+        }
+    }
+    Ok(sheet(cell, 12, &cells))
 }
 
 /// Beberapa pose tiap klip satu unit, untuk memeriksa animasi dengan mata.

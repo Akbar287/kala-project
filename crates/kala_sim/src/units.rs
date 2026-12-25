@@ -108,6 +108,8 @@ columns! {
         owner: u8 = 0,
         x: i32 = 0,
         y: i32 = 0,
+        /// Tick sampai di stasiun tujuan, atau 0 kalau tidak sedang naik kereta.
+        ride: u32 = 0,
         face_x: i8 = 0,
         face_y: i8 = 127,
         hp: i32 = 1,

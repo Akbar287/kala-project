@@ -12,6 +12,8 @@ export interface Choice {
   rivals: number;
   /** Nomor ukuran peta. */
   map: number;
+  /** Zaman awal dan akhir, mulai dari 1 (`ZMN-5`). */
+  ages: [number, number];
 }
 
 export interface EndFacts {
@@ -48,10 +50,14 @@ function recall(key: string): string | null {
   }
 }
 
-function savedChoice(maps: number): Choice {
-  const [rivals = 1, map = 0] = (recall(CHOICE_KEY) ?? '').split(':').map(Number);
-  const valid = Number.isInteger(rivals) && rivals >= 1 && rivals <= MAX_RIVALS && map >= 0 && map < maps;
-  return valid ? { rivals, map } : { rivals: 1, map: 0 };
+function savedChoice(maps: number, lastAge: number): Choice {
+  const saved = (recall(CHOICE_KEY) ?? '').split(':').map(Number);
+  const pick = (index: number, least: number, most: number, fallback: number): number => {
+    const value = saved[index];
+    return value !== undefined && Number.isInteger(value) && value >= least && value <= most ? value : fallback;
+  };
+  const from = pick(2, 1, lastAge, 1);
+  return { rivals: pick(0, 1, MAX_RIVALS, 1), map: pick(1, 0, maps - 1, 0), ages: [from, pick(3, from, lastAge, lastAge)] };
 }
 
 export class Menu {
@@ -64,6 +70,8 @@ export class Menu {
 
   constructor(
     private readonly maps: readonly MapChoice[],
+    /** Kunci teks semua zaman, urut dari zaman 1. */
+    private readonly ages: readonly string[],
     private readonly actions: {
       play(choice: Choice): void;
       resume(): void;
@@ -73,7 +81,7 @@ export class Menu {
       translate(): void;
     },
   ) {
-    this.choice = savedChoice(maps.length);
+    this.choice = savedChoice(maps.length, ages.length);
     this.fitMap();
     this.textSize = Number(recall(TEXT_KEY)) || 100;
     this.applyTextSize();
@@ -125,7 +133,7 @@ export class Menu {
   private change(choice: Partial<Choice>): void {
     this.choice = { ...this.choice, ...choice };
     this.fitMap();
-    remember(CHOICE_KEY, `${this.choice.rivals}:${this.choice.map}`);
+    remember(CHOICE_KEY, [this.choice.rivals, this.choice.map, ...this.choice.ages].join(':'));
     this.drawStart();
   }
 
@@ -158,20 +166,42 @@ export class Menu {
   }
 
   private drawStart(): void {
-    const { rivals, map } = this.choice;
+    const { rivals, map, ages } = this.choice;
     const mark = make('h1', 'wordmark');
     mark.innerHTML = WORDMARK;
     mark.setAttribute('aria-label', 'Kala');
 
-    const step = (by: number, sign: string): HTMLButtonElement => {
-      const element = button('option step', () => this.change({ rivals: this.choice.rivals + by }), sign);
-      element.disabled = rivals + by < 1 || rivals + by > MAX_RIVALS;
-      return element;
+    /** Angka dengan tombol kurang dan tambah. Tombol yang melewati batas dimatikan. */
+    const stepper = (title: string, shown: string, allows: (by: number) => boolean, move: (by: number) => void) => {
+      const step = (by: number, sign: string): HTMLButtonElement => {
+        const element = button('option step', () => move(by), sign);
+        element.setAttribute('aria-label', `${title} ${sign}`);
+        element.disabled = !allows(by);
+        return element;
+      };
+      return make(
+        'fieldset', 'field', make('legend', '', title),
+        make('div', 'options', step(-1, '−'), make('output', '', shown), step(1, '+')),
+      );
     };
-    const count = make('output', '', text('menu-rivals-value', { count: rivals }));
-    const rivalField = make(
-      'fieldset', 'field', make('legend', '', text('menu-rivals')),
-      make('div', 'options', step(-1, '−'), count, step(1, '+')),
+    const rivalField = stepper(
+      text('menu-rivals'), text('menu-rivals-value', { count: rivals }),
+      (by) => rivals + by >= 1 && rivals + by <= MAX_RIVALS,
+      (by) => this.change({ rivals: rivals + by }),
+    );
+    const [from, to] = ages;
+    const ageField = make(
+      'div', 'pair',
+      stepper(
+        text('menu-from'), text(this.ages[from - 1] ?? ''),
+        (by) => from + by >= 1 && from + by <= to,
+        (by) => this.change({ ages: [from + by, to] }),
+      ),
+      stepper(
+        text('menu-to'), text(this.ages[to - 1] ?? ''),
+        (by) => to + by >= from && to + by <= this.ages.length,
+        (by) => this.change({ ages: [from, to + by] }),
+      ),
     );
     const sizes = this.maps.map((choice, index) => {
       const element = button(
@@ -189,11 +219,13 @@ export class Menu {
     );
     const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
     const foot = make('div', 'foot', this.languageButton());
-    const focused = this.start.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
-    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, mapField, play, foot);
+    const nameOf = (item: Element | null | undefined): string | null | undefined =>
+      item?.getAttribute('aria-label') ?? item?.textContent;
+    const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
+    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, mapField, play, foot);
     // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
     if (focused) {
-      [...this.start.querySelectorAll('button')].find((item) => item.textContent === focused && !item.disabled)?.focus();
+      [...this.start.querySelectorAll('button')].find((item) => nameOf(item) === focused && !item.disabled)?.focus();
     }
   }
 

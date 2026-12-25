@@ -96,7 +96,12 @@ impl World {
     fn order_unload(&mut self, player: u8, from: &[EntityId], (x, y): (i32, i32)) {
         let at = self.map.cell_at(x, y).map(|_| (x, y));
         for id in from.iter().filter(|id| self.owner_of(id.0) == Some(player)).copied().collect::<Vec<_>>() {
-            self.unload(id, at.filter(|_| !id.is_building()));
+            if let Some(at) = at.filter(|_| id.is_building()) {
+                // Bangunan tidak bisa menurunkan di tempat jauh, kecuali lewat rel ke stasiun lain.
+                self.depart(id, at);
+            } else {
+                self.unload(id, at);
+            }
         }
     }
 

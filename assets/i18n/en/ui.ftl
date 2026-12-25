@@ -15,12 +15,14 @@ error-gpu = This browser offers neither WebGPU nor WebGL2. Update the browser, o
 error-start = Part of the game failed to load. Check your connection, then reload the page.
 
 # Start menu
-menu-tagline = From the Stone Age to the Classical Age. Build your city, then take theirs.
+menu-tagline = From the Stone Age to the AI Age. Build your city, then take theirs.
 menu-rivals = Rivals
 menu-rivals-value = { $count ->
     [one] { $count } bot, Easy level
    *[other] { $count } bots, Easy level
 }
+menu-from = Start in
+menu-to = Play until
 menu-map = Map size
 map-small = Small
 map-medium = Medium
@@ -90,6 +92,7 @@ group-label = Group { $number }
 # Command buttons
 menu-economy = Economy buildings
 menu-military = Military buildings
+menu-industry = Industry buildings
 menu-back = Back
 menu-more = More
 menu-focus = City focus

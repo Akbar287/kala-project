@@ -31,8 +31,8 @@ export class Match implements Controls, Listener {
   private groups: number[][] = Array.from({ length: 9 }, () => []);
   private mode: Mode | undefined;
   private ghost: [number, number] | undefined;
-  /** Petak tembok terakhir selama tarikan ini. */
-  private lastWall: [number, number] | undefined;
+  /** Petak terakhir selama tarikan ini, untuk tembok, rel, dan parit. */
+  private lastCell: [number, number] | undefined;
   /** Tempat yang sudah diklik dan menunggu jawaban worker, dengan pilihan antreannya. */
   private readonly asked = new Map<string, { queued: boolean; keep: boolean }>();
   private queueNext = false;
@@ -105,8 +105,8 @@ export class Match implements Controls, Listener {
 
   select(at: Point, add: boolean, same: boolean): void {
     if (this.mode) {
-      // Tembok sudah didirikan saat tombol ditekan, supaya bisa ditarik berderet.
-      if (!this.isWall) this.use(at, add);
+      // Tembok, rel, dan parit sudah didirikan saat tombol ditekan, supaya bisa ditarik berderet.
+      if (!this.isLine) this.use(at, add);
       return;
     }
     const id = this.session.client.pick(at.x, at.y);
@@ -172,7 +172,7 @@ export class Match implements Controls, Listener {
     const active = this.mode !== undefined;
     this.mode = undefined;
     this.ghost = undefined;
-    this.lastWall = undefined;
+    this.lastCell = undefined;
     this.asked.clear();
     this.session.client.hide_ghost();
     this.hud.setMode();
@@ -183,7 +183,7 @@ export class Match implements Controls, Listener {
     return this.mode !== undefined;
   }
 
-  private get isWall(): boolean {
+  private get isLine(): boolean {
     return this.mode?.build?.[1] === 1;
   }
 
@@ -235,7 +235,7 @@ export class Match implements Controls, Listener {
 
   tap(at: Point, same: boolean): void {
     if (this.mode) {
-      if (this.isWall) this.use(at, true);
+      if (this.isLine) this.use(at, true);
       else this.use(at, false);
       return;
     }
@@ -262,16 +262,16 @@ export class Match implements Controls, Listener {
       this.ghost = [x, y];
       this.session.askGhost(kind, x, y);
     }
-    if (!this.isWall) return;
+    if (!this.isLine) return;
     if (!pressed) {
-      this.lastWall = undefined;
+      this.lastCell = undefined;
       return;
     }
     // Mouse yang cepat melompati petak, jadi celahnya diisi supaya temboknya tidak berlubang.
-    const from = this.lastWall;
+    const from = this.lastCell;
     const cells = from ? lineOfCells(from, [x, y]) : [[x, y] as const];
     for (const [cellX, cellY] of cells) this.askToBuild(kind, cellX, cellY, true);
-    this.lastWall = [x, y];
+    this.lastCell = [x, y];
   }
 
   /** Jawaban worker: boleh atau tidaknya bangunan berdiri di petak yang ditunjuk. */
@@ -285,7 +285,7 @@ export class Match implements Controls, Listener {
     this.asked.delete(place);
     if (!allowed) {
       // Mode tetap aktif supaya pemain bisa langsung memilih tempat lain.
-      if (!this.isWall) this.hud.refuse();
+      if (!this.isLine) this.hud.refuse();
       return;
     }
     this.session.point('build', x * TILE, y * TILE, 0, wish.queued || mode.used, kind);

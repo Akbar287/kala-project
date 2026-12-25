@@ -1,6 +1,6 @@
-// Biaya naik zaman §3.2 dan angka per zaman §3.4. M1 membuka zaman 1 sampai 3.
+// Biaya naik zaman §3.2 dan angka per zaman §3.4.
 (
-    max_age: 3,
+    max_age: 10,
     ages: [
         (id: "stone", worker_rate: 30, commerce_cap: 180, population_cap: 30, city_limit: 1, power: 1000, unit_cost: 1000),
         (id: "bronze", cost: (food: 200, wood: 100), research_seconds: 30, worker_rate: 33, commerce_cap: 350, population_cap: 50, city_limit: 1, power: 1180, unit_cost: 1120),

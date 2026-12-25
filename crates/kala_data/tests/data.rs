@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used)]
 //! Isi `assets/data/` dibandingkan dengan tabel di spesifikasi.
 
-use kala_data::{BuildingKind, Cost, DataError, GameData, Resource, Sources, UnitClass};
+use kala_data::{BuildingKind, Cost, DataError, GameData, Resource, Source, Sources, UnitClass};
 
 /// Mengubah satu file RON dan mengembalikan alasan penolakannya.
 fn rejected(file: &str, from: &str, to: &str) -> String {
@@ -31,6 +31,9 @@ fn data_3_validator_rejects_bad_content() {
     assert!(rejected("buildings.ron", "kind: House", "kind: Farm").contains("lebih dari sekali"));
     assert!(rejected("buildings.ron", "trains: [Sge]", "trains: [Nav]").contains("Nav"));
     assert!(rejected("matrix.ron", "(Sge, (95", "(Nav, (95").contains("Sge"));
+    assert!(rejected("matrix.ron", "(9, [", "(2, [").contains("urut"));
+    assert!(rejected("units.ron", "replaces: \"healer\"", "replaces: \"wizard\"").contains("wizard"));
+    assert!(rejected("units.ron", "(range: 3000)", "(range: 90000)").contains("grenadier"));
     assert!(rejected("techs.ron", "Gather(", "Unknown(").contains("techs.ron"));
     assert!(rejected("techs.ron", "food: 30", "food: 31").contains("EKO-22"));
     assert!(rejected("rules.ron", "queue_limit: 10", "queue_limit: 0").contains("queue_limit"));
@@ -57,7 +60,7 @@ fn tmp_1_class_stats_follow_table_5_2() {
 #[test]
 fn tmp_2_matrix_follows_table_5_3() {
     let matrix = GameData::shipped().matrix;
-    let rows = UnitClass::LAND.map(|a| UnitClass::LAND.map(|b| matrix.versus_unit(a, b)));
+    let rows = UnitClass::LAND.map(|a| UnitClass::LAND.map(|b| matrix.versus_unit(3, a, b)));
     let expected = [
         [100, 95, 110, 75, 160],
         [90, 100, 65, 155, 185],
@@ -66,7 +69,7 @@ fn tmp_2_matrix_follows_table_5_3() {
         [95, 95, 95, 55, 100],
     ];
     assert_eq!(rows, expected);
-    assert_eq!(UnitClass::LAND.map(|class| matrix.versus_building(class)), [60, 40, 20, 40, 400]);
+    assert_eq!(UnitClass::LAND.map(|class| matrix.versus_building(3, class)), [60, 40, 20, 40, 400]);
 }
 
 #[test]
@@ -111,11 +114,38 @@ fn eko_5_building_costs_follow_table_4_5() {
         (BuildingKind::Plantation, 2, (0, 120, 0, 0)),
         (BuildingKind::University, 3, (0, 200, 0, 100)),
         (BuildingKind::SiegeWorkshop, 3, (0, 200, 150, 0)),
+        (BuildingKind::CultureHall, 3, (0, 150, 0, 100)),
+        (BuildingKind::Hospital, 4, (0, 150, 0, 100)),
+        (BuildingKind::Fortress, 4, (0, 0, 500, 0)),
+        (BuildingKind::Factory, 7, (0, 0, 400, 300)),
+        (BuildingKind::Station, 7, (0, 0, 150, 0)),
+        (BuildingKind::Rail, 7, (0, 0, 4, 0)),
+        (BuildingKind::EnergyWell, 7, (0, 0, 250, 0)),
+        (BuildingKind::Trench, 8, (0, 0, 30, 0)),
+        (BuildingKind::Bunker, 8, (0, 0, 200, 0)),
     ];
     for (kind, age, (food, wood, mineral, wealth)) in expected {
         let building = data.building(kind).unwrap();
         assert_eq!(building.age, age, "{kind:?}");
         assert_eq!(building.cost, Cost { food, wood, mineral, wealth, ..Cost::default() }, "{kind:?}");
+    }
+}
+
+#[test]
+fn eko_5_power_plants_open_and_cost_as_in_table_4_5() {
+    let data = GameData::shipped();
+    let plants = [
+        (BuildingKind::HydroPlant, 7),
+        (BuildingKind::GeothermalPlant, 8),
+        (BuildingKind::NuclearPlant, 8),
+        (BuildingKind::WindFarm, 9),
+        (BuildingKind::SolarFarm, 9),
+        (BuildingKind::FusionPlant, 10),
+    ];
+    for (kind, age) in plants {
+        let plant = data.building(kind).unwrap();
+        assert_eq!((plant.age, plant.source == Source::Indoor(Resource::Energy)), (age, true), "{kind:?}");
+        assert!((300..=800).contains(&plant.cost.mineral) && plant.cost.total() == plant.cost.mineral, "{kind:?}");
     }
 }
 

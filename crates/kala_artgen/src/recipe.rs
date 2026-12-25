@@ -113,6 +113,13 @@ pub struct Rig {
     /// Urutannya mengikuti `Clip` di `kala_data`.
     #[serde(default)]
     pub clips: Vec<ClipRecipe>,
+    /// Tulang rangka salinan yang tidak ikut bergerak saat diam, berjalan, dan berlari. Untuk tangan
+    /// yang memegang senapan.
+    #[serde(default)]
+    pub still: Vec<String>,
+    /// Klip rangka salinan yang diganti, menurut nomornya.
+    #[serde(default)]
+    pub swap: Vec<(usize, ClipRecipe)>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -137,6 +144,51 @@ pub struct UnitRecipe {
 pub struct StillRecipe {
     pub id: String,
     pub shapes: Vec<Shape>,
+    /// Nomor gaya resep ini di `styles.ron`, untuk bangunan yang baru terbuka belakangan.
+    #[serde(default)]
+    pub style: usize,
+    /// Bentuk sendiri untuk gaya tertentu. Gaya lain diturunkan dari yang terdekat sebelumnya.
+    #[serde(default)]
+    pub later: Vec<(usize, Vec<Shape>)>,
+}
+
+/// Satu gaya bangunan (`ZMN-3`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Style {
+    /// Zaman pertama yang memakainya.
+    pub age: u8,
+    /// Warna lama dan penggantinya.
+    #[serde(default)]
+    pub paints: Vec<(String, String)>,
+    /// Bahan atap yang bentuknya ikut berubah.
+    #[serde(default)]
+    pub roofs: Vec<String>,
+    /// Tinggi atap dibanding resepnya.
+    #[serde(default = "one")]
+    pub pitch: f32,
+    /// Atap pelana menjadi datar.
+    #[serde(default)]
+    pub flat: bool,
+    /// Bahan dinding yang diberi jendela.
+    #[serde(default)]
+    pub walls: Vec<String>,
+    #[serde(default)]
+    pub window: String,
+    #[serde(default = "one")]
+    pub spacing: f32,
+    /// Jendela menerus mengelilingi dinding.
+    #[serde(default)]
+    pub band: bool,
+    /// Benda di atas atap terbesar. Letak x dan z dalam bagian setengah atap.
+    #[serde(default)]
+    pub extras: Vec<Shape>,
+}
+
+impl Style {
+    pub fn roofed(&self, paint: &str) -> bool {
+        self.roofs.iter().any(|known| known == paint)
+    }
 }
 
 /// Semua resep seni.
@@ -149,6 +201,7 @@ pub struct Recipes {
     pub units: Vec<UnitRecipe>,
     pub buildings: Vec<StillRecipe>,
     pub props: Vec<StillRecipe>,
+    pub styles: Vec<Style>,
     /// Benda kecil yang hanya tampil sebagai ikon.
     pub icons: Vec<StillRecipe>,
 }
@@ -166,8 +219,18 @@ pub fn derive(rigs: Vec<Rig>) -> Result<Vec<Rig>, ArtError> {
         if !rig.base.is_empty() {
             let base = done.iter().find(|known| known.id == rig.base);
             let base = base.ok_or_else(|| ArtError::new(&rig.id, format!("rangka {} belum ada", rig.base)))?;
+            let own = std::mem::take(&mut rig.rest);
             (rig.bones, rig.rest, rig.clips) = (base.bones.clone(), base.rest.clone(), base.clips.clone());
+            rig.rest.retain(|(bone, _)| own.iter().all(|(other, _)| other != bone));
+            rig.rest.extend(own);
             rig.stride = base.stride;
+            for clip in rig.clips.iter_mut().take(3) {
+                clip.tracks.retain(|track| !rig.still.contains(&track.bone));
+            }
+            for (index, clip) in &rig.swap {
+                let slot = rig.clips.get_mut(*index);
+                *slot.ok_or_else(|| ArtError::new(&rig.id, format!("klip {index} tidak ada")))? = clip.clone();
+            }
         }
         for (id, at) in &rig.moved {
             let bone = rig.bones.iter_mut().find(|bone| bone.id == *id);

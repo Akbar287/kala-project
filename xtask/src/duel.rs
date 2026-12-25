@@ -1,28 +1,118 @@
-//! Kalibrasi duel `UJI-3`: hasil sepuluh duel dibandingkan dengan §5.3.
+//! Kalibrasi duel `UJI-3`: hasil sepuluh duel dibandingkan dengan §5.3, di zaman 3 dan di setiap era
+//! senjata sesudahnya.
 //!
-//! Pencariannya hanya mengubah ukuran badan, yang tidak disebut di spesifikasi. Hasilnya dicetak;
-//! `units.ron` diubah oleh orang, bukan oleh perintah ini.
+//! `--search` hanya mengubah ukuran badan, yang tidak disebut di spesifikasi. `--tune` mencari pengganda
+//! matriks satu era. Hasilnya dicetak; berkas data diubah oleh orang, bukan oleh perintah ini.
 
 use crate::assets;
 use crate::shell::Result;
-use kala_data::{GameData, UnitClass};
-use kala_sim::{DUELS, Pcg32, duel};
+use kala_data::{GameData, Matrix, UnitClass};
+use kala_sim::{DUEL_AGE, DUELS, Pcg32, duel};
 use std::time::{Duration, Instant};
 
 const TOLERANCE: i32 = 10;
 
+/// Zaman yang diperiksa. Zaman 1 dan 2 belum punya semua kelas.
+const AGES: std::ops::RangeInclusive<u8> = DUEL_AGE..=GameData::AGES;
+
 pub fn run() -> Result {
-    let results = all_duels(&assets::game_data()?);
-    println!("Sisa pasukan pertama dikurangi pasukan kedua, dalam persen:");
-    for ((a, b, want), got) in DUELS.iter().zip(results) {
-        let verdict = if (want - got).abs() > TOLERANCE { "DI LUAR" } else { "cocok" };
-        println!("  {a:?} lawan {b:?}: {got:>4}, §5.3 meminta {want:>4}  {verdict}");
+    let data = assets::game_data()?;
+    let results: Vec<[i32; DUELS.len()]> = std::thread::scope(|scope| {
+        let runs: Vec<_> = AGES
+            .map(|age| {
+                let data = &data;
+                scope.spawn(move || all_duels(data, age))
+            })
+            .collect();
+        runs.into_iter().map(|run| run.join().expect("duel tidak boleh panic")).collect()
+    });
+    println!("Sisa pasukan pertama dikurangi pasukan kedua, dalam persen. Kolomnya zaman 3 sampai 10.");
+    let mut worst = 0;
+    for (index, (a, b, want)) in DUELS.iter().enumerate() {
+        let row: Vec<i32> = results.iter().map(|results| results[index]).collect();
+        worst = row.iter().map(|got| (want - got).abs()).fold(worst, i32::max);
+        let shown: Vec<String> = row.iter().map(|got| format!("{got:>4}")).collect();
+        println!("  {a:?} lawan {b:?}: §5.3 meminta {want:>4}, hasilnya {}", shown.join(" "));
     }
-    if distance(&results).0 > TOLERANCE { Err("UJI-3 belum lolos".into()) } else { Ok(()) }
+    println!("Selisih terbesar {worst} poin, batasnya {TOLERANCE}.");
+    if worst > TOLERANCE { Err("UJI-3 belum lolos".into()) } else { Ok(()) }
 }
 
-fn all_duels(data: &GameData) -> [i32; DUELS.len()] {
-    DUELS.map(|(a, b, _)| duel(data, a, b))
+fn all_duels(data: &GameData, age: u8) -> [i32; DUELS.len()] {
+    DUELS.map(|(a, b, _)| duel(data, age, a, b))
+}
+
+/// Mencari pengganda untuk satu era, misalnya `8-10`. Tiap duel hanya bergantung pada dua angka di
+/// matriks, jadi sepuluh duel dicari sendiri-sendiri: yang satu dinaikkan sebesar yang lain diturunkan.
+pub fn tune(era: &str) -> Result {
+    let (first, last) = era.split_once('-').unwrap_or((era, era));
+    let era: Vec<u8> = (first.parse()?..=last.parse()?).collect();
+    let data = assets::game_data()?;
+    let found: Vec<_> = std::thread::scope(|scope| {
+        let (data, era) = (&data, &era);
+        let runs = DUELS.map(|(a, b, want)| scope.spawn(move || tune_pair(data, era, (a, b), want)));
+        runs.into_iter().map(|run| run.join().expect("duel tidak boleh panic")).collect()
+    });
+    let mut tuned = data;
+    for ((a, b, want), (ours, theirs, results)) in DUELS.into_iter().zip(found) {
+        println!("  {a:?} lawan {b:?}: {ours} dan {theirs}, hasil {results:?}, diminta {want}");
+        tuned = with_pair(&tuned, era[0], (a, b, ours), (b, a, theirs));
+    }
+    println!("        ({}, [", era[0]);
+    for (class, row) in tuned.matrix.eras.last().map(|(_, rows)| rows).into_iter().flatten() {
+        println!("            ({class:?}, {}),", format!("{row:?}").replace('[', "(").replace(']', ")"));
+    }
+    println!("        ]),");
+    Ok(())
+}
+
+fn tune_pair(data: &GameData, era: &[u8], (a, b): (UnitClass, UnitClass), want: i32) -> (i32, i32, Vec<i32>) {
+    let (ours, theirs) = (data.matrix.versus_unit(era[0], a, b), data.matrix.versus_unit(era[0], b, a));
+    // Dari 0,4 sampai 2,5 kali, langkahnya 2%.
+    let attempt = |up: i32, down: i32| {
+        let scaled = |base: i32, step: i32| (f64::from(base) * 1.02_f64.powi(step)).round() as i32;
+        let (ours, theirs) = (scaled(ours, up), scaled(theirs, down));
+        let tried = with_pair(data, era[0], (a, b, ours), (b, a, theirs));
+        (ours, theirs, era.iter().map(|age| duel(&tried, *age, a, b)).collect())
+    };
+    let steps: Vec<(i32, i32, Vec<i32>)> = (-46..=46).map(|step| attempt(step, -step)).collect();
+    let worst = |results: &[i32]| results.iter().map(|got| (got - want).abs()).max().unwrap_or(0);
+    let gap = |index: usize| worst(&steps[index].2);
+    // Yang tetangganya juga cocok lebih tahan terhadap perubahan kecil.
+    let best = (1..steps.len() - 1)
+        .min_by_key(|index| (gap(*index) * 3 + gap(index - 1) + gap(index + 1), index.abs_diff(steps.len() / 2)));
+    let best = steps[best.unwrap_or(0)].clone();
+    if worst(&best.2) <= TOLERANCE {
+        return best;
+    }
+    // Kadang satu arah saja tidak cukup, misalnya karena percikan. Keduanya diubah sendiri-sendiri.
+    let grid = (-40..=40_i32).step_by(4).flat_map(|up| (-40..=40_i32).step_by(4).map(move |down| (up, down)));
+    let tries = grid.map(|(up, down)| (up.abs().max(down.abs()), attempt(up, down)));
+    tries.min_by_key(|(away, tried)| (worst(&tried.2), *away)).map_or(best, |(_, tried)| tried)
+}
+
+type Entry = (UnitClass, UnitClass, i32);
+
+/// Matriks yang sama, dengan dua angka diganti untuk unit yang lahir sejak zaman ini.
+fn with_pair(data: &GameData, age: u8, first: Entry, second: Entry) -> GameData {
+    let mut data = data.clone();
+    let rows = Matrix::COLUMNS.map(|class| {
+        let mut row = std::array::from_fn(|column| match Matrix::COLUMNS.get(column) {
+            Some(target) => data.matrix.versus_unit(age, class, *target),
+            None => data.matrix.versus_building(age, class),
+        });
+        for (attacker, target, value) in [first, second] {
+            if let Some(column) =
+                Matrix::COLUMNS.iter().position(|other| *other == target).filter(|_| attacker == class)
+            {
+                row[column] = value;
+            }
+        }
+        (class, row)
+    });
+    data.matrix.eras.retain(|(from, _)| *from < age);
+    data.matrix.eras.push((age, rows.into()));
+    data
 }
 
 /// Selisih terbesar, lalu jumlah kuadrat selisih untuk membedakan calon yang setara.
@@ -63,7 +153,7 @@ pub fn search(seconds: &str) -> Result {
             "selisih terbesar {:>2}, jumlah kuadrat {:>4}  {radii:?}  {:?}",
             score.0,
             score.1,
-            all_duels(&with_radii(&data, *radii))
+            all_duels(&with_radii(&data, *radii), DUEL_AGE)
         );
     }
     Ok(())
@@ -77,7 +167,7 @@ fn climb(data: &GameData, seed: u64, start: Instant, limit: Duration) -> Vec<((i
     while start.elapsed() < limit {
         let mut pick = |(low, high): (i32, i32)| low + rng.below((high - low).cast_unsigned() / 10).cast_signed() * 10;
         let mut radii = ranges.map(&mut pick);
-        let mut score = distance(&all_duels(&with_radii(data, radii)));
+        let mut score = distance(&all_duels(&with_radii(data, radii), DUEL_AGE));
         let mut idle = 0;
         while idle < 40 && start.elapsed() < limit {
             let mut next = radii;
@@ -86,7 +176,7 @@ fn climb(data: &GameData, seed: u64, start: Instant, limit: Duration) -> Vec<((i
                     *value = (*value + rng.below(9).cast_signed() * 10 - 40).clamp(low, high);
                 }
             }
-            let candidate = distance(&all_duels(&with_radii(data, next)));
+            let candidate = distance(&all_duels(&with_radii(data, next), DUEL_AGE));
             idle += 1;
             if candidate < score {
                 (score, radii, idle) = (candidate, next, 0);

@@ -16,6 +16,8 @@ pub struct Player {
     pub(crate) raw_income: [i32; Resource::COUNT],
     pub(crate) income: [i32; Resource::COUNT],
     pub(crate) age: u8,
+    /// Tick naik zaman yang terakhir, atau 0 kalau belum pernah (`ZMN-3`).
+    pub(crate) aged: u32,
     /// Riset yang dimiliki, satu bit per nomor riset.
     pub(crate) techs: u32,
     /// Zaman lini unit yang dilatih tiap kelas, atau 0 kalau kelasnya belum terbuka (`ZMN-2`).
@@ -39,6 +41,7 @@ impl Player {
             raw_income: [0; Resource::COUNT],
             income: [0; Resource::COUNT],
             age: 1,
+            aged: 0,
             techs: 0,
             lines: [0; UnitClass::COUNT],
             prices: [BASE_PRICE; Resource::COUNT],
@@ -134,6 +137,7 @@ impl Player {
         self.prices.iter().for_each(|value| hasher.word(value.cast_unsigned()));
         self.lines.iter().for_each(|value| hasher.word(u32::from(*value)));
         hasher.word(u32::from(self.age) | (u32::from(self.defeated) << 8));
+        hasher.word(self.aged);
         hasher.word(self.techs);
         hasher.word(self.policy.map_or(0, |policy| policy as u32 + 1));
         hasher.word(self.policy_until);

@@ -24,12 +24,13 @@ impl Scene {
 
     fn building_at(&self, camera: &Camera, x: f32, y: f32) -> Option<&BuildingView> {
         self.snapshot().buildings.iter().find(|building| {
-            let look = &self.looks().buildings[usize::from(building.kind)];
+            let size = self.looks().buildings[usize::from(building.kind)].size;
+            let Some((_, height)) = self.looks().building(building.kind, building.age) else { return false };
             let (left, top) = (f32::from(building.x), f32::from(building.y));
             // Dinding menutupi petak di belakangnya, jadi beberapa ketinggian ikut diperiksa.
             [0.0, 0.35, 0.7].into_iter().any(|part| {
-                let at = camera.plane_at(x, y, look.height.min(2.6) * part);
-                at.is_some_and(|[x, y]| x >= left && x <= left + look.size && y >= top && y <= top + look.size)
+                let at = camera.plane_at(x, y, height.min(2.6) * part);
+                at.is_some_and(|[x, y]| x >= left && x <= left + size && y >= top && y <= top + size)
             })
         })
     }

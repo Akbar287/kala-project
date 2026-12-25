@@ -5,13 +5,15 @@ mod map;
 mod rules;
 mod unit;
 
-pub use building::{BuildingAttack, BuildingDef, BuildingKind, FieldBoost, LandUse, Source};
+pub use building::{
+    Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Source,
+};
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Terrain, TerrainDef};
 pub use rules::{
-    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, FocusRules, MarketRules, PolicyRules, Resource, Rules,
-    ScoreRules, Stat, TechDef, TimeOf,
+    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, FocusRules, LateStart, MarketRules, PolicyRules,
+    RailRules, Resource, Rules, ScoreRules, Stat, TechDef, TimeOf,
 };
-pub use unit::{Heal, Hold, Matrix, UnitClass, UnitDef, UnitStats};
+pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Tune, UnitClass, UnitDef, UnitStats};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -81,6 +83,12 @@ impl GameData {
         self.classes.iter().find(|stats| stats.class == class)
     }
 
+    /// Stat dasar satu unit: stat kelasnya dengan angka khususnya sendiri.
+    #[must_use]
+    pub fn unit_stats(&self, unit: &UnitDef) -> Option<UnitStats> {
+        self.stats(unit.class).map(|stats| stats.tuned(&unit.tune))
+    }
+
     #[must_use]
     pub fn building(&self, kind: BuildingKind) -> Option<&BuildingDef> {
         self.buildings.iter().find(|building| building.kind == kind)
@@ -119,7 +127,7 @@ impl GameData {
             return invalid("ages.ron", format!("berisi {} zaman, seharusnya {}", self.ages.len(), Self::AGES));
         }
         in_range("ages.ron", "max_age", self.max_age.into(), 1, Self::AGES.into())?;
-        self.classes.iter().try_for_each(UnitStats::validate)?;
+        self.classes.iter().try_for_each(|stats| stats.validate(&format!("{:?}", stats.class)))?;
         self.ages.iter().try_for_each(AgeDef::validate)?;
         self.buildings.iter().try_for_each(BuildingDef::validate)?;
         self.rules.validate()?;
@@ -128,10 +136,7 @@ impl GameData {
         self.map_sizes.iter().try_for_each(MapSize::validate)?;
         self.matrix.validate()?;
         for unit in &self.units {
-            unit.validate()?;
-            if self.stats(unit.class).is_none() {
-                return invalid(&unit.id, format!("kelas {:?} belum punya stat", unit.class));
-            }
+            unit.validate(self)?;
         }
         in_range("units.ron", "jumlah unit", self.units.len() as i32, 1, 255)?;
         for building in &self.buildings {
@@ -139,6 +144,7 @@ impl GameData {
                 return invalid(format!("{:?}", building.kind), format!("melatih kelas {class:?} yang tidak ada"));
             }
         }
+        in_range("techs.ron", "jumlah riset", self.techs.len() as i32, 0, 32)?;
         for tech in &self.techs {
             tech.validate(self)?;
         }

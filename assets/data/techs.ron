@@ -1,14 +1,39 @@
-// Riset umum §4.6 (EKO-22) untuk zaman 1 sampai 3.
+// Riset umum §4.6 (EKO-22), tiga untuk tiap zaman. Paling banyak 32 riset, satu bit per riset.
 // Tempat risetnya [awal]: Balai Kota sebelum Universitas ada, lalu Universitas.
 [
     (id: "woven-basket", age: 1, category: Economy, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [Gather(resource: Food, building: None, percent: 10)]),
     (id: "stone-point", age: 1, category: Military, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [Stat(stat: Attack, classes: [Inf, Acv], flat: 0, percent: 10)]),
-    (id: "campfire", age: 1, category: Civic, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [BuildingStat(stat: Sight, flat: 2)]),
+    (id: "campfire", age: 1, category: Civic, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [BuildingStat(stat: Sight, building: None, flat: 2)]),
     (id: "plough", age: 2, category: Economy, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
     (id: "bronze-forging", age: 2, category: Military, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Stat(stat: Armor, classes: [Inf, Acv], flat: 1, percent: 0)]),
-    // Mempercepat karavan, yang baru ada di M2.
+    // Mempercepat karavan, yang baru ada di akhir M2.
     (id: "wheel", age: 2, category: Civic, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, offered: false),
     (id: "irrigation", age: 3, category: Economy, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
     (id: "laminated-bow", age: 3, category: Military, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Stat(stat: Attack, classes: [Rng], flat: 0, percent: 10)]),
     (id: "written-law", age: 3, category: Civic, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Time(of: Research, percent: -10)]),
+    (id: "water-mill", age: 4, category: Economy, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [Gather(resource: Wood, building: None, percent: 10), Gather(resource: Mineral, building: None, percent: 10)]),
+    (id: "plate-armor", age: 4, category: Military, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [Stat(stat: Armor, classes: [Inf, Cav], flat: 1, percent: 0)]),
+    (id: "trade-guild", age: 4, category: Civic, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [MarketFee(percent: -25)]),
+    // Dagang laut, menyusul bersama rute dagang.
+    (id: "ocean-navigation", age: 5, category: Economy, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, offered: false),
+    (id: "corned-powder", age: 5, category: Military, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, effects: [Stat(stat: Attack, classes: [Rng, Sge], flat: 0, percent: 10)]),
+    (id: "banking", age: 5, category: Civic, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, effects: [Gather(resource: Wealth, building: Some(TownCenter), percent: 10)]),
+    (id: "crop-rotation", age: 6, category: Economy, at: University, cost: (wealth: 480, knowledge: 480), seconds: 40, effects: [Gather(resource: Food, building: Some(Farm), percent: 15)]),
+    (id: "drill", age: 6, category: Military, at: University, cost: (wealth: 480, knowledge: 480), seconds: 40, effects: [Time(of: Training, percent: -10)]),
+    (id: "scientific-method", age: 6, category: Civic, at: University, cost: (wealth: 480, knowledge: 480), seconds: 40, effects: [Gather(resource: Knowledge, building: None, percent: 10)]),
+    (id: "interchangeable-parts", age: 7, category: Economy, at: University, cost: (wealth: 600, knowledge: 600), seconds: 45, effects: [Gather(resource: Wood, building: Some(Factory), percent: 10), Gather(resource: Mineral, building: Some(Factory), percent: 10)]),
+    (id: "rifled-barrel", age: 7, category: Military, at: University, cost: (wealth: 600, knowledge: 600), seconds: 45, effects: [Stat(stat: Range, classes: [Rng, Sge], flat: 1000, percent: 0)]),
+    (id: "telegraph", age: 7, category: Civic, at: University, cost: (wealth: 600, knowledge: 600), seconds: 45, effects: [BuildingStat(stat: Sight, building: Some(TownCenter), flat: 3)]),
+    (id: "synthetic-fertilizer", age: 8, category: Economy, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Gather(resource: Food, building: Some(Farm), percent: 15)]),
+    (id: "field-radio", age: 8, category: Military, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Stat(stat: Attack, classes: [Inf, Acv, Rng, Cav, Sge], flat: 0, percent: 5)]),
+    (id: "city-electricity", age: 8, category: Civic, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Time(of: Training, percent: -10), Time(of: Research, percent: -10)]),
+    // Dagang, menyusul bersama rute dagang.
+    (id: "shipping-containers", age: 9, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
+    (id: "precision-guidance", age: 9, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Stat(stat: Attack, classes: [Sge, Air], flat: 0, percent: 10)]),
+    (id: "fiber-network", age: 9, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Time(of: Research, percent: -10)]),
+    (id: "automated-warehouse", age: 10, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Gather(resource: Food, building: None, percent: 8), Gather(resource: Wood, building: None, percent: 8), Gather(resource: Mineral, building: None, percent: 8), Gather(resource: Wealth, building: None, percent: 8), Gather(resource: Knowledge, building: None, percent: 8), Gather(resource: Energy, building: None, percent: 8)]),
+    // Butuh drone, menyusul bersama unit udara.
+    (id: "drone-shield", age: 10, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
+    // Kepercayaan publik baru ada di M4.
+    (id: "ai-audit", age: 10, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
 ]

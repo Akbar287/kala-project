@@ -13,11 +13,12 @@
         (kind: Shallow, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
         (kind: Deep, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
     ],
-    // Isi satu petak [awal].
+    // Isi satu petak [awal]. Cukup untuk laga sampai zaman 10.
     deposits: [
         (kind: Game, resource: Food, amount: 150, blocks: false),
-        (kind: Forest, resource: Wood, amount: 120, blocks: false),
-        (kind: Metal, resource: Mineral, amount: 400, blocks: true),
-        (kind: Gold, resource: Wealth, amount: 300, blocks: true),
+        (kind: Forest, resource: Wood, amount: 200, blocks: false),
+        (kind: Metal, resource: Mineral, amount: 1000, blocks: true),
+        (kind: Gold, resource: Wealth, amount: 800, blocks: true),
+        (kind: Oil, resource: Energy, amount: 1000, blocks: false),
     ],
 )

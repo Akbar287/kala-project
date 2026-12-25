@@ -78,10 +78,11 @@ impl World {
             let sight = self.players[player].fighters[usize::from(self.units.kind[row])].sight;
             stamps.extend(self.map.cell_at(self.units.x[row], self.units.y[row]).map(|cell| (cell, sight)));
         }
-        let bonus = self.tables.building_sight_bonus(self.players[player].techs);
+        let techs = self.players[player].techs;
         for row in self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner) {
             let shape = self.buildings.shape_of(row);
-            let sight = self.tables.building(self.buildings.kind[row]).sight + bonus;
+            let kind = self.buildings.kind[row];
+            let sight = self.tables.building(kind).sight + self.tables.building_sight_bonus(kind, techs);
             // Bangunan yang belum jadi hanya melihat sekelilingnya sendiri.
             let sight = if self.buildings.done[row] { sight } else { i32::from(self.buildings.size[row]) };
             stamps.extend(self.map.cell_at(shape.x, shape.y).map(|cell| (cell, sight)));

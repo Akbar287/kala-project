@@ -187,6 +187,16 @@ impl World {
             && footprint((x, y), def.size)
                 .all(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.fog.explored(owner, cell)))
             && (!matches!(def.source, Source::Deposits(_)) || self.deposit_for(kind, (x, y)).is_some())
+            && self.is_beside(kind, (x, y))
+    }
+
+    /// Medan yang diminta bangunan ini ada di dekat tapaknya, misalnya sungai untuk pembangkit air.
+    fn is_beside(&self, kind: BuildingKind, (x, y): (i32, i32)) -> bool {
+        let def = self.tables.building(kind);
+        let Some(beside) = &def.beside else { return true };
+        let around = footprint((x - beside.radius, y - beside.radius), def.size + 2 * beside.radius as u8);
+        let mut cells = around.filter_map(|(x, y)| self.map.cell(x, y));
+        cells.any(|cell| beside.terrain.contains(&self.map.terrain_at(cell)))
     }
 
     fn site_is_clear(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
@@ -309,6 +319,7 @@ impl World {
             at: (shape.x, shape.y),
             kind: self.buildings.kind[row],
             owner: self.buildings.owner[row],
+            age: self.players[usize::from(self.buildings.owner[row])].age,
         });
         self.unload(EntityId(id), None);
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.

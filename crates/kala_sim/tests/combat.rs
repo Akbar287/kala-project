@@ -2,30 +2,25 @@
 //! Aturan pertempuran §5.
 
 use kala_data::GameData;
-use kala_sim::{DUELS, duel};
+use kala_sim::{DUEL_AGE, DUELS, duel};
 
-/// `UJI-3`: pemenang harus benar dan sisanya dalam selisih 10 poin dari §5.3.
+/// `UJI-3`: pemenang harus benar dan sisanya dalam selisih 10 poin dari §5.3, juga setelah kelasnya
+/// memakai senjata api.
 #[test]
-fn uji_3_tmp_2_duels_match_table_5_3() {
-    let data = GameData::shipped();
+fn uji_3_tmp_2_duels_match_table_5_3_in_every_age() {
+    let data = &GameData::shipped();
     let results: Vec<(String, i32, i32)> = std::thread::scope(|scope| {
-        let runs: Vec<_> = DUELS
-            .map(|(a, b, want)| {
-                (
-                    a,
-                    b,
-                    want,
-                    scope.spawn({
-                        let data = &data;
-                        move || duel(data, a, b)
-                    }),
-                )
-            })
-            .into();
-        runs.into_iter().map(|(a, b, want, run)| (format!("{a:?} lawan {b:?}"), want, run.join().unwrap())).collect()
+        let ages = DUEL_AGE..=GameData::AGES;
+        let runs: Vec<_> = ages
+            .map(|age| scope.spawn(move || DUELS.map(|(a, b, want)| (a, b, want, duel(data, age, a, b)))))
+            .collect();
+        let all = runs.into_iter().zip(DUEL_AGE..).flat_map(|(run, age)| {
+            run.join().unwrap().map(|(a, b, want, got)| (format!("zaman {age}: {a:?} lawan {b:?}"), want, got))
+        });
+        all.collect()
     });
     let wrong: Vec<_> = results.iter().filter(|(_, want, got)| (want - got).abs() > 10).collect();
-    assert!(wrong.is_empty(), "di luar 10 poin: {wrong:#?}\nsemua: {results:?}");
+    assert!(wrong.is_empty(), "di luar 10 poin: {wrong:#?}");
 }
 
 mod field {
@@ -268,7 +263,7 @@ mod field {
     #[test]
     fn peta_5_resigning_ends_the_match() {
         let data = GameData::shipped();
-        let mut world = World::new(&data, &Scenario::Match { seed: 1, size: 0, kind: 0, players: 2 });
+        let mut world = World::new(&data, &Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: [1, 10] });
         world.queue(PlayerCommand { tick: 5, player: 0, seq: 0, command: Command::Resign });
         (0..5).for_each(|_| world.step());
         assert_eq!(world.winner(), Some(1));
@@ -284,7 +279,7 @@ mod field {
     #[test]
     fn bot_1_fog_hides_what_the_player_cannot_see() {
         let data = GameData::shipped();
-        let mut world = World::new(&data, &Scenario::Match { seed: 4, size: 0, kind: 0, players: 2 });
+        let mut world = World::new(&data, &Scenario::Match { seed: 4, size: 0, kind: 0, players: 2, ages: [1, 10] });
         (0..4).for_each(|_| world.step());
         let read = |world: &World, viewer| {
             let mut bytes = Vec::new();

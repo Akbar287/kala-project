@@ -9,6 +9,7 @@ mod duel;
 mod matches;
 mod setup;
 mod shell;
+mod tempo;
 mod wasm;
 
 use shell::Result;
@@ -28,8 +29,11 @@ Pakai: cargo xtask <perintah>
   bench             waktu tick dan ukuran file terhadap anggaran §14.1
   duel              hasil duel unit dibandingkan §5.3 (UJI-3)
     --search N      mencari ukuran badan yang paling cocok selama N detik
+    --tune A-B      mencari pengganda matriks untuk unit zaman A sampai B
   match             laga bot tanpa layar
-    --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --verbose
+    --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --ages 1-10, --verbose
+  tempo             menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (UJI-4)
+    --games N       jumlah seed (20), atau --verbose untuk satu laga per menit
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
   types             menulis ulang tipe pesan, data, dan paket seni untuk web/
   build             build rilis ke dist/";
@@ -45,8 +49,11 @@ fn main() -> ExitCode {
         ["det", "--record"] => det::record(),
         ["duel"] => duel::run(),
         ["duel", "--search", seconds] => duel::search(seconds),
+        ["duel", "--tune", age] => duel::tune(age),
         ["match", ref options @ ..] => matches::run(options),
         ["match-run", ref options @ ..] => matches::play_all(options),
+        ["tempo", ref options @ ..] => tempo::run(options),
+        ["tempo-run", ref options @ ..] => tempo::measure(options),
         ["art"] => assets::art(),
         ["types"] => assets::write_generated(),
         ["data"] => data::run(),

@@ -14,4 +14,13 @@
     ("coat", 0x7A4E30), ("coat-dark", 0x54341F), ("coat-light", 0xB88A5C), ("mane", 0x2E211A), ("hoof", 0x2A2320),
     ("white", 0xF1ECDF), ("red", 0xC23B2A), ("black", 0x26211D), ("paper", 0xEFE2BF), ("ink", 0x3A4A6B),
     ("fire", 0xF28C28), ("fire-light", 0xFFD25A), ("sheep", 0xE9E2D2),
+    // Zaman 4 ke atas.
+    ("yard", 0x6E4D31), ("log", 0x8F6640), ("log-light", 0xB98C5C), ("lime", 0xE6DDC8), ("cobble", 0x8D8478),
+    ("brick", 0xA4573F), ("brick-dark", 0x7A3D2E), ("tile", 0x9E4632), ("tile-dark", 0x7C3526), ("slate", 0x566471), ("slate-dark", 0x3E4A55),
+    ("zinc", 0x8A979E), ("steel", 0x6C7880), ("steel-dark", 0x475158), ("steel-light", 0xA3AEB5), ("mail", 0x8B939B),
+    ("concrete", 0xACABA3), ("concrete-dark", 0x86867F), ("concrete-light", 0xC9C9C2), ("asphalt", 0x5A5D60), ("hazard", 0xF2B61F),
+    ("panel", 0xE6EBEE), ("panel-dark", 0xB3BEC6), ("graphite", 0x343C43), ("glass", 0x5FB3D1), ("glass-dark", 0x2F6E8C), ("glow", 0x6BE3FF),
+    ("window", 0x2F4A5E), ("window-warm", 0xE8B65A), ("solar", 0x1F3F73), ("steam", 0xF2F4F4), ("oil", 0x1E1A1C), ("rubber", 0x23262A),
+    ("olive", 0x6B7A4B), ("olive-dark", 0x4C5836), ("khaki", 0xB39F6E), ("canvas", 0x8C8A62), ("navy", 0x2F3F63), ("grey-cloth", 0x8A8F95),
+    ("buff", 0xEDE3C4), ("boot", 0x2B2522),
 ]

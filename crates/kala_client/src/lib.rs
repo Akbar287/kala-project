@@ -54,6 +54,11 @@ impl Art {
         vec![icons.width() as u32, icons.height() as u32, icons.cell.into()]
     }
 
+    /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
+    pub fn building_styles(&self) -> Vec<u8> {
+        self.0.styles.clone()
+    }
+
     /// Warna tiap pemain, lalu pola panjinya.
     pub fn players(&self) -> Vec<u32> {
         self.0.players.iter().flat_map(|look| [look.colour, look.pattern.into()]).collect()
@@ -209,7 +214,7 @@ impl Client {
     }
 
     pub fn show_ghost(&mut self, kind: u8, x: i32, y: i32, allowed: bool) {
-        self.scene.set_ghost(Some(Ghost { kind, x, y, allowed }));
+        self.scene.set_ghost(Some(Ghost { kind, owner: self.player, x, y, allowed }));
     }
 
     pub fn hide_ghost(&mut self) {
@@ -248,6 +253,13 @@ impl Client {
 #[wasm_bindgen(start)]
 fn explain_panics() {
     std::panic::set_hook(Box::new(|info| wasm_bindgen::throw_str(&info.to_string())));
+}
+
+/// Kunci teks semua zaman, urut dari zaman 1 (`ZMN-5`).
+#[wasm_bindgen]
+pub fn age_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
+    let data = GameData::decode(data)?;
+    Ok(data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id)).collect())
 }
 
 /// Pilihan ukuran peta (`PETA-1`): nama, sisi, dan jumlah pemain, dipisah titik dua.

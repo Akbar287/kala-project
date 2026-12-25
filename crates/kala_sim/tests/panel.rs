@@ -7,7 +7,8 @@ use kala_data::{
 use kala_sim::World;
 
 fn start() -> World {
-    let mut world = World::new(&GameData::shipped(), &Scenario::Match { seed: 6, size: 0, kind: 0, players: 2 });
+    let mut world =
+        World::new(&GameData::shipped(), &Scenario::Match { seed: 6, size: 0, kind: 0, players: 2, ages: [1, 10] });
     world.step();
     world
 }

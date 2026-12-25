@@ -19,6 +19,7 @@ mod orders;
 mod panel;
 mod players;
 mod production;
+mod rail;
 mod replay;
 mod rng;
 mod snapshot;

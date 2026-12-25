@@ -137,8 +137,10 @@ pub enum Effect {
     Gather { resource: Resource, building: Option<BuildingKind>, percent: i32 },
     /// Stat unit. `flat` ditambahkan sebelum pengganda zaman, `percent` sesudahnya.
     Stat { stat: Stat, classes: Vec<UnitClass>, flat: i32, percent: i32 },
-    /// Stat bangunan. Saat ini hanya jarak pandang.
-    BuildingStat { stat: Stat, flat: i32 },
+    /// Jarak pandang bangunan, semua jenis kalau `building` kosong.
+    BuildingStat { stat: Stat, building: Option<BuildingKind>, flat: i32 },
+    /// Potongan penukaran di Pasar, persen dari potongan semula.
+    MarketFee { percent: i32 },
     /// Lama pekerjaan. Angka negatif berarti lebih cepat.
     Time { of: TimeOf, percent: i32 },
 }
@@ -230,11 +232,33 @@ pub struct PolicyRules {
     pub industry: i32,
 }
 
+/// Modal tambahan kalau laga dimulai setelah zaman 1 (`ZMN-5`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LateStart {
+    /// Tambahan stok untuk tiap zaman yang dilewati.
+    pub stock: Cost,
+    pub workers: u8,
+}
+
+/// Kereta antarstasiun (§4.5).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RailRules {
+    /// Petak per detik.
+    pub speed: i32,
+    pub board_seconds: i32,
+}
+
 /// Aturan permainan yang bukan milik satu unit atau bangunan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rules {
     pub start_stock: Cost,
     pub start_workers: u8,
+    pub late_start: LateStart,
+    /// Menara dan kota menembakkan peluru, bukan panah, sejak zaman ini. Hanya tampilan.
+    pub firearms_age: u8,
+    /// Lama pergantian gaya bangunan setelah naik zaman (`ZMN-3`).
+    pub restyle_seconds: i32,
+    pub rail: RailRules,
     /// Harga pekerja: dasar + tambahan × jumlah pekerja (`EKO-2`).
     pub worker_cost_base: i32,
     pub worker_cost_step: i32,
@@ -295,6 +319,10 @@ impl Rules {
         let item = "rules.ron";
         for (field, value, min, max) in [
             ("start_workers", i32::from(self.start_workers), 1, 50),
+            ("late_start.workers", i32::from(self.late_start.workers), 0, 10),
+            ("restyle_seconds", self.restyle_seconds, 0, 60),
+            ("rail.speed", self.rail.speed, 1, 50),
+            ("rail.board_seconds", self.rail.board_seconds, 0, 60),
             ("worker_cost_base", self.worker_cost_base, 0, 1_000),
             ("worker_cost_step", self.worker_cost_step, 0, 100),
             ("territory_radius", self.territory_radius, 4, 40),
@@ -334,6 +362,7 @@ impl Rules {
         ] {
             in_range(item, field, value, min, max)?;
         }
+        self.late_start.stock.validate(item)?;
         self.start_stock.validate(item)
     }
 }
@@ -354,6 +383,12 @@ pub struct BotLevel {
     pub gather: Vec<Cost>,
     /// Pembagian pasukan per kelas sebelum disesuaikan dengan pasukan lawan.
     pub army: Vec<(UnitClass, i32)>,
+    /// Bangunan selain tempat kerja: jenis, pekerja minimal, dan jumlah yang dikejar.
+    pub buildings: Vec<(BuildingKind, i32, u8)>,
+    /// Persen pemasukan yang ditabung untuk naik zaman, per zaman. Kosong berarti naik zaman
+    /// didahulukan begitu ekonominya siap.
+    #[serde(default)]
+    pub savings: Vec<i32>,
     /// Spesialisasi kota pertama, kedua, dan seterusnya. Kota yang direbut ikut giliran berikutnya.
     pub focus: Vec<Focus>,
     /// Kebijakan nasional sejak zaman tertentu, urut dari zaman yang paling awal.
@@ -370,6 +405,7 @@ impl BotLevel {
         if self.gather.iter().any(|share| share.total() <= 0) || self.gather.is_empty() {
             return invalid(&self.id, "gather harus berisi pembagian pekerja tiap zaman");
         }
+        self.savings.iter().try_for_each(|percent| in_range(&self.id, "savings", *percent, 1, 100))?;
         if self.focus.is_empty() {
             return invalid(&self.id, "focus harus berisi minimal satu spesialisasi");
         }

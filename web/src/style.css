@@ -716,6 +716,12 @@ button:disabled {
   color: var(--muted);
 }
 
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: inherit;
+}
+
 .options {
   display: flex;
   align-items: stretch;

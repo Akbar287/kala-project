@@ -15,9 +15,11 @@ error-gpu = Browser ini tidak menyediakan WebGPU maupun WebGL2. Perbarui browser
 error-start = Ada bagian permainan yang gagal dimuat. Periksa koneksi, lalu muat ulang halaman.
 
 # Menu mulai
-menu-tagline = Dari Zaman Batu sampai Zaman Klasik. Bangun kotamu, lalu rebut kota lawan.
+menu-tagline = Dari Zaman Batu sampai Zaman AI. Bangun kotamu, lalu rebut kota lawan.
 menu-rivals = Lawan
 menu-rivals-value = { $count } bot, tingkat Mudah
+menu-from = Mulai dari
+menu-to = Sampai
 menu-map = Ukuran peta
 map-small = Kecil
 map-medium = Sedang
@@ -87,6 +89,7 @@ group-label = Grup { $number }
 # Tombol perintah
 menu-economy = Bangunan ekonomi
 menu-military = Bangunan militer
+menu-industry = Bangunan industri
 menu-back = Kembali
 menu-more = Berikutnya
 menu-focus = Spesialisasi kota

@@ -150,8 +150,8 @@ impl Ground {
         let covered =
             Bounds { min: visible.min.map(|value| value - PADDING), max: visible.max.map(|value| value + PADDING) };
         self.covered = Some(covered);
-        let Props { trees, palm, metal, gold, game, rock, .. } = self.props;
-        for model in trees.into_iter().chain([palm, metal, gold, game, rock]) {
+        let Props { trees, palm, metal, gold, oil, game, rock, .. } = self.props;
+        for model in trees.into_iter().chain([palm, metal, gold, oil, game, rock]) {
             lists[model].clear();
         }
         let range = |axis: usize| {
@@ -171,6 +171,7 @@ impl Ground {
                 let (model, scale) = match (deposit, terrain) {
                     (Some(Deposit::Metal), _) => (metal, 1.0),
                     (Some(Deposit::Gold), _) => (gold, 1.0),
+                    (Some(Deposit::Oil), _) => (oil, 1.0),
                     (Some(Deposit::Game), _) => (game, 1.0),
                     (Some(Deposit::Forest), Some(Terrain::Desert | Terrain::Oasis)) => (palm, 0.9 + noise(5) * 0.4),
                     (Some(Deposit::Forest), Some(Terrain::Snow)) => (trees[1], 0.85 + noise(5) * 0.4),

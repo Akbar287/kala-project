@@ -18,16 +18,22 @@ struct Options {
     players: u8,
     size: u8,
     seed: u64,
+    /// Zaman awal dan zaman akhir (`ZMN-5`).
+    ages: [u8; 2],
     verbose: bool,
 }
 
-/// Satu laga: pemenang, lamanya, tempat awal pemenang, dan menit tiap pemain masuk zaman 2 dan 3.
+/// Menit masuk tiap zaman menurut §3.1, mulai dari zaman 2.
+pub const TEMPO: [i32; 9] = [3, 7, 11, 16, 21, 26, 31, 36, 41];
+type AgeTicks = [Option<u32>; TEMPO.len()];
+
+/// Satu laga: pemenang, lamanya, dan kapan tiap pemain masuk tiap zaman.
 struct Outcome {
     seed: u64,
     winner: Option<u8>,
     by_score: bool,
     ticks: u32,
-    ages: Vec<[Option<u32>; 2]>,
+    ages: Vec<AgeTicks>,
     trace: String,
     /// Waktu terlama dan rata-rata semua bot berpikir, dalam milidetik per bot per tick.
     think: f64,
@@ -42,7 +48,7 @@ pub fn run(args: &[&str]) -> Result {
 }
 
 fn parse(args: &[&str]) -> Result<Options> {
-    let mut options = Options { games: 20, players: 2, size: 0, seed: 1, verbose: false };
+    let mut options = Options { games: 20, players: 2, size: 0, seed: 1, ages: [1, GameData::AGES], verbose: false };
     let mut rest = args.iter();
     while let Some(flag) = rest.next() {
         if *flag == "--verbose" {
@@ -55,6 +61,10 @@ fn parse(args: &[&str]) -> Result<Options> {
             "--players" => options.players = value.parse()?,
             "--size" => options.size = value.parse()?,
             "--seed" => options.seed = value.parse()?,
+            "--ages" => {
+                let (first, last) = value.split_once('-').ok_or("--ages ditulis seperti 4-8")?;
+                options.ages = [first.parse()?, last.parse()?];
+            }
             "--p1" | "--p2" => return Err("bangsa baru ada di M3. Sekarang semua pihak memakai bangsa umum".into()),
             _ => return Err(format!("opsi tidak dikenal: {flag}").into()),
         }
@@ -87,11 +97,11 @@ pub fn play_all(args: &[&str]) -> Result {
 }
 
 fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
-    let scenario = Scenario::Match { seed, size: options.size, kind: 0, players: options.players };
+    let scenario = Scenario::Match { seed, size: options.size, kind: 0, players: options.players, ages: options.ages };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
-    let mut ages = vec![[None; 2]; count.into()];
+    let mut ages = vec![[None; TEMPO.len()]; count.into()];
     let (mut think, mut trace) = (0.0, String::new());
     while world.winner().is_none() && world.tick() < LIMIT_MINUTES * MINUTE {
         let start = Instant::now();
@@ -154,7 +164,7 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
         let middle = lengths[lengths.len() / 2];
         println!("  lama: {:.1} sampai {:.1} menit, tengah {:.1}", minutes(*first), minutes(*last), minutes(middle));
     }
-    for (slot, wanted) in [(0, 3), (1, 7)] {
+    for (slot, wanted) in TEMPO.into_iter().enumerate() {
         let mut times: Vec<u32> = outcomes.iter().flat_map(|o| o.ages.iter().filter_map(|ages| ages[slot])).collect();
         times.sort_unstable();
         let total = outcomes.len() * usize::from(options.players);

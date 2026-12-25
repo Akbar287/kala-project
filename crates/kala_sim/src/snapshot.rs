@@ -2,7 +2,7 @@
 
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingView, Clip, SnapshotHeader, SnapshotWriter, TILE, UnitView, event};
+use kala_data::{BuildingView, Clip, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE, UnitView, event};
 
 /// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
 fn part(value: i32, full: i32) -> u8 {
@@ -84,8 +84,17 @@ impl World {
             built: if buildings.done[row] { 255 } else { part(buildings.work[row], def.build_seconds * 1000).min(254) },
             hp: part(buildings.hp[row], self.building_max_hp(row)),
             capture: part(buildings.capture[row].into(), capture_ticks),
-            age: self.players[usize::from(buildings.owner[row])].age,
+            age: self.style_age(row),
         }
+    }
+
+    /// Zaman gaya bangunan ini. Setelah naik zaman, bangunan berganti satu demi satu (`ZMN-3`).
+    fn style_age(&self, row: usize) -> u8 {
+        let player = &self.players[usize::from(self.buildings.owner[row])];
+        let seconds = self.tables.data.rules.restyle_seconds.cast_unsigned();
+        let turn = (row as u32 * 7) % seconds.max(1) + 1;
+        let waiting = player.aged != 0 && self.tick < player.aged + turn * TICKS_PER_SECOND;
+        if waiting && seconds > 0 { player.age - 1 } else { player.age }
     }
 
     fn event_words(&self, event: &Event, viewer: Option<u8>) -> Option<[u32; 5]> {
@@ -93,16 +102,16 @@ impl World {
         let word = |value: i32| value.cast_unsigned();
         let two = |a: u8, b: u8| u32::from(a) | (u32::from(b) << 8);
         Some(match *event {
-            Event::Shot { from, to, heavy } if visible(from) || visible(to) => {
-                let kind = u32::from(event::SHOT) | (u32::from(heavy) << 8);
+            Event::Shot { from, to, missile } if visible(from) || visible(to) => {
+                let kind = u32::from(event::SHOT) | ((missile as u32) << 8);
                 [kind, word(from.0), word(from.1), word(to.0), word(to.1)]
             }
             Event::Fell { at, kind, owner, face } if visible(at) => {
                 let look = u32::from_le_bytes([kind, owner, face.0.cast_unsigned(), face.1.cast_unsigned()]);
                 [event::FELL.into(), word(at.0), word(at.1), look, 0]
             }
-            Event::Collapse { at, kind, owner } if visible(at) => {
-                [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, owner), 0]
+            Event::Collapse { at, kind, owner, age } if visible(at) => {
+                [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, owner), age.into()]
             }
             Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],

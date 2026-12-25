@@ -1,7 +1,7 @@
 //! Aturan seni yang bisa diperiksa mesin.
 
 use kala_artgen::{ArtError, load};
-use kala_data::{ArtPack, BONES, BuildingKind, Clip, GameData, POSE_TEXELS, VERTEX_BYTES};
+use kala_data::{ArtPack, BONES, BuildingKind, Clip, GameData, POSE_TEXELS, VERTEX_BYTES, building_model};
 use std::path::Path;
 
 fn root() -> &'static Path {
@@ -28,6 +28,15 @@ fn seni_2_units_without_player_colour_are_rejected() {
     };
     let error = load(faded).expect("resep terbaca").build(&data()).expect_err("harus ditolak");
     assert!(error.to_string().contains("berwarna pemain"), "{error}");
+}
+
+#[test]
+fn seni_2_seni_8_every_recipe_is_within_its_limits() {
+    let read =
+        |file: &str| Ok::<_, ArtError>(std::fs::read_to_string(root().join("art").join(file)).expect("resep ada"));
+    let found = load(read).expect("resep terbaca").problems(&data());
+    let lines: Vec<String> = found.iter().map(ToString::to_string).collect();
+    assert!(lines.is_empty(), "{}", lines.join("\n"));
 }
 
 #[test]
@@ -82,7 +91,12 @@ fn seni_8_flat_pictures_fit_webgl2() {
 fn seni_9_everything_playable_has_a_model_and_an_icon() {
     let (data, pack) = (data(), pack());
     let units = data.units.iter().filter(|unit| unit.offered).map(|unit| format!("unit-{}", unit.id));
-    let buildings = BuildingKind::ALL.iter().map(|kind| format!("building-{}", kind.id()));
+    // ZMN-3: tiap bangunan punya rupa untuk semua gaya sejak zaman ia terbuka.
+    let buildings = BuildingKind::ALL.into_iter().flat_map(|kind| {
+        let opened = data.building(kind).expect("ada di data").age;
+        let first = pack.styles.iter().rposition(|age| *age <= opened).expect("gaya pertama mulai zaman 1");
+        (first..pack.styles.len()).map(move |style| building_model(kind, style))
+    });
     for id in units.chain(buildings) {
         assert!(pack.model(&id).is_some(), "{id} tanpa model");
         assert!(pack.icon_names.contains(&id), "{id} tanpa ikon");

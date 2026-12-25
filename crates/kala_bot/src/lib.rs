@@ -33,6 +33,10 @@ pub struct Bot {
     no_room: [u32; BuildingKind::ALL.len()],
     /// Yang sedang ditabung.
     reserve: Reserve,
+    /// Pemasukan yang disisihkan untuk naik zaman, dalam perseratus kali per menit.
+    bank: i64,
+    /// Tabungan itu dalam sumber daya.
+    locked: Cost,
     threat: Option<Threat>,
     war: War,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
@@ -54,6 +58,8 @@ impl Bot {
             search: None,
             no_room: [0; BuildingKind::ALL.len()],
             reserve: Reserve::default(),
+            bank: 0,
+            locked: Cost::default(),
             threat: None,
             war: War::default(),
             seen: [0; UnitClass::COUNT],
@@ -69,6 +75,7 @@ impl Bot {
         if let Some(search) = &mut self.search {
             search.advance(view);
         }
+        self.set_aside(view);
         if self.allowance < COMMAND_COST || view.tick() < self.rest_until {
             return None;
         }
@@ -78,6 +85,9 @@ impl Bot {
             self.rest_until = view.tick() + LOOK_EVERY;
             return None;
         };
+        if matches!(command, Command::AdvanceAge { .. }) {
+            self.bank = 0;
+        }
         self.allowance -= COMMAND_COST;
         self.seq += 1;
         Some(PlayerCommand { tick: view.tick() + 1, player: view.player(), seq: self.seq, command })
@@ -94,7 +104,7 @@ impl Bot {
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
             .or_else(|| self.upgrade(view))
-            .or_else(|| self.train_supply(view))
+            .or_else(|| self.train_support(view))
             .or_else(|| self.supply(view))
             .or_else(|| self.train_soldier(view))
             .or_else(|| self.attack(view))

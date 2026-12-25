@@ -31,20 +31,27 @@ pub const DUELS: [(UnitClass, UnitClass, i32); 10] = [
 
 /// Sisa HP pasukan pertama dikurangi sisa pasukan kedua dalam persen, rata-rata dari dua arah.
 #[must_use]
-pub fn duel(data: &GameData, a: UnitClass, b: UnitClass) -> i32 {
-    let forward = fight(data, a, b);
-    let backward = fight(data, b, a);
+pub fn duel(data: &GameData, age: u8, a: UnitClass, b: UnitClass) -> i32 {
+    let forward = fight(data, age, a, b);
+    let backward = fight(data, age, b, a);
     (forward - backward) / 2
 }
 
+/// Biaya satu unit di zaman 1. Energi tidak ikut pengganda zaman, jadi dikembalikan dulu (§5.2).
+fn base_price(data: &GameData, kind: u8) -> i32 {
+    let unit = &data.units[usize::from(kind)];
+    let cost = data.unit_stats(unit).map_or_else(Default::default, |stats| stats.cost);
+    let energy = cost.energy * 1000 / data.age(unit.age).unit_cost;
+    (cost.total() - cost.energy + energy).max(1)
+}
+
 /// Pasukan `a` mulai dari utara, `b` dari selatan. Keduanya maju sambil menyerang, tanpa mikro.
-fn fight(data: &GameData, a: UnitClass, b: UnitClass) -> i32 {
+fn fight(data: &GameData, age: u8, a: UnitClass, b: UnitClass) -> i32 {
     let mut world = World::with_map(data, 1, Map::grassland(data, MAP as u16), 2);
     let mut start = [0_i64; 2];
     for (owner, class) in [a, b].into_iter().enumerate() {
-        let Some(kind) = data.unit_in_line(class, DUEL_AGE) else { return 0 };
-        let cost = data.stats(class).map_or(1, |stats| stats.cost.total());
-        let count = DUEL_BUDGET / cost;
+        let Some(kind) = data.unit_in_line(class, age) else { return 0 };
+        let count = DUEL_BUDGET / base_price(data, kind);
         let away = if owner == 0 { -1 } else { 1 };
         let first = world.units.len();
         for index in 0..count {

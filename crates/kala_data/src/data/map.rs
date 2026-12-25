@@ -54,10 +54,12 @@ pub enum Deposit {
     Forest,
     Metal,
     Gold,
+    /// Sumber Energi sejak zaman 7.
+    Oil,
 }
 
 impl Deposit {
-    pub const ALL: [Self; 4] = [Self::Game, Self::Forest, Self::Metal, Self::Gold];
+    pub const ALL: [Self; 5] = [Self::Game, Self::Forest, Self::Metal, Self::Gold, Self::Oil];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

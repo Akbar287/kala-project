@@ -1,8 +1,8 @@
 //! Menghubungkan nomor di snapshot dengan model di paket seni.
 
 use kala_data::{
-    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, SPRITE_POSES, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton,
-    UnitClass, VERTEX_BYTES,
+    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, Missile, SPRITE_POSES, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton,
+    UnitClass, VERTEX_BYTES, building_model,
 };
 
 /// Rupa satu jenis unit.
@@ -21,11 +21,18 @@ pub(crate) struct UnitLook {
     pub fighter: bool,
 }
 
-#[derive(Debug, Clone, Copy)]
+/// Nomor jaringan rel. Stasiun ikut di dalamnya.
+pub(crate) const TRACKS: u8 = u8::MAX;
+
+#[derive(Debug, Clone)]
 pub(crate) struct BuildingLook {
-    pub model: usize,
+    /// Model dan tingginya untuk tiap gaya. Gaya sebelum bangunannya terbuka memakai yang pertama.
+    pub styles: Vec<(usize, f32)>,
     pub size: f32,
-    pub height: f32,
+    /// Rel dan parit: resepnya membujur ke sumbu z dan diputar mengikuti tetangganya.
+    pub joined: bool,
+    /// Rel menyambung ke bangunan ini.
+    pub track: bool,
 }
 
 /// Warna satu pemain dalam ruang linear, dan pola panjinya.
@@ -43,10 +50,10 @@ pub(crate) struct Props {
     pub palm: usize,
     pub metal: usize,
     pub gold: usize,
+    pub oil: usize,
     pub game: usize,
     pub rock: usize,
-    pub arrow: usize,
-    pub bolt: usize,
+    pub missiles: [usize; Missile::ALL.len()],
     pub rubble: usize,
 }
 
@@ -59,6 +66,8 @@ pub struct Looks {
     pub(crate) teams: Vec<Team>,
     pub(crate) props: Props,
     pub(crate) models: usize,
+    /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
+    pub(crate) styles: Vec<u8>,
 }
 
 impl Looks {
@@ -73,18 +82,28 @@ impl Looks {
                 model,
                 skeleton: shape.skeleton?.into(),
                 sprite: sprite_place(shape.sprite?, shape.span),
-                radius: data.stats(unit.class)?.radius as f32 / 1000.0,
+                radius: data.unit_stats(unit)?.radius as f32 / 1000.0,
                 height: size(shape.height).min(1.7),
                 soldier: unit.class != UnitClass::Civ,
                 fighter: !matches!(unit.class, UnitClass::Civ | UnitClass::Sup),
             })
         });
         let buildings = BuildingKind::ALL.iter().map(|kind| {
-            let model = art.model(&format!("building-{}", kind.id()))?;
+            let find = |style: usize| {
+                let model = art.model(&building_model(*kind, style))?;
+                Some((model, size(art.models[model].height)))
+            };
+            let mut near = (0..art.styles.len()).find_map(find)?;
+            let styles = (0..art.styles.len()).map(|style| {
+                near = find(style).unwrap_or(near);
+                near
+            });
+            let known = data.building(*kind)?;
             Some(BuildingLook {
-                model,
-                size: f32::from(data.building(*kind)?.size),
-                height: size(art.models[model].height),
+                styles: styles.collect(),
+                size: f32::from(known.size),
+                joined: known.line && known.open,
+                track: known.track,
             })
         });
         let prop = |id: &str| art.model(&format!("prop-{id}"));
@@ -104,16 +123,36 @@ impl Looks {
                 gold: prop("gold")?,
                 game: prop("game")?,
                 rock: prop("rock")?,
-                arrow: prop("arrow")?,
-                bolt: prop("bolt")?,
+                missiles: [
+                    prop(Missile::ALL[0].id())?,
+                    prop(Missile::ALL[1].id())?,
+                    prop(Missile::ALL[2].id())?,
+                    prop(Missile::ALL[3].id())?,
+                    prop(Missile::ALL[4].id())?,
+                    prop(Missile::ALL[5].id())?,
+                ],
+                oil: prop("oil")?,
                 rubble: prop("rubble")?,
             },
             models: art.models.len(),
+            styles: art.styles.clone(),
         })
     }
 
     pub(crate) fn unit(&self, kind: u8) -> Option<&UnitLook> {
         self.units.get(usize::from(kind))?.as_ref()
+    }
+
+    /// Model dan tinggi bangunan ini untuk pemilik di zaman tertentu.
+    pub(crate) fn building(&self, kind: u8, age: u8) -> Option<(usize, f32)> {
+        let style = self.styles.iter().rposition(|first| *first <= age).unwrap_or(0);
+        self.buildings.get(usize::from(kind))?.styles.get(style).copied()
+    }
+
+    /// Jaringan yang diikuti ruas ini: semua yang dilalui kereta, atau jenisnya sendiri.
+    pub(crate) fn network(&self, kind: u8) -> Option<u8> {
+        let look = self.buildings.get(usize::from(kind)).filter(|look| look.joined)?;
+        Some(if look.track { TRACKS } else { kind })
     }
 
     pub(crate) fn team(&self, owner: u8) -> Team {

@@ -1,7 +1,7 @@
 //! Spesialisasi kota dan kebijakan nasional (`EKO-7`, `EKO-8`).
 
 use crate::world::World;
-use kala_data::{BuildingKind, Cost, EntityId, Focus, Policy, Resource, TICKS_PER_SECOND, UnitClass};
+use kala_data::{BuildingKind, Cost, EntityId, Focus, Policy, Resource, TICKS_PER_SECOND};
 
 impl World {
     /// Pilihan pertama langsung berlaku. Menggantinya menghentikan bonus lama, dan yang baru menyusul.
@@ -115,9 +115,11 @@ impl World {
     /// Potongan kebijakan Militer untuk semua unit, dan Industri untuk kendaraan.
     pub(crate) fn drafted(&self, player: u8, kind: u8, cost: Cost) -> Cost {
         let rules = &self.tables.data.rules.policy;
-        let unit = &self.tables.data.units[usize::from(kind)];
         let cost = self.discounted(player, cost, Policy::Military, rules.units);
-        let vehicle = unit.vehicle || matches!(unit.class, UnitClass::Sge | UnitClass::Nav | UnitClass::Air);
-        if vehicle { self.discounted(player, cost, Policy::Industry, rules.industry) } else { cost }
+        if self.tables.kinds[usize::from(kind)].machine {
+            self.discounted(player, cost, Policy::Industry, rules.industry)
+        } else {
+            cost
+        }
     }
 }

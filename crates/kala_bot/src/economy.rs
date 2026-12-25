@@ -2,7 +2,7 @@
 
 use crate::site::Search;
 use crate::{Bot, gap};
-use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TILE, UnitClass};
+use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TICKS_PER_SECOND, TILE, UnitClass};
 use kala_sim::{Duty, OwnBuilding, View};
 
 /// Tunggu sebelum mencari tempat lagi untuk jenis yang tidak kebagian lahan.
@@ -24,11 +24,38 @@ impl Reserve {
 }
 
 impl Bot {
+    /// Bagian pemasukan yang disisihkan tiap tick, kalau tingkat ini menabung (`UJI-4`).
+    pub(crate) fn set_aside(&mut self, view: &View<'_>) {
+        if !self.level.savings.is_empty() {
+            let income: i32 = view.me().income().iter().sum();
+            self.bank += i64::from(income) * i64::from(Self::by_age(&self.level.savings, view));
+        }
+    }
+
+    /// Biaya naik zaman yang sudah terkumpul di tabungan. Pangan disisihkan terakhir, karena
+    /// pekerja baru memerlukannya dan pekerja mempercepat sisanya.
+    fn saved_for_age(&self, cost: &Cost) -> Cost {
+        let mut left = self.bank / i64::from(100 * 60 * TICKS_PER_SECOND);
+        let mut saved = [0; Resource::COUNT];
+        for slot in (0..Resource::COUNT).rev() {
+            saved[slot] = i64::from(cost.amounts()[slot]).min(left) as i32;
+            left -= i64::from(saved[slot]);
+        }
+        Cost::from_amounts(saved)
+    }
+
     /// Pekerja didahulukan. Setelah cukup dan pertahanan dasarnya ada, bot menabung untuk naik zaman.
     pub(crate) fn plan_savings(&mut self, view: &View<'_>) {
         let (workers, wanted) = (view.me().workers(), Self::by_age(&self.level.workers, view));
         let ready = workers * 10 >= wanted * 8 && self.count(BuildingKind::Barracks) > 0;
-        let mut saved = view.advance_cost().filter(|_| ready).unwrap_or_default();
+        let next = view.advance_cost();
+        // Yang menabung menyisihkan sedikit demi sedikit dan tidak memakainya untuk apa pun.
+        self.locked = match &next {
+            Some(cost) if !self.level.savings.is_empty() => self.saved_for_age(cost),
+            _ => Cost::default(),
+        };
+        let mut saved =
+            if self.level.savings.is_empty() { next.filter(|_| ready).unwrap_or_default() } else { self.locked };
         if workers < wanted
             && let Some(kind) = view.data().unit_in_line(UnitClass::Civ, 1)
         {
@@ -47,6 +74,12 @@ impl Bot {
         }
         // Saat diserang semuanya dipakai untuk bertahan.
         self.reserve = Reserve(if self.threat.is_some() { Cost::default() } else { saved });
+    }
+
+    /// Cukup untuk pekerja dan bangunan, yang hanya menunggu tabungan yang benar-benar disisihkan.
+    fn can_pay(&self, view: &View<'_>, cost: &Cost) -> bool {
+        let needed = cost.amounts().into_iter().zip(self.locked.amounts());
+        view.me().stock().into_iter().zip(needed).all(|(have, (need, kept))| need == 0 || have >= need + kept)
     }
 
     fn town(&self) -> Option<&OwnBuilding> {
@@ -80,7 +113,16 @@ impl Bot {
             Resource::Mineral => &[BuildingKind::Mine],
             Resource::Wealth => &[BuildingKind::Mine, BuildingKind::Plantation],
             Resource::Knowledge => &[BuildingKind::University],
-            Resource::Energy => &[],
+            // Dari hasil per pekerja yang terbaik. Yang tidak kebagian tempat dilewati.
+            Resource::Energy => &[
+                BuildingKind::FusionPlant,
+                BuildingKind::SolarFarm,
+                BuildingKind::WindFarm,
+                BuildingKind::EnergyWell,
+                BuildingKind::GeothermalPlant,
+                BuildingKind::HydroPlant,
+                BuildingKind::NuclearPlant,
+            ],
         }
     }
 
@@ -151,7 +193,7 @@ impl Bot {
         let town = towns.min_by_key(|town| (town.queue, town.id)).filter(|town| town.queue < 2)?;
         let kind = view.data().unit_in_line(UnitClass::Civ, 1)?;
         let enough = view.me().workers() + coming as i32 >= Self::by_age(&self.level.workers, view);
-        let affordable = view.unit_cost(kind).food <= view.me().stock()[Resource::Food as usize];
+        let affordable = self.can_pay(view, &view.unit_cost(kind));
         (!enough && affordable).then_some(Command::Train { building: town.id, unit: kind })
     }
 
@@ -187,19 +229,10 @@ impl Bot {
             return Some((BuildingKind::TownCenter, None));
         }
         // Bangunan militer menyusul setelah ekonominya jalan.
-        let army = [
-            (BuildingKind::Barracks, 8, 1),
-            (BuildingKind::ArcheryRange, 15, 1),
-            (BuildingKind::Stable, 18, 1),
-            (BuildingKind::Market, 20, 1),
-            (BuildingKind::SiegeWorkshop, 24, 1),
-            (BuildingKind::Tower, 24, 1),
-            (BuildingKind::Barracks, 28, 2),
-        ];
-        let due = army
-            .into_iter()
-            .find(|(kind, hands, count)| workers >= *hands && self.count(*kind) < *count && allowed(*kind));
-        due.map(|(kind, ..)| (kind, None))
+        let due = self.level.buildings.iter().find(|(kind, hands, count)| {
+            workers >= *hands && self.count(*kind) < usize::from(*count) && allowed(*kind)
+        });
+        due.map(|(kind, ..)| (*kind, None))
     }
 
     /// Mencari tempat, lalu mendirikan bangunan setelah stoknya cukup.
@@ -223,8 +256,7 @@ impl Bot {
             return None;
         }
         let def = view.data().building(kind)?;
-        let stock = view.me().stock();
-        if stock.into_iter().zip(view.building_cost(kind).amounts()).any(|(have, need)| have < need) {
+        if !self.can_pay(view, &view.building_cost(kind)) {
             // Tempatnya diingat sampai stoknya cukup, kecuali ada kebutuhan lain yang lebih mendesak.
             let wanted = search.wanted;
             if self.next_building(view) == Some((kind, wanted)) {
@@ -283,9 +315,9 @@ impl Bot {
         let stock = view.me().stock();
         let kept = self.reserve.amounts();
         let spare = |good: Resource| stock[good as usize] - kept[good as usize];
-        let goods = [Resource::Food, Resource::Wood, Resource::Mineral, Resource::Wealth];
-        let sell = goods.into_iter().max_by_key(|good| (spare(*good), std::cmp::Reverse(*good)))?;
-        let buy = goods.into_iter().min_by_key(|good| (spare(*good), *good))?;
+        let goods: Vec<Resource> = Resource::ALL.into_iter().filter(|good| view.may_trade(*good)).collect();
+        let sell = goods.iter().copied().max_by_key(|good| (spare(*good), std::cmp::Reverse(*good)))?;
+        let buy = goods.iter().copied().min_by_key(|good| (spare(*good), *good))?;
         // Harga jelek tetap diterima kalau barangnya menumpuk, atau kalau pasar satu-satunya sumbernya,
         // misalnya setelah hutan terakhir habis.
         let quote = view.quote(sell, buy, TRADE);

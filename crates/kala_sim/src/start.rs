@@ -6,10 +6,14 @@ use crate::generate::{Layout, generate};
 use kala_data::{BuildingKind, GameData, UnitClass};
 
 impl World {
-    pub(crate) fn start_match(data: &GameData, seed: u64, size: u8, kind: u8, players: u8) -> Self {
+    pub(crate) fn start_match(data: &GameData, seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2]) -> Self {
         let Layout { map, starts } = generate(data, seed, size.into(), kind.into(), players);
         let mut world = Self::with_map(data, seed, map, starts.len() as u8);
         world.contest = true;
+        // Rentang yang aneh dirapikan, bukan ditolak (`ZMN-5`).
+        let first = ages[0].clamp(1, data.max_age);
+        world.last_age = ages[1].clamp(first, data.max_age);
+        world.players.iter_mut().for_each(|player| player.age = first);
         world.fog = Fog::new(world.map.size(), starts.len());
         for (player, corner) in starts.into_iter().enumerate() {
             world.settle(player as u8, corner);
@@ -20,12 +24,18 @@ impl World {
 
     fn settle(&mut self, player: u8, corner: (i32, i32)) {
         self.place_building(player, BuildingKind::TownCenter, corner.0, corner.1, true);
-        self.players[usize::from(player)].receive(&self.tables.data.rules.start_stock.clone());
+        let rules = &self.tables.data.rules;
+        let skipped = self.players[usize::from(player)].age - 1;
+        let workers = rules.start_workers + rules.late_start.workers * skipped;
+        let extra = rules.late_start.stock.scaled(skipped.into(), 1);
+        let stock = rules.start_stock;
+        self.players[usize::from(player)].receive(&stock);
+        self.players[usize::from(player)].receive(&extra);
         let size = i32::from(self.tables.building(BuildingKind::TownCenter).size);
         let worker = self.tables.data.unit_in_line(UnitClass::Civ, 1);
         let scout = self.tables.data.unit_in_line(UnitClass::Sup, 1);
         // Dua baris di depan Balai Kota, pengintai di ujungnya.
-        let crew = (0..self.tables.data.rules.start_workers).filter_map(|_| worker).chain(scout);
+        let crew = (0..workers).filter_map(|_| worker).chain(scout);
         for (index, kind) in crew.enumerate() {
             let place = index as i32;
             let (x, y) = (corner.0 + place % size, corner.1 + size + place / size);

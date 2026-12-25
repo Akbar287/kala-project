@@ -27,6 +27,9 @@ pub fn art() -> Result {
     let blue = pack.players.first().map_or(0x00ff_ffff, |look| look.colour);
     shell::write("target/art/icons.png", &kala_artgen::preview(&pack.icons, blue))?;
     shell::write("target/art/sprites.png", &kala_artgen::preview(&pack.sprites, blue))?;
+    shell::write("target/art/units.png", &kala_artgen::preview(&kala_artgen::unit_gallery(&recipes, 150)?, blue))?;
+    let buildings = kala_artgen::building_gallery(&recipes, 170)?;
+    shell::write("target/art/buildings.png", &kala_artgen::preview(&buildings, blue))?;
     for model in pack.models.iter().filter_map(|model| model.id.strip_prefix("unit-")) {
         let film = kala_artgen::film(&recipes, model, 8)?;
         shell::write(&format!("target/art/film-{model}.png"), &kala_artgen::preview(&film, blue))?;

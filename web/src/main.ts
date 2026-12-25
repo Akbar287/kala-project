@@ -3,7 +3,7 @@ import './style.css';
 import type { Setup } from './generated/messages';
 import artUrl from './generated/pkg/art.bin?url';
 import dataUrl from './generated/pkg/core.bin?url';
-import init, { Art, map_choices } from './generated/pkg/kala_client/kala_client.js';
+import init, { Art, age_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
 import { find } from './dom';
 import { Hud, type Team } from './hud';
 import { clock, language, setLanguage, text } from './i18n';
@@ -15,6 +15,8 @@ import { type Assets, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
 const LOCAL_PLAYER = 0;
+/** Batas atas parameter alamat. Simulasi menyesuaikannya dengan data. */
+const LAST_AGE = 10;
 /** Pertandingan di belakang menu mulai dari menit ke-10, saat kotanya sudah ramai. */
 const BACKDROP_START = 6000;
 
@@ -29,7 +31,8 @@ const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?
 function setupFromQuery(): Setup | undefined {
   const seed = setting('seed', 2026, 2 ** 31);
   const players = setting('players', 2, 8);
-  const match = { seed, size: setting('size', 0, 2), players, level: 0 };
+  const ages: [number, number] = [setting('from', 1, LAST_AGE), setting('to', LAST_AGE, LAST_AGE)];
+  const match = { seed, size: setting('size', 0, 2), players, level: 0, ages };
   if (query.has('play')) return { type: 'match', ...match };
   if (query.has('watch')) return { type: 'watch', ...match };
   const map_size = setting('map', 256, 256);
@@ -103,7 +106,7 @@ class App {
       const [id = '', size, players] = line.split(':');
       return { id, size: Number(size), players: Number(players) };
     });
-    this.menu = new Menu(maps, {
+    this.menu = new Menu(maps, age_choices(new Uint8Array(assets.data)), {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
       resign: () => now((match) => match.resign()),
@@ -149,8 +152,8 @@ class App {
     this.menu.openPause();
   }
 
-  private playChoice({ rivals, map }: Choice): void {
-    void this.play({ type: 'match', seed: randomSeed(), size: map, players: rivals + 1, level: 0 });
+  private playChoice({ rivals, map, ages }: Choice): void {
+    void this.play({ type: 'match', seed: randomSeed(), size: map, players: rivals + 1, level: 0, ages });
   }
 
   private clear(): void {
@@ -210,7 +213,7 @@ class App {
     this.notice.set(undefined);
     this.menu.showStart();
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
-    this.open({ type: 'watch', seed: randomSeed(), size: 0, players: 2, level: 0 }, 1, BACKDROP_START)
+    this.open({ type: 'watch', seed: randomSeed(), size: 0, players: 2, level: 0, ages: [1, LAST_AGE] }, 1, BACKDROP_START)
       .then((session) => {
         if (turn !== this.turn) return session.close();
         this.backdrop = session;

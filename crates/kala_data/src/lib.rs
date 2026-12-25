@@ -14,13 +14,15 @@ mod snapshot;
 pub use art::{
     ArtPack, BONES, CLIP_FPS, ClipRows, Image, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
     SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, VERTEX_BYTES,
+    building_model,
 };
 pub use command::{Command, EntityId, Focus, Formation, PlayerCommand, Policy, Stance};
 pub use data::{
-    AgeDef, AttritionRules, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError,
-    Deposit, DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, Hold, LandUse, MapKind, MapSize, MarketRules,
-    Matrix, Neutral, PolicyRules, Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf,
-    UnitClass, UnitDef, UnitStats,
+    AgeDef, AttritionRules, Beside, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, CityBoost, Cluster,
+    Cost, Cover, DataError, Deposit, DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, Hold, LandUse,
+    LateStart, MapKind, MapSize, MarketRules, Matrix, Menu, Missile, Multipliers, Neutral, PolicyRules, RailRules,
+    Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, Tune, UnitClass, UnitDef,
+    UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{

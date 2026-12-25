@@ -15,8 +15,14 @@ impl World {
             let workers = self.players[usize::from(player)].workers + self.workers_in_training(player);
             return Cost { food: rules.worker_cost_base + rules.worker_cost_step * workers, ..Cost::default() };
         }
-        let base = self.tables.data.stats(unit.class).map_or_else(Cost::default, |stats| stats.cost);
-        self.drafted(player, kind, base.scaled(self.tables.data.age(unit.age).unit_cost.into(), 1000))
+        self.drafted(player, kind, self.priced(kind, 1))
+    }
+
+    /// Harga beberapa unit menurut zamannya (§3.4). Energi tidak ikut dikalikan (§5.2).
+    fn priced(&self, kind: u8, count: i32) -> Cost {
+        let unit = &self.tables.kinds[usize::from(kind)];
+        let scaled = unit.cost.scaled(i64::from(count * self.tables.data.age(unit.age).unit_cost), 1000);
+        Cost { energy: unit.cost.energy * count, ..scaled }
     }
 
     fn workers_in_training(&self, player: u8) -> i32 {
@@ -33,15 +39,18 @@ impl World {
     #[must_use]
     pub fn trainable(&self, player: u8, building: BuildingKind) -> Vec<u8> {
         let state = &self.players[usize::from(player)];
-        let classes = &self.tables.building(building).trains;
-        let units = self.tables.data.units.iter().enumerate();
-        let fits = units.filter(|(_, unit)| {
+        let def = self.tables.building(building);
+        let all = &self.tables.data.units;
+        // Unit pendukung lama tidak ditawarkan lagi setelah penggantinya terbuka.
+        let retired = |id: &str| all.iter().any(|unit| unit.offered && unit.age <= state.age && unit.replaces == id);
+        let fits = all.iter().enumerate().filter(|(_, unit)| {
             unit.offered
-                && classes.contains(&unit.class)
+                && if unit.at.is_empty() { def.trains.contains(&unit.class) } else { unit.at.contains(&building) }
+                && (!def.machines || unit.is_machine() || unit.class == UnitClass::Sup)
                 && if unit.class.has_line() {
                     state.lines[unit.class as usize] == unit.age
                 } else {
-                    unit.age <= state.age
+                    unit.age <= state.age && !retired(&unit.id)
                 }
         });
         fits.map(|(index, _)| index as u8).collect()
@@ -79,10 +88,7 @@ impl World {
 
     #[must_use]
     pub fn upgrade_cost(&self, kind: u8) -> Cost {
-        let unit = &self.tables.data.units[usize::from(kind)];
-        let base = self.tables.data.stats(unit.class).map_or_else(Cost::default, |stats| stats.cost);
-        let units = i64::from(self.tables.data.rules.upgrade_cost_units);
-        base.scaled(units * i64::from(self.tables.data.age(unit.age).unit_cost), 1000)
+        self.priced(kind, self.tables.data.rules.upgrade_cost_units)
     }
 
     /// Biaya naik ke zaman berikutnya, setelah potongan untuk yang tertinggal (`ZMN-4`).
@@ -90,7 +96,7 @@ impl World {
     #[must_use]
     pub fn advance_cost(&self, player: u8) -> Option<Cost> {
         let age = self.players[usize::from(player)].age;
-        if age >= self.tables.data.max_age || self.is_queued(player, JobKind::AdvanceAge) {
+        if age >= self.last_age || self.is_queued(player, JobKind::AdvanceAge) {
             return None;
         }
         let rules = &self.tables.data.rules;
@@ -126,8 +132,7 @@ impl World {
         if !self.trainable(player, self.buildings.kind[row]).contains(&kind) {
             return;
         }
-        let class = self.tables.kinds[usize::from(kind)].class;
-        let seconds = self.tables.data.stats(class).map_or(1, |stats| stats.train_seconds);
+        let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
         let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].techs);
         let ticks = self.drilled(row, ticks);
         self.enqueue(player, row, JobKind::Train(kind), ticks, self.unit_cost(player, kind));
@@ -283,6 +288,7 @@ impl World {
         let own: Vec<usize> = self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner).collect();
         let before: Vec<i32> = own.iter().map(|row| self.building_max_hp(*row)).collect();
         self.players[usize::from(owner)].age += 1;
+        self.players[usize::from(owner)].aged = self.tick;
         for (row, before) in own.into_iter().zip(before) {
             let after = self.building_max_hp(row);
             self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * i64::from(after) / i64::from(before)) as i32;
@@ -351,6 +357,9 @@ impl World {
             }
             let Some(heal) = self.tables.data.units[usize::from(self.units.kind[row])].heal else { continue };
             let owner = self.units.owner[row];
+            if heal.machines {
+                self.repair_nearby(row, heal.radius);
+            }
             let here = (self.units.x[row], self.units.y[row]);
             let missing = |world: &Self, other: usize| {
                 let fighter = &world.players[usize::from(owner)].fighters[usize::from(world.units.kind[other])];
@@ -363,7 +372,8 @@ impl World {
                 |other| {
                     let away = (self.units.x[other] - here.0, self.units.y[other] - here.1);
                     let near = crate::avoid::length(away.0, away.1) <= heal.radius * TILE;
-                    if near && self.units.owner[other] == owner && self.units.hp[other] > 0 && other != row {
+                    let fits = self.tables.kinds[usize::from(self.units.kind[other])].machine == heal.machines;
+                    if near && fits && self.units.owner[other] == owner && self.units.hp[other] > 0 && other != row {
                         let gap = missing(self, other);
                         if gap > worst.0 {
                             worst = (gap, other as u32);
@@ -374,6 +384,47 @@ impl World {
             );
             if worst.1 != NONE {
                 self.units.hp[worst.1 as usize] += heal.hp_per_second.min(worst.0);
+            }
+        }
+        self.treat_patients();
+    }
+
+    /// Insinyur memperbaiki bangunan terdekat yang rusak, secepat satu pekerja.
+    fn repair_nearby(&mut self, row: usize, radius: i32) {
+        let here = (self.units.x[row], self.units.y[row]);
+        let damaged = self.buildings.rows().filter(|site| {
+            self.buildings.owner[*site] == self.units.owner[row]
+                && self.buildings.done[*site]
+                && (1..self.building_max_hp(*site)).contains(&self.buildings.hp[*site])
+        });
+        let near = damaged.map(|site| (self.buildings.shape_of(site).distance(here), site));
+        if let Some((_, site)) = near.filter(|(distance, _)| *distance <= radius * TILE).min() {
+            let full = self.building_max_hp(site);
+            let gain = (i64::from(full) * i64::from(self.tables.data.rules.repair_per_mille) / 1000).max(1) as i32;
+            self.buildings.hp[site] = (self.buildings.hp[site] + gain).min(full);
+        }
+    }
+
+    /// Rumah Sakit merawat semua orang yang terluka di sekitarnya (§4.5).
+    fn treat_patients(&mut self) {
+        for site in 0..self.buildings.len() {
+            if !self.buildings.alive[site] || !self.buildings.done[site] || self.buildings.hp[site] <= 0 {
+                continue;
+            }
+            let Some(heal) = self.tables.building(self.buildings.kind[site]).heal else { continue };
+            let owner = self.buildings.owner[site];
+            let shape = self.buildings.shape_of(site);
+            let gain = self.tables.powered(heal.hp_per_second, self.players[usize::from(owner)].age);
+            for row in 0..self.units.len() {
+                let patient = self.units.is_out(row) && self.units.owner[row] == owner && self.units.hp[row] > 0;
+                if !patient || shape.distance((self.units.x[row], self.units.y[row])) > heal.radius * TILE {
+                    continue;
+                }
+                let kind = usize::from(self.units.kind[row]);
+                if self.tables.kinds[kind].machine == heal.machines {
+                    let full = self.players[usize::from(owner)].fighters[kind].hp[usize::from(self.units.rank[row])];
+                    self.units.hp[row] = (self.units.hp[row] + gain).min(full);
+                }
             }
         }
     }

@@ -1,0 +1,50 @@
+// Empat gaya bangunan (ZMN-3). Yang berubah bahan, atap, dan jendelanya; letak dinding, pintu, dan panji tetap, jadi
+// bangunannya tetap dikenali. Letak x dan z di `extras` dalam bagian setengah atap, tingginya dari alas atap.
+[
+    // Plester, kayu, dan jerami.
+    (age: 1),
+    // Dinding kapur dan bata, genteng curam, cerobong.
+    (
+        age: 4,
+        paints: [("plaster", "lime"), ("plaster-dark", "brick"), ("thatch", "tile"), ("thatch-dark", "tile-dark"), ("clay", "slate"), ("clay-dark", "slate-dark"), ("yard", "cobble"), ("fur", "canvas")],
+        roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark", "zinc"],
+        pitch: 1.3,
+        walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"],
+        window: "window",
+        spacing: 0.5,
+        extras: [
+            (form: Box, at: (0.5, 0.05, -0.45), size: (0.2, 0.8, 0.2), paint: "brick-dark"),
+            (form: Box, at: (0.5, 0.82, -0.45), size: (0.26, 0.08, 0.26), paint: "stone-dark", fine: true),
+        ],
+    ),
+    // Bata, baja, dan beton.
+    (
+        age: 7,
+        paints: [("plaster", "brick"), ("lime", "brick"), ("plaster-dark", "brick-dark"), ("brick", "brick-dark"), ("thatch", "slate"), ("tile", "slate"), ("thatch-dark", "slate-dark"), ("tile-dark", "slate-dark"), ("clay", "zinc"), ("slate", "slate-dark"), ("wood", "steel"), ("wood-dark", "steel-dark"), ("wood-light", "steel-light"), ("stone", "concrete"), ("stone-dark", "concrete-dark"), ("stone-light", "concrete-light"), ("yard", "asphalt"), ("cobble", "asphalt"), ("straw", "khaki"), ("fur", "canvas"), ("leather", "olive"), ("leather-dark", "olive-dark"), ("coat-light", "khaki")],
+        roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark", "zinc"],
+        pitch: 0.65,
+        walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"],
+        window: "window",
+        spacing: 0.4,
+        extras: [
+            (form: Round, at: (0.5, 0.0, -0.45), size: (0.17, 1.0, 0.17), sides: 6, paint: "steel-dark"),
+            (form: Round, at: (0.5, 0.86, -0.45), size: (0.19, 0.1, 0.19), sides: 6, paint: "hazard", fine: true),
+            (form: Box, at: (-0.45, 0.12, -0.2), size: (0.3, 0.26, 0.3), paint: "zinc", fine: true),
+        ],
+    ),
+    // Panel putih, kaca menerus, dan panel surya.
+    (
+        age: 9,
+        paints: [("plaster", "panel"), ("lime", "panel"), ("brick", "panel"), ("plaster-dark", "panel-dark"), ("brick-dark", "panel-dark"), ("thatch", "graphite"), ("thatch-dark", "graphite"), ("clay", "graphite"), ("tile", "graphite"), ("tile-dark", "graphite"), ("slate", "graphite"), ("slate-dark", "graphite"), ("zinc", "graphite"), ("wood", "panel-dark"), ("wood-dark", "graphite"), ("wood-light", "panel"), ("steel", "panel-dark"), ("steel-dark", "graphite"), ("steel-light", "panel"), ("stone", "concrete-light"), ("stone-dark", "concrete"), ("stone-light", "panel"), ("concrete", "concrete-light"), ("concrete-dark", "concrete"), ("yard", "concrete"), ("cobble", "concrete"), ("asphalt", "concrete"), ("straw", "panel-dark"), ("fur", "panel-dark"), ("canvas", "panel-dark"), ("leather", "graphite"), ("leather-dark", "graphite"), ("olive", "panel-dark"), ("olive-dark", "graphite"), ("coat-light", "glass"), ("window", "glass")],
+        roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark", "zinc"],
+        flat: true,
+        walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"],
+        window: "glass-dark",
+        band: true,
+        extras: [
+            (form: Box, at: (-0.3, 0.05, 0.1), size: (0.55, 0.05, 0.7), turn: (18.0, 0.0, 0.0), paint: "solar"),
+            (form: Round, at: (0.62, 0.0, -0.6), size: (0.05, 0.8, 0.05), sides: 5, paint: "steel-light"),
+            (form: Box, at: (0.5, 0.0, 0.45), size: (0.3, 0.18, 0.3), paint: "panel", fine: true),
+        ],
+    ),
+]

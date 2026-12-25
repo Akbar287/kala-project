@@ -7,7 +7,9 @@ use crate::tables::Tables;
 use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
-use kala_data::{BuildingKind, EntityId, GameData, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{
+    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, UnitClass,
+};
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
 const HASH_EVERY: u32 = 10;
@@ -18,7 +20,7 @@ pub enum Event {
     Shot {
         from: (i32, i32),
         to: (i32, i32),
-        heavy: bool,
+        missile: Missile,
     },
     /// Unit gugur di sini.
     Fell {
@@ -31,6 +33,7 @@ pub enum Event {
         at: (i32, i32),
         kind: BuildingKind,
         owner: u8,
+        age: u8,
     },
     /// Isi petak ini habis.
     Ground {
@@ -85,6 +88,8 @@ pub struct World {
     pub(crate) territory: Territory,
     /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
     pub(crate) contest: bool,
+    /// Zaman tertinggi yang bisa dicapai di laga ini (`ZMN-5`).
+    pub(crate) last_age: u8,
     pub(crate) winner: Option<u8>,
     pub(crate) ending: Option<Ending>,
     pub(crate) pending: Vec<PlayerCommand>,
@@ -95,6 +100,8 @@ pub struct World {
     pub(crate) crew: Vec<u8>,
     /// Garnisun di tiap bangunan, dihitung ulang tiap tick.
     pub(crate) guests: Vec<u8>,
+    /// Kelompok rel tiap bangunan, dihitung ulang tiap detik dan sebelum kereta berangkat.
+    pub(crate) rails: Vec<u16>,
     /// Petak yang terjangkau suplai, satu bit per pemain. Hanya buffer kerja.
     pub(crate) supplied: Vec<u8>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
@@ -112,7 +119,9 @@ impl World {
         let mut world = match *scenario {
             Scenario::Crowd { seed, map_size, units } => Self::crowd(data, seed, map_size, units),
             Scenario::Battle { seed, map_size, units, players } => Self::battle(data, seed, map_size, units, players),
-            Scenario::Match { seed, size, kind, players } => Self::start_match(data, seed, size, kind, players),
+            Scenario::Match { seed, size, kind, players, ages } => {
+                Self::start_match(data, seed, size, kind, players, ages)
+            }
         };
         world.census();
         world.last_hash = (0, world.state_hash());
@@ -186,6 +195,7 @@ impl World {
             fog: Fog::default(),
             territory: Territory::default(),
             contest: false,
+            last_age: data.max_age,
             winner: None,
             ending: None,
             pending: Vec::new(),
@@ -195,6 +205,7 @@ impl World {
             crew: Vec::new(),
             guests: Vec::new(),
             supplied: Vec::new(),
+            rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
             arrived: Vec::new(),
@@ -261,6 +272,7 @@ impl World {
         self.update_fog();
         self.grid.rebuild(&self.units, self.map.size());
         if every_second {
+            self.finish_rides();
             self.heal_units();
             self.wear_down();
         }
@@ -404,7 +416,7 @@ impl World {
 
     /// Menaikkan pemain ke zaman ini. Untuk test dan laga uji.
     pub fn set_age(&mut self, player: u8, age: u8) {
-        while self.players[usize::from(player)].age < age.min(self.tables.data.max_age) {
+        while self.players[usize::from(player)].age < age.min(self.last_age) {
             self.advance_age(player);
         }
     }
@@ -420,6 +432,11 @@ impl World {
         self.map.set_terrain(cell, terrain);
     }
 
+    /// Mengubah deposit satu petak. Untuk test.
+    pub fn set_deposit(&mut self, cell: u32, deposit: Option<kala_data::Deposit>, amount: u16) {
+        self.map.set_deposit(cell, deposit, amount);
+    }
+
     /// Mengurangi HP bangunan tanpa penyerang. Untuk test dan laga uji.
     pub fn hurt_building(&mut self, id: EntityId, hit: i32) {
         self.damage_building(id.0, hit, 0, None);
@@ -432,6 +449,12 @@ impl World {
         }
     }
 
+    /// Mengenai satu unit dengan serangan jenis unit ini. Untuk test.
+    pub fn shoot(&mut self, target: EntityId, attack: i32, kind: u8) {
+        let against = self.tables.kinds[usize::from(kind)].against;
+        self.wound(target.0, attack, &against, None);
+    }
+
     pub fn enable_fog(&mut self) {
         self.fog = Fog::new(self.map.size(), self.players.len());
     }
@@ -441,6 +464,18 @@ impl World {
     pub fn fighting_numbers(&self, player: u8, kind: u8) -> (i32, i32, i32) {
         let fighter = &self.players[usize::from(player)].fighters[usize::from(kind)];
         (fighter.hp[0], fighter.attack[0], fighter.armor)
+    }
+
+    /// Jangkauan satu jenis unit milik pemain ini, dalam satuan posisi.
+    #[must_use]
+    pub fn reach_of(&self, player: u8, kind: u8) -> i32 {
+        self.players[usize::from(player)].fighters[usize::from(kind)].range
+    }
+
+    /// HP bangunan dalam persen.
+    #[must_use]
+    pub fn building_health(&self, id: EntityId) -> Option<i32> {
+        self.buildings.row(id).map(|row| self.buildings.hp[row] * 100 / self.building_max_hp(row))
     }
 
     /// Tingkat veteran (`TMP-5`).

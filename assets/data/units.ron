@@ -1,6 +1,7 @@
-// Stat dasar kelas §5.2 dan lini unit §3.3 untuk zaman 1 sampai 3.
+// Stat dasar kelas §5.2 dan lini unit §3.3 di darat, zaman 1 sampai 10.
+// tune menimpa stat kelas untuk satu unit; yang tidak ditulis mengikuti kelasnya.
 // speed: seperseribu petak per detik. range, splash, radius: seperseribu petak. cooldown: tick.
-// Yang tidak ada di spesifikasi dan masih [awal]: sight serta stat Civ (pekerja).
+// Yang tidak ada di spesifikasi dan masih [awal]: sight, stat Civ (pekerja), serta angka heal dan supply.
 // radius lima kelas darat [uji]: dicari dengan `cargo xtask duel --search` supaya UJI-3 lolos.
 (
     classes: [
@@ -14,8 +15,8 @@
     ],
     units: [
         (id: "worker", class: Civ, age: 1),
-        (id: "scout", class: Sup, age: 1, sight: Some(12)),
-        (id: "healer", class: Sup, age: 2, heal: Some((hp_per_second: 3, radius: 4))),
+        (id: "scout", class: Sup, age: 1, tune: (sight: 12)),
+        (id: "healer", class: Sup, age: 2, heal: Some((hp_per_second: 3, radius: 4)), at: [TownCenter, Hospital]),
         (id: "supply-wagon", class: Sup, age: 3, supply: 8),
         (id: "clubman", class: Inf, age: 1),
         (id: "axeman", class: Inf, age: 2),
@@ -23,13 +24,56 @@
         (id: "wood-spearman", class: Acv, age: 1),
         (id: "bronze-spearman", class: Acv, age: 2),
         (id: "phalanx", class: Acv, age: 3),
-        (id: "stone-thrower", class: Rng, age: 1),
+        (id: "stone-thrower", class: Rng, age: 1, missile: Stone),
         (id: "archer", class: Rng, age: 2),
         (id: "composite-archer", class: Rng, age: 3),
         (id: "chariot", class: Cav, age: 2),
         (id: "light-cavalry", class: Cav, age: 3),
         // Bengkel Pengepungan §4.5 baru terbuka di zaman 3, jadi Pendobrak belum punya tempat latih.
         (id: "ram", class: Sge, age: 2, offered: false),
-        (id: "ballista", class: Sge, age: 3),
+        (id: "ballista", class: Sge, age: 3, missile: Bolt),
+        // Urutan di atas dipakai replay lama. Unit baru selalu ditambah di bawah.
+        (id: "man-at-arms", class: Inf, age: 4),
+        (id: "long-spearman", class: Acv, age: 4),
+        (id: "crossbowman", class: Rng, age: 4),
+        (id: "knight", class: Cav, age: 4),
+        (id: "trebuchet", class: Sge, age: 4, missile: Stone),
+        (id: "engineer", class: Sup, age: 4, heal: Some((hp_per_second: 8, radius: 4, machines: true)), at: [SiegeWorkshop, Factory]),
+        (id: "grenadier", class: Inf, age: 5, missile: Bullet, tune: (range: 3000)),
+        (id: "pikeman", class: Acv, age: 5),
+        (id: "arquebusier", class: Rng, age: 5, missile: Bullet),
+        (id: "reiter", class: Cav, age: 5),
+        (id: "cannon", class: Sge, age: 5, missile: Shell),
+        // Membuka diplomasi, yang baru ada di akhir M2.
+        (id: "envoy", class: Sup, age: 5, offered: false),
+        (id: "bayonet-infantry", class: Inf, age: 6, missile: Bullet, tune: (range: 3000)),
+        (id: "square-infantry", class: Acv, age: 6),
+        (id: "musketeer", class: Rng, age: 6, missile: Bullet),
+        (id: "cuirassier", class: Cav, age: 6),
+        (id: "field-gun", class: Sge, age: 6, missile: Shell),
+        (id: "medic", class: Sup, age: 6, replaces: "healer", heal: Some((hp_per_second: 8, radius: 5)), at: [Hospital]),
+        (id: "rifle-infantry", class: Inf, age: 7, missile: Bullet, tune: (range: 3000)),
+        (id: "gatling-crew", class: Acv, age: 7, missile: Bullet, tune: (range: 3000)),
+        (id: "sharpshooter", class: Rng, age: 7, missile: Bullet),
+        (id: "carbine-cavalry", class: Cav, age: 7),
+        (id: "howitzer", class: Sge, age: 7, missile: Shell),
+        (id: "supply-carriage", class: Sup, age: 7, replaces: "supply-wagon", supply: 10),
+        (id: "assault-infantry", class: Inf, age: 8, missile: Bullet, tune: (range: 3000)),
+        (id: "anti-tank-team", class: Acv, age: 8, missile: Rocket, tune: (range: 3000)),
+        (id: "machine-gun-squad", class: Rng, age: 8, missile: Bullet),
+        (id: "tank", class: Cav, age: 8, missile: Shell, vehicle: true, tune: (cost: (energy: 40), range: 5000)),
+        (id: "self-propelled-gun", class: Sge, age: 8, missile: Shell, tune: (cost: (energy: 40))),
+        (id: "supply-truck", class: Sup, age: 8, replaces: "supply-carriage", vehicle: true, supply: 12, tune: (speed: 1700)),
+        (id: "mechanized-infantry", class: Inf, age: 9, missile: Bullet, tune: (range: 3000)),
+        (id: "missile-team", class: Acv, age: 9, missile: Rocket, tune: (range: 3000)),
+        (id: "precision-shooter", class: Rng, age: 9, missile: Bullet),
+        (id: "main-battle-tank", class: Cav, age: 9, missile: Shell, vehicle: true, tune: (cost: (energy: 40), range: 5000)),
+        (id: "rocket-launcher", class: Sge, age: 9, missile: Rocket, tune: (cost: (energy: 40))),
+        (id: "exo-infantry", class: Inf, age: 10, missile: Bullet, tune: (range: 3000)),
+        (id: "loitering-munition", class: Acv, age: 10, missile: Rocket, tune: (range: 3000)),
+        (id: "drone-operator", class: Rng, age: 10, missile: Bullet),
+        (id: "autonomous-tank", class: Cav, age: 10, missile: Shell, vehicle: true, tune: (cost: (energy: 40), range: 5000)),
+        (id: "ai-artillery", class: Sge, age: 10, missile: Shell, tune: (cost: (energy: 40))),
+        (id: "medical-robot", class: Sup, age: 10, replaces: "medic", heal: Some((hp_per_second: 16, radius: 5)), at: [Hospital]),
     ],
 )

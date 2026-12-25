@@ -1,5 +1,5 @@
 use super::*;
-use kala_data::{BuildingView, GameData, SnapshotHeader, SnapshotWriter};
+use kala_data::{BuildingKind, BuildingView, GameData, SnapshotHeader, SnapshotWriter};
 
 fn looks() -> Looks {
     let data = GameData::shipped();
@@ -211,4 +211,43 @@ fn seni_8_levels_share_one_buffer_without_a_base_vertex() {
     assert_eq!(vertices.len(), 7 * kala_data::VERTEX_BYTES);
     assert_eq!(indices, [0, 1, 3, 4, 6, 5]);
     assert_eq!(levels, [(0, 3), (3, 3)]);
+}
+
+fn building(id: u32, kind: BuildingKind, x: u8, y: u8, age: u8) -> BuildingView {
+    BuildingView { id, x, y, kind: kind as u8, age, built: 255, hp: 255, ..BuildingView::default() }
+}
+
+/// Bangunan memakai rupa zaman pemiliknya, dan hanya empat kali berganti (`ZMN-3`).
+#[test]
+fn zmn_3_buildings_look_like_their_owners_age() {
+    let mut stage = Stage::new();
+    let mut seen = Vec::new();
+    for age in 1..=10 {
+        stage.send(0.0, &[], &[building(1, BuildingKind::House, 20, 20, age)], &[]);
+        stage.draw(0.0, 0.016);
+        let look = &stage.scene.looks.buildings[BuildingKind::House as usize];
+        let shown = look.styles.iter().position(|(model, _)| !stage.frame.models[*model].is_empty());
+        seen.push(shown.expect("rumah tampak"));
+    }
+    assert_eq!(seen, [0, 0, 0, 1, 1, 1, 2, 2, 3, 3]);
+}
+
+/// Ruas rel menghadap ke tetangganya, dan belokan digambar dua arah (`EKO-22`).
+#[test]
+fn eko_22_rails_turn_towards_their_neighbours() {
+    let mut stage = Stage::new();
+    let rail = |id, x, y| building(id, BuildingKind::Rail, x, y, 7);
+    let (model, _) = stage.scene.looks.building(BuildingKind::Rail as u8, 7).expect("ada rupanya");
+    let mut yaws = |list: &[BuildingView]| {
+        stage.send(0.0, &[], list, &[]);
+        stage.draw(0.0, 0.016);
+        stage.frame.models[model].len() / INSTANCE_FLOATS
+    };
+    assert_eq!(yaws(&[rail(1, 20, 20)]), 1);
+    assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20)]), 2);
+    // Belokan: ruas sudut tergambar dua kali.
+    assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20), rail(3, 21, 21)]), 4);
+    // Stasiun juga menyambung, bangunan lain tidak.
+    assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20), building(3, BuildingKind::Station, 20, 21, 7)]), 4);
+    assert_eq!(yaws(&[rail(1, 20, 20), rail(2, 21, 20), building(3, BuildingKind::Hospital, 20, 21, 7)]), 2);
 }

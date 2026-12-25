@@ -1,76 +1,64 @@
 use super::unit::yes;
-use super::{Cost, DataError, Deposit, Hold, Resource, UnitClass, in_range, invalid};
+use super::{Cost, DataError, Deposit, Heal, Hold, Resource, Terrain, UnitClass, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
-/// Bangunan umum §4.5 yang sudah ada di permainan. Urutannya menjadi nomor di snapshot.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum BuildingKind {
-    TownCenter,
-    House,
-    Farm,
-    HuntersLodge,
-    LumberCamp,
-    Mine,
-    Barracks,
-    ArcheryRange,
-    Stable,
-    Ranch,
-    Reservoir,
-    Tower,
-    Wall,
-    Market,
-    Plantation,
-    University,
-    SiegeWorkshop,
-    CultureHall,
+/// Menulis enum beserta daftar dan kunci teksnya dari satu tabel, supaya tidak ada yang tertinggal.
+macro_rules! building_kinds {
+    ($($kind:ident => $id:literal,)+) => {
+        /// Bangunan umum §4.5 yang sudah ada di permainan. Urutannya menjadi nomor di snapshot, jadi
+        /// yang baru ditambah di belakang.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+        pub enum BuildingKind {
+            $($kind,)+
+        }
+
+        impl BuildingKind {
+            pub const ALL: [Self; [$($id),+].len()] = [$(Self::$kind),+];
+
+            /// Kunci untuk teks dan aset, misalnya `town-center`.
+            #[must_use]
+            pub const fn id(self) -> &'static str {
+                match self {
+                    $(Self::$kind => $id,)+
+                }
+            }
+        }
+    };
 }
 
-impl BuildingKind {
-    pub const ALL: [Self; 18] = [
-        Self::TownCenter,
-        Self::House,
-        Self::Farm,
-        Self::HuntersLodge,
-        Self::LumberCamp,
-        Self::Mine,
-        Self::Barracks,
-        Self::ArcheryRange,
-        Self::Stable,
-        Self::Ranch,
-        Self::Reservoir,
-        Self::Tower,
-        Self::Wall,
-        Self::Market,
-        Self::Plantation,
-        Self::University,
-        Self::SiegeWorkshop,
-        Self::CultureHall,
-    ];
-
-    /// Kunci untuk teks dan aset, misalnya `town-center`.
-    #[must_use]
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::TownCenter => "town-center",
-            Self::House => "house",
-            Self::Farm => "farm",
-            Self::HuntersLodge => "hunters-lodge",
-            Self::LumberCamp => "lumber-camp",
-            Self::Mine => "mine",
-            Self::Barracks => "barracks",
-            Self::ArcheryRange => "archery-range",
-            Self::Stable => "stable",
-            Self::Ranch => "ranch",
-            Self::Reservoir => "reservoir",
-            Self::Tower => "tower",
-            Self::Wall => "wall",
-            Self::Market => "market",
-            Self::Plantation => "plantation",
-            Self::University => "university",
-            Self::SiegeWorkshop => "siege-workshop",
-            Self::CultureHall => "culture-hall",
-        }
-    }
+building_kinds! {
+    TownCenter => "town-center",
+    House => "house",
+    Farm => "farm",
+    HuntersLodge => "hunters-lodge",
+    LumberCamp => "lumber-camp",
+    Mine => "mine",
+    Barracks => "barracks",
+    ArcheryRange => "archery-range",
+    Stable => "stable",
+    Ranch => "ranch",
+    Reservoir => "reservoir",
+    Tower => "tower",
+    Wall => "wall",
+    Market => "market",
+    Plantation => "plantation",
+    University => "university",
+    SiegeWorkshop => "siege-workshop",
+    CultureHall => "culture-hall",
+    Hospital => "hospital",
+    Fortress => "fortress",
+    Factory => "factory",
+    Station => "station",
+    Rail => "rail",
+    EnergyWell => "energy-well",
+    HydroPlant => "hydro-plant",
+    GeothermalPlant => "geothermal-plant",
+    NuclearPlant => "nuclear-plant",
+    WindFarm => "wind-farm",
+    SolarFarm => "solar-farm",
+    FusionPlant => "fusion-plant",
+    Trench => "trench",
+    Bunker => "bunker",
 }
 
 /// Cara lahan dipakai, untuk mencari pengali hasilnya di `terrain.ron`.
@@ -110,10 +98,48 @@ pub struct FieldBoost {
     pub percent: i32,
 }
 
+/// Tambahan hasil untuk semua bangunan di kota yang sama, misalnya Pabrik. Tidak bertumpuk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CityBoost {
+    pub resources: Vec<Resource>,
+    pub percent: i32,
+}
+
+/// Medan yang harus ada di dekat tapak, misalnya tepi sungai untuk pembangkit air.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Beside {
+    pub terrain: Vec<Terrain>,
+    /// Petak dari tepi tapak.
+    pub radius: i32,
+}
+
+/// Halaman menu pekerja tempat bangunan ini ditawarkan.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Menu {
+    #[default]
+    Economy,
+    Military,
+    Industry,
+}
+
+/// Perlindungan untuk unit pemiliknya yang berdiri di atas bangunan ini.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cover {
+    pub classes: Vec<UnitClass>,
+    /// Potongan kerusakan.
+    pub percent: i32,
+}
+
+const fn hundred() -> i32 {
+    100
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BuildingDef {
     pub kind: BuildingKind,
     pub age: u8,
+    #[serde(default)]
+    pub menu: Menu,
     pub cost: Cost,
     /// Sisi bangunan dalam petak.
     pub size: u8,
@@ -130,6 +156,35 @@ pub struct BuildingDef {
     pub workers: u8,
     #[serde(default)]
     pub source: Source,
+    /// Hasil per pekerja dibanding pekerja biasa, persen.
+    #[serde(default = "hundred")]
+    pub output: i32,
+    #[serde(default)]
+    pub city_boost: Option<CityBoost>,
+    #[serde(default)]
+    pub beside: Option<Beside>,
+    #[serde(default)]
+    pub heal: Option<Heal>,
+    /// Bisa dilewati, seperti rel dan parit.
+    #[serde(default)]
+    pub open: bool,
+    /// Ditarik sepanjang garis dengan satu seretan, seperti tembok.
+    #[serde(default)]
+    pub line: bool,
+    /// Bagian jaringan rel. Yang punya `hold` adalah stasiunnya.
+    #[serde(default)]
+    pub track: bool,
+    /// Tambahan hasil kalau tersambung rel ke stasiun, persen.
+    #[serde(default)]
+    pub rail_boost: i32,
+    /// Hanya melatih kendaraan dan mesin perang dari kelas di `trains`.
+    #[serde(default)]
+    pub machines: bool,
+    #[serde(default)]
+    pub cover: Option<Cover>,
+    /// Nama baru sejak zaman tertentu, misalnya Kandang menjadi Garasi (§4.5).
+    #[serde(default)]
+    pub renamed: Option<(u8, String)>,
     #[serde(default)]
     pub trains: Vec<UnitClass>,
     #[serde(default)]
@@ -151,7 +206,13 @@ impl BuildingDef {
     /// Lahan terbuka tidak menghalangi jalan.
     #[must_use]
     pub const fn is_open(&self) -> bool {
-        matches!(self.source, Source::Land(..))
+        self.open || matches!(self.source, Source::Land(..))
+    }
+
+    /// Kunci teks di zaman ini, tanpa awalan.
+    #[must_use]
+    pub fn name_at(&self, age: u8) -> &str {
+        self.renamed.as_ref().filter(|(from, _)| age >= *from).map_or(self.kind.id(), |(_, name)| name)
     }
 
     pub(crate) fn validate(&self) -> Result<(), DataError> {
@@ -166,6 +227,17 @@ impl BuildingDef {
         in_range(name, "territory", self.territory, 0, 10)?;
         in_range(name, "workers", self.workers.into(), 0, 20)?;
         self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(name))?;
+        in_range(name, "output", self.output, 10, 400)?;
+        in_range(name, "rail_boost", self.rail_boost, 0, 100)?;
+        if let Some(cover) = &self.cover {
+            in_range(name, "cover", cover.percent, 1, 90)?;
+        }
+        if let Some(boost) = &self.city_boost {
+            in_range(name, "city_boost", boost.percent, 1, 100)?;
+        }
+        if let Some(beside) = &self.beside {
+            in_range(name, "beside", beside.radius, 1, 10)?;
+        }
         if let Some(attack) = self.attack {
             in_range(name, "attack", attack.attack, 1, 10_000)?;
             in_range(name, "cooldown", attack.cooldown, 1, 600)?;

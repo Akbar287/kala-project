@@ -27,11 +27,21 @@ pub struct Sim {
 
 #[wasm_bindgen]
 impl Sim {
-    /// Pertandingan lawan bot. `watch` membuat bot juga memainkan pihak pemain ini.
+    /// Pertandingan lawan bot. `ages` berisi zaman awal dan akhir, `watch` membuat bot juga memainkan
+    /// pihak pemain ini.
     #[wasm_bindgen]
-    pub fn start_match(data: &[u8], seed: u32, size: u8, players: u8, level: u8, watch: bool) -> Result<Sim, JsError> {
+    pub fn start_match(
+        data: &[u8],
+        seed: u32,
+        size: u8,
+        players: u8,
+        level: u8,
+        ages: &[u8],
+        watch: bool,
+    ) -> Result<Sim, JsError> {
         let data = GameData::decode(data)?;
-        let scenario = Scenario::Match { seed: seed.into(), size, kind: 0, players };
+        let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
+        let scenario = Scenario::Match { seed: seed.into(), size, kind: 0, players, ages };
         let world = World::new(&data, &scenario);
         let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
         let bots = (first..world.player_count())

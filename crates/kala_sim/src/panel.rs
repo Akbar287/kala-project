@@ -5,13 +5,14 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Focus, Formation, Group, Panel, PlayerLine,
+    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Focus, Formation, Group, Menu, Panel, PlayerLine,
     PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
 const PAGE_ECONOMY: u8 = 1;
 const PAGE_MILITARY: u8 = 2;
+const PAGE_INDUSTRY: u8 = 5;
 /// Halaman spesialisasi dan kebijakan di Balai Kota.
 const PAGE_FOCUS: u8 = 3;
 const PAGE_POLICY: u8 = 4;
@@ -88,7 +89,7 @@ impl World {
     }
 
     /// Sumber daya baru ditampilkan sejak zamannya (§4.1).
-    const fn is_open(resource: Resource, age: u8) -> bool {
+    pub(crate) const fn is_open(resource: Resource, age: u8) -> bool {
         age >= match resource {
             Resource::Food | Resource::Wood | Resource::Mineral => 1,
             Resource::Wealth => 2,
@@ -118,7 +119,7 @@ impl World {
                 Event::Defeated { player: who } if who != player => {
                     Alert { player: Some(who), ..alert("alert-defeated") }
                 }
-                Event::Collapse { at, kind, owner } if owner == player => {
+                Event::Collapse { at, kind, owner, .. } if owner == player => {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert("alert-building-lost") }
                 }
@@ -212,7 +213,7 @@ impl World {
         };
         let staffed = own && self.buildings.done[row] && def.workers > 0;
         Selection {
-            groups: vec![Group { key: format!("building-{}", def.kind.id()), count: 1 }],
+            groups: vec![Group { key: format!("building-{}", def.name_at(age)), count: 1 }],
             owner,
             hp: self.buildings.hp[row],
             max_hp: self.building_max_hp(row),
@@ -254,6 +255,9 @@ impl World {
             .collect();
         if units.is_empty() {
             let building = selected.iter().copied().find(|id| self.own_building(player, *id).is_some())?;
+            if mode == PointMode::Smart && self.is_station_under(player, building, x, y) {
+                return Some(Command::Unload { from: vec![building], x, y });
+            }
             return matches!(mode, PointMode::Smart | PointMode::Rally).then_some(Command::Rally { building, x, y });
         }
         match mode {
@@ -283,6 +287,17 @@ impl World {
     fn building_under(&self, player: u8, x: i32, y: i32) -> Option<EntityId> {
         let id = self.map.cell_at(x, y).and_then(|cell| self.map.building_at(cell)).map(EntityId)?;
         self.own_building(player, id).map(|_| id)
+    }
+
+    /// Klik di stasiun lain memberangkatkan penumpang stasiun yang sedang dipilih.
+    fn is_station_under(&self, player: u8, from: EntityId, x: i32, y: i32) -> bool {
+        let is_station = |id: EntityId| {
+            let row = self.own_building(player, id).filter(|row| self.buildings.done[*row]);
+            row.map(|row| self.tables.building(self.buildings.kind[row]))
+                .is_some_and(|def| def.track && def.hold.is_some())
+        };
+        let under = self.building_under(player, x, y).filter(|to| *to != from);
+        self.load_of(from) > 0 && is_station(from) && under.is_some_and(is_station)
     }
 
     /// Ada unit terpilih yang bisa masuk ke sini.
@@ -402,12 +417,16 @@ impl Buttons<'_> {
                 let known = def.kind != BuildingKind::TownCenter || city_limit > 1;
                 def.offered && def.age <= state.age && known
             };
+            if world.tables.data.buildings.iter().any(|def| open(&def) && def.menu == Menu::Industry) {
+                self.push(0, "menu-industry", "action-open").open = Some(PAGE_INDUSTRY);
+            }
             for def in world.tables.data.buildings.iter().filter(open) {
-                let military = (!def.trains.is_empty() && def.kind != BuildingKind::TownCenter)
-                    || def.attack.is_some()
-                    || def.kind == BuildingKind::Wall;
-                let page = if military { PAGE_MILITARY } else { PAGE_ECONOMY };
-                let button = self.push(page, format!("building-{}", def.kind.id()), "action-build");
+                let page = match def.menu {
+                    Menu::Economy => PAGE_ECONOMY,
+                    Menu::Military => PAGE_MILITARY,
+                    Menu::Industry => PAGE_INDUSTRY,
+                };
+                let button = self.push(page, format!("building-{}", def.name_at(state.age)), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
                 self.price(&world.building_cost(self.player, def.kind), def.build_seconds);
                 if def.kind == BuildingKind::TownCenter && cities >= city_limit {
@@ -454,8 +473,7 @@ impl Buttons<'_> {
         }
         let data = &world.tables.data;
         for unit in world.trainable(self.player, kind) {
-            let class = data.units[usize::from(unit)].class;
-            let seconds = data.stats(class).map_or(0, |stats| stats.train_seconds);
+            let seconds = world.tables.kinds[usize::from(unit)].train_seconds;
             self.push(0, world.unit_key(unit), "action-train").command =
                 Some(Command::Train { building: id, unit }.to_hex());
             self.price(&world.unit_cost(self.player, unit), seconds);
