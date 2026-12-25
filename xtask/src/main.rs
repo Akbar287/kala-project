@@ -5,6 +5,7 @@ mod bench;
 mod check;
 mod det;
 mod duel;
+mod matches;
 mod setup;
 mod shell;
 mod wasm;
@@ -25,6 +26,8 @@ Pakai: cargo xtask <perintah>
   bench             waktu tick dan ukuran file terhadap anggaran §14.1
   duel              hasil duel unit dibandingkan §5.3 (UJI-3)
     --search N      mencari ukuran badan yang paling cocok selama N detik
+  match             laga bot tanpa layar
+    --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --verbose
   build             build rilis ke dist/";
 
 fn main() -> ExitCode {
@@ -38,6 +41,8 @@ fn main() -> ExitCode {
         ["det", "--record"] => det::record(),
         ["duel"] => duel::run(),
         ["duel", "--search", seconds] => duel::search(seconds),
+        ["match", ref options @ ..] => matches::run(options),
+        ["match-run", ref options @ ..] => matches::play_all(options),
         ["bench"] => bench::run(),
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
         ["bench-tick"] => bench::native_tick(),

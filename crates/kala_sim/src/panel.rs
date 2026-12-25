@@ -3,10 +3,10 @@
 
 use crate::buildings::{Job, JobKind};
 use crate::units::Task;
-use crate::world::World;
+use crate::world::{Event, World};
 use kala_data::{
-    Amount, BuildingKind, Button, Command, Cost, EntityId, Formation, Group, Panel, PlayerLine, PointMode, QueueItem,
-    Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Formation, Group, Panel, PlayerLine, PointMode,
+    QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
@@ -79,6 +79,40 @@ impl World {
             Resource::Knowledge => 3,
             Resource::Energy => 7,
         }
+    }
+
+    /// Kabar dari tick ini yang boleh diketahui pemain.
+    #[must_use]
+    pub fn alerts(&self, player: u8) -> Vec<Alert> {
+        let alert = |key| Alert { key, item: None, player: None, at: None };
+        let alerts = self.events.iter().filter_map(|event| {
+            Some(match *event {
+                Event::Researched { player: who, tech } if who == player => {
+                    let item = Some(format!("tech-{}", self.tables.data.techs[usize::from(tech)].id));
+                    Alert { item, ..alert("alert-researched") }
+                }
+                Event::Upgraded { player: who, unit } if who == player => {
+                    Alert { item: Some(self.unit_key(unit)), ..alert("alert-upgraded") }
+                }
+                Event::Advanced { player: who, age } => {
+                    let item = Some(format!("age-{}", self.tables.data.age(age).id));
+                    let key = if who == player { "alert-advanced" } else { "alert-rival-advanced" };
+                    Alert { item, player: Some(who), ..alert(key) }
+                }
+                Event::Defeated { player: who } if who != player => {
+                    Alert { player: Some(who), ..alert("alert-defeated") }
+                }
+                Event::Collapse { at, kind, owner } if owner == player => {
+                    let item = Some(format!("building-{}", kind.id()));
+                    Alert { item, at: Some([at.0, at.1]), ..alert("alert-building-lost") }
+                }
+                Event::Fell { at, owner, .. } if owner == player => {
+                    Alert { at: Some([at.0, at.1]), ..alert("alert-attacked") }
+                }
+                _ => return None,
+            })
+        });
+        alerts.collect()
     }
 
     fn job_percent(&self, row: usize, job: &Job) -> i32 {

@@ -287,6 +287,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "kala_bot"
+version = "0.1.0"
+dependencies = [
+ "kala_data",
+ "kala_sim",
+]
+
+[[package]]
 name = "kala_client"
 version = "0.1.0"
 dependencies = [
@@ -332,6 +340,7 @@ name = "kala_worker"
 version = "0.1.0"
 dependencies = [
  "js-sys",
+ "kala_bot",
  "kala_data",
  "kala_sim",
  "wasm-bindgen",
@@ -1180,6 +1189,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
+ "kala_bot",
  "kala_data",
  "kala_sim",
  "ron",

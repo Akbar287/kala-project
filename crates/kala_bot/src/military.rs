@@ -1,0 +1,280 @@
+//! Perencana militer (`BOT-2`): bertahan, memilih kelas dari matriks §5.3, dan menyerang.
+
+use crate::{Bot, gap, within};
+use kala_data::{BuildingKind, Command, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_sim::{Duty, OwnUnit, View};
+
+/// Jarak dari Balai Kota yang masih dianggap wilayah yang harus dijaga, di luar radius wilayah.
+const WATCH: i32 = 4;
+/// Jeda sebelum mengulang perintah yang sama ke pasukan.
+const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
+/// Setelah mundur, bot mengumpulkan pasukan lagi selama ini.
+const REGROUP_TICKS: u32 = 60 * TICKS_PER_SECOND;
+/// Paling lama menunggu yang tertinggal sebelum menyerbu.
+const GATHER_TICKS: u32 = 120 * TICKS_PER_SECOND;
+
+/// Musuh bersenjata yang terlihat di dekat kota.
+#[derive(Debug, Clone, Copy)]
+pub struct Threat {
+    since: u32,
+    answered: u32,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct War {
+    /// Pasukan yang sedang menyerang dan populasinya saat berangkat. Kosong berarti di rumah.
+    troops: Vec<EntityId>,
+    strength: i32,
+    /// Titik kumpul di depan kota lawan, dan kapan paling lambat menyerbu. Unit cepat menunggu
+    /// yang lambat di sana.
+    rally: Option<((i32, i32), u32)>,
+    last_order: u32,
+    not_before: u32,
+    /// Serangan yang gagal. Yang berikutnya selalu lebih besar.
+    failed: i32,
+    last_scout: u32,
+}
+
+impl Bot {
+    /// Mengingat kelas lawan yang terlihat, dan pelan-pelan melupakannya.
+    pub(crate) fn remember(&mut self) {
+        let mut now = [0; UnitClass::COUNT];
+        for enemy in self.survey.enemies.iter().filter(|enemy| enemy.armed) {
+            now[enemy.class as usize] += enemy.population * 100;
+        }
+        for (seen, now) in self.seen.iter_mut().zip(now) {
+            *seen = (*seen * 199 / 200).max(now);
+        }
+    }
+
+    fn soldiers(&self) -> impl Iterator<Item = &OwnUnit> {
+        self.survey.units.iter().filter(|unit| unit.armed)
+    }
+
+    /// Menghadang penyerang dengan semua pasukan yang ada di rumah, setelah jeda reaksi.
+    pub(crate) fn defend(&mut self, view: &View<'_>) -> Option<Command> {
+        let home = view.home()?;
+        let watch = view.territory_radius() + WATCH;
+        let raider = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, home, watch));
+        let Some(at) = raider.map(|enemy| enemy.at).min_by_key(|at| (gap(*at, home), *at)) else {
+            self.threat = None;
+            return None;
+        };
+        let now = view.tick();
+        let threat = self.threat.get_or_insert(Threat { since: now, answered: 0 });
+        let reaction = self.level.reaction_ticks.cast_unsigned();
+        if now < threat.since + reaction || (threat.answered > 0 && now < threat.answered + REPEAT_TICKS) {
+            return None;
+        }
+        threat.answered = now;
+        let guards = self.soldiers().filter(|unit| within(unit.at, home, watch + 10));
+        let guards: Vec<OwnUnit> = guards.filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
+        let ours: i32 = guards.iter().map(|unit| unit.population).sum();
+        let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, at, 12));
+        let theirs: i32 = raiders.map(|enemy| enemy.population).sum();
+        // Kalau kalah jumlah, bertahan di bawah tembakan Balai Kota, bukan maju satu per satu.
+        let meet = ours * 4 >= theirs * 3 || within(at, home, 9);
+        let useful = |unit: &&OwnUnit| {
+            if meet { unit.duty != Duty::Fighting } else { !within(unit.at, home, 6) }
+        };
+        let units: Vec<EntityId> = guards.iter().filter(useful).map(|unit| unit.id).collect();
+        let (x, y) = if meet { at } else { (home.0, home.1 + 4 * TILE) };
+        (!units.is_empty()).then_some(Command::Move { units, x, y, attack: meet, queued: false })
+    }
+
+    /// Kelas yang paling dibutuhkan: pembagian dasar dari data, digeser oleh pasukan lawan yang
+    /// terlihat.
+    fn next_class(&self, data: &GameData, open: &[UnitClass]) -> Option<UnitClass> {
+        let enemies: i32 = self.seen.iter().sum();
+        let share = |class: UnitClass, base: i32| {
+            let edge: i32 = UnitClass::LAND
+                .into_iter()
+                .map(|enemy| {
+                    let (ours, theirs) = (data.matrix.versus_unit(class, enemy), data.matrix.versus_unit(enemy, class));
+                    self.seen[enemy as usize] / 10 * (ours - theirs)
+                })
+                .sum();
+            let shift = if enemies == 0 { 0 } else { (edge * 10 / enemies).clamp(-60, 100) };
+            base * (100 + shift)
+        };
+        let have = |class| self.soldiers().filter(|unit| unit.class == class).map(|unit| unit.population).sum::<i32>();
+        // Yang bagiannya paling jauh dari terpenuhi: jumlah sekarang dibagi bagian yang diinginkan.
+        let choices = self.level.army.iter().filter(|(class, _)| open.contains(class));
+        choices
+            .map(|(class, base)| (*class, share(*class, *base).max(1)))
+            .min_by_key(|(class, share)| ((have(*class) + 1) * 100_000 / share, *class as u8))
+            .map(|(class, _)| class)
+    }
+
+    pub(crate) fn train_soldier(&self, view: &View<'_>) -> Option<Command> {
+        let (population, room) = view.me().population();
+        if population >= room {
+            return None;
+        }
+        let schools = self.survey.buildings.iter().filter(|site| site.done && site.queue < 2);
+        let mut options = Vec::new();
+        for school in schools {
+            for unit in view.trainable(school.kind) {
+                let class = view.data().units[usize::from(unit)].class;
+                if class.has_line() && self.can_spend(view, &view.unit_cost(unit)) {
+                    options.push((class, school.id, unit));
+                }
+            }
+        }
+        let open: Vec<UnitClass> = options.iter().map(|(class, ..)| *class).collect();
+        let class = self.next_class(view.data(), &open)?;
+        let (_, building, unit) = options.into_iter().find(|(option, ..)| *option == class)?;
+        Some(Command::Train { building, unit })
+    }
+
+    /// Kelas pertama yang lininya tertinggal zaman, bangunannya, dan unit barunya (`ZMN-2`).
+    pub(crate) fn outdated(&self, view: &View<'_>) -> Option<(EntityId, UnitClass, u8)> {
+        let schools = self.survey.buildings.iter().filter(|site| site.done && site.queue < 3);
+        schools.into_iter().find_map(|school| {
+            let trains = &view.data().building(school.kind)?.trains;
+            trains.iter().find_map(|class| view.upgrade_for(*class).map(|kind| (school.id, *class, kind)))
+        })
+    }
+
+    pub(crate) fn upgrade(&self, view: &View<'_>) -> Option<Command> {
+        let (building, class, kind) = self.outdated(view).filter(|_| self.threat.is_none())?;
+        let stock = view.me().stock().into_iter().zip(view.upgrade_cost(kind).amounts());
+        stock.into_iter().all(|(have, need)| have >= need).then_some(Command::Upgrade { building, class })
+    }
+
+    /// Kota lawan terdekat yang sudah diketahui, atau tempat yang mungkin menjadi titik awalnya.
+    fn target(&mut self, view: &View<'_>, from: (i32, i32)) -> Option<(i32, i32)> {
+        let cities = self.survey.enemy_buildings.iter().filter(|building| building.kind == BuildingKind::TownCenter);
+        let known = cities.map(|city| city.center).min_by_key(|at| (gap(*at, from), *at));
+        known.or_else(|| self.unexplored(view, from))
+    }
+
+    fn unexplored(&mut self, view: &View<'_>, from: (i32, i32)) -> Option<(i32, i32)> {
+        let guesses: Vec<_> = view.start_guesses().filter(|at| !view.is_explored(*at)).collect();
+        if guesses.is_empty() {
+            // Semua tempat sudah dilihat: berkeliling secara acak.
+            let side = view.map_size().cast_unsigned();
+            let mut pick = || (self.rng.below(side - 8) + 4).cast_signed() * TILE;
+            return Some((pick(), pick()));
+        }
+        guesses.into_iter().min_by_key(|at| (gap(*at, from), *at))
+    }
+
+    /// Populasi yang dibutuhkan sebelum berangkat. Setiap kegagalan membuat serangan berikutnya lebih
+    /// besar, dan lawan yang terlihat lemah tidak dibiarkan pulih.
+    fn needed(&self, view: &View<'_>) -> i32 {
+        let usual = Self::by_age(&self.level.army_to_attack, view);
+        let usual = (usual + 8 * self.war.failed).min(view.me().population().1 * 8 / 10);
+        let known = self.seen.iter().sum::<i32>() / 100;
+        if self.war.last_order == 0 { usual } else { usual.min(known * 2 + 18) }
+    }
+
+    /// Mengumpulkan pasukan, menyerang kota lawan bersama-sama, dan mundur kalau terlalu banyak yang
+    /// gugur. Bala bantuan ikut setelah jumlahnya cukup, bukan satu per satu.
+    pub(crate) fn attack(&mut self, view: &View<'_>) -> Option<Command> {
+        let home = view.home()?;
+        let now = view.tick();
+        if now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
+            return None;
+        }
+        let needed = self.needed(view);
+        let troops: Vec<OwnUnit> = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id)).copied().collect();
+        let strength: i32 = troops.iter().map(|unit| unit.population).sum();
+        if !troops.is_empty() && strength * 3 < self.war.strength {
+            self.war.troops.clear();
+            self.war.failed += 1;
+            self.war.not_before = now + REGROUP_TICKS;
+            let units = troops.iter().map(|unit| unit.id).collect();
+            return Some(Command::Move { units, x: home.0, y: home.1 + 5 * TILE, attack: false, queued: false });
+        }
+        let reserve: Vec<OwnUnit> =
+            self.soldiers().filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
+        let ready: i32 = reserve.iter().map(|unit| unit.population).sum();
+        if troops.is_empty() {
+            let early = now < self.level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+            if early || ready < needed || self.threat.is_some() {
+                return None;
+            }
+        }
+        let front = troops.first().map_or(home, |unit| unit.at);
+        let target = self.target(view, front)?;
+        if troops.is_empty() || (ready * 2 >= needed && self.threat.is_none()) {
+            // Berkumpul dulu 20 petak di depan sasaran.
+            let away = (home.0 - target.0, home.1 - target.1);
+            let far = i64::from(away.0.abs().max(away.1.abs())).max(1);
+            let part = |way: i32| (i64::from(way) * i64::from(20 * TILE) / far) as i32;
+            let camp = (target.0 + part(away.0), target.1 + part(away.1));
+            if troops.is_empty() {
+                self.war.rally = Some((camp, now + GATHER_TICKS));
+            }
+            self.war.last_order = now;
+            self.war.strength = strength + ready;
+            self.war.troops = troops.iter().chain(&reserve).map(|unit| unit.id).collect();
+            let units = reserve.iter().map(|unit| unit.id).collect();
+            let (x, y) = if self.war.rally.is_some() { camp } else { target };
+            return Some(Command::Move { units, x, y, attack: true, queued: false });
+        }
+        if let Some((camp, latest)) = self.war.rally {
+            let here = troops.iter().filter(|unit| within(unit.at, camp, 9)).map(|unit| unit.population).sum::<i32>();
+            if here * 4 < strength * 3 && now < latest {
+                return None;
+            }
+            self.war.rally = None;
+            self.war.last_order = now;
+            let units = troops.iter().map(|unit| unit.id).collect();
+            return Some(Command::Move { units, x: target.0, y: target.1, attack: true, queued: false });
+        }
+        let command = self.besiege(target, &troops);
+        self.war.last_order = if command.is_some() { now } else { self.war.last_order };
+        command
+    }
+
+    /// Mengarahkan pasukan yang sudah sampai: ke lawan dulu, lalu kotanya, lalu mendudukinya.
+    fn besiege(&self, target: (i32, i32), troops: &[OwnUnit]) -> Option<Command> {
+        let city = self
+            .survey
+            .enemy_buildings
+            .iter()
+            .find(|building| building.kind == BuildingKind::TownCenter && building.center == target);
+        let near: Vec<&OwnUnit> = troops.iter().filter(|unit| within(unit.at, target, 12)).collect();
+        let ours: i32 = near.iter().map(|unit| unit.population).sum();
+        let guards = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, target, 14));
+        let theirs: i32 = guards.map(|enemy| enemy.population).sum();
+        let ids = |units: &[&OwnUnit]| units.iter().map(|unit| unit.id).collect::<Vec<_>>();
+        let march = |units: Vec<EntityId>| {
+            (!units.is_empty()).then_some(Command::Move {
+                units,
+                x: target.0,
+                y: target.1,
+                attack: true,
+                queued: false,
+            })
+        };
+        if let Some(city) = city.filter(|_| !near.is_empty()) {
+            if city.fallen {
+                // Hanya infanteri yang bisa merebut (`EKO-19`).
+                let foot: Vec<&OwnUnit> = near.iter().copied().filter(|unit| unit.class == UnitClass::Inf).collect();
+                return march(ids(if foot.is_empty() { &near } else { &foot }));
+            }
+            // Selama masih ada penjaga, maju sambil menyerang jauh lebih kuat daripada menembaki kota.
+            if theirs * 8 <= ours {
+                return Some(Command::Attack { units: ids(&near), target: city.id, queued: false });
+            }
+        }
+        let idle: Vec<&OwnUnit> = troops.iter().filter(|unit| unit.duty == Duty::Idle).collect();
+        march(ids(&idle))
+    }
+
+    /// Pengintai mengunjungi tempat yang belum dilihat.
+    pub(crate) fn scout(&mut self, view: &View<'_>) -> Option<Command> {
+        let scout = self
+            .survey
+            .units
+            .iter()
+            .find(|unit| unit.class == UnitClass::Sup && !unit.armed && unit.duty == Duty::Idle);
+        let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
+        self.war.last_scout = view.tick();
+        let (x, y) = self.unexplored(view, at)?;
+        Some(Command::Move { units: vec![id], x, y, attack: false, queued: false })
+    }
+}

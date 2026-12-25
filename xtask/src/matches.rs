@@ -1,0 +1,197 @@
+//! Laga bot tanpa layar: `cargo xtask match --games 100`.
+
+use crate::assets;
+use crate::shell::{self, Result, root};
+use kala_bot::Bot;
+use kala_data::{Checkpoint, GameData, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
+use kala_sim::{CHECKPOINT_EVERY, Event, World};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
+const MINUTE: u32 = 60 * TICKS_PER_SECOND;
+/// Laga yang belum selesai setelah ini dihitung tanpa pemenang. Batas yang sama dengan `PETA-9`.
+const LIMIT_MINUTES: u32 = 75;
+
+#[derive(Debug, Clone, Copy)]
+struct Options {
+    games: u64,
+    players: u8,
+    size: u8,
+    seed: u64,
+    verbose: bool,
+}
+
+/// Satu laga: pemenang, lamanya, tempat awal pemenang, dan menit tiap pemain masuk zaman 2 dan 3.
+struct Outcome {
+    seed: u64,
+    winner: Option<u8>,
+    ticks: u32,
+    ages: Vec<[Option<u32>; 2]>,
+    trace: String,
+    /// Waktu terlama dan rata-rata semua bot berpikir, dalam milidetik per bot per tick.
+    think: f64,
+}
+
+/// `cargo xtask match` selalu mengukur dan bermain dengan build rilis.
+pub fn run(args: &[&str]) -> Result {
+    parse(args)?;
+    shell::run(shell::cargo().args(["build", "--quiet", "--release", "--package", "xtask"]))?;
+    let binary = root().join("target/release/xtask");
+    shell::run(shell::program(&binary.to_string_lossy()).arg("match-run").args(args))
+}
+
+fn parse(args: &[&str]) -> Result<Options> {
+    let mut options = Options { games: 20, players: 2, size: 0, seed: 1, verbose: false };
+    let mut rest = args.iter();
+    while let Some(flag) = rest.next() {
+        if *flag == "--verbose" {
+            options.verbose = true;
+            continue;
+        }
+        let value = rest.next().ok_or(format!("{flag} butuh nilai"))?;
+        match *flag {
+            "--games" => options.games = value.parse()?,
+            "--players" => options.players = value.parse()?,
+            "--size" => options.size = value.parse()?,
+            "--seed" => options.seed = value.parse()?,
+            "--p1" | "--p2" => return Err("bangsa baru ada di M3. Sekarang semua pihak memakai bangsa umum".into()),
+            _ => return Err(format!("opsi tidak dikenal: {flag}").into()),
+        }
+    }
+    Ok(options)
+}
+
+pub fn play_all(args: &[&str]) -> Result {
+    let options = parse(args)?;
+    let data = assets::game_data()?;
+    let next = AtomicU64::new(0);
+    let started = Instant::now();
+    let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
+    let mut outcomes: Vec<Outcome> = std::thread::scope(|scope| {
+        let worker = || {
+            let mut done = Vec::new();
+            loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                if index >= options.games {
+                    return done;
+                }
+                done.push(play(&data, options.seed + index, &options));
+            }
+        };
+        let running: Vec<_> = (0..threads).map(|_| scope.spawn(worker)).collect();
+        running.into_iter().flat_map(|run| run.join().expect("laga tidak boleh panic")).collect()
+    });
+    outcomes.sort_by_key(|outcome| outcome.seed);
+    report(&outcomes, &options, started.elapsed().as_secs_f64())
+}
+
+fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
+    let scenario = Scenario::Match { seed, size: options.size, kind: 0, players: options.players };
+    let mut world = World::new(data, &scenario);
+    let count = world.player_count();
+    let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    let mut ages = vec![[None; 2]; count.into()];
+    let (mut think, mut trace) = (0.0, String::new());
+    while world.winner().is_none() && world.tick() < LIMIT_MINUTES * MINUTE {
+        let start = Instant::now();
+        let orders: Vec<_> =
+            bots.iter_mut().enumerate().filter_map(|(player, bot)| bot.act(&world.view(player as u8))).collect();
+        think += start.elapsed().as_secs_f64() * 1000.0;
+        if options.verbose {
+            for order in &orders {
+                let text = format!("{:?}", order.command);
+                trace += &format!("{:>6} p{} {:.140}\n", world.tick(), order.player, text);
+            }
+        }
+        orders.into_iter().for_each(|order| world.queue(order));
+        world.step();
+        for event in world.events() {
+            if let Event::Advanced { player, age } = event {
+                ages[usize::from(*player)][usize::from(*age) - 2] = Some(world.tick());
+            }
+            if options.verbose && !matches!(event, Event::Shot { .. } | Event::Ground { .. }) {
+                trace += &format!("{:>6} {event:?}\n", world.tick());
+            }
+        }
+        if options.verbose && world.tick() % MINUTE == 0 {
+            for player in 0..count {
+                let me = world.player(player);
+                trace += &format!(
+                    "== menit {} p{player}: zaman {} pekerja {} (menganggur {}) populasi {:?} stok {:?} masuk {:?}\n",
+                    world.tick() / MINUTE,
+                    me.age(),
+                    me.workers(),
+                    world.idle_workers(player).len(),
+                    me.population(),
+                    me.stock(),
+                    me.income()
+                );
+            }
+        }
+    }
+    let think = think / f64::from(world.tick().max(1)) / f64::from(count);
+    Outcome { seed, winner: world.winner(), ticks: world.tick(), ages, trace, think }
+}
+
+fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
+    let minutes = |ticks: u32| f64::from(ticks) / f64::from(MINUTE);
+    if options.verbose {
+        outcomes.iter().for_each(|outcome| print!("{}", outcome.trace));
+    }
+    let finished: Vec<&Outcome> = outcomes.iter().filter(|outcome| outcome.winner.is_some()).collect();
+    println!("{} laga, {} pemain, {:.0} detik", outcomes.len(), options.players, seconds);
+    println!("  selesai dengan pemenang: {} dari {}", finished.len(), outcomes.len());
+    for player in 0..options.players {
+        let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();
+        println!("  pemain {} menang {wins} kali", player + 1);
+    }
+    let mut lengths: Vec<u32> = finished.iter().map(|outcome| outcome.ticks).collect();
+    lengths.sort_unstable();
+    if let (Some(first), Some(last)) = (lengths.first(), lengths.last()) {
+        let middle = lengths[lengths.len() / 2];
+        println!("  lama: {:.1} sampai {:.1} menit, tengah {:.1}", minutes(*first), minutes(*last), minutes(middle));
+    }
+    for (slot, wanted) in [(0, 3), (1, 7)] {
+        let mut times: Vec<u32> = outcomes.iter().flat_map(|o| o.ages.iter().filter_map(|ages| ages[slot])).collect();
+        times.sort_unstable();
+        let total = outcomes.len() * usize::from(options.players);
+        match times.get(times.len() / 2) {
+            Some(middle) => println!(
+                "  zaman {}: dicapai {} dari {total} pemain, tengah menit {:.1} (§3.1: {wanted})",
+                slot + 2,
+                times.len(),
+                minutes(*middle)
+            ),
+            None => println!("  zaman {}: tidak pernah dicapai", slot + 2),
+        }
+    }
+    let think = outcomes.iter().map(|outcome| outcome.think).fold(0.0, f64::max);
+    println!("  bot berpikir paling lama {think:.3} ms per tick (target BOT-3: 1 ms)");
+    let unfinished: Vec<u64> = outcomes.iter().filter(|o| o.winner.is_none()).map(|o| o.seed).collect();
+    if unfinished.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("laga tanpa pemenang setelah {LIMIT_MINUTES} menit, seed: {unfinished:?}").into())
+    }
+}
+
+/// Merekam satu laga bot sebagai replay emas, sampai ada pemenang atau sampai `limit` tick.
+pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Replay {
+    let mut world = World::new(data, &scenario);
+    let seed = match scenario {
+        Scenario::Match { seed, .. } | Scenario::Battle { seed, .. } | Scenario::Crowd { seed, .. } => seed,
+    };
+    let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    let mut commands: Vec<PlayerCommand> = Vec::new();
+    while world.winner().is_none() && world.tick() < limit {
+        for (player, bot) in bots.iter_mut().enumerate() {
+            if let Some(command) = bot.act(&world.view(player as u8)) {
+                commands.push(command.clone());
+                world.queue(command);
+            }
+        }
+        world.step();
+    }
+    let ticks = world.tick().next_multiple_of(CHECKPOINT_EVERY);
+    Replay { name: name.into(), scenario, ticks, commands, checkpoints: Vec::<Checkpoint>::new() }
+}

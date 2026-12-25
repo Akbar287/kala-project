@@ -18,8 +18,8 @@ pub use data::{
 };
 pub use json::{JsonError, to_json};
 pub use messages::{
-    Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine, Selection,
-    Setup, ToWorker,
+    Alert, Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine,
+    Selection, Setup, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};
 pub use snapshot::{BuildingView, Clip, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitView, event};

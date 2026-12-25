@@ -16,8 +16,8 @@
     // Isi satu petak [awal].
     deposits: [
         (kind: Game, resource: Food, amount: 150, blocks: false),
-        (kind: Forest, resource: Wood, amount: 80, blocks: false),
-        (kind: Metal, resource: Mineral, amount: 250, blocks: true),
-        (kind: Gold, resource: Wealth, amount: 200, blocks: true),
+        (kind: Forest, resource: Wood, amount: 120, blocks: false),
+        (kind: Metal, resource: Mineral, amount: 400, blocks: true),
+        (kind: Gold, resource: Wealth, amount: 300, blocks: true),
     ],
 )

@@ -25,6 +25,7 @@ mod tables;
 mod trial;
 mod units;
 mod victory;
+mod view;
 mod world;
 
 pub use flow::FlowCache;
@@ -33,4 +34,5 @@ pub use players::Player;
 pub use replay::{CHECKPOINT_EVERY, run_replay};
 pub use rng::Pcg32;
 pub use trial::{DUEL_AGE, DUEL_BUDGET, DUELS, duel};
+pub use view::{Duty, EnemyBuilding, EnemyUnit, OwnBuilding, OwnUnit, Survey, View};
 pub use world::{Event, World};

@@ -1,7 +1,7 @@
 //! Uji determinisme `UJI-2`: replay emas di native dan Wasm harus menghasilkan hash yang sama.
 
 use crate::shell::{self, Result, root};
-use crate::{assets, wasm};
+use crate::{assets, matches, wasm};
 use kala_data::{Command, EntityId, GameData, PlayerCommand, Replay, Scenario, TILE};
 use kala_sim::{World, run_replay};
 
@@ -57,7 +57,7 @@ pub fn record() -> Result {
     Ok(())
 }
 
-/// Replay emas M0. Replay baru ditambah di sini, lalu dicatat dengan `det --record`.
+/// Replay emas. Yang baru ditambah di sini, lalu dicatat dengan `det --record`.
 fn scenarios(data: &GameData) -> Vec<Replay> {
     let replay = |name: &str, scenario, ticks, commands| Replay {
         name: name.into(),
@@ -112,7 +112,16 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         order(63, 255, 9, &[], 4, 4),
     ];
 
+    // Laga bot memuat ekonomi, bangunan, riset, kabut, dan pertempuran sekaligus. Perintah botnya ikut
+    // direkam, jadi replay ini tetap sah walaupun botnya kelak berubah.
+    let duel = Scenario::Match { seed: 1, size: 0, kind: 0, players: 2 };
+    let four = Scenario::Match { seed: 2, size: 1, kind: 0, players: 4 };
+    let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
+
     vec![
+        matches::record(data, "m1_bot_match", duel, u32::MAX),
+        matches::record(data, "m1_four_bots", four, 6000),
+        replay("m1_battle", battle, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),
         replay("m0_thousand_units", thousand, 1500, thousand_orders),
         replay("m0_illegal_commands", hostile, 500, hostile_orders),

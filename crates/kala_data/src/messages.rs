@@ -119,6 +119,19 @@ pub enum FromWorker {
     },
 }
 
+/// Kabar singkat untuk pemain, misalnya riset selesai atau kota diserang.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Alert {
+    /// Kunci teksnya, misalnya `alert-researched`.
+    pub key: &'static str,
+    /// Kunci teks benda yang dimaksud, misalnya `tech-plough`.
+    pub item: Option<String>,
+    pub player: Option<u8>,
+    /// Tempat kejadiannya dalam satuan posisi.
+    pub at: Option<[i32; 2]>,
+}
+
 /// Hasil satu replay emas.
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS))]
@@ -260,6 +273,7 @@ pub fn typescript() -> String {
         Setup::decl(&cfg),
         PointMode::decl(&cfg),
         ReplayResult::decl(&cfg),
+        Alert::decl(&cfg),
         Amount::decl(&cfg),
         ResourceLine::decl(&cfg),
         Button::decl(&cfg),

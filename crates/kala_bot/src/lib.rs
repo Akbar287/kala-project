@@ -1,0 +1,131 @@
+//! Lawan komputer (§9).
+//!
+//! Bot memakai [`View`], jadi ia hanya tahu yang terlihat olehnya, dan keluarannya perintah biasa
+//! (`BOT-1`). Semua keputusannya bilangan bulat dan dibatasi jumlah langkah per tick (`BOT-3`).
+
+mod economy;
+mod military;
+mod site;
+
+use economy::Reserve;
+use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
+use kala_sim::{Pcg32, Survey, View};
+use military::{Threat, War};
+use site::Search;
+
+/// Satu perintah menghabiskan sekian jatah: 60 detik × 10 tick.
+const COMMAND_COST: i32 = 600;
+/// Jatah yang boleh ditabung, supaya bot tidak memberi puluhan perintah sekaligus.
+const SAVED_COMMANDS: i32 = 3;
+/// Kalau tidak ada yang perlu dikerjakan, bot melihat lagi setelah sekian tick.
+const LOOK_EVERY: u32 = 5;
+
+#[derive(Debug, Clone)]
+pub struct Bot {
+    level: BotLevel,
+    rng: Pcg32,
+    seq: u32,
+    allowance: i32,
+    rest_until: u32,
+    survey: Survey,
+    search: Option<Search>,
+    /// Jenis bangunan yang baru saja tidak menemukan tempat, dan kapan boleh dicoba lagi.
+    no_room: [u32; BuildingKind::ALL.len()],
+    /// Yang sedang ditabung.
+    reserve: Reserve,
+    threat: Option<Threat>,
+    war: War,
+    /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
+    seen: [i32; UnitClass::COUNT],
+}
+
+impl Bot {
+    /// `level` adalah nomor di `bots.ron`. Seed yang sama selalu menghasilkan bot yang sama.
+    #[must_use]
+    pub fn new(levels: &[BotLevel], level: usize, seed: u64, player: u8) -> Self {
+        Self {
+            level: levels[level.min(levels.len() - 1)].clone(),
+            rng: Pcg32::new(seed, 100 + u64::from(player)),
+            seq: 0,
+            allowance: COMMAND_COST,
+            // Bot tidak semuanya berpikir di tick yang sama.
+            rest_until: u32::from(player) % LOOK_EVERY,
+            survey: Survey::default(),
+            search: None,
+            no_room: [0; BuildingKind::ALL.len()],
+            reserve: Reserve::default(),
+            threat: None,
+            war: War::default(),
+            seen: [0; UnitClass::COUNT],
+        }
+    }
+
+    /// Satu langkah berpikir. Paling banyak satu perintah per tick.
+    pub fn act(&mut self, view: &View<'_>) -> Option<PlayerCommand> {
+        if view.me().is_defeated() || view.is_over() {
+            return None;
+        }
+        self.allowance = (self.allowance + self.level.commands_per_minute).min(COMMAND_COST * SAVED_COMMANDS);
+        if let Some(search) = &mut self.search {
+            search.advance(view);
+        }
+        if self.allowance < COMMAND_COST || view.tick() < self.rest_until {
+            return None;
+        }
+        view.survey(&mut self.survey);
+        self.remember();
+        let Some(command) = self.decide(view) else {
+            self.rest_until = view.tick() + LOOK_EVERY;
+            return None;
+        };
+        self.allowance -= COMMAND_COST;
+        self.seq += 1;
+        Some(PlayerCommand { tick: view.tick() + 1, player: view.player(), seq: self.seq, command })
+    }
+
+    /// Yang paling mendesak lebih dulu.
+    fn decide(&mut self, view: &View<'_>) -> Option<Command> {
+        self.plan_savings(view);
+        let defence = self.defend(view);
+        defence
+            .or_else(|| self.employ(view))
+            .or_else(|| self.train_worker(view))
+            .or_else(|| self.build(view))
+            .or_else(|| self.advance(view))
+            .or_else(|| self.upgrade(view))
+            .or_else(|| self.train_soldier(view))
+            .or_else(|| self.attack(view))
+            .or_else(|| self.research(view))
+            .or_else(|| self.scout(view))
+            .or_else(|| self.trade(view))
+            .or_else(|| self.rebalance(view))
+    }
+
+    /// Angka tingkat bot untuk zaman ini.
+    fn by_age(numbers: &[i32], view: &View<'_>) -> i32 {
+        numbers[usize::from(view.me().age() - 1).min(numbers.len() - 1)]
+    }
+
+    /// Stoknya cukup untuk membeli ini tanpa memakai tabungan.
+    fn can_spend(&self, view: &View<'_>, cost: &Cost) -> bool {
+        let stock = view.me().stock();
+        let needed = cost.amounts().into_iter().zip(self.reserve.amounts());
+        stock.into_iter().zip(needed).all(|(have, (need, kept))| need == 0 || have >= need + kept)
+    }
+
+    fn count(&self, kind: BuildingKind) -> usize {
+        self.survey.buildings.iter().filter(|building| building.kind == kind).count()
+    }
+}
+
+/// Jarak kuadrat dalam satuan posisi.
+fn gap(a: (i32, i32), b: (i32, i32)) -> i64 {
+    let (dx, dy) = (i64::from(a.0 - b.0), i64::from(a.1 - b.1));
+    dx * dx + dy * dy
+}
+
+/// Dua titik berjarak paling jauh sekian petak.
+fn within(a: (i32, i32), b: (i32, i32), tiles: i32) -> bool {
+    let reach = i64::from(tiles * kala_data::TILE);
+    gap(a, b) <= reach * reach
+}

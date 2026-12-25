@@ -1,44 +1,145 @@
-//! Titik masuk Wasm di Web Worker (`KEP-6`): membungkus simulasi untuk JavaScript.
+//! Titik masuk Wasm di Web Worker (`KEP-6`): simulasi dan bot, dibungkus untuk JavaScript.
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::Uint8Array;
-use kala_data::{Command, GameData, PlayerCommand, Replay, Scenario};
+use kala_bot::Bot;
+use kala_data::{Command, EntityId, GameData, PlayerCommand, PointMode, Replay, Scenario, to_json};
 use kala_sim::{World, run_replay};
 use wasm_bindgen::prelude::*;
 
-/// Pemain di perangkat ini. Pemain lain baru ada bersama bot di M1.
+/// Pemain di perangkat ini. Multiplayer (M6) akan mengaturnya dari lobi.
 const LOCAL_PLAYER: u8 = 0;
+/// Panel dihitung ulang tiap sekian tick, cukup untuk mata manusia.
+const PANEL_EVERY: u32 = 2;
 
 #[wasm_bindgen]
 pub struct Sim {
     world: World,
+    bots: Vec<(u8, Bot)>,
+    selected: Vec<EntityId>,
     next_seq: u32,
     snapshot: Vec<u8>,
+    panel: String,
+    panel_is_new: bool,
+    /// Kerumunan dan pertempuran uji ditampilkan tanpa kabut.
+    viewer: Option<u8>,
 }
 
 #[wasm_bindgen]
 impl Sim {
-    #[wasm_bindgen(constructor)]
-    pub fn new(data: &[u8], seed: u32, map_size: u16, units: u32) -> Result<Sim, JsError> {
+    /// Pertandingan lawan bot. `watch` membuat bot juga memainkan pihak pemain ini.
+    #[wasm_bindgen]
+    pub fn start_match(data: &[u8], seed: u32, size: u8, players: u8, level: u8, watch: bool) -> Result<Sim, JsError> {
         let data = GameData::decode(data)?;
-        let world = World::new(&data, &Scenario { seed: seed.into(), map_size, units });
-        let mut snapshot = Vec::new();
-        world.write_snapshot(&mut snapshot);
-        Ok(Self { world, next_seq: 0, snapshot })
+        let scenario = Scenario::Match { seed: seed.into(), size, kind: 0, players };
+        let world = World::new(&data, &scenario);
+        let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
+        let bots = (first..world.player_count())
+            .map(|player| (player, Bot::new(&data.bots, level.into(), seed.into(), player)))
+            .collect();
+        Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER)))
     }
 
-    /// Menjadwalkan perintah untuk tick berikutnya. Byte yang rusak diabaikan.
-    pub fn command(&mut self, bytes: &[u8]) {
-        if let Ok(command) = Command::decode(bytes) {
-            let tick = self.world.tick() + 1;
-            self.world.queue(PlayerCommand { tick, player: LOCAL_PLAYER, seq: self.next_seq, command });
-            self.next_seq = self.next_seq.wrapping_add(1);
-        }
+    #[wasm_bindgen]
+    pub fn crowd(data: &[u8], seed: u32, map_size: u16, units: u32) -> Result<Sim, JsError> {
+        let scenario = Scenario::Crowd { seed: seed.into(), map_size, units };
+        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None))
+    }
+
+    #[wasm_bindgen]
+    pub fn battle(data: &[u8], seed: u32, map_size: u16, units: u32, players: u8) -> Result<Sim, JsError> {
+        let scenario = Scenario::Battle { seed: seed.into(), map_size, units, players };
+        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None))
+    }
+
+    fn wrap(world: World, bots: Vec<(u8, Bot)>, viewer: Option<u8>) -> Self {
+        let mut sim = Self {
+            world,
+            bots,
+            selected: Vec::new(),
+            next_seq: 0,
+            snapshot: Vec::new(),
+            panel: String::new(),
+            panel_is_new: false,
+            viewer,
+        };
+        sim.world.write_snapshot(sim.viewer, &mut sim.snapshot);
+        sim.refresh_panel();
+        sim
+    }
+
+    fn give(&mut self, command: Command) {
+        let tick = self.world.tick() + 1;
+        self.world.queue(PlayerCommand { tick, player: LOCAL_PLAYER, seq: self.next_seq, command });
+        self.next_seq = self.next_seq.wrapping_add(1);
+    }
+
+    fn refresh_panel(&mut self) {
+        // Yang sudah gugur atau hancur tidak lagi terpilih.
+        self.selected.retain(|id| self.world.hit_points(*id).is_some());
+        let panel = to_json(&self.world.panel(LOCAL_PLAYER, &self.selected)).unwrap_or_default();
+        self.panel_is_new |= panel != self.panel;
+        self.panel = panel;
     }
 
     pub fn step(&mut self) {
+        for (player, bot) in &mut self.bots {
+            if let Some(command) = bot.act(&self.world.view(*player)) {
+                self.world.queue(command);
+            }
+        }
         self.world.step();
-        self.world.write_snapshot(&mut self.snapshot);
+        self.world.write_snapshot(self.viewer, &mut self.snapshot);
+        if self.world.tick().is_multiple_of(PANEL_EVERY) {
+            self.refresh_panel();
+        }
+    }
+
+    pub fn select(&mut self, ids: &[u32]) {
+        self.selected = ids.iter().map(|id| EntityId(*id)).collect();
+        self.refresh_panel();
+    }
+
+    /// Klik di peta untuk yang sedang dipilih. `mode` mengikuti urutan [`PointMode`].
+    pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: u32, queued: bool) {
+        let modes = [PointMode::Smart, PointMode::Attack, PointMode::Build, PointMode::Rally];
+        let Some(mode) = modes.get(usize::from(mode)) else { return };
+        let target = EntityId(target);
+        let command = self.world.point(LOCAL_PLAYER, &self.selected, *mode, kind, (x, y), target, queued);
+        if let Some(command) = command {
+            self.give(command);
+        }
+    }
+
+    /// Tombol panel. Teks yang rusak diabaikan.
+    pub fn press(&mut self, command: &str) {
+        if let Some(command) = Command::from_hex(command) {
+            self.give(command);
+        }
+    }
+
+    pub fn resign(&mut self) {
+        self.give(Command::Resign);
+    }
+
+    pub fn can_place(&self, kind: u8, x: i32, y: i32) -> bool {
+        let kind = kala_data::BuildingKind::ALL.get(usize::from(kind));
+        kind.is_some_and(|kind| self.world.can_place(LOCAL_PLAYER, *kind, x, y))
+    }
+
+    /// Panel sebagai JSON kalau berubah sejak terakhir diambil.
+    pub fn take_panel(&mut self) -> Option<String> {
+        std::mem::take(&mut self.panel_is_new).then(|| self.panel.clone())
+    }
+
+    /// Kabar dari tick terakhir sebagai JSON, kalau ada.
+    pub fn alerts(&self) -> Option<String> {
+        let alerts = self.world.alerts(LOCAL_PLAYER);
+        if alerts.is_empty() { None } else { to_json(&alerts).ok() }
+    }
+
+    pub fn is_over(&self) -> bool {
+        self.world.winner().is_some()
     }
 
     pub fn snapshot_len(&self) -> u32 {
@@ -54,9 +155,25 @@ impl Sim {
         self.world.map().size()
     }
 
-    /// Satu byte per petak: 0 bebas, 1 terhalang.
-    pub fn map_blocked(&self) -> Vec<u8> {
-        self.world.map().blocked().to_vec()
+    pub fn terrain(&self) -> Vec<u8> {
+        self.world.map().terrain().iter().map(|terrain| *terrain as u8).collect()
+    }
+
+    /// Satu byte per petak: 0 kosong, selain itu nomor deposit ditambah satu.
+    pub fn deposits(&self) -> Vec<u8> {
+        let map = self.world.map();
+        (0..map.cells() as u32).map(|cell| map.deposit_at(cell).map_or(0, |(deposit, _)| deposit as u8 + 1)).collect()
+    }
+
+    pub fn player(&self) -> u8 {
+        LOCAL_PLAYER
+    }
+
+    /// Tempat kamera mulai: kota sendiri, atau tengah peta.
+    pub fn focus(&self) -> Vec<i32> {
+        let middle = i32::from(self.world.map().size()) * kala_data::TILE / 2;
+        let (x, y) = self.world.city_center(LOCAL_PLAYER).unwrap_or((middle, middle));
+        vec![x, y]
     }
 }
 

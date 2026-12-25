@@ -1,0 +1,261 @@
+//! Yang diketahui satu pemain tentang pertandingan. Bot hanya menerima ini, jadi ia tidak bisa
+//! mengintip apa yang belum terlihat (`BOT-1`).
+
+use crate::generate::direction;
+use crate::units::Task;
+use crate::world::World;
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Resource, Source, TILE, UnitClass};
+
+#[derive(Clone, Copy)]
+pub struct View<'a> {
+    world: &'a World,
+    player: u8,
+}
+
+/// Kesibukan satu unit sendiri.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Duty {
+    Idle,
+    Moving,
+    Fighting,
+    Working(EntityId),
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct OwnUnit {
+    pub id: EntityId,
+    pub class: UnitClass,
+    pub at: (i32, i32),
+    pub population: i32,
+    pub armed: bool,
+    pub duty: Duty,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct OwnBuilding {
+    pub id: EntityId,
+    pub kind: BuildingKind,
+    pub center: (i32, i32),
+    pub done: bool,
+    /// Sisa HP dalam persen.
+    pub health: i32,
+    pub queue: usize,
+    /// Pekerja yang ditempatkan, termasuk yang masih di jalan, dan batasnya.
+    pub staff: i32,
+    pub places: i32,
+    pub resource: Option<Resource>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct EnemyUnit {
+    pub class: UnitClass,
+    pub at: (i32, i32),
+    pub population: i32,
+    pub armed: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct EnemyBuilding {
+    pub id: EntityId,
+    pub kind: BuildingKind,
+    pub owner: u8,
+    pub center: (i32, i32),
+    /// Kota ber-HP 0 menunggu direbut.
+    pub fallen: bool,
+}
+
+/// Catatan sekali pandang. Buffernya dipakai ulang.
+#[derive(Debug, Clone, Default)]
+pub struct Survey {
+    pub units: Vec<OwnUnit>,
+    pub buildings: Vec<OwnBuilding>,
+    pub enemies: Vec<EnemyUnit>,
+    pub enemy_buildings: Vec<EnemyBuilding>,
+}
+
+impl World {
+    #[must_use]
+    pub const fn view(&self, player: u8) -> View<'_> {
+        View { world: self, player }
+    }
+}
+
+impl View<'_> {
+    #[must_use]
+    pub const fn player(&self) -> u8 {
+        self.player
+    }
+
+    #[must_use]
+    pub const fn tick(&self) -> u32 {
+        self.world.tick
+    }
+
+    #[must_use]
+    pub const fn data(&self) -> &GameData {
+        &self.world.tables.data
+    }
+
+    #[must_use]
+    pub fn me(&self) -> &crate::Player {
+        self.world.player(self.player)
+    }
+
+    #[must_use]
+    pub const fn is_over(&self) -> bool {
+        self.world.winner.is_some()
+    }
+
+    #[must_use]
+    pub fn map_size(&self) -> i32 {
+        self.world.map.size().into()
+    }
+
+    #[must_use]
+    pub fn home(&self) -> Option<(i32, i32)> {
+        self.world.city_center(self.player)
+    }
+
+    #[must_use]
+    pub fn territory_radius(&self) -> i32 {
+        self.world.territory_radius(self.player)
+    }
+
+    #[must_use]
+    pub fn is_explored(&self, at: (i32, i32)) -> bool {
+        self.world.map.cell_at(at.0, at.1).is_some_and(|cell| self.world.fog.explored(self.player, cell))
+    }
+
+    /// Tempat yang mungkin menjadi titik awal lawan. Bentuk peta ini diketahui semua pemain.
+    pub fn start_guesses(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
+        let side = self.map_size();
+        let reach = side / 2 * self.data().map_kinds.first().map_or(640, |kind| kind.start_distance) / 1000;
+        (0..8).map(move |index| {
+            let (dx, dy) = direction(index);
+            let at = |way: i32| (side / 2 + way * reach / 1000) * TILE;
+            (at(dx), at(dy))
+        })
+    }
+
+    #[must_use]
+    pub fn can_place(&self, kind: BuildingKind, x: i32, y: i32) -> bool {
+        self.world.can_place(self.player, kind, x, y)
+    }
+
+    /// Deposit yang akan dikerjakan bangunan ini di sini, dan jumlah yang sudah diketahui.
+    #[must_use]
+    pub fn deposit_value(&self, kind: BuildingKind, corner: (i32, i32)) -> Option<(Deposit, i32)> {
+        let deposit = self.world.deposit_for(kind, corner)?;
+        let size = self.world.tables.building(kind).size;
+        let known =
+            self.world.deposit_cells(corner, size).filter(|(_, cell)| self.world.fog.explored(self.player, *cell));
+        let amounts = known.filter_map(|(_, cell)| self.world.map.deposit_at(cell));
+        Some((deposit, amounts.filter(|(kind, _)| *kind == deposit).map(|(_, amount)| i32::from(amount)).sum()))
+    }
+
+    /// Petak ini bebas dilalui dan tidak ditempati bangunan apa pun.
+    #[must_use]
+    pub fn is_clear(&self, x: i32, y: i32) -> bool {
+        self.world
+            .map
+            .cell(x, y)
+            .is_some_and(|cell| self.world.map.is_free(cell) && self.world.map.building_at(cell).is_none())
+    }
+
+    #[must_use]
+    pub fn trainable(&self, building: BuildingKind) -> Vec<u8> {
+        self.world.trainable(self.player, building)
+    }
+
+    #[must_use]
+    pub fn researchable(&self, building: BuildingKind) -> Vec<u8> {
+        self.world.researchable(self.player, building)
+    }
+
+    #[must_use]
+    pub fn unit_cost(&self, kind: u8) -> Cost {
+        self.world.unit_cost(self.player, kind)
+    }
+
+    #[must_use]
+    pub fn upgrade_for(&self, class: UnitClass) -> Option<u8> {
+        self.world.upgrade_for(self.player, class)
+    }
+
+    #[must_use]
+    pub fn upgrade_cost(&self, kind: u8) -> Cost {
+        self.world.upgrade_cost(kind)
+    }
+
+    #[must_use]
+    pub fn advance_cost(&self) -> Option<Cost> {
+        self.world.advance_cost(self.player)
+    }
+
+    #[must_use]
+    pub fn quote(&self, sell: Resource, buy: Resource, amount: u16) -> i32 {
+        self.world.quote(self.player, sell, buy, amount)
+    }
+
+    /// Mencatat semua milik sendiri dan semua lawan yang terlihat sekarang.
+    pub fn survey(&self, out: &mut Survey) {
+        let world = self.world;
+        let (units, buildings) = (&world.units, &world.buildings);
+        out.units.clear();
+        out.buildings.clear();
+        out.enemies.clear();
+        out.enemy_buildings.clear();
+        for row in buildings.rows() {
+            let (owner, kind) = (buildings.owner[row], buildings.kind[row]);
+            let shape = buildings.shape_of(row);
+            let center = (shape.x, shape.y);
+            if owner == self.player {
+                let def = world.tables.building(kind);
+                let resource = match &def.source {
+                    Source::None => None,
+                    Source::Land(resource, _) | Source::Indoor(resource) => Some(*resource),
+                    Source::Deposits(_) => {
+                        buildings.deposit[row].and_then(|kind| self.data().deposit(kind)).map(|def| def.resource)
+                    }
+                };
+                out.buildings.push(OwnBuilding {
+                    id: buildings.id(row),
+                    kind,
+                    center,
+                    done: buildings.done[row],
+                    health: buildings.hp[row] * 100 / world.building_max_hp(row).max(1),
+                    queue: world.building_queues[row].len(),
+                    staff: 0,
+                    places: def.workers.into(),
+                    resource,
+                });
+            } else if buildings.seen[row] & (1 << self.player) != 0 {
+                let fallen = buildings.hp[row] <= 0;
+                out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, fallen });
+            }
+        }
+        for row in units.rows() {
+            let (owner, at) = (units.owner[row], (units.x[row], units.y[row]));
+            let kind = usize::from(units.kind[row]);
+            let (class, population) = (world.tables.kinds[kind].class, world.tables.kinds[kind].population);
+            let armed = world.players[usize::from(owner)].fighters[kind].attack[0] > 0;
+            if owner == self.player {
+                let duty = match units.task[row] {
+                    Task::Work => Duty::Working(EntityId(units.site[row])),
+                    Task::Attack => Duty::Fighting,
+                    _ if units.target[row] != crate::units::NONE => Duty::Fighting,
+                    Task::Idle => Duty::Idle,
+                    Task::Move | Task::AttackMove => Duty::Moving,
+                };
+                if let Duty::Working(site) = duty
+                    && let Ok(index) = out.buildings.binary_search_by_key(&site.slot(), |building| building.id.slot())
+                {
+                    out.buildings[index].staff += 1;
+                }
+                out.units.push(OwnUnit { id: units.id(row), class, at, population, armed, duty });
+            } else if world.sees(self.player, at.0, at.1) {
+                out.enemies.push(EnemyUnit { class, at, population, armed });
+            }
+        }
+    }
+}

@@ -272,6 +272,10 @@ pub struct BotLevel {
     pub army_to_attack: Vec<i32>,
     /// Menit paling awal menyerang.
     pub first_attack_minute: i32,
+    /// Pembagian pekerja per sumber daya, per zaman. Hanya perbandingannya yang dipakai.
+    pub gather: Vec<Cost>,
+    /// Pembagian pasukan per kelas sebelum disesuaikan dengan pasukan lawan.
+    pub army: Vec<(UnitClass, i32)>,
 }
 
 impl BotLevel {
@@ -280,6 +284,12 @@ impl BotLevel {
         in_range(&self.id, "reaction_ticks", self.reaction_ticks, 0, 600)?;
         if self.workers.is_empty() || self.army_to_attack.is_empty() {
             return invalid(&self.id, "workers dan army_to_attack tidak boleh kosong");
+        }
+        if self.gather.iter().any(|share| share.total() <= 0) || self.gather.is_empty() {
+            return invalid(&self.id, "gather harus berisi pembagian pekerja tiap zaman");
+        }
+        if self.army.is_empty() || self.army.iter().any(|(class, share)| !class.has_line() || *share <= 0) {
+            return invalid(&self.id, "army hanya boleh berisi kelas tempur dengan angka positif");
         }
         Ok(())
     }

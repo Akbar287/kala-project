@@ -1,0 +1,21 @@
+(
+    name: "m1_battle",
+    scenario: Battle(seed:5,map_size:128,units:150,players:4),
+    ticks: 1200,
+    commands: [
+    ],
+    checkpoints: [
+        (tick: 100, hash: 0xe6a1ef070eb619b2),
+        (tick: 200, hash: 0x926e5127b9abe4b5),
+        (tick: 300, hash: 0x375c4d8d24f6e5f9),
+        (tick: 400, hash: 0x5e8ba77980bd1b5a),
+        (tick: 500, hash: 0x27e30260946265b6),
+        (tick: 600, hash: 0x9f25ea79c0f80825),
+        (tick: 700, hash: 0xae5e4e5d9942d955),
+        (tick: 800, hash: 0xe1e089d7d27be032),
+        (tick: 900, hash: 0xd00f536e72794cf7),
+        (tick: 1000, hash: 0xd0f08044765c9bde),
+        (tick: 1100, hash: 0x1008bfd7d8456739),
+        (tick: 1200, hash: 0x990b35a068db2e08),
+    ],
+)

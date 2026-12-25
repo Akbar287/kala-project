@@ -152,9 +152,10 @@ fn eko_6_deposits_run_out_and_forests_grow_back() {
     let data = GameData::shipped();
     let mut map = Map::grassland(&data, 96);
     let forest: Vec<u32> = (0..6).map(|index| map.cell(28 + index, 26).unwrap()).collect();
+    let full = data.deposit(Deposit::Forest).unwrap().amount;
     for cell in &forest {
         map.set_terrain(*cell, Terrain::Forest);
-        map.set_deposit(*cell, Some(Deposit::Forest), 80);
+        map.set_deposit(*cell, Some(Deposit::Forest), full as u16);
     }
     let untouched = map.cell(60, 40).unwrap();
     map.set_terrain(untouched, Terrain::Forest);
@@ -170,10 +171,10 @@ fn eko_6_deposits_run_out_and_forests_grow_back() {
     let left = |game: &Game| {
         forest.iter().filter_map(|cell| game.world.map().deposit_at(*cell)).map(|(_, n)| i32::from(n)).sum::<i32>()
     };
-    let taken = 6 * 80 - left(&game);
+    let taken = 6 * full - left(&game);
     let earned = game.stock(0, Resource::Wood);
     assert!((taken - earned).abs() <= 6, "diambil {taken}, diterima {earned}");
-    // 480 kayu dengan laju 180 per menit habis dalam kurang dari tiga menit.
+    // 720 kayu dengan laju 180 per menit habis dalam empat menit lebih sedikit.
     game.run(200);
     assert_eq!(left(&game), 0);
     assert!(forest.iter().all(|cell| game.world.map().terrain_at(*cell) == Terrain::Grass));

@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys.workspace = true
+kala_bot.workspace = true
 kala_data.workspace = true
 kala_sim.workspace = true
 wasm-bindgen.workspace = true

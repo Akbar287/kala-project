@@ -1,0 +1,120 @@
+#![allow(clippy::unwrap_used)]
+//! Test aturan bot §9.
+
+use kala_bot::Bot;
+use kala_data::{Command, GameData, PlayerCommand, Scenario, UnitClass};
+use kala_sim::{Survey, World};
+
+struct Match {
+    world: World,
+    bots: Vec<Bot>,
+    log: Vec<PlayerCommand>,
+}
+
+fn start(seed: u64, players: u8, bots: impl IntoIterator<Item = u8>) -> Match {
+    let data = GameData::shipped();
+    let world = World::new(&data, &Scenario::Match { seed, size: 0, kind: 0, players });
+    let bots = bots.into_iter().map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    Match { world, bots, log: Vec::new() }
+}
+
+impl Match {
+    fn run(&mut self, first: u8, ticks: u32) {
+        for _ in 0..ticks {
+            for (index, bot) in self.bots.iter_mut().enumerate() {
+                if let Some(command) = bot.act(&self.world.view(first + index as u8)) {
+                    self.log.push(command.clone());
+                    self.world.queue(command);
+                }
+            }
+            self.world.step();
+        }
+    }
+}
+
+#[test]
+fn bot_1_view_holds_only_what_the_player_sees() {
+    let game = start(5, 2, []);
+    let mut survey = Survey::default();
+    game.world.view(0).survey(&mut survey);
+    assert_eq!((survey.units.len(), survey.buildings.len()), (7, 1));
+    assert!(survey.enemies.is_empty() && survey.enemy_buildings.is_empty());
+}
+
+#[test]
+fn bot_3_keeps_to_its_command_allowance() {
+    let mut game = start(5, 2, [0, 1]);
+    game.run(0, 3000);
+    for player in 0..2 {
+        let ticks: Vec<u32> = game.log.iter().filter(|order| order.player == player).map(|order| order.tick).collect();
+        assert!(ticks.len() > 30, "hanya {} perintah", ticks.len());
+        for minute in 0..5 {
+            let count = ticks.iter().filter(|tick| (minute * 600..(minute + 1) * 600).contains(*tick)).count();
+            // Jatah 40 per menit, ditambah tabungan paling banyak tiga perintah.
+            assert!(count <= 43, "{count} perintah di menit {minute}");
+        }
+    }
+}
+
+#[test]
+fn bot_3_same_seed_gives_the_same_match() {
+    let hash = || {
+        let mut game = start(11, 2, [0, 1]);
+        game.run(0, 2500);
+        game.world.state_hash()
+    };
+    assert_eq!(hash(), hash());
+}
+
+#[test]
+fn bot_2_builds_an_economy_and_reaches_the_third_age() {
+    let mut game = start(8, 2, [0]);
+    // Lawannya diam, jadi yang diuji hanya ekonominya.
+    game.run(0, 9 * 600);
+    let me = game.world.player(0);
+    assert!(me.workers() >= 20, "{} pekerja", me.workers());
+    assert!(me.age() >= 3, "masih zaman {}", me.age());
+}
+
+#[test]
+fn bot_2_defeats_an_opponent_who_does_nothing() {
+    let mut game = start(3, 2, [0]);
+    for _ in 0..30 {
+        game.run(0, 600);
+        if game.world.winner().is_some() {
+            break;
+        }
+    }
+    assert_eq!(game.world.winner(), Some(0));
+}
+
+#[test]
+fn bot_2_answers_cavalry_with_spears() {
+    let trained = |enemy: Option<UnitClass>| {
+        let mut game = start(8, 2, [0]);
+        game.world.set_age(0, 3);
+        game.world.set_age(1, 3);
+        let (x, y) = game.world.city_center(0).unwrap();
+        for index in 0..12 {
+            if let Some(kind) = enemy.and_then(|class| game.world.data().unit_in_line(class, 3)) {
+                let id = game.world.spawn(kind, 1, x + 1024 * (index - 6), y + 9 * 1024);
+                // Hanya dipamerkan, supaya kotanya tidak jatuh.
+                let units = id.into_iter().collect();
+                let command = Command::Stance { units, stance: kala_data::Stance::HoldFire };
+                game.world.queue(PlayerCommand { tick: 1, player: 1, seq: index as u32, command });
+            }
+        }
+        game.run(0, 6 * 600);
+        let count = |class| {
+            let units = game.log.iter().filter(|order| match order.command {
+                Command::Train { unit, .. } => game.world.data().units[usize::from(unit)].class == class,
+                _ => false,
+            });
+            units.count()
+        };
+        (count(UnitClass::Acv), count(UnitClass::Inf))
+    };
+    let (spears, swords) = trained(Some(UnitClass::Cav));
+    let (usual, _) = trained(None);
+    assert!(spears > usual || spears > swords, "tombak {spears}, pedang {swords}, biasanya {usual}");
+}

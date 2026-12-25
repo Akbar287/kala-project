@@ -1,4 +1,17 @@
 // Tingkat bot §9. M1 baru punya Mudah. Perintah per menit dan jeda reaksi dari spesifikasi, sisanya [awal].
 [
-    (id: "easy", commands_per_minute: 40, reaction_ticks: 20, workers: [14, 24, 34], army_to_attack: [12, 20, 32], first_attack_minute: 6),
+    (
+        id: "easy",
+        commands_per_minute: 40,
+        reaction_ticks: 20,
+        workers: [14, 24, 34],
+        army_to_attack: [12, 20, 32],
+        first_attack_minute: 6,
+        gather: [
+            (food: 7, wood: 5, mineral: 2),
+            (food: 11, wood: 7, mineral: 4, wealth: 2),
+            (food: 14, wood: 8, mineral: 6, wealth: 4, knowledge: 2),
+        ],
+        army: [(Inf, 45), (Acv, 15), (Rng, 20), (Cav, 10), (Sge, 18)],
+    ),
 ]
