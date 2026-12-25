@@ -5,13 +5,16 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Formation, Group, Panel, PlayerLine, PointMode,
-    QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Focus, Formation, Group, Panel, PlayerLine,
+    PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
 const PAGE_ECONOMY: u8 = 1;
 const PAGE_MILITARY: u8 = 2;
+/// Halaman spesialisasi dan kebijakan di Balai Kota.
+const PAGE_FOCUS: u8 = 3;
+const PAGE_POLICY: u8 = 4;
 /// Halaman sambungan bernomor halaman pertamanya ditambah kelipatan ini.
 const PAGE_STEP: u8 = 16;
 /// Tempat di satu halaman kisi (`UI-1`).
@@ -25,7 +28,7 @@ impl World {
     #[must_use]
     pub fn panel(&self, player: u8, selected: &[EntityId]) -> Panel {
         let state = self.player(player);
-        let cap = self.tables.data.age(state.age).commerce_cap;
+        let cap = self.commerce_cap(player);
         let resources = Resource::ALL.into_iter().filter(|resource| Self::is_open(*resource, state.age));
         let advancing = self.building_queues.iter().enumerate().find_map(|(row, queue)| {
             let running = queue.first().is_some_and(|job| job.what == JobKind::AdvanceAge);
@@ -393,7 +396,7 @@ impl Buttons<'_> {
                 let page = if military { PAGE_MILITARY } else { PAGE_ECONOMY };
                 let button = self.push(page, format!("building-{}", def.kind.id()), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
-                self.price(&def.cost, def.build_seconds);
+                self.price(&world.building_cost(self.player, def.kind), def.build_seconds);
                 if def.kind == BuildingKind::TownCenter && cities >= city_limit {
                     let button = self.list.last_mut().expect("baru saja ditambah");
                     (button.enabled, button.reason) = (false, Some("reason-city-limit"));
@@ -462,7 +465,7 @@ impl Buttons<'_> {
             let def = &data.techs[usize::from(tech)];
             self.push(0, format!("tech-{}", def.id), "action-research").command =
                 Some(Command::Research { building: id, tech }.to_hex());
-            self.price(&def.cost, def.seconds);
+            self.price(&world.research_cost(self.player, tech), def.seconds);
         }
         if kind == BuildingKind::TownCenter
             && let Some(cost) = world.advance_cost(self.player)
@@ -475,8 +478,44 @@ impl Buttons<'_> {
         if kind == BuildingKind::Market {
             self.trades();
         }
+        if kind == BuildingKind::TownCenter {
+            self.civics(row);
+        }
         if !data.building(kind).is_none_or(|def| def.trains.is_empty()) {
             self.push(0, "action-rally", "action-order").mode = Some(PointMode::Rally);
+        }
+    }
+
+    /// Halaman spesialisasi kota dan kebijakan nasional (`EKO-7`, `EKO-8`).
+    fn civics(&mut self, row: usize) {
+        let world = self.world;
+        let (state, rules) = (world.player(self.player), &world.tables.data.rules);
+        if state.age >= rules.focus.age {
+            self.push(0, "menu-focus", "action-open").open = Some(PAGE_FOCUS);
+            let current = world.buildings.focus[row];
+            for focus in Focus::ALL {
+                let command = Command::Specialize { city: world.buildings.id(row), focus };
+                let button = self.push(PAGE_FOCUS, focus.id(), "action-focus");
+                button.active = current == Some(focus);
+                button.command = Some(command.to_hex());
+                if button.active && world.buildings.focus_from[row] > world.tick {
+                    button.reason = Some("reason-focus-pending");
+                } else if current.is_some() && !button.active {
+                    button.reason = Some("reason-focus-wait");
+                }
+            }
+        }
+        if state.age >= rules.policy.age {
+            self.push(0, "menu-policy", "action-open").open = Some(PAGE_POLICY);
+            for policy in Policy::ALL.into_iter().filter(|policy| state.age >= world.policy_age(*policy)) {
+                let button = self.push(PAGE_POLICY, policy.id(), "action-policy");
+                button.active = state.policy == Some(policy);
+                button.command = Some(Command::Policy { policy }.to_hex());
+                if !button.active && state.policy_until > world.tick {
+                    (button.enabled, button.reason) = (false, Some("reason-policy-wait"));
+                    button.seconds = (state.policy_until - world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
+                }
+            }
         }
     }
 

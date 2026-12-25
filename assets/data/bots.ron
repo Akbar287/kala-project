@@ -13,5 +13,7 @@
             (food: 14, wood: 8, mineral: 6, wealth: 4, knowledge: 2),
         ],
         army: [(Inf, 45), (Acv, 15), (Rng, 20), (Cav, 10), (Sge, 18)],
+        focus: [Farming, Industry, Trade, Science, Military],
+        policies: [(3, Military), (7, Industry)],
     ),
 ]

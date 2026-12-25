@@ -4,7 +4,7 @@
 use crate::generate::direction;
 use crate::units::Task;
 use crate::world::World;
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Resource, Source, TILE, UnitClass};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Policy, Resource, Source, TILE, UnitClass};
 
 #[derive(Clone, Copy)]
 pub struct View<'a> {
@@ -196,6 +196,31 @@ impl View<'_> {
     #[must_use]
     pub fn unit_cost(&self, kind: u8) -> Cost {
         self.world.unit_cost(self.player, kind)
+    }
+
+    #[must_use]
+    pub fn building_cost(&self, kind: BuildingKind) -> Cost {
+        self.world.building_cost(self.player, kind)
+    }
+
+    #[must_use]
+    pub fn research_cost(&self, tech: u8) -> Cost {
+        self.world.research_cost(self.player, tech)
+    }
+
+    /// Kota sendiri yang belum memilih spesialisasi, kalau zamannya sudah mengizinkan (`EKO-7`).
+    #[must_use]
+    pub fn unfocused_city(&self) -> Option<EntityId> {
+        let open = self.me().age() >= self.data().rules.focus.age;
+        let mut cities = self.world.cities(self.player).filter(|_| open);
+        cities.find(|row| self.world.buildings.focus[*row].is_none()).map(|row| self.world.buildings.id(row))
+    }
+
+    /// Kebijakan ini bisa dipilih sekarang.
+    #[must_use]
+    pub fn may_choose(&self, policy: Policy) -> bool {
+        let me = self.me();
+        me.age >= self.world.policy_age(policy) && me.policy != Some(policy) && self.world.tick >= me.policy_until
     }
 
     #[must_use]

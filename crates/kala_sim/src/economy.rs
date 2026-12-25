@@ -73,9 +73,10 @@ impl World {
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
         let recover = (recover * (second + 1) / 60 - recover * second / 60) as i32;
-        for (player, raw) in self.players.iter_mut().zip(raw) {
+        for (index, raw) in raw.into_iter().enumerate() {
             // Batas niaga berlaku per sumber daya (`EKO-3`).
-            let cap = i64::from(self.tables.data.age(player.age).commerce_cap) * STOCK_UNIT / 60;
+            let cap = i64::from(self.commerce_cap(index as u8)) * STOCK_UNIT / 60;
+            let player = &mut self.players[index];
             for resource in 0..Resource::COUNT {
                 let kept = raw[resource].min(cap);
                 player.stock[resource] += kept;
@@ -116,6 +117,7 @@ impl World {
                 _ => 0,
             })
             .sum();
+        let percent = percent + self.civic_harvest(row, resource);
         // Satu pekerja menghasilkan `worker_rate` per menit: `worker_rate × 60.000 / 60` per detik.
         let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
         let mut amount = crew * rate * i64::from(100 + percent + boost) / 100 * i64::from(ground) / 100;

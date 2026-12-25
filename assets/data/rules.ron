@@ -31,4 +31,6 @@
     forest_reveal: 5, // §4.4
     // PETA-9 menyebut menitnya, isi skornya [awal].
     score: (minutes: 75, per_city: 500, per_age: 300, value_per_point: 10),
+    focus: (age: 3, percent: 15, change_seconds: 60), // EKO-7
+    policy: (age: 3, industry_age: 7, wait_seconds: 120, food: 10, commerce: 10, research: 10, units: 8, industry: 10), // EKO-8
 )

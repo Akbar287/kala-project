@@ -39,7 +39,7 @@ const SLOTS = 12;
 /** Papan ketik untuk kisi 4×3, mengikuti letak tombolnya. WASD tetap untuk kamera. */
 export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C', 'V'] as const;
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy']);
 const ALERT_MS = 9000;
 const MAX_ALERTS = 4;
 
@@ -355,7 +355,7 @@ export class Hud {
     const lines: Node[] = [make('strong', '', this.title(item))];
     const description = about(item.key);
     if (description) lines.push(make('p', '', description));
-    if (item.cost.length > 0 && item.verb !== 'action-trade') lines.push(this.price(item.cost, item.seconds));
+    if ((item.cost.length > 0 || item.seconds > 0) && item.verb !== 'action-trade') lines.push(this.price(item.cost, item.seconds));
     if (item.reason) lines.push(make('p', item.enabled ? 'warn' : 'bad', text(item.reason)));
     return lines;
   }

@@ -8,7 +8,8 @@ mod unit;
 pub use building::{BuildingAttack, BuildingDef, BuildingKind, FieldBoost, LandUse, Source};
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Terrain, TerrainDef};
 pub use rules::{
-    AgeDef, BotLevel, Category, Cost, Effect, MarketRules, Resource, Rules, ScoreRules, Stat, TechDef, TimeOf,
+    AgeDef, BotLevel, Category, Cost, Effect, FocusRules, MarketRules, PolicyRules, Resource, Rules, ScoreRules, Stat,
+    TechDef, TimeOf,
 };
 pub use unit::{Heal, Matrix, UnitClass, UnitDef, UnitStats};
 

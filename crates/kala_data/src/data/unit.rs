@@ -90,6 +90,9 @@ pub struct UnitDef {
     pub sight: Option<i32>,
     #[serde(default)]
     pub heal: Option<Heal>,
+    /// Kendaraan di luar SGE, NAV, dan AIR, yang selalu dihitung kendaraan (`EKO-8`).
+    #[serde(default)]
+    pub vehicle: bool,
     /// `false` untuk unit yang datanya ada tetapi belum bisa dilatih.
     #[serde(default = "yes")]
     pub offered: bool,

@@ -92,6 +92,7 @@ impl Bot {
             .or_else(|| self.train_worker(view))
             .or_else(|| self.build(view))
             .or_else(|| self.advance(view))
+            .or_else(|| self.govern(view))
             .or_else(|| self.upgrade(view))
             .or_else(|| self.train_soldier(view))
             .or_else(|| self.attack(view))

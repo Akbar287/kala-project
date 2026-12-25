@@ -1,4 +1,5 @@
 use super::{BuildingKind, DataError, GameData, UnitClass, in_range, invalid, unit::yes};
+use crate::{Focus, Policy};
 use serde::{Deserialize, Serialize};
 
 /// Sumber daya §4.1 yang disimpan sebagai stok.
@@ -197,6 +198,28 @@ pub struct ScoreRules {
     pub value_per_point: i32,
 }
 
+/// Spesialisasi kota (`EKO-7`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FocusRules {
+    /// Zaman yang membukanya.
+    pub age: u8,
+    pub percent: i32,
+    pub change_seconds: i32,
+}
+
+/// Kebijakan nasional (`EKO-8`). Semua angka selain zaman dan waktu dalam persen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PolicyRules {
+    pub age: u8,
+    pub industry_age: u8,
+    pub wait_seconds: i32,
+    pub food: i32,
+    pub commerce: i32,
+    pub research: i32,
+    pub units: i32,
+    pub industry: i32,
+}
+
 /// Aturan permainan yang bukan milik satu unit atau bangunan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rules {
@@ -242,6 +265,8 @@ pub struct Rules {
     /// Unit di hutan hanya terlihat dari jarak ini, petak (§4.4).
     pub forest_reveal: i32,
     pub score: ScoreRules,
+    pub focus: FocusRules,
+    pub policy: PolicyRules,
 }
 
 impl Rules {
@@ -271,6 +296,14 @@ impl Rules {
             ("score.minutes", self.score.minutes, 1, 600),
             ("score.per_city", self.score.per_city, 0, 10_000),
             ("score.per_age", self.score.per_age, 0, 10_000),
+            ("focus.percent", self.focus.percent, 0, 100),
+            ("focus.change_seconds", self.focus.change_seconds, 0, 600),
+            ("policy.wait_seconds", self.policy.wait_seconds, 0, 600),
+            ("policy.food", self.policy.food, 0, 100),
+            ("policy.commerce", self.policy.commerce, 0, 100),
+            ("policy.research", self.policy.research, 0, 90),
+            ("policy.units", self.policy.units, 0, 90),
+            ("policy.industry", self.policy.industry, 0, 90),
             ("score.value_per_point", self.score.value_per_point, 1, 10_000),
         ] {
             in_range(item, field, value, min, max)?;
@@ -295,6 +328,10 @@ pub struct BotLevel {
     pub gather: Vec<Cost>,
     /// Pembagian pasukan per kelas sebelum disesuaikan dengan pasukan lawan.
     pub army: Vec<(UnitClass, i32)>,
+    /// Spesialisasi kota pertama, kedua, dan seterusnya. Kota yang direbut ikut giliran berikutnya.
+    pub focus: Vec<Focus>,
+    /// Kebijakan nasional sejak zaman tertentu, urut dari zaman yang paling awal.
+    pub policies: Vec<(u8, Policy)>,
 }
 
 impl BotLevel {
@@ -306,6 +343,9 @@ impl BotLevel {
         }
         if self.gather.iter().any(|share| share.total() <= 0) || self.gather.is_empty() {
             return invalid(&self.id, "gather harus berisi pembagian pekerja tiap zaman");
+        }
+        if self.focus.is_empty() {
+            return invalid(&self.id, "focus harus berisi minimal satu spesialisasi");
         }
         if self.army.is_empty() || self.army.iter().any(|(class, share)| !class.has_line() || *share <= 0) {
             return invalid(&self.id, "army hanya boleh berisi kelas tempur dengan angka positif");

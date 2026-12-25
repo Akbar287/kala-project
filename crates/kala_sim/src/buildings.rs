@@ -5,11 +5,17 @@ use crate::hash::{Hasher, Word};
 use crate::map::NO_BUILDING;
 use crate::units::{NONE, columns};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, Source, TILE, UnitClass};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, UnitClass};
 
 impl Word for BuildingKind {
     fn word(self) -> u32 {
         self as u32
+    }
+}
+
+impl Word for Option<Focus> {
+    fn word(self) -> u32 {
+        self.map_or(0, |focus| focus as u32 + 1)
     }
 }
 
@@ -49,6 +55,9 @@ columns! {
         unrest: u32 = 0,
         /// Tick saat selesai dibangun. Menentukan kota mana yang lebih tua (`EKO-17`).
         founded: u32 = 0,
+        /// Spesialisasi kota dan tick mulai berlakunya (`EKO-7`).
+        focus: Option<Focus> = None,
+        focus_from: u32 = 0,
         /// Pemain yang pernah melihatnya, satu bit per pemain.
         seen: u8 = 0,
     }

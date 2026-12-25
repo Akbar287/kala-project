@@ -15,11 +15,12 @@ pub use art::{
     ArtPack, BONES, CLIP_FPS, ClipRows, Image, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
     SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, Skeleton, VERTEX_BYTES,
 };
-pub use command::{Command, EntityId, Formation, PlayerCommand, Stance};
+pub use command::{Command, EntityId, Focus, Formation, PlayerCommand, Policy, Stance};
 pub use data::{
     AgeDef, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError, Deposit,
-    DepositDef, Effect, FieldBoost, GameData, Heal, LandUse, MapKind, MapSize, MarketRules, Matrix, Neutral, Resource,
-    Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass, UnitDef, UnitStats,
+    DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, LandUse, MapKind, MapSize, MarketRules, Matrix,
+    Neutral, PolicyRules, Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass,
+    UnitDef, UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{

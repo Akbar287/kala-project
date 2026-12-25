@@ -224,7 +224,7 @@ impl Bot {
         }
         let def = view.data().building(kind)?;
         let stock = view.me().stock();
-        if stock.into_iter().zip(def.cost.amounts()).any(|(have, need)| have < need) {
+        if stock.into_iter().zip(view.building_cost(kind).amounts()).any(|(have, need)| have < need) {
             // Tempatnya diingat sampai stoknya cukup, kecuali ada kebutuhan lain yang lebih mendesak.
             let wanted = search.wanted;
             if self.next_building(view) == Some((kind, wanted)) {
@@ -251,11 +251,20 @@ impl Bot {
         enough.then_some(Command::AdvanceAge { building: town.id })
     }
 
+    /// Spesialisasi kota baru dan kebijakan nasional, menurut urutan di data (`EKO-7`, `EKO-8`).
+    pub(crate) fn govern(&self, view: &View<'_>) -> Option<Command> {
+        if let Some(city) = view.unfocused_city() {
+            let turn = self.count(BuildingKind::TownCenter).saturating_sub(1).min(self.level.focus.len() - 1);
+            return Some(Command::Specialize { city, focus: self.level.focus[turn] });
+        }
+        let (_, policy) = *self.level.policies.iter().rfind(|(age, _)| *age <= view.me().age())?;
+        view.may_choose(policy).then_some(Command::Policy { policy })
+    }
+
     pub(crate) fn research(&mut self, view: &View<'_>) -> Option<Command> {
         for site in self.survey.buildings.iter().filter(|site| site.done && site.queue == 0) {
             let options = view.researchable(site.kind);
-            let affordable =
-                options.into_iter().filter(|tech| self.can_spend(view, &view.data().techs[usize::from(*tech)].cost));
+            let affordable = options.into_iter().filter(|tech| self.can_spend(view, &view.research_cost(*tech)));
             let choices: Vec<u8> = affordable.collect();
             // Balai Kota mengutamakan pekerja, jadi risetnya menunggu sampai pekerjanya cukup.
             let busy = site.kind == BuildingKind::TownCenter

@@ -2,7 +2,21 @@
 import type { Art } from './generated/pkg/kala_client/kala_client.js';
 
 /** Tombol yang gambarnya sama dengan benda lain. */
-const SAME: Record<string, string> = { 'unit-any': 'population' };
+const SAME: Record<string, string> = {
+  'unit-any': 'population',
+  'menu-focus': 'building-town-center',
+  'menu-policy': 'building-culture-hall',
+  'focus-farming': 'food',
+  'focus-industry': 'mineral',
+  'focus-trade': 'wealth',
+  'focus-science': 'knowledge',
+  'focus-military': 'population',
+  'policy-agrarian': 'building-farm',
+  'policy-trade': 'building-market',
+  'policy-science': 'building-university',
+  'policy-military': 'building-barracks',
+  'policy-industry': 'building-mine',
+};
 
 export class Icons {
   private readonly places = new Map<string, [number, number]>();

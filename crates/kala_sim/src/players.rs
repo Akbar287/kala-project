@@ -2,7 +2,7 @@
 
 use crate::hash::Hasher;
 use crate::tables::{Fighter, Tables};
-use kala_data::{Cost, Resource, UnitClass};
+use kala_data::{Cost, Policy, Resource, UnitClass};
 
 /// Stok disimpan dalam 1/60.000 satuan, supaya hasil per detik selalu bilangan bulat.
 pub(crate) const STOCK_UNIT: i64 = 60_000;
@@ -22,6 +22,9 @@ pub struct Player {
     pub(crate) lines: [u8; UnitClass::COUNT],
     pub(crate) prices: [i32; Resource::COUNT],
     pub(crate) defeated: bool,
+    /// Kebijakan nasional, dan tick saat boleh diganti lagi (`EKO-8`).
+    pub(crate) policy: Option<Policy>,
+    pub(crate) policy_until: u32,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
     pub(crate) fighters: Vec<Fighter>,
     pub(crate) workers: i32,
@@ -40,6 +43,8 @@ impl Player {
             lines: [0; UnitClass::COUNT],
             prices: [BASE_PRICE; Resource::COUNT],
             defeated: false,
+            policy: None,
+            policy_until: 0,
             fighters: tables.fighters(0),
             workers: 0,
             population: 0,
@@ -85,6 +90,11 @@ impl Player {
     }
 
     #[must_use]
+    pub const fn policy(&self) -> Option<Policy> {
+        self.policy
+    }
+
+    #[must_use]
     pub const fn knows(&self, tech: usize) -> bool {
         self.techs & (1 << tech) != 0
     }
@@ -125,5 +135,7 @@ impl Player {
         self.lines.iter().for_each(|value| hasher.word(u32::from(*value)));
         hasher.word(u32::from(self.age) | (u32::from(self.defeated) << 8));
         hasher.word(self.techs);
+        hasher.word(self.policy.map_or(0, |policy| policy as u32 + 1));
+        hasher.word(self.policy_until);
     }
 }

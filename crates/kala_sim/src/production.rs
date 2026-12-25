@@ -16,7 +16,7 @@ impl World {
             return Cost { food: rules.worker_cost_base + rules.worker_cost_step * workers, ..Cost::default() };
         }
         let base = self.tables.data.stats(unit.class).map_or_else(Cost::default, |stats| stats.cost);
-        base.scaled(self.tables.data.age(unit.age).unit_cost.into(), 1000)
+        self.drafted(player, kind, base.scaled(self.tables.data.age(unit.age).unit_cost.into(), 1000))
     }
 
     fn workers_in_training(&self, player: u8) -> i32 {
@@ -96,7 +96,7 @@ impl World {
         let rules = &self.tables.data.rules;
         let ahead = self.players.iter().filter(|other| !other.defeated && other.age > age).count() as i32;
         let discount = (rules.catch_up_percent * ahead).min(rules.catch_up_max);
-        Some(self.tables.data.age(age + 1).cost.scaled(i64::from(100 - discount), 100))
+        Some(self.scholarly(player, self.tables.data.age(age + 1).cost.scaled(i64::from(100 - discount), 100)))
     }
 
     fn is_queued(&self, player: u8, what: JobKind) -> bool {
@@ -129,6 +129,7 @@ impl World {
         let class = self.tables.kinds[usize::from(kind)].class;
         let seconds = self.tables.data.stats(class).map_or(1, |stats| stats.train_seconds);
         let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].techs);
+        let ticks = self.drilled(row, ticks);
         self.enqueue(player, row, JobKind::Train(kind), ticks, self.unit_cost(player, kind));
     }
 
@@ -137,8 +138,7 @@ impl World {
         if !self.researchable(player, self.buildings.kind[row]).contains(&tech) {
             return;
         }
-        let def = &self.tables.data.techs[usize::from(tech)];
-        let (cost, seconds) = (def.cost, def.seconds);
+        let (cost, seconds) = (self.research_cost(player, tech), self.tables.data.techs[usize::from(tech)].seconds);
         let ticks = self.tables.duration(seconds, TimeOf::Research, self.players[usize::from(player)].techs);
         self.enqueue(player, row, JobKind::Research(tech), ticks, cost);
     }
@@ -168,7 +168,7 @@ impl World {
         let Some(row) = self.own_building(player, building) else { return };
         if !self.buildings.done[row] {
             // Tapak yang belum jadi dibongkar dan biayanya kembali penuh.
-            let cost = self.tables.building(self.buildings.kind[row]).cost;
+            let cost = self.refund(player, self.buildings.kind[row]);
             self.players[usize::from(player)].receive(&cost);
             self.remove_building(row);
             return;

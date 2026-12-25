@@ -83,6 +83,8 @@ impl World {
             }
             Command::Trade { sell, buy, amount } => self.trade(player, sell, buy, amount),
             Command::Resign => self.defeat(player),
+            Command::Specialize { city, focus } => self.order_specialize(player, city, focus),
+            Command::Policy { policy } => self.order_policy(player, policy),
         }
     }
 
@@ -236,7 +238,7 @@ impl World {
     fn order_build(&mut self, player: u8, units: Vec<EntityId>, kind: BuildingKind, (x, y): (i32, i32), queued: bool) {
         let mut rows = self.own_rows(player, units);
         rows.retain(|row| self.is_worker(*row));
-        let cost = self.tables.building(kind).cost;
+        let cost = self.building_cost(player, kind);
         if rows.is_empty() || !self.can_place(player, kind, x, y) || !self.players[usize::from(player)].can_pay(&cost) {
             return;
         }

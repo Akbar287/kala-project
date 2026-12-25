@@ -39,6 +39,8 @@ test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
 const read = (url) => readFileSync(url, 'utf8');
 const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map((file) => read(new URL(file, sources)));
 const panel = read(new URL('../../crates/kala_sim/src/panel.rs', import.meta.url));
+/** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
+const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
 const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {
@@ -46,23 +48,31 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const groups = [...new Set(keys.map((key) => key.split('-')[0]))].join('|');
   const key = `((?:${groups})(?:-[a-z]+)+|loading)`;
   const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
-  const inPanel = found(panel, new RegExp(`"${key}"`, 'g'));
+  const inPanel = found(panel + choices, new RegExp(`"${key}"`, 'g'));
   const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
   assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3);
   const used = new Set([...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`)]);
   // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
-  const silent = ['action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade'];
+  const silent = ['action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy'];
   const words = [...used].filter((word) => !silent.includes(word));
   assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
   assert.deepEqual(keys.filter((word) => !used.has(word)), [], 'teks yang tidak dipakai');
 });
 
 test('ui_1 setiap tombol HUD punya ikon', () => {
-  const icons = found(read(new URL('../../assets/art/icons.ron', import.meta.url)), /id: "([a-z-]+)"/g);
+  const recipes = (file) => found(read(new URL(`../../assets/art/${file}.ron`, import.meta.url)), /^    \(id: "([a-z-]+)"/gm);
+  const icons = [
+    ...recipes('icons'),
+    ...recipes('buildings').map((id) => `building-${id}`),
+    ...recipes('units').map((id) => `unit-${id}`),
+  ];
+  const aliases = [...read(new URL('icons.ts', sources)).matchAll(/^  '([a-z-]+)': '([a-z-]+)',$/gm)];
+  const same = new Map(aliases.map(([, key, target]) => [key, target]));
   const buttons = [
     ...found(panel, /push\(\w+, "([a-z-]+)"/g),
     ...found(panel, /\("((?:stance|formation)-[a-z-]+)", /g),
+    ...found(choices, /"((?:focus|policy)-[a-z-]+)"/g),
   ];
   assert.ok(buttons.length >= 12);
-  assert.deepEqual(buttons.filter((button) => !icons.includes(button)), []);
+  assert.deepEqual(buttons.filter((button) => !icons.includes(same.get(button) ?? button)), []);
 });

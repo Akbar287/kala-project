@@ -1,0 +1,123 @@
+//! Spesialisasi kota dan kebijakan nasional (`EKO-7`, `EKO-8`).
+
+use crate::world::World;
+use kala_data::{BuildingKind, Cost, EntityId, Focus, Policy, Resource, TICKS_PER_SECOND, UnitClass};
+
+impl World {
+    /// Pilihan pertama langsung berlaku. Menggantinya menghentikan bonus lama, dan yang baru menyusul.
+    pub(crate) fn order_specialize(&mut self, player: u8, city: EntityId, focus: Focus) {
+        let rules = &self.tables.data.rules.focus;
+        let (age, wait) = (rules.age, rules.change_seconds.cast_unsigned() * TICKS_PER_SECOND);
+        let Some(row) = self.own_building(player, city).filter(|row| self.is_city(*row)) else { return };
+        if self.players[usize::from(player)].age < age || self.buildings.focus[row] == Some(focus) {
+            return;
+        }
+        let first = self.buildings.focus[row].is_none();
+        self.buildings.focus[row] = Some(focus);
+        self.buildings.focus_from[row] = if first { self.tick } else { self.tick + wait };
+    }
+
+    pub(crate) fn order_policy(&mut self, player: u8, policy: Policy) {
+        let rules = &self.tables.data.rules.policy;
+        let wait = rules.wait_seconds.cast_unsigned() * TICKS_PER_SECOND;
+        let open = self.players[usize::from(player)].age >= self.policy_age(policy);
+        let state = &mut self.players[usize::from(player)];
+        if open && state.policy != Some(policy) && self.tick >= state.policy_until {
+            (state.policy, state.policy_until) = (Some(policy), self.tick + wait);
+        }
+    }
+
+    /// Zaman yang membuka kebijakan ini.
+    pub(crate) const fn policy_age(&self, policy: Policy) -> u8 {
+        let rules = &self.tables.data.rules.policy;
+        if matches!(policy, Policy::Industry) { rules.industry_age } else { rules.age }
+    }
+
+    /// Spesialisasi yang dipilih kota ini, walaupun belum mulai berlaku.
+    #[must_use]
+    pub fn focus_of(&self, city: EntityId) -> Option<Focus> {
+        self.buildings.row(city).and_then(|row| self.buildings.focus[row])
+    }
+
+    /// Spesialisasi yang sedang berlaku di tempat bangunan ini.
+    fn active_focus(&self, building: usize) -> Option<Focus> {
+        let city = self.city_of(building).filter(|city| self.buildings.focus_from[*city] <= self.tick)?;
+        self.buildings.focus[city]
+    }
+
+    /// Tambahan hasil kumpul dari spesialisasi dan kebijakan, dalam persen.
+    pub(crate) fn civic_harvest(&self, building: usize, resource: Resource) -> i32 {
+        let rules = &self.tables.data.rules;
+        let local = match self.active_focus(building) {
+            Some(Focus::Farming) => resource == Resource::Food,
+            Some(Focus::Industry) => matches!(resource, Resource::Wood | Resource::Mineral | Resource::Energy),
+            Some(Focus::Trade) => resource == Resource::Wealth,
+            Some(Focus::Science) => resource == Resource::Knowledge,
+            Some(Focus::Military) | None => false,
+        };
+        let owner = usize::from(self.buildings.owner[building]);
+        let national = self.players[owner].policy == Some(Policy::Agrarian) && resource == Resource::Food;
+        i32::from(local) * rules.focus.percent + i32::from(national) * rules.policy.food
+    }
+
+    /// Lama latihan di bangunan ini setelah spesialisasi militer.
+    pub(crate) fn drilled(&self, building: usize, ticks: u32) -> u32 {
+        if self.active_focus(building) == Some(Focus::Military) {
+            ticks * 100 / (100 + self.tables.data.rules.focus.percent).cast_unsigned()
+        } else {
+            ticks
+        }
+    }
+
+    /// Batas niaga pemain ini per sumber daya per menit (`EKO-3`).
+    #[must_use]
+    pub fn commerce_cap(&self, player: u8) -> i32 {
+        let state = &self.players[usize::from(player)];
+        let cap = self.tables.data.age(state.age).commerce_cap;
+        let extra = if state.policy == Some(Policy::Trade) { self.tables.data.rules.policy.commerce } else { 0 };
+        cap * (100 + extra) / 100
+    }
+
+    fn discounted(&self, player: u8, cost: Cost, policy: Policy, percent: i32) -> Cost {
+        if self.players[usize::from(player)].policy == Some(policy) {
+            cost.scaled(i64::from(100 - percent), 100)
+        } else {
+            cost
+        }
+    }
+
+    /// Harga bangunan untuk pemain ini.
+    #[must_use]
+    pub fn building_cost(&self, player: u8, kind: BuildingKind) -> Cost {
+        let percent = self.tables.data.rules.policy.industry;
+        self.discounted(player, self.tables.building(kind).cost, Policy::Industry, percent)
+    }
+
+    /// Uang kembali untuk tapak yang dibatalkan. Setelah kebijakan Industri terbuka nilainya selalu harga
+    /// diskon, supaya berganti kebijakan tidak menghasilkan untung.
+    pub(crate) fn refund(&self, player: u8, kind: BuildingKind) -> Cost {
+        let (cost, rules) = (self.tables.building(kind).cost, &self.tables.data.rules.policy);
+        let open = self.players[usize::from(player)].age >= rules.industry_age;
+        cost.scaled(i64::from(100 - if open { rules.industry } else { 0 }), 100)
+    }
+
+    /// Harga satu riset untuk pemain ini.
+    #[must_use]
+    pub fn research_cost(&self, player: u8, tech: u8) -> Cost {
+        self.scholarly(player, self.tables.data.techs[usize::from(tech)].cost)
+    }
+
+    /// Potongan kebijakan Ilmu, juga untuk riset zaman (`ZMN-1`).
+    pub(crate) fn scholarly(&self, player: u8, cost: Cost) -> Cost {
+        self.discounted(player, cost, Policy::Science, self.tables.data.rules.policy.research)
+    }
+
+    /// Potongan kebijakan Militer untuk semua unit, dan Industri untuk kendaraan.
+    pub(crate) fn drafted(&self, player: u8, kind: u8, cost: Cost) -> Cost {
+        let rules = &self.tables.data.rules.policy;
+        let unit = &self.tables.data.units[usize::from(kind)];
+        let cost = self.discounted(player, cost, Policy::Military, rules.units);
+        let vehicle = unit.vehicle || matches!(unit.class, UnitClass::Sge | UnitClass::Nav | UnitClass::Air);
+        if vehicle { self.discounted(player, cost, Policy::Industry, rules.industry) } else { cost }
+    }
+}

@@ -61,6 +61,58 @@ pub enum Formation {
     Spread,
 }
 
+/// Spesialisasi kota (`EKO-7`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Focus {
+    Farming,
+    Industry,
+    Trade,
+    Science,
+    Military,
+}
+
+impl Focus {
+    pub const ALL: [Self; 5] = [Self::Farming, Self::Industry, Self::Trade, Self::Science, Self::Military];
+
+    /// Kunci teks dan ikon.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Farming => "focus-farming",
+            Self::Industry => "focus-industry",
+            Self::Trade => "focus-trade",
+            Self::Science => "focus-science",
+            Self::Military => "focus-military",
+        }
+    }
+}
+
+/// Kebijakan nasional (`EKO-8`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Policy {
+    Agrarian,
+    Trade,
+    Science,
+    Military,
+    Industry,
+}
+
+impl Policy {
+    pub const ALL: [Self; 5] = [Self::Agrarian, Self::Trade, Self::Science, Self::Military, Self::Industry];
+
+    /// Kunci teks dan ikon.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Agrarian => "policy-agrarian",
+            Self::Trade => "policy-trade",
+            Self::Science => "policy-science",
+            Self::Military => "policy-military",
+            Self::Industry => "policy-industry",
+        }
+    }
+}
+
 /// Perintah pemain. Satu-satunya cara mengubah jalannya simulasi dari luar.
 ///
 /// Posisi `x` dan `y` dalam satuan simulasi, 1 petak = [`crate::TILE`]. `queued` berarti perintah
@@ -139,6 +191,15 @@ pub enum Command {
         amount: u16,
     },
     Resign,
+    /// Memilih spesialisasi satu kota (`EKO-7`).
+    Specialize {
+        city: EntityId,
+        focus: Focus,
+    },
+    /// Memilih kebijakan nasional (`EKO-8`).
+    Policy {
+        policy: Policy,
+    },
 }
 
 impl Command {
