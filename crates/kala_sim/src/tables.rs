@@ -1,8 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
 use kala_data::{
-    BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Stat, TICKS_PER_SECOND, TILE, TimeOf, Travel,
-    UnitClass,
+    BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Route, Stat, TICKS_PER_SECOND, TILE, TimeOf,
+    Travel, UnitClass, UnitDef,
 };
 
 /// Tingkat veteran, termasuk tingkat nol (`TMP-5`).
@@ -52,7 +52,15 @@ pub(crate) struct Kind {
     pub value: i32,
 }
 
-/// Bonus satu stat untuk satu kelas.
+/// Yang memberi bonus kepada satu pemain: riset (`EKO-22`) dan barang langka (`EKO-11`), satu bit per
+/// nomornya di data.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Perks {
+    pub techs: u32,
+    pub goods: u16,
+}
+
+/// Bonus satu stat untuk satu unit.
 #[derive(Debug, Clone, Copy, Default)]
 struct Bonus {
     flat: i32,
@@ -123,20 +131,8 @@ impl Tables {
     }
 
     /// Stat semua jenis unit untuk pemain yang sudah punya riset ini.
-    pub fn fighters(&self, techs: u32) -> Vec<Fighter> {
-        let bonus = |class: UnitClass, wanted: Stat| {
-            let mut total = Bonus::default();
-            for effect in self.effects(techs) {
-                if let Effect::Stat { stat, classes, flat, percent } = effect
-                    && *stat == wanted
-                    && classes.contains(&class)
-                {
-                    total.flat += flat;
-                    total.percent += percent;
-                }
-            }
-            total
-        };
+    pub fn fighters(&self, perks: Perks) -> Vec<Fighter> {
+        let bonus = |unit: &UnitDef, wanted: Stat| self.stat_bonus(unit, wanted, perks);
         let rules = &self.data.rules;
         self.data
             .units
@@ -146,7 +142,7 @@ impl Tables {
                 let power = i64::from(self.data.age(unit.age).power);
                 // Bonus riset dan bonus veteran adalah dua kategori, jadi dikalikan, lalu dibatasi.
                 let scaled = |base: i32, stat: Stat, rank: usize| {
-                    let bonus = bonus(unit.class, stat);
+                    let bonus = bonus(unit, stat);
                     let veteran = 100 + i64::from(rules.veteran_percent) * rank as i64;
                     let percent =
                         (i64::from(100 + bonus.percent) * veteran).min(i64::from(100 + rules.stat_bonus_max) * 100);
@@ -156,9 +152,9 @@ impl Tables {
                         rounded(i64::from(base + bonus.flat) * power * percent, 1000 * 100 * 100)
                     }
                 };
-                let armor = bonus(unit.class, Stat::Armor);
+                let armor = bonus(unit, Stat::Armor);
                 let plain = |base: i32, stat: Stat| {
-                    let bonus = bonus(unit.class, stat);
+                    let bonus = bonus(unit, stat);
                     rounded(i64::from(base + bonus.flat) * i64::from(100 + bonus.percent), 100)
                 };
                 Fighter {
@@ -181,23 +177,52 @@ impl Tables {
             .collect()
     }
 
-    pub fn effects(&self, techs: u32) -> impl Iterator<Item = &Effect> {
-        let known = self.data.techs.iter().enumerate().filter(move |(index, _)| techs & (1 << index) != 0);
-        known.flat_map(|(_, tech)| tech.effects.iter())
+    fn stat_bonus(&self, unit: &UnitDef, wanted: Stat, perks: Perks) -> Bonus {
+        let mut total = Bonus::default();
+        for effect in self.effects(perks) {
+            if let Effect::Stat { stat, classes, units, flat, percent } = effect
+                && *stat == wanted
+                && (classes.contains(&unit.class) || units.contains(&unit.id))
+            {
+                total.flat += flat;
+                total.percent += percent;
+            }
+        }
+        total
+    }
+
+    pub fn effects(&self, perks: Perks) -> impl Iterator<Item = &Effect> {
+        let known = self.data.techs.iter().enumerate().filter(move |(index, _)| perks.techs & (1 << index) != 0);
+        let held = self.data.goods.iter().enumerate().filter(move |(index, _)| perks.goods & (1 << index) != 0);
+        known.flat_map(|(_, tech)| tech.effects.iter()).chain(held.flat_map(|(_, good)| good.effects.iter()))
+    }
+
+    /// Tambahan kecepatan satu jenis unit, persen.
+    pub fn quickness(&self, kind: u8, perks: Perks) -> i32 {
+        self.stat_bonus(&self.data.units[usize::from(kind)], Stat::Speed, perks).percent
+    }
+
+    /// Tambahan hasil rute dagang lewat jalan ini, persen (`EKO-10`).
+    pub fn trade_bonus(&self, perks: Perks, by: Route) -> i32 {
+        let bonus = |effect: &Effect| match effect {
+            Effect::TradeIncome { route, percent } if *route == by || *route == Route::All => *percent,
+            _ => 0,
+        };
+        self.effects(perks).map(bonus).sum()
     }
 
     /// Bonus riset untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan. Dalam persen.
-    pub fn gather_bonus(&self, techs: u32, resource: Resource, only: Option<BuildingKind>) -> i32 {
+    pub fn gather_bonus(&self, perks: Perks, resource: Resource, only: Option<BuildingKind>) -> i32 {
         let bonus = |effect: &Effect| match effect {
             Effect::Gather { resource: what, building, percent } if *what == resource && *building == only => *percent,
             _ => 0,
         };
-        self.effects(techs).map(bonus).sum()
+        self.effects(perks).map(bonus).sum()
     }
 
     /// Tambahan pandang satu jenis bangunan dalam petak.
-    pub fn building_sight_bonus(&self, kind: BuildingKind, techs: u32) -> i32 {
-        let sight = self.effects(techs).map(|effect| match effect {
+    pub fn building_sight_bonus(&self, kind: BuildingKind, perks: Perks) -> i32 {
+        let sight = self.effects(perks).map(|effect| match effect {
             Effect::BuildingStat { stat: Stat::Sight, building, flat } if building.is_none_or(|only| only == kind) => {
                 *flat
             }
@@ -207,9 +232,9 @@ impl Tables {
     }
 
     /// Potongan penukaran di Pasar setelah riset, persen.
-    pub fn market_fee(&self, techs: u32) -> i32 {
+    pub fn market_fee(&self, perks: Perks) -> i32 {
         let change: i32 = self
-            .effects(techs)
+            .effects(perks)
             .map(|effect| match effect {
                 Effect::MarketFee { percent } => *percent,
                 _ => 0,
@@ -219,9 +244,9 @@ impl Tables {
     }
 
     /// Lama pekerjaan dalam tick setelah bonus waktu.
-    pub fn duration(&self, seconds: i32, of: TimeOf, techs: u32) -> u32 {
+    pub fn duration(&self, seconds: i32, of: TimeOf, perks: Perks) -> u32 {
         let percent: i32 = self
-            .effects(techs)
+            .effects(perks)
             .map(|effect| match effect {
                 Effect::Time { of: what, percent } if *what == of => *percent,
                 _ => 0,

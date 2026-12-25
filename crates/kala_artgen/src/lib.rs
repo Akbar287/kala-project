@@ -10,8 +10,8 @@ mod rig;
 mod style;
 
 use kala_data::{
-    ArtPack, BuildingKind, Clip, GameData, Image, ModelArt, POSE_TEXELS, SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES,
-    SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, UnitClass,
+    ArtPack, BuildingKind, Clip, GameData, Image, ModelArt, POSE_TEXELS, PlayerLook, SHEET_COLOURS, SPRITE_CENTER,
+    SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, UnitClass,
 };
 use math::{Mat, half};
 use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
@@ -22,7 +22,7 @@ use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 
 /// Berkas resep yang dibaca dari `assets/art/`.
-pub const FILES: [&str; 9] = [
+pub const FILES: [&str; 10] = [
     "palette.ron",
     "players.ron",
     "rigs.ron",
@@ -32,12 +32,15 @@ pub const FILES: [&str; 9] = [
     "props.ron",
     "icons.ron",
     "styles.ron",
+    "goods.ron",
 ];
 
 /// Batas segitiga per tingkat detail (`SENI-8`).
 const TRIANGLES: [usize; 2] = [900, 300];
 /// Bagian permukaan unit yang wajib memakai warna pemain, dalam persen (`SENI-2`).
 const TEAM_SHARE: f32 = 15.0;
+/// Tinggi alas barang langka, dalam petak.
+const GOOD_BASE: f32 = 0.13;
 const SPRITE_SIZE: u16 = 40;
 const ICON_SIZE: u16 = 96;
 const ICON_COLUMNS: u16 = 16;
@@ -63,9 +66,12 @@ pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) 
     for file in FILES {
         texts.push(read(file)?);
     }
+    let mut players: Vec<PlayerLook> = parse(FILES[1], &texts[1])?;
+    let neutral = players.pop().filter(|look| look.id == "neutral");
     Ok(Recipes {
         palette: parse(FILES[0], &texts[0])?,
-        players: parse(FILES[1], &texts[1])?,
+        neutral: neutral.ok_or_else(|| ArtError::new(FILES[1], "pihak netral harus ditulis terakhir"))?,
+        players,
         rigs: recipe::derive(parse(FILES[2], &texts[2])?)?,
         parts: parse(FILES[3], &texts[3])?,
         units: parse(FILES[4], &texts[4])?,
@@ -73,6 +79,7 @@ pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) 
         props: parse(FILES[6], &texts[6])?,
         icons: parse(FILES[7], &texts[7])?,
         styles: parse(FILES[8], &texts[8])?,
+        goods: parse(FILES[9], &texts[9])?,
     })
 }
 
@@ -187,6 +194,9 @@ impl Recipes {
         for recipe in self.props.iter().chain(&self.icons) {
             found.extend(self.model(recipe.id.clone(), recipe.shapes.iter(), None).err());
         }
+        for recipe in &self.goods {
+            found.extend(self.model(recipe.id.clone(), self.on_base(recipe).iter(), None).err());
+        }
         found
     }
 
@@ -246,6 +256,15 @@ impl Recipes {
                 models.push(art);
             }
         }
+        // Barang langka berdiri di atas alas yang sama. Ikonnya tanpa alas (`EKO-11`).
+        for good in &data.goods {
+            let recipe = self.goods.iter().find(|recipe| recipe.id == good.id);
+            let recipe = recipe.ok_or_else(|| ArtError::new(&good.id, "barang langka ini belum punya resep"))?;
+            let id = format!("good-{}", good.id);
+            models.push(self.model(id.clone(), self.on_base(recipe).iter(), None)?.0);
+            let faces = self.faces(&id, recipe.shapes.iter(), None, false)?;
+            icons.push((id, draw(&faces, &[], &Shot::framed(&faces, &[], 30.0, 24.0, 1.08), ICON_SIZE.into())));
+        }
         for recipe in &self.props {
             models.push(self.model(format!("prop-{}", recipe.id), recipe.shapes.iter(), None)?.0);
         }
@@ -272,8 +291,20 @@ impl Recipes {
             icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons.iter().map(|(_, cell)| cell.clone()).collect::<Vec<_>>()),
             icon_names: icons.into_iter().map(|(name, _)| name).collect(),
             players: self.players.clone(),
+            neutral: self.neutral.clone(),
             styles: self.styles.iter().map(|style| style.age).collect(),
         })
+    }
+
+    /// Barang langka di atas alasnya di peta.
+    fn on_base(&self, good: &StillRecipe) -> Vec<Shape> {
+        let base = self.buildings.iter().find(|recipe| recipe.id == BuildingKind::RareGood.id());
+        let mut shapes = base.map(|recipe| recipe.shapes.clone()).unwrap_or_default();
+        shapes.extend(good.shapes.iter().cloned().map(|mut shape| {
+            shape.at[1] += GOOD_BASE;
+            shape
+        }));
+        shapes
     }
 
     /// Semua gaya satu bangunan, mulai dari gaya resepnya (`ZMN-3`).
@@ -288,6 +319,9 @@ impl Recipes {
             shapes
         };
         let mut out = vec![(recipe.style, glazed(&recipe.shapes, recipe.style))];
+        if recipe.timeless {
+            return Ok(out);
+        }
         let mut base = &recipe.shapes;
         for (index, style) in self.styles.iter().enumerate().skip(recipe.style + 1) {
             let own = recipe.later.iter().find(|(wanted, _)| *wanted == index);
@@ -408,6 +442,16 @@ pub fn building_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError>
         }
     }
     Ok(sheet(cell, 12, &cells))
+}
+
+/// Semua barang langka di atas alasnya.
+pub fn good_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError> {
+    let draw_one = |recipe: &StillRecipe| {
+        let shapes = recipes.on_base(recipe);
+        let faces = recipes.faces(&recipe.id, shapes.iter(), None, false)?;
+        Ok(draw(&faces, &[], &Shot::framed(&faces, &[], 38.0, 30.0, 1.06), cell.into()))
+    };
+    Ok(sheet(cell, 6, &recipes.goods.iter().map(draw_one).collect::<Result<Vec<_>, ArtError>>()?))
 }
 
 /// Beberapa pose tiap klip satu unit, untuk memeriksa animasi dengan mata.

@@ -16,13 +16,13 @@ pub use art::{
     SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, VERTEX_BYTES,
     building_model,
 };
-pub use command::{Command, EntityId, Focus, Formation, PlayerCommand, Policy, Stance};
+pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{
     AgeDef, Airdrop, AttritionRules, Beside, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, CityBoost,
-    Cluster, Cost, Cover, DataError, Deposit, DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, Hold,
-    LandUse, LateStart, MapKind, MapSize, MarketRules, Matrix, Menu, Missile, Multipliers, Neutral, PolicyRules,
-    RailRules, Relief, Resource, Rules, Satellite, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf,
-    Travel, Tune, UnitClass, UnitDef, UnitStats,
+    Cluster, Cost, Cover, DataError, Deposit, DepositDef, Effect, FieldBoost, Find, FocusRules, GameData, GoodDef,
+    Heal, HireRules, Hold, LandUse, LateStart, MapKind, MapSize, MarketRules, Matrix, Menu, Missile, Multipliers,
+    Neutral, PactRules, PolicyRules, RailRules, Relief, Resource, Route, Rules, Satellite, ScoreRules, Source, Stat,
+    TechDef, Terrain, TerrainDef, TimeOf, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{
@@ -30,7 +30,9 @@ pub use messages::{
     Selection, Setup, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};
-pub use snapshot::{BuildingView, Clip, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitView, event};
+pub use snapshot::{
+    BuildingView, Clip, NEUTRAL, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitView, event,
+};
 
 #[cfg(feature = "tooling")]
 pub use data::Sources;

@@ -192,6 +192,7 @@ class App {
         const { resigned } = match;
         this.menu.openEnd({
           won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
+          allied: panel !== undefined && panel.winner !== panel.player,
           byScore: panel?.by_score ?? false, scores: panel?.players.map((player) => player.score) ?? [],
         });
       };

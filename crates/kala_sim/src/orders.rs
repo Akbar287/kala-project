@@ -34,7 +34,8 @@ impl World {
                 self.order_go(&rows, (x, y), task, queued);
             }
             Command::Attack { units, target, queued } => {
-                let hostile = self.owner_of(target.0).is_some_and(|owner| owner != player);
+                let wild = self.buildings.row(target).is_some_and(|row| self.buildings.kind[row].is_wild());
+                let hostile = !wild && self.owner_of(target.0).is_some_and(|owner| self.may_attack(player, owner));
                 let Some(shape) = self.shape(target.0).filter(|_| hostile) else { return };
                 if !self.sees(player, shape.x, shape.y) && !self.has_seen(player, target) {
                     return;
@@ -92,6 +93,13 @@ impl World {
                 self.order_board(player, &rows, into, queued);
             }
             Command::Unload { from, x, y } => self.order_unload(player, &from, (x, y)),
+            Command::Route { units, to, queued } => {
+                let rows = self.own_rows(player, units);
+                self.order_route(player, &rows, to, queued);
+            }
+            Command::Pact { with, pact } => self.order_pact(player, with, pact),
+            Command::Tribute { to, resource, amount } => self.order_tribute(player, to, resource, amount),
+            Command::Hire { camp, class } => self.order_hire(player, camp, class),
         }
     }
 
@@ -127,14 +135,20 @@ impl World {
     }
 
     pub(crate) fn has_seen(&self, player: u8, id: EntityId) -> bool {
-        self.buildings.row(id).is_some_and(|row| self.buildings.seen[row] & (1 << player) != 0)
+        // Tanpa kabut, semuanya dikenal.
+        let known = |row: usize| !self.fog.is_on() || self.buildings.seen[row] & (1 << player) != 0;
+        self.buildings.row(id).is_some_and(known)
     }
 
     /// Memberi tugas sekarang, atau setelah tugas sebelumnya selesai.
     pub(crate) fn give(&mut self, row: usize, step: Step, queued: bool) {
         let busy = self.units.task[row] != Task::Idle;
         // Pekerja yang sedang memanen tidak pernah selesai sendiri, jadi antreannya langsung mulai.
-        let endless = self.units.task[row] == Task::Work && self.is_gathering(row);
+        let endless = match self.units.task[row] {
+            Task::Work => self.is_gathering(row),
+            Task::Trade | Task::Collect => true,
+            _ => false,
+        };
         if queued && busy && !endless {
             if self.unit_queues[row].len() < QUEUE_LIMIT {
                 self.unit_queues[row].push(step);
@@ -172,7 +186,8 @@ impl World {
     /// Unit sampai di tempat berdirinya.
     pub(crate) fn arrive(&mut self, row: usize) {
         match self.units.task[row] {
-            Task::Work | Task::Board | Task::Fish => self.units.halt(row),
+            Task::Work | Task::Board | Task::Fish | Task::Collect => self.units.halt(row),
+            Task::Trade => self.unload_goods(row),
             Task::Land => self.come_ashore(row),
             Task::Idle => {
                 let home = (self.units.home_x[row], self.units.home_y[row]);

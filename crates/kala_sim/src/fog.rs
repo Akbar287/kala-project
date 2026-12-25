@@ -2,7 +2,7 @@
 
 use crate::World;
 use crate::hash::Hasher;
-use kala_data::{TICKS_PER_SECOND, TILE, Terrain};
+use kala_data::{Pact, TICKS_PER_SECOND, TILE, Terrain};
 
 /// Belum pernah terlihat, pernah terlihat, terlihat sekarang, dan terlihat dari dekat.
 pub(crate) const UNSEEN: u8 = 0;
@@ -42,7 +42,7 @@ impl Fog {
     }
 
     /// Menaikkan tingkat semua petak dalam lingkaran.
-    fn stamp(&mut self, player: usize, cell: u32, radius: i32, level: u8) {
+    pub fn stamp(&mut self, player: usize, cell: u32, radius: i32, level: u8) {
         let (x, y) = (cell.cast_signed() % self.size, cell.cast_signed() / self.size);
         let layer = &mut self.layers[player];
         for cy in (y - radius).max(0)..=(y + radius).min(self.size - 1) {
@@ -63,7 +63,7 @@ impl World {
     /// Memperbarui kabut satu pemain. Semua pemain terbarui dalam `jumlah pemain` tick.
     pub(crate) fn update_fog(&mut self) {
         if self.fog.is_on() {
-            self.reveal(self.tick as usize % self.players.len());
+            self.reveal(self.tick as usize % usize::from(self.player_count()));
         }
     }
 
@@ -73,16 +73,18 @@ impl World {
         }
         let owner = player as u8;
         let mut stamps = std::mem::take(&mut self.fog.stamps);
+        // Sekutu berbagi pandangan (`EKO-13`).
+        let shares = |other: u8| other == owner || self.pact(owner, other) == Pact::Alliance;
         stamps.clear();
-        for row in self.units.rows_out().filter(|row| self.units.owner[*row] == owner) {
+        for row in self.units.rows_out().filter(|row| shares(self.units.owner[*row])) {
             let sight = self.players[player].fighters[usize::from(self.units.kind[row])].sight;
             stamps.extend(self.map.cell_at(self.units.x[row], self.units.y[row]).map(|cell| (cell, sight)));
         }
-        let techs = self.players[player].techs;
-        for row in self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner) {
+        let perks = self.players[player].perks();
+        for row in self.buildings.rows().filter(|row| shares(self.buildings.owner[*row])) {
             let shape = self.buildings.shape_of(row);
             let kind = self.buildings.kind[row];
-            let sight = self.tables.building(kind).sight + self.tables.building_sight_bonus(kind, techs);
+            let sight = self.tables.building(kind).sight + self.tables.building_sight_bonus(kind, perks);
             // Bangunan yang belum jadi hanya melihat sekelilingnya sendiri.
             let sight = if self.buildings.done[row] { sight } else { i32::from(self.buildings.size[row]) };
             stamps.extend(self.map.cell_at(shape.x, shape.y).map(|cell| (cell, sight)));
@@ -100,7 +102,7 @@ impl World {
         }
         self.fog.stamps = stamps;
         for row in 0..self.buildings.len() {
-            let bit = 1 << owner;
+            let bit = 1_u16 << owner;
             if self.buildings.alive[row] && self.buildings.seen[row] & bit == 0 {
                 let shape = self.buildings.shape_of(row);
                 if self.sees(owner, shape.x, shape.y) {

@@ -7,6 +7,9 @@ const UNIT_WORDS: usize = 5;
 const BUILDING_WORDS: usize = 3;
 const EVENT_WORDS: usize = 5;
 
+/// Nomor pemilik untuk pihak netral, misalnya kota netral (`EKO-12`). Muat di empat bit wilayah.
+pub const NEUTRAL: u8 = 14;
+
 /// Kepala snapshot. Semua lebar tetap, tanpa `usize` (`TEK-3`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct SnapshotHeader {
@@ -106,6 +109,7 @@ pub struct BuildingView {
     pub hp: u8,
     /// Kemajuan perebutan, 255 berarti direbut.
     pub capture: u8,
+    /// Zaman gaya bangunannya, atau nomor barangnya untuk barang langka (`EKO-11`).
     pub age: u8,
 }
 

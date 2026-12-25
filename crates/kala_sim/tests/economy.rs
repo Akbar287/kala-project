@@ -240,11 +240,11 @@ fn eko_22_techs_cost_time_and_change_the_numbers() {
     assert_eq!(game.income(0, Resource::Food), 150);
     game.run(3);
     assert_eq!(game.income(0, Resource::Food), 165, "Pangan +10%");
-    // Riset yang sudah dimiliki dan yang belum bermanfaat tidak ditawarkan.
+    // Riset yang sudah dimiliki tidak ditawarkan lagi.
     assert!(!game.world.researchable(0, BuildingKind::TownCenter).contains(&tech("woven-basket")));
     game.world.set_age(0, 2);
     let offered = game.world.researchable(0, BuildingKind::TownCenter);
-    assert_eq!(offered, ["stone-point", "campfire", "plough", "bronze-forging"].map(tech));
+    assert_eq!(offered, ["stone-point", "campfire", "plough", "bronze-forging", "wheel"].map(tech));
 }
 
 #[test]

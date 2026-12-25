@@ -136,13 +136,128 @@ pub enum Effect {
     /// Hasil kumpul satu sumber daya, atau hanya dari satu bangunan.
     Gather { resource: Resource, building: Option<BuildingKind>, percent: i32 },
     /// Stat unit. `flat` ditambahkan sebelum pengganda zaman, `percent` sesudahnya.
-    Stat { stat: Stat, classes: Vec<UnitClass>, flat: i32, percent: i32 },
+    /// Berlaku untuk semua unit di `classes` dan unit bernama di `units`.
+    Stat {
+        stat: Stat,
+        classes: Vec<UnitClass>,
+        #[serde(default)]
+        units: Vec<String>,
+        flat: i32,
+        percent: i32,
+    },
     /// Jarak pandang bangunan, semua jenis kalau `building` kosong.
     BuildingStat { stat: Stat, building: Option<BuildingKind>, flat: i32 },
     /// Potongan penukaran di Pasar, persen dari potongan semula.
     MarketFee { percent: i32 },
     /// Lama pekerjaan. Angka negatif berarti lebih cepat.
     Time { of: TimeOf, percent: i32 },
+    /// Hasil rute dagang (`EKO-10`).
+    TradeIncome { route: Route, percent: i32 },
+}
+
+/// Jalan yang ditempuh rute dagang.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Route {
+    Land,
+    Sea,
+    All,
+}
+
+impl Effect {
+    fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
+        if let Self::Stat { units, .. } = self
+            && let Some(id) = units.iter().find(|id| data.unit_index(id).is_none())
+        {
+            return invalid(item, format!("efeknya menyebut unit {id} yang tidak ada"));
+        }
+        Ok(())
+    }
+}
+
+/// Satu dari 12 barang langka (`EKO-11`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GoodDef {
+    pub id: String,
+    /// Bisa dikumpulkan sejak zaman ini.
+    pub age: u8,
+    pub effects: Vec<Effect>,
+    /// Hanya ditemukan di dekat air.
+    #[serde(default)]
+    pub coastal: bool,
+}
+
+impl GoodDef {
+    pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
+        in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
+        if self.effects.is_empty() {
+            return invalid(&self.id, "barang langka tanpa bonus");
+        }
+        self.effects.iter().try_for_each(|effect| effect.validate(&self.id, data))
+    }
+}
+
+/// Rute dagang (`EKO-10`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TradeRules {
+    /// Rute sejauh ini, dalam petak, menghasilkan sebanyak satu pekerja.
+    pub tiles_per_worker: i32,
+    pub min_tiles: i32,
+    /// Jarak yang melebihi ini tidak menambah hasil.
+    pub max_tiles: i32,
+    /// Tambahan untuk rute ke bangsa lain, persen.
+    pub foreign_percent: i32,
+    /// Lama bongkar muat di tiap ujung.
+    pub load_seconds: i32,
+}
+
+/// Perjanjian dan upeti (`EKO-13`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PactRules {
+    /// Zaman kedua pihak yang membuka damai dan dagang, dan yang membuka aliansi.
+    pub age: u8,
+    pub alliance_age: u8,
+    /// Tawaran yang tidak dijawab selama ini batal sendiri.
+    pub offer_seconds: i32,
+    /// Jeda antara mengakhiri perjanjian dan berlakunya.
+    pub notice_seconds: i32,
+    /// Potongan upeti, persen.
+    pub tribute_fee: i32,
+}
+
+/// Kota netral (`EKO-12`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TownRules {
+    /// Radius wilayahnya selama masih netral, petak.
+    pub radius: i32,
+    /// Bergabung setelah pengaruhnya mencapai ini.
+    pub joins_at: i32,
+    /// Pengaruh per menit dari tiap rute dagang ke kota itu.
+    pub per_route: i32,
+    /// Bermusuhan dengan penyerangnya selama ini setelah serangan terakhir.
+    pub anger_seconds: i32,
+    /// HP yang pulih per detik setelah tidak diserang lagi, per seribu.
+    pub heal_per_mille: i32,
+}
+
+/// Hadiah reruntuhan (`EKO-15`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Find {
+    /// Sumber daya, dikali zaman penemunya.
+    Stock(Cost),
+    /// Peta kuno: daerah sejauh ini di sekelilingnya langsung dikenal, petak.
+    Chart(i32),
+}
+
+/// Tentara bayaran (`EKO-21`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HireRules {
+    pub age: u8,
+    /// Kekayaan dibanding total biaya unit biasa, persen.
+    pub percent: i32,
+    /// Tentara yang menunggu di satu kubu, dan detik sampai satu yang baru datang.
+    pub stock: u8,
+    pub refill_seconds: i32,
+    pub classes: Vec<UnitClass>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -172,6 +287,7 @@ impl TechDef {
         if self.offered && self.effects.is_empty() {
             return invalid(&self.id, "ditawarkan tanpa efek");
         }
+        self.effects.iter().try_for_each(|effect| effect.validate(&self.id, data))?;
         Ok(())
     }
 }
@@ -305,6 +421,12 @@ pub struct Rules {
     /// Tambahan serangan bangunan per unit garnisun, persen (`TMP-7`).
     pub garrison_percent: i32,
     pub city_tax: TaxRules,
+    pub trade: TradeRules,
+    pub pacts: PactRules,
+    pub towns: TownRules,
+    /// Isi reruntuhan, dibagikan bergiliran di tiap peta.
+    pub ruins: Vec<Find>,
+    pub hire: HireRules,
 }
 
 /// Pajak kota §4.1: Kekayaan per kota dalam persen hasil satu pekerja.
@@ -363,8 +485,36 @@ impl Rules {
             ("policy.units", self.policy.units, 0, 90),
             ("policy.industry", self.policy.industry, 0, 90),
             ("score.value_per_point", self.score.value_per_point, 1, 10_000),
+            ("trade.tiles_per_worker", self.trade.tiles_per_worker, 1, 500),
+            ("trade.min_tiles", self.trade.min_tiles, 1, self.trade.max_tiles),
+            ("trade.max_tiles", self.trade.max_tiles, 1, 400),
+            ("trade.foreign_percent", self.trade.foreign_percent, 0, 200),
+            ("trade.load_seconds", self.trade.load_seconds, 0, 60),
+            ("pacts.age", self.pacts.age.into(), 1, 10),
+            ("pacts.alliance_age", self.pacts.alliance_age.into(), self.pacts.age.into(), 10),
+            ("pacts.offer_seconds", self.pacts.offer_seconds, 1, 600),
+            ("pacts.notice_seconds", self.pacts.notice_seconds, 0, 600),
+            ("pacts.tribute_fee", self.pacts.tribute_fee, 0, 100),
+            ("towns.radius", self.towns.radius, 4, 40),
+            ("towns.joins_at", self.towns.joins_at, 1, 10_000),
+            ("towns.per_route", self.towns.per_route, 0, 1_000),
+            ("towns.anger_seconds", self.towns.anger_seconds, 1, 600),
+            ("towns.heal_per_mille", self.towns.heal_per_mille, 0, 1_000),
+            ("hire.age", self.hire.age.into(), 1, 10),
+            ("hire.percent", self.hire.percent, 100, 1_000),
+            ("hire.stock", self.hire.stock.into(), 1, 50),
+            ("hire.refill_seconds", self.hire.refill_seconds, 1, 600),
         ] {
             in_range(item, field, value, min, max)?;
+        }
+        for find in &self.ruins {
+            match find {
+                Find::Stock(stock) => stock.validate(item)?,
+                Find::Chart(radius) => in_range(item, "ruins", *radius, 1, 100)?,
+            }
+        }
+        if self.ruins.is_empty() || !self.hire.classes.iter().all(|class| class.has_line()) {
+            return invalid(item, "reruntuhan harus berisi dan tentara bayaran harus dari kelas berlini");
         }
         self.late_start.stock.validate(item)?;
         self.start_stock.validate(item)
@@ -402,6 +552,24 @@ pub struct BotLevel {
     /// Pesawat yang dikejar per zaman, dalam populasi. Kosong berarti tidak pernah membuat pesawat.
     #[serde(default)]
     pub air: Vec<i32>,
+    /// Dagang, tentara bayaran, dan perundingan.
+    #[serde(default)]
+    pub trade: TradePlan,
+}
+
+/// Rencana dagang satu tingkat bot. Kosong berarti tidak pernah berdagang lewat rute.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TradePlan {
+    /// Karavan dan kapal dagang per zaman.
+    pub carriers: Vec<i32>,
+    /// Hasil per menit yang membuat satu rute layak dibuka.
+    pub least_route: i32,
+    /// Pedagang barang langka per zaman.
+    pub merchants: Vec<i32>,
+    /// Tentara baru disewa kalau Kekayaannya sebanyak ini.
+    pub hire_above: i32,
+    /// Jeda antara dua tawaran perjanjian.
+    pub parley_minutes: i32,
 }
 
 /// Rencana laut satu tingkat bot.

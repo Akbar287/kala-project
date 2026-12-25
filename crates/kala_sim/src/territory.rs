@@ -55,6 +55,9 @@ impl World {
     pub(crate) fn city_radius(&self, city: usize) -> i32 {
         let rules = &self.tables.data.rules;
         let owner = self.buildings.owner[city];
+        if owner == self.neutral() {
+            return rules.towns.radius;
+        }
         let age = i32::from(self.players[usize::from(owner)].age);
         let halls =
             self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner && self.buildings.done[*row]);
@@ -123,7 +126,7 @@ impl World {
 
     /// Pemilik tiap petak ditambah satu, atau 0. Untuk tampilan.
     pub(crate) fn owners(&self) -> impl Iterator<Item = u8> + '_ {
-        let owner = |city: &u16| self.buildings.owner.get(usize::from(*city)).map_or(0, |owner| owner + 1);
+        let owner = |city: &u16| self.buildings.owner.get(usize::from(*city)).map_or(0, |owner| self.shown(*owner) + 1);
         self.territory.cities.iter().map(owner)
     }
 
@@ -155,7 +158,7 @@ impl World {
                 continue;
             };
             let near: Vec<u32> = self.map.disc(self.map.cell_xy(cell), radius).collect();
-            near.into_iter().for_each(|cell| supplied[cell as usize] |= 1 << self.units.owner[row]);
+            near.into_iter().for_each(|cell| supplied[cell as usize] |= 1_u16 << self.units.owner[row]);
         }
         let rules = self.tables.data.rules.attrition.clone();
         for row in 0..self.units.len() {
@@ -166,11 +169,12 @@ impl World {
             let here = (self.units.x[row], self.units.y[row]);
             let Some(cell) = self.map.cell_at(here.0, here.1) else { continue };
             let lord = self.land_owner(here);
-            let hostile = lord.is_some_and(|lord| lord != owner && self.players[usize::from(lord)].age >= rules.age);
+            let hostile =
+                lord.is_some_and(|lord| self.is_foe(owner, lord) && self.players[usize::from(lord)].age >= rules.age);
             let harsh = self.tables.data.terrain(self.map.terrain_at(cell)).map_or(0, |terrain| terrain.attrition);
             let harsh = if lord == Some(owner) { 0 } else { harsh };
             let loss = if hostile { rules.per_10k } else { 0 }.max(harsh);
-            if loss == 0 || supplied[cell as usize] & 1 << owner != 0 {
+            if loss == 0 || supplied[cell as usize] & 1_u16 << owner != 0 {
                 self.units.exposed[row] = 0;
                 continue;
             }

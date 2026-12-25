@@ -1,7 +1,7 @@
 // HUD pertandingan (`UI-1`). Hanya menampilkan isi `Panel` dan meneruskan tombol, tidak menghitung
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
-import type { Alert, Amount, Button, Panel, PointMode, Selection } from './generated/messages';
+import type { Alert, Amount, Button, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, number, text } from './i18n';
 import type { Icons } from './icons';
 import { Minimap } from './minimap';
@@ -40,6 +40,10 @@ const SLOTS = 12;
 export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C', 'V'] as const;
 /** Tombol yang judulnya cukup namanya sendiri. */
 const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy']);
+/** Kabar yang merugikan pemain. */
+const BAD_NEWS = new Set([
+  'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
+]);
 const ALERT_MS = 9000;
 const MAX_ALERTS = 4;
 
@@ -92,6 +96,8 @@ export class Hud {
   private guideSeen = false;
   private overseas = false;
   private lastAttack = 0;
+  /** Pemain yang diplomasinya sedang dibuka (`EKO-13`). */
+  private rival: number | undefined;
 
   constructor(
     private readonly icons: Icons,
@@ -159,6 +165,7 @@ export class Hud {
   reset(guided: boolean, overseas: boolean): void {
     this.panel = undefined;
     this.page = 0;
+    this.rival = undefined;
     this.infoShown = '';
     this.resources.replaceChildren();
     this.cells.clear();
@@ -192,7 +199,21 @@ export class Hud {
   /** Kembali ke halaman pertama kisi, misalnya setelah pilihan berganti. */
   openPage(page: number): void {
     this.page = page;
+    this.openRival(undefined);
+  }
+
+  get rivalOpen(): boolean {
+    return this.rival !== undefined;
+  }
+
+  /** Membuka diplomasi dengan satu pemain, atau kembali ke pilihan di peta. */
+  openRival(rival: number | undefined): void {
+    this.rival = rival;
     hideTooltip();
+    if (this.panel) {
+      this.showRivals(this.panel);
+      this.showInfo(this.panel);
+    }
     this.showButtons();
   }
 
@@ -223,7 +244,7 @@ export class Hud {
     write(this.idleButton, text('bar-idle', { count: panel.idle_workers.length }));
     this.idleButton.classList.toggle('alarm', panel.idle_workers.length > 0);
     this.showRivals(panel);
-    this.showInfo(panel.selection);
+    this.showInfo(panel);
     this.showButtons();
     refreshTooltip();
   }
@@ -244,22 +265,50 @@ export class Hud {
   }
 
   private showRivals(panel: Panel): void {
-    const key = JSON.stringify(panel.players);
+    const key = JSON.stringify([this.rival, panel.players.map(({ deals, ...line }) => [line, deals.length])]);
     if (this.rivals.dataset.shown === key) return;
     this.rivals.dataset.shown = key;
     this.rivals.replaceChildren(
       ...panel.players.map((player, index) => {
-        const item = make('span', player.defeated ? 'rival gone' : 'rival', flag(this.teams[index]), String(player.age));
-        item.title = text('bar-score', { player: index + 1, score: number(player.score) });
+        const item = button(player.defeated ? 'rival gone' : 'rival', () => {
+          this.openRival(this.rival === index ? undefined : index);
+        }, flag(this.teams[index]), String(player.age));
+        if (player.pact && player.pact !== 'pact-war') item.append(this.icons.create(player.pact, 'icon-s'));
+        item.classList.toggle('offering', player.offers !== null);
+        item.setAttribute('aria-pressed', String(this.rival === index));
+        const score = text('bar-score', { player: index + 1, score: number(player.score) });
+        item.title = index === panel.player ? score : `${score}. ${text('bar-rival-about')}`;
         return item;
       }),
     );
   }
 
-  private showInfo(selection: Selection | null): void {
-    const key = JSON.stringify(selection);
+  /** Keadaan perjanjian dengan pemain yang diplomasinya dibuka. */
+  private describeRival(index: number, line: PlayerLine): void {
+    const body = make('div', 'details', make('h2', '', text('rival-title', { player: index + 1 })));
+    const add = (className: string, key: string, values: Record<string, string | number> = {}): void => {
+      body.append(make('p', className, text(key, values)));
+    };
+    add('', 'rival-score', { score: number(line.score) });
+    if (index === this.panel?.player) add('', 'rival-self');
+    else if (line.defeated) add('bad', 'rival-gone');
+    else if (line.pact) add(line.pact === 'pact-war' ? 'bad' : 'good', 'rival-now', { item: text(line.pact) });
+    if (line.ending !== null) add('bad', 'rival-ending', { value: line.ending });
+    if (line.offers) add('good', 'rival-offers', { item: text(line.offers) });
+    if (line.offered) add('', 'rival-offered', { item: text(line.offered) });
+    this.info.replaceChildren(flag(this.teams[index], 'flag banner'), body);
+  }
+
+  private showInfo(panel: Panel): void {
+    const { selection } = panel;
+    const line = this.rival === undefined ? undefined : panel.players[this.rival];
+    const key = JSON.stringify(line ? [this.rival, { ...line, deals: [] }] : selection);
     if (this.infoShown === key) return;
     this.infoShown = key;
+    if (line && this.rival !== undefined) {
+      this.describeRival(this.rival, line);
+      return;
+    }
     if (!selection) {
       const hint = this.touch.matches ? 'pick-none-touch' : 'pick-none-mouse';
       this.info.replaceChildren(make('div', 'empty', make('strong', '', text('pick-none')), make('p', '', text(hint))));
@@ -267,7 +316,9 @@ export class Hud {
     }
     const [first] = selection.groups;
     if (!first) return;
-    const own = selection.owner === this.panel?.player;
+    const own = selection.owner === panel.player;
+    const owner = panel.players[selection.owner];
+    const free = !owner;
     const total = selection.groups.reduce((sum, group) => sum + group.count, 0);
     const portrait = this.icons.create(first.key, 'portrait');
     portrait.style.setProperty('--team', this.teams[selection.owner]?.colour ?? '#888');
@@ -275,7 +326,16 @@ export class Hud {
     const title = mixed ? text('pick-several', { count: total }) : text(first.key);
     const heading = make('h2', '', title, total > 1 && !mixed ? make('small', '', ` ×${total}`) : '');
     const body = make('div', 'details', heading);
-    if (!own) body.append(make('p', 'bad', text('pick-enemy', { player: selection.owner + 1 })));
+    if (free) {
+      body.append(make('p', '', text(selection.influence ? 'pick-neutral-town' : 'pick-neutral')));
+      // Penjelasan Balai Kota dan Rumah ditulis untuk pemiliknya, jadi hanya tempat liar yang dijelaskan.
+      const description = selection.max_hp === 0 ? about(first.key) : '';
+      if (description) body.append(make('p', 'good', description));
+    } else if (!own) {
+      const values = { player: selection.owner + 1, pact: text(owner.pact ?? 'pact-war') };
+      const hostile = !owner.pact || owner.pact === 'pact-war';
+      body.append(make('p', hostile ? 'bad' : 'good', text(hostile ? 'pick-enemy' : 'pick-friend', values)));
+    }
     if (selection.rank > 0) body.append(make('p', 'good', text('pick-rank', { rank: selection.rank })));
 
     const part = selection.max_hp > 0 ? selection.hp / selection.max_hp : 0;
@@ -283,7 +343,7 @@ export class Hud {
     health.style.setProperty('--part', `${part * 100}%`);
     health.classList.toggle('low', part < 0.35);
     health.title = text('pick-hp');
-    body.append(health);
+    if (selection.max_hp > 0) body.append(health);
     if (selection.weary > 0) {
       body.append(make('p', 'bad', text('pick-weary', { count: selection.weary, total })));
     }
@@ -319,6 +379,21 @@ export class Hud {
         staff.append(' · ', text('pick-output', { value: number(value), item: text(id) }));
       }
     }
+    if (!selection.staff && selection.output) {
+      const { id, value } = selection.output;
+      body.append(make('p', 'good', text('pick-route', { value: number(value), item: text(id) })));
+    }
+    if (selection.influence) {
+      const [count, rate, cap] = selection.influence;
+      body.append(make('p', '', text('pick-influence', { count, rate, cap })));
+    }
+    if (selection.hirable !== null) body.append(make('p', '', text('pick-hirable', { count: selection.hirable })));
+    if (first.key.startsWith('good-')) {
+      const { holder } = selection;
+      if (holder === null) body.append(make('p', '', text('pick-holder-none')));
+      else if (holder === panel.player) body.append(make('p', 'good', text('pick-holder-own')));
+      else body.append(make('p', 'bad', text('pick-holder', { player: holder + 1 })));
+    }
     if (own && selection.queue.length > 0) {
       const queue = selection.queue.map((item) => {
         const cancel = button('queued', () => this.actions.press(item.cancel), this.icons.create(item.key, 'icon-m'));
@@ -342,6 +417,7 @@ export class Hud {
   }
 
   private buttonAt(slot: number): Button | undefined {
+    if (this.rival !== undefined) return this.panel?.players[this.rival]?.deals[slot];
     return this.panel?.buttons.find((item) => item.page === this.page && item.slot === slot);
   }
 
@@ -354,7 +430,8 @@ export class Hud {
       element.disabled = !item;
       if (!item) return;
       const icon = element.firstElementChild;
-      if (icon instanceof HTMLElement) this.icons.show(icon, item.key);
+      // Menolak memakai kunci yang sama dengan menerima, jadi gambarnya yang membedakan.
+      if (icon instanceof HTMLElement) this.icons.show(icon, item.verb === 'action-decline' ? 'action-stop' : item.key);
       element.classList.toggle('active', item.active);
       element.classList.toggle('upgrade', item.verb === 'action-upgrade' || item.verb === 'action-advance');
       element.setAttribute('aria-disabled', String(!item.enabled));
@@ -376,7 +453,7 @@ export class Hud {
   private explain(item: Button | undefined): Node[] {
     if (!item) return [];
     const lines: Node[] = [make('strong', '', this.title(item))];
-    const description = about(item.key);
+    const description = about(item.verb) || about(item.key);
     if (description) lines.push(make('p', '', description));
     if ((item.cost.length > 0 || item.seconds > 0) && item.verb !== 'action-trade') lines.push(this.price(item.cost, item.seconds));
     if (item.reason) lines.push(make('p', item.enabled ? 'warn' : 'bad', text(item.reason)));
@@ -449,12 +526,15 @@ export class Hud {
         if (performance.now() - this.lastAttack < ALERT_MS) continue;
         this.lastAttack = performance.now();
       }
-      const values = { item: alert.item ? text(alert.item) : '', player: (alert.player ?? 0) + 1 };
-      const { at } = alert;
-      const line = button('news-item', () => at && this.actions.lookAt(at[0] / 1024, at[1] / 1024));
+      const values = { item: alert.item ? text(alert.item) : '', player: (alert.player ?? 0) + 1, amount: number(alert.amount ?? 0) };
+      const { at, player } = alert;
+      const line = button('news-item', () => {
+        if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
+        else if (alert.key === 'alert-offered' && player !== null) this.openRival(player);
+      });
       if (alert.item) line.append(this.icons.create(alert.item, 'icon-m'));
       line.append(text(alert.key, values));
-      line.classList.toggle('bad', ['alert-attacked', 'alert-building-lost', 'alert-no-drop'].includes(alert.key));
+      line.classList.toggle('bad', BAD_NEWS.has(alert.key));
       this.news.append(line);
       while (this.news.childElementCount > MAX_ALERTS) this.news.firstElementChild?.remove();
       setTimeout(() => line.remove(), ALERT_MS);

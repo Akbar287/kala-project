@@ -7,19 +7,23 @@ use kala_data::{BuildingKind, GameData, UnitClass};
 
 impl World {
     pub(crate) fn start_match(data: &GameData, seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2]) -> Self {
-        let Layout { map, starts } = generate(data, seed, size.into(), kind.into(), players);
+        let Layout { map, starts, sites } = generate(data, seed, size.into(), kind.into(), players);
         let mut world = Self::with_map(data, seed, map, starts.len() as u8);
         world.contest = true;
         world.map_kind = usize::from(kind).min(data.map_kinds.len() - 1);
         // Rentang yang aneh dirapikan, bukan ditolak (`ZMN-5`).
         let first = ages[0].clamp(1, data.max_age);
         world.last_age = ages[1].clamp(first, data.max_age);
+        // Pihak netral ikut mulai di zaman yang sama.
         world.players.iter_mut().for_each(|player| player.age = first);
         world.fog = Fog::new(world.map.size(), starts.len());
         for (player, corner) in starts.into_iter().enumerate() {
             world.settle(player as u8, corner);
         }
-        (0..world.players.len()).for_each(|player| world.reveal(player));
+        for site in sites {
+            world.place_site(site.kind, site.corner.0, site.corner.1, site.content);
+        }
+        (0..usize::from(world.player_count())).for_each(|player| world.reveal(player));
         world
     }
 

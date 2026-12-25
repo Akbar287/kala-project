@@ -78,7 +78,14 @@ impl World {
             let looks = match task {
                 Task::Idle => self.units.stance[row] != Stance::HoldFire,
                 Task::AttackMove => true,
-                Task::Move | Task::Attack | Task::Work | Task::Board | Task::Fish | Task::Land => false,
+                Task::Move
+                | Task::Attack
+                | Task::Work
+                | Task::Board
+                | Task::Fish
+                | Task::Land
+                | Task::Trade
+                | Task::Collect => false,
             };
             if !armed || !looks {
                 continue;
@@ -151,7 +158,7 @@ impl World {
             here,
             range,
             |row| {
-                if units.owner[row] == owner || units.hp[row] <= 0 || !self.can_hit(against, row) {
+                if !self.is_foe(owner, units.owner[row]) || units.hp[row] <= 0 || !self.can_hit(against, row) {
                     return;
                 }
                 let distance = length(units.x[row] - here.0, units.y[row] - here.1);
@@ -187,7 +194,7 @@ impl World {
             here,
             radius,
             |row| {
-                if units.owner[row] == owner || units.hp[row] <= 0 || !self.can_hit(against, row) {
+                if !self.is_foe(owner, units.owner[row]) || units.hp[row] <= 0 || !self.can_hit(against, row) {
                     return;
                 }
                 let distance = length(units.x[row] - here.0, units.y[row] - here.1);
@@ -210,7 +217,7 @@ impl World {
 
     fn nearest_enemy_building(&self, by: usize, radius: i32) -> Option<u32> {
         let (here, owner) = ((self.units.x[by], self.units.y[by]), self.units.owner[by]);
-        let near = self.buildings.rows().filter(|row| self.buildings.is_target(*row, owner));
+        let near = self.buildings.rows().filter(|row| self.is_target(*row, owner));
         let near = near.filter_map(|row| {
             let id = self.buildings.id(row);
             let shape = self.buildings.shape(id)?;
@@ -285,7 +292,8 @@ impl World {
                 |other| {
                     let away = (self.units.x[other] - shape.x, self.units.y[other] - shape.y);
                     let level = self.travel_of(other).is_air() == high;
-                    if level && self.units.owner[other] != owner && length(away.0, away.1) <= fighter.splash {
+                    if level && self.is_foe(owner, self.units.owner[other]) && length(away.0, away.1) <= fighter.splash
+                    {
                         hit.push(self.units.id(other).0);
                     }
                 },
@@ -376,6 +384,9 @@ impl World {
             }
             let Some(shape) = self.buildings.shape(self.buildings.id(row)) else { continue };
             let owner = self.buildings.owner[row];
+            if self.foes[usize::from(owner)] == 0 {
+                continue;
+            }
             let reach = units_of(attack.range) + shape.half;
             let age = self.players[usize::from(owner)].age;
             let against = self.tables.building_against(&attack, age);

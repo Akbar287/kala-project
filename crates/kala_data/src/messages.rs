@@ -144,6 +144,8 @@ pub struct Alert {
     /// Kunci teks benda yang dimaksud, misalnya `tech-plough`.
     pub item: Option<String>,
     pub player: Option<u8>,
+    /// Jumlah barangnya, misalnya isi reruntuhan atau upeti.
+    pub amount: Option<i32>,
     /// Tempat kejadiannya dalam satuan posisi.
     pub at: Option<[i32; 2]>,
 }
@@ -246,8 +248,15 @@ pub struct Selection {
     pub built: i32,
     /// Pekerja di tempat ini dan batasnya.
     pub staff: Option<[i32; 2]>,
-    /// Hasil bangunan ini per menit.
+    /// Hasil bangunan ini, atau rute dagang yang dipilih, per menit.
     pub output: Option<Amount>,
+    /// Pengaruh sendiri di kota netral ini, tambahannya per menit, dan yang dibutuhkan supaya kota itu
+    /// bergabung (`EKO-12`).
+    pub influence: Option<[i32; 3]>,
+    /// Tentara yang masih bisa disewa di kubu ini (`EKO-21`).
+    pub hirable: Option<i32>,
+    /// Pemain yang mengumpulkan barang langka ini (`EKO-11`).
+    pub holder: Option<u8>,
     pub queue: Vec<QueueItem>,
 }
 
@@ -257,6 +266,16 @@ pub struct PlayerLine {
     pub age: u8,
     pub score: i32,
     pub defeated: bool,
+    /// Kunci teks perjanjian yang berlaku dengan pemain ini, misalnya `pact-peace`. Kosong untuk diri
+    /// sendiri (`EKO-13`).
+    pub pact: Option<&'static str>,
+    /// Perjanjian yang ia tawarkan dan yang menunggu jawabannya.
+    pub offers: Option<&'static str>,
+    pub offered: Option<&'static str>,
+    /// Sisa detik sebelum perjanjian ini berakhir.
+    pub ending: Option<i32>,
+    /// Yang bisa dilakukan terhadapnya: perjanjian dan upeti.
+    pub deals: Vec<Button>,
 }
 
 /// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.
@@ -282,6 +301,8 @@ pub struct Panel {
     pub winner: Option<u8>,
     /// Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
     pub by_score: bool,
+    /// Pemain ini menang, sendiri atau bersama sekutunya.
+    pub won: bool,
     /// Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
     pub time_left: Option<i32>,
 }

@@ -11,8 +11,9 @@ pub use building::{
 };
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use rules::{
-    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, FocusRules, LateStart, MarketRules, PolicyRules,
-    RailRules, Resource, Rules, ScoreRules, Stat, TechDef, TimeOf,
+    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, Find, FocusRules, GoodDef, HireRules, LateStart,
+    MarketRules, PactRules, PolicyRules, RailRules, Resource, Route, Rules, ScoreRules, Stat, TechDef, TimeOf,
+    TownRules, TradeRules,
 };
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 
@@ -30,6 +31,7 @@ pub struct GameData {
     pub ages: Vec<AgeDef>,
     pub buildings: Vec<BuildingDef>,
     pub techs: Vec<TechDef>,
+    pub goods: Vec<GoodDef>,
     pub terrain: Vec<TerrainDef>,
     pub deposits: Vec<DepositDef>,
     pub map_sizes: Vec<MapSize>,
@@ -124,6 +126,7 @@ impl GameData {
         unique("unit", self.units.iter().map(|unit| &unit.id))?;
         unique("bangunan", self.buildings.iter().map(|building| building.kind))?;
         unique("riset", self.techs.iter().map(|tech| &tech.id))?;
+        unique("barang langka", self.goods.iter().map(|good| &good.id))?;
         unique("medan", self.terrain.iter().map(|terrain| terrain.kind))?;
         unique("deposit", self.deposits.iter().map(|deposit| deposit.kind))?;
         unique("ukuran peta", self.map_sizes.iter().map(|size| &size.id))?;
@@ -160,6 +163,8 @@ impl GameData {
         for tech in &self.techs {
             tech.validate(self)?;
         }
+        in_range("rare_goods.ron", "jumlah barang langka", self.goods.len() as i32, 1, 16)?;
+        self.goods.iter().try_for_each(|good| good.validate(self))?;
         for (what, missing) in [
             (
                 "bangunan",
@@ -209,12 +214,13 @@ pub struct Sources {
 
 #[cfg(feature = "tooling")]
 impl Sources {
-    pub const FILES: [&'static str; 9] = [
+    pub const FILES: [&'static str; 10] = [
         "units.ron",
         "matrix.ron",
         "ages.ron",
         "buildings.ron",
         "techs.ron",
+        "rare_goods.ron",
         "terrain.ron",
         "maps.ron",
         "rules.ron",
@@ -273,6 +279,7 @@ impl Sources {
             ages: ages.ages,
             buildings: self.parse("buildings.ron")?,
             techs: self.parse("techs.ron")?,
+            goods: self.parse("rare_goods.ron")?,
             terrain: ground.terrain,
             deposits: ground.deposits,
             map_sizes: maps.sizes,
@@ -308,6 +315,7 @@ impl Sources {
                 "ages.ron" => include_str!("../../../../assets/data/ages.ron"),
                 "buildings.ron" => include_str!("../../../../assets/data/buildings.ron"),
                 "techs.ron" => include_str!("../../../../assets/data/techs.ron"),
+                "rare_goods.ron" => include_str!("../../../../assets/data/rare_goods.ron"),
                 "terrain.ron" => include_str!("../../../../assets/data/terrain.ron"),
                 "maps.ron" => include_str!("../../../../assets/data/maps.ron"),
                 "rules.ron" => include_str!("../../../../assets/data/rules.ron"),

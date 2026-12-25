@@ -116,7 +116,7 @@ impl Bot {
         let docks = self.survey.buildings.iter().filter(|site| site.kind == BuildingKind::Dock && site.works());
         let navy = self.navy(view);
         let hungry = self.ships().any(|ship| ship.fishes && ship.duty == Duty::Idle);
-        let scouts = self.ships().any(|ship| !ship.armed && !ship.fishes && !ship.is_ferry());
+        let scouts = self.ships().any(|ship| ship.is_scout());
         let lost = !scouts && self.overseas_target(view).is_none();
         for dock in docks.filter(|dock| dock.queue < 2) {
             let kinds = view.trainable_at(dock.id);
@@ -134,7 +134,8 @@ impl Bot {
             if let Some(unit) = ferry.filter(|kind| self.can_pay(view, &view.unit_cost(*kind))) {
                 return Some(Command::Train { building: dock.id, unit });
             }
-            let scout = find(|def| def.class == UnitClass::Sup && def.fishes == 0 && def.hold.is_none());
+            let scout =
+                find(|def| def.class == UnitClass::Sup && def.fishes == 0 && def.trades == 0 && def.hold.is_none());
             let warship = find(|def| def.class == UnitClass::Nav && !def.side);
             let choices = [scout.filter(|_| lost), warship.filter(|_| navy.fleet > 0)];
             let affordable = |kind: &u8| self.can_spend(view, &view.unit_cost(*kind));
@@ -172,7 +173,7 @@ impl Bot {
     /// Kapal pengintai mengunjungi semua tempat yang mungkin menjadi pulau lawan, lalu berkeliling.
     pub(crate) fn scout_sea(&mut self, view: &View<'_>) -> Option<Command> {
         let scout = self.ships().find(|ship| {
-            let scouts = !ship.armed && !ship.fishes && !ship.is_ferry();
+            let scouts = ship.is_scout();
             scouts && ship.duty == Duty::Idle
         });
         let (id, at) = scout.map(|ship| (ship.id, ship.at))?;
@@ -281,6 +282,8 @@ impl Bot {
             self.ships().filter(|ship| ship.is_ferry()).map(|ship| (ship.id, ship.capacity - ship.load)).collect();
         ferries.retain(|(_, room)| *room > 0);
         let room: i32 = ferries.iter().map(|(_, room)| room).sum();
+        // Kalau semua kapalnya sudah ada, menunggu pasukan yang lebih besar dari muatannya percuma.
+        let needed = if self.navy(view).ferries > 0 { needed } else { needed.min(room) };
         if ready < needed.max(1) || room < needed.min(ready) {
             return None;
         }

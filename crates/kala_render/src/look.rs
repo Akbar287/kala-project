@@ -1,8 +1,8 @@
 //! Menghubungkan nomor di snapshot dengan model di paket seni.
 
 use kala_data::{
-    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, Missile, SPRITE_POSES, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton,
-    UnitClass, VERTEX_BYTES, building_model,
+    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, Missile, NEUTRAL, PlayerLook, SPRITE_POSES, SPRITE_TURNS,
+    SPRITES_PER_ROW, Skeleton, UnitClass, VERTEX_BYTES, building_model,
 };
 
 /// Rupa satu jenis unit.
@@ -36,6 +36,8 @@ pub(crate) struct BuildingLook {
     pub joined: bool,
     /// Rel menyambung ke bangunan ini.
     pub track: bool,
+    /// Rupanya dipilih oleh jenis barang langkanya, bukan zaman pemiliknya (`EKO-11`).
+    pub by_good: bool,
 }
 
 /// Warna satu pemain dalam ruang linear, dan pola panjinya.
@@ -72,7 +74,9 @@ pub struct Looks {
     pub(crate) units: Vec<Option<UnitLook>>,
     pub(crate) buildings: Vec<BuildingLook>,
     pub(crate) skeletons: Vec<Skeleton>,
-    pub(crate) teams: Vec<Team>,
+    teams: Vec<Team>,
+    /// Rupa pihak netral (`EKO-12`).
+    neutral: Team,
     pub(crate) props: Props,
     pub(crate) models: usize,
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
@@ -106,6 +110,17 @@ impl Looks {
                 let model = art.model(&building_model(*kind, style))?;
                 Some((model, size(art.models[model].height)))
             };
+            if *kind == BuildingKind::RareGood {
+                let models = data.goods.iter().map(|good| art.model(&format!("good-{}", good.id)));
+                let models = models.map(|model| model.map(|model| (model, size(art.models[model].height))));
+                return Some(BuildingLook {
+                    styles: models.collect::<Option<_>>()?,
+                    size: f32::from(data.building(*kind)?.size),
+                    joined: false,
+                    track: false,
+                    by_good: true,
+                });
+            }
             let mut near = (0..art.styles.len()).find_map(find)?;
             let styles = (0..art.styles.len()).map(|style| {
                 near = find(style).unwrap_or(near);
@@ -117,19 +132,19 @@ impl Looks {
                 size: f32::from(known.size),
                 joined: known.line && known.open,
                 track: known.track,
+                by_good: false,
             })
         });
+        let team =
+            |look: &PlayerLook| Team { colour: linear(look.colour), pattern: look.pattern.into(), hex: look.colour };
         let prop = |id: &str| art.model(&format!("prop-{id}"));
         let missiles = Missile::ALL.iter().map(|missile| prop(missile.id())).collect::<Option<Vec<_>>>()?;
         Some(Self {
             units: units.collect(),
             buildings: buildings.collect::<Option<_>>()?,
             skeletons: art.skeletons.clone(),
-            teams: art
-                .players
-                .iter()
-                .map(|look| Team { colour: linear(look.colour), pattern: look.pattern.into(), hex: look.colour })
-                .collect(),
+            teams: art.players.iter().map(team).collect(),
+            neutral: team(&art.neutral),
             props: Props {
                 trees: [prop("tree-1")?, prop("tree-2")?, prop("tree-3")?],
                 palm: prop("palm")?,
@@ -157,8 +172,9 @@ impl Looks {
 
     /// Model dan tinggi bangunan ini untuk pemilik di zaman tertentu.
     pub(crate) fn building(&self, kind: u8, age: u8) -> Option<(usize, f32)> {
+        let look = self.buildings.get(usize::from(kind))?;
         let style = self.styles.iter().rposition(|first| *first <= age).unwrap_or(0);
-        self.buildings.get(usize::from(kind))?.styles.get(style).copied()
+        look.styles.get(if look.by_good { age.into() } else { style }).copied()
     }
 
     /// Jaringan yang diikuti ruas ini: semua yang dilalui kereta, atau jenisnya sendiri.
@@ -168,7 +184,7 @@ impl Looks {
     }
 
     pub(crate) fn team(&self, owner: u8) -> Team {
-        self.teams[usize::from(owner) % self.teams.len()]
+        if owner == NEUTRAL { self.neutral } else { self.teams[usize::from(owner) % self.teams.len()] }
     }
 }
 

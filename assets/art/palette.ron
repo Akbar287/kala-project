@@ -23,4 +23,7 @@
     ("window", 0x2F4A5E), ("window-warm", 0xE8B65A), ("solar", 0x1F3F73), ("steam", 0xF2F4F4), ("oil", 0x1E1A1C), ("rubber", 0x23262A),
     ("olive", 0x6B7A4B), ("olive-dark", 0x4C5836), ("khaki", 0xB39F6E), ("canvas", 0x8C8A62), ("navy", 0x2F3F63), ("grey-cloth", 0x8A8F95),
     ("buff", 0xEDE3C4), ("boot", 0x2B2522),
+    // Barang langka.
+    ("jade", 0x3FA67C), ("jade-dark", 0x2B7A5A), ("silk", 0xC63A5E), ("indigo", 0x3A3C9C), ("indigo-light", 0x6A6CC8),
+    ("tea", 0x4B5A2A), ("spice", 0xD9822B), ("fallout", 0xA6E84B),
 ]

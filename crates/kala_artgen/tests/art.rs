@@ -95,9 +95,12 @@ fn seni_9_everything_playable_has_a_model_and_an_icon() {
     let buildings = BuildingKind::ALL.into_iter().flat_map(|kind| {
         let opened = data.building(kind).expect("ada di data").age;
         let first = pack.styles.iter().rposition(|age| *age <= opened).expect("gaya pertama mulai zaman 1");
-        (first..pack.styles.len()).map(move |style| building_model(kind, style))
+        // Reruntuhan, kubu, dan alas barang langka tidak ikut berganti zaman.
+        let last = if kind.is_wild() { first + 1 } else { pack.styles.len() };
+        (first..last).map(move |style| building_model(kind, style))
     });
-    for id in units.chain(buildings) {
+    let goods = data.goods.iter().map(|good| format!("good-{}", good.id));
+    for id in units.chain(buildings).chain(goods) {
         assert!(pack.model(&id).is_some(), "{id} tanpa model");
         assert!(pack.icon_names.contains(&id), "{id} tanpa ikon");
     }
@@ -107,6 +110,8 @@ fn seni_9_everything_playable_has_a_model_and_an_icon() {
 fn ui_4_twelve_players_differ_in_colour_and_pattern() {
     let players = pack().players;
     assert_eq!(players.len(), 12);
+    let neutral = pack().neutral;
+    assert!(players.iter().all(|look| look.colour != neutral.colour), "pihak netral bukan pemain");
     for (index, look) in players.iter().enumerate() {
         for other in &players[index + 1..] {
             assert_ne!(look.colour, other.colour);

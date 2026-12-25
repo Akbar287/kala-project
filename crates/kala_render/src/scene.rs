@@ -3,7 +3,7 @@
 use crate::look::{TRACKS, UnitLook, pose, sprite_column};
 use crate::{Bounds, Camera, Ground, Looks};
 use kala_data::{
-    BuildingView, Clip, EntityId, Missile, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event,
+    BuildingView, Clip, EntityId, Missile, NEUTRAL, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event,
 };
 
 /// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
@@ -312,7 +312,7 @@ impl Scene {
     /// Warna semua pemain, untuk peta mini.
     #[must_use]
     pub fn tints(&self) -> Vec<u32> {
-        self.looks.teams.iter().map(|team| team.hex).collect()
+        (0..=NEUTRAL).map(|owner| self.looks.team(owner).hex).collect()
     }
 
     /// Titik berwarna untuk peta mini: petak dan warna pemiliknya. Bangunan digambar lebih dulu.

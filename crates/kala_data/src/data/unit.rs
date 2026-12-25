@@ -211,6 +211,13 @@ pub struct UnitDef {
     /// Hasil menangkap ikan dibanding satu pekerja, persen. 0 berarti bukan nelayan.
     #[serde(default)]
     pub fishes: i32,
+    /// Mengangkut barang di rute dagang, hasilnya dibanding karavan biasa, persen. 0 berarti tidak bisa
+    /// (`EKO-10`).
+    #[serde(default)]
+    pub trades: i32,
+    /// Mengumpulkan barang langka, hasilnya dibanding satu pekerja, persen (`EKO-11`).
+    #[serde(default)]
+    pub collects: i32,
     /// Pilihan samping di lini kelasnya: dilatih sendiri, bukan tujuan peningkatan (`ZMN-2`).
     #[serde(default)]
     pub side: bool,
@@ -268,6 +275,8 @@ impl UnitDef {
         in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
         in_range(&self.id, "supply", self.supply, 0, 30)?;
         in_range(&self.id, "fishes", self.fishes, 0, 1_000)?;
+        in_range(&self.id, "trades", self.trades, 0, 1_000)?;
+        in_range(&self.id, "collects", self.collects, 0, 1_000)?;
         let Some(stats) = data.unit_stats(self) else {
             return invalid(&self.id, format!("kelas {:?} belum punya stat", self.class));
         };

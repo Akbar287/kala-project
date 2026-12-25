@@ -2,8 +2,8 @@
 //! Bot dan pesawat (`BOT-2`, `TMP-3`): membuat, memakai, dan melawan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, GameData, PlayerCommand, Scenario, Stance, TILE, Travel, UnitClass};
-use kala_sim::World;
+use kala_data::{BuildingKind, Command, GameData, PlayerCommand, Resource, Scenario, Stance, TILE, Travel, UnitClass};
+use kala_sim::{Survey, World};
 
 const MINUTE: u32 = 600;
 
@@ -54,9 +54,9 @@ fn bot_2_builds_aircraft_and_sends_them_to_the_enemy() {
     assert!(raided, "pesawatnya sampai ke kota lawan");
 }
 
-/// Bagian ACV dan RNG dari prajurit darat yang dipesan bot, dalam persen.
-fn antiair_share(seed: u64, planes: i32) -> usize {
-    let (mut world, mut bots) = modern(seed, &[1]);
+/// Bot di kursi 1 dengan sejumlah pesawat lawan yang berputar di dekat kotanya sejak awal.
+fn watched(seed: u64, planes: i32) -> (World, Vec<(u8, Bot)>) {
+    let (mut world, bots) = modern(seed, &[1]);
     world.set_age(1, 9);
     let jet = world.data().unit_index("jet").unwrap();
     let (x, y) = world.city_center(1).unwrap();
@@ -66,21 +66,32 @@ fn antiair_share(seed: u64, planes: i32) -> usize {
     let units = ids.collect();
     let command = Command::Stance { units, stance: Stance::HoldFire };
     world.queue(PlayerCommand { tick: 1, player: 0, seq: 0, command });
+    (world, bots)
+}
+
+/// Bagian ACV dan RNG dari prajurit darat yang dipesan bot, dalam persen.
+fn antiair_share(seed: u64, planes: i32) -> usize {
+    let (mut world, mut bots) = watched(seed, planes);
     let (mut useful, mut other) = (0, 0);
-    for _ in 0..8 * MINUTE {
+    for _ in 0..16 * MINUTE {
         if let Some(order) = bots[0].1.act(&world.view(1)) {
-            if let Command::Train { unit, .. } = order.command {
-                match world.data().units[usize::from(unit)].class {
-                    UnitClass::Acv | UnitClass::Rng => useful += 1,
-                    UnitClass::Inf | UnitClass::Cav | UnitClass::Sge => other += 1,
-                    _ => {}
-                }
+            // Prajurit sewaan (`EKO-21`) mengisi bagian pasukan yang sama dengan yang dilatih.
+            let class = match order.command {
+                Command::Train { unit, .. } => Some(world.data().units[usize::from(unit)].class),
+                Command::Hire { class, .. } => Some(class),
+                _ => None,
+            };
+            match class {
+                Some(UnitClass::Acv | UnitClass::Rng) => useful += 1,
+                Some(UnitClass::Inf | UnitClass::Cav | UnitClass::Sge) => other += 1,
+                _ => {}
             }
             world.queue(order);
         }
         world.step();
     }
-    assert!(useful + other >= 10, "hanya {} prajurit dilatih", useful + other);
+    // Barak baru jadi di menit ke-6. Terlalu sedikit prajurit belum menggambarkan pilihan bot.
+    assert!(useful + other >= 40, "hanya {} prajurit dipesan", useful + other);
     useful * 100 / (useful + other)
 }
 
@@ -88,7 +99,27 @@ fn antiair_share(seed: u64, planes: i32) -> usize {
 fn bot_2_answers_aircraft_with_antiaircraft_troops() {
     let total = |planes: i32| (1..=4).map(|seed| antiair_share(seed, planes)).sum::<usize>() / 4;
     let (attacked, usual) = (total(9), total(0));
-    assert!(attacked >= usual + 10, "{attacked}% saat ada pesawat, biasanya {usual}%");
+    assert!(attacked >= usual + 20, "{attacked}% saat ada pesawat, biasanya {usual}%");
+}
+
+/// Saat terancam bot melepas tabungannya. Tanpa Kayu untuk Kamp Kayu dan tanpa Pasar, ia macet sampai
+/// laga berakhir.
+#[test]
+fn bot_2_never_spends_the_wood_for_its_lumber_camp() {
+    let mut survey = Survey::default();
+    for seed in 1..=8 {
+        let (mut world, mut bots) = watched(seed, 9);
+        let mut stuck = 0;
+        while world.winner().is_none() && world.tick() < 12 * MINUTE {
+            advance(&mut world, &mut bots, 10);
+            let view = world.view(1);
+            view.survey(&mut survey);
+            let source = survey.buildings.iter().any(|site| site.resource == Some(Resource::Wood));
+            let broke = view.me().stock()[Resource::Wood as usize] < view.building_cost(BuildingKind::LumberCamp).wood;
+            stuck = if broke && !source { stuck + 1 } else { 0 };
+            assert!(stuck < 60, "seed {seed}: semenit tanpa Kayu dan tanpa Kamp Kayu");
+        }
+    }
 }
 
 /// Pasukan payung yang tidak pernah diterjunkan bot hanya membuang uang.

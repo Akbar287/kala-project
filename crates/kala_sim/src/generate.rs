@@ -5,7 +5,7 @@
 //! ada titik awal yang lebih untung.
 
 use crate::{Map, Pcg32};
-use kala_data::{BuildingKind, Deposit, GameData, MapKind, Neutral, Relief, Terrain, Travel};
+use kala_data::{BuildingKind, Deposit, GameData, MapKind, MapSize, Neutral, Relief, Terrain, Travel};
 
 /// Delapan arah mata angin, per seribu. Empat yang pertama saling berputar 90 derajat, begitu juga
 /// empat yang terakhir.
@@ -49,7 +49,29 @@ fn heading(step: usize) -> (i32, i32) {
 pub(crate) struct Layout {
     pub map: Map,
     pub starts: Vec<(i32, i32)>,
+    pub sites: Vec<Site>,
 }
+
+/// Satu bangunan pihak netral: kota (`EKO-12`), barang langka (`EKO-11`), reruntuhan (`EKO-15`), atau
+/// kubu tentara bayaran (`EKO-21`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Site {
+    pub kind: BuildingKind,
+    pub corner: (i32, i32),
+    pub content: u8,
+}
+
+/// Bangunan di sekitar Balai Kota netral, relatif terhadap sudutnya.
+const SUBURBS: [(BuildingKind, (i32, i32)); 3] =
+    [(BuildingKind::Market, (5, 0)), (BuildingKind::House, (5, 4)), (BuildingKind::House, (-3, 1))];
+/// Tepi kosong di sekeliling tempat netral, jadi tidak pernah menutup jalan.
+const MARGIN: i32 = 1;
+/// Dermaga kota netral dicari sampai sejauh ini.
+const HARBOUR_REACH: i32 = 9;
+const SITE_TRIES: u32 = 400;
+/// Radius pulau kota netral, dan jaraknya dari Balai Kota pemain.
+const ISLET: i32 = 7;
+const ISLET_AWAY: i32 = 38;
 
 /// Putaran 90 derajat sebanyak `turns` untuk kotak bersisi `size` di peta bersisi `side`.
 const fn rotate((x, y): (i32, i32), turns: usize, side: i32, size: i32) -> (i32, i32) {
@@ -69,7 +91,7 @@ pub(crate) fn generate(data: &GameData, seed: u64, size: usize, kind: usize, pla
     let mut rng = Pcg32::new(seed, 2);
     // Percobaan terakhir tanpa danau, jadi semua titik awal pasti terhubung.
     let attempts = (0..ATTEMPTS).find_map(|attempt| {
-        let builder = Builder::new(data, kind, size.size, players, &mut rng);
+        let builder = Builder::new(data, kind, size, players, &mut rng);
         builder.build(attempt + 1 == ATTEMPTS, &mut rng)
     });
     attempts.expect("peta tanpa danau selalu terhubung")
@@ -78,6 +100,7 @@ pub(crate) fn generate(data: &GameData, seed: u64, size: usize, kind: usize, pla
 struct Builder<'a> {
     data: &'a GameData,
     kind: &'a MapKind,
+    size: &'a MapSize,
     map: Map,
     side: i32,
     /// Putaran yang membentuk satu kelompok pemain.
@@ -88,11 +111,13 @@ struct Builder<'a> {
     town: i32,
     /// Arah titik awal pertama dalam langkah 22,5 derajat.
     facing: usize,
+    /// Tengah pulau kota netral di Kepulauan, satu untuk tiap kelompok putaran.
+    islets: Vec<(i32, i32)>,
 }
 
 impl<'a> Builder<'a> {
-    fn new(data: &'a GameData, kind: &'a MapKind, size: u16, players: usize, rng: &mut Pcg32) -> Self {
-        let side = i32::from(size);
+    fn new(data: &'a GameData, kind: &'a MapKind, size: &'a MapSize, players: usize, rng: &mut Pcg32) -> Self {
+        let side = i32::from(size.size);
         let town = data.building(BuildingKind::TownCenter).map_or(4, |def| i32::from(def.size));
         let turns: &[usize] = if players == 2 { &[0, 2] } else { &[0, 1, 2, 3] };
         let bases: Vec<usize> = match players {
@@ -109,15 +134,18 @@ impl<'a> Builder<'a> {
         let corners =
             bases.iter().flat_map(|base| turns.iter().map(|turn| rotate(corner(*base), *turn, side, town))).collect();
         let facing = if bases[0] < 4 { 2 + 4 * bases[0] } else { 4 * (bases[0] - 4) };
-        let mut map = Map::grassland(data, size);
+        let mut map = Map::grassland(data, size.size);
         if kind.ground != Terrain::Grass {
             (0..map.cells() as u32).for_each(|cell| map.set_terrain(cell, kind.ground));
         }
-        Self { data, kind, map, side, turns, corners, players, town, facing }
+        Self { data, kind, size, map, side, turns, corners, players, town, facing, islets: Vec::new() }
     }
 
     fn build(mut self, dry: bool, rng: &mut Pcg32) -> Option<Layout> {
         self.shape_land(rng);
+        if self.kind.is_overseas() {
+            self.raise_islets(rng);
+        }
         self.settle_homes(rng);
         self.place_clusters(rng);
         for neutral in &self.kind.neutral {
@@ -131,9 +159,176 @@ impl<'a> Builder<'a> {
         let connected = self.is_playable()?;
         // Pemain pertama tidak selalu mulai di sudut yang sama.
         let shift = rng.below(self.corners.len() as u32) as usize;
+        let sites = if connected { self.place_sites(rng) } else { Vec::new() };
         self.corners.rotate_left(shift);
         self.corners.truncate(self.players);
-        connected.then_some(Layout { map: self.map, starts: self.corners })
+        connected.then_some(Layout { map: self.map, starts: self.corners, sites })
+    }
+
+    fn footing(&self, kind: BuildingKind) -> i32 {
+        self.data.building(kind).map_or(1, |def| i32::from(def.size))
+    }
+
+    /// Kotak ini, beserta tepinya, bisa dibangun dan dicapai pemain dengan berjalan kaki. Di Kepulauan
+    /// cukup daratan mana pun.
+    fn is_open_ground(&self, corner: (i32, i32), size: i32, home: u16) -> bool {
+        let lane = self.map.lane(Travel::Land);
+        crate::buildings::footprint((corner.0 - MARGIN, corner.1 - MARGIN), (size + 2 * MARGIN) as u8).all(|(x, y)| {
+            self.map.cell(x, y).is_some_and(|cell| {
+                let buildable = self.data.terrain(self.map.terrain_at(cell)).is_some_and(|terrain| terrain.buildable);
+                let linked = self.kind.is_overseas() || lane.region(cell) == home;
+                buildable && linked && self.map.is_free(cell) && self.map.deposit_at(cell).is_none()
+            })
+        })
+    }
+
+    /// Tempat netral, disalin untuk semua putaran supaya jaraknya sama bagi pemain satu kelompok
+    /// (`PETA-4`). Yang tidak menemukan tempat dilewati.
+    fn place_sites(&mut self, rng: &mut Pcg32) -> Vec<Site> {
+        self.map.refresh_regions();
+        let home = self
+            .beside(self.corners[0])
+            .map_or(crate::lane::NO_REGION, |cell| self.map.lane(Travel::Land).region(cell));
+        // Barang langka dibagikan seperti kartu, jadi satu peta memuat jenis sebanyak mungkin.
+        let mut goods: Vec<u8> = (0..self.data.goods.len() as u8).collect();
+        for index in (1..goods.len()).rev() {
+            goods.swap(index, rng.below(index as u32 + 1) as usize);
+        }
+        let mut goods = goods.into_iter().cycle();
+        let mut finds = (0..self.data.rules.ruins.len() as u8).cycle();
+        let mut sites: Vec<Site> = Vec::new();
+        // Jenis, jumlah, jarak terdekat dari Balai Kota pemain, dan jarak dari tempat netral lain.
+        let plan = [
+            (BuildingKind::TownCenter, self.size.towns, 34, 22),
+            (BuildingKind::Camp, self.size.camps, 26, 14),
+            (BuildingKind::RareGood, self.size.goods, 17, 7),
+            (BuildingKind::Ruins, self.size.ruins, 16, 7),
+        ];
+        for (kind, count, away, gap) in plan {
+            for _ in 0..usize::from(count) / self.turns.len() {
+                let content = |sites: &mut Vec<Site>, corner: (i32, i32), size: i32, turn: usize, content: u8, what| {
+                    let corner = rotate(corner, turn, self.side, size);
+                    sites.push(Site { kind: what, corner, content });
+                };
+                let size = self.footing(kind);
+                let Some(corner) = self.find_site(kind, (away, gap), home, &sites, rng) else { continue };
+                // Hadiah reruntuhan sama untuk semua putaran, barang langka berbeda-beda.
+                let find = if kind == BuildingKind::Ruins { finds.next() } else { None };
+                let suburbs = if kind == BuildingKind::TownCenter { self.suburbs(corner, home) } else { Vec::new() };
+                for turn in self.turns {
+                    let good = if kind == BuildingKind::RareGood { self.next_good(&mut goods, corner) } else { None };
+                    content(&mut sites, corner, size, *turn, find.or(good).unwrap_or(0), kind);
+                    for (what, corner) in &suburbs {
+                        content(&mut sites, *corner, self.footing(*what), *turn, 0, *what);
+                    }
+                }
+            }
+        }
+        sites
+    }
+
+    fn is_coastal(&self, (x, y): (i32, i32)) -> bool {
+        let water = |cell| matches!(self.map.terrain_at(cell), Terrain::Shallow | Terrain::Deep);
+        self.map.disc((x + 1, y + 1), 6).any(water)
+    }
+
+    /// Kartu barang langka berikutnya. Barang pantai dilewati di tempat yang jauh dari air.
+    fn next_good(&self, goods: &mut impl Iterator<Item = u8>, corner: (i32, i32)) -> Option<u8> {
+        let coastal = self.is_coastal(corner);
+        let fits = |good: &u8| coastal || !self.data.goods[usize::from(*good)].coastal;
+        goods.take(self.data.goods.len()).find(fits)
+    }
+
+    fn find_site(
+        &self,
+        kind: BuildingKind,
+        (away, gap): (i32, i32),
+        home: u16,
+        sites: &[Site],
+        rng: &mut Pcg32,
+    ) -> Option<(i32, i32)> {
+        let size = self.footing(kind);
+        let half = size / 2;
+        if kind == BuildingKind::TownCenter && self.kind.is_overseas() {
+            // Kota netral berdiri di pulaunya sendiri.
+            let used = |islet: &(i32, i32)| {
+                sites
+                    .iter()
+                    .any(|site| (site.corner.0 - islet.0).abs() <= ISLET && (site.corner.1 - islet.1).abs() <= ISLET)
+            };
+            let islet = self.islets.iter().find(|islet| !used(islet))?;
+            return Some((islet.0 - half, islet.1 - half));
+        }
+        for _ in 0..SITE_TRIES {
+            let side = (self.side - size).cast_unsigned();
+            let corner = (rng.below(side).cast_signed(), rng.below(side).cast_signed());
+            let center = (corner.0 + half, corner.1 + half);
+            let near = |site: &Site| {
+                let half = self.footing(site.kind) / 2;
+                (site.corner.0 + half - center.0).pow(2) + (site.corner.1 + half - center.1).pow(2)
+            };
+            // Salinannya sendiri juga tidak boleh terlalu dekat, misalnya di sekitar tengah peta.
+            let copies = self.turns.iter().filter(|turn| **turn > 0).map(|turn| {
+                let (x, y) = rotate(corner, *turn, self.side, size);
+                (x + half - center.0).pow(2) + (y + half - center.1).pow(2)
+            });
+            let crowded = sites.iter().map(near).chain(copies).any(|distance| distance < gap * gap);
+            if self.town_distance(center) >= away * away && !crowded && self.is_open_ground(corner, size, home) {
+                return Some(corner);
+            }
+        }
+        None
+    }
+
+    /// Pasar dan rumah kota netral yang muat, dan di Kepulauan juga dermaganya.
+    fn suburbs(&self, town: (i32, i32), home: u16) -> Vec<(BuildingKind, (i32, i32))> {
+        let mut out: Vec<(BuildingKind, (i32, i32))> = Vec::new();
+        for (kind, offset) in SUBURBS {
+            let corner = (town.0 + offset.0, town.1 + offset.1);
+            if self.is_open_ground(corner, self.footing(kind), home) {
+                out.push((kind, corner));
+            }
+        }
+        if self.kind.is_overseas()
+            && let Some(dock) = self.harbour(town, &out)
+        {
+            out.push((BuildingKind::Dock, dock));
+        }
+        out
+    }
+
+    /// Tapak dermaga terdekat di pantai pulau kota netral.
+    fn harbour(&self, town: (i32, i32), taken: &[(BuildingKind, (i32, i32))]) -> Option<(i32, i32)> {
+        let size = self.footing(BuildingKind::Dock);
+        let clear = |corner: (i32, i32)| {
+            let town = [(BuildingKind::TownCenter, town)];
+            town.iter().chain(taken).all(|(kind, other)| {
+                let side = self.footing(*kind);
+                corner.0 > other.0 + side
+                    || other.0 > corner.0 + size
+                    || corner.1 > other.1 + side
+                    || other.1 > corner.1 + size
+            })
+        };
+        let wet = |corner: (i32, i32)| {
+            let ring = crate::buildings::footprint((corner.0 - 1, corner.1 - 1), size as u8 + 2);
+            let mut cells = ring.filter_map(|(x, y)| self.map.cell(x, y));
+            cells.any(|cell| matches!(self.map.terrain_at(cell), Terrain::Shallow | Terrain::Deep))
+        };
+        let dry = |corner: (i32, i32)| {
+            crate::buildings::footprint(corner, size as u8).all(|(x, y)| {
+                self.map.cell(x, y).is_some_and(|cell| {
+                    let ground = self.data.terrain(self.map.terrain_at(cell));
+                    ground.is_some_and(|ground| ground.buildable)
+                        && self.map.is_free(cell)
+                        && self.map.deposit_at(cell).is_none()
+                })
+            })
+        };
+        let square = (-HARBOUR_REACH..=HARBOUR_REACH)
+            .flat_map(|dy| (-HARBOUR_REACH..=HARBOUR_REACH).map(move |dx| (town.0 + dx, town.1 + dy)));
+        let open = square.filter(|corner| clear(*corner) && wet(*corner) && dry(*corner));
+        open.min_by_key(|(x, y)| ((x - town.0).pow(2) + (y - town.1).pow(2), *y, *x))
     }
 
     /// Semua titik awal bisa saling mencapai, atau di Kepulauan punya pulau yang cukup luas.
@@ -280,6 +475,51 @@ impl<'a> Builder<'a> {
             }
             self.flood(discs.into_iter(), Terrain::Grass, &[Terrain::Deep]);
         }
+    }
+
+    /// Pulau kecil untuk tiap kota netral, jauh dari semua pemain (`EKO-12`).
+    fn raise_islets(&mut self, rng: &mut Pcg32) {
+        for _ in 0..usize::from(self.size.towns) / self.turns.len() {
+            let side = self.side.cast_unsigned();
+            let open = |center: (i32, i32)| {
+                let shore = ISLET + 3;
+                let sea =
+                    (-shore..=shore).step_by(3).flat_map(|dy| (-shore..=shore).step_by(3).map(move |dx| (dx, dy)));
+                let mut sea = sea.map(|(dx, dy)| self.map.cell(center.0 + dx, center.1 + dy));
+                let copies =
+                    self.turns.iter().filter(|turn| **turn > 0).map(|turn| rotate(center, *turn, self.side, 1));
+                let others = self
+                    .islets
+                    .iter()
+                    .flat_map(|islet| self.turns.iter().map(|turn| rotate(*islet, *turn, self.side, 1)));
+                let apart = |(x, y): (i32, i32)| (x - center.0).pow(2) + (y - center.1).pow(2) > 4 * shore * shore;
+                self.town_distance(center) >= ISLET_AWAY * ISLET_AWAY
+                    && copies.chain(others).all(apart)
+                    && sea.all(|cell| cell.is_some_and(|cell| self.map.terrain_at(cell) == Terrain::Deep))
+            };
+            let draw = |rng: &mut Pcg32| (rng.below(side).cast_signed(), rng.below(side).cast_signed());
+            let spot = (0..SITE_TRIES).map(|_| draw(rng)).find(|center| open(*center));
+            let Some(center) = spot else { continue };
+            let mut discs = vec![(center, ISLET)];
+            for _ in 0..5 {
+                let (dx, dy) = heading(rng.below(16) as usize);
+                let bump = 2 + rng.below(3).cast_signed();
+                discs.push(((center.0 + dx * ISLET / 1000, center.1 + dy * ISLET / 1000), bump));
+            }
+            self.flood(discs.into_iter(), Terrain::Grass, &[Terrain::Deep]);
+            self.islets.push(center);
+        }
+        if let Relief::Islands { shelf, .. } = self.kind.relief {
+            self.shelve(shelf);
+        }
+    }
+
+    /// Petak ini di pulau kota netral, yang harus tetap lapang.
+    fn is_reserved(&self, (x, y): (i32, i32)) -> bool {
+        let copies =
+            self.islets.iter().flat_map(|islet| self.turns.iter().map(|turn| rotate(*islet, *turn, self.side, 1)));
+        let mut near = copies.map(|islet| (islet.0 - x).pow(2) + (islet.1 - y).pow(2));
+        near.any(|distance| distance <= (ISLET + 4).pow(2))
     }
 
     /// Arah dari satu titik ke tengah peta, per seribu.
@@ -451,7 +691,9 @@ impl<'a> Builder<'a> {
             let draw = |rng: &mut Pcg32| (rng.below(side).cast_signed(), rng.below(side).cast_signed());
             let mut center = draw(rng);
             let count = low + rng.below(u32::from(high.max(low) - low) + 1) as u16;
-            let far = |cell: (i32, i32)| self.is_vacant(cell, &bed) && self.town_distance(cell) > clear * clear;
+            let far = |cell: (i32, i32)| {
+                self.is_vacant(cell, &bed) && self.town_distance(cell) > clear * clear && !self.is_reserved(cell)
+            };
             // Perairan dan gunung bisa sempit, jadi titiknya dicari sampai kena.
             let narrow = matches!(
                 neutral,

@@ -113,6 +113,33 @@ impl Policy {
     }
 }
 
+/// Perjanjian antara dua pemain (`EKO-13`), dari yang paling longgar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Serialize, Deserialize)]
+pub enum Pact {
+    #[default]
+    War,
+    Peace,
+    /// Damai, dan karavannya boleh berkunjung.
+    Trade,
+    /// Dagang, berbagi pandangan, dan menang bersama.
+    Alliance,
+}
+
+impl Pact {
+    pub const ALL: [Self; 4] = [Self::War, Self::Peace, Self::Trade, Self::Alliance];
+
+    /// Kunci teks dan ikon.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::War => "pact-war",
+            Self::Peace => "pact-peace",
+            Self::Trade => "pact-trade",
+            Self::Alliance => "pact-alliance",
+        }
+    }
+}
+
 /// Perintah pemain. Satu-satunya cara mengubah jalannya simulasi dari luar.
 ///
 /// Posisi `x` dan `y` dalam satuan simulasi, 1 petak = [`crate::TILE`]. `queued` berarti perintah
@@ -211,6 +238,30 @@ pub enum Command {
         from: Vec<EntityId>,
         x: i32,
         y: i32,
+    },
+    /// Rute dagang karavan dan kapal dagang ke bangunan ini (`EKO-10`), atau pedagang ke barang langka
+    /// ini (`EKO-11`).
+    Route {
+        units: Vec<EntityId>,
+        to: EntityId,
+        queued: bool,
+    },
+    /// Hubungan yang diinginkan dengan pemain lain (`EKO-13`). Yang lebih erat dari sekarang menjadi
+    /// tawaran, yang lebih longgar mengakhiri perjanjian, dan yang sama menolak tawarannya.
+    Pact {
+        with: u8,
+        pact: Pact,
+    },
+    /// Memberi upeti (`EKO-13`).
+    Tribute {
+        to: u8,
+        resource: Resource,
+        amount: u16,
+    },
+    /// Menyewa satu tentara bayaran di kubu ini (`EKO-21`).
+    Hire {
+        camp: EntityId,
+        class: UnitClass,
     },
 }
 

@@ -2,7 +2,9 @@
 
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingView, Clip, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE, UnitView, event};
+use kala_data::{
+    BuildingKind, BuildingView, Clip, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE, UnitView, event,
+};
 
 /// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
 fn part(value: i32, full: i32) -> u8 {
@@ -33,11 +35,17 @@ impl World {
                 writer.event(words);
             }
         }
-        let fog_turn = |viewer: u8| self.tick as usize % self.players.len() == usize::from(viewer) || self.tick <= 1;
+        let fog_turn =
+            |viewer: u8| self.tick as usize % usize::from(self.player_count()) == usize::from(viewer) || self.tick <= 1;
         let fog = viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[][..], |viewer| self.fog.layer(viewer));
         // Pemilik wilayah menumpang di empat bit atas, hanya di petak yang sudah dikenal.
         let owners = self.owners().chain(std::iter::repeat(0));
         writer.finish(fog.iter().zip(owners).map(|(level, owner)| if *level == 0 { 0 } else { level | owner << 4 }));
+    }
+
+    /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.
+    pub(crate) const fn shown(&self, owner: u8) -> u8 {
+        if owner == self.neutral() { NEUTRAL } else { owner }
     }
 
     fn unit_view(&self, row: usize) -> UnitView {
@@ -61,7 +69,7 @@ impl World {
             x: units.x[row],
             y: units.y[row],
             kind,
-            owner,
+            owner: self.shown(owner),
             face: [units.face_x[row], units.face_y[row]],
             clip: clip as u8,
             hp: part(units.hp[row], fighter.hp[usize::from(units.rank[row])]),
@@ -73,17 +81,24 @@ impl World {
     fn building_view(&self, row: usize) -> BuildingView {
         let buildings = &self.buildings;
         let def = self.tables.building(buildings.kind[row]);
+        // Barang langka memakai warna pemain yang sedang mengumpulkannya (`EKO-11`).
+        let holder = self.units.row(kala_data::EntityId(buildings.holder[row]));
+        let owner = holder.map_or(buildings.owner[row], |unit| self.units.owner[unit]);
         let capture_ticks = self.tables.data.rules.capture_seconds * 10;
         BuildingView {
             id: buildings.id(row).0,
             x: buildings.x[row] as u8,
             y: buildings.y[row] as u8,
             kind: buildings.kind[row] as u8,
-            owner: buildings.owner[row],
+            owner: self.shown(owner),
             built: if buildings.done[row] { 255 } else { part(buildings.work[row], def.build_seconds * 1000).min(254) },
             hp: part(buildings.hp[row], self.building_max_hp(row)),
             capture: part(buildings.capture[row].into(), capture_ticks),
-            age: self.style_age(row),
+            age: if buildings.kind[row] == BuildingKind::RareGood {
+                buildings.content[row]
+            } else {
+                self.style_age(row)
+            },
         }
     }
 
@@ -107,18 +122,19 @@ impl World {
                 [kind, word(from.0), word(from.1), word(to.0), word(to.1)]
             }
             Event::Fell { at, kind, owner, face } if visible(at) => {
-                let look = u32::from_le_bytes([kind, owner, face.0.cast_unsigned(), face.1.cast_unsigned()]);
+                let look =
+                    u32::from_le_bytes([kind, self.shown(owner), face.0.cast_unsigned(), face.1.cast_unsigned()]);
                 [event::FELL.into(), word(at.0), word(at.1), look, 0]
             }
             Event::Collapse { at, kind, owner, age } if visible(at) => {
-                [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, owner), age.into()]
+                [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, self.shown(owner)), age.into()]
             }
             Event::Dropped { unit } if self.shape(unit.0).is_some_and(|shape| visible((shape.x, shape.y))) => {
                 [event::DROPPED.into(), unit.0, 0, 0, 0]
             }
             Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],
-            Event::Captured { by, from } => [event::CAPTURED.into(), two(by, from), 0, 0, 0],
+            Event::Captured { by, from } => [event::CAPTURED.into(), two(by, self.shown(from)), 0, 0, 0],
             Event::Defeated { player } => [event::DEFEATED.into(), player.into(), 0, 0, 0],
             Event::Researched { player, tech } if viewer.is_none_or(|viewer| viewer == player) => {
                 [event::RESEARCHED.into(), two(player, tech), 0, 0, 0]

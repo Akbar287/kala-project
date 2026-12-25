@@ -67,7 +67,7 @@ export class Match implements Controls, Listener {
     if (!this.ended && (panel.winner !== null || lost)) {
       this.ended = true;
       this.cancel();
-      this.onEnd?.(panel.winner === panel.player);
+      this.onEnd?.(panel.won);
     }
   }
 
@@ -355,7 +355,9 @@ export class Match implements Controls, Listener {
     }
     switch (event.code) {
       case 'Escape':
-        if (!this.cancel()) this.openMenu();
+        if (this.cancel()) return true;
+        if (this.hud.rivalOpen) this.hud.openRival(undefined);
+        else this.openMenu();
         return true;
       case 'KeyP':
         this.togglePause();

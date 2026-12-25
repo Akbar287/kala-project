@@ -1,7 +1,7 @@
 //! Keadaan tiap pemain.
 
 use crate::hash::Hasher;
-use crate::tables::{Fighter, Tables};
+use crate::tables::{Fighter, Perks, Tables};
 use kala_data::{Cost, Policy, Resource, UnitClass};
 
 /// Stok disimpan dalam 1/60.000 satuan, supaya hasil per detik selalu bilangan bulat.
@@ -20,6 +20,8 @@ pub struct Player {
     pub(crate) aged: u32,
     /// Riset yang dimiliki, satu bit per nomor riset.
     pub(crate) techs: u32,
+    /// Barang langka yang sedang dikumpulkan, satu bit per jenis (`EKO-11`).
+    pub(crate) goods: u16,
     /// Zaman lini unit yang dilatih tiap kelas, atau 0 kalau kelasnya belum terbuka (`ZMN-2`).
     pub(crate) lines: [u8; UnitClass::COUNT],
     pub(crate) prices: [i32; Resource::COUNT],
@@ -43,12 +45,13 @@ impl Player {
             age: 1,
             aged: 0,
             techs: 0,
+            goods: 0,
             lines: [0; UnitClass::COUNT],
             prices: [BASE_PRICE; Resource::COUNT],
             defeated: false,
             policy: None,
             policy_until: 0,
-            fighters: tables.fighters(0),
+            fighters: tables.fighters(Perks::default()),
             workers: 0,
             population: 0,
             population_cap: 0,
@@ -102,6 +105,17 @@ impl Player {
         self.techs & (1 << tech) != 0
     }
 
+    /// Memegang barang langka ini.
+    #[must_use]
+    pub const fn has_good(&self, good: usize) -> bool {
+        self.goods & (1 << good) != 0
+    }
+
+    /// Semua yang memberi bonus.
+    pub(crate) const fn perks(&self) -> Perks {
+        Perks { techs: self.techs, goods: self.goods }
+    }
+
     #[must_use]
     pub const fn line(&self, class: UnitClass) -> u8 {
         self.lines[class as usize]
@@ -139,6 +153,7 @@ impl Player {
         hasher.word(u32::from(self.age) | (u32::from(self.defeated) << 8));
         hasher.word(self.aged);
         hasher.word(self.techs);
+        hasher.word(self.goods.into());
         hasher.word(self.policy.map_or(0, |policy| policy as u32 + 1));
         hasher.word(self.policy_until);
     }

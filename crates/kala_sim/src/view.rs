@@ -5,7 +5,9 @@ use crate::generate::direction;
 use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, GameData, Policy, Resource, Source, TILE, Travel, UnitClass};
+use kala_data::{
+    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Source, TILE, Travel, UnitClass,
+};
 
 #[derive(Clone, Copy)]
 pub struct View<'a> {
@@ -20,6 +22,8 @@ pub enum Duty {
     Moving,
     Fighting,
     Working(EntityId),
+    /// Berdagang atau mengumpulkan barang langka.
+    Trading,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -38,6 +42,9 @@ pub struct OwnUnit {
     pub travel: Travel,
     /// Kapal nelayan.
     pub fishes: bool,
+    /// Pengangkut barang di rute dagang, dan pedagang barang langka.
+    pub trades: bool,
+    pub collects: bool,
     /// Muatannya sekarang dan daya muatnya, dalam tempat populasi. 0 berarti bukan pengangkut prajurit.
     pub load: i32,
     pub capacity: i32,
@@ -54,6 +61,12 @@ impl OwnUnit {
     #[must_use]
     pub const fn is_ship(&self) -> bool {
         self.travel.is_water()
+    }
+
+    /// Kapal yang hanya melihat-lihat: tanpa senjata, jala, muatan, atau dagangan.
+    #[must_use]
+    pub const fn is_scout(&self) -> bool {
+        self.is_ship() && !self.armed && !self.fishes && !self.trades && !self.is_ferry()
     }
 
     /// Kapal yang bisa membawa pasukan.
@@ -337,6 +350,98 @@ impl View<'_> {
         good != Resource::Knowledge && World::is_open(good, self.me().age())
     }
 
+    /// Hasil per menit rute dagang terbaik yang masih kosong untuk unit ini (`EKO-10`).
+    #[must_use]
+    pub fn route_offer(&self, kind: u8) -> Option<i32> {
+        self.world.route_offer(self.player, kind)
+    }
+
+    /// Tujuan terbaik untuk karavan atau pedagang ini: ujung rute, atau barang langka terdekat.
+    #[must_use]
+    pub fn errand(&self, unit: EntityId) -> Option<EntityId> {
+        let row = self.world.units.row(unit)?;
+        self.world.errand(row).map(|site| self.world.buildings.id(site))
+    }
+
+    /// Barang langka yang dikenal, masih bisa diambil, dan bisa dicapai dengan berjalan dari sini
+    /// (`EKO-11`).
+    #[must_use]
+    pub fn free_goods(&self, from: (i32, i32)) -> usize {
+        let place = |site: &usize| (self.world.buildings.shape_of(*site).x, self.world.buildings.shape_of(*site).y);
+        self.world.free_goods(self.player).filter(|site| self.is_linked(from, place(site))).count()
+    }
+
+    /// Kubu tentara bayaran yang dikenal, masih berisi, dan bisa dicapai dari sini (`EKO-21`).
+    #[must_use]
+    pub fn camps(&self, from: (i32, i32)) -> Vec<(EntityId, (i32, i32))> {
+        let buildings = &self.world.buildings;
+        let open = self.known(BuildingKind::Camp, from).filter(|row| buildings.store[*row] > 0);
+        open.map(|row| (buildings.id(row), (buildings.shape_of(row).x, buildings.shape_of(row).y))).collect()
+    }
+
+    /// Reruntuhan yang dikenal, belum digali siapa pun, dan bisa dicapai dari sini (`EKO-15`).
+    #[must_use]
+    pub fn ruins(&self, from: (i32, i32)) -> Vec<(i32, i32)> {
+        let shapes = self.known(BuildingKind::Ruins, from).map(|row| self.world.buildings.shape_of(row));
+        shapes.map(|shape| (shape.x, shape.y)).collect()
+    }
+
+    fn known(&self, kind: BuildingKind, from: (i32, i32)) -> impl Iterator<Item = usize> {
+        let (buildings, eye) = (&self.world.buildings, 1 << self.player);
+        let region = self.world.region_at(Travel::Land, from);
+        let known = buildings.rows().filter(move |row| buildings.kind[*row] == kind && buildings.seen[*row] & eye != 0);
+        known.filter(move |row| self.world.door(Travel::Land, region, *row, from).is_some())
+    }
+
+    /// Harga menyewa satu tentara kelas ini, atau `None` kalau belum bisa.
+    #[must_use]
+    pub fn hire_cost(&self, class: UnitClass) -> Option<Cost> {
+        self.world.mercenary(self.player, class).map(|(_, cost)| cost)
+    }
+
+    /// Kota netral yang sudah dikenal.
+    #[must_use]
+    pub fn known_towns(&self) -> usize {
+        let towns = self.world.neutral_towns().map(|row| self.world.buildings.id(row));
+        towns.filter(|town| self.world.has_seen(self.player, *town)).count()
+    }
+
+    /// Lawan yang masih bertahan, dan hubungannya sekarang (`EKO-13`).
+    pub fn rivals(&self) -> impl Iterator<Item = (u8, Pact)> + '_ {
+        let others = (0..self.world.player_count()).filter(|other| *other != self.player);
+        let standing = others.filter(|other| !self.world.player(*other).is_defeated());
+        standing.map(|other| (other, self.world.pact(self.player, other)))
+    }
+
+    /// Tawaran pemain itu yang belum dijawab.
+    #[must_use]
+    pub fn offer_from(&self, other: u8) -> Option<Pact> {
+        self.world.bond(other, self.player).offer
+    }
+
+    /// Tawaran sendiri yang belum dijawab pemain itu.
+    #[must_use]
+    pub fn offer_to(&self, other: u8) -> Option<Pact> {
+        self.world.bond(self.player, other).offer
+    }
+
+    /// Perjanjian dengan pemain itu sedang diakhiri.
+    #[must_use]
+    pub fn is_ending(&self, other: u8) -> bool {
+        self.world.bond(self.player, other).lapse > 0
+    }
+
+    #[must_use]
+    pub fn may_agree(&self, other: u8, pact: Pact) -> bool {
+        self.world.may_agree(self.player, other, pact)
+    }
+
+    /// Skor yang terlihat semua pemain di bilah atas (`PETA-9`).
+    #[must_use]
+    pub fn score(&self, player: u8) -> i32 {
+        self.world.score(player)
+    }
+
     /// Mencatat semua milik sendiri dan semua lawan yang terlihat sekarang.
     pub fn survey(&self, out: &mut Survey) {
         let world = self.world;
@@ -376,7 +481,10 @@ impl View<'_> {
                     load,
                     room: hold.map_or(0, |hold| i32::from(hold.capacity) - load).max(0),
                 });
-            } else if buildings.seen[row] & (1 << self.player) != 0 {
+            } else if buildings.seen[row] & (1 << self.player) != 0
+                && world.is_foe(self.player, owner)
+                && !kind.is_wild()
+            {
                 let fallen = buildings.hp[row] <= 0;
                 out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, fallen });
             }
@@ -393,6 +501,7 @@ impl View<'_> {
                     _ if units.target[row] != crate::units::NONE => Duty::Fighting,
                     Task::Idle => Duty::Idle,
                     Task::Move | Task::AttackMove | Task::Board | Task::Fish | Task::Land => Duty::Moving,
+                    Task::Trade | Task::Collect => Duty::Trading,
                 };
                 if let Duty::Working(site) = duty
                     && let Ok(index) = out.buildings.binary_search_by_key(&site.slot(), |building| building.id.slot())
@@ -415,11 +524,13 @@ impl View<'_> {
                     heal,
                     travel: def.travel,
                     fishes: def.fishes > 0,
+                    trades: def.trades > 0,
+                    collects: def.collects > 0,
                     load: if capacity > 0 { world.load_of(units.id(row)) } else { 0 },
                     capacity,
                     duty,
                 });
-            } else if world.sees(self.player, at.0, at.1) {
+            } else if world.is_foe(self.player, owner) && world.sees(self.player, at.0, at.1) {
                 let travel = world.tables.kinds[kind].travel;
                 out.enemies.push(EnemyUnit { class, travel, at, population, armed });
             }

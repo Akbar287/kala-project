@@ -185,7 +185,7 @@ impl Bot {
 
     /// Kelas yang paling dibutuhkan: pembagian dasar dari data, digeser oleh pasukan lawan yang
     /// terlihat.
-    fn next_class(&self, data: &GameData, age: u8, open: &[UnitClass]) -> Option<UnitClass> {
+    pub(crate) fn next_class(&self, data: &GameData, age: u8, open: &[UnitClass]) -> Option<UnitClass> {
         let enemies: i32 = self.seen.iter().sum();
         let share = |class: UnitClass, base: i32| {
             let edge: i32 = UnitClass::LAND
@@ -303,8 +303,8 @@ impl Bot {
 
     pub(crate) fn upgrade(&self, view: &View<'_>) -> Option<Command> {
         let (building, class, kind) = self.outdated(view).filter(|_| self.threat.is_none())?;
-        let stock = view.me().stock().into_iter().zip(view.upgrade_cost(kind).amounts());
-        stock.into_iter().all(|(have, need)| have >= need).then_some(Command::Upgrade { building, class })
+        let affordable = Self::keeps_wood(view, &view.upgrade_cost(kind));
+        affordable.then_some(Command::Upgrade { building, class })
     }
 
     /// Kota lawan terdekat yang sudah diketahui, atau tempat yang mungkin menjadi titik awalnya.
@@ -434,18 +434,19 @@ impl Bot {
         march(ids(&idle))
     }
 
-    /// Pengintai mengunjungi tempat yang belum dilihat.
+    /// Pengintai mengunjungi reruntuhan yang dikenal (`EKO-15`), lalu tempat yang belum dilihat.
     pub(crate) fn scout(&mut self, view: &View<'_>) -> Option<Command> {
         if view.is_overseas() {
             return self.scout_sea(view);
         }
         let scout = self.survey.units.iter().find(|unit| {
             let scouts = unit.class == UnitClass::Sup && !unit.armed && !unit.is_support() && !unit.is_ship();
-            scouts && unit.duty == Duty::Idle
+            scouts && !unit.trades && !unit.collects && unit.duty == Duty::Idle
         });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();
-        let (x, y) = self.unexplored(view, at)?;
+        let ruins = view.ruins(at).into_iter().min_by_key(|site| (gap(*site, at), *site));
+        let (x, y) = ruins.or_else(|| self.unexplored(view, at))?;
         Some(Command::Move { units: vec![id], x, y, attack: false, queued: false })
     }
 }

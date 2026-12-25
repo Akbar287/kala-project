@@ -87,6 +87,8 @@ impl World {
             }
         }
         self.run_fishing(&mut raw);
+        self.run_goods(&mut raw);
+        self.run_trade(&mut raw);
         let recover = i64::from(self.tables.data.rules.market.recover_per_minute * 100);
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
@@ -146,7 +148,7 @@ impl World {
 
     /// Riset pemilik bangunan ini untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan.
     fn research_bonus(&self, row: usize, resource: Resource, only: Option<BuildingKind>) -> i32 {
-        self.tables.gather_bonus(self.players[usize::from(self.buildings.owner[row])].techs, resource, only)
+        self.tables.gather_bonus(self.players[usize::from(self.buildings.owner[row])].perks(), resource, only)
     }
 
     fn boosts_city(&self, row: usize) -> bool {
@@ -169,7 +171,7 @@ impl World {
     fn city_tax(&self, row: usize) -> i64 {
         let rules = &self.tables.data.rules;
         let age = self.players[usize::from(self.buildings.owner[row])].age;
-        if age < rules.city_tax.age {
+        if age < rules.city_tax.age || self.buildings.owner[row] == self.neutral() {
             return 0;
         }
         let bonus = self.gather_bonus(row, Resource::Wealth) + self.civic_harvest(row, Resource::Wealth);
@@ -331,7 +333,7 @@ impl World {
             }
             let player = &self.players[owner];
             let agrarian = player.policy == Some(Policy::Agrarian);
-            let bonus = self.tables.gather_bonus(player.techs, Resource::Food, None)
+            let bonus = self.tables.gather_bonus(player.perks(), Resource::Food, None)
                 + if agrarian { self.tables.data.rules.policy.food } else { 0 };
             let share = self.tables.data.units[usize::from(self.units.kind[row])].fishes;
             let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
@@ -396,7 +398,7 @@ impl World {
     /// Potongan penukaran pemain ini, persen.
     #[must_use]
     pub fn market_fee(&self, player: u8) -> i32 {
-        self.tables.market_fee(self.players[usize::from(player)].techs)
+        self.tables.market_fee(self.players[usize::from(player)].perks())
     }
 
     /// Jumlah yang didapat untuk penukaran ini, setelah potongan.

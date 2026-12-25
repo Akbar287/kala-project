@@ -99,11 +99,22 @@ pub struct MapSize {
     pub id: String,
     pub size: u16,
     pub players: u8,
+    /// Kota netral (`EKO-12`), barang langka (`EKO-11`), reruntuhan (`EKO-15`), dan kubu tentara bayaran
+    /// (`EKO-21`) di seluruh peta. Dibulatkan supaya sama untuk semua pemain (`PETA-4`).
+    pub towns: u8,
+    pub goods: u8,
+    pub ruins: u8,
+    pub camps: u8,
 }
 
 impl MapSize {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         in_range(&self.id, "size", self.size.into(), 64, 256)?;
+        for (field, count) in
+            [("towns", self.towns), ("goods", self.goods), ("ruins", self.ruins), ("camps", self.camps)]
+        {
+            in_range(&self.id, field, count.into(), 0, 60)?;
+        }
         in_range(&self.id, "players", self.players.into(), 2, 8)
     }
 }

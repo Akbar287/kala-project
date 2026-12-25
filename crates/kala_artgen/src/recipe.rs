@@ -156,6 +156,9 @@ pub struct StillRecipe {
     /// Bentuk sendiri untuk gaya tertentu. Gaya lain diturunkan dari yang terdekat sebelumnya.
     #[serde(default)]
     pub later: Vec<(usize, Vec<Shape>)>,
+    /// Rupanya sama di semua zaman, misalnya reruntuhan.
+    #[serde(default)]
+    pub timeless: bool,
 }
 
 /// Satu gaya bangunan (`ZMN-3`).
@@ -202,6 +205,7 @@ impl Style {
 pub struct Recipes {
     pub palette: Vec<(String, u32)>,
     pub players: Vec<PlayerLook>,
+    pub neutral: PlayerLook,
     pub rigs: Vec<Rig>,
     pub parts: Vec<Part>,
     pub units: Vec<UnitRecipe>,
@@ -210,6 +214,8 @@ pub struct Recipes {
     pub styles: Vec<Style>,
     /// Benda kecil yang hanya tampil sebagai ikon.
     pub icons: Vec<StillRecipe>,
+    /// Barang langka, dipakai untuk model di peta dan ikonnya (`EKO-11`).
+    pub goods: Vec<StillRecipe>,
 }
 
 impl Rig {

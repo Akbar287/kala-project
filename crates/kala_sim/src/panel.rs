@@ -5,8 +5,9 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Focus, Formation, Group, Menu, Panel, PlayerLine,
-    PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu, NEUTRAL, Pact,
+    Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance,
+    TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
@@ -22,6 +23,8 @@ const PAGE_STEP: u8 = 16;
 const GRID: usize = 12;
 /// Jumlah yang ditukar sekali tekan di Pasar.
 const TRADE_AMOUNT: u16 = 100;
+/// Upeti sekali tekan.
+const TRIBUTE: u16 = 100;
 /// Hitung mundur `PETA-9` tampil selama sekian detik terakhir.
 const LAST_CALL: i32 = 600;
 
@@ -45,6 +48,8 @@ impl World {
                 buttons.for_units(&own_units);
             } else if let Some(row) = building.filter(|row| self.buildings.owner[*row] == player) {
                 buttons.for_building(row);
+            } else if let Some(row) = building.filter(|row| self.buildings.kind[*row] == BuildingKind::Camp) {
+                buttons.for_camp(row);
             }
         }
         Panel {
@@ -66,16 +71,7 @@ impl World {
             age: format!("age-{}", self.tables.data.age(state.age).id),
             age_number: state.age,
             advancing,
-            players: self
-                .players
-                .iter()
-                .zip(0..)
-                .map(|(state, player)| PlayerLine {
-                    age: state.age,
-                    score: self.score(player),
-                    defeated: state.defeated,
-                })
-                .collect(),
+            players: (0..self.player_count()).map(|other| self.describe_player(player, other)).collect(),
             selection: if units.is_empty() {
                 building.map(|row| self.describe_building(player, row))
             } else {
@@ -83,9 +79,40 @@ impl World {
             },
             buttons: buttons.paged(),
             winner: self.winner,
+            won: self.is_victor(player),
             by_score: self.ending == Some(Ending::Score),
             time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && self.winner.is_none()),
         }
+    }
+
+    /// Satu pemain di bilah atas, dan yang bisa dilakukan terhadapnya (`EKO-13`).
+    fn describe_player(&self, viewer: u8, other: u8) -> PlayerLine {
+        let state = self.player(other);
+        let mut line = PlayerLine {
+            age: state.age,
+            score: self.score(other),
+            defeated: state.defeated,
+            pact: None,
+            offers: None,
+            offered: None,
+            ending: None,
+            deals: Vec::new(),
+        };
+        if viewer == other || state.defeated {
+            return line;
+        }
+        let (mine, theirs) = (self.bond(viewer, other), self.bond(other, viewer));
+        line.pact = Some(mine.pact.id());
+        line.offers = theirs.offer.map(Pact::id);
+        line.offered = mine.offer.map(Pact::id);
+        line.ending =
+            (mine.lapse > self.tick).then(|| ((mine.lapse - self.tick).div_ceil(TICKS_PER_SECOND)).cast_signed());
+        if !self.player(viewer).defeated && self.winner.is_none() {
+            let mut buttons = Buttons { world: self, player: viewer, list: Vec::new() };
+            buttons.for_rival(other);
+            line.deals = buttons.list;
+        }
+        line
     }
 
     /// Sumber daya baru ditampilkan sejak zamannya (§4.1).
@@ -101,7 +128,8 @@ impl World {
     /// Kabar dari tick ini yang boleh diketahui pemain.
     #[must_use]
     pub fn alerts(&self, player: u8) -> Vec<Alert> {
-        let alert = |key| Alert { key, item: None, player: None, at: None };
+        let alert = |key| Alert { key, item: None, player: None, amount: None, at: None };
+        let pact = |key, pact: Pact, who| Alert { item: Some(pact.id().into()), player: Some(who), ..alert(key) };
         let alerts = self.events.iter().filter_map(|event| {
             Some(match *event {
                 Event::Researched { player: who, tech } if who == player => {
@@ -125,6 +153,41 @@ impl World {
                 }
                 Event::Fell { at, owner, .. } if owner == player => {
                     Alert { at: Some([at.0, at.1]), ..alert("alert-attacked") }
+                }
+                Event::Captured { by, from } if from == player => {
+                    Alert { player: Some(by), ..alert("alert-city-lost") }
+                }
+                Event::Captured { by, .. } if by == player => alert("alert-city-taken"),
+                Event::Joined { player: who, at } => {
+                    let key = if who == player { "alert-joined" } else { "alert-rival-joined" };
+                    Alert { player: Some(who), at: (who == player).then_some([at.0, at.1]), ..alert(key) }
+                }
+                Event::Found { player: who, at, find } if who == player => {
+                    let at = Some([at.0, at.1]);
+                    match self.tables.data.rules.ruins[usize::from(find)] {
+                        Find::Chart(_) => Alert { at, ..alert("alert-found-chart") },
+                        Find::Stock(stock) => {
+                            let best = Resource::ALL.into_iter().max_by_key(|good| stock.amounts()[*good as usize])?;
+                            let amount = stock.amounts()[best as usize] * i32::from(self.player(player).age);
+                            Alert { item: Some(best.id().into()), amount: Some(amount), at, ..alert("alert-found") }
+                        }
+                    }
+                }
+                Event::Hired { player: who, at, unit } if who == player => {
+                    Alert { item: Some(self.unit_key(unit)), at: Some([at.0, at.1]), ..alert("alert-hired") }
+                }
+                Event::Tribute { from, to, resource, amount } if to == player => {
+                    let item = Some(resource.id().into());
+                    Alert { item, amount: Some(amount), player: Some(from), ..alert("alert-tribute") }
+                }
+                Event::Offered { by, to, pact: what } if to == player => pact("alert-offered", what, by),
+                Event::Declined { by, to } if to == player => Alert { player: Some(by), ..alert("alert-declined") },
+                Event::Agreed { by, with, pact: what } if by == player || with == player => {
+                    pact("alert-agreed", what, if by == player { with } else { by })
+                }
+                Event::Ending { by, with, pact: what } if with == player => pact("alert-ending", what, by),
+                Event::Lapsed { a, b, pact: what } if a == player || b == player => {
+                    pact("alert-lapsed", what, if a == player { b } else { a })
                 }
                 _ => return None,
             })
@@ -182,9 +245,19 @@ impl World {
                 .map(|hold| [self.load_of(self.units.id(row)), i32::from(hold.capacity)]),
             built: 100,
             staff: None,
-            output: None,
+            output: self.trade_output(viewer, rows),
+            influence: None,
+            hirable: None,
+            holder: None,
             queue: Vec::new(),
         }
+    }
+
+    /// Hasil semua rute dagang yang dipilih per menit (`EKO-10`).
+    fn trade_output(&self, viewer: u8, rows: &[usize]) -> Option<Amount> {
+        let own = rows.iter().filter(|row| self.units.owner[**row] == viewer);
+        let routes: Vec<i32> = own.filter_map(|row| self.route_income(self.units.id(*row))).collect();
+        (!routes.is_empty()).then(|| Amount { id: Resource::Wealth.id(), value: routes.iter().sum() })
     }
 
     fn unit_key(&self, kind: u8) -> String {
@@ -216,11 +289,20 @@ impl World {
             }
         };
         let staffed = own && self.buildings.done[row] && def.workers > 0;
+        let kind = self.buildings.kind[row];
+        let key = if kind == BuildingKind::RareGood {
+            format!("good-{}", self.tables.data.goods[usize::from(self.buildings.content[row])].id)
+        } else {
+            format!("building-{}", def.name_at(age))
+        };
+        let needed_influence = self.tables.data.rules.towns.joins_at;
+        let neutral_town = owner == self.neutral() && self.is_city(row);
+        let holder = self.units.row(EntityId(self.buildings.holder[row]));
         Selection {
-            groups: vec![Group { key: format!("building-{}", def.name_at(age)), count: 1 }],
-            owner,
-            hp: self.buildings.hp[row],
-            max_hp: self.building_max_hp(row),
+            groups: vec![Group { key, count: 1 }],
+            owner: self.shown(owner),
+            hp: if kind.is_wild() { 0 } else { self.buildings.hp[row] },
+            max_hp: if kind.is_wild() { 0 } else { self.building_max_hp(row) },
             attack: def
                 .attack
                 .map_or(0, |attack| self.tables.powered(attack.attack, age) * (100 + self.garrison_bonus(row)) / 100),
@@ -236,6 +318,12 @@ impl World {
                 value: i32::from(self.crew.get(row).copied().unwrap_or(0).min(def.workers))
                     * self.tables.data.age(age).worker_rate,
             }),
+            influence: neutral_town.then(|| {
+                let (points, rate) = self.influence(id, player);
+                [points, rate, needed_influence]
+            }),
+            hirable: (kind == BuildingKind::Camp).then(|| self.buildings.store[row].into()),
+            holder: holder.map(|unit| self.units.owner[unit]),
             queue: queue.collect(),
         }
     }
@@ -280,7 +368,10 @@ impl World {
                 let target =
                     self.owner_of(target.0).map_or_else(|| self.building_under(player, x, y), |_| Some(target));
                 match target.map(|target| (target, self.owner_of(target.0))) {
-                    Some((target, Some(owner))) if owner != player => Some(Command::Attack { units, target, queued }),
+                    Some((to, _)) if self.wants_trade(&units, to) => Some(Command::Route { units, to, queued }),
+                    Some((target, Some(owner))) if owner != player && self.wants_fight(&units, target, owner) => {
+                        Some(Command::Attack { units, target, queued })
+                    }
                     Some((building, _)) if building.is_building() && self.wants_hands(&units, building) => {
                         Some(Command::Work { units, building, queued })
                     }
@@ -311,6 +402,28 @@ impl World {
     /// Ada unit terpilih yang bisa masuk ke sini.
     fn wants_guests(&self, units: &[EntityId], into: EntityId) -> bool {
         units.iter().filter_map(|id| self.units.row(*id)).any(|row| self.fits(row, into))
+    }
+
+    /// Pedagang atau pengangkut barang yang menunjuk tujuan dagangnya (`EKO-10`, `EKO-11`).
+    fn wants_trade(&self, units: &[EntityId], to: EntityId) -> bool {
+        let Some(site) = self.buildings.row(to) else { return false };
+        let kind = self.buildings.kind[site];
+        let fair = matches!(kind, BuildingKind::Market | BuildingKind::TownCenter | BuildingKind::Dock);
+        units.iter().filter_map(|id| self.units.row(*id)).any(|row| {
+            let def = &self.tables.data.units[usize::from(self.units.kind[row])];
+            (def.trades > 0 && fair) || (def.collects > 0 && kind == BuildingKind::RareGood)
+        })
+    }
+
+    /// Klik di milik pihak lain berarti menyerang. Kota netral hanya diserang pasukan bersenjata.
+    fn wants_fight(&self, units: &[EntityId], target: EntityId, owner: u8) -> bool {
+        let wild = self.buildings.row(target).is_some_and(|row| self.buildings.kind[row].is_wild());
+        let armed = units.iter().filter_map(|id| self.units.row(*id)).any(|row| self.can_harm(row, target));
+        !wild && (self.is_foe(self.units_owner(units), owner) || (owner == self.neutral() && armed))
+    }
+
+    fn units_owner(&self, units: &[EntityId]) -> u8 {
+        units.iter().find_map(|id| self.units.row(*id)).map_or(NEUTRAL, |row| self.units.owner[row])
     }
 
     fn wants_hands(&self, units: &[EntityId], building: EntityId) -> bool {
@@ -447,6 +560,7 @@ impl Buttons<'_> {
             self.push(0, "action-attack-move", "action-order").mode = Some(PointMode::Attack);
         }
         self.push(0, "action-stop", "action-order").command = Some(Command::Stop { units: ids.clone() }.to_hex());
+        self.seeks_trade(rows, &ids);
         let loaded: Vec<EntityId> = ids.iter().copied().filter(|id| world.load_of(*id) > 0).collect();
         if !loaded.is_empty() {
             self.push(0, "action-unload", "action-order").command =
@@ -472,6 +586,93 @@ impl Buttons<'_> {
                 button.active = world.units.formation[first] == formation;
                 button.command = Some(Command::Formation { units: ids.clone(), formation }.to_hex());
             }
+        }
+    }
+
+    /// Perjanjian dan upeti dengan satu pemain lain (`EKO-13`).
+    fn for_rival(&mut self, other: u8) {
+        let (world, me) = (self.world, self.player);
+        let (mine, theirs) = (world.bond(me, other), world.bond(other, me));
+        let deal = |pact| Some(Command::Pact { with: other, pact }.to_hex());
+        if let Some(offer) = theirs.offer {
+            self.push(0, offer.id(), "action-accept").command = deal(offer);
+            self.push(0, offer.id(), "action-decline").command = deal(mine.pact);
+        }
+        let closer = Pact::ALL.into_iter().filter(|pact| *pact > mine.pact && theirs.offer != Some(*pact));
+        for pact in closer {
+            let allowed = world.may_agree(me, other, pact);
+            let button = self.push(0, pact.id(), "action-offer");
+            (button.command, button.active, button.enabled) = (deal(pact), mine.offer == Some(pact), allowed);
+            if !allowed {
+                let old = world.may_agree(me, other, Pact::Trade) && pact == Pact::Alliance;
+                let alone = old
+                    && [me, other]
+                        .iter()
+                        .all(|player| world.player(*player).age >= world.tables.data.rules.pacts.alliance_age);
+                button.reason = Some(match (pact, alone) {
+                    (Pact::Alliance, true) => "reason-pact-rival",
+                    (Pact::Alliance, false) => "reason-pact-alliance",
+                    _ => "reason-pact-age",
+                });
+            }
+        }
+        if mine.pact > Pact::War && mine.lapse == 0 {
+            self.push(0, Pact::War.id(), "action-break").command = deal(Pact::War);
+        }
+        let ages = [me, other].map(|player| world.player(player).age);
+        for resource in Resource::ALL.into_iter().filter(|good| ages.iter().all(|age| World::is_open(*good, *age))) {
+            let price =
+                Cost::from_amounts(std::array::from_fn(|i| if i == resource as usize { TRIBUTE.into() } else { 0 }));
+            self.push(0, resource.id(), "action-tribute").command =
+                Some(Command::Tribute { to: other, resource, amount: TRIBUTE }.to_hex());
+            self.price(&price, 0);
+        }
+    }
+
+    /// Tentara bayaran di satu kubu (`EKO-21`).
+    fn for_camp(&mut self, row: usize) {
+        let world = self.world;
+        let state = world.player(self.player);
+        let camp = world.buildings.id(row);
+        let hire = &world.tables.data.rules.hire;
+        for class in &hire.classes {
+            let Some((unit, price)) = world.mercenary(self.player, *class) else { continue };
+            self.push(0, world.unit_key(unit), "action-hire").command =
+                Some(Command::Hire { camp, class: *class }.to_hex());
+            self.price(&price, 0);
+            let needed = world.tables.kinds[usize::from(unit)].population;
+            let button = self.list.last_mut().expect("baru saja ditambah");
+            if state.population + needed > state.population_cap {
+                (button.enabled, button.reason) = (false, Some("reason-hire-population"));
+            } else if world.buildings.store[row] == 0 {
+                (button.enabled, button.reason) = (false, Some("reason-hire-empty"));
+            }
+        }
+    }
+
+    /// Mencarikan rute dagang atau barang langka untuk unit yang dipilih.
+    fn seeks_trade(&mut self, rows: &[usize], ids: &[EntityId]) {
+        let world = self.world;
+        let def = |row: usize| &world.tables.data.units[usize::from(world.units.kind[row])];
+        let carrier = rows.iter().copied().find(|row| def(*row).trades > 0);
+        if let Some(row) = carrier {
+            self.push(0, "action-seek-route", "action-order");
+            self.send_to(world.errand(row), ids, "reason-no-route");
+        }
+        let merchant = rows.iter().copied().find(|row| def(*row).collects > 0);
+        if let Some(row) = merchant {
+            self.push(0, "action-seek-good", "action-order");
+            self.send_to(world.errand(row), ids, "reason-no-good");
+        }
+    }
+
+    /// Tombol terakhir mengirim unit ke `site`, atau menjelaskan kenapa belum bisa.
+    fn send_to(&mut self, site: Option<usize>, ids: &[EntityId], reason: &'static str) {
+        let to = site.map(|site| self.world.buildings.id(site));
+        let button = self.list.last_mut().expect("baru saja ditambah");
+        match to {
+            Some(to) => button.command = Some(Command::Route { units: ids.to_vec(), to, queued: false }.to_hex()),
+            None => (button.enabled, button.reason) = (false, Some(reason)),
         }
     }
 
@@ -532,7 +733,7 @@ impl Buttons<'_> {
         if kind == BuildingKind::TownCenter {
             self.civics(row);
         }
-        if !data.building(kind).is_none_or(|def| def.trains.is_empty()) {
+        if !world.trainable(self.player, kind).is_empty() {
             self.push(0, "action-rally", "action-order").mode = Some(PointMode::Rally);
         }
     }

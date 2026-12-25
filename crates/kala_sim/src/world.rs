@@ -1,15 +1,17 @@
 use crate::avoid::Grid;
 use crate::buildings::{Buildings, Job};
+use crate::diplomacy::Bond;
 use crate::fog::Fog;
 use crate::hash::Hasher;
+use crate::neutral::Sway;
 use crate::players::Player;
 use crate::tables::Tables;
 use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, Terrain, Travel,
-    UnitClass, UnitDef,
+    BuildingKind, EntityId, GameData, Missile, Pact, PlayerCommand, Resource, Scenario, TICKS_PER_SECOND, TILE,
+    Terrain, Travel, UnitClass, UnitDef,
 };
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
@@ -68,6 +70,55 @@ pub enum Event {
     Won {
         player: u8,
     },
+    /// Perjanjian ditawarkan, ditolak, disepakati, mulai diakhiri, dan berakhir (`EKO-13`).
+    Offered {
+        by: u8,
+        to: u8,
+        pact: Pact,
+    },
+    Declined {
+        by: u8,
+        to: u8,
+    },
+    Agreed {
+        by: u8,
+        with: u8,
+        pact: Pact,
+    },
+    Ending {
+        by: u8,
+        with: u8,
+        pact: Pact,
+    },
+    Lapsed {
+        a: u8,
+        b: u8,
+        pact: Pact,
+    },
+    /// Upeti yang sampai, setelah dipotong.
+    Tribute {
+        from: u8,
+        to: u8,
+        resource: Resource,
+        amount: i32,
+    },
+    /// Kota netral bergabung sukarela (`EKO-12`).
+    Joined {
+        player: u8,
+        at: (i32, i32),
+    },
+    /// Isi reruntuhan ditemukan (`EKO-15`).
+    Found {
+        player: u8,
+        at: (i32, i32),
+        find: u8,
+    },
+    /// Tentara bayaran datang (`EKO-21`).
+    Hired {
+        player: u8,
+        at: (i32, i32),
+        unit: u8,
+    },
 }
 
 /// Cara pertandingan berakhir (§8.3).
@@ -86,7 +137,15 @@ pub struct World {
     pub(crate) rng: Pcg32,
     pub(crate) map: Map,
     pub(crate) tables: Tables,
+    /// Semua pemain, lalu pihak netral di urutan terakhir.
     pub(crate) players: Vec<Player>,
+    /// Hubungan tiap pasangan pemain (`EKO-13`).
+    pub(crate) bonds: Vec<Bond>,
+    /// Musuh tiap pihak, satu bit per pihak. Diturunkan dari `bonds` dan `anger`.
+    pub(crate) foes: Vec<u16>,
+    /// Kota netral bermusuhan dengan tiap pemain sampai tick ini (`EKO-12`).
+    pub(crate) anger: Vec<u32>,
+    pub(crate) sway: Vec<Sway>,
     pub(crate) units: Units,
     pub(crate) unit_queues: Queues,
     pub(crate) buildings: Buildings,
@@ -113,7 +172,7 @@ pub struct World {
     /// Kelompok rel tiap bangunan, dihitung ulang tiap detik dan sebelum kereta berangkat.
     pub(crate) rails: Vec<u16>,
     /// Petak yang terjangkau suplai, satu bit per pemain. Hanya buffer kerja.
-    pub(crate) supplied: Vec<u8>,
+    pub(crate) supplied: Vec<u16>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -166,10 +225,10 @@ impl World {
         }
         let mut world = Self::with_map(data, seed, map, players.clamp(2, 8));
         world.rng = rng;
-        world.fog = Fog::new(world.map.size(), world.players.len());
+        world.fog = Fog::new(world.map.size(), world.player_count().into());
         let side = i32::from(world.map.size());
-        for player in 0..world.players.len() {
-            let turn = if world.players.len() == 2 { player * 2 } else { player };
+        for player in 0..usize::from(world.player_count()) {
+            let turn = if world.player_count() == 2 { player * 2 } else { player };
             let (dx, dy) = crate::generate::direction(turn);
             let at = |way: i32| side / 2 + way * side * 3 / 8 / 1000;
             let start = world.map.cell(at(dx), at(dy)).and_then(|cell| world.map.nearest_free(cell));
@@ -187,7 +246,7 @@ impl World {
             let rows: Vec<usize> = (before..world.units.len()).collect();
             world.order_move(&rows, (side * TILE / 2, side * TILE / 2), Task::AttackMove, false);
         }
-        (0..world.players.len()).for_each(|player| world.reveal(player));
+        (0..usize::from(world.player_count())).for_each(|player| world.reveal(player));
         world
     }
 
@@ -236,10 +295,15 @@ impl World {
             }
             flow
         });
-        Self {
+        let seats = usize::from(players);
+        let mut world = Self {
             tick: 0,
             rng: Pcg32::new(seed, 1),
-            players: vec![Player::new(&tables); players.into()],
+            players: vec![Player::new(&tables); seats + 1],
+            bonds: vec![Bond::default(); seats * seats],
+            foes: Vec::new(),
+            anger: vec![0; seats],
+            sway: Vec::new(),
             tables,
             units: Units::default(),
             unit_queues: Queues::new(),
@@ -267,7 +331,9 @@ impl World {
             scratch: Vec::new(),
             cells: Vec::new(),
             map,
-        }
+        };
+        world.refresh_foes();
+        world
     }
 
     pub fn spawn(&mut self, kind: u8, owner: u8, x: i32, y: i32) -> Option<EntityId> {
@@ -324,6 +390,9 @@ impl World {
         self.census();
         let every_second = self.tick.is_multiple_of(TICKS_PER_SECOND);
         if every_second {
+            self.run_pacts();
+            self.run_towns();
+            self.refill_camps();
             self.run_economy();
         }
         self.run_production();
@@ -333,6 +402,7 @@ impl World {
         self.update_fog();
         self.grid.rebuild(&self.units, self.map.size());
         if every_second {
+            self.explore_ruins();
             self.finish_rides();
             self.heal_units();
             self.wear_down();
@@ -389,8 +459,8 @@ impl World {
     }
 
     #[must_use]
-    pub fn player_count(&self) -> u8 {
-        self.players.len() as u8
+    pub const fn player_count(&self) -> u8 {
+        self.players.len() as u8 - 1
     }
 
     #[must_use]
@@ -522,7 +592,7 @@ impl World {
     }
 
     pub fn enable_fog(&mut self) {
-        self.fog = Fog::new(self.map.size(), self.players.len());
+        self.fog = Fog::new(self.map.size(), self.player_count().into());
     }
 
     /// HP, serangan, dan armor satu jenis unit milik pemain ini, tanpa pangkat veteran.
@@ -563,6 +633,8 @@ impl World {
         self.rng.parts().into_iter().for_each(|part| hasher.wide(part));
         hasher.word(self.winner.map_or(0, |player| u32::from(player) + 1));
         self.players.iter().for_each(|player| player.hash_into(&mut hasher));
+        self.hash_pacts(&mut hasher);
+        self.hash_towns(&mut hasher);
         self.units.hash_into(&mut hasher);
         for queue in &self.unit_queues {
             hasher.word(queue.len() as u32);

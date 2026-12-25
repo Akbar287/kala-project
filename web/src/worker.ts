@@ -104,7 +104,7 @@ async function handle(message: ToWorker): Promise<void> {
       const { mode, kind, x, y, target, queued } = message;
       const known = sim?.point(MODES.indexOf(mode), kind, x, y, target, queued);
       if (!known && mode === 'drop') {
-        send({ type: 'alerts', alerts: [{ key: 'alert-no-drop', item: null, player: null, at: null }] });
+        send({ type: 'alerts', alerts: [{ key: 'alert-no-drop', item: null, player: null, amount: null, at: null }] });
       }
       break;
     }

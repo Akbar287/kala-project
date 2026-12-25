@@ -18,6 +18,10 @@ key: string,
  */
 item: string | null, player: number | null, 
 /**
+ * Jumlah barangnya, misalnya isi reruntuhan atau upeti.
+ */
+amount: number | null, 
+/**
  * Tempat kejadiannya dalam satuan posisi.
  */
 at: [number, number] | null, };
@@ -102,11 +106,41 @@ built: number,
  */
 staff: [number, number] | null, 
 /**
- * Hasil bangunan ini per menit.
+ * Hasil bangunan ini, atau rute dagang yang dipilih, per menit.
  */
-output: Amount | null, queue: Array<QueueItem>, };
+output: Amount | null, 
+/**
+ * Pengaruh sendiri di kota netral ini, tambahannya per menit, dan yang dibutuhkan supaya kota itu
+ * bergabung (`EKO-12`).
+ */
+influence: [number, number, number] | null, 
+/**
+ * Tentara yang masih bisa disewa di kubu ini (`EKO-21`).
+ */
+hirable: number | null, 
+/**
+ * Pemain yang mengumpulkan barang langka ini (`EKO-11`).
+ */
+holder: number | null, queue: Array<QueueItem>, };
 
-export type PlayerLine = { age: number, score: number, defeated: boolean, };
+export type PlayerLine = { age: number, score: number, defeated: boolean, 
+/**
+ * Kunci teks perjanjian yang berlaku dengan pemain ini, misalnya `pact-peace`. Kosong untuk diri
+ * sendiri (`EKO-13`).
+ */
+pact: string | null, 
+/**
+ * Perjanjian yang ia tawarkan dan yang menunggu jawabannya.
+ */
+offers: string | null, offered: string | null, 
+/**
+ * Sisa detik sebelum perjanjian ini berakhir.
+ */
+ending: number | null, 
+/**
+ * Yang bisa dilakukan terhadapnya: perjanjian dan upeti.
+ */
+deals: Array<Button>, };
 
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**
@@ -125,6 +159,10 @@ winner: number | null,
  * Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
  */
 by_score: boolean, 
+/**
+ * Pemain ini menang, sendiri atau bersama sekutunya.
+ */
+won: boolean, 
 /**
  * Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
  */

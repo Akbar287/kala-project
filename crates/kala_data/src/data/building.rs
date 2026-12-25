@@ -64,6 +64,17 @@ building_kinds! {
     OffshorePlatform => "offshore-platform",
     AirBase => "air-base",
     SpaceCenter => "space-center",
+    RareGood => "rare-good",
+    Ruins => "ruins",
+    Camp => "mercenary-camp",
+}
+
+impl BuildingKind {
+    /// Tempat di alam bebas (`EKO-11`, `EKO-15`, `EKO-21`): tidak bisa diserang, dibangun, atau direbut.
+    #[must_use]
+    pub const fn is_wild(self) -> bool {
+        matches!(self, Self::RareGood | Self::Ruins | Self::Camp)
+    }
 }
 
 /// Cara lahan dipakai, untuk mencari pengali hasilnya di `terrain.ron`.
@@ -242,6 +253,12 @@ pub struct BuildingDef {
     /// Petak yang ditambahkan ke wilayah kota terdekat (§4.5).
     #[serde(default)]
     pub territory: i32,
+    /// Pengaruh per menit ke semua kota netral yang dikenal pemiliknya (`EKO-12`).
+    #[serde(default)]
+    pub influence: i32,
+    /// Rute dagang yang bisa berpangkal di sini (`EKO-10`).
+    #[serde(default)]
+    pub routes: u8,
     /// `false` untuk bangunan yang tidak bisa didirikan pemain di versi ini.
     #[serde(default = "yes")]
     pub offered: bool,
@@ -277,6 +294,11 @@ impl BuildingDef {
         in_range(name, "housing", self.housing, 0, 200)?;
         in_range(name, "territory", self.territory, 0, 10)?;
         in_range(name, "workers", self.workers.into(), 0, 20)?;
+        in_range(name, "influence", self.influence, 0, 100)?;
+        in_range(name, "routes", self.routes.into(), 0, 50)?;
+        if self.kind.is_wild() && self.offered {
+            return invalid(name, "tempat di alam bebas tidak bisa didirikan pemain");
+        }
         self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(name))?;
         in_range(name, "output", self.output, 10, 400)?;
         in_range(name, "rail_boost", self.rail_boost, 0, 100)?;

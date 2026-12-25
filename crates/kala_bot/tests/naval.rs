@@ -2,8 +2,8 @@
 //! Bot di Kepulauan (`BOT-2`, `PETA-2`): melaut, menangkap ikan, dan mendarat di pulau lawan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, GameData, Scenario, UnitClass};
-use kala_sim::{Ending, World};
+use kala_data::{BuildingKind, Command, GameData, Scenario, UnitClass};
+use kala_sim::{Ending, Survey, World};
 
 const MINUTE: u32 = 600;
 
@@ -73,4 +73,29 @@ fn bot_2_conquers_across_the_sea() {
     advance(&mut world, &mut bots, 76 * MINUTE);
     assert!(world.winner().is_some());
     assert_eq!(world.ending(), Some(Ending::Conquest), "menang lewat pendaratan, bukan skor");
+}
+
+/// Tambang di pulau lain tidak bisa dicapai dengan berjalan kaki, jadi perintahnya hanya membuang jatah.
+#[test]
+fn bot_2_never_sends_workers_to_another_island() {
+    let (mut world, mut bots) = islands(122);
+    let (mut survey, mut sent, mut lost) = (Survey::default(), 0, 0);
+    while world.winner().is_none() && world.tick() < 40 * MINUTE {
+        for (player, bot) in (0..).zip(&mut bots) {
+            let Some(order) = bot.act(&world.view(player)) else { continue };
+            if let Command::Work { units, building, .. } = &order.command {
+                let view = world.view(player);
+                view.survey(&mut survey);
+                let site = survey.buildings.iter().find(|site| site.id == *building).unwrap();
+                for worker in survey.units.iter().filter(|unit| units.contains(&unit.id)) {
+                    sent += 1;
+                    lost += i32::from(!view.can_walk_to(worker.at, site.kind, site.corner));
+                }
+            }
+            world.queue(order);
+        }
+        world.step();
+    }
+    assert!(sent > 100, "hanya {sent} pekerja disuruh");
+    assert_eq!(lost, 0, "pekerja disuruh ke tempat yang tidak bisa dicapai");
 }

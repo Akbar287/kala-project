@@ -20,6 +20,7 @@ struct Packed {
     icons: PackedImage,
     icon_names: Vec<String>,
     players: Vec<PlayerLook>,
+    neutral: PlayerLook,
     styles: Vec<u8>,
 }
 
@@ -80,6 +81,7 @@ impl ArtPack {
             faces,
             icon_names: self.icon_names.clone(),
             players: self.players.clone(),
+            neutral: self.neutral.clone(),
             styles: self.styles.clone(),
         };
         squeeze(&postcard::to_stdvec(&packed).expect("menulis ke Vec tidak bisa gagal"))
@@ -108,6 +110,7 @@ impl ArtPack {
             icons: packed.icons.open().ok_or(DataError::Packed)?,
             icon_names: packed.icon_names,
             players: packed.players,
+            neutral: packed.neutral,
             styles: packed.styles,
         })
     }

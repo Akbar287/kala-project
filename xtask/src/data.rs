@@ -56,7 +56,8 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let renamed = renamed.map(|def| (building_key(def, data.max_age), true));
     let buildings = data.buildings.iter().map(|def| (building_key(def, def.age), true)).chain(renamed);
     let techs = data.techs.iter().filter(|tech| tech.offered).map(|tech| (format!("tech-{}", tech.id), true));
-    goods.chain(ages).chain(units).chain(buildings).chain(techs).collect()
+    let rare = data.goods.iter().map(|good| (format!("good-{}", good.id), true));
+    goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare).collect()
 }
 
 /// Nama di berkas Fluent, dan apakah punya `.about`.

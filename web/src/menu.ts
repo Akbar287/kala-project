@@ -30,6 +30,8 @@ export interface EndFacts {
   duration: string;
   age: string;
   byScore: boolean;
+  /** Menang karena sekutunya yang menjatuhkan lawan terakhir (`EKO-13`). */
+  allied: boolean;
   /** Skor semua pemain (`PETA-9`). */
   scores: number[];
 }
@@ -275,9 +277,10 @@ export class Menu {
     );
   }
 
-  private endReason({ won, resigned, byScore }: EndFacts): string {
+  private endReason({ won, resigned, byScore, allied }: EndFacts): string {
     if (resigned) return 'end-resigned-about';
     if (byScore) return won ? 'end-won-score' : 'end-lost-score';
+    if (won && allied) return 'end-won-allied';
     return won ? 'end-won-about' : 'end-lost-about';
   }
 

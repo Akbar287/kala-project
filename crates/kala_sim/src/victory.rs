@@ -1,9 +1,9 @@
 //! Merebut kota dan menentukan pemenang (`EKO-19`, `PETA-5`, `PETA-9`).
 
 use crate::avoid::length;
-use crate::units::NONE;
+use crate::units::{NONE, Task};
 use crate::world::{Ending, Event, World};
-use kala_data::{Resource, TICKS_PER_SECOND, TILE, Travel, UnitClass};
+use kala_data::{Pact, Resource, TICKS_PER_SECOND, TILE, Travel, UnitClass};
 
 const NOBODY: u8 = u8::MAX;
 
@@ -54,7 +54,7 @@ impl World {
                 if who == owner {
                     let armed = self.players[usize::from(who)].fighters[kind].attack[0] > 0;
                     contested |= armed && self.tables.kinds[kind].travel == Travel::Land;
-                } else if self.tables.kinds[kind].class == UnitClass::Inf {
+                } else if self.tables.kinds[kind].class == UnitClass::Inf && self.is_foe(who, owner) {
                     contested |= captor != NOBODY && captor != who;
                     captor = captor.min(who);
                 }
@@ -73,21 +73,30 @@ impl World {
         let (unrest, percent) = (rules.unrest_seconds.cast_unsigned() * TICKS_PER_SECOND, rules.capture_hp_percent);
         let loser = self.buildings.owner[row];
         self.plunder(loser, captor, &Resource::ALL);
-        // Bangunan di wilayah kota itu ikut berganti pemilik.
-        let inside = |other: &usize| self.buildings.owner[*other] == loser && self.city_of(*other) == Some(row);
-        let taken: Vec<usize> = self.buildings.rows().filter(inside).collect();
-        for other in taken {
-            self.hand_over(other, captor);
-        }
-        self.hand_over(row, captor);
+        self.annex(row, captor);
         self.buildings.hp[row] = self.building_max_hp(row) * percent / 100;
         self.buildings.unrest[row] = self.tick + unrest;
         (self.buildings.captor[row], self.buildings.capture[row]) = (NOBODY, 0);
-        self.redraw_borders();
         self.events.push(Event::Captured { by: captor, from: loser });
-        if self.cities(loser).next().is_none() {
+        if loser != self.neutral() && self.cities(loser).next().is_none() {
             self.defeat(loser);
         }
+    }
+
+    /// Satu kota dan semua bangunan pemiliknya di wilayah kota itu berganti pemilik.
+    pub(crate) fn annex(&mut self, city: usize, owner: u8) {
+        let before = self.buildings.owner[city];
+        let inside = |other: &usize| {
+            self.buildings.owner[*other] == before
+                && !self.buildings.kind[*other].is_wild()
+                && self.city_of(*other) == Some(city)
+        };
+        let taken: Vec<usize> = self.buildings.rows().filter(inside).collect();
+        for other in taken {
+            self.hand_over(other, owner);
+        }
+        self.hand_over(city, owner);
+        self.redraw_borders();
     }
 
     /// Memindahkan satu bangunan ke pemilik baru. Persentase HP-nya tetap, antreannya hilang.
@@ -105,7 +114,8 @@ impl World {
         (self.buildings.rally_x[row], self.buildings.rally_y[row]) = (-1, -1);
         let id = self.buildings.id(row).0;
         for unit in 0..self.units.len() {
-            if self.units.alive[unit] && (self.units.target[unit] == id || self.units.site[unit] == id) {
+            let trading = self.units.task[unit] == Task::Trade;
+            if self.units.alive[unit] && !trading && (self.units.target[unit] == id || self.units.site[unit] == id) {
                 self.units.target[unit] = NONE;
                 self.next_step(unit);
             }
@@ -167,9 +177,16 @@ impl World {
         if !self.contest || self.winner.is_some() {
             return;
         }
-        let mut standing = (0..self.players.len()).filter(|player| !self.players[*player].defeated);
-        if let (Some(last), None) = (standing.next(), standing.next()) {
-            self.win(last as u8, Ending::Conquest);
+        let standing = |player: &u8| !self.players[usize::from(*player)].defeated;
+        let mut left = (0..self.player_count()).filter(standing);
+        let first = left.next();
+        // Sekutu menang bersama kalau tinggal mereka yang bertahan (`EKO-13`).
+        let united = (0..self.player_count()).filter(standing).all(|a| {
+            let others = (0..self.player_count()).filter(standing).filter(|b| *b != a);
+            others.into_iter().all(|b| self.pact(a, b) == Pact::Alliance)
+        });
+        if let Some(first) = first.filter(|_| united) {
+            self.win(first, Ending::Conquest);
         } else if self.tick >= self.deadline() {
             let best = (0..self.player_count()).max_by_key(|player| (self.score(*player), std::cmp::Reverse(*player)));
             if let Some(best) = best {

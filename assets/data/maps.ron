@@ -2,9 +2,9 @@
 // spesifikasi, jadi semuanya [awal].
 (
     sizes: [
-        (id: "small", size: 128, players: 2),
-        (id: "medium", size: 192, players: 4),
-        (id: "large", size: 256, players: 8),
+        (id: "small", size: 128, players: 2, towns: 2, goods: 12, ruins: 6, camps: 2),
+        (id: "medium", size: 192, players: 4, towns: 4, goods: 16, ruins: 8, camps: 4),
+        (id: "large", size: 256, players: 8, towns: 8, goods: 24, ruins: 12, camps: 4),
     ],
     kinds: [
         (

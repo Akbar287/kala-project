@@ -81,8 +81,27 @@ impl Bot {
             saved.mineral = saved.mineral.max(def.cost.mineral);
         }
         saved.wood = saved.wood.max(self.ferry_price(view).wood);
-        // Saat diserang semuanya dipakai untuk bertahan.
-        self.reserve = Reserve(if self.threat.is_some() { Cost::default() } else { saved });
+        // Saat diserang semuanya dipakai untuk bertahan, kecuali harga satu Kamp Kayu. Tanpa Kayu sama
+        // sekali, bot tidak bisa membangun apa pun lagi.
+        if self.threat.is_some() {
+            saved = Cost::default();
+        }
+        let camp = Self::last_wood(view);
+        self.locked.wood += camp;
+        saved.wood += camp;
+        self.reserve = Reserve(saved);
+    }
+
+    /// Kayu yang hanya boleh dipakai untuk Kamp Kayu.
+    fn last_wood(view: &View<'_>) -> i32 {
+        view.building_cost(BuildingKind::LumberCamp).wood
+    }
+
+    /// Terbeli dari seluruh stok, dan harga satu Kamp Kayu masih tersisa.
+    pub(crate) fn keeps_wood(view: &View<'_>, cost: &Cost) -> bool {
+        let mut stock = view.me().stock();
+        stock[Resource::Wood as usize] -= Self::last_wood(view);
+        stock.into_iter().zip(cost.amounts()).all(|(have, need)| need == 0 || have >= need)
     }
 
     /// Cukup untuk pekerja dan bangunan, yang hanya menunggu tabungan yang benar-benar disisihkan.
@@ -170,11 +189,16 @@ impl Bot {
     /// Memberi kerja pada pekerja yang menganggur, dan pembangun pada bangunan yang terbengkalai.
     pub(crate) fn employ(&mut self, view: &View<'_>) -> Option<Command> {
         let workers = || self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ);
-        if let Some(site) = self.survey.buildings.iter().find(|building| !building.done && building.staff == 0) {
+        // Yang tidak bisa dicapai siapa pun dilewati, supaya penganggur tetap kebagian kerja.
+        let abandoned = self.survey.buildings.iter().filter(|building| !building.done && building.staff == 0);
+        let mut rescue = abandoned.filter_map(|site| {
             let free = |unit: &&OwnUnit| !matches!(unit.duty, Duty::Working(id) if self.needs_crew(id));
             let near = |unit: &&OwnUnit| view.can_walk_to(unit.at, site.kind, site.corner);
             let helper = workers().filter(free).filter(near).min_by_key(|unit| (gap(unit.at, site.center), unit.id))?;
-            return Some(Command::Work { units: vec![helper.id], building: site.id, queued: false });
+            Some(Command::Work { units: vec![helper.id], building: site.id, queued: false })
+        });
+        if let Some(order) = rescue.next() {
+            return Some(order);
         }
         if let Some(order) = self.mend(view) {
             return Some(order);
@@ -300,7 +324,9 @@ impl Bot {
             return None;
         }
         let def = view.data().building(kind)?;
-        if !self.can_pay(view, &view.building_cost(kind)) {
+        let cost = view.building_cost(kind);
+        let rescue = kind == BuildingKind::LumberCamp && view.me().stock()[Resource::Wood as usize] >= cost.wood;
+        if !rescue && !self.can_pay(view, &cost) {
             // Tempatnya diingat sampai stoknya cukup, kecuali ada kebutuhan lain yang lebih mendesak.
             let wanted = search.wanted;
             if self.next_building(view) == Some((kind, wanted)) {
@@ -322,11 +348,10 @@ impl Bot {
     }
 
     pub(crate) fn advance(&self, view: &View<'_>) -> Option<Command> {
-        let cost = view.advance_cost().filter(|cost| self.reserve.0.total() >= cost.total())?;
+        let saved = self.reserve.0.total() - Self::last_wood(view);
+        let cost = view.advance_cost().filter(|cost| saved >= cost.total())?;
         let town = self.town()?;
-        let stock = view.me().stock();
-        let enough = stock.into_iter().zip(cost.amounts()).all(|(have, need)| have >= need);
-        enough.then_some(Command::AdvanceAge { building: town.id })
+        Self::keeps_wood(view, &cost).then_some(Command::AdvanceAge { building: town.id })
     }
 
     /// Spesialisasi kota baru dan kebijakan nasional, menurut urutan di data (`EKO-7`, `EKO-8`).
@@ -380,18 +405,22 @@ impl Bot {
         let from =
             Resource::ALL.into_iter().max_by_key(|resource| (surplus(resource), std::cmp::Reverse(*resource)))?;
         let (_, to) = *self.shortages(view).iter().find(|(gap, _)| *gap >= 2).filter(|_| surplus(&from) >= 2)?;
-        let site = self
-            .survey
-            .buildings
-            .iter()
-            .find(|site| site.done && site.resource == Some(to) && site.staff < site.places)?;
         let leaves = |unit: &&OwnUnit| match unit.duty {
             Duty::Working(id) => {
                 self.survey.buildings.iter().any(|building| building.id == id && building.resource == Some(from))
             }
             _ => false,
         };
-        let units = self.survey.units.iter().filter(leaves).take(2).map(|unit| unit.id).collect();
-        Some(Command::Work { units, building: site.id, queued: false })
+        let sites = self.survey.buildings.iter();
+        let sites = sites.filter(|site| site.done && site.resource == Some(to) && site.staff < site.places);
+        // Tempat kerja di pulau lain hanya untuk pekerja yang ada di sana.
+        sites
+            .map(|site| {
+                let hands = self.survey.units.iter().filter(leaves);
+                let hands = hands.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner));
+                (hands.take(2).map(|unit| unit.id).collect::<Vec<_>>(), site)
+            })
+            .find(|(units, _)| !units.is_empty())
+            .map(|(units, site)| Command::Work { units, building: site.id, queued: false })
     }
 }

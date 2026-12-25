@@ -105,5 +105,11 @@
         (id: "drone-swarm", class: Air, age: 10, travel: Air, missile: Bullet, tune: (cost: (energy: 40))),
         // Pangkalan yang berlayar: memuat empat pesawat dan memperbaikinya.
         (id: "aircraft-carrier", class: Nav, age: 8, travel: Ship, side: true, missile: Bullet, hold: Some((capacity: 12, classes: [Air])), heal: Some((hp_per_second: 12, radius: 6, machines: true, planes: true)), tune: (cost: (mineral: 160, energy: 40), hp: 480, attack: 8, speed: 1400, train_seconds: 45, population: 5, radius: 900)),
+        // Dagang EKO-10 dan EKO-11. Harga, HP, dan kecepatannya [awal].
+        (id: "merchant", class: Sup, age: 2, at: [Market], collects: 100, tune: (price: Some((food: 40, wood: 60)), hp: 80, speed: 1100, sight: 6)),
+        (id: "caravan", class: Sup, age: 2, at: [Market], trades: 100, tune: (price: Some((food: 40, wood: 100)), hp: 110, speed: 1100, sight: 6, radius: 450)),
+        (id: "trade-ship", class: Sup, age: 2, travel: Boat, vehicle: true, at: [Dock], trades: 120, tune: (price: Some((wood: 150)), hp: 180, speed: 1500, sight: 7, radius: 700)),
+        (id: "cargo-truck", class: Sup, age: 8, vehicle: true, replaces: "caravan", at: [Market], trades: 130, tune: (price: Some((wood: 80, mineral: 80)), hp: 140, speed: 1700, sight: 7, radius: 500)),
+        (id: "freighter", class: Sup, age: 8, travel: Boat, vehicle: true, replaces: "trade-ship", at: [Dock], trades: 160, tune: (price: Some((mineral: 170)), hp: 260, armor: 1, speed: 1700, sight: 8, radius: 850)),
     ],
 )

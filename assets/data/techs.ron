@@ -6,16 +6,14 @@
     (id: "campfire", age: 1, category: Civic, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [BuildingStat(stat: Sight, building: None, flat: 2)]),
     (id: "plough", age: 2, category: Economy, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
     (id: "bronze-forging", age: 2, category: Military, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Stat(stat: Armor, classes: [Inf, Acv], flat: 1, percent: 0)]),
-    // Mempercepat karavan, yang baru ada di akhir M2.
-    (id: "wheel", age: 2, category: Civic, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, offered: false),
+    (id: "wheel", age: 2, category: Civic, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Stat(stat: Speed, classes: [], units: ["caravan", "cargo-truck"], flat: 0, percent: 10)]),
     (id: "irrigation", age: 3, category: Economy, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
     (id: "laminated-bow", age: 3, category: Military, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Stat(stat: Attack, classes: [Rng], flat: 0, percent: 10)]),
     (id: "written-law", age: 3, category: Civic, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Time(of: Research, percent: -10)]),
     (id: "water-mill", age: 4, category: Economy, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [Gather(resource: Wood, building: None, percent: 10), Gather(resource: Mineral, building: None, percent: 10)]),
     (id: "plate-armor", age: 4, category: Military, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [Stat(stat: Armor, classes: [Inf, Cav], flat: 1, percent: 0)]),
     (id: "trade-guild", age: 4, category: Civic, at: University, cost: (wealth: 260, knowledge: 260), seconds: 40, effects: [MarketFee(percent: -25)]),
-    // Dagang laut, menyusul bersama rute dagang.
-    (id: "ocean-navigation", age: 5, category: Economy, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, offered: false),
+    (id: "ocean-navigation", age: 5, category: Economy, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, effects: [TradeIncome(route: Sea, percent: 15)]),
     (id: "corned-powder", age: 5, category: Military, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, effects: [Stat(stat: Attack, classes: [Rng, Sge], flat: 0, percent: 10)]),
     (id: "banking", age: 5, category: Civic, at: University, cost: (wealth: 370, knowledge: 370), seconds: 40, effects: [Gather(resource: Wealth, building: Some(TownCenter), percent: 10)]),
     (id: "crop-rotation", age: 6, category: Economy, at: University, cost: (wealth: 480, knowledge: 480), seconds: 40, effects: [Gather(resource: Food, building: Some(Farm), percent: 15)]),
@@ -27,8 +25,7 @@
     (id: "synthetic-fertilizer", age: 8, category: Economy, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Gather(resource: Food, building: Some(Farm), percent: 15)]),
     (id: "field-radio", age: 8, category: Military, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Stat(stat: Attack, classes: [Inf, Acv, Rng, Cav, Sge], flat: 0, percent: 5)]),
     (id: "city-electricity", age: 8, category: Civic, at: University, cost: (wealth: 720, knowledge: 720), seconds: 45, effects: [Time(of: Training, percent: -10), Time(of: Research, percent: -10)]),
-    // Dagang, menyusul bersama rute dagang.
-    (id: "shipping-containers", age: 9, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
+    (id: "shipping-containers", age: 9, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [TradeIncome(route: All, percent: 15)]),
     (id: "precision-guidance", age: 9, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Stat(stat: Attack, classes: [Sge, Air], flat: 0, percent: 10)]),
     (id: "fiber-network", age: 9, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Time(of: Research, percent: -10)]),
     (id: "automated-warehouse", age: 10, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Gather(resource: Food, building: None, percent: 8), Gather(resource: Wood, building: None, percent: 8), Gather(resource: Mineral, building: None, percent: 8), Gather(resource: Wealth, building: None, percent: 8), Gather(resource: Knowledge, building: None, percent: 8), Gather(resource: Energy, building: None, percent: 8)]),

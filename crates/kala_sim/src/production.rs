@@ -161,7 +161,7 @@ impl World {
             return;
         }
         let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
-        let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].techs);
+        let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].perks());
         let ticks = self.drilled(row, ticks);
         let cost = self.unit_cost_at(player, self.buildings.kind[row], kind);
         self.enqueue(player, row, JobKind::Train(kind), ticks, cost);
@@ -173,7 +173,7 @@ impl World {
             return;
         }
         let (cost, seconds) = (self.research_cost(player, tech), self.tables.data.techs[usize::from(tech)].seconds);
-        let ticks = self.tables.duration(seconds, TimeOf::Research, self.players[usize::from(player)].techs);
+        let ticks = self.tables.duration(seconds, TimeOf::Research, self.players[usize::from(player)].perks());
         self.enqueue(player, row, JobKind::Research(tech), ticks, cost);
     }
 
@@ -185,7 +185,7 @@ impl World {
         };
         let state = &self.players[usize::from(player)];
         let seconds = self.tables.data.age(state.age + 1).research_seconds;
-        let ticks = self.tables.duration(seconds, TimeOf::Research, state.techs);
+        let ticks = self.tables.duration(seconds, TimeOf::Research, state.perks());
         self.enqueue(player, row, JobKind::AdvanceAge, ticks, cost);
     }
 
@@ -193,8 +193,8 @@ impl World {
         let Some(row) = self.workshop(player, building) else { return };
         let trains = self.tables.building(self.buildings.kind[row]).trains.contains(&class);
         let Some(kind) = self.upgrade_for(player, class).filter(|_| trains) else { return };
-        let techs = self.players[usize::from(player)].techs;
-        let ticks = self.tables.duration(self.tables.data.rules.upgrade_seconds, TimeOf::Research, techs);
+        let perks = self.players[usize::from(player)].perks();
+        let ticks = self.tables.duration(self.tables.data.rules.upgrade_seconds, TimeOf::Research, perks);
         self.enqueue(player, row, JobKind::Upgrade(class, kind), ticks, self.upgrade_cost(kind));
     }
 
@@ -315,11 +315,16 @@ impl World {
     }
 
     pub(crate) fn refresh_fighters(&mut self, player: usize) {
-        self.players[player].fighters = self.tables.fighters(self.players[player].techs);
+        self.players[player].fighters = self.tables.fighters(self.players[player].perks());
+    }
+
+    pub(crate) fn advance_age(&mut self, owner: u8) {
+        self.raise_age(owner);
+        self.events.push(Event::Advanced { player: owner, age: self.players[usize::from(owner)].age });
     }
 
     /// Bangunan ikut menguat, jadi persentase HP-nya dipertahankan.
-    pub(crate) fn advance_age(&mut self, owner: u8) {
+    pub(crate) fn raise_age(&mut self, owner: u8) {
         let own: Vec<usize> = self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner).collect();
         let before: Vec<i32> = own.iter().map(|row| self.building_max_hp(*row)).collect();
         self.players[usize::from(owner)].age += 1;
@@ -329,7 +334,6 @@ impl World {
             self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * i64::from(after) / i64::from(before)) as i32;
         }
         self.redraw_borders();
-        self.events.push(Event::Advanced { player: owner, age: self.players[usize::from(owner)].age });
     }
 
     /// Titik kumpul bangunan ini, atau titik di depan pintunya.
@@ -359,7 +363,8 @@ impl World {
         })
     }
 
-    /// Unit baru muncul, lalu menuju titik kumpul. Nelayan tanpa titik kumpul langsung mencari ikan.
+    /// Unit baru muncul, lalu menuju titik kumpul. Tanpa titik kumpul, nelayan langsung mencari ikan,
+    /// karavan mencari rute, dan pedagang mencari barang langka.
     fn muster(&mut self, row: usize, kind: u8, cell: u32) {
         let owner = self.buildings.owner[row];
         let rally = (self.buildings.rally_x[row], self.buildings.rally_y[row]);
@@ -367,12 +372,15 @@ impl World {
         let Some(id) = self.spawn(kind, owner, x, y) else { return };
         let Some(unit) = self.units.row(id) else { return };
         if rally.0 < 0 {
-            self.seek_fish(unit);
+            let _ = self.seek_fish(unit) || self.seek_route(unit) || self.seek_good(unit);
             return;
         }
         let site = self.map.cell_at(rally.0, rally.1).and_then(|cell| self.map.building_at(cell)).map(EntityId);
         if let Some(site) = site.filter(|site| self.is_worker(unit) && self.own_building(owner, *site).is_some()) {
             self.order_work(owner, &[unit], site, false);
+        }
+        if let Some(site) = site {
+            self.order_route(owner, &[unit], site, false);
         }
         if self.units.task[unit] == Task::Idle {
             self.order_go(&[unit], rally, Task::Move, false);

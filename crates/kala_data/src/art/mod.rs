@@ -42,6 +42,8 @@ pub struct ArtPack {
     /// Nama tiap ikon, urut dari kiri atas.
     pub icon_names: Vec<String>,
     pub players: Vec<PlayerLook>,
+    /// Rupa kota netral dan tempat di alam bebas (`EKO-12`).
+    pub neutral: PlayerLook,
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
     pub styles: Vec<u8>,
 }

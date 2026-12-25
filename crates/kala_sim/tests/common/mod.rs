@@ -68,6 +68,11 @@ impl Game {
         self.world.building_ids(player, Some(BuildingKind::TownCenter))[0]
     }
 
+    /// Nomor jenis unit di data.
+    pub fn kind(&self, id: &str) -> u8 {
+        self.world.data().unit_index(id).unwrap()
+    }
+
     pub fn work(&mut self, player: u8, units: &[EntityId], building: EntityId) {
         self.order(player, Command::Work { units: units.to_vec(), building, queued: false });
     }

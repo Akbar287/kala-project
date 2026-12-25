@@ -4,6 +4,7 @@
 //! (`BOT-1`). Semua keputusannya bilangan bulat dan dibatasi jumlah langkah per tick (`BOT-3`).
 
 mod aerial;
+mod commerce;
 mod economy;
 mod military;
 mod naval;
@@ -45,6 +46,8 @@ pub struct Bot {
     war: War,
     sea: Sea,
     sky: Sky,
+    /// Kapan paling cepat menawarkan perjanjian lagi (`EKO-13`).
+    parley: u32,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
     seen: [i32; UnitClass::COUNT],
 }
@@ -70,6 +73,8 @@ impl Bot {
             war: War::default(),
             sea: Sea::default(),
             sky: Sky::default(),
+            // Tawaran para bot tidak datang bersamaan.
+            parley: u32::from(player) * 30 * kala_data::TICKS_PER_SECOND,
             seen: [0; UnitClass::COUNT],
         }
     }
@@ -111,14 +116,18 @@ impl Bot {
             .or_else(|| self.build(view))
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
+            .or_else(|| self.negotiate(view))
             .or_else(|| self.upgrade(view))
             .or_else(|| self.train_ship(view))
             .or_else(|| self.sail_fleet(view))
             .or_else(|| self.train_plane(view))
             .or_else(|| self.fly(view))
             .or_else(|| self.train_support(view))
+            .or_else(|| self.train_trader(view))
+            .or_else(|| self.send_traders(view))
             .or_else(|| self.supply(view))
             .or_else(|| self.train_soldier(view))
+            .or_else(|| self.hire(view))
             .or_else(|| self.attack(view))
             .or_else(|| self.research(view))
             .or_else(|| self.scout(view))
@@ -126,9 +135,10 @@ impl Bot {
             .or_else(|| self.rebalance(view))
     }
 
-    /// Angka tingkat bot untuk zaman ini.
+    /// Angka tingkat bot untuk zaman ini, atau 0 kalau daftarnya kosong.
     fn by_age(numbers: &[i32], view: &View<'_>) -> i32 {
-        numbers[usize::from(view.me().age() - 1).min(numbers.len() - 1)]
+        let age = usize::from(view.me().age() - 1);
+        numbers.get(age).or(numbers.last()).copied().unwrap_or(0)
     }
 
     /// Stoknya cukup untuk membeli ini tanpa memakai tabungan.

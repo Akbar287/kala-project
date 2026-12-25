@@ -4,7 +4,7 @@ use crate::combat::Shape;
 use crate::hash::{Hasher, Word};
 use crate::lane::NO_REGION;
 use crate::map::NO_BUILDING;
-use crate::units::{NONE, columns};
+use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
 use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, Travel, UnitClass};
 
@@ -60,7 +60,13 @@ columns! {
         focus: Option<Focus> = None,
         focus_from: u32 = 0,
         /// Pemain yang pernah melihatnya, satu bit per pemain.
-        seen: u8 = 0,
+        seen: u16 = 0,
+        /// Nomor barang langka atau isi reruntuhan (`EKO-11`, `EKO-15`).
+        content: u8 = 0,
+        /// Pedagang yang memegang barang langka ini, atau `NONE`.
+        holder: u32 = NONE,
+        /// Tentara bayaran yang bisa disewa (`EKO-21`).
+        store: u8 = 0,
     }
 }
 
@@ -100,11 +106,6 @@ impl Buildings {
         Shape { x: self.x[row] * TILE + half, y: self.y[row] * TILE + half, half, radius: 0 }
     }
 
-    /// Bangunan lawan yang masih berdiri. Kota ber-HP 0 menunggu direbut, bukan diserang.
-    pub fn is_target(&self, row: usize, owner: u8) -> bool {
-        self.owner[row] != owner && self.hp[row] > 0
-    }
-
     pub fn insert(&mut self, kind: BuildingKind, owner: u8, (x, y): (i32, i32), size: u8) -> Option<usize> {
         let row = self.take_row(EntityId::MAX_SLOTS - EntityId::FIRST_BUILDING - 1)?;
         (self.kind[row], self.owner[row], self.size[row]) = (kind, owner, size);
@@ -131,6 +132,13 @@ pub(crate) fn footprint((x, y): (i32, i32), size: u8) -> impl Iterator<Item = (i
 }
 
 impl World {
+    /// Bangunan musuh yang masih berdiri. Kota ber-HP 0 menunggu direbut, bukan diserang.
+    pub(crate) fn is_target(&self, row: usize, owner: u8) -> bool {
+        self.is_foe(owner, self.buildings.owner[row])
+            && self.buildings.hp[row] > 0
+            && !self.buildings.kind[row].is_wild()
+    }
+
     pub(crate) fn building_armor(&self, id: u32) -> i32 {
         self.buildings.row(EntityId(id)).map_or(0, |row| {
             let base = self.tables.building(self.buildings.kind[row]).armor;
@@ -333,6 +341,9 @@ impl World {
 
     pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
         let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
+        if self.buildings.owner[row] == self.neutral() {
+            self.provoke(attacker);
+        }
         self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
         if self.buildings.hp[row] == 0 {
             self.unload(EntityId(id));
@@ -360,12 +371,14 @@ impl World {
         self.set_span(row, false);
         self.clear_site(row);
         let shape = self.buildings.shape_of(row);
-        self.events.push(Event::Collapse {
-            at: (shape.x, shape.y),
-            kind: self.buildings.kind[row],
-            owner: self.buildings.owner[row],
-            age: self.players[usize::from(self.buildings.owner[row])].age,
-        });
+        if !self.buildings.kind[row].is_wild() {
+            self.events.push(Event::Collapse {
+                at: (shape.x, shape.y),
+                kind: self.buildings.kind[row],
+                owner: self.buildings.owner[row],
+                age: self.players[usize::from(self.buildings.owner[row])].age,
+            });
+        }
         self.unload(EntityId(id));
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.
         self.building_queues[row].clear();
@@ -375,7 +388,8 @@ impl World {
             self.redraw_borders();
         }
         for unit in 0..self.units.len() {
-            if self.units.alive[unit] && self.units.site[unit] == id {
+            // Rute dagang mencari tujuan lain sendiri (`EKO-10`).
+            if self.units.alive[unit] && self.units.site[unit] == id && self.units.task[unit] != Task::Trade {
                 self.next_step(unit);
             }
             if self.units.target[unit] == id {

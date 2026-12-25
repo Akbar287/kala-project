@@ -26,6 +26,10 @@ pub(crate) enum Task {
     Fish,
     /// Membawa muatan ke dekat petak `site`, lalu menurunkannya.
     Land,
+    /// Bolak-balik di rute dagang. `site` ujung yang sedang dituju (`EKO-10`).
+    Trade,
+    /// Mengumpulkan barang langka di `site` (`EKO-11`).
+    Collect,
 }
 
 impl Word for Task {
@@ -141,6 +145,10 @@ columns! {
         exposed: u16 = 0,
         /// Bagian satuan ikan yang belum dikurangkan dari petaknya.
         carry: i32 = 0,
+        /// Pangkal dan tujuan rute dagang, dan apakah barangnya sudah pernah sampai (`EKO-10`).
+        hub: u32 = NONE,
+        fair: u32 = NONE,
+        traded: bool = false,
         /// Petak tujuan bersama satu kelompok, atau `NO_GOAL`.
         goal: u32 = NO_GOAL,
         /// Tempat berdiri unit ini sendiri di sekitar tujuan.
