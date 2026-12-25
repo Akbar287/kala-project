@@ -1,7 +1,7 @@
-//! Saling menghindar lewat kisi 2×2 petak (`TEK-10`).
+//! Kisi 2×2 petak untuk mencari unit di sekitar dan saling menghindar (`TEK-10`).
 
+use crate::tables::Kind;
 use crate::units::{NO_GOAL, Units};
-use crate::world::Motion;
 use kala_data::TILE;
 
 const CELL: i32 = 2 * TILE;
@@ -58,20 +58,55 @@ impl Grid {
         (units.y[row] / CELL * self.width + units.x[row] / CELL) as usize
     }
 
+    fn members(&self, gx: i32, gy: i32) -> &[u32] {
+        if !(0..self.width).contains(&gx) || !(0..self.width).contains(&gy) {
+            return &[];
+        }
+        let cell = (gy * self.width + gx) as usize;
+        &self.rows[self.starts[cell] as usize..self.starts[cell + 1] as usize]
+    }
+
+    /// Mengunjungi unit di sekitar satu titik, cincin demi cincin dari dalam ke luar.
+    ///
+    /// `visit` dipanggil untuk setiap unit. Setelah satu cincin selesai, `enough` menerima jarak yang
+    /// sudah pasti tercakup dan mengembalikan `true` untuk berhenti.
+    pub fn around(
+        &self,
+        (x, y): (i32, i32),
+        radius: i32,
+        mut visit: impl FnMut(usize),
+        mut enough: impl FnMut(i32) -> bool,
+    ) {
+        let (cx, cy) = (x / CELL, y / CELL);
+        let inner = (x % CELL).min(CELL - 1 - x % CELL).min(y % CELL).min(CELL - 1 - y % CELL);
+        for ring in 0..=(radius + CELL - 1) / CELL {
+            for gy in cy - ring..=cy + ring {
+                let edge = (gy - cy).abs() == ring;
+                let mut gx = cx - ring;
+                while gx <= cx + ring {
+                    self.members(gx, gy).iter().for_each(|row| visit(*row as usize));
+                    gx += if edge || ring == 0 { 1 } else { 2 * ring };
+                }
+            }
+            if enough(ring * CELL + inner) {
+                return;
+            }
+        }
+    }
+
     /// Dorongan dari unit lain yang badannya bertumpuk dengan unit ini.
-    pub fn push(&self, units: &Units, motion: &[Motion; 8], row: usize) -> (i32, i32) {
+    pub fn push(&self, units: &Units, kinds: &[Kind], row: usize) -> (i32, i32) {
         let (x, y) = (units.x[row], units.y[row]);
-        let radius = motion[units.class[row] as usize].radius;
+        let radius = kinds[usize::from(units.kind[row])].radius;
         let moving = units.goal[row] != NO_GOAL;
         let (cx, cy) = (x / CELL, y / CELL);
         let mut found = 0;
         let mut push = (0, 0);
-        for gy in (cy - 1).max(0)..=(cy + 1).min(self.width - 1) {
-            for gx in (cx - 1).max(0)..=(cx + 1).min(self.width - 1) {
-                let cell = (gy * self.width + gx) as usize;
-                for &other in &self.rows[self.starts[cell] as usize..self.starts[cell + 1] as usize] {
+        for gy in cy - 1..=cy + 1 {
+            for gx in cx - 1..=cx + 1 {
+                for &other in self.members(gx, gy) {
                     let other = other as usize;
-                    let reach = radius + motion[units.class[other] as usize].radius;
+                    let reach = radius + kinds[usize::from(units.kind[other])].radius;
                     let away = (x - units.x[other], y - units.y[other]);
                     if other == row || away.0.abs() >= reach || away.1.abs() >= reach {
                         continue;

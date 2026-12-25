@@ -1,0 +1,317 @@
+//! Tabel bangunan dan penempatannya (§4.5, `EKO-16`).
+
+use crate::combat::Shape;
+use crate::hash::{Hasher, Word};
+use crate::map::NO_BUILDING;
+use crate::units::{NONE, columns};
+use crate::world::{Event, World};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, Source, TILE, UnitClass};
+
+impl Word for BuildingKind {
+    fn word(self) -> u32 {
+        self as u32
+    }
+}
+
+impl Word for Option<Deposit> {
+    fn word(self) -> u32 {
+        self.map_or(0, |deposit| deposit as u32 + 1)
+    }
+}
+
+columns! {
+    /// Tabel bangunan. Slotnya mulai dari `EntityId::FIRST_BUILDING`.
+    Buildings {
+        kind: BuildingKind = BuildingKind::House,
+        owner: u8 = 0,
+        /// Petak sudut kiri atas dan panjang sisinya.
+        x: i32 = 0,
+        y: i32 = 0,
+        size: u8 = 1,
+        hp: i32 = 1,
+        /// Kemajuan pembangunan, dalam persen-tick pekerja.
+        work: i32 = 0,
+        done: bool = false,
+        cooldown: u16 = 0,
+        /// Titik kumpul dalam satuan posisi, atau -1.
+        rally_x: i32 = -1,
+        rally_y: i32 = -1,
+        /// Deposit yang ditambang bangunan ini.
+        deposit: Option<Deposit> = None,
+        /// Bagian satuan sumber daya yang belum dikurangkan dari deposit.
+        carry: i32 = 0,
+        /// Tick pengerjaan antrean terdepan.
+        progress: u32 = 0,
+        /// Perebutan kota: siapa dan sudah berapa tick (`EKO-19`).
+        captor: u8 = u8::MAX,
+        capture: u16 = 0,
+        /// Bergejolak sampai tick ini.
+        unrest: u32 = 0,
+        /// Pemain yang pernah melihatnya, satu bit per pemain.
+        seen: u8 = 0,
+    }
+}
+
+/// Satu pekerjaan di antrean bangunan. Biayanya disimpan supaya bisa dikembalikan utuh.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Job {
+    pub what: JobKind,
+    pub ticks: u32,
+    pub paid: Cost,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum JobKind {
+    Train(u8),
+    Research(u8),
+    AdvanceAge,
+    /// Kelas dan nomor unit barunya.
+    Upgrade(UnitClass, u8),
+}
+
+impl Buildings {
+    pub fn row(&self, id: EntityId) -> Option<usize> {
+        let row = id.slot().checked_sub(EntityId::FIRST_BUILDING)? as usize;
+        (row < self.len() && self.alive[row] && self.generation[row] == id.generation()).then_some(row)
+    }
+
+    pub fn id(&self, row: usize) -> EntityId {
+        EntityId::new(EntityId::FIRST_BUILDING + row as u32, self.generation[row])
+    }
+
+    pub fn shape(&self, id: EntityId) -> Option<Shape> {
+        self.row(id).map(|row| self.shape_of(row))
+    }
+
+    pub fn shape_of(&self, row: usize) -> Shape {
+        let half = i32::from(self.size[row]) * TILE / 2;
+        Shape { x: self.x[row] * TILE + half, y: self.y[row] * TILE + half, half, radius: 0 }
+    }
+
+    /// Bangunan lawan yang masih berdiri. Kota ber-HP 0 menunggu direbut, bukan diserang.
+    pub fn is_target(&self, row: usize, owner: u8) -> bool {
+        self.owner[row] != owner && self.hp[row] > 0
+    }
+
+    pub fn insert(&mut self, kind: BuildingKind, owner: u8, (x, y): (i32, i32), size: u8) -> Option<usize> {
+        let row = self.take_row(EntityId::MAX_SLOTS - EntityId::FIRST_BUILDING - 1)?;
+        (self.kind[row], self.owner[row], self.size[row]) = (kind, owner, size);
+        (self.x[row], self.y[row]) = (x, y);
+        Some(row)
+    }
+
+    pub fn remove(&mut self, row: usize) {
+        self.release(row);
+    }
+
+    /// Petak yang ditempati.
+    pub fn footprint(&self, row: usize) -> impl Iterator<Item = (i32, i32)> + use<> {
+        footprint((self.x[row], self.y[row]), self.size[row])
+    }
+
+    pub fn hash_into(&self, hasher: &mut Hasher) {
+        self.hash_columns(hasher);
+    }
+}
+
+pub(crate) fn footprint((x, y): (i32, i32), size: u8) -> impl Iterator<Item = (i32, i32)> + use<> {
+    (y..y + i32::from(size)).flat_map(move |cy| (x..x + i32::from(size)).map(move |cx| (cx, cy)))
+}
+
+impl World {
+    pub(crate) fn building_armor(&self, id: u32) -> i32 {
+        self.buildings.row(EntityId(id)).map_or(0, |row| {
+            let base = self.tables.building(self.buildings.kind[row]).armor;
+            self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age)
+        })
+    }
+
+    pub(crate) fn building_max_hp(&self, row: usize) -> i32 {
+        let base = self.tables.building(self.buildings.kind[row]).hp;
+        self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age)
+    }
+
+    /// Balai Kota milik pemain ini.
+    pub(crate) fn cities(&self, owner: u8) -> impl Iterator<Item = usize> + '_ {
+        self.buildings.rows().filter(move |row| {
+            self.buildings.owner[*row] == owner && self.buildings.kind[*row] == BuildingKind::TownCenter
+        })
+    }
+
+    /// Radius wilayah dalam petak (`EKO-16`).
+    #[must_use]
+    pub fn territory_radius(&self, owner: u8) -> i32 {
+        let rules = &self.tables.data.rules;
+        rules.territory_radius + rules.territory_per_age * (i32::from(self.players[usize::from(owner)].age) - 1)
+    }
+
+    /// Posisi ini ada di wilayah pemain.
+    pub(crate) fn in_territory(&self, owner: u8, (x, y): (i32, i32)) -> bool {
+        let radius = self.territory_radius(owner) * TILE;
+        self.cities(owner).any(|row| {
+            let shape = self.buildings.shape_of(row);
+            crate::avoid::length(shape.x - x, shape.y - y) <= radius
+        })
+    }
+
+    /// Deposit yang akan dikerjakan bangunan ini kalau berdiri di sana: yang paling dekat.
+    pub(crate) fn deposit_for(&self, kind: BuildingKind, corner: (i32, i32)) -> Option<Deposit> {
+        let def = self.tables.building(kind);
+        let Source::Deposits(wanted) = &def.source else { return None };
+        self.deposit_cells(corner, def.size)
+            .filter_map(|(distance, cell)| {
+                let (deposit, amount) = self.map.deposit_at(cell)?;
+                (amount > 0 && wanted.contains(&deposit)).then_some((distance, cell, deposit))
+            })
+            .min_by_key(|(distance, cell, _)| (*distance, *cell))
+            .map(|(_, _, deposit)| deposit)
+    }
+
+    /// Petak dalam jangkauan pengumpul, dengan jarak kuadratnya dari tengah bangunan.
+    pub(crate) fn deposit_cells(&self, corner: (i32, i32), size: u8) -> impl Iterator<Item = (i32, u32)> + '_ {
+        let half = i32::from(size) / 2;
+        let center = (corner.0 + half, corner.1 + half);
+        self.map.disc(center, self.tables.data.rules.gather_radius + half).map(move |cell| {
+            let (x, y) = self.map.cell_xy(cell);
+            ((x - center.0).pow(2) + (y - center.1).pow(2), cell)
+        })
+    }
+
+    /// Apakah pemain boleh mendirikan bangunan ini di sini. Biaya tidak diperiksa.
+    #[must_use]
+    pub fn can_place(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
+        let Some(player) = self.players.get(usize::from(owner)) else { return false };
+        let def = self.tables.building(kind);
+        if !def.offered || def.age > player.age || player.defeated {
+            return false;
+        }
+        let half = i32::from(def.size) * TILE / 2;
+        self.site_is_clear(owner, kind, x, y)
+            && self.in_territory(owner, (x * TILE + half, y * TILE + half))
+            && footprint((x, y), def.size)
+                .all(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.fog.explored(owner, cell)))
+            && (!matches!(def.source, Source::Deposits(_)) || self.deposit_for(kind, (x, y)).is_some())
+    }
+
+    fn site_is_clear(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
+        let def = self.tables.building(kind);
+        let ground = footprint((x, y), def.size).all(|(x, y)| {
+            self.map.cell(x, y).is_some_and(|cell| {
+                let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
+                let suits = terrain.is_some_and(|terrain| match def.source {
+                    Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
+                    _ => terrain.buildable,
+                });
+                suits
+                    && self.map.building_at(cell).is_none()
+                    && self.map.deposit_at(cell).is_none()
+                    && self.map.is_free(cell)
+            })
+        });
+        let inside = |row: usize| {
+            let (ux, uy) = (self.units.x[row] / TILE, self.units.y[row] / TILE);
+            (x..x + i32::from(def.size)).contains(&ux) && (y..y + i32::from(def.size)).contains(&uy)
+        };
+        ground && (def.is_open() || !self.units.rows().any(|row| self.units.owner[row] != owner && inside(row)))
+    }
+
+    /// Meletakkan bangunan tanpa memeriksa aturan. `done` untuk bangunan awal pertandingan.
+    pub fn place_building(&mut self, owner: u8, kind: BuildingKind, x: i32, y: i32, done: bool) -> Option<EntityId> {
+        let (size, open, seconds) = {
+            let def = self.tables.building(kind);
+            (def.size, def.is_open(), def.build_seconds)
+        };
+        let cells: Vec<u32> = footprint((x, y), size).map(|(x, y)| self.map.cell(x, y)).collect::<Option<_>>()?;
+        let deposit = self.deposit_for(kind, (x, y));
+        let row = self.buildings.insert(kind, owner, (x, y), size)?;
+        if self.building_queues.len() <= row {
+            self.building_queues.resize(row + 1, Vec::new());
+        }
+        self.building_queues[row].clear();
+        let id = self.buildings.id(row);
+        self.buildings.deposit[row] = deposit;
+        let full = self.building_max_hp(row);
+        (self.buildings.hp[row], self.buildings.work[row]) = if done { (full, seconds * 1000) } else { (full / 10, 0) };
+        self.buildings.seen[row] = 1 << owner;
+        for cell in &cells {
+            self.map.set_building(*cell, id.0, !open);
+        }
+        if !open {
+            self.clear_site(row);
+        }
+        if done {
+            self.finish_building(row);
+        }
+        Some(id)
+    }
+
+    /// Unit yang berdiri di tapak bangunan baru dipindahkan ke tepinya.
+    fn clear_site(&mut self, building: usize) {
+        let shape = self.buildings.shape_of(building);
+        for row in 0..self.units.len() {
+            let here = (self.units.x[row], self.units.y[row]);
+            if !self.units.alive[row] || shape.nearest_point(here) != here {
+                continue;
+            }
+            let cell = self.map.cell_at(here.0, here.1).and_then(|cell| self.open_cell_near(cell, here));
+            if let Some(cell) = cell {
+                (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
+            }
+        }
+    }
+
+    /// Bangunan selesai. Kelas unit yang baru pertama kali bisa dilatih langsung memakai lini zaman ini.
+    pub(crate) fn finish_building(&mut self, row: usize) {
+        self.buildings.done[row] = true;
+        let owner = usize::from(self.buildings.owner[row]);
+        let age = self.players[owner].age;
+        for class in self.tables.building(self.buildings.kind[row]).trains.clone() {
+            let line = self.tables.data.unit_in_line(class, age);
+            if let Some(kind) = line.filter(|_| class.has_line() && self.players[owner].lines[class as usize] == 0) {
+                self.players[owner].lines[class as usize] = self.tables.kinds[usize::from(kind)].age;
+            }
+        }
+    }
+
+    pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
+        let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
+        self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
+        if self.buildings.hp[row] > 0 || self.buildings.kind[row] == BuildingKind::TownCenter {
+            // Kota ber-HP 0 menunggu direbut (`EKO-19`).
+            return;
+        }
+        let def = self.tables.building(self.buildings.kind[row]);
+        let value = def.cost.total();
+        self.loot(row, attacker);
+        if let Some(by) = by {
+            self.reward(by, value);
+        }
+        self.remove_building(row);
+    }
+
+    pub(crate) fn remove_building(&mut self, row: usize) {
+        let id = self.buildings.id(row).0;
+        for (x, y) in self.buildings.footprint(row) {
+            if let Some(cell) = self.map.cell(x, y) {
+                self.map.set_building(cell, NO_BUILDING, false);
+            }
+        }
+        let shape = self.buildings.shape_of(row);
+        self.events.push(Event::Collapse {
+            at: (shape.x, shape.y),
+            kind: self.buildings.kind[row],
+            owner: self.buildings.owner[row],
+        });
+        // Biaya pekerjaan yang belum selesai tidak dikembalikan.
+        self.building_queues[row].clear();
+        self.buildings.remove(row);
+        for unit in 0..self.units.len() {
+            if self.units.alive[unit] && self.units.site[unit] == id {
+                self.next_step(unit);
+            }
+            if self.units.target[unit] == id {
+                self.units.target[unit] = NONE;
+            }
+        }
+    }
+}

@@ -1,93 +1,220 @@
-use crate::avoid::{Grid, length, resize};
-use crate::units::{NO_GOAL, Units};
+use crate::avoid::Grid;
+use crate::buildings::{Buildings, Job};
+use crate::fog::Fog;
+use crate::hash::Hasher;
+use crate::players::Player;
+use crate::tables::Tables;
+use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
-use kala_data::{
-    Command, EntityId, GameData, PlayerCommand, Scenario, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE,
-    UnitClass,
-};
-use xxhash_rust::xxh3::Xxh3;
+use kala_data::{BuildingKind, EntityId, GameData, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, UnitClass};
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
 const HASH_EVERY: u32 = 10;
-/// Unit berhenti kalau selama ini tidak bisa lebih dekat ke tempat berdirinya.
-const GIVE_UP_TICKS: u16 = 40;
-/// Perpindahan terjauh dalam satu tick. Kurang dari satu petak, jadi rintangan tidak terlompati.
-const MAX_STEP: i32 = TILE - 1;
 
-/// Angka gerak satu kelas dalam satuan simulasi.
-#[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct Motion {
-    /// Satuan per tick.
-    pub speed: i32,
-    pub radius: i32,
+/// Kejadian selama satu tick. Hanya untuk tampilan dan bot, tidak memengaruhi simulasi.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Event {
+    Shot {
+        from: (i32, i32),
+        to: (i32, i32),
+        heavy: bool,
+    },
+    /// Unit gugur di sini.
+    Fell {
+        at: (i32, i32),
+        kind: u8,
+        owner: u8,
+        face: (i8, i8),
+    },
+    Collapse {
+        at: (i32, i32),
+        kind: BuildingKind,
+        owner: u8,
+    },
+    /// Isi petak ini habis.
+    Ground {
+        cell: u32,
+    },
+    Researched {
+        player: u8,
+        tech: u8,
+    },
+    Upgraded {
+        player: u8,
+        unit: u8,
+    },
+    Advanced {
+        player: u8,
+        age: u8,
+    },
+    Captured {
+        by: u8,
+        from: u8,
+    },
+    Defeated {
+        player: u8,
+    },
+    Won {
+        player: u8,
+    },
 }
 
 /// Seluruh keadaan satu pertandingan.
 #[derive(Debug, Clone)]
 pub struct World {
-    tick: u32,
-    rng: Pcg32,
-    map: Map,
-    motion: [Motion; 8],
-    units: Units,
-    pending: Vec<PlayerCommand>,
-    last_hash: (u32, u64),
-    flow: FlowCache,
+    pub(crate) tick: u32,
+    pub(crate) rng: Pcg32,
+    pub(crate) map: Map,
+    pub(crate) tables: Tables,
+    pub(crate) players: Vec<Player>,
+    pub(crate) units: Units,
+    pub(crate) unit_queues: Queues,
+    pub(crate) buildings: Buildings,
+    pub(crate) building_queues: Vec<Vec<Job>>,
+    pub(crate) fog: Fog,
+    /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
+    pub(crate) contest: bool,
+    pub(crate) winner: Option<u8>,
+    pub(crate) pending: Vec<PlayerCommand>,
+    pub(crate) last_hash: (u32, u64),
+    pub(crate) flow: FlowCache,
+    pub(crate) events: Vec<Event>,
+    /// Pekerja yang sedang bekerja di tiap bangunan, dihitung ulang tiap tick.
+    pub(crate) crew: Vec<u8>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
-    grid: Grid,
-    next: Vec<(i32, i32)>,
-    cells: Vec<u32>,
+    pub(crate) grid: Grid,
+    pub(crate) next: Vec<(i32, i32)>,
+    pub(crate) arrived: Vec<u32>,
+    pub(crate) dying: Vec<u32>,
+    pub(crate) scratch: Vec<u32>,
+    pub(crate) cells: Vec<u32>,
 }
 
 impl World {
-    /// Peta acak dengan kerumunan unit pemain 0 di tengahnya. Satu dari lima unit adalah CAV.
     #[must_use]
     pub fn new(data: &GameData, scenario: &Scenario) -> Self {
-        let mut rng = Pcg32::new(scenario.seed, 1);
-        let map = Map::generate(scenario.map_size.clamp(16, 256), &mut rng);
-        let mut world = Self::with_map(data, scenario.seed, map);
-        world.rng = rng;
-        let mut cells = Vec::new();
-        world.flow.nearest_cells(&world.map, world.map.center_cell(), scenario.units as usize, &mut cells);
-        for (index, cell) in cells.into_iter().enumerate() {
-            let (x, y) = world.map.cell_center(cell);
-            let class = if index % 5 == 4 { UnitClass::Cav } else { UnitClass::Inf };
-            world.spawn(class, 0, x, y);
-        }
+        let mut world = match *scenario {
+            Scenario::Crowd { seed, map_size, units } => Self::crowd(data, seed, map_size, units),
+            Scenario::Battle { seed, map_size, units, players } => Self::battle(data, seed, map_size, units, players),
+            Scenario::Match { seed, size, kind, players } => Self::start_match(data, seed, size, kind, players),
+        };
+        world.census();
         world.last_hash = (0, world.state_hash());
         world
     }
 
-    #[must_use]
-    pub fn with_map(data: &GameData, seed: u64, map: Map) -> Self {
-        let mut motion = [Motion::default(); 8];
-        for stats in &data.classes {
-            motion[stats.class as usize] = Motion {
-                speed: rounded(stats.speed, 1000 * TICKS_PER_SECOND.cast_signed()),
-                radius: rounded(stats.radius, 1000),
-            };
+    /// Kerumunan unit pemain 0 di tengah peta acak. Satu dari lima unit adalah CAV.
+    fn crowd(data: &GameData, seed: u64, map_size: u16, units: u32) -> Self {
+        let mut rng = Pcg32::new(seed, 1);
+        let map = Map::scattered(map_size.clamp(16, 256), &mut rng);
+        let mut world = Self::with_map(data, seed, map, 1);
+        world.rng = rng;
+        world.gather_crowd(0, world.map.center_cell(), units, &[UnitClass::Inf, UnitClass::Cav]);
+        world
+    }
+
+    /// Pasukan campuran semua pemain yang langsung bertemu di tengah, untuk mengukur beban tempur.
+    fn battle(data: &GameData, seed: u64, map_size: u16, units: u32, players: u8) -> Self {
+        let mut rng = Pcg32::new(seed, 1);
+        let map = Map::scattered(map_size.clamp(64, 256), &mut rng);
+        let mut world = Self::with_map(data, seed, map, players.clamp(2, 8));
+        world.rng = rng;
+        world.fog = Fog::new(world.map.size(), world.players.len());
+        let side = i32::from(world.map.size());
+        for player in 0..world.players.len() {
+            let turn = if world.players.len() == 2 { player * 2 } else { player };
+            let (dx, dy) = crate::generate::direction(turn);
+            let at = |way: i32| side / 2 + way * side * 3 / 8 / 1000;
+            let start = world.map.cell(at(dx), at(dy)).and_then(|cell| world.map.nearest_free(cell));
+            let classes =
+                [UnitClass::Inf, UnitClass::Rng, UnitClass::Acv, UnitClass::Inf, UnitClass::Cav, UnitClass::Sge];
+            let before = world.units.len();
+            world.gather_crowd(player as u8, start.unwrap_or(0), units, &classes);
+            let rows: Vec<usize> = (before..world.units.len()).collect();
+            world.order_move(&rows, (side * TILE / 2, side * TILE / 2), Task::AttackMove, false);
         }
-        Self {
-            tick: 0,
-            rng: Pcg32::new(seed, 1),
-            map,
-            motion,
-            units: Units::default(),
-            pending: Vec::new(),
-            last_hash: (0, 0),
-            flow: FlowCache::default(),
-            grid: Grid::default(),
-            next: Vec::new(),
-            cells: Vec::new(),
+        (0..world.players.len()).for_each(|player| world.reveal(player));
+        world
+    }
+
+    /// Unit zaman tertinggi yang terbuka, berselang-seling menurut kelas. INF empat kali lebih banyak
+    /// kalau hanya ada dua kelas, sama seperti kerumunan di M0.
+    fn gather_crowd(&mut self, owner: u8, start: u32, count: u32, classes: &[UnitClass]) {
+        let mut cells = Vec::new();
+        self.flow.nearest_cells(&self.map, start, count as usize, &mut cells);
+        for (index, cell) in cells.into_iter().enumerate() {
+            let (x, y) = self.map.cell_center(cell);
+            let class =
+                if classes.len() == 2 { classes[usize::from(index % 5 == 4)] } else { classes[index % classes.len()] };
+            if let Some(kind) = self.tables.data.unit_in_line(class, self.tables.data.max_age) {
+                self.spawn(kind, owner, x, y);
+            }
         }
     }
 
-    pub fn spawn(&mut self, class: UnitClass, owner: u8, x: i32, y: i32) -> Option<EntityId> {
-        if self.map.is_free_at(x, y) { self.units.spawn(class, owner, x, y) } else { None }
+    /// Dunia kosong di peta ini, tanpa kabut dan tanpa pemenang.
+    #[must_use]
+    pub fn with_map(data: &GameData, seed: u64, map: Map, players: u8) -> Self {
+        let tables = Tables::new(data);
+        let mut flow = FlowCache::default();
+        flow.sync(&map);
+        Self {
+            tick: 0,
+            rng: Pcg32::new(seed, 1),
+            players: vec![Player::new(&tables); players.into()],
+            tables,
+            units: Units::default(),
+            unit_queues: Queues::new(),
+            buildings: Buildings::default(),
+            building_queues: Vec::new(),
+            fog: Fog::default(),
+            contest: false,
+            winner: None,
+            pending: Vec::new(),
+            last_hash: (0, 0),
+            flow,
+            events: Vec::new(),
+            crew: Vec::new(),
+            grid: Grid::default(),
+            next: Vec::new(),
+            arrived: Vec::new(),
+            dying: Vec::new(),
+            scratch: Vec::new(),
+            cells: Vec::new(),
+            map,
+        }
+    }
+
+    pub fn spawn(&mut self, kind: u8, owner: u8, x: i32, y: i32) -> Option<EntityId> {
+        let hp = self.players.get(usize::from(owner))?.fighters.get(usize::from(kind))?.hp[0];
+        if !self.map.is_free_at(x, y) {
+            return None;
+        }
+        let id = self.units.spawn(kind, owner, x, y, hp)?;
+        let row = id.slot() as usize;
+        if self.unit_queues.len() <= row {
+            self.unit_queues.resize(row + 1, Vec::new());
+        }
+        self.unit_queues[row].clear();
+        Some(id)
     }
 
     pub fn despawn(&mut self, id: EntityId) -> bool {
         self.units.despawn(id)
+    }
+
+    pub(crate) fn remove_unit(&mut self, row: usize, fell: bool) {
+        if fell {
+            self.events.push(Event::Fell {
+                at: (self.units.x[row], self.units.y[row]),
+                kind: self.units.kind[row],
+                owner: self.units.owner[row],
+                face: (self.units.face_x[row], self.units.face_y[row]),
+            });
+        }
+        self.unit_queues[row].clear();
+        let id = self.units.id(row);
+        self.units.despawn(id);
     }
 
     /// Menjadwalkan perintah. Perintah untuk tick yang sudah lewat diabaikan.
@@ -100,11 +227,50 @@ impl World {
     /// Memajukan simulasi satu tick dengan urutan §12.4.
     pub fn step(&mut self) {
         self.tick += 1;
+        self.events.clear();
         self.apply_commands();
+        self.census();
+        let every_second = self.tick.is_multiple_of(TICKS_PER_SECOND);
+        if every_second {
+            self.run_economy();
+        }
+        self.run_production();
+        if every_second {
+            self.refit_units();
+        }
+        self.update_fog();
+        self.grid.rebuild(&self.units, self.map.size());
+        if every_second {
+            self.heal_units();
+        }
+        self.find_targets();
+        self.attack();
+        self.buildings_attack();
+        self.end_attacks();
         self.move_units();
+        self.capture_cities();
+        self.bury();
+        self.check_victory();
         if self.tick.is_multiple_of(HASH_EVERY) {
             self.last_hash = (self.tick, self.state_hash());
         }
+    }
+
+    /// Perintah serang selesai setelah sasarannya hilang. Unit lain kembali ke tugasnya.
+    fn end_attacks(&mut self) {
+        for row in 0..self.units.len() {
+            if self.units.alive[row]
+                && self.units.task[row] == Task::Attack
+                && self.shape(self.units.site[row]).is_none_or(|_| self.is_spent(self.units.site[row]))
+            {
+                self.next_step(row);
+            }
+        }
+    }
+
+    /// Kota ber-HP 0 tidak perlu diserang lagi.
+    fn is_spent(&self, id: u32) -> bool {
+        self.buildings.row(EntityId(id)).is_some_and(|row| self.buildings.hp[row] <= 0)
     }
 
     #[must_use]
@@ -118,18 +284,137 @@ impl World {
     }
 
     #[must_use]
+    pub const fn data(&self) -> &GameData {
+        &self.tables.data
+    }
+
+    #[must_use]
+    pub fn player(&self, player: u8) -> &Player {
+        &self.players[usize::from(player)]
+    }
+
+    #[must_use]
+    pub fn player_count(&self) -> u8 {
+        self.players.len() as u8
+    }
+
+    #[must_use]
+    pub const fn winner(&self) -> Option<u8> {
+        self.winner
+    }
+
+    #[must_use]
+    pub fn events(&self) -> &[Event] {
+        &self.events
+    }
+
+    /// Titik tengah kota pertama pemain ini.
+    #[must_use]
+    pub fn city_center(&self, player: u8) -> Option<(i32, i32)> {
+        self.cities(player).next().map(|row| self.buildings.shape_of(row)).map(|shape| (shape.x, shape.y))
+    }
+
+    #[must_use]
     pub fn position(&self, id: EntityId) -> Option<(i32, i32)> {
         self.units.row(id).map(|row| (self.units.x[row], self.units.y[row]))
     }
 
     #[must_use]
+    pub fn hit_points(&self, id: EntityId) -> Option<i32> {
+        if id.is_building() {
+            self.buildings.row(id).map(|row| self.buildings.hp[row])
+        } else {
+            self.units.row(id).map(|row| self.units.hp[row])
+        }
+    }
+
+    #[must_use]
     pub fn is_moving(&self, id: EntityId) -> bool {
-        self.units.row(id).is_some_and(|row| self.units.goal[row] != NO_GOAL)
+        self.units.row(id).is_some_and(|row| self.units.goal[row] != crate::units::NO_GOAL)
     }
 
     #[must_use]
     pub fn ids(&self) -> Vec<EntityId> {
         self.units.rows().map(|row| self.units.id(row)).collect()
+    }
+
+    /// Nomor jenis unit ini di data.
+    #[must_use]
+    pub fn kind_of(&self, id: EntityId) -> Option<u8> {
+        self.units.row(id).map(|row| self.units.kind[row])
+    }
+
+    /// Bangunan milik pemain ini, semua jenis kalau `kind` kosong.
+    #[must_use]
+    pub fn building_ids(&self, player: u8, kind: Option<BuildingKind>) -> Vec<EntityId> {
+        let own = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player);
+        own.filter(|row| kind.is_none_or(|kind| self.buildings.kind[*row] == kind))
+            .map(|row| self.buildings.id(row))
+            .collect()
+    }
+
+    #[must_use]
+    pub fn is_finished(&self, building: EntityId) -> bool {
+        self.buildings.row(building).is_some_and(|row| self.buildings.done[row])
+    }
+
+    /// Pekerja yang tidak punya tugas.
+    #[must_use]
+    pub fn idle_workers(&self, player: u8) -> Vec<EntityId> {
+        let own = self.units.rows().filter(|row| self.units.owner[*row] == player && self.is_worker(*row));
+        own.filter(|row| self.units.task[*row] == Task::Idle).map(|row| self.units.id(row)).collect()
+    }
+
+    /// Menyiapkan keadaan untuk test dan laga uji: aturan menang dan kalah mulai berlaku.
+    pub const fn start_contest(&mut self) {
+        self.contest = true;
+    }
+
+    /// Menambah stok seorang pemain. Untuk test dan laga uji.
+    pub fn grant(&mut self, player: u8, stock: &kala_data::Cost) {
+        self.players[usize::from(player)].receive(stock);
+    }
+
+    /// Menaikkan pemain ke zaman ini. Untuk test dan laga uji.
+    pub fn set_age(&mut self, player: u8, age: u8) {
+        while self.players[usize::from(player)].age < age.min(self.tables.data.max_age) {
+            self.advance_age(player);
+        }
+    }
+
+    /// Memberi riset tanpa biaya. Untuk test dan laga uji.
+    pub fn learn(&mut self, player: u8, tech: u8) {
+        self.players[usize::from(player)].techs |= 1 << tech;
+        self.refresh_fighters(player.into());
+    }
+
+    /// Mengurangi HP bangunan tanpa penyerang. Untuk test dan laga uji.
+    pub fn hurt_building(&mut self, id: EntityId, hit: i32) {
+        self.damage_building(id.0, hit, 0, None);
+    }
+
+    /// Mengurangi HP unit tanpa penyerang. Untuk test dan laga uji.
+    pub fn hurt_unit(&mut self, id: EntityId, hit: i32) {
+        if let Some(row) = self.units.row(id) {
+            self.units.hp[row] = (self.units.hp[row] - hit).max(1);
+        }
+    }
+
+    pub fn enable_fog(&mut self) {
+        self.fog = Fog::new(self.map.size(), self.players.len());
+    }
+
+    /// HP, serangan, dan armor satu jenis unit milik pemain ini, tanpa pangkat veteran.
+    #[must_use]
+    pub fn fighting_numbers(&self, player: u8, kind: u8) -> (i32, i32, i32) {
+        let fighter = &self.players[usize::from(player)].fighters[usize::from(kind)];
+        (fighter.hp[0], fighter.attack[0], fighter.armor)
+    }
+
+    /// Tingkat veteran (`TMP-5`).
+    #[must_use]
+    pub fn rank_of(&self, id: EntityId) -> Option<u8> {
+        self.units.row(id).map(|row| self.units.rank[row])
     }
 
     /// Jumlah flow field yang pernah dibuat.
@@ -140,162 +425,29 @@ impl World {
 
     #[must_use]
     pub fn state_hash(&self) -> u64 {
-        let mut hasher = Xxh3::new();
-        hasher.update(&self.tick.to_le_bytes());
-        for part in self.rng.parts() {
-            hasher.update(&part.to_le_bytes());
-        }
+        let mut hasher = Hasher::new();
+        hasher.word(self.tick);
+        self.rng.parts().into_iter().for_each(|part| hasher.wide(part));
+        hasher.word(self.winner.map_or(0, |player| u32::from(player) + 1));
+        self.players.iter().for_each(|player| player.hash_into(&mut hasher));
         self.units.hash_into(&mut hasher);
-        hasher.digest()
-    }
-
-    pub fn write_snapshot(&self, out: &mut Vec<u8>) {
-        let units = &self.units;
-        let (hash_tick, hash) = self.last_hash;
-        let count = units.rows().count() as u32;
-        let mut writer = SnapshotWriter::begin(out, SnapshotHeader { tick: self.tick, count, hash_tick, hash });
-        writer.ids(units.rows().map(|row| units.id(row).0));
-        writer.positions(units.rows().map(|row| units.x[row]));
-        writer.positions(units.rows().map(|row| units.y[row]));
-        writer
-            .looks(units.rows().map(|row| (units.class[row], units.owner[row], units.face_x[row], units.face_y[row])));
-    }
-
-    fn apply_commands(&mut self) {
-        if self.pending.iter().all(|command| command.tick != self.tick) {
-            return;
-        }
-        let mut due: Vec<_> = self.pending.extract_if(.., |command| command.tick == self.tick).collect();
-        due.sort_by_key(PlayerCommand::order_key);
-        for PlayerCommand { player, command, .. } in due {
-            match command {
-                Command::Move { units, x, y } => self.order_move(player, units, x, y),
+        for queue in &self.unit_queues {
+            hasher.word(queue.len() as u32);
+            for step in queue {
+                hasher.word(step.task as u32);
+                hasher.word(step.site);
+                hasher.word(step.goal);
+                hasher.word(step.slot.0.cast_unsigned());
+                hasher.word(step.slot.1.cast_unsigned());
             }
         }
+        self.buildings.hash_into(&mut hasher);
+        for queue in &self.building_queues {
+            hasher.word(queue.len() as u32);
+            queue.iter().for_each(|job| hasher.word(job.ticks));
+        }
+        self.map.hash_into(&mut hasher);
+        self.fog.hash_into(&mut hasher);
+        hasher.finish()
     }
-
-    fn order_move(&mut self, player: u8, mut ids: Vec<EntityId>, x: i32, y: i32) {
-        let Some(goal) = self.map.cell_at(x, y).and_then(|cell| self.map.nearest_free(cell)) else { return };
-        ids.sort_unstable();
-        ids.dedup();
-        let mut rows: Vec<usize> = ids
-            .into_iter()
-            .filter_map(|id| self.units.row(id))
-            .filter(|row| self.units.owner[*row] == player)
-            .collect();
-        self.flow.nearest_cells(&self.map, goal, rows.len(), &mut self.cells);
-        if self.cells.is_empty() {
-            return;
-        }
-        let (goal_x, goal_y) = self.map.cell_center(goal);
-        let farthest = self.cells.iter().map(|cell| {
-            let (x, y) = self.map.cell_center(*cell);
-            length(x - goal_x, y - goal_y)
-        });
-        let near = farthest.max().unwrap_or(0) + 2 * TILE;
-
-        // Tempat berdiri dibagi baris demi baris menurut posisi sekarang, jadi unit yang di kiri tetap
-        // di kiri dan jarang saling memotong jalan. Nomor petak sudah terurut menurut baris.
-        self.cells.sort_unstable();
-        let units = &mut self.units;
-        rows.sort_unstable_by_key(|row| (units.y[*row], *row));
-        let size = u32::from(self.map.size());
-        let mut remaining = &mut rows[..];
-        for line in self.cells.chunk_by(|a, b| a / size == b / size) {
-            let (now, rest) = remaining.split_at_mut(line.len().min(remaining.len()));
-            now.sort_unstable_by_key(|row| (units.x[*row], *row));
-            for (&row, &cell) in now.iter().zip(line) {
-                units.goal[row] = goal;
-                (units.slot_x[row], units.slot_y[row]) = self.map.cell_center(cell);
-                units.near[row] = near;
-                units.best[row] = i32::MAX;
-                units.stall[row] = 0;
-            }
-            remaining = rest;
-        }
-    }
-
-    fn move_units(&mut self) {
-        let Self { map, motion, units, flow, grid, next, .. } = self;
-        grid.rebuild(units, map.size());
-        next.clear();
-        for row in 0..units.len() {
-            let here = (units.x[row], units.y[row]);
-            if !units.alive[row] {
-                next.push(here);
-                continue;
-            }
-            let speed = motion[units.class[row] as usize].speed;
-            let walk = steer(map, flow, units, row, speed);
-            if walk != (0, 0) {
-                let (face_x, face_y) = resize(walk, length(walk.0, walk.1), 127);
-                (units.face_x[row], units.face_y[row]) = (face_x as i8, face_y as i8);
-            }
-            let push = grid.push(units, motion, row);
-            let mut step = (walk.0 + push.0, walk.1 + push.1);
-            // Desakan kerumunan boleh mempercepat unit, tetapi hanya sedikit.
-            let limit = (speed + speed / 2).min(MAX_STEP);
-            let size = length(step.0, step.1);
-            if size > limit {
-                step = resize(step, size, limit);
-            }
-            next.push(slide(map, here, step));
-        }
-        for (row, (x, y)) in next.iter().copied().enumerate() {
-            (units.x[row], units.y[row]) = (x, y);
-        }
-    }
-}
-
-/// Pembagian dengan pembulatan setengah ke atas, untuk satuan `value / divisor` petak.
-const fn rounded(value: i32, divisor: i32) -> i32 {
-    ((value as i64 * TILE as i64 + divisor as i64 / 2) / divisor as i64) as i32
-}
-
-/// Langkah yang diinginkan unit untuk tick ini, sebelum desakan dari unit lain.
-fn steer(map: &Map, flow: &mut FlowCache, units: &mut Units, row: usize, speed: i32) -> (i32, i32) {
-    let goal = units.goal[row];
-    if goal == NO_GOAL {
-        return (0, 0);
-    }
-    let (x, y) = (units.x[row], units.y[row]);
-    let toward = |(tx, ty): (i32, i32)| {
-        let way = (tx - x, ty - y);
-        let distance = length(way.0, way.1);
-        if distance <= speed { way } else { resize(way, distance, speed) }
-    };
-    let (goal_x, goal_y) = map.cell_center(goal);
-    if length(goal_x - x, goal_y - y) <= units.near[row] {
-        let slot = (units.slot_x[row], units.slot_y[row]);
-        let distance = length(slot.0 - x, slot.1 - y);
-        if distance <= speed / 2 {
-            units.stop(row);
-            return (slot.0 - x, slot.1 - y);
-        }
-        if distance < units.best[row] {
-            units.best[row] = distance;
-            units.stall[row] = 0;
-        } else {
-            units.stall[row] += 1;
-            if units.stall[row] >= GIVE_UP_TICKS {
-                units.stop(row);
-                return (0, 0);
-            }
-        }
-        let walk = toward(slot);
-        if map.is_free_at(x + walk.0, y + walk.1) {
-            return walk;
-        }
-    }
-    let Some(cell) = map.cell_at(x, y) else { return (0, 0) };
-    let field = flow.ensure(map, goal);
-    match flow.heading(field, map, cell) {
-        Some(target) => toward(map.cell_center(target)),
-        None => (0, 0),
-    }
-}
-
-/// Memindahkan unit tanpa memasuki rintangan. Kalau terhalang, unit menyusuri tepinya.
-fn slide(map: &Map, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> (i32, i32) {
-    [(x + dx, y + dy), (x + dx, y), (x, y + dy)].into_iter().find(|(x, y)| map.is_free_at(*x, *y)).unwrap_or((x, y))
 }

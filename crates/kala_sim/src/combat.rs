@@ -1,0 +1,335 @@
+//! Memilih sasaran, menyerang, dan gugur (§5).
+
+use crate::avoid::length;
+use crate::tables::{damage, units_of};
+use crate::units::{NONE, Task};
+use crate::world::{Event, World};
+use kala_data::{EntityId, Stance, TILE};
+
+/// Sasaran dicari oleh seperempat unit tiap tick (§12.4).
+const TARGET_TURNS: usize = 4;
+/// Kelonggaran supaya dua badan yang bersentuhan selalu terjangkau.
+const CONTACT: i32 = TILE / 16;
+/// Jangkauan lebih dari ini berarti penembak.
+pub(crate) const MELEE_RANGE: i32 = 2 * TILE;
+/// Sejauh ini dari tempat jaganya unit bertahan mau mengejar.
+const DEFEND_RANGE: i32 = 5 * TILE;
+
+/// Badan sasaran: kotak untuk bangunan, titik untuk unit.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Shape {
+    pub x: i32,
+    pub y: i32,
+    /// Setengah sisi bangunan, atau 0 untuk unit.
+    pub half: i32,
+    pub radius: i32,
+}
+
+impl Shape {
+    /// Titik terdekat di badan sasaran.
+    pub fn nearest_point(&self, (x, y): (i32, i32)) -> (i32, i32) {
+        (x.clamp(self.x - self.half, self.x + self.half), y.clamp(self.y - self.half, self.y + self.half))
+    }
+
+    pub fn distance(&self, from: (i32, i32)) -> i32 {
+        let point = self.nearest_point(from);
+        length(point.0 - from.0, point.1 - from.1)
+    }
+}
+
+impl World {
+    pub(crate) fn shape(&self, id: u32) -> Option<Shape> {
+        let id = EntityId(id);
+        if id.is_building() {
+            return self.buildings.shape(id);
+        }
+        let row = self.units.row(id).filter(|row| self.units.hp[*row] > 0)?;
+        let radius = self.tables.kinds[usize::from(self.units.kind[row])].radius;
+        Some(Shape { x: self.units.x[row], y: self.units.y[row], half: 0, radius })
+    }
+
+    /// Jarak antarpusat yang cukup untuk menyerang. Dua badan yang bersentuhan selalu cukup.
+    pub(crate) fn reach(&self, row: usize, target: &Shape) -> i32 {
+        let kind = usize::from(self.units.kind[row]);
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[kind];
+        fighter.range.max(self.tables.kinds[kind].radius + target.radius + CONTACT)
+    }
+
+    pub(crate) fn owner_of(&self, id: u32) -> Option<u8> {
+        let id = EntityId(id);
+        if id.is_building() {
+            self.buildings.row(id).map(|row| self.buildings.owner[row])
+        } else {
+            self.units.row(id).map(|row| self.units.owner[row])
+        }
+    }
+
+    /// Langkah 5 §12.4: seperempat unit memilih musuh terdekat yang terlihat.
+    pub(crate) fn find_targets(&mut self) {
+        for row in (self.tick as usize % TARGET_TURNS..self.units.len()).step_by(TARGET_TURNS) {
+            if !self.units.alive[row] {
+                continue;
+            }
+            let owner = self.units.owner[row];
+            let fighter = &self.players[usize::from(owner)].fighters[usize::from(self.units.kind[row])];
+            let (armed, sight) = (fighter.attack[0] > 0, fighter.sight * TILE);
+            let task = self.units.task[row];
+            let looks = match task {
+                Task::Idle => self.units.stance[row] != Stance::HoldFire,
+                Task::AttackMove => true,
+                Task::Move | Task::Attack | Task::Work => false,
+            };
+            if !armed || !looks {
+                continue;
+            }
+            let here = (self.units.x[row], self.units.y[row]);
+            let ranged = fighter.range > MELEE_RANGE;
+            if !ranged && self.in_reach(row) {
+                // Petarung jarak dekat menyelesaikan lawannya dulu.
+                continue;
+            }
+            let found = ranged.then(|| self.weakest_in_range(here, owner, fighter.range)).flatten();
+            let found = found.or_else(|| self.nearest_enemy(here, owner, sight));
+            let found = found.or_else(|| {
+                (task == Task::AttackMove).then(|| self.nearest_enemy_building(here, owner, sight)).flatten()
+            });
+            self.units.target[row] = found.filter(|id| self.may_pursue(row, *id)).unwrap_or(NONE);
+        }
+    }
+
+    /// Unit bertahan tidak meninggalkan tempat jaganya terlalu jauh.
+    fn may_pursue(&self, row: usize, id: u32) -> bool {
+        if self.units.stance[row] != Stance::Defensive || self.units.task[row] != Task::Idle {
+            return true;
+        }
+        let Some(shape) = self.shape(id) else { return false };
+        shape.distance((self.units.home_x[row], self.units.home_y[row])) <= DEFEND_RANGE + self.reach(row, &shape)
+    }
+
+    /// Sasaran unit itu masih terjangkau tanpa bergerak.
+    pub(crate) fn in_reach(&self, row: usize) -> bool {
+        let here = (self.units.x[row], self.units.y[row]);
+        self.units.target[row] != NONE
+            && self.shape(self.units.target[row]).is_some_and(|shape| shape.distance(here) <= self.reach(row, &shape))
+    }
+
+    /// Sasaran penembak: di jarak yang sama, musuh yang sudah terluka didahulukan. Pekerja dan
+    /// pendukung baru ditembak kalau tidak ada yang bersenjata.
+    fn weakest_in_range(&self, here: (i32, i32), owner: u8, range: i32) -> Option<u32> {
+        let units = &self.units;
+        let mut best: Option<(bool, i32, i32, u32)> = None;
+        self.grid.around(
+            here,
+            range,
+            |row| {
+                if units.owner[row] == owner || units.hp[row] <= 0 {
+                    return;
+                }
+                let distance = length(units.x[row] - here.0, units.y[row] - here.1);
+                if distance > range || !self.sees(owner, units.x[row], units.y[row]) {
+                    return;
+                }
+                let fighter = &self.players[usize::from(units.owner[row])].fighters[usize::from(units.kind[row])];
+                let key = (fighter.attack[0] == 0, distance / TILE, units.hp[row], units.id(row).0);
+                if best.is_none_or(|best| key < best) {
+                    best = Some(key);
+                }
+            },
+            |_| false,
+        );
+        best.map(|(.., id)| id)
+    }
+
+    /// Musuh terdekat yang bisa melawan, atau kalau tidak ada, musuh terdekat apa pun.
+    pub(crate) fn nearest_enemy(&self, here: (i32, i32), owner: u8, radius: i32) -> Option<u32> {
+        let units = &self.units;
+        let mut armed = (radius, NONE);
+        let mut other = (radius, NONE);
+        let best = std::cell::Cell::new(radius);
+        self.grid.around(
+            here,
+            radius,
+            |row| {
+                if units.owner[row] == owner || units.hp[row] <= 0 {
+                    return;
+                }
+                let distance = length(units.x[row] - here.0, units.y[row] - here.1);
+                let fighter = &self.players[usize::from(units.owner[row])].fighters[usize::from(units.kind[row])];
+                let slot = if fighter.attack[0] > 0 { &mut armed } else { &mut other };
+                // Jarak yang sama dimenangkan ID terkecil (`TEK-4`).
+                let better = distance < slot.0 || (distance == slot.0 && units.id(row).0 < slot.1);
+                if better && self.sees(owner, units.x[row], units.y[row]) {
+                    *slot = (distance, units.id(row).0);
+                    if fighter.attack[0] > 0 {
+                        best.set(distance);
+                    }
+                }
+            },
+            |covered| best.get() <= covered,
+        );
+        [armed.1, other.1].into_iter().find(|id| *id != NONE)
+    }
+
+    fn nearest_enemy_building(&self, here: (i32, i32), owner: u8, radius: i32) -> Option<u32> {
+        let near = self.buildings.rows().filter(|row| self.buildings.is_target(*row, owner));
+        let near = near.filter_map(|row| {
+            let id = self.buildings.id(row);
+            let shape = self.buildings.shape(id)?;
+            let distance = shape.distance(here);
+            (distance <= radius && self.sees(owner, shape.x, shape.y)).then_some((distance, id.0))
+        });
+        near.min().map(|(_, id)| id)
+    }
+
+    /// Langkah 6 §12.4. Kerusakan langsung berlaku; proyektil hanya digambar.
+    pub(crate) fn attack(&mut self) {
+        let count = self.units.len();
+        if count == 0 {
+            return;
+        }
+        // Titik mulainya berputar, jadi tidak ada pemain yang selalu menyerang lebih dulu.
+        let start = (u64::from(self.tick) * 7919 % count as u64) as usize;
+        for index in 0..count {
+            let row = (start + index) % count;
+            if !self.units.alive[row] || self.units.hp[row] <= 0 {
+                continue;
+            }
+            self.units.cooldown[row] = self.units.cooldown[row].saturating_sub(1);
+            let target = self.units.target[row];
+            if target == NONE {
+                continue;
+            }
+            let Some(shape) = self.shape(target) else {
+                self.units.target[row] = NONE;
+                continue;
+            };
+            let here = (self.units.x[row], self.units.y[row]);
+            if self.units.cooldown[row] == 0 && shape.distance(here) <= self.reach(row, &shape) {
+                self.strike(row, target, &shape);
+            }
+        }
+    }
+
+    fn strike(&mut self, row: usize, target: u32, shape: &Shape) {
+        let (owner, kind, rank) =
+            (self.units.owner[row], usize::from(self.units.kind[row]), usize::from(self.units.rank[row]));
+        let fighter = self.players[usize::from(owner)].fighters[kind];
+        let class = self.tables.kinds[kind].class as usize;
+        self.units.cooldown[row] = fighter.cooldown;
+        let point = shape.nearest_point((self.units.x[row], self.units.y[row]));
+        if fighter.range > MELEE_RANGE {
+            self.events.push(Event::Shot {
+                from: (self.units.x[row], self.units.y[row]),
+                to: point,
+                heavy: fighter.splash > 0,
+            });
+        }
+        let attack = fighter.attack[rank];
+        if EntityId(target).is_building() {
+            let hit = damage(attack, self.tables.versus_building[class], self.building_armor(target));
+            self.damage_building(target, hit, owner, Some(row));
+        } else if fighter.splash == 0 {
+            self.wound(target, attack, class, Some(row));
+        }
+        if fighter.splash > 0 {
+            let mut hit = std::mem::take(&mut self.scratch);
+            hit.clear();
+            self.grid.around(
+                (shape.x, shape.y),
+                fighter.splash,
+                |other| {
+                    let away = (self.units.x[other] - shape.x, self.units.y[other] - shape.y);
+                    if self.units.owner[other] != owner && length(away.0, away.1) <= fighter.splash {
+                        hit.push(self.units.id(other).0);
+                    }
+                },
+                |_| false,
+            );
+            hit.iter().for_each(|id| self.wound(*id, attack, class, Some(row)));
+            self.scratch = hit;
+        }
+    }
+
+    /// Melukai satu unit. `class` adalah kelas penyerang, untuk matriks §5.3.
+    pub(crate) fn wound(&mut self, id: u32, attack: i32, class: usize, by: Option<usize>) {
+        let Some(row) = self.units.row(EntityId(id)).filter(|row| self.units.hp[*row] > 0) else { return };
+        let kind = usize::from(self.units.kind[row]);
+        let owner = usize::from(self.units.owner[row]);
+        let armor = self.players[owner].fighters[kind].armor;
+        let hit = damage(attack, self.tables.matrix[class][self.tables.kinds[kind].class as usize], armor);
+        self.units.hp[row] -= hit;
+        if self.units.hp[row] > 0 {
+            self.answer(row, by);
+            return;
+        }
+        self.dying.push(row as u32);
+        if let Some(by) = by {
+            self.reward(by, self.tables.kinds[kind].value);
+        }
+    }
+
+    /// Unit yang diserang tanpa sedang bertugas membalas, walaupun penyerangnya di luar pandangannya.
+    fn answer(&mut self, row: usize, by: Option<usize>) {
+        let idle = self.units.task[row] == Task::Idle && self.units.target[row] == NONE;
+        if let Some(by) = by
+            && idle
+            && self.units.stance[row] == Stance::Aggressive
+            && self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].attack[0]
+                > 0
+        {
+            self.units.target[row] = self.units.id(by).0;
+        }
+    }
+
+    /// Veteran naik tingkat menurut nilai lawan yang dijatuhkan (`TMP-5`).
+    pub(crate) fn reward(&mut self, row: usize, value: i32) {
+        let kind = usize::from(self.units.kind[row]);
+        self.units.score[row] = self.units.score[row].saturating_add(value);
+        let own = self.tables.kinds[kind].value;
+        let kills = self.tables.data.rules.veteran_kills;
+        let rank = kills.iter().filter(|needed| self.units.score[row] >= **needed * own).count() as u8;
+        if rank > self.units.rank[row] {
+            let hp = self.players[usize::from(self.units.owner[row])].fighters[kind].hp;
+            self.units.hp[row] += hp[usize::from(rank)] - hp[usize::from(self.units.rank[row])];
+            self.units.rank[row] = rank;
+        }
+    }
+
+    /// Langkah 8 §12.4: unit yang gugur meninggalkan peta.
+    pub(crate) fn bury(&mut self) {
+        for row in std::mem::take(&mut self.dying) {
+            let row = row as usize;
+            if self.units.alive[row] {
+                self.remove_unit(row, true);
+            }
+        }
+    }
+
+    /// Menara dan Balai Kota menembak musuh terdekat dalam jangkauan.
+    pub(crate) fn buildings_attack(&mut self) {
+        for row in 0..self.buildings.len() {
+            if !self.buildings.alive[row] {
+                continue;
+            }
+            let Some(attack) = self.tables.building(self.buildings.kind[row]).attack else { continue };
+            self.buildings.cooldown[row] = self.buildings.cooldown[row].saturating_sub(1);
+            if self.buildings.cooldown[row] > 0 || !self.buildings.done[row] || self.buildings.hp[row] <= 0 {
+                continue;
+            }
+            let Some(shape) = self.buildings.shape(self.buildings.id(row)) else { continue };
+            let owner = self.buildings.owner[row];
+            let reach = units_of(attack.range) + shape.half;
+            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach) else {
+                // Tidak perlu mencari lagi tiap tick.
+                self.buildings.cooldown[row] = 3;
+                continue;
+            };
+            self.buildings.cooldown[row] = attack.cooldown as u16;
+            let Some(to) = self.shape(target) else { continue };
+            self.events.push(Event::Shot { from: (shape.x, shape.y), to: (to.x, to.y), heavy: false });
+            let power = self.tables.powered(attack.attack, self.players[usize::from(owner)].age);
+            // Serangan bangunan memakai pengganda 100 untuk semua sasaran.
+            self.wound(target, power, kala_data::UnitClass::Civ as usize, None);
+        }
+    }
+}

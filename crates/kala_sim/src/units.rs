@@ -1,75 +1,159 @@
-use kala_data::{EntityId, UnitClass};
-use xxhash_rust::xxh3::Xxh3;
+use crate::hash::{Hasher, Word};
+use kala_data::{EntityId, Formation, Stance};
 
 /// Unit tanpa tujuan.
 pub(crate) const NO_GOAL: u32 = u32::MAX;
+/// Tanpa sasaran, tempat kerja, atau entitas lain.
+pub(crate) const NONE: u32 = u32::MAX;
 
-/// Tabel unit, satu `Vec` per atribut (`TEK-6`). Nomor baris adalah nomor slot di `EntityId`.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct Units {
-    pub generation: Vec<u16>,
-    pub alive: Vec<bool>,
-    pub class: Vec<UnitClass>,
-    pub owner: Vec<u8>,
-    pub x: Vec<i32>,
-    pub y: Vec<i32>,
-    pub face_x: Vec<i8>,
-    pub face_y: Vec<i8>,
-    /// Petak tujuan bersama satu kelompok, atau `NO_GOAL`.
-    pub goal: Vec<u32>,
-    /// Tempat berdiri unit ini sendiri di sekitar tujuan.
-    pub slot_x: Vec<i32>,
-    pub slot_y: Vec<i32>,
-    /// Dalam jarak ini dari tujuan, unit langsung menuju tempat berdirinya.
-    pub near: Vec<i32>,
-    /// Jarak terdekat ke tempat berdiri yang pernah dicapai, dan berapa tick tanpa kemajuan.
-    pub best: Vec<i32>,
-    pub stall: Vec<u16>,
-    free: Vec<u32>,
+/// Apa yang sedang dikerjakan unit. Mengejar musuh bukan tugas sendiri: itu terjadi selama `target`
+/// terisi, lalu unit kembali ke tugasnya.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum Task {
+    #[default]
+    Idle,
+    /// Berjalan tanpa menghiraukan musuh.
+    Move,
+    /// Berjalan sambil menyerang musuh yang terlihat.
+    AttackMove,
+    /// Menyerang `site` sampai gugur.
+    Attack,
+    /// Bekerja, membangun, atau memperbaiki `site`.
+    Work,
 }
 
-impl Units {
-    pub fn len(&self) -> usize {
-        self.alive.len()
+impl Word for Task {
+    fn word(self) -> u32 {
+        self as u32
     }
+}
 
-    pub fn spawn(&mut self, class: UnitClass, owner: u8, x: i32, y: i32) -> Option<EntityId> {
-        if let Some(slot) = self.free.pop() {
-            let row = slot as usize;
-            self.alive[row] = true;
-            self.class[row] = class;
-            self.owner[row] = owner;
-            (self.x[row], self.y[row]) = (x, y);
-            (self.face_x[row], self.face_y[row]) = (0, 127);
-            self.stop(row);
-            return Some(self.id(row));
+/// Perintah yang menunggu giliran (`UI-3`, tombol Shift).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Step {
+    pub task: Task,
+    pub site: u32,
+    pub goal: u32,
+    pub slot: (i32, i32),
+    pub near: i32,
+}
+
+/// Membuat tabel kolom (`TEK-6`): satu `Vec` per atribut, nomor baris sama dengan nomor slot.
+/// Semua kolom ikut di-hash, jadi kolom baru tidak bisa terlupa.
+macro_rules! columns {
+    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $type:ty = $default:expr,)* }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Default)]
+        pub(crate) struct $name {
+            pub generation: Vec<u16>,
+            pub alive: Vec<bool>,
+            $($(#[$doc])* pub $field: Vec<$type>,)*
+            free: Vec<u32>,
         }
-        if self.len() as u32 >= EntityId::MAX_SLOTS {
-            return None;
+
+        impl $name {
+            pub fn len(&self) -> usize {
+                self.alive.len()
+            }
+
+            /// Baris kosong dengan semua kolom berisi nilai awal.
+            fn take_row(&mut self, limit: u32) -> Option<usize> {
+                if let Some(slot) = self.free.pop() {
+                    let row = slot as usize;
+                    self.alive[row] = true;
+                    $(self.$field[row] = $default;)*
+                    return Some(row);
+                }
+                if self.len() as u32 >= limit {
+                    return None;
+                }
+                self.generation.push(0);
+                self.alive.push(true);
+                $(self.$field.push($default);)*
+                Some(self.len() - 1)
+            }
+
+            fn release(&mut self, row: usize) {
+                self.alive[row] = false;
+                self.generation[row] = (self.generation[row] + 1) & EntityId::GENERATION_MASK;
+                self.free.push(row as u32);
+            }
+
+            pub fn rows(&self) -> impl Iterator<Item = usize> + '_ {
+                (0..self.len()).filter(|row| self.alive[*row])
+            }
+
+            fn hash_columns(&self, hasher: &mut Hasher) {
+                for row in 0..self.len() {
+                    hasher.word(u32::from(self.generation[row]) << 1 | u32::from(self.alive[row]));
+                    if self.alive[row] {
+                        $(hasher.word(self.$field[row].word());)*
+                    }
+                }
+                // Urutan slot kosong menentukan ID berikutnya, jadi ikut di-hash.
+                self.free.iter().for_each(|slot| hasher.word(*slot));
+            }
         }
-        self.generation.push(0);
-        self.alive.push(true);
-        self.class.push(class);
-        self.owner.push(owner);
-        self.x.push(x);
-        self.y.push(y);
-        self.face_x.push(0);
-        self.face_y.push(127);
-        self.goal.push(NO_GOAL);
-        self.slot_x.push(0);
-        self.slot_y.push(0);
-        self.near.push(0);
-        self.best.push(0);
-        self.stall.push(0);
-        Some(self.id(self.len() - 1))
+    };
+}
+pub(crate) use columns;
+
+columns! {
+    /// Tabel unit.
+    Units {
+        /// Nomor unit di data.
+        kind: u8 = 0,
+        owner: u8 = 0,
+        x: i32 = 0,
+        y: i32 = 0,
+        face_x: i8 = 0,
+        face_y: i8 = 127,
+        hp: i32 = 1,
+        /// Tick sampai boleh menyerang lagi.
+        cooldown: u16 = 0,
+        /// Musuh yang sedang diserang atau dikejar.
+        target: u32 = NONE,
+        task: Task = Task::Idle,
+        /// Bangunan tempat bekerja, atau sasaran perintah serang.
+        site: u32 = NONE,
+        stance: Stance = Stance::Aggressive,
+        formation: Formation = Formation::Line,
+        /// Tempat yang dijaga saat bertahan.
+        home_x: i32 = 0,
+        home_y: i32 = 0,
+        /// Nilai lawan yang dijatuhkan, dalam sumber daya, dan tingkat veterannya (`TMP-5`).
+        score: i32 = 0,
+        rank: u8 = 0,
+        /// Detik yang sudah dilewati menunggu peningkatan lini (`ZMN-2`).
+        refit: u8 = 0,
+        /// Petak tujuan bersama satu kelompok, atau `NO_GOAL`.
+        goal: u32 = NO_GOAL,
+        /// Tempat berdiri unit ini sendiri di sekitar tujuan.
+        slot_x: i32 = 0,
+        slot_y: i32 = 0,
+        /// Dalam jarak ini dari tujuan, unit langsung menuju tempat berdirinya.
+        near: i32 = 0,
+        /// Jarak terdekat ke tempat berdiri yang pernah dicapai, dan berapa tick tanpa kemajuan.
+        best: i32 = 0,
+        stall: u16 = 0,
+    }
+}
+
+/// Perintah antre per unit. Dipisah dari kolom karena panjangnya berbeda-beda.
+pub(crate) type Queues = Vec<Vec<Step>>;
+
+impl Units {
+    pub fn spawn(&mut self, kind: u8, owner: u8, x: i32, y: i32, hp: i32) -> Option<EntityId> {
+        let row = self.take_row(EntityId::FIRST_BUILDING)?;
+        (self.kind[row], self.owner[row], self.hp[row]) = (kind, owner, hp);
+        (self.x[row], self.y[row]) = (x, y);
+        (self.home_x[row], self.home_y[row]) = (x, y);
+        Some(self.id(row))
     }
 
     pub fn despawn(&mut self, id: EntityId) -> bool {
         let Some(row) = self.row(id) else { return false };
-        self.alive[row] = false;
-        self.generation[row] = (self.generation[row] + 1) & EntityId::GENERATION_MASK;
-        self.stop(row);
-        self.free.push(id.slot());
+        self.release(row);
         true
     }
 
@@ -83,42 +167,33 @@ impl Units {
         EntityId::new(row as u32, self.generation[row])
     }
 
-    pub fn rows(&self) -> impl Iterator<Item = usize> + '_ {
-        (0..self.len()).filter(|row| self.alive[*row])
-    }
-
-    pub fn stop(&mut self, row: usize) {
+    /// Berhenti berjalan tanpa mengubah tugas.
+    pub fn halt(&mut self, row: usize) {
         self.goal[row] = NO_GOAL;
         (self.slot_x[row], self.slot_y[row]) = (0, 0);
         (self.near[row], self.best[row], self.stall[row]) = (0, 0, 0);
     }
 
-    pub fn hash_into(&self, hasher: &mut Xxh3) {
-        for row in 0..self.len() {
-            let words = [
-                self.id(row).0,
-                u32::from_le_bytes([
-                    self.class[row] as u8 | (u8::from(self.alive[row]) << 7),
-                    self.owner[row],
-                    self.face_x[row].cast_unsigned(),
-                    self.face_y[row].cast_unsigned(),
-                ]),
-                self.x[row].cast_unsigned(),
-                self.y[row].cast_unsigned(),
-                self.goal[row],
-                self.slot_x[row].cast_unsigned(),
-                self.slot_y[row].cast_unsigned(),
-                self.near[row].cast_unsigned(),
-                self.best[row].cast_unsigned(),
-                u32::from(self.stall[row]),
-            ];
-            for word in words {
-                hasher.update(&word.to_le_bytes());
-            }
+    /// Selesai bertugas. Tempat sekarang menjadi tempat yang dijaga.
+    pub fn idle(&mut self, row: usize) {
+        self.halt(row);
+        self.task[row] = Task::Idle;
+        (self.site[row], self.target[row]) = (NONE, NONE);
+        (self.home_x[row], self.home_y[row]) = (self.x[row], self.y[row]);
+    }
+
+    pub fn begin(&mut self, row: usize, step: Step) {
+        self.halt(row);
+        (self.task[row], self.site[row], self.target[row]) = (step.task, step.site, NONE);
+        self.goal[row] = step.goal;
+        (self.slot_x[row], self.slot_y[row]) = step.slot;
+        (self.near[row], self.best[row]) = (step.near, i32::MAX);
+        if step.task == Task::Attack {
+            self.target[row] = step.site;
         }
-        // Urutan slot kosong menentukan ID unit berikutnya, jadi ikut di-hash.
-        for slot in &self.free {
-            hasher.update(&slot.to_le_bytes());
-        }
+    }
+
+    pub fn hash_into(&self, hasher: &mut Hasher) {
+        self.hash_columns(hasher);
     }
 }

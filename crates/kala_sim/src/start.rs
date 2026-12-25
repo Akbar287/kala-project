@@ -1,0 +1,38 @@
+//! Menyiapkan pertandingan: peta, titik awal, dan modal awal (`EKO-5`).
+
+use crate::World;
+use crate::fog::Fog;
+use crate::generate::{Layout, generate};
+use kala_data::{BuildingKind, GameData, UnitClass};
+
+impl World {
+    pub(crate) fn start_match(data: &GameData, seed: u64, size: u8, kind: u8, players: u8) -> Self {
+        let Layout { map, starts } = generate(data, seed, size.into(), kind.into(), players);
+        let mut world = Self::with_map(data, seed, map, starts.len() as u8);
+        world.contest = true;
+        world.fog = Fog::new(world.map.size(), starts.len());
+        for (player, corner) in starts.into_iter().enumerate() {
+            world.settle(player as u8, corner);
+        }
+        (0..world.players.len()).for_each(|player| world.reveal(player));
+        world
+    }
+
+    fn settle(&mut self, player: u8, corner: (i32, i32)) {
+        self.place_building(player, BuildingKind::TownCenter, corner.0, corner.1, true);
+        self.players[usize::from(player)].receive(&self.tables.data.rules.start_stock.clone());
+        let size = i32::from(self.tables.building(BuildingKind::TownCenter).size);
+        let worker = self.tables.data.unit_in_line(UnitClass::Civ, 1);
+        let scout = self.tables.data.unit_in_line(UnitClass::Sup, 1);
+        // Dua baris di depan Balai Kota, pengintai di ujungnya.
+        let crew = (0..self.tables.data.rules.start_workers).filter_map(|_| worker).chain(scout);
+        for (index, kind) in crew.enumerate() {
+            let place = index as i32;
+            let (x, y) = (corner.0 + place % size, corner.1 + size + place / size);
+            if let Some(cell) = self.map.cell(x, y).and_then(|cell| self.map.nearest_free(cell)) {
+                let (x, y) = self.map.cell_center(cell);
+                self.spawn(kind, player, x, y);
+            }
+        }
+    }
+}

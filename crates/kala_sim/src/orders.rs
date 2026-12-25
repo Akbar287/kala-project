@@ -1,0 +1,314 @@
+//! Menjalankan perintah pemain. Perintah yang tidak sah diabaikan tanpa mengubah apa pun.
+
+use crate::avoid::length;
+use crate::buildings::footprint;
+use crate::units::{NO_GOAL, NONE, Step, Task};
+use crate::world::World;
+use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE};
+
+/// Perintah antre terbanyak per unit.
+const QUEUE_LIMIT: usize = 20;
+
+impl World {
+    pub(crate) fn apply_commands(&mut self) {
+        if self.pending.iter().all(|command| command.tick != self.tick) {
+            return;
+        }
+        let mut due: Vec<_> = self.pending.extract_if(.., |command| command.tick == self.tick).collect();
+        due.sort_by_key(PlayerCommand::order_key);
+        for PlayerCommand { player, command, .. } in due {
+            if self.players.get(usize::from(player)).is_some_and(|player| !player.defeated) && self.winner.is_none() {
+                self.apply(player, command);
+            }
+        }
+    }
+
+    fn apply(&mut self, player: u8, command: Command) {
+        match command {
+            Command::Move { units, x, y, attack, queued } => {
+                let task = if attack { Task::AttackMove } else { Task::Move };
+                let rows = self.own_rows(player, units);
+                self.order_move(&rows, (x, y), task, queued);
+            }
+            Command::Attack { units, target, queued } => {
+                let hostile = self.owner_of(target.0).is_some_and(|owner| owner != player);
+                let Some(shape) = self.shape(target.0).filter(|_| hostile) else { return };
+                if !self.sees(player, shape.x, shape.y) && !self.has_seen(player, target) {
+                    return;
+                }
+                for row in self.own_rows(player, units) {
+                    let kind = usize::from(self.units.kind[row]);
+                    if self.players[usize::from(player)].fighters[kind].attack[0] > 0 {
+                        self.give(
+                            row,
+                            Step { task: Task::Attack, site: target.0, goal: NO_GOAL, slot: (0, 0), near: 0 },
+                            queued,
+                        );
+                    }
+                }
+            }
+            Command::Work { units, building, queued } => {
+                let rows = self.own_rows(player, units);
+                self.order_work(player, &rows, building, queued);
+            }
+            Command::Stop { units } => {
+                for row in self.own_rows(player, units) {
+                    self.unit_queues[row].clear();
+                    self.units.idle(row);
+                }
+            }
+            Command::Stance { units, stance } => {
+                for row in self.own_rows(player, units) {
+                    self.units.stance[row] = stance;
+                    if stance == Stance::HoldFire && self.units.task[row] != Task::Attack {
+                        self.units.target[row] = NONE;
+                    }
+                }
+            }
+            Command::Formation { units, formation } => {
+                self.own_rows(player, units).into_iter().for_each(|row| self.units.formation[row] = formation);
+            }
+            Command::Build { units, kind, x, y, queued } => {
+                self.order_build(player, units, kind, (i32::from(x), i32::from(y)), queued);
+            }
+            Command::Train { building, unit } => self.order_train(player, building, unit),
+            Command::Research { building, tech } => self.order_research(player, building, tech),
+            Command::AdvanceAge { building } => self.order_advance(player, building),
+            Command::Upgrade { building, class } => self.order_upgrade(player, building, class),
+            Command::Cancel { building, index } => self.cancel_job(player, building, index),
+            Command::Rally { building, x, y } => {
+                if let Some(row) = self.own_building(player, building).filter(|_| self.map.cell_at(x, y).is_some()) {
+                    (self.buildings.rally_x[row], self.buildings.rally_y[row]) = (x, y);
+                }
+            }
+            Command::Trade { sell, buy, amount } => self.trade(player, sell, buy, amount),
+            Command::Resign => self.defeat(player),
+        }
+    }
+
+    /// Unit milik pemain ini, tanpa ganda dan terurut menurut ID.
+    fn own_rows(&self, player: u8, mut ids: Vec<EntityId>) -> Vec<usize> {
+        ids.sort_unstable();
+        ids.dedup();
+        let rows = ids.into_iter().filter_map(|id| self.units.row(id));
+        rows.filter(|row| self.units.owner[*row] == player && self.units.hp[*row] > 0).collect()
+    }
+
+    pub(crate) fn own_building(&self, player: u8, id: EntityId) -> Option<usize> {
+        self.buildings.row(id).filter(|row| self.buildings.owner[*row] == player)
+    }
+
+    pub(crate) fn has_seen(&self, player: u8, id: EntityId) -> bool {
+        self.buildings.row(id).is_some_and(|row| self.buildings.seen[row] & (1 << player) != 0)
+    }
+
+    /// Memberi tugas sekarang, atau setelah tugas sebelumnya selesai.
+    pub(crate) fn give(&mut self, row: usize, step: Step, queued: bool) {
+        let busy = self.units.task[row] != Task::Idle;
+        // Pekerja yang sedang memanen tidak pernah selesai sendiri, jadi antreannya langsung mulai.
+        let endless = self.units.task[row] == Task::Work && self.is_gathering(row);
+        if queued && busy && !endless {
+            if self.unit_queues[row].len() < QUEUE_LIMIT {
+                self.unit_queues[row].push(step);
+            }
+            return;
+        }
+        if !queued {
+            self.unit_queues[row].clear();
+        }
+        self.units.begin(row, step);
+    }
+
+    /// Tugas berikutnya dari antrean, atau menganggur.
+    pub(crate) fn next_step(&mut self, row: usize) {
+        if self.unit_queues[row].is_empty() {
+            self.units.idle(row);
+        } else {
+            let step = self.unit_queues[row].remove(0);
+            self.units.idle(row);
+            self.units.begin(row, step);
+        }
+    }
+
+    /// Unit sampai di tempat berdirinya.
+    pub(crate) fn arrive(&mut self, row: usize) {
+        match self.units.task[row] {
+            Task::Work => self.units.halt(row),
+            Task::Idle => {
+                let home = (self.units.home_x[row], self.units.home_y[row]);
+                self.units.idle(row);
+                (self.units.home_x[row], self.units.home_y[row]) = home;
+            }
+            _ => self.next_step(row),
+        }
+    }
+
+    pub(crate) fn order_move(&mut self, rows: &[usize], (x, y): (i32, i32), task: Task, queued: bool) {
+        let Some(goal) = self.map.cell_at(x, y).and_then(|cell| self.map.nearest_free(cell)) else { return };
+        let Some(&first) = rows.first() else { return };
+        let mut rows = rows.to_vec();
+        let mut cells = std::mem::take(&mut self.cells);
+        let formation = self.units.formation[first];
+        // Kotak berdiri rapat: kuat bertahan, tetapi satu percikan mengenai lebih banyak unit.
+        let tight = formation == Formation::Box;
+        self.formation_cells(goal, &rows, formation, &mut cells);
+        let (goal_x, goal_y) = self.map.cell_center(goal);
+        let farthest = cells.iter().map(|cell| {
+            let (x, y) = self.map.cell_center(*cell);
+            length(x - goal_x, y - goal_y)
+        });
+        let near = farthest.max().unwrap_or(0) + 2 * TILE;
+
+        // Tempat berdiri dibagi baris demi baris menurut posisi sekarang, jadi unit yang di kiri tetap
+        // di kiri dan jarang saling memotong jalan. Nomor petak sudah terurut menurut baris.
+        cells.sort_unstable();
+        rows.sort_unstable_by_key(|row| (self.units.y[*row], *row));
+        let size = u32::from(self.map.size());
+        let mut remaining = &mut rows[..];
+        for line in cells.chunk_by(|a, b| a / size == b / size) {
+            let (now, rest) = remaining.split_at_mut(line.len().min(remaining.len()));
+            now.sort_unstable_by_key(|row| (self.units.x[*row], *row));
+            for (&row, &cell) in now.iter().zip(line) {
+                let mut slot = self.map.cell_center(cell);
+                if tight {
+                    let pulled = (goal_x + (slot.0 - goal_x) * 3 / 4, goal_y + (slot.1 - goal_y) * 3 / 4);
+                    slot = if self.map.is_free_at(pulled.0, pulled.1) { pulled } else { slot };
+                }
+                self.give(row, Step { task, site: NONE, goal, slot, near }, queued);
+            }
+            remaining = rest;
+        }
+        self.cells = cells;
+    }
+
+    /// Tempat berdiri untuk sekelompok unit di sekitar tujuan (`TMP-4`).
+    fn formation_cells(&mut self, goal: u32, rows: &[usize], formation: Formation, out: &mut Vec<u32>) {
+        let count = rows.len();
+        if formation == Formation::Box || count < 3 {
+            self.flow.nearest_cells(&self.map, goal, count, out);
+            return;
+        }
+        // Petak di sekitar tujuan yang benar-benar terhubung, dari yang terdekat.
+        let mut near = Vec::new();
+        self.flow.nearest_cells(&self.map, goal, count * 6 + 30, &mut near);
+        out.clear();
+        if formation == Formation::Spread {
+            let even = |cell: &u32| {
+                let ((x, y), (gx, gy)) = (self.map.cell_xy(*cell), self.map.cell_xy(goal));
+                (x - gx) % 2 == 0 && (y - gy) % 2 == 0
+            };
+            out.extend(near.iter().copied().filter(even).take(count));
+        } else {
+            let (gx, gy) = self.map.cell_center(goal);
+            let sum = rows.iter().fold((0_i64, 0_i64), |sum, row| {
+                (sum.0 + i64::from(self.units.x[*row]), sum.1 + i64::from(self.units.y[*row]))
+            });
+            let way = (gx - (sum.0 / count as i64) as i32, gy - (sum.1 / count as i64) as i32);
+            let ahead = match crate::avoid::resize(way, length(way.0, way.1), TILE) {
+                (0, 0) => (0, TILE),
+                ahead => ahead,
+            };
+            // Baris sepanjang tiga kali kedalamannya, menghadap arah jalan.
+            let width = ((count * 3) as u32).isqrt().max(3).min(count as u32).cast_signed();
+            let mut open = near.clone();
+            open.sort_unstable();
+            for index in 0..count as i32 {
+                let (back, side) = (index / width, 2 * (index % width) - (width - 1));
+                let x = gx - ahead.1 * side / 2 - ahead.0 * back;
+                let y = gy + ahead.0 * side / 2 - ahead.1 * back;
+                if let Some(cell) =
+                    self.map.cell_at(x, y).filter(|cell| open.binary_search(cell).is_ok() && !out.contains(cell))
+                {
+                    out.push(cell);
+                }
+            }
+        }
+        for cell in near {
+            if out.len() >= count {
+                break;
+            }
+            if !out.contains(&cell) {
+                out.push(cell);
+            }
+        }
+    }
+
+    fn order_build(&mut self, player: u8, units: Vec<EntityId>, kind: BuildingKind, (x, y): (i32, i32), queued: bool) {
+        let mut rows = self.own_rows(player, units);
+        rows.retain(|row| self.is_worker(*row));
+        let cost = self.tables.building(kind).cost;
+        if rows.is_empty() || !self.can_place(player, kind, x, y) || !self.players[usize::from(player)].can_pay(&cost) {
+            return;
+        }
+        if let Some(id) = self.place_building(player, kind, x, y, false) {
+            self.players[usize::from(player)].pay(&cost);
+            self.order_work(player, &rows, id, queued);
+        }
+    }
+
+    pub(crate) fn is_worker(&self, row: usize) -> bool {
+        self.tables.kinds[usize::from(self.units.kind[row])].class == kala_data::UnitClass::Civ
+    }
+
+    /// Pekerja yang sudah ditempatkan di bangunan ini, termasuk yang masih di jalan.
+    pub(crate) fn staff(&self, building: u32) -> usize {
+        let units = &self.units;
+        units.rows().filter(|row| units.task[*row] == Task::Work && units.site[*row] == building).count()
+    }
+
+    pub(crate) fn order_work(&mut self, player: u8, rows: &[usize], building: EntityId, queued: bool) {
+        let Some(site) = self.own_building(player, building) else { return };
+        let def = self.tables.building(self.buildings.kind[site]);
+        let needs_hands = !self.buildings.done[site] || self.buildings.hp[site] < self.building_max_hp(site);
+        // Membangun boleh ramai-ramai, memanen dibatasi jumlah tempat.
+        let room = if needs_hands { usize::MAX } else { usize::from(def.workers) };
+        let mut spots = self.work_spots(site);
+        let mut staff = self.staff(building.0);
+        for &row in rows {
+            let already = self.units.task[row] == Task::Work && self.units.site[row] == building.0;
+            if !self.is_worker(row) || (already && !queued) || staff >= room || spots.is_empty() {
+                continue;
+            }
+            let here = (self.units.x[row], self.units.y[row]);
+            let distance = |cell: &u32| {
+                let (x, y) = self.map.cell_center(*cell);
+                (length(x - here.0, y - here.1), *cell)
+            };
+            let Some(index) = (0..spots.len()).min_by_key(|index| distance(&spots[*index])) else { continue };
+            let cell = spots.swap_remove(index);
+            let slot = self.map.cell_center(cell);
+            self.give(row, Step { task: Task::Work, site: building.0, goal: cell, slot, near: 3 * TILE }, queued);
+            staff += 1;
+        }
+    }
+
+    /// Tempat berdiri pekerja: di dalam lahan, atau mengelilingi bangunan.
+    fn work_spots(&self, site: usize) -> Vec<u32> {
+        let (corner, size) = ((self.buildings.x[site], self.buildings.y[site]), self.buildings.size[site]);
+        let open = self.tables.building(self.buildings.kind[site]).is_open();
+        let id = self.buildings.id(site).0;
+        let ring = footprint((corner.0 - 1, corner.1 - 1), size + 2);
+        let cells = ring
+            .filter_map(|(x, y)| self.map.cell(x, y))
+            .filter(|cell| self.map.is_free(*cell) && (open == (self.map.building_at(*cell) == Some(id))));
+        let mut cells: Vec<u32> = cells.collect();
+        // Satu petak untuk satu pekerja selama masih ada yang kosong.
+        let taken = |cell: &u32| {
+            let slot = self.map.cell_center(*cell);
+            self.units.rows().any(|row| {
+                self.units.task[row] == Task::Work
+                    && self.units.site[row] == id
+                    && if self.units.goal[row] == NO_GOAL {
+                        self.map.cell_at(self.units.x[row], self.units.y[row]) == Some(*cell)
+                    } else {
+                        (self.units.slot_x[row], self.units.slot_y[row]) == slot
+                    }
+            })
+        };
+        let all = cells.clone();
+        cells.retain(|cell| !taken(cell));
+        // Kalau penuh, pekerja berbagi tempat dan kisi saling menghindar yang mengaturnya.
+        cells.extend(all);
+        cells
+    }
+}

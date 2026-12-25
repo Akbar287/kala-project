@@ -1,0 +1,117 @@
+//! Snapshot untuk tampilan (langkah 11 §12.4). Hanya memuat yang terlihat oleh satu pemain.
+
+use crate::units::{NO_GOAL, NONE, Task};
+use crate::world::{Event, World};
+use kala_data::{BuildingView, Clip, SnapshotHeader, SnapshotWriter, TILE, UnitView, event};
+
+/// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
+fn part(value: i32, full: i32) -> u8 {
+    if value <= 0 { 0 } else { (i64::from(value.min(full)) * 255 / i64::from(full.max(1))).max(1) as u8 }
+}
+
+impl World {
+    /// Menulis keadaan yang terlihat oleh `viewer`, atau semuanya kalau `None`.
+    pub fn write_snapshot(&self, viewer: Option<u8>, out: &mut Vec<u8>) {
+        let (hash_tick, hash) = self.last_hash;
+        let winner = self.winner.map_or(0, |player| u32::from(player) + 1);
+        // Penonton dan pemain yang sudah kalah boleh melihat seluruh peta.
+        let viewer = viewer.filter(|player| !self.players[usize::from(*player)].defeated && self.winner.is_none());
+        let header = SnapshotHeader { tick: self.tick, hash_tick, hash, winner, ..SnapshotHeader::default() };
+        let mut writer = SnapshotWriter::begin(out, header);
+        for row in self.units.rows() {
+            let (x, y) = (self.units.x[row], self.units.y[row]);
+            if viewer.is_none_or(|viewer| self.units.owner[row] == viewer || self.sees(viewer, x, y)) {
+                writer.unit(&self.unit_view(row));
+            }
+        }
+        for row in self.buildings.rows() {
+            if viewer.is_none_or(|viewer| self.buildings.seen[row] & (1 << viewer) != 0) {
+                writer.building(&self.building_view(row));
+            }
+        }
+        for event in &self.events {
+            if let Some(words) = self.event_words(event, viewer) {
+                writer.event(words);
+            }
+        }
+        let fog_turn = |viewer: u8| self.tick as usize % self.players.len() == usize::from(viewer) || self.tick <= 1;
+        writer.finish(viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[], |viewer| self.fog.layer(viewer)));
+    }
+
+    fn unit_view(&self, row: usize) -> UnitView {
+        let units = &self.units;
+        let (kind, owner) = (units.kind[row], units.owner[row]);
+        let fighter = &self.players[usize::from(owner)].fighters[usize::from(kind)];
+        let swing = i32::from(fighter.cooldown);
+        let fighting = units.target[row] != NONE && (units.cooldown[row] > 0 || self.in_reach(row));
+        let walking = units.goal[row] != NO_GOAL || units.target[row] != NONE;
+        let clip = if fighting {
+            if fighter.range > crate::combat::MELEE_RANGE { Clip::Shoot } else { Clip::Melee }
+        } else if walking {
+            if fighter.speed > TILE * 15 / 100 { Clip::Run } else { Clip::Walk }
+        } else if units.task[row] == Task::Work {
+            Clip::Work
+        } else {
+            Clip::Idle
+        };
+        UnitView {
+            id: units.id(row).0,
+            x: units.x[row],
+            y: units.y[row],
+            kind,
+            owner,
+            face: [units.face_x[row], units.face_y[row]],
+            clip: clip as u8,
+            hp: part(units.hp[row], fighter.hp[usize::from(units.rank[row])]),
+            rank: units.rank[row],
+            phase: part(swing - i32::from(units.cooldown[row]), swing),
+        }
+    }
+
+    fn building_view(&self, row: usize) -> BuildingView {
+        let buildings = &self.buildings;
+        let def = self.tables.building(buildings.kind[row]);
+        let capture_ticks = self.tables.data.rules.capture_seconds * 10;
+        BuildingView {
+            id: buildings.id(row).0,
+            x: buildings.x[row] as u8,
+            y: buildings.y[row] as u8,
+            kind: buildings.kind[row] as u8,
+            owner: buildings.owner[row],
+            built: if buildings.done[row] { 255 } else { part(buildings.work[row], def.build_seconds * 1000).min(254) },
+            hp: part(buildings.hp[row], self.building_max_hp(row)),
+            capture: part(buildings.capture[row].into(), capture_ticks),
+            age: self.players[usize::from(buildings.owner[row])].age,
+        }
+    }
+
+    fn event_words(&self, event: &Event, viewer: Option<u8>) -> Option<[u32; 5]> {
+        let visible = |(x, y): (i32, i32)| viewer.is_none_or(|viewer| self.sees(viewer, x, y));
+        let word = |value: i32| value.cast_unsigned();
+        let two = |a: u8, b: u8| u32::from(a) | (u32::from(b) << 8);
+        Some(match *event {
+            Event::Shot { from, to, heavy } if visible(from) || visible(to) => {
+                let kind = u32::from(event::SHOT) | (u32::from(heavy) << 8);
+                [kind, word(from.0), word(from.1), word(to.0), word(to.1)]
+            }
+            Event::Fell { at, kind, owner, face } if visible(at) => {
+                let look = u32::from_le_bytes([kind, owner, face.0.cast_unsigned(), face.1.cast_unsigned()]);
+                [event::FELL.into(), word(at.0), word(at.1), look, 0]
+            }
+            Event::Collapse { at, kind, owner } if visible(at) => {
+                [event::COLLAPSE.into(), word(at.0), word(at.1), two(kind as u8, owner), 0]
+            }
+            Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
+            Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],
+            Event::Captured { by, from } => [event::CAPTURED.into(), two(by, from), 0, 0, 0],
+            Event::Defeated { player } => [event::DEFEATED.into(), player.into(), 0, 0, 0],
+            Event::Researched { player, tech } if viewer.is_none_or(|viewer| viewer == player) => {
+                [event::RESEARCHED.into(), two(player, tech), 0, 0, 0]
+            }
+            Event::Upgraded { player, unit } if viewer.is_none_or(|viewer| viewer == player) => {
+                [event::UPGRADED.into(), two(player, unit), 0, 0, 0]
+            }
+            _ => return None,
+        })
+    }
+}

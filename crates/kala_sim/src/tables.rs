@@ -1,0 +1,192 @@
+//! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
+
+use kala_data::{BuildingKind, Effect, GameData, Stat, TICKS_PER_SECOND, TILE, TimeOf, UnitClass};
+
+/// Tingkat veteran, termasuk tingkat nol (`TMP-5`).
+pub(crate) const RANKS: usize = 4;
+
+/// Pembagian dengan pembulatan setengah ke atas untuk angka tak negatif.
+pub(crate) const fn rounded(value: i64, divisor: i64) -> i32 {
+    ((value + divisor / 2) / divisor) as i32
+}
+
+/// Seperseribu petak menjadi satuan posisi.
+pub(crate) const fn units_of(milli_tiles: i32) -> i32 {
+    rounded(milli_tiles as i64 * TILE as i64, 1000)
+}
+
+/// Stat satu jenis unit milik satu pemain, setelah pengganda zaman dan bonus riset.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Fighter {
+    pub hp: [i32; RANKS],
+    pub attack: [i32; RANKS],
+    pub armor: i32,
+    pub cooldown: u16,
+    pub range: i32,
+    pub splash: i32,
+    /// Satuan posisi per tick.
+    pub speed: i32,
+    /// Petak.
+    pub sight: i32,
+}
+
+/// Bagian unit yang tidak berubah selama pertandingan.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Kind {
+    pub class: UnitClass,
+    pub age: u8,
+    pub radius: i32,
+    pub population: i32,
+    /// Nilai unit dalam sumber daya, tanpa pengganda biaya zaman.
+    pub value: i32,
+}
+
+/// Bonus satu stat untuk satu kelas.
+#[derive(Debug, Clone, Copy, Default)]
+struct Bonus {
+    flat: i32,
+    percent: i32,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Tables {
+    pub data: GameData,
+    pub kinds: Vec<Kind>,
+    /// Pengganda persen `[penyerang][sasaran]`.
+    pub matrix: [[i32; UnitClass::COUNT]; UnitClass::COUNT],
+    pub versus_building: [i32; UnitClass::COUNT],
+}
+
+const CLASSES: [UnitClass; UnitClass::COUNT] = [
+    UnitClass::Inf,
+    UnitClass::Acv,
+    UnitClass::Rng,
+    UnitClass::Cav,
+    UnitClass::Sge,
+    UnitClass::Nav,
+    UnitClass::Air,
+    UnitClass::Sup,
+    UnitClass::Civ,
+];
+
+impl Tables {
+    pub fn new(data: &GameData) -> Self {
+        let kinds = data.units.iter().map(|unit| {
+            let stats = data.stats(unit.class).expect("validator menjamin setiap kelas punya stat");
+            Kind {
+                class: unit.class,
+                age: unit.age,
+                radius: units_of(stats.radius),
+                population: stats.population,
+                value: stats.cost.total().max(data.rules.worker_cost_base),
+            }
+        });
+        Self {
+            kinds: kinds.collect(),
+            matrix: CLASSES.map(|a| CLASSES.map(|b| data.matrix.versus_unit(a, b))),
+            versus_building: CLASSES.map(|class| data.matrix.versus_building(class)),
+            data: data.clone(),
+        }
+    }
+
+    pub fn building(&self, kind: BuildingKind) -> &kala_data::BuildingDef {
+        self.data.building(kind).expect("validator menjamin setiap bangunan punya data")
+    }
+
+    /// Stat zaman: dasar × pengganda / 1000 (`TMP-1`).
+    pub fn powered(&self, base: i32, age: u8) -> i32 {
+        rounded(i64::from(base) * i64::from(self.data.age(age).power), 1000)
+    }
+
+    /// Stat semua jenis unit untuk pemain yang sudah punya riset ini.
+    pub fn fighters(&self, techs: u32) -> Vec<Fighter> {
+        let bonus = |class: UnitClass, wanted: Stat| {
+            let mut total = Bonus::default();
+            for effect in self.effects(techs) {
+                if let Effect::Stat { stat, classes, flat, percent } = effect
+                    && *stat == wanted
+                    && classes.contains(&class)
+                {
+                    total.flat += flat;
+                    total.percent += percent;
+                }
+            }
+            total
+        };
+        let rules = &self.data.rules;
+        self.data
+            .units
+            .iter()
+            .map(|unit| {
+                let stats = self.data.stats(unit.class).expect("validator menjamin setiap kelas punya stat");
+                let power = i64::from(self.data.age(unit.age).power);
+                // Bonus riset dan bonus veteran adalah dua kategori, jadi dikalikan, lalu dibatasi.
+                let scaled = |base: i32, stat: Stat, rank: usize| {
+                    let bonus = bonus(unit.class, stat);
+                    let veteran = 100 + i64::from(rules.veteran_percent) * rank as i64;
+                    let percent =
+                        (i64::from(100 + bonus.percent) * veteran).min(i64::from(100 + rules.stat_bonus_max) * 100);
+                    if base == 0 {
+                        0
+                    } else {
+                        rounded(i64::from(base + bonus.flat) * power * percent, 1000 * 100 * 100)
+                    }
+                };
+                let armor = bonus(unit.class, Stat::Armor);
+                let plain = |base: i32, stat: Stat| {
+                    let bonus = bonus(unit.class, stat);
+                    rounded(i64::from(base + bonus.flat) * i64::from(100 + bonus.percent), 100)
+                };
+                Fighter {
+                    hp: std::array::from_fn(|rank| scaled(stats.hp, Stat::Hp, rank)),
+                    attack: std::array::from_fn(|rank| scaled(stats.attack, Stat::Attack, rank)),
+                    armor: rounded(
+                        i64::from(stats.armor + armor.flat) * power * i64::from(100 + armor.percent),
+                        100_000,
+                    ),
+                    cooldown: stats.cooldown as u16,
+                    range: units_of(plain(stats.range, Stat::Range)),
+                    splash: units_of(stats.splash),
+                    speed: rounded(
+                        i64::from(plain(stats.speed, Stat::Speed)) * i64::from(TILE),
+                        1000 * i64::from(TICKS_PER_SECOND),
+                    ),
+                    sight: plain(unit.sight.unwrap_or(stats.sight), Stat::Sight),
+                }
+            })
+            .collect()
+    }
+
+    pub fn effects(&self, techs: u32) -> impl Iterator<Item = &Effect> {
+        let known = self.data.techs.iter().enumerate().filter(move |(index, _)| techs & (1 << index) != 0);
+        known.flat_map(|(_, tech)| tech.effects.iter())
+    }
+
+    /// Tambahan pandang bangunan dalam petak.
+    pub fn building_sight_bonus(&self, techs: u32) -> i32 {
+        let sight = self.effects(techs).map(|effect| match effect {
+            Effect::BuildingStat { stat: Stat::Sight, flat } => *flat,
+            _ => 0,
+        });
+        sight.sum()
+    }
+
+    /// Lama pekerjaan dalam tick setelah bonus waktu.
+    pub fn duration(&self, seconds: i32, of: TimeOf, techs: u32) -> u32 {
+        let percent: i32 = self
+            .effects(techs)
+            .map(|effect| match effect {
+                Effect::Time { of: what, percent } if *what == of => *percent,
+                _ => 0,
+            })
+            .sum();
+        let ticks = i64::from(seconds) * i64::from(TICKS_PER_SECOND) * i64::from((100 + percent).max(10));
+        rounded(ticks, 100).cast_unsigned()
+    }
+}
+
+/// Kerusakan satu serangan (`TMP-1`).
+pub(crate) const fn damage(attack: i32, matrix: i32, armor: i32) -> i32 {
+    let hit = rounded(attack as i64 * matrix as i64, 100) - armor;
+    if hit < 1 { 1 } else { hit }
+}

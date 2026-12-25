@@ -4,15 +4,33 @@
 //! Karena itu crate ini hanya memakai bilangan bulat dan urutan iterasi yang tetap (§12.3).
 
 mod avoid;
+mod buildings;
+mod combat;
+mod economy;
 mod flow;
+mod fog;
+mod generate;
+mod hash;
 mod map;
+mod movement;
+mod orders;
+mod panel;
+mod players;
+mod production;
 mod replay;
 mod rng;
+mod snapshot;
+mod start;
+mod tables;
+mod trial;
 mod units;
+mod victory;
 mod world;
 
 pub use flow::FlowCache;
 pub use map::Map;
+pub use players::Player;
 pub use replay::{CHECKPOINT_EVERY, run_replay};
 pub use rng::Pcg32;
-pub use world::World;
+pub use trial::{DUEL_AGE, DUEL_BUDGET, DUELS, duel};
+pub use world::{Event, World};

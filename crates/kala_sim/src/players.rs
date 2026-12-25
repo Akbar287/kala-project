@@ -1,0 +1,129 @@
+//! Keadaan tiap pemain.
+
+use crate::hash::Hasher;
+use crate::tables::{Fighter, Tables};
+use kala_data::{Cost, Resource, UnitClass};
+
+/// Stok disimpan dalam 1/60.000 satuan, supaya hasil per detik selalu bilangan bulat.
+pub(crate) const STOCK_UNIT: i64 = 60_000;
+/// Harga pasar awal, dalam seperseratus persen (`EKO-9`).
+pub(crate) const BASE_PRICE: i32 = 10_000;
+
+#[derive(Debug, Clone)]
+pub struct Player {
+    pub(crate) stock: [i64; Resource::COUNT],
+    /// Pemasukan per menit sebelum dan sesudah batas niaga, untuk ditampilkan.
+    pub(crate) raw_income: [i32; Resource::COUNT],
+    pub(crate) income: [i32; Resource::COUNT],
+    pub(crate) age: u8,
+    /// Riset yang dimiliki, satu bit per nomor riset.
+    pub(crate) techs: u32,
+    /// Zaman lini unit yang dilatih tiap kelas, atau 0 kalau kelasnya belum terbuka (`ZMN-2`).
+    pub(crate) lines: [u8; UnitClass::COUNT],
+    pub(crate) prices: [i32; Resource::COUNT],
+    pub(crate) defeated: bool,
+    // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
+    pub(crate) fighters: Vec<Fighter>,
+    pub(crate) workers: i32,
+    pub(crate) population: i32,
+    pub(crate) population_cap: i32,
+}
+
+impl Player {
+    pub(crate) fn new(tables: &Tables) -> Self {
+        Self {
+            stock: [0; Resource::COUNT],
+            raw_income: [0; Resource::COUNT],
+            income: [0; Resource::COUNT],
+            age: 1,
+            techs: 0,
+            lines: [0; UnitClass::COUNT],
+            prices: [BASE_PRICE; Resource::COUNT],
+            defeated: false,
+            fighters: tables.fighters(0),
+            workers: 0,
+            population: 0,
+            population_cap: 0,
+        }
+    }
+
+    #[must_use]
+    pub const fn age(&self) -> u8 {
+        self.age
+    }
+
+    /// Stok dalam satuan utuh.
+    #[must_use]
+    pub fn stock(&self) -> [i32; Resource::COUNT] {
+        self.stock.map(|amount| (amount / STOCK_UNIT) as i32)
+    }
+
+    /// Pemasukan per menit setelah batas niaga.
+    #[must_use]
+    pub const fn income(&self) -> [i32; Resource::COUNT] {
+        self.income
+    }
+
+    #[must_use]
+    pub const fn raw_income(&self) -> [i32; Resource::COUNT] {
+        self.raw_income
+    }
+
+    #[must_use]
+    pub const fn population(&self) -> (i32, i32) {
+        (self.population, self.population_cap)
+    }
+
+    #[must_use]
+    pub const fn workers(&self) -> i32 {
+        self.workers
+    }
+
+    #[must_use]
+    pub const fn is_defeated(&self) -> bool {
+        self.defeated
+    }
+
+    #[must_use]
+    pub const fn knows(&self, tech: usize) -> bool {
+        self.techs & (1 << tech) != 0
+    }
+
+    #[must_use]
+    pub const fn line(&self, class: UnitClass) -> u8 {
+        self.lines[class as usize]
+    }
+
+    #[must_use]
+    pub const fn prices(&self) -> [i32; Resource::COUNT] {
+        self.prices
+    }
+
+    pub(crate) fn can_pay(&self, cost: &Cost) -> bool {
+        self.stock.iter().zip(cost.amounts()).all(|(have, need)| *have >= i64::from(need) * STOCK_UNIT)
+    }
+
+    pub(crate) fn pay(&mut self, cost: &Cost) -> bool {
+        let enough = self.can_pay(cost);
+        if enough {
+            for (have, need) in self.stock.iter_mut().zip(cost.amounts()) {
+                *have -= i64::from(need) * STOCK_UNIT;
+            }
+        }
+        enough
+    }
+
+    pub(crate) fn receive(&mut self, cost: &Cost) {
+        for (have, extra) in self.stock.iter_mut().zip(cost.amounts()) {
+            *have += i64::from(extra) * STOCK_UNIT;
+        }
+    }
+
+    pub(crate) fn hash_into(&self, hasher: &mut Hasher) {
+        self.stock.iter().for_each(|value| hasher.wide(value.cast_unsigned()));
+        self.prices.iter().for_each(|value| hasher.word(value.cast_unsigned()));
+        self.lines.iter().for_each(|value| hasher.word(u32::from(*value)));
+        hasher.word(u32::from(self.age) | (u32::from(self.defeated) << 8));
+        hasher.word(self.techs);
+    }
+}
