@@ -245,11 +245,12 @@ export class Menu {
       'fieldset', 'field', make('legend', '', text('menu-map')), make('div', 'options', ...sizes),
     );
     const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
-    const foot = make('div', 'foot', this.languageButton());
+    // Tetap terlihat walaupun pilihannya lebih panjang dari layar.
+    const launch = make('div', 'launch', play, make('div', 'foot', this.languageButton()));
     const nameOf = (item: Element | null | undefined): string | null | undefined =>
       item?.getAttribute('aria-label') ?? item?.textContent;
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
-    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, kindField, mapField, play, foot);
+    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, kindField, mapField, launch);
     // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
     if (focused) {
       [...this.start.querySelectorAll('button')].find((item) => nameOf(item) === focused && !item.disabled)?.focus();

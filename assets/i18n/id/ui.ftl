@@ -98,6 +98,7 @@ pick-building = Sedang dibangun: { $percent }%
 pick-enemy = Milik pemain { $player }
 pick-several = { $count } unit
 pick-rank = Veteran { $rank }
+pick-weary = Kehabisan suplai: { $count } dari { $total } unit melemah. Bawa Gerobak Suplai atau pulang.
 pick-waiting = Menunggu tempat
 pick-cancel = Batalkan { $item }
 minimap-label = Peta mini. Klik untuk memindahkan pandangan.

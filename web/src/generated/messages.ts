@@ -86,6 +86,10 @@ export type Selection = { groups: Array<Group>, owner: number, hp: number, max_h
  */
 range: number, rank: number, 
 /**
+ * Unit sendiri yang sedang melemah karena jauh dari suplai (`EKO-18`).
+ */
+weary: number, 
+/**
  * Tempat di dalamnya yang terpakai dan batasnya, untuk garnisun dan angkutan.
  */
 load: [number, number] | null, 

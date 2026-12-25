@@ -722,6 +722,17 @@ button:disabled {
   gap: inherit;
 }
 
+.launch {
+  position: sticky;
+  bottom: -2rem;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  margin-block: -0.6rem -2rem;
+  padding-block: 0.8rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--indigo);
+}
+
 .options {
   display: flex;
   align-items: stretch;
@@ -918,10 +929,12 @@ button:disabled {
     display: none;
   }
 
-  #menu .primary {
-    position: sticky;
-    bottom: 0.7rem;
-    flex: none;
+  .launch {
+    bottom: 0;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1.2rem;
+    margin-bottom: 0;
   }
 }
 

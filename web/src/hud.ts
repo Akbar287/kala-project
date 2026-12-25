@@ -284,6 +284,9 @@ export class Hud {
     health.classList.toggle('low', part < 0.35);
     health.title = text('pick-hp');
     body.append(health);
+    if (selection.weary > 0) {
+      body.append(make('p', 'bad', text('pick-weary', { count: selection.weary, total })));
+    }
     if (selection.built < 100) body.append(make('p', '', text('pick-building', { percent: selection.built })));
 
     if (mixed) {

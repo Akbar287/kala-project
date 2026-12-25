@@ -79,7 +79,7 @@ impl World {
             selection: if units.is_empty() {
                 building.map(|row| self.describe_building(player, row))
             } else {
-                Some(self.describe_units(&units))
+                Some(self.describe_units(player, &units))
             },
             buttons: buttons.paged(),
             winner: self.winner,
@@ -148,7 +148,7 @@ impl World {
         (self.buildings.progress[row] * 100 / job.ticks.max(1)).min(100).cast_signed()
     }
 
-    fn describe_units(&self, rows: &[usize]) -> Selection {
+    fn describe_units(&self, viewer: u8, rows: &[usize]) -> Selection {
         let mut groups: Vec<(u8, i32)> = Vec::new();
         for row in rows {
             let kind = self.units.kind[*row];
@@ -175,6 +175,7 @@ impl World {
             armor: fighter.armor,
             range: fighter.range * 10 / TILE,
             rank: self.units.rank[row],
+            weary: if owner == viewer { sum(&|row| i32::from(self.units.exposed[row] > 0)) } else { 0 },
             load: self
                 .hold_of(self.units.id(row))
                 .filter(|_| rows.len() == 1)
@@ -226,6 +227,7 @@ impl World {
             armor: self.tables.powered(def.armor, age),
             range: def.attack.map_or(0, |attack| attack.range / 100),
             rank: 0,
+            weary: 0,
             load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),

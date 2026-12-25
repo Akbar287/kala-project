@@ -58,6 +58,9 @@ fn eko_18_supply_wagon_protects_within_8_tiles() {
     game.run(30);
     assert_eq!((hp(&game, near), hp(&game, wagon)), (110, 97));
     assert_eq!(hp(&game, far), 99);
+    // Pemain diberi tahu sebabnya, lawannya tidak.
+    let weary = |player: u8| game.world.panel(player, &[near, far]).selection.unwrap().weary;
+    assert_eq!((weary(0), weary(1)), (1, 0));
 }
 
 #[test]

@@ -238,6 +238,8 @@ pub struct Selection {
     /// Sepersepuluh petak.
     pub range: i32,
     pub rank: u8,
+    /// Unit sendiri yang sedang melemah karena jauh dari suplai (`EKO-18`).
+    pub weary: i32,
     /// Tempat di dalamnya yang terpakai dan batasnya, untuk garnisun dan angkutan.
     pub load: Option<[i32; 2]>,
     /// Kemajuan pembangunan dalam persen.

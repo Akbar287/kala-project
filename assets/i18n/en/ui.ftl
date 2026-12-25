@@ -101,6 +101,7 @@ pick-building = Under construction: { $percent }%
 pick-enemy = Belongs to player { $player }
 pick-several = { $count } units
 pick-rank = Veteran { $rank }
+pick-weary = Out of supply: { $count } of { $total } units are weakening. Bring a supply wagon or go home.
 pick-waiting = Waiting for room
 pick-cancel = Cancel { $item }
 minimap-label = Minimap. Click to move the view.

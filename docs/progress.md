@@ -4,7 +4,7 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 4 dari 7 selesai |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 5 dari 7 selesai |
 
 ## M2 Sepuluh zaman
 
@@ -14,9 +14,37 @@
 | 2. Sepuluh zaman di darat | Selesai: `ZMN-1`, `2`, `3`, `5`, `EKO-1`, `6`, `22`, `TMP-1`, `2`, `7`, `SENI-9`, `BOT-2`, `UJI-3`, `UJI-4` |
 | 3. Laut | Selesai: `TEK-7`, `TEK-8`, `EKO-1`, `4`, `6`, `9`, `19`, `PETA-2` (Kepulauan, Sungai Besar, Delta), `TMP-2` pantai, `BOT-2` |
 | 4. Udara | Selesai: `TMP-3`, `TMP-10`, `EKO-1`, `4`, `18`, `19` untuk pesawat, `BOT-2` |
-| 5. Peta lain | Belum |
+| 5. Peta lain | Selesai: `PETA-2` (Gurun dan Oasis, Stepa, Pegunungan, Utara Bersalju), `EKO-18` di medan, `BOT-2` |
 | 6. Dagang dan diplomasi | Belum |
 | 7. Penyetelan akhir | Belum |
+
+### Hasil ukur setelah tahap 5
+
+Diukur 26 Desember 2026, dari zaman 1 sampai 10. Semua laga punya pemenang.
+
+| Jenis peta | 2 pemain, 50 laga | Lewat skor | 4 pemain, 6 laga | Lewat skor |
+|---|---|---|---|---|
+| Gurun dan Oasis | 46,6 menit | 3 | 62,3 menit | 1 |
+| Stepa | 45,8 menit | 3 | 66,7 menit | 1 |
+| Pegunungan | 46,6 menit | 0 | 53,3 menit | 0 |
+| Utara Bersalju | 46,7 menit | 3 | 55,8 menit | 0 |
+
+Benua diukur ulang karena bot sekarang menimbang kesuburan tanah: 100 laga, tengah 43,2 menit, 1 lewat skor.
+Tiga laga delapan pemain di Pegunungan selesai pada menit 63 sampai 69. `UJI-4` tetap, selisih terbesar 10,5%.
+
+Dilihat di Chrome, WebGPU dan `?gl`: keempat peta, menu di layar 844×390, dan laga gurun yang dimulai dari menu
+lewat klik biasa.
+
+### Bentuk peta baru yang tidak ada di spesifikasi `[awal]`
+
+| Peta | Bentuk |
+|---|---|
+| Gurun dan Oasis | Kota awal di oasis berradius 12 petak. Oasis lain punya kolam. Emas dan minyak lebih banyak, kayu lebih jarang |
+| Stepa | Nyaris tanpa rintangan. Hewan buruan banyak, hutan jarang |
+| Pegunungan | Dua punggung gunung di antara pemain, masing-masing bercelah dua. Bijih logam dan emas ada di gunung |
+| Utara Bersalju | Kota awal di lembah hijau berradius 12 petak. Hutan lebat dan danau berikan |
+
+Unit yang melemah karena jauh dari suplai sekarang diberi keterangan di panel.
 
 ### Hasil ukur setelah tahap 4
 
