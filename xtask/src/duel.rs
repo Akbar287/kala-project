@@ -7,7 +7,7 @@
 use crate::assets;
 use crate::shell::Result;
 use kala_data::{GameData, Matrix, UnitClass};
-use kala_sim::{DUEL_AGE, DUELS, Pcg32, SHORE_DUELS, duel, shore_duel};
+use kala_sim::{AIR_DUELS, DUEL_AGE, DUELS, Pcg32, SHORE_DUELS, air_duel, duel, shore_duel};
 use std::time::{Duration, Instant};
 
 const TOLERANCE: i32 = 10;
@@ -42,6 +42,13 @@ pub fn run() -> Result {
         out_of_range |= row.iter().any(|got| !(low..=high).contains(got));
         let shown: Vec<String> = row.iter().map(|got| format!("{got:>4}")).collect();
         println!("  Nav lawan {class:?}: diminta {low:>4} sampai {high:>4}, hasilnya {}", shown.join(" "));
+    }
+    println!("Pesawat lawan pasukan berbiaya sama [awal], sejak zaman 8 sampai 10:");
+    for (class, first, low, high) in AIR_DUELS {
+        let row: Vec<i32> = (first..=GameData::AGES).map(|age| air_duel(&data, age, class)).collect();
+        out_of_range |= row.iter().any(|got| !(low..=high).contains(got));
+        let shown: Vec<String> = row.iter().map(|got| format!("{got:>4}")).collect();
+        println!("  Air lawan {class:?}: diminta {low:>4} sampai {high:>4}, hasilnya {:>14}", shown.join(" "));
     }
     if worst > TOLERANCE || out_of_range { Err("duel belum sesuai".into()) } else { Ok(()) }
 }

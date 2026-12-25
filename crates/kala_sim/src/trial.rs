@@ -42,6 +42,28 @@ pub const SHORE_DUELS: [(UnitClass, i32, i32); 5] = [
     (UnitClass::Sge, -60, -15),
 ];
 
+/// Hasil duel udara yang diminta sejak zaman yang disebut: sisa pesawat dikurangi sisa lawannya, paling
+/// sedikit dan paling banyak, dalam persen. Tidak ada di spesifikasi, jadi [awal]: antiudara menang,
+/// kapal berimbang, dan pasukan tanpa antiudara habis tanpa bisa membalas (`TMP-3`).
+pub const AIR_DUELS: [(UnitClass, u8, i32, i32); 6] = [
+    (UnitClass::Inf, 8, 60, 100),
+    (UnitClass::Cav, 8, 60, 100),
+    (UnitClass::Sge, 8, 60, 100),
+    (UnitClass::Rng, 8, -50, -10),
+    (UnitClass::Acv, 9, -90, -50),
+    (UnitClass::Nav, 8, -25, 35),
+];
+
+/// Pesawat tempur melawan satu kelas (`TMP-3`). Kapal menunggu di laut, yang lain di daratan.
+#[must_use]
+pub fn air_duel(data: &GameData, age: u8, class: UnitClass) -> i32 {
+    let mut map = Map::grassland(data, MAP as u16);
+    if class == UnitClass::Nav {
+        (0..map.cells() as u32).for_each(|cell| map.set_terrain(cell, Terrain::Deep));
+    }
+    clash(data, age, UnitClass::Air, class, map)
+}
+
 /// Sisa HP pasukan pertama dikurangi sisa pasukan kedua dalam persen, rata-rata dari dua arah.
 #[must_use]
 pub fn duel(data: &GameData, age: u8, a: UnitClass, b: UnitClass) -> i32 {
@@ -100,11 +122,11 @@ fn clash(data: &GameData, age: u8, a: UnitClass, b: UnitClass, map: Map) -> i32 
         }
         start[owner] = strength(&world, owner as u8);
     }
-    let shore = a == UnitClass::Nav;
+    let apart = matches!(a, UnitClass::Nav | UnitClass::Air);
     for _ in 0..TIME_LIMIT {
         world.step();
-        // Garis pantai memisahkan kedua barisan, jadi yang menganggur mendekati lawan terdekat.
-        if shore && world.tick.is_multiple_of(REGROUP) {
+        // Garis pantai atau ketinggian memisahkan kedua barisan, jadi yang menganggur mendekati lawan terdekat.
+        if apart && world.tick.is_multiple_of(REGROUP) {
             close_in(&mut world);
         }
         if (0..2).any(|owner| strength(&world, owner) == 0) {

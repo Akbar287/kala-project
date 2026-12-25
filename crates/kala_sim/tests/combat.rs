@@ -2,7 +2,7 @@
 //! Aturan pertempuran §5.
 
 use kala_data::GameData;
-use kala_sim::{DUEL_AGE, DUELS, SHORE_DUELS, duel, shore_duel};
+use kala_sim::{AIR_DUELS, DUEL_AGE, DUELS, SHORE_DUELS, air_duel, duel, shore_duel};
 
 /// `UJI-3`: pemenang harus benar dan sisanya dalam selisih 10 poin dari §5.3, juga setelah kelasnya
 /// memakai senjata api.
@@ -29,6 +29,17 @@ fn tmp_2_shore_duels_have_the_intended_winner_in_every_age() {
     let data = &GameData::shipped();
     let results = (DUEL_AGE..=GameData::AGES)
         .flat_map(|age| SHORE_DUELS.map(|(class, low, high)| (age, class, low, shore_duel(data, age, class), high)));
+    let wrong: Vec<_> = results.filter(|(.., low, got, high)| !(low..=high).contains(&got)).collect();
+    assert!(wrong.is_empty(), "zaman, kelas, paling sedikit, hasil, paling banyak: {wrong:?}");
+}
+
+/// Duel udara [awal]: antiudara mengalahkan pesawat, pasukan tanpa antiudara tidak bisa membalas.
+#[test]
+fn tmp_3_air_duels_have_the_intended_winner_in_every_age() {
+    let data = &GameData::shipped();
+    let results = AIR_DUELS.into_iter().flat_map(|(class, first, low, high)| {
+        (first..=GameData::AGES).map(move |age| (age, class, low, air_duel(data, age, class), high))
+    });
     let wrong: Vec<_> = results.filter(|(.., low, got, high)| !(low..=high).contains(&got)).collect();
     assert!(wrong.is_empty(), "zaman, kelas, paling sedikit, hasil, paling banyak: {wrong:?}");
 }

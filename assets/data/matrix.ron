@@ -2,7 +2,7 @@
 // 0 berarti tidak bisa diserang (TMP-3). Yang menentukan adalah zaman lahir unit penyerang.
 // Era 1 adalah tabel §5.3. Era sesudahnya [uji], dicari dengan `cargo xtask duel --tune A-B` supaya
 // hasil sepuluh duel UJI-3 tetap sama walaupun jangkauannya berubah. Kolom NAV dan baris Nav [awal] dicari dengan
-// duel pantai di perintah yang sama. Baris Air [awal].
+// duel pantai di perintah yang sama. Baris Air dan angka Nav lawan udara [awal], ditakar dengan duel udara.
 (
     eras: [
         (1, [
@@ -12,7 +12,7 @@
             (Cav, (75, 85, 125, 100, 230, 60, 0, 40)),
             (Sge, (95, 95, 95, 55, 100, 210, 0, 400)),
             (Nav, (100, 100, 100, 100, 60, 100, 0, 100)),
-            (Air, (100, 100, 100, 100, 100, 100, 100, 100)),
+            (Air, (100, 100, 75, 100, 100, 175, 100, 60)),
         ]),
         // Zaman 4: kelasnya sama dengan zaman 3, hanya pembulatan stat yang bergeser.
         (4, [
@@ -46,7 +46,7 @@
             (Rng, (165, 99, 100, 121, 49, 165, 60, 20)),
             (Cav, (83, 83, 109, 100, 96, 60, 0, 40)),
             (Sge, (210, 194, 125, 131, 100, 165, 0, 400)),
-            (Nav, (100, 100, 100, 100, 100, 100, 100, 100)),
+            (Nav, (100, 100, 100, 100, 100, 100, 70, 100)),
         ]),
         // Zaman 9: peluru kendali ACV paling ampuh melawan udara.
         (9, [

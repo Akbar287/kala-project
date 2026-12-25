@@ -98,7 +98,7 @@
         // Udara §3.3. Lini utamanya Pesawat Tempur, Jet, lalu Kawanan Drone. Angka yang menimpa kelasnya [awal].
         (id: "observation-balloon", class: Air, age: 7, travel: Air, unarmed: true, at: [Factory], tune: (price: Some((wood: 60, wealth: 40)), hp: 80, speed: 1300, train_seconds: 20, population: 1, sight: 15)),
         (id: "fighter", class: Air, age: 8, travel: Air, missile: Bullet, tune: (cost: (energy: 40))),
-        (id: "bomber", class: Air, age: 8, travel: Air, side: true, ground_only: true, missile: Bomb, tune: (cost: (mineral: 130, energy: 40), hp: 170, attack: 62, cooldown: 32, range: 1500, splash: 1200, speed: 3000, train_seconds: 34, radius: 750)),
+        (id: "bomber", class: Air, age: 8, travel: Air, side: true, ground_only: true, missile: Bomb, tune: (cost: (mineral: 130, energy: 40), hp: 170, attack: 90, cooldown: 40, range: 1500, splash: 1200, speed: 3000, train_seconds: 34, radius: 750)),
         (id: "jet", class: Air, age: 9, travel: Air, missile: Rocket, tune: (cost: (energy: 40), speed: 5000)),
         (id: "helicopter", class: Air, age: 9, travel: Air, side: true, missile: Rocket, tune: (cost: (energy: 40), hp: 150, attack: 26, range: 5000, speed: 2600)),
         (id: "recon-drone", class: Air, age: 9, travel: Air, unarmed: true, replaces: "observation-balloon", at: [AirBase], tune: (price: Some((mineral: 40, wealth: 60)), hp: 60, speed: 3200, train_seconds: 15, population: 1, sight: 17, radius: 350)),
