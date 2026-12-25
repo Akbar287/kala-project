@@ -106,10 +106,7 @@ class App {
     this.menu = new Menu(maps, {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
-      resign: () => now((match) => {
-        match.setPaused(false);
-        match.session.resign();
-      }),
+      resign: () => now((match) => match.resign()),
       leave: () => this.showMenu(),
       again: () => this.setup && void this.play({ ...this.setup, seed: randomSeed() }),
       translate: () => this.translate(),
@@ -182,7 +179,8 @@ class App {
       match.onMenu = () => this.openPause();
       match.onEnd = (won) => {
         const { panel } = match;
-        this.menu.openEnd({ won, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '' });
+        const { resigned } = match;
+        this.menu.openEnd({ won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '' });
       };
       this.match = match;
       this.hud.setPaused(false);

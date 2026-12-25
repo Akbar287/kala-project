@@ -24,6 +24,7 @@ interface Mode {
 export class Match implements Controls, Listener {
   panel: Panel | undefined;
   paused = false;
+  resigned = false;
   onEnd: ((won: boolean) => void) | undefined;
   onMenu: (() => void) | undefined;
   private selection: number[] = [];
@@ -322,6 +323,12 @@ export class Match implements Controls, Listener {
     this.paused = paused;
     this.session.pause(paused);
     this.hud.setPaused(paused);
+  }
+
+  resign(): void {
+    this.resigned = true;
+    this.setPaused(false);
+    this.session.resign();
   }
 
   togglePause(): void {

@@ -40,6 +40,7 @@ end-won = Victory
 end-won-about = Every rival city has fallen to you.
 end-lost = Defeat
 end-lost-about = Your last city has fallen.
+end-resigned-about = You resigned.
 end-duration = Match length
 end-age = Final age
 end-again = Play again

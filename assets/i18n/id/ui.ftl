@@ -37,6 +37,7 @@ end-won = Kemenangan
 end-won-about = Semua kota lawan sudah jatuh ke tanganmu.
 end-lost = Kekalahan
 end-lost-about = Kota terakhirmu sudah jatuh.
+end-resigned-about = Kamu menyerah.
 end-duration = Lama pertandingan
 end-age = Zaman terakhir
 end-again = Main lagi

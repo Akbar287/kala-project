@@ -16,6 +16,7 @@ export interface Choice {
 
 export interface EndFacts {
   won: boolean;
+  resigned: boolean;
   duration: string;
   age: string;
 }
@@ -224,7 +225,7 @@ export class Menu {
     this.end.classList.toggle('won', facts.won);
     this.end.replaceChildren(
       make('h2', '', text(facts.won ? 'end-won' : 'end-lost')),
-      make('p', '', text(facts.won ? 'end-won-about' : 'end-lost-about')),
+      make('p', '', text(facts.won ? 'end-won-about' : facts.resigned ? 'end-resigned-about' : 'end-lost-about')),
       make('dl', 'facts', line('end-duration', facts.duration), line('end-age', text(facts.age))),
       act('primary', 'end-again', () => this.actions.again()),
       make(
