@@ -6,7 +6,7 @@ use kala_data::{Command, PlayerCommand, Scenario, TILE};
 use kala_sim::World;
 use std::time::Instant;
 
-const SCENARIO: Scenario = Scenario { seed: 7, map_size: 256, units: 1600 };
+const SCENARIO: Scenario = Scenario::Crowd { seed: 7, map_size: 256, units: 1600 };
 const TICKS: u32 = 1500;
 
 /// Ukuran berkas setelah Brotli: nama, pola di `dist/assets/`, target KB, batas gagal KB.
@@ -62,12 +62,13 @@ pub fn native_tick() -> Result {
     for tick in 0..TICKS {
         if tick % 300 == 0 {
             let (x, y) = targets[(tick / 300) as usize % targets.len()];
-            let command = Command::Move { units: units.clone(), x: x * TILE, y: y * TILE };
+            let command =
+                Command::Move { units: units.clone(), x: x * TILE, y: y * TILE, attack: false, queued: false };
             world.queue(PlayerCommand { tick: tick + 1, player: 0, seq: tick, command });
         }
         let start = Instant::now();
         world.step();
-        world.write_snapshot(&mut snapshot);
+        world.write_snapshot(None, &mut snapshot);
         times.push(start.elapsed().as_secs_f64() * 1000.0);
     }
     let average = times.iter().sum::<f64>() / times.len() as f64;

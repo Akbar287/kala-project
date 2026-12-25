@@ -1,14 +1,14 @@
 //! Mengemas data RON menjadi biner. Runtime tidak pernah membaca RON (§13).
 
 use crate::shell::{self, Result, root};
-use kala_data::{GameData, Replay};
+use kala_data::{GameData, Replay, Sources};
 
 const GENERATED: &str = "web/src/generated";
 const MESSAGES: &str = "web/src/generated/messages.ts";
 
 pub fn game_data() -> Result<GameData> {
-    let units = shell::read("assets/data/units.ron")?;
-    GameData::from_ron(&units).map_err(|error| format!("assets/data/units.ron: {error}").into())
+    let sources = Sources::read(|file| shell::read(&format!("assets/data/{file}")))?;
+    sources.build().map_err(|error| format!("assets/data/{error}").into())
 }
 
 /// Semua replay emas, terurut menurut nama file.

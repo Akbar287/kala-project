@@ -4,6 +4,7 @@ mod assets;
 mod bench;
 mod check;
 mod det;
+mod duel;
 mod setup;
 mod shell;
 mod wasm;
@@ -22,6 +23,8 @@ Pakai: cargo xtask <perintah>
   det               replay emas di native dan Wasm, hash harus sama
     --record        mencatat ulang replay emas (hanya kalau perubahan memang disengaja)
   bench             waktu tick dan ukuran file terhadap anggaran §14.1
+  duel              hasil duel unit dibandingkan §5.3 (UJI-3)
+    --search N      mencari ukuran badan yang paling cocok selama N detik
   build             build rilis ke dist/";
 
 fn main() -> ExitCode {
@@ -33,6 +36,8 @@ fn main() -> ExitCode {
         ["check"] => check::run(),
         ["det"] => det::run(),
         ["det", "--record"] => det::record(),
+        ["duel"] => duel::run(),
+        ["duel", "--search", seconds] => duel::search(seconds),
         ["bench"] => bench::run(),
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
         ["bench-tick"] => bench::native_tick(),

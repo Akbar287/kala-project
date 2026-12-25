@@ -70,11 +70,17 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         tick,
         player,
         seq,
-        command: Command::Move { units: units.to_vec(), x: x * TILE + 100, y: y * TILE + 900 },
+        command: Command::Move {
+            units: units.to_vec(),
+            x: x * TILE + 100,
+            y: y * TILE + 900,
+            attack: false,
+            queued: false,
+        },
     };
     let ids = |scenario: &Scenario| World::new(data, scenario).ids();
 
-    let small = Scenario { seed: 4, map_size: 64, units: 100 };
+    let small = Scenario::Crowd { seed: 4, map_size: 64, units: 100 };
     let units = ids(&small);
     let small_orders = vec![
         order(3, 0, 0, &units, 55, 8),
@@ -83,7 +89,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         order(300, 0, 3, &units, 32, 32),
     ];
 
-    let thousand = Scenario { seed: 2026, map_size: 256, units: 1000 };
+    let thousand = Scenario::Crowd { seed: 2026, map_size: 256, units: 1000 };
     let units = ids(&thousand);
     let thousand_orders = vec![
         order(5, 0, 0, &units, 210, 60),
@@ -92,7 +98,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         order(900, 0, 3, &units, 128, 128),
     ];
 
-    let hostile = Scenario { seed: 99, map_size: 96, units: 60 };
+    let hostile = Scenario::Crowd { seed: 99, map_size: 96, units: 60 };
     let units = ids(&hostile);
     let unknown = [EntityId(5000), EntityId::new(3, 7), EntityId(u32::MAX), units[4]];
     let hostile_orders = vec![
