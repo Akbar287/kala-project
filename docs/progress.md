@@ -1,6 +1,116 @@
 # Status pengerjaan
 
-Milestone aktif: **M0 Fondasi**, belum selesai. Kodenya sudah lengkap, tetapi sebagian bukti di perangkat sungguhan belum ada.
+| Milestone | Status |
+|---|---|
+| **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
+| **M1 Inti RTS** | Kriteria §16 lolos. Menunggu satu keputusan (`BOT-4`) dan penilaian pemilik proyek setelah bermain |
+
+M2 belum dimulai.
+
+## M1 Inti RTS
+
+| Kriteria §16 | Status | Bukti, 25 Desember 2026 |
+|---|---|---|
+| Pertandingan penuh lawan bot bisa dimenangkan | Lolos | Layar menang di Chrome pada menit 28:04, `/?watch&seed=6` |
+| Pertandingan penuh lawan bot bisa kalah | Lolos | Layar kalah di Chrome jalur WebGL2 pada menit 22:37, `/?watch&seed=7&gl` |
+| `UJI-3` lolos | Lolos | `cargo xtask duel`, sepuluh duel cocok, selisih terbesar 9 poin |
+| Teks ada dalam ID dan EN | Lolos | `cargo xtask data`, dan kedua layar akhir di atas dilihat dalam dua bahasa |
+
+Di kedua laga itu pihak pemain dijalankan bot (`?watch`). Belum ada manusia yang memainkan satu laga penuh, jadi rasa bot Mudah belum dinilai.
+
+### Yang belum beres
+
+**`BOT-4`: gaya bot dari data belum terasa.** `bots.ron` berisi pembagian pasukan, tetapi bot melatih apa yang kebetulan terbeli. Dua bot dengan gaya berbeda menghasilkan jumlah tombak yang sama, 14 lawan 14. Tiga percobaan membuat gayanya terasa, tetapi sebagian laga jadi tidak pernah selesai karena kedua bot kehabisan kayu dan mineral:
+
+| Percobaan | Laga dua pemain yang selesai |
+|---|---|
+| Menabung untuk kelas yang diminta data, dan tidak menunggu bahan yang sudah habis | 197 dari 200 |
+| Ditambah membeli bahan yang habis di Pasar berapa pun harganya | 198 dari 200 |
+| Hanya menahan bahan yang sedang kurang, bukan seluruh tabungan | 392 dari 400 |
+| Versi di `m1/inti-rts`, gaya belum terasa | 400 dari 400 |
+
+Percobaan terakhir disimpan di cabang lokal `m1/bot-4-gaya-dari-data` lengkap dengan test-nya. Dua jalan keluar:
+
+1. Tetap memakai versi sekarang, lalu menggabungkan cabang itu di M2 bersama `PETA-9`, yang memutuskan pemenang lewat skor setelah 75 menit. Ini yang disarankan, karena gaya bangsa baru dibutuhkan di M3.
+2. Menggabungkannya sekarang dan menerima sekitar 2% laga bot tanpa pemenang sampai M2.
+
+**Laga ramai kadang tidak selesai.** Setelah 75 menit, 1 dari 12 laga empat pemain dan 2 dari 12 laga delapan pemain belum punya pemenang. `PETA-9` di M2 menutup lubang ini.
+
+**Belum terbukti:**
+
+- M1 belum dibuka di Safari, Firefox, Edge, atau ponsel sungguhan. Sentuhan hanya diuji lewat Chrome dengan layar 390×844 dan 844×390.
+- Laju gambar M1 baru diukur di Chrome tanpa jendela.
+- Kavaleri menembus kerumunan infanteri saat berjalan bersama, catatan dari M0. Belum dibuktikan hilang.
+
+### Laga bot
+
+`cargo xtask match`, seed 1–200 dan 1000–1199 untuk dua pemain.
+
+| Laga | Selesai | Lama, nilai tengah | Menang per posisi |
+|---|---|---|---|
+| 2 pemain, peta kecil | 400 dari 400 | 28,4 dan 28,7 menit | 191 dan 209, masih dalam batas kebetulan |
+| 4 pemain, peta sedang | 11 dari 12 | 44,4 menit | 3, 3, 4, 1 |
+| 8 pemain, peta besar | 10 dari 12 | 53,2 menit | Terlalu sedikit untuk dinilai |
+
+Tempo zaman, hanya dicatat karena `UJI-4` baru menjadi syarat di M2: zaman 2 pada menit 3,6 (§3.1 meminta 3) dan zaman 3 pada menit 8,7 (§3.1 meminta 7). Bot Mudah sedikit terlambat.
+
+### Hasil ukur M1
+
+MacBook Apple M4, `cargo xtask bench`, peta 256×256.
+
+| Ukuran | Hasil | Target §14.1 |
+|---|---|---|
+| Tick 1.600 unit bergerak, native dan Wasm | rata-rata 0,54 dan 1,27 ms | 4 ms |
+| Tick 1.600 unit bertempur, native dan Wasm | rata-rata 0,56 dan 0,80 ms | 4 ms |
+| Tick tunggal terburuk, Wasm | 8,75 ms | |
+| Tujuh bot, per tick | rata-rata 0,011 ms, terburuk 0,10 ms | 1 ms per bot |
+| Wasm klien, worker, dan HUD, Brotli | 778, 143, dan 42 KB | 1.536, 512, dan 200 KB |
+| Model dan ikon (`art.bin`) | 4.849 KB mentah, 351 KB setelah gzip | 5 MB untuk aset inti |
+| Perintah gambar per frame | 8 | 300 |
+| Pertempuran 1.600 unit, Chrome tanpa jendela, 1512×860 kerapatan 2× | 59,5 fps di WebGPU dan WebGL2 | 60 fps |
+
+Server produksi harus mengompres `.bin`. Tanpa itu, unduhan pertama sekitar 4,5 MB lebih besar.
+
+### Kode aturan yang sudah punya test
+
+- `EKO-1` sampai `6`, `9`, `14`, `16`, `19`, `22`; `ZMN-1`, `2`, `4`
+- `TMP-1`, `2`, `4`, `5`, `9`; `PETA-1` sampai `5`; `BOT-1` sampai `3`
+- `TEK-1` sampai `10`, `14`, `18`; `UI-1`, `3`, `4`, `5`; `SENI-1` sampai `4`, `7`, `8`, `9`
+- `DATA-2`, `DATA-3`, `UJI-2`, `UJI-3`, `KEP-4`, `KEP-10`
+
+`SENI-6` dijaga oleh generator seni, tanpa test bernama sendiri. `BOT-4` baru punya test di cabang terpisah.
+
+### Pilihan yang dibuat selama M1
+
+Spesifikasi tidak menjawab hal-hal ini, jadi masih boleh diubah.
+
+- **Data:** ada file tambahan `rules.ron`, dan kolom `gather` serta `army` di `bots.ron`.
+- **Belum ditawarkan:** Pendobrak, riset Roda, dan Gerobak Suplai. Pelempar Batu ada di data tetapi praktis tidak terpakai, karena Lapangan Tembak baru terbuka di zaman 2.
+- **Riset:** di Balai Kota pada zaman 1–2, di Universitas pada zaman 3.
+- **Bangunan:** HP dan serangannya ikut pengganda zaman. Satu antrean per bangunan. Bangunan yang dibatalkan sebelum jadi mengembalikan biaya penuh. Tembok belum punya gerbang.
+- **Pasar:** Pengetahuan tidak bisa ditukar.
+- **Rebut kota:** kota dengan HP 0 menunggu direbut. Hanya infanteri yang bisa merebut, dan tertahan selama pemilik masih punya unit bersenjata di sekitarnya.
+- **Tombol:** kisi perintah memakai Q E R T, F G H J, dan Z X C V, karena WASD menggerakkan kamera. Ctrl atau Alt+1–9 menyimpan grup, P jeda, Esc menu, titik memilih yang menganggur, koma memilih semua tentara, spasi ke kejadian terakhir.
+- **Jeda:** perintah yang diberikan saat jeda dijalankan ketika permainan dilanjutkan.
+- **Layar kecil:** panduan "Langkah pertama" disembunyikan.
+
+### Angka `[awal]` yang perlu disetel
+
+| File | Isi |
+|---|---|
+| `buildings.ron` | Ukuran, HP, armor, waktu bangun, jarak pandang, serangan, dan jumlah pekerja selain Ladang, Kamp Kayu, dan Tambang |
+| `units.ron` | Jarak pandang dan stat pekerja |
+| `matrix.ron` | Pengali terhadap pendukung dan pekerja, serta serangan bangunan |
+| `terrain.ron` | Isi deposit, medan yang boleh dibangun, dan medan untuk Perkebunan |
+| `rules.ron` | Waktu peningkatan unit, laju pulih dan batas harga pasar, radius dan HP rebut kota, tambahan pekerja saat membangun, laju perbaikan, panjang antrean, radius kumpul, laju tumbuh hutan |
+| `techs.ron` | Tempat riset |
+| `bots.ron` | Semua selain batas perintah dan jeda reaksi |
+
+### Ditunda dengan sengaja
+
+- **M2:** kota kedua, `EKO-7`, `8`, `10` sampai `13`, `15`, `17`, `18`, `20`, `21`, `TMP-7`, atrisi, laut dan Dermaga, Balai Budaya, Jembatan, tujuh jenis peta lain, `PETA-9`. Usul: simpan permainan (`TEK-17`) juga di sini.
+- **M3:** bangsa, unit khas, tokoh, landmark, rangka unta dan gajah.
+- **M5, M8, M9:** tingkat bot lain, tata letak ponsel, suara.
 
 ## M0 Fondasi
 
@@ -16,18 +126,9 @@ Milestone aktif: **M0 Fondasi**, belum selesai. Kodenya sudah lengkap, tetapi se
 | Laju gambar di satu iPhone | Belum diukur | |
 | CI | Ditulis, belum pernah dijalankan | Repo belum ada di GitHub |
 
-### Kode aturan yang sudah punya test
-
-`TEK-1` sampai `TEK-7`, `TEK-9`, `TEK-10`, `TEK-14`, `TEK-18`, `KEP-4`, `KEP-10`, `DATA-2`, `UJI-2`, `UI-3`, `UI-5`, `SENI-1`, `SENI-2`, `SENI-8`.
-
-Sebagian saja:
-
-- `TEK-9`: cache 64 flow field sudah ada. Pembatalan per sektor menunggu bangunan di M1.
-- `UI-3`: kamera dan perintah berjalan sudah ada. Memilih unit, grup, dan antrean menyusul di M1.
-
 Diperiksa di browser, belum punya test otomatis: `KEP-6`, `TEK-12`, `TEK-13` (selisih warna WebGPU dan WebGL2 0,00 dari 255 di adegan yang sama), dan `TEK-16` (GPU dimatikan lalu pulih di Chrome, Safari, dan Firefox, kedua jalur).
 
-### Hasil ukur
+### Hasil ukur M0
 
 MacBook Apple M4, 25 Desember 2026.
 
@@ -50,7 +151,7 @@ Laju gambar 1.000 unit, jendela sekitar 1200×870 dengan kerapatan 2×, laptop m
 | Chrome 159, baterai 17% | 29,8 fps | 29,8 fps | 6 detik |
 | Chrome 159, tanpa batas monitor | 858 fps | 290 fps | 6 detik |
 
-Angka Chrome yang rendah kemungkinan besar datang dari luar Kala. Saat baterai 17%, adegan berisi satu unit pun terkunci di 29,8 fps, sedangkan tanpa batas monitor lajunya ratusan fps. Dugaannya Penghemat Energi Chrome, tetapi mematikannya lewat opsi baris perintah tidak menghilangkan batas itu, jadi penyebab pastinya belum terbukti. Ukur ulang saat diisi daya sebelum kriteria ini dinyatakan lolos. Beban 1.600 unit dari §14.1 juga belum diukur laju gambarnya.
+Angka Chrome yang rendah kemungkinan besar datang dari luar Kala. Saat baterai 17%, adegan berisi satu unit pun terkunci di 29,8 fps, sedangkan tanpa batas monitor lajunya ratusan fps. Dugaannya Penghemat Energi Chrome, tetapi mematikannya lewat opsi baris perintah tidak menghilangkan batas itu, jadi penyebab pastinya belum terbukti. Ukur ulang saat diisi daya sebelum kriteria ini dinyatakan lolos.
 
 ## Cara mengukur di perangkat lain
 
@@ -70,8 +171,8 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 25 Desember 2026 | Dependensi tambahan: `thiserror`, `bytemuck`, `web-sys`, `js-sys`, `wasm-bindgen-futures`, `@fluent/bundle` |
 | 25 Desember 2026 | `kala_bot` dan `kala_artgen` dibuat di M1, `kala_net` dan `kala_server` di M6 |
 | 25 Desember 2026 | `TEK-8` menyusul di M1 bersama medan, `TEK-15` di M8 |
-
-## Catatan untuk M1
-
-- Kavaleri masih menembus kerumunan infanteri saat berjalan bersama. Setelah sampai, tidak ada unit yang bertumpuk.
-- Unit yang tujuannya berbeda-beda lebih dari 64 titik akan membuat ulang flow field terus-menerus. `TEK-8` menyelesaikannya.
+| 25 Desember 2026 | M1 dimulai sebelum M0 selesai. Sisa M0 hanya bukti dari perangkat |
+| 25 Desember 2026 | Format data, `Command`, `Snapshot`, dan replay baru untuk M1 |
+| 25 Desember 2026 | Animasi disimpan per tulang, bukan per titik model seperti di `SENI-7`, supaya aset inti tetap di bawah 5 MB |
+| 25 Desember 2026 | Pendobrak dan riset Roda belum ditawarkan. Pengintai dan Tabib dilatih di Balai Kota |
+| 25 Desember 2026 | Pekerja adalah unit sungguhan yang berjalan dan bisa diserang |

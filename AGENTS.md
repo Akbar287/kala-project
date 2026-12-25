@@ -24,7 +24,8 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | `cargo xtask det` | Menjalankan replay emas di native dan Wasm, lalu membandingkan hash |
 | `cargo xtask data` | Memvalidasi `assets/data/` dan `assets/i18n/` |
 | `cargo xtask bench` | Mengukur waktu tick dan ukuran file terhadap anggaran §14.1 |
-| `cargo xtask match --p1 IDN --p2 MNG --games 100` | Laga bot tanpa layar |
+| `cargo xtask match --games 100 --players 2` | Laga bot tanpa layar. Opsi lain: `--size 0..2`, `--seed`, `--verbose`. `--p1 IDN --p2 MNG` baru ada di M3 |
+| `cargo xtask duel` | Sepuluh duel `UJI-3` dibandingkan dengan tabel §5.3 |
 | `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep |
 | `cargo xtask build` | Build rilis ke `dist/` |
 
