@@ -4,7 +4,7 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 2 dari 7 selesai |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 3 dari 7 selesai |
 
 ## M2 Sepuluh zaman
 
@@ -12,11 +12,50 @@
 |---|---|
 | 1. Kota dan wilayah | Selesai: `PETA-9`, `BOT-4`, `EKO-1` (pajak), `EKO-7`, `8`, `16`, `17`, `18`, `TMP-7` |
 | 2. Sepuluh zaman di darat | Selesai: `ZMN-1`, `2`, `3`, `5`, `EKO-1`, `6`, `22`, `TMP-1`, `2`, `7`, `SENI-9`, `BOT-2`, `UJI-3`, `UJI-4` |
-| 3. Laut | Belum |
+| 3. Laut | Selesai: `TEK-7`, `TEK-8`, `EKO-1`, `4`, `6`, `9`, `19`, `PETA-2` (Kepulauan, Sungai Besar, Delta), `TMP-2` pantai, `BOT-2` |
 | 4. Udara | Belum |
 | 5. Peta lain | Belum |
 | 6. Dagang dan diplomasi | Belum |
 | 7. Penyetelan akhir | Belum |
+
+### Hasil ukur setelah tahap 3
+
+Diukur 25 Desember 2026, dua pemain, peta kecil, dari zaman 1 sampai 10.
+
+| Jenis peta | Selesai | Lama, nilai tengah | Lewat skor |
+|---|---|---|---|
+| Benua, 50 laga | semua | 47,2 menit | 4 |
+| Kepulauan, 100 laga | semua | 52,4 menit | 18 |
+| Sungai Besar, 50 laga | semua | 51,6 menit | 3 |
+| Delta dan Bakau, 50 laga | semua | 48,3 menit | 2 |
+
+Empat pemain di Kepulauan masih hampir selalu sampai menit 75 (7 dari 8 laga), karena kayu dan mineral habis
+sesudah menit 60. Itu urusan dagang (tahap 6) dan isi deposit (tahap 7).
+
+Kapal lawan pasukan pantai berbiaya sama: kapal mengalahkan infanteri, antikavaleri, dan kavaleri, unggul tipis
+atas unit jarak jauh, dan kalah dari unit pengepung. Hasilnya sama di zaman 3 sampai 10. `UJI-3` di darat tidak
+berubah, selisih terbesar 10 poin.
+
+Anggaran §14.1: tick 1.600 unit 0,4 ms di native dan 0,7–1,9 ms di Wasm, tujuh bot 0,02 ms, aset inti 824 KB.
+
+Diuji lewat klik biasa di Chrome, WebGPU dan `?gl`: membangun dermaga, melatih kapal, nelayan mencari ikan sendiri,
+12 pekerja naik kapal dan mendarat di pulau lawan, jembatan, dan anjungan.
+
+### Aturan laut yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Kapal angkut, nelayan, pengintai | Kapal kecil dengan model yang sama di semua zaman. Kapal angkut memuat 12 |
+| Dermaga | Butuh perairan minimal 100 petak. Kapal baru muncul 2 petak dari tepinya, paling jauh 10 |
+| Naik dan turun kapal | Dari jarak 3 petak. Kapal yang menganggur menjemput ke pantai yang bisa dicapai |
+| Muatan | Ikut tenggelam bersama kapalnya |
+| Jembatan dan Anjungan | Dibangun dan dikerjakan pekerja dari pantai, paling jauh 6 petak |
+| Ikan | 400 per petak, tumbuh 1 tiap 4 detik. Satu kapal nelayan setara dua pekerja |
+| Kapal dan kota | Kapal bisa merusak kota pantai, tetapi tidak menahan atau merebutnya |
+| Kapal di wilayah musuh | Tidak terkena atrisi |
+| Peningkatan kapal | Kapal kecil baru berubah menjadi kapal besar kalau berada di laut dalam |
+
+Bot belum memakai Jembatan dan Anjungan.
 
 ### Hasil ukur setelah tahap 2
 
