@@ -20,6 +20,16 @@ pub struct Threat {
     answered: u32,
 }
 
+/// Menunggu selama ini masih wajar. Setelahnya bot makin berani tiap menit.
+const PATIENCE_MINUTES: u32 = 4;
+
+/// Pasukan yang diminta setelah menunggu selama `waited` tick. Tanpa ini, bot yang sumber dayanya
+/// habis menunggu pasukan yang tidak akan pernah terkumpul, dan laganya tidak pernah selesai.
+fn patient(needed: i32, waited: u32) -> i32 {
+    let late = (waited / (60 * TICKS_PER_SECOND)).saturating_sub(PATIENCE_MINUTES).min(7).cast_signed();
+    needed * (10 - late) / 10
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct War {
     /// Pasukan yang sedang menyerang dan populasinya saat berangkat. Kosong berarti di rumah.
@@ -177,7 +187,9 @@ impl Bot {
         if now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
             return None;
         }
-        let needed = self.needed(view);
+        let early = self.level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        let since = self.war.last_order.max(self.war.not_before).max(early);
+        let needed = patient(self.needed(view), now.saturating_sub(since));
         let troops: Vec<OwnUnit> = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id)).copied().collect();
         let strength: i32 = troops.iter().map(|unit| unit.population).sum();
         if !troops.is_empty() && strength * 3 < self.war.strength {
@@ -191,8 +203,7 @@ impl Bot {
             self.soldiers().filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
         let ready: i32 = reserve.iter().map(|unit| unit.population).sum();
         if troops.is_empty() {
-            let early = now < self.level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
-            if early || ready < needed || self.threat.is_some() {
+            if now < early || ready < needed || self.threat.is_some() {
                 return None;
             }
         }
@@ -276,5 +287,21 @@ impl Bot {
         self.war.last_scout = view.tick();
         let (x, y) = self.unexplored(view, at)?;
         Some(Command::Move { units: vec![id], x, y, attack: false, queued: false })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bot_2_waits_a_while_then_attacks_with_what_it_has() {
+        let minutes = |count: u32| count * 60 * TICKS_PER_SECOND;
+        assert_eq!(patient(60, 0), 60);
+        assert_eq!(patient(60, minutes(4)), 60);
+        assert_eq!(patient(60, minutes(6)), 48);
+        assert_eq!(patient(60, minutes(9)), 30);
+        // Paling sedikit tiga persepuluh, supaya tidak berangkat hampir sendirian.
+        assert_eq!(patient(60, minutes(60)), 18);
     }
 }

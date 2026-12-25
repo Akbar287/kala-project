@@ -10,6 +10,8 @@ const RETRY_TICKS: u32 = 600;
 /// Pekerja terbanyak untuk satu bangunan baru.
 const BUILDERS: usize = 2;
 const TRADE: u16 = 100;
+/// Stok sebanyak ini lebih baik ditukar dengan harga berapa pun daripada didiamkan.
+const PLENTY: i32 = 800;
 
 /// Sumber daya yang ditabung untuk naik zaman.
 #[derive(Debug, Clone, Copy, Default)]
@@ -260,7 +262,9 @@ impl Bot {
         let goods = [Resource::Food, Resource::Wood, Resource::Mineral, Resource::Wealth];
         let sell = goods.into_iter().max_by_key(|good| (spare(*good), std::cmp::Reverse(*good)))?;
         let buy = goods.into_iter().min_by_key(|good| (spare(*good), *good))?;
-        let worthwhile = view.quote(sell, buy, TRADE) * 2 >= i32::from(TRADE);
+        // Harga jelek tetap diterima kalau barangnya menumpuk, misalnya setelah hutan terakhir habis.
+        let quote = view.quote(sell, buy, TRADE);
+        let worthwhile = quote * 2 >= i32::from(TRADE) || (quote > 0 && spare(sell) >= PLENTY);
         (spare(sell) >= 200 && spare(buy) < 60 && worthwhile).then_some(Command::Trade { sell, buy, amount: TRADE })
     }
 
