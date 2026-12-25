@@ -397,6 +397,28 @@ fn eko_5_first_lumber_camp_can_be_paid_with_food() {
     assert_eq!(price(&game), (0, 50), "yang kedua dibayar seperti biasa");
 }
 
+/// Membatalkan tapak yang dibayar dengan Pangan tidak boleh menjadi cara mendapat Kayu gratis.
+#[test]
+fn eko_5_cancelling_the_rescue_camp_gives_no_free_wood() {
+    let mut game = Game::new();
+    let cell = game.world.map().cell(30, 30).unwrap();
+    game.world.set_deposit(cell, Some(Deposit::Forest), 500);
+    let hands = game.workers(0, 1, 24, 24);
+    let mut try_once = |wood: i32| {
+        let had = game.stock(0, Resource::Wood);
+        game.world.grant(0, &Cost { wood: wood - had, ..Cost::default() });
+        let build =
+            Command::Build { units: hands.clone(), kind: BuildingKind::LumberCamp, x: 27, y: 27, queued: false };
+        game.order(0, build);
+        let site = game.world.building_ids(0, Some(BuildingKind::LumberCamp))[0];
+        game.order(0, Command::Cancel { building: site, index: 0 });
+        assert!(game.world.building_ids(0, Some(BuildingKind::LumberCamp)).is_empty());
+        game.stock(0, Resource::Wood)
+    };
+    assert_eq!(try_once(0), 0);
+    assert_eq!(try_once(100), 100, "yang dibayar dengan Kayu tetap kembali penuh");
+}
+
 #[test]
 fn eko_5_real_match_opening_is_playable() {
     // Modal awal cukup untuk pondok pemburu dan kamp kayu di dekat Balai Kota.

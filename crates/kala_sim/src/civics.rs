@@ -91,23 +91,30 @@ impl World {
     pub fn building_cost(&self, player: u8, kind: BuildingKind) -> Cost {
         let percent = self.tables.data.rules.policy.industry;
         let cost = self.discounted(player, self.tables.building(kind).cost, Policy::Industry, percent);
-        // Tanpa Kamp Kayu dan tanpa Kayu, pemain tidak akan pernah bisa membangun apa pun lagi. Karena
-        // itu Kamp Kayu pertamanya boleh dibayar dengan Pangan yang ada.
-        let stock = self.players[usize::from(player)].stock();
-        let lost = kind == BuildingKind::LumberCamp && stock[Resource::Wood as usize] < cost.wood;
-        let owns = |row: usize| self.buildings.owner[row] == player && self.buildings.kind[row] == kind;
-        if lost && !self.buildings.rows().any(owns) {
-            return Cost { food: cost.wood.min(stock[Resource::Food as usize]), wood: 0, ..cost };
+        if self.is_out_of_wood(player, kind, cost) {
+            let food = self.players[usize::from(player)].stock()[Resource::Food as usize];
+            return Cost { food: cost.wood.min(food), wood: 0, ..cost };
         }
         cost
     }
 
-    /// Uang kembali untuk tapak yang dibatalkan. Setelah kebijakan Industri terbuka nilainya selalu harga
+    /// Tanpa Kamp Kayu dan tanpa Kayu, pemain tidak akan pernah bisa membangun apa pun lagi. Karena itu
+    /// Kamp Kayu pertamanya boleh dibayar dengan Pangan yang ada (`EKO-5`).
+    fn is_out_of_wood(&self, player: u8, kind: BuildingKind, cost: Cost) -> bool {
+        let owns = |row: usize| self.buildings.owner[row] == player && self.buildings.kind[row] == kind;
+        kind == BuildingKind::LumberCamp
+            && self.players[usize::from(player)].stock()[Resource::Wood as usize] < cost.wood
+            && !self.buildings.rows().any(owns)
+    }
+
+    /// Uang kembali untuk tapak yang sudah dibongkar. Setelah kebijakan Industri terbuka nilainya selalu harga
     /// diskon, supaya berganti kebijakan tidak menghasilkan untung.
     pub(crate) fn refund(&self, player: u8, kind: BuildingKind) -> Cost {
         let (cost, rules) = (self.tables.building(kind).cost, &self.tables.data.rules.policy);
         let open = self.players[usize::from(player)].age >= rules.industry_age;
-        cost.scaled(i64::from(100 - if open { rules.industry } else { 0 }), 100)
+        let paid = cost.scaled(i64::from(100 - if open { rules.industry } else { 0 }), 100);
+        // Kamp Kayu yang mungkin dibayar dengan Pangan tidak kembali, supaya tidak menjadi Kayu gratis.
+        if self.is_out_of_wood(player, kind, paid) { Cost::default() } else { paid }
     }
 
     /// Harga satu riset untuk pemain ini.

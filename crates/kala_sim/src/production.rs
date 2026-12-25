@@ -202,9 +202,10 @@ impl World {
         let Some(row) = self.own_building(player, building) else { return };
         if !self.buildings.done[row] {
             // Tapak yang belum jadi dibongkar dan biayanya kembali penuh.
-            let cost = self.refund(player, self.buildings.kind[row]);
-            self.players[usize::from(player)].receive(&cost);
+            let kind = self.buildings.kind[row];
             self.remove_building(row);
+            let cost = self.refund(player, kind);
+            self.players[usize::from(player)].receive(&cost);
             return;
         }
         if usize::from(index) < self.building_queues[row].len() {
