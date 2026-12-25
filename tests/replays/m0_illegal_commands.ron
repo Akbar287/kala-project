@@ -13,10 +13,10 @@
         (tick:63,player:255,seq:9,command:Move(units:[],x:4196,y:4996,attack:false,queued:false)),
     ],
     checkpoints: [
-        (tick: 100, hash: 0x69c7d59d83a6836a),
-        (tick: 200, hash: 0x3347d5b79f5cfca5),
-        (tick: 300, hash: 0x4b080eea31ca5952),
-        (tick: 400, hash: 0x34879293ecbc2a4f),
-        (tick: 500, hash: 0x51a991a97833b9ac),
+        (tick: 100, hash: 0x10b00c350a3a8c3b),
+        (tick: 200, hash: 0x09b407e84225dcbc),
+        (tick: 300, hash: 0xeef4f9c35a9d4443),
+        (tick: 400, hash: 0xe41b3b8135ae6477),
+        (tick: 500, hash: 0xceca18a43c059f29),
     ],
 )

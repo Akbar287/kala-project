@@ -52,7 +52,7 @@ impl World {
             if fighter.range > crate::combat::MELEE_RANGE { Clip::Shoot } else { Clip::Melee }
         } else if walking {
             if fighter.speed > TILE * 15 / 100 { Clip::Run } else { Clip::Walk }
-        } else if units.task[row] == Task::Work {
+        } else if matches!(units.task[row], Task::Work | Task::Fish) {
             Clip::Work
         } else {
             Clip::Idle

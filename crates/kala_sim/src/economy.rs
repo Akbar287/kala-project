@@ -1,12 +1,16 @@
 //! Hasil kumpul, deposit, pasar, dan jarahan (§4).
 
+use crate::avoid::length;
 use crate::players::{BASE_PRICE, STOCK_UNIT};
-use crate::units::Task;
+use crate::units::{Step, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, Cost, Deposit, Effect, LandUse, Resource, Source, TICKS_PER_SECOND, TILE, Terrain, TerrainDef,
+    BuildingKind, Cost, Deposit, LandUse, Policy, Resource, Source, TICKS_PER_SECOND, TILE, Terrain, TerrainDef,
     UnitClass,
 };
+
+/// Jala menjangkau ikan sejauh ini.
+const NET: i32 = 2 * TILE;
 
 /// Hasil lahan di satu medan, dalam persen.
 pub(crate) const fn land_yield(terrain: &TerrainDef, land: LandUse) -> i32 {
@@ -82,6 +86,7 @@ impl World {
                 raw[usize::from(self.buildings.owner[row])][resource as usize] += amount;
             }
         }
+        self.run_fishing(&mut raw);
         let recover = i64::from(self.tables.data.rules.market.recover_per_minute * 100);
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
@@ -99,7 +104,7 @@ impl World {
                 *price += (BASE_PRICE - *price).clamp(-recover, recover);
             }
         }
-        self.regrow_forest();
+        self.regrow_deposits();
     }
 
     /// Hasil satu bangunan selama satu detik, dalam satuan stok.
@@ -141,11 +146,7 @@ impl World {
 
     /// Riset pemilik bangunan ini untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan.
     fn research_bonus(&self, row: usize, resource: Resource, only: Option<BuildingKind>) -> i32 {
-        let bonus = |effect: &Effect| match effect {
-            Effect::Gather { resource: what, building, percent } if *what == resource && *building == only => *percent,
-            _ => 0,
-        };
-        self.tables.effects(self.players[usize::from(self.buildings.owner[row])].techs).map(bonus).sum()
+        self.tables.gather_bonus(self.players[usize::from(self.buildings.owner[row])].techs, resource, only)
     }
 
     fn boosts_city(&self, row: usize) -> bool {
@@ -254,18 +255,89 @@ impl World {
         }
     }
 
-    /// Hutan yang belum habis tumbuh satu satuan tiap `forest_regrow_seconds` (`EKO-6`). Tiap detik
+    /// Hutan dan ikan yang belum habis bertambah satu satuan tiap `regrow_seconds` (`EKO-6`). Tiap detik
     /// hanya sebagian petak yang diperiksa.
-    fn regrow_forest(&mut self) {
-        let period = self.tables.data.rules.forest_regrow_seconds.cast_unsigned();
-        let Some(full) = self.tables.data.deposit(Deposit::Forest).map(|deposit| deposit.amount) else { return };
-        let start = self.tick / TICKS_PER_SECOND % period;
-        for cell in (start..self.map.cells() as u32).step_by(period as usize) {
-            if let Some((Deposit::Forest, amount)) = self.map.deposit_at(cell)
-                && amount > 0
-                && i32::from(amount) < full
-            {
-                self.map.set_amount(cell, amount + 1);
+    fn regrow_deposits(&mut self) {
+        for def in self.tables.data.deposits.iter().filter(|def| def.regrow_seconds > 0) {
+            let period = def.regrow_seconds.cast_unsigned();
+            let start = self.tick / TICKS_PER_SECOND % period;
+            for cell in (start..self.map.cells() as u32).step_by(period as usize) {
+                if let Some((deposit, amount)) = self.map.deposit_at(cell)
+                    && deposit == def.kind
+                    && amount > 0
+                    && i32::from(amount) < def.amount
+                {
+                    self.map.set_amount(cell, amount + 1);
+                }
+            }
+        }
+    }
+
+    fn is_fisher(&self, row: usize) -> bool {
+        self.tables.data.units[usize::from(self.units.kind[row])].fishes > 0
+    }
+
+    /// Petak ikan yang belum habis di perairan yang sama, paling dekat dengan satu petak.
+    fn fish_near(&self, row: usize, cell: u32, radius: i32) -> Option<u32> {
+        let (lane, region) = (self.map.lane(self.travel_of(row)), self.region_of(row));
+        let (x, y) = lane.cell_xy(cell);
+        let stocked = |cell: &u32| matches!(self.map.deposit_at(*cell), Some((Deposit::Fish, amount)) if amount > 0);
+        let near = lane.disc((x, y), radius).filter(|cell| lane.region(*cell) == region).filter(stocked);
+        near.min_by_key(|cell| {
+            let (cx, cy) = lane.cell_xy(*cell);
+            ((cx - x).pow(2) + (cy - y).pow(2), *cell)
+        })
+    }
+
+    /// Mengarahkan nelayan ke ikan di titik ini. `false` kalau bukan nelayan atau tidak ada ikan.
+    pub(crate) fn order_fish(&mut self, row: usize, (x, y): (i32, i32), queued: bool) -> bool {
+        let shoal = self.map.cell_at(x, y).filter(|_| self.is_fisher(row));
+        let Some(cell) = shoal.and_then(|cell| self.fish_near(row, cell, 1)) else { return false };
+        let step = Step { task: Task::Fish, site: cell, goal: cell, slot: self.map.cell_center(cell), near: 3 * TILE };
+        self.give(row, step, queued);
+        true
+    }
+
+    /// Nelayan mencari ikan sendiri di sekitarnya.
+    pub(crate) fn seek_fish(&mut self, row: usize) -> bool {
+        let radius = self.tables.data.rules.naval.fish_search;
+        let here = self.map.cell_at(self.units.x[row], self.units.y[row]).filter(|_| self.is_fisher(row));
+        let Some(cell) = here.and_then(|cell| self.fish_near(row, cell, radius)) else { return false };
+        self.order_fish(row, self.map.cell_center(cell), false)
+    }
+
+    /// Tangkapan semua kapal nelayan selama satu detik (`EKO-6`).
+    fn run_fishing(&mut self, raw: &mut [[i64; Resource::COUNT]]) {
+        for row in 0..self.units.len() {
+            if !self.units.is_out(row) || self.units.task[row] != Task::Fish {
+                continue;
+            }
+            let (owner, cell) = (usize::from(self.units.owner[row]), self.units.site[row]);
+            let Some((Deposit::Fish, left)) = self.map.deposit_at(cell).filter(|(_, left)| *left > 0) else {
+                if !self.seek_fish(row) {
+                    self.next_step(row);
+                }
+                continue;
+            };
+            let (x, y) = self.map.cell_center(cell);
+            if length(x - self.units.x[row], y - self.units.y[row]) > NET {
+                continue;
+            }
+            let player = &self.players[owner];
+            let agrarian = player.policy == Some(Policy::Agrarian);
+            let bonus = self.tables.gather_bonus(player.techs, Resource::Food, None)
+                + if agrarian { self.tables.data.rules.policy.food } else { 0 };
+            let share = self.tables.data.units[usize::from(self.units.kind[row])].fishes;
+            let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
+            let wanted =
+                i64::from(self.units.carry[row]) + rate * i64::from(share) / 100 * i64::from(100 + bonus) / 100;
+            let whole = ((wanted / STOCK_UNIT) as i32).min(left.into());
+            self.units.carry[row] = (wanted % STOCK_UNIT) as i32;
+            raw[owner][Resource::Food as usize] += i64::from(whole) * STOCK_UNIT;
+            if whole == i32::from(left) {
+                self.exhaust(cell, Deposit::Fish);
+            } else {
+                self.map.set_amount(cell, left - whole as u16);
             }
         }
     }

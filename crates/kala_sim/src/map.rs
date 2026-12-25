@@ -3,27 +3,38 @@
 use crate::Pcg32;
 use crate::flow::{STRAIGHT, Scan};
 use crate::hash::Hasher;
-use kala_data::{Deposit, GameData, TILE, Terrain};
+use crate::lane::{Lane, NO_REGION};
+use kala_data::{Deposit, GameData, Terrain, Travel};
 
 /// Tanpa bangunan.
 pub(crate) const NO_BUILDING: u32 = u32::MAX;
 
 /// Peta persegi. Setiap petak punya medan, dan mungkin deposit atau bangunan.
+///
+/// Tanpa menyebut lajur, `Map` dibaca sebagai lajur darat.
 #[derive(Debug, Clone)]
 pub struct Map {
-    size: u16,
+    lanes: [Lane; Travel::ALL.len()],
     terrain: Vec<Terrain>,
     deposit: Vec<Option<Deposit>>,
     amount: Vec<u16>,
     /// ID bangunan yang berdiri di petak ini, termasuk lahan yang bisa dilewati.
     building: Vec<u32>,
     solid: Vec<bool>,
-    /// Biaya satu langkah lurus di petak ini, atau 0 kalau terhalang.
-    slowness: Vec<u8>,
-    terrain_slowness: [u8; Terrain::ALL.len()],
+    /// Jembatan yang sudah jadi: darat lewat di atasnya, kapal tetap lewat di bawahnya.
+    bridge: Vec<bool>,
+    terrain_slowness: [[u8; Terrain::ALL.len()]; Travel::ALL.len()],
     deposit_blocks: [bool; Deposit::ALL.len()],
-    version: u32,
-    changes: Vec<(u32, u32)>,
+    /// Medan lajur ini berubah sejak daerahnya terakhir dinomori.
+    stale: [bool; Travel::ALL.len()],
+}
+
+impl std::ops::Deref for Map {
+    type Target = Lane;
+
+    fn deref(&self) -> &Lane {
+        self.lane(Travel::Land)
+    }
 }
 
 impl Map {
@@ -31,18 +42,18 @@ impl Map {
     #[must_use]
     pub fn open(size: u16) -> Self {
         let cells = usize::from(size) * usize::from(size);
+        let plain = [STRAIGHT as u8; Terrain::ALL.len()];
         Self {
-            size,
+            lanes: [Lane::new(size, STRAIGHT as u8), Lane::new(size, 0), Lane::new(size, 0)],
             terrain: vec![Terrain::Grass; cells],
             deposit: vec![None; cells],
             amount: vec![0; cells],
             building: vec![NO_BUILDING; cells],
             solid: vec![false; cells],
-            slowness: vec![STRAIGHT as u8; cells],
-            terrain_slowness: [STRAIGHT as u8; Terrain::ALL.len()],
+            bridge: vec![false; cells],
+            terrain_slowness: [plain, [0; Terrain::ALL.len()], [0; Terrain::ALL.len()]],
             deposit_blocks: [false; Deposit::ALL.len()],
-            version: 0,
-            changes: Vec::new(),
+            stale: [true; Travel::ALL.len()],
         }
     }
 
@@ -51,9 +62,11 @@ impl Map {
     pub fn grassland(data: &GameData, size: u16) -> Self {
         let mut map = Self::open(size);
         for terrain in &data.terrain {
-            let slowness =
-                if terrain.speed == 0 { 0 } else { (STRAIGHT as i32 * 100 + terrain.speed / 2) / terrain.speed };
-            map.terrain_slowness[terrain.kind as usize] = slowness as u8;
+            for travel in Travel::ALL {
+                let speed = terrain.speed_for(travel);
+                let slowness = if speed == 0 { 0 } else { (STRAIGHT as i32 * 100 + speed / 2) / speed };
+                map.terrain_slowness[travel as usize][terrain.kind as usize] = slowness as u8;
+            }
         }
         for deposit in &data.deposits {
             map.deposit_blocks[deposit.kind as usize] = deposit.blocks;
@@ -95,32 +108,11 @@ impl Map {
             true
         });
         for (cell, reachable) in reachable.into_iter().enumerate() {
-            if !reachable && self.slowness[cell] != 0 {
+            if !reachable && self.is_free(cell as u32) {
                 self.solid[cell] = true;
                 self.settle(cell as u32);
             }
         }
-    }
-
-    #[must_use]
-    pub const fn size(&self) -> u16 {
-        self.size
-    }
-
-    #[must_use]
-    pub const fn cells(&self) -> usize {
-        self.size as usize * self.size as usize
-    }
-
-    #[must_use]
-    pub const fn version(&self) -> u32 {
-        self.version
-    }
-
-    /// Petak yang jalurnya berubah setelah versi ini.
-    pub(crate) fn changes_since(&self, version: u32) -> impl Iterator<Item = u32> + '_ {
-        let start = self.changes.partition_point(|(at, _)| *at <= version);
-        self.changes[start..].iter().map(|(_, cell)| *cell)
     }
 
     #[must_use]
@@ -143,20 +135,9 @@ impl Map {
         (id != NO_BUILDING).then_some(id)
     }
 
-    /// Satu byte per petak: 0 bebas, 1 terhalang.
-    #[must_use]
-    pub fn blocked(&self) -> Vec<u8> {
-        self.slowness.iter().map(|slowness| u8::from(*slowness == 0)).collect()
-    }
-
-    #[must_use]
-    pub fn is_free_at(&self, x: i32, y: i32) -> bool {
-        self.cell_at(x, y).is_some_and(|cell| self.is_free(cell))
-    }
-
     /// Rintangan tetap, dipakai lapangan ukur dan test.
     pub fn block(&mut self, x: u16, y: u16) {
-        let cell = u32::from(y) * u32::from(self.size) + u32::from(x);
+        let cell = u32::from(y) * u32::from(self.size()) + u32::from(x);
         self.solid[cell as usize] = true;
         self.settle(cell);
     }
@@ -182,96 +163,52 @@ impl Map {
         self.settle(cell);
     }
 
-    /// Menghitung ulang apakah petak ini bisa dilewati.
-    fn settle(&mut self, cell: u32) {
+    /// Jembatan yang selesai membuka jalan darat di atas air.
+    pub(crate) fn set_bridge(&mut self, cell: u32, standing: bool) {
+        self.bridge[cell as usize] = standing;
+        self.settle(cell);
+    }
+
+    #[must_use]
+    pub const fn lane(&self, travel: Travel) -> &Lane {
+        &self.lanes[travel as usize]
+    }
+
+    /// Biaya jalan di petak ini kalau tidak ada bangunan yang menghalangi.
+    fn ground(&self, travel: Travel, cell: u32) -> u8 {
         let index = cell as usize;
         let rock = self.deposit[index].is_some_and(|deposit| self.deposit_blocks[deposit as usize]);
-        let slowness = if self.solid[index] || rock { 0 } else { self.terrain_slowness[self.terrain[index] as usize] };
-        if self.slowness[index] != slowness {
-            self.slowness[index] = slowness;
-            self.version += 1;
-            self.changes.push((self.version, cell));
+        let closed = self.solid[index] && self.building[index] == NO_BUILDING;
+        if rock || closed {
+            0
+        } else if self.bridge[index] && travel == Travel::Land {
+            STRAIGHT as u8
+        } else {
+            self.terrain_slowness[travel as usize][self.terrain[index] as usize]
         }
     }
 
-    pub(crate) fn is_free(&self, cell: u32) -> bool {
-        self.slowness[cell as usize] != 0
-    }
-
-    /// Petak di dalam peta dan bisa dilewati.
-    pub(crate) fn is_open(&self, x: i32, y: i32) -> bool {
-        let size = i32::from(self.size);
-        (0..size).contains(&x) && (0..size).contains(&y) && self.slowness[(y * size + x) as usize] != 0
-    }
-
-    pub(crate) fn slowness(&self, cell: u32) -> u32 {
-        self.slowness[cell as usize].into()
-    }
-
-    #[must_use]
-    pub fn center_cell(&self) -> u32 {
-        let half = u32::from(self.size) / 2;
-        half * u32::from(self.size) + half
-    }
-
-    /// Nomor petak untuk satu posisi, atau `None` kalau di luar peta.
-    #[must_use]
-    pub fn cell_at(&self, x: i32, y: i32) -> Option<u32> {
-        let limit = i32::from(self.size) * TILE;
-        let inside = (0..limit).contains(&x) && (0..limit).contains(&y);
-        inside.then(|| (y / TILE * i32::from(self.size) + x / TILE).cast_unsigned())
-    }
-
-    /// Nomor petak kolom `x` baris `y`, atau `None` kalau di luar peta.
-    #[must_use]
-    pub fn cell(&self, x: i32, y: i32) -> Option<u32> {
-        let size = i32::from(self.size);
-        ((0..size).contains(&x) && (0..size).contains(&y)).then(|| (y * size + x).cast_unsigned())
-    }
-
-    #[must_use]
-    pub fn cell_xy(&self, cell: u32) -> (i32, i32) {
-        let size = u32::from(self.size);
-        ((cell % size).cast_signed(), (cell / size).cast_signed())
-    }
-
-    #[must_use]
-    pub fn cell_center(&self, cell: u32) -> (i32, i32) {
-        let (x, y) = self.cell_xy(cell);
-        (x * TILE + TILE / 2, y * TILE + TILE / 2)
-    }
-
-    /// Petak dalam jarak `radius` dari petak `(x, y)`, baris demi baris.
-    pub(crate) fn disc(&self, (x, y): (i32, i32), radius: i32) -> impl Iterator<Item = u32> + '_ {
-        (y - radius..=y + radius).flat_map(move |cy| {
-            let half = (radius * radius - (cy - y).pow(2)).unsigned_abs().isqrt() as i32;
-            (x - half..=x + half).filter_map(move |cx| self.cell(cx, cy))
-        })
-    }
-
-    /// Petak bebas terdekat. Kalau jaraknya sama, nomor petak terkecil yang dipilih.
-    pub(crate) fn nearest_free(&self, cell: u32) -> Option<u32> {
-        if self.is_free(cell) {
-            return Some(cell);
+    /// Menghitung ulang apakah petak ini bisa dilewati.
+    fn settle(&mut self, cell: u32) {
+        for travel in Travel::ALL {
+            let ground = self.ground(travel, cell);
+            let lane = &mut self.lanes[travel as usize];
+            lane.set_slowness(cell, if self.solid[cell as usize] { 0 } else { ground });
+            self.stale[travel as usize] |= (lane.region(cell) != NO_REGION) != (ground != 0);
         }
-        let (x, y) = self.cell_xy(cell);
-        (0..self.cells() as u32).filter(|other| self.is_free(*other)).min_by_key(|other| {
-            let (ox, oy) = self.cell_xy(*other);
-            ((ox - x).pow(2) + (oy - y).pow(2), *other)
-        })
     }
 
-    /// Semua petak di dalam kotak yang dibatasi dua petak ini bebas.
-    pub(crate) fn box_is_free(&self, a: u32, b: u32) -> bool {
-        let ((ax, ay), (bx, by)) = (self.cell_xy(a), self.cell_xy(b));
-        (ay.min(by)..=ay.max(by)).all(|y| (ax.min(bx)..=ax.max(bx)).all(|x| self.is_open(x, y)))
-    }
-
-    /// Garis lurus antara dua posisi tidak menyentuh rintangan.
-    pub(crate) fn line_is_free(&self, from: (i32, i32), to: (i32, i32)) -> bool {
-        let (dx, dy) = (i64::from(to.0 - from.0), i64::from(to.1 - from.1));
-        let steps = dx.abs().max(dy.abs()) / i64::from(TILE / 2) + 1;
-        (1..=steps).all(|i| self.is_free_at(from.0 + (dx * i / steps) as i32, from.1 + (dy * i / steps) as i32))
+    /// Menomori ulang daerah yang terhubung kalau medannya berubah. Hasilnya hanya bergantung pada isi
+    /// peta, jadi tidak perlu ikut disimpan.
+    pub(crate) fn refresh_regions(&mut self) {
+        for travel in Travel::ALL {
+            if !std::mem::take(&mut self.stale[travel as usize]) {
+                continue;
+            }
+            let mut lane = std::mem::replace(&mut self.lanes[travel as usize], Lane::new(0, 0));
+            lane.number_regions(|cell| self.ground(travel, cell) != 0);
+            self.lanes[travel as usize] = lane;
+        }
     }
 
     pub(crate) fn hash_into(&self, hasher: &mut Hasher) {
@@ -281,7 +218,7 @@ impl Map {
                 u32::from(self.amount[cell])
                     | (deposit << 16)
                     | ((self.terrain[cell] as u32) << 20)
-                    | (u32::from(self.slowness[cell]) << 24),
+                    | (self.slowness(cell as u32) << 24),
             );
         }
     }

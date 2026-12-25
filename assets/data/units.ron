@@ -10,6 +10,8 @@
         (class: Rng, cost: (food: 40, wood: 40), hp: 60, attack: 9, cooldown: 12, range: 6000, speed: 1100, armor: 0, train_seconds: 14, population: 1, sight: 9, radius: 220),
         (class: Cav, cost: (food: 90, mineral: 50), hp: 175, attack: 16, cooldown: 10, range: 500, speed: 1900, armor: 2, train_seconds: 20, population: 2, sight: 9, radius: 510),
         (class: Sge, cost: (wood: 90, mineral: 90), hp: 85, attack: 44, cooldown: 50, range: 10000, splash: 900, speed: 650, armor: 0, train_seconds: 30, population: 3, sight: 11, radius: 530),
+        // Angka NAV [awal] dari §5.2. radius dan sight tidak ada di sana.
+        (class: Nav, cost: (wood: 120, mineral: 60), hp: 260, attack: 20, cooldown: 15, range: 7000, speed: 1600, armor: 3, train_seconds: 30, population: 3, sight: 10, radius: 800),
         (class: Sup, cost: (food: 60, wood: 40), hp: 70, speed: 1200, armor: 0, train_seconds: 15, population: 1, sight: 8, radius: 300),
         (class: Civ, hp: 45, speed: 1100, armor: 0, train_seconds: 12, population: 0, sight: 6, radius: 260),
     ],
@@ -75,5 +77,21 @@
         (id: "autonomous-tank", class: Cav, age: 10, missile: Shell, vehicle: true, tune: (cost: (energy: 40), range: 5000)),
         (id: "ai-artillery", class: Sge, age: 10, missile: Shell, tune: (cost: (energy: 40))),
         (id: "medical-robot", class: Sup, age: 10, replaces: "medic", heal: Some((hp_per_second: 16, radius: 5)), at: [Hospital]),
+        // Laut. Kapal kecil sampai zaman 4, sesudahnya hanya muat di laut dalam (§4.4).
+        (id: "raft", class: Nav, age: 1, travel: Boat, tune: (radius: 600)),
+        (id: "oared-boat", class: Nav, age: 2, travel: Boat, tune: (radius: 650)),
+        (id: "galley", class: Nav, age: 3, travel: Boat),
+        (id: "sailing-warship", class: Nav, age: 4, travel: Boat, missile: Bolt),
+        (id: "galleon", class: Nav, age: 5, travel: Ship, missile: Shell),
+        (id: "ship-of-the-line", class: Nav, age: 6, travel: Ship, missile: Shell),
+        (id: "ironclad", class: Nav, age: 7, travel: Ship, missile: Shell),
+        (id: "destroyer", class: Nav, age: 8, travel: Ship, missile: Shell, tune: (cost: (energy: 40))),
+        (id: "stealth-ship", class: Nav, age: 9, travel: Ship, missile: Rocket, tune: (cost: (energy: 40))),
+        (id: "submarine", class: Nav, age: 9, travel: Ship, side: true, missile: Rocket, tune: (cost: (energy: 40), hp: 200, attack: 30, range: 6000, speed: 1450)),
+        (id: "uncrewed-ship", class: Nav, age: 10, travel: Ship, missile: Rocket, tune: (cost: (energy: 40))),
+        // Kapal pendukung [awal]: harga, stat, dan hasil tangkapannya tidak ada di spesifikasi.
+        (id: "fishing-boat", class: Sup, age: 1, travel: Boat, vehicle: true, at: [Dock], fishes: 200, tune: (price: Some((wood: 70)), hp: 100, speed: 1500, sight: 7, radius: 550)),
+        (id: "scout-boat", class: Sup, age: 1, travel: Boat, vehicle: true, at: [Dock], tune: (price: Some((food: 30, wood: 50)), hp: 110, speed: 2500, sight: 13, radius: 550)),
+        (id: "transport-ship", class: Sup, age: 1, travel: Boat, vehicle: true, at: [Dock], hold: Some((capacity: 12, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ])), tune: (price: Some((wood: 130)), hp: 340, armor: 2, speed: 1700, train_seconds: 20, radius: 800)),
     ],
 )

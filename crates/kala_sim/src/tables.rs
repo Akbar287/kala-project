@@ -1,6 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
-use kala_data::{BuildingKind, Cost, Effect, GameData, Stat, TICKS_PER_SECOND, TILE, TimeOf, UnitClass};
+use kala_data::{
+    BuildingKind, Cost, Effect, GameData, Resource, Stat, TICKS_PER_SECOND, TILE, TimeOf, Travel, UnitClass,
+};
 
 /// Tingkat veteran, termasuk tingkat nol (`TMP-5`).
 pub(crate) const RANKS: usize = 4;
@@ -34,6 +36,7 @@ pub(crate) struct Fighter {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Kind {
     pub class: UnitClass,
+    pub travel: Travel,
     pub age: u8,
     /// Kendaraan dan mesin perang: diperbaiki, bukan disembuhkan.
     pub machine: bool,
@@ -82,6 +85,7 @@ impl Tables {
             let stats = data.unit_stats(unit).expect("validator menjamin setiap kelas punya stat");
             Kind {
                 class: unit.class,
+                travel: unit.travel,
                 age: unit.age,
                 machine: unit.is_machine(),
                 against: CLASSES.map(|target| data.matrix.versus_unit(unit.age, unit.class, target)),
@@ -172,6 +176,15 @@ impl Tables {
     pub fn effects(&self, techs: u32) -> impl Iterator<Item = &Effect> {
         let known = self.data.techs.iter().enumerate().filter(move |(index, _)| techs & (1 << index) != 0);
         known.flat_map(|(_, tech)| tech.effects.iter())
+    }
+
+    /// Bonus riset untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan. Dalam persen.
+    pub fn gather_bonus(&self, techs: u32, resource: Resource, only: Option<BuildingKind>) -> i32 {
+        let bonus = |effect: &Effect| match effect {
+            Effect::Gather { resource: what, building, percent } if *what == resource && *building == only => *percent,
+            _ => 0,
+        };
+        self.effects(techs).map(bonus).sum()
     }
 
     /// Tambahan pandang satu jenis bangunan dalam petak.

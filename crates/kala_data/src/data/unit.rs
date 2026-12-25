@@ -27,6 +27,26 @@ impl UnitClass {
     }
 }
 
+/// Medan yang bisa dilewati satu unit (§4.4).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Travel {
+    #[default]
+    Land,
+    /// Kapal kecil: perairan dangkal dan laut dalam.
+    Boat,
+    /// Kapal besar: hanya laut dalam.
+    Ship,
+}
+
+impl Travel {
+    pub const ALL: [Self; 3] = [Self::Land, Self::Boat, Self::Ship];
+
+    #[must_use]
+    pub const fn is_water(self) -> bool {
+        !matches!(self, Self::Land)
+    }
+}
+
 /// Stat dasar satu kelas (§5.2). Semua angka bilangan bulat (`DATA-2`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UnitStats {
@@ -64,9 +84,10 @@ impl UnitStats {
     pub fn tuned(&self, tune: &Tune) -> Self {
         let pick = |own: i32, base: i32| if own == 0 { base } else { own };
         let (own, base) = (tune.cost.amounts(), self.cost.amounts());
+        let merged = Cost::from_amounts(std::array::from_fn(|index| pick(own[index], base[index])));
         Self {
             class: self.class,
-            cost: Cost::from_amounts(std::array::from_fn(|index| pick(own[index], base[index]))),
+            cost: tune.price.unwrap_or(merged),
             hp: pick(tune.hp, self.hp),
             attack: pick(tune.attack, self.attack),
             cooldown: pick(tune.cooldown, self.cooldown),
@@ -104,7 +125,10 @@ impl UnitStats {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Tune {
+    /// Menimpa atau menambah sebagian harga kelas.
     pub cost: Cost,
+    /// Mengganti seluruh harga kelas.
+    pub price: Option<Cost>,
     pub hp: i32,
     pub attack: i32,
     pub cooldown: i32,
@@ -172,6 +196,14 @@ pub struct UnitDef {
     /// Unit yang bisa diangkut.
     #[serde(default)]
     pub hold: Option<Hold>,
+    #[serde(default)]
+    pub travel: Travel,
+    /// Hasil menangkap ikan dibanding satu pekerja, persen. 0 berarti bukan nelayan.
+    #[serde(default)]
+    pub fishes: i32,
+    /// Pilihan samping di lini kelasnya: dilatih sendiri, bukan tujuan peningkatan (`ZMN-2`).
+    #[serde(default)]
+    pub side: bool,
     /// Bermesin. SGE, NAV, dan AIR selalu dihitung kendaraan (`EKO-8`).
     #[serde(default)]
     pub vehicle: bool,
@@ -207,6 +239,7 @@ impl UnitDef {
     pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
         in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
         in_range(&self.id, "supply", self.supply, 0, 30)?;
+        in_range(&self.id, "fishes", self.fishes, 0, 1_000)?;
         let Some(stats) = data.unit_stats(self) else {
             return invalid(&self.id, format!("kelas {:?} belum punya stat", self.class));
         };
@@ -231,6 +264,9 @@ pub struct Heal {
     /// Memperbaiki kendaraan dan bangunan, bukan menyembuhkan orang.
     #[serde(default)]
     pub machines: bool,
+    /// Hanya kapal, misalnya di Dermaga.
+    #[serde(default)]
+    pub ships: bool,
 }
 
 /// Kolom matriks: lima kelas darat, kapal, pesawat, lalu bangunan.

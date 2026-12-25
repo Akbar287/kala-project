@@ -295,7 +295,7 @@ pub struct Rules {
     /// Jarak deposit dari tepi bangunan pengumpul, petak.
     pub gather_radius: i32,
     /// Detik sampai satu petak hutan tumbuh satu satuan.
-    pub forest_regrow_seconds: i32,
+    pub naval: NavalRules,
     /// Unit di hutan hanya terlihat dari jarak ini, petak (§4.4).
     pub forest_reveal: i32,
     pub score: ScoreRules,
@@ -339,7 +339,10 @@ impl Rules {
             ("capture_hp_percent", self.capture_hp_percent, 1, 100),
             ("queue_limit", i32::from(self.queue_limit), 1, 30),
             ("gather_radius", self.gather_radius, 1, 12),
-            ("forest_regrow_seconds", self.forest_regrow_seconds, 1, 6_000),
+            ("naval.fish_search", self.naval.fish_search, 1, 60),
+            ("naval.launch_radius", self.naval.launch_radius, 1, 30),
+            ("naval.shore_reach", self.naval.shore_reach, 1, 20),
+            ("naval.landing_reach", self.naval.landing_reach, 1, 10),
             ("forest_reveal", self.forest_reveal, 1, 20),
             ("stat_bonus_max", self.stat_bonus_max, 0, 100),
             ("score.minutes", self.score.minutes, 1, 600),
@@ -414,4 +417,17 @@ impl BotLevel {
         }
         Ok(())
     }
+}
+
+/// Aturan laut yang tidak ada angkanya di spesifikasi. Semuanya dalam petak.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NavalRules {
+    /// Sejauh ini kapal nelayan mencari ikan sendiri.
+    pub fish_search: i32,
+    /// Kapal baru muncul paling jauh sejauh ini dari tepi Dermaga.
+    pub launch_radius: i32,
+    /// Pekerja membangun dan mengurus bangunan di air dari pantai sejauh ini.
+    pub shore_reach: i32,
+    /// Jarak naik dan turun antara kapal dan daratan.
+    pub landing_reach: i32,
 }

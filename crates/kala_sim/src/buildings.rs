@@ -2,10 +2,11 @@
 
 use crate::combat::Shape;
 use crate::hash::{Hasher, Word};
+use crate::lane::NO_REGION;
 use crate::map::NO_BUILDING;
 use crate::units::{NONE, columns};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, UnitClass};
+use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, Source, TILE, Travel, UnitClass};
 
 impl Word for BuildingKind {
     fn word(self) -> u32 {
@@ -181,6 +182,8 @@ impl World {
         self.site_is_clear(owner, kind, x, y)
             && if kind == BuildingKind::TownCenter {
                 self.may_settle(owner, (x, y), def.size)
+            } else if def.outside {
+                self.is_unclaimed(owner, (x, y), def.size)
             } else {
                 self.is_home_ground(owner, (x, y), def.size)
             }
@@ -188,6 +191,21 @@ impl World {
                 .all(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.fog.explored(owner, cell)))
             && (!matches!(def.source, Source::Deposits(_)) || self.deposit_for(kind, (x, y)).is_some())
             && self.is_beside(kind, (x, y))
+            && if def.bridge {
+                self.is_anchored((x, y))
+            } else {
+                def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
+            }
+    }
+
+    /// Jembatan bersambung ke daratan atau ke jembatan lain.
+    fn is_anchored(&self, (x, y): (i32, i32)) -> bool {
+        let sides = [(1, 0), (-1, 0), (0, 1), (0, -1)].into_iter().filter_map(|(dx, dy)| self.map.cell(x + dx, y + dy));
+        sides.into_iter().any(|cell| {
+            let span = self.map.building_at(cell).and_then(|id| self.buildings.row(EntityId(id)));
+            self.map.region(cell) != NO_REGION
+                || span.is_some_and(|row| self.tables.building(self.buildings.kind[row]).bridge)
+        })
     }
 
     /// Medan yang diminta bangunan ini ada di dekat tapaknya, misalnya sungai untuk pembangkit air.
@@ -196,22 +214,30 @@ impl World {
         let Some(beside) = &def.beside else { return true };
         let around = footprint((x - beside.radius, y - beside.radius), def.size + 2 * beside.radius as u8);
         let mut cells = around.filter_map(|(x, y)| self.map.cell(x, y));
-        cells.any(|cell| beside.terrain.contains(&self.map.terrain_at(cell)))
+        let waters = |cell| {
+            let lane = self.map.lane(Travel::Boat);
+            lane.area(lane.region(cell)).cast_signed()
+        };
+        cells.any(|cell| {
+            beside.terrain.contains(&self.map.terrain_at(cell)) && (beside.waters == 0 || waters(cell) >= beside.waters)
+        })
     }
 
     fn site_is_clear(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> bool {
         let def = self.tables.building(kind);
+        let lane = self.map.lane(if def.on.is_empty() { Travel::Land } else { Travel::Boat });
         let ground = footprint((x, y), def.size).all(|(x, y)| {
             self.map.cell(x, y).is_some_and(|cell| {
                 let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
                 let suits = terrain.is_some_and(|terrain| match def.source {
                     Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
+                    _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
                     _ => terrain.buildable,
                 });
                 suits
                     && self.map.building_at(cell).is_none()
-                    && self.map.deposit_at(cell).is_none()
-                    && self.map.is_free(cell)
+                    && (def.bridge || self.map.deposit_at(cell).is_none())
+                    && lane.is_free(cell)
             })
         });
         let inside = |row: usize| {
@@ -251,7 +277,7 @@ impl World {
         Some(id)
     }
 
-    /// Unit yang berdiri di tapak bangunan baru dipindahkan ke tepinya.
+    /// Unit yang tidak bisa lagi berdiri di tapak ini dipindahkan ke tepinya.
     fn clear_site(&mut self, building: usize) {
         let shape = self.buildings.shape_of(building);
         for row in 0..self.units.len() {
@@ -259,7 +285,10 @@ impl World {
             if !self.units.is_out(row) || shape.nearest_point(here) != here {
                 continue;
             }
-            let cell = self.map.cell_at(here.0, here.1).and_then(|cell| self.open_cell_near(cell, here));
+            let travel = self.travel_of(row);
+            let stands = self.map.lane(travel).is_free_at(here.0, here.1);
+            let cell = self.map.cell_at(here.0, here.1).filter(|_| !stands);
+            let cell = cell.and_then(|cell| self.open_cell_near(travel, self.region_of(row), cell, here));
             if let Some(cell) = cell {
                 (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
             }
@@ -273,12 +302,24 @@ impl World {
         if self.shapes_borders(row) {
             self.redraw_borders();
         }
+        self.set_span(row, true);
         let owner = usize::from(self.buildings.owner[row]);
         let age = self.players[owner].age;
         for class in self.tables.building(self.buildings.kind[row]).trains.clone() {
             let line = self.tables.data.unit_in_line(class, age);
             if let Some(kind) = line.filter(|_| class.has_line() && self.players[owner].lines[class as usize] == 0) {
                 self.players[owner].lines[class as usize] = self.tables.kinds[usize::from(kind)].age;
+            }
+        }
+    }
+
+    /// Jembatan yang jadi membuka jalan di atas air, dan yang hancur menutupnya lagi.
+    fn set_span(&mut self, row: usize, standing: bool) {
+        if self.tables.building(self.buildings.kind[row]).bridge {
+            for (x, y) in self.buildings.footprint(row) {
+                if let Some(cell) = self.map.cell(x, y) {
+                    self.map.set_bridge(cell, standing);
+                }
             }
         }
     }
@@ -292,7 +333,7 @@ impl World {
         let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
         self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
         if self.buildings.hp[row] == 0 {
-            self.unload(EntityId(id), None);
+            self.unload(EntityId(id));
         }
         if self.buildings.hp[row] > 0 || self.is_city(row) {
             // Kota ber-HP 0 menunggu direbut (`EKO-19`).
@@ -314,6 +355,8 @@ impl World {
                 self.map.set_building(cell, NO_BUILDING, false);
             }
         }
+        self.set_span(row, false);
+        self.clear_site(row);
         let shape = self.buildings.shape_of(row);
         self.events.push(Event::Collapse {
             at: (shape.x, shape.y),
@@ -321,7 +364,7 @@ impl World {
             owner: self.buildings.owner[row],
             age: self.players[usize::from(self.buildings.owner[row])].age,
         });
-        self.unload(EntityId(id), None);
+        self.unload(EntityId(id));
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.
         self.building_queues[row].clear();
         let shaped = self.shapes_borders(row);

@@ -3,7 +3,7 @@
 
 use crate::avoid::length;
 use crate::world::World;
-use kala_data::{BuildingKind, TILE};
+use kala_data::{BuildingKind, TILE, Travel};
 
 /// Petak yang tidak dikuasai kota mana pun.
 const NO_CITY: u16 = u16::MAX;
@@ -109,6 +109,11 @@ impl World {
         self.cities_under(corner, size).any(|city| self.buildings.owner[city] == owner)
     }
 
+    /// Tidak ada bagian tapak ini yang masuk wilayah orang lain.
+    pub(crate) fn is_unclaimed(&self, owner: u8, corner: (i32, i32), size: u8) -> bool {
+        self.cities_under(corner, size).all(|city| self.buildings.owner[city] == owner)
+    }
+
     /// Kota tempat bangunan ini berada, kalau ada di wilayah pemiliknya sendiri.
     pub(crate) fn city_of(&self, row: usize) -> Option<usize> {
         let owner = self.buildings.owner[row];
@@ -154,7 +159,7 @@ impl World {
         }
         let rules = self.tables.data.rules.attrition.clone();
         for row in 0..self.units.len() {
-            if !self.units.is_out(row) || self.units.hp[row] <= 0 {
+            if !self.units.is_out(row) || self.units.hp[row] <= 0 || self.travel_of(row) != Travel::Land {
                 continue;
             }
             let owner = self.units.owner[row];
@@ -196,7 +201,7 @@ impl World {
             self.buildings.kind[row] != BuildingKind::TownCenter || length(shape.x - x, shape.y - y) >= spacing
         };
         self.city_count(owner) < self.city_limit(owner)
-            && self.cities_under(corner, size).all(|city| self.buildings.owner[city] == owner)
+            && self.is_unclaimed(owner, corner, size)
             && self.buildings.rows().all(clear)
     }
 }

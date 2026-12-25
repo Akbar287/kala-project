@@ -150,8 +150,8 @@ impl Ground {
         let covered =
             Bounds { min: visible.min.map(|value| value - PADDING), max: visible.max.map(|value| value + PADDING) };
         self.covered = Some(covered);
-        let Props { trees, palm, metal, gold, oil, game, rock, .. } = self.props;
-        for model in trees.into_iter().chain([palm, metal, gold, oil, game, rock]) {
+        let Props { trees, palm, metal, gold, oil, game, rock, fish, .. } = self.props;
+        for model in trees.into_iter().chain([palm, metal, gold, oil, game, rock, fish]) {
             lists[model].clear();
         }
         let range = |axis: usize| {
@@ -173,6 +173,7 @@ impl Ground {
                     (Some(Deposit::Gold), _) => (gold, 1.0),
                     (Some(Deposit::Oil), _) => (oil, 1.0),
                     (Some(Deposit::Game), _) => (game, 1.0),
+                    (Some(Deposit::Fish), _) => (fish, 0.8 + noise(5) * 0.35),
                     (Some(Deposit::Forest), Some(Terrain::Desert | Terrain::Oasis)) => (palm, 0.9 + noise(5) * 0.4),
                     (Some(Deposit::Forest), Some(Terrain::Snow)) => (trees[1], 0.85 + noise(5) * 0.4),
                     (Some(Deposit::Forest), _) => (trees[(noise(6) * 3.0) as usize % 3], 0.8 + noise(5) * 0.45),
@@ -192,7 +193,9 @@ impl Ground {
     /// Peta mini RGBA, satu piksel per petak. `dots` berisi petak dan warnanya, `tints` warna tiap pemain.
     #[must_use]
     pub fn minimap(&self, tints: &[u32], dots: impl Iterator<Item = (usize, u32)>) -> Vec<u8> {
-        const MARKS: [u32; 4] = [0x00a9_7a4a, 0x002f_4a26, 0x009f_b4c8, 0x00f0_c23c];
+        // Urut seperti [`Deposit::ALL`].
+        const MARKS: [u32; Deposit::ALL.len()] =
+            [0x00a9_7a4a, 0x002f_4a26, 0x009f_b4c8, 0x00f0_c23c, 0x0033_2a38, 0x00b4_e6ee];
         let mut pixels = Vec::with_capacity(self.terrain.len() * 4);
         for (cell, kind) in self.terrain.iter().enumerate() {
             let [mut r, mut g, mut b, _] = Self::colour(*kind);

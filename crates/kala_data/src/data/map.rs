@@ -1,4 +1,4 @@
-use super::{DataError, Resource, in_range};
+use super::{DataError, Resource, Travel, in_range};
 use serde::{Deserialize, Serialize};
 
 /// Medan §4.4. Urutannya menjadi nomor petak di pesan peta.
@@ -35,8 +35,12 @@ impl Terrain {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerrainDef {
     pub kind: Terrain,
-    /// Kecepatan unit darat.
+    /// Kecepatan unit darat, kapal kecil, dan kapal besar.
     pub speed: i32,
+    #[serde(default)]
+    pub boat: i32,
+    #[serde(default)]
+    pub ship: i32,
     pub farm: i32,
     pub ranch: i32,
     pub plantation: i32,
@@ -45,6 +49,17 @@ pub struct TerrainDef {
     pub attrition: i32,
     /// Bangunan selain ladang boleh berdiri di sini.
     pub buildable: bool,
+}
+
+impl TerrainDef {
+    #[must_use]
+    pub const fn speed_for(&self, travel: Travel) -> i32 {
+        match travel {
+            Travel::Land => self.speed,
+            Travel::Boat => self.boat,
+            Travel::Ship => self.ship,
+        }
+    }
 }
 
 /// Deposit yang bisa habis (`EKO-6`).
@@ -56,10 +71,12 @@ pub enum Deposit {
     Gold,
     /// Sumber Energi sejak zaman 7.
     Oil,
+    /// Ditangkap kapal nelayan.
+    Fish,
 }
 
 impl Deposit {
-    pub const ALL: [Self; 5] = [Self::Game, Self::Forest, Self::Metal, Self::Gold, Self::Oil];
+    pub const ALL: [Self; 6] = [Self::Game, Self::Forest, Self::Metal, Self::Gold, Self::Oil, Self::Fish];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,6 +87,9 @@ pub struct DepositDef {
     pub amount: i32,
     /// Batuan menghalangi jalan sampai habis ditambang.
     pub blocks: bool,
+    /// Bertambah satu tiap sekian detik selama belum habis. 0 berarti tidak pulih.
+    #[serde(default)]
+    pub regrow_seconds: i32,
 }
 
 /// Ukuran peta `PETA-1`.
@@ -122,12 +142,63 @@ pub struct MapKind {
     pub start_distance: i32,
     /// Radius di sekitar titik awal yang bebas dari bentang alam acak, petak.
     pub clear_radius: i32,
+    #[serde(default)]
+    pub relief: Relief,
+    /// Rumput di dekat air tawar menjadi tepi sungai yang subur (§4.4).
+    #[serde(default)]
+    pub banks: bool,
     pub clusters: Vec<Cluster>,
     pub neutral: Vec<Neutral>,
 }
 
+/// Bentuk dasar daratan dan perairan sebelum deposit dan bentang alam acak ditaruh.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Relief {
+    /// Satu daratan.
+    #[default]
+    Land,
+    /// Lautan dengan satu pulau untuk tiap pemain. Tengah pulaunya digeser `shift` petak ke kiri dari
+    /// Balai Kota, jadi pantai kanannya dekat. `shelf` lebar perairan dangkal di sekeliling daratan.
+    Islands { radius: i32, shift: i32, shelf: i32 },
+    /// Sungai dari tengah peta ke tepinya, di antara para pemain.
+    Rivers {
+        /// Radius danau di tengah, per seribu setengah sisi peta.
+        lagoon: i32,
+        /// Jumlah sungai di antara dua pemain yang bertetangga.
+        branches: i32,
+        /// Setengah lebar sungai, dan bagian tengahnya yang dalam. Petak.
+        half_width: i32,
+        deep: i32,
+        /// Sejauh ini sungai berkelok, petak.
+        bend: i32,
+        /// Penyeberangan alami berupa rawa: jarak awal dan akhirnya dari tengah, per seribu setengah sisi.
+        fords: [(i32, i32); 2],
+    },
+}
+
 impl MapKind {
+    /// Para pemain dipisahkan laut, jadi lawan hanya bisa dicapai dengan kapal.
+    #[must_use]
+    pub const fn is_overseas(&self) -> bool {
+        matches!(self.relief, Relief::Islands { .. })
+    }
+
     pub(crate) fn validate(&self) -> Result<(), DataError> {
+        match self.relief {
+            Relief::Land => {}
+            Relief::Islands { radius, shift, shelf } => {
+                in_range(&self.id, "radius", radius, 12, 60)?;
+                in_range(&self.id, "shift", shift, 0, 30)?;
+                in_range(&self.id, "shelf", shelf, 1, 8)?;
+            }
+            Relief::Rivers { lagoon, branches, half_width, deep, bend, .. } => {
+                in_range(&self.id, "lagoon", lagoon, 0, 500)?;
+                in_range(&self.id, "branches", branches, 1, 3)?;
+                in_range(&self.id, "half_width", half_width, 1, 12)?;
+                in_range(&self.id, "deep", deep, 0, half_width)?;
+                in_range(&self.id, "bend", bend, 0, 20)?;
+            }
+        }
         in_range(&self.id, "start_distance", self.start_distance, 300, 850)?;
         in_range(&self.id, "clear_radius", self.clear_radius, 10, 40)?;
         self.clusters.iter().try_for_each(|cluster| in_range(&self.id, "cells", cluster.cells.into(), 1, 200))

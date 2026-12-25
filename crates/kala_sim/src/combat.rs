@@ -1,6 +1,7 @@
 //! Memilih sasaran, menyerang, dan gugur (§5).
 
 use crate::avoid::length;
+use crate::lane::NO_REGION;
 use crate::tables::{Against, damage, units_of};
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
@@ -77,7 +78,7 @@ impl World {
             let looks = match task {
                 Task::Idle => self.units.stance[row] != Stance::HoldFire,
                 Task::AttackMove => true,
-                Task::Move | Task::Attack | Task::Work | Task::Board => false,
+                Task::Move | Task::Attack | Task::Work | Task::Board | Task::Fish | Task::Land => false,
             };
             if !armed || !looks {
                 continue;
@@ -89,12 +90,20 @@ impl World {
                 continue;
             }
             let found = ranged.then(|| self.weakest_in_range(here, owner, fighter.range)).flatten();
-            let found = found.or_else(|| self.nearest_enemy(here, owner, sight));
-            let found = found.or_else(|| {
-                (task == Task::AttackMove).then(|| self.nearest_enemy_building(here, owner, sight)).flatten()
-            });
+            let found = found.or_else(|| self.nearest_enemy(here, owner, sight, Some(row)));
+            let found =
+                found.or_else(|| (task == Task::AttackMove).then(|| self.nearest_enemy_building(row, sight)).flatten());
             self.units.target[row] = found.filter(|id| self.may_pursue(row, *id)).unwrap_or(NONE);
         }
+    }
+
+    /// Sasaran ini terjangkau sekarang, atau bisa didekati lewat lajur unit itu sendiri.
+    fn can_engage(&self, row: usize, target: &Shape) -> bool {
+        let travel = self.travel_of(row);
+        let region = self.region_of(row);
+        region == NO_REGION
+            || self.region_at(travel, (target.x, target.y)) == region
+            || target.distance((self.units.x[row], self.units.y[row])) <= self.reach(row, target)
     }
 
     /// Unit bertahan tidak meninggalkan tempat jaganya terlalu jauh.
@@ -141,7 +150,8 @@ impl World {
     }
 
     /// Musuh terdekat yang bisa melawan, atau kalau tidak ada, musuh terdekat apa pun.
-    pub(crate) fn nearest_enemy(&self, here: (i32, i32), owner: u8, radius: i32) -> Option<u32> {
+    /// `by` membatasi pilihan ke musuh yang bisa dihadapi unit itu.
+    pub(crate) fn nearest_enemy(&self, here: (i32, i32), owner: u8, radius: i32, by: Option<usize>) -> Option<u32> {
         let units = &self.units;
         let mut armed = (radius, NONE);
         let mut other = (radius, NONE);
@@ -158,7 +168,8 @@ impl World {
                 let slot = if fighter.attack[0] > 0 { &mut armed } else { &mut other };
                 // Jarak yang sama dimenangkan ID terkecil (`TEK-4`).
                 let better = distance < slot.0 || (distance == slot.0 && units.id(row).0 < slot.1);
-                if better && self.sees(owner, units.x[row], units.y[row]) {
+                let engages = |by: usize| self.shape(units.id(row).0).is_some_and(|shape| self.can_engage(by, &shape));
+                if better && self.sees(owner, units.x[row], units.y[row]) && by.is_none_or(engages) {
                     *slot = (distance, units.id(row).0);
                     if fighter.attack[0] > 0 {
                         best.set(distance);
@@ -170,13 +181,15 @@ impl World {
         [armed.1, other.1].into_iter().find(|id| *id != NONE)
     }
 
-    fn nearest_enemy_building(&self, here: (i32, i32), owner: u8, radius: i32) -> Option<u32> {
+    fn nearest_enemy_building(&self, by: usize, radius: i32) -> Option<u32> {
+        let (here, owner) = ((self.units.x[by], self.units.y[by]), self.units.owner[by]);
         let near = self.buildings.rows().filter(|row| self.buildings.is_target(*row, owner));
         let near = near.filter_map(|row| {
             let id = self.buildings.id(row);
             let shape = self.buildings.shape(id)?;
             let distance = shape.distance(here);
-            (distance <= radius && self.sees(owner, shape.x, shape.y)).then_some((distance, id.0))
+            let close = distance <= radius && self.sees(owner, shape.x, shape.y);
+            (close && self.can_engage(by, &shape)).then_some((distance, id.0))
         });
         near.min().map(|(_, id)| id)
     }
@@ -288,6 +301,7 @@ impl World {
             && self.units.stance[row] == Stance::Aggressive
             && self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].attack[0]
                 > 0
+            && self.shape(self.units.id(by).0).is_some_and(|shape| self.can_engage(row, &shape))
         {
             self.units.target[row] = self.units.id(by).0;
         }
@@ -331,7 +345,7 @@ impl World {
             let Some(shape) = self.buildings.shape(self.buildings.id(row)) else { continue };
             let owner = self.buildings.owner[row];
             let reach = units_of(attack.range) + shape.half;
-            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach) else {
+            let Some(target) = self.nearest_enemy((shape.x, shape.y), owner, reach, None) else {
                 // Tidak perlu mencari lagi tiap tick.
                 self.buildings.cooldown[row] = 3;
                 continue;

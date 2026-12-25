@@ -12,6 +12,8 @@ export interface Choice {
   rivals: number;
   /** Nomor ukuran peta. */
   map: number;
+  /** Nomor jenis peta (`PETA-2`). */
+  kind: number;
   /** Zaman awal dan akhir, mulai dari 1 (`ZMN-5`). */
   ages: [number, number];
 }
@@ -50,14 +52,19 @@ function recall(key: string): string | null {
   }
 }
 
-function savedChoice(maps: number, lastAge: number): Choice {
+function savedChoice(maps: number, kinds: number, lastAge: number): Choice {
   const saved = (recall(CHOICE_KEY) ?? '').split(':').map(Number);
   const pick = (index: number, least: number, most: number, fallback: number): number => {
     const value = saved[index];
     return value !== undefined && Number.isInteger(value) && value >= least && value <= most ? value : fallback;
   };
   const from = pick(2, 1, lastAge, 1);
-  return { rivals: pick(0, 1, MAX_RIVALS, 1), map: pick(1, 0, maps - 1, 0), ages: [from, pick(3, from, lastAge, lastAge)] };
+  return {
+    rivals: pick(0, 1, MAX_RIVALS, 1),
+    map: pick(1, 0, maps - 1, 0),
+    ages: [from, pick(3, from, lastAge, lastAge)],
+    kind: pick(4, 0, kinds - 1, 0),
+  };
 }
 
 export class Menu {
@@ -70,6 +77,8 @@ export class Menu {
 
   constructor(
     private readonly maps: readonly MapChoice[],
+    /** Nama semua jenis peta. */
+    private readonly kinds: readonly string[],
     /** Kunci teks semua zaman, urut dari zaman 1. */
     private readonly ages: readonly string[],
     private readonly actions: {
@@ -81,7 +90,7 @@ export class Menu {
       translate(): void;
     },
   ) {
-    this.choice = savedChoice(maps.length, ages.length);
+    this.choice = savedChoice(maps.length, kinds.length, ages.length);
     this.fitMap();
     this.textSize = Number(recall(TEXT_KEY)) || 100;
     this.applyTextSize();
@@ -133,7 +142,7 @@ export class Menu {
   private change(choice: Partial<Choice>): void {
     this.choice = { ...this.choice, ...choice };
     this.fitMap();
-    remember(CHOICE_KEY, [this.choice.rivals, this.choice.map, ...this.choice.ages].join(':'));
+    remember(CHOICE_KEY, [this.choice.rivals, this.choice.map, ...this.choice.ages, this.choice.kind].join(':'));
     this.drawStart();
   }
 
@@ -166,7 +175,7 @@ export class Menu {
   }
 
   private drawStart(): void {
-    const { rivals, map, ages } = this.choice;
+    const { rivals, map, kind, ages } = this.choice;
     const mark = make('h1', 'wordmark');
     mark.innerHTML = WORDMARK;
     mark.setAttribute('aria-label', 'Kala');
@@ -203,6 +212,18 @@ export class Menu {
         (by) => this.change({ ages: [from, to + by] }),
       ),
     );
+    const kinds = this.kinds.map((id, index) => {
+      const element = button(
+        'option tall', () => this.change({ kind: index }),
+        make('strong', '', text(`kind-${id}`)),
+        make('span', '', text(`kind-${id}-about`)),
+      );
+      element.setAttribute('aria-pressed', String(index === kind));
+      return element;
+    });
+    const kindField = make(
+      'fieldset', 'field', make('legend', '', text('menu-kind')), make('div', 'options grid', ...kinds),
+    );
     const sizes = this.maps.map((choice, index) => {
       const element = button(
         'option tall', () => this.change({ map: index }),
@@ -222,7 +243,7 @@ export class Menu {
     const nameOf = (item: Element | null | undefined): string | null | undefined =>
       item?.getAttribute('aria-label') ?? item?.textContent;
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
-    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, mapField, play, foot);
+    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), rivalField, ageField, kindField, mapField, play, foot);
     // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
     if (focused) {
       [...this.start.querySelectorAll('button')].find((item) => nameOf(item) === focused && !item.disabled)?.focus();

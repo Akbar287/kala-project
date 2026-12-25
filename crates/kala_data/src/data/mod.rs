@@ -8,12 +8,12 @@ mod unit;
 pub use building::{
     Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Source,
 };
-pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Terrain, TerrainDef};
+pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use rules::{
     AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, FocusRules, LateStart, MarketRules, PolicyRules,
     RailRules, Resource, Rules, ScoreRules, Stat, TechDef, TimeOf,
 };
-pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Tune, UnitClass, UnitDef, UnitStats};
+pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -109,7 +109,8 @@ impl GameData {
     /// Unit terbaru di lini satu kelas sampai zaman tertentu.
     #[must_use]
     pub fn unit_in_line(&self, class: UnitClass, age: u8) -> Option<u8> {
-        let line = self.units.iter().enumerate().filter(|(_, unit)| unit.class == class && unit.age <= age);
+        let line =
+            self.units.iter().enumerate().filter(|(_, unit)| unit.class == class && unit.age <= age && !unit.side);
         line.max_by_key(|(index, unit)| (unit.age, std::cmp::Reverse(*index))).map(|(index, _)| index as u8)
     }
 
@@ -142,6 +143,12 @@ impl GameData {
         for building in &self.buildings {
             if let Some(class) = building.trains.iter().find(|class| self.unit_in_line(**class, Self::AGES).is_none()) {
                 return invalid(format!("{:?}", building.kind), format!("melatih kelas {class:?} yang tidak ada"));
+            }
+            let floats =
+                |class: &UnitClass| self.units.iter().any(|unit| unit.class == *class && unit.travel.is_water());
+            let coastal = building.beside.as_ref().is_some_and(|beside| beside.waters > 0);
+            if !coastal && let Some(class) = building.trains.iter().find(|class| floats(class) && class.has_line()) {
+                return invalid(format!("{:?}", building.kind), format!("melatih {class:?}, tetapi tidak di tepi air"));
             }
         }
         in_range("techs.ron", "jumlah riset", self.techs.len() as i32, 0, 32)?;

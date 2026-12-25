@@ -50,8 +50,12 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
   const inPanel = found(panel + choices, new RegExp(`"${key}"`, 'g'));
   const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
-  assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3);
-  const used = new Set([...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`)]);
+  const kinds = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z-]+)",\s+start_distance/g);
+  assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3 && kinds.length >= 4);
+  const used = new Set([
+    ...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`),
+    ...kinds.flatMap((kind) => [`kind-${kind}`, `kind-${kind}-about`]),
+  ]);
   // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
   const silent = ['action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy'];
   const words = [...used].filter((word) => !silent.includes(word));

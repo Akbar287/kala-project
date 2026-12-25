@@ -13,6 +13,7 @@ mod flow;
 mod fog;
 mod generate;
 mod hash;
+mod lane;
 mod map;
 mod movement;
 mod orders;
@@ -33,6 +34,7 @@ mod view;
 mod world;
 
 pub use flow::FlowCache;
+pub use lane::Lane;
 pub use map::Map;
 pub use players::Player;
 pub use replay::{CHECKPOINT_EVERY, run_replay};

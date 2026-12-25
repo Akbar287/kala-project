@@ -439,6 +439,11 @@ impl Buttons<'_> {
             self.push(0, "action-attack-move", "action-order").mode = Some(PointMode::Attack);
         }
         self.push(0, "action-stop", "action-order").command = Some(Command::Stop { units: ids.clone() }.to_hex());
+        let loaded: Vec<EntityId> = ids.iter().copied().filter(|id| world.load_of(*id) > 0).collect();
+        if !loaded.is_empty() {
+            self.push(0, "action-unload", "action-order").command =
+                Some(Command::Unload { from: loaded, x: -1, y: -1 }.to_hex());
+        }
         if armed {
             let first = rows[0];
             for (key, stance) in [
@@ -472,7 +477,7 @@ impl Buttons<'_> {
             return;
         }
         let data = &world.tables.data;
-        for unit in world.trainable(self.player, kind) {
+        for unit in world.trainable_at(self.player, row) {
             let seconds = world.tables.kinds[usize::from(unit)].train_seconds;
             self.push(0, world.unit_key(unit), "action-train").command =
                 Some(Command::Train { building: id, unit }.to_hex());

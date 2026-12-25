@@ -97,7 +97,7 @@ impl Grid {
     /// Dorongan dari unit lain yang badannya bertumpuk dengan unit ini.
     pub fn push(&self, units: &Units, kinds: &[Kind], row: usize) -> (i32, i32) {
         let (x, y) = (units.x[row], units.y[row]);
-        let radius = kinds[usize::from(units.kind[row])].radius;
+        let Kind { radius, travel, .. } = kinds[usize::from(units.kind[row])];
         let moving = units.goal[row] != NO_GOAL;
         let (cx, cy) = (x / CELL, y / CELL);
         let mut found = 0;
@@ -106,9 +106,11 @@ impl Grid {
             for gx in cx - 1..=cx + 1 {
                 for &other in self.members(gx, gy) {
                     let other = other as usize;
-                    let reach = radius + kinds[usize::from(units.kind[other])].radius;
+                    let kind = &kinds[usize::from(units.kind[other])];
+                    let reach = radius + kind.radius;
                     let away = (x - units.x[other], y - units.y[other]);
-                    if other == row || away.0.abs() >= reach || away.1.abs() >= reach {
+                    let apart = kind.travel.is_water() != travel.is_water();
+                    if other == row || apart || away.0.abs() >= reach || away.1.abs() >= reach {
                         continue;
                     }
                     let distance = length(away.0, away.1);

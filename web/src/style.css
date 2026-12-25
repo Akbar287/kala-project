@@ -728,6 +728,11 @@ button:disabled {
   gap: 0.35rem;
 }
 
+.options.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
 .options output {
   flex: 1;
   align-self: center;

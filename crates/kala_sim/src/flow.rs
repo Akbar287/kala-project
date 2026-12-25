@@ -4,7 +4,7 @@
 //! tujuan, biaya dari setiap gerbang dihitung dulu di graf gerbang. Arah per petak baru dihitung
 //! untuk sektor yang benar-benar dilewati unit.
 
-use crate::Map;
+use crate::Lane;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
@@ -20,13 +20,13 @@ const NO_DIRECTION: u8 = u8::MAX;
 const STEPS: [(i32, i32); 8] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (-1, 1), (1, -1)];
 
 /// Biaya satu langkah antara dua petak bertetangga: rata-rata medan keduanya.
-fn step_cost(map: &Map, a: u32, b: u32, direction: usize) -> u32 {
+fn step_cost(map: &Lane, a: u32, b: u32, direction: usize) -> u32 {
     let slowness = map.slowness(a) + map.slowness(b);
     if direction < 4 { slowness / 2 } else { slowness * 14 / 20 }
 }
 
 /// Langkah diagonal tidak boleh memotong sudut rintangan.
-fn corner_is_open(map: &Map, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> bool {
+fn corner_is_open(map: &Lane, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> bool {
     dx == 0 || dy == 0 || (map.is_open(x + dx, y) && map.is_open(x, y + dy))
 }
 
@@ -39,7 +39,7 @@ pub(crate) struct Scan {
 
 impl Scan {
     /// Mengunjungi petak bebas dari yang termurah sampai `visit` mengembalikan `false`.
-    pub(crate) fn run(&mut self, map: &Map, start: u32, mut visit: impl FnMut(u32) -> bool) {
+    pub(crate) fn run(&mut self, map: &Lane, start: u32, mut visit: impl FnMut(u32) -> bool) {
         let size = i32::from(map.size());
         self.cost.clear();
         self.cost.resize(map.cells(), UNREACHED);
@@ -126,7 +126,7 @@ impl Local {
         self.heap.clear();
     }
 
-    fn seed(&mut self, map: &Map, cell: u32, cost: u32) -> bool {
+    fn seed(&mut self, map: &Lane, cell: u32, cost: u32) -> bool {
         let slot = &mut self.cost[local_index(map, cell)];
         let better = cost < *slot;
         if better {
@@ -138,7 +138,7 @@ impl Local {
 
     /// Menyebar dari semua benih tanpa keluar dari sektor `origin`. `arrive` menerima petak dan arah
     /// kembali ke benihnya.
-    fn spread(&mut self, map: &Map, origin: (i32, i32), mut arrive: impl FnMut(u32, u8)) {
+    fn spread(&mut self, map: &Lane, origin: (i32, i32), mut arrive: impl FnMut(u32, u8)) {
         let size = i32::from(map.size());
         while let Some(Reverse((cost, cell))) = self.heap.pop() {
             if cost > self.cost[local_index(map, cell)] {
@@ -160,7 +160,7 @@ impl Local {
     }
 }
 
-fn local_index(map: &Map, cell: u32) -> usize {
+fn local_index(map: &Lane, cell: u32) -> usize {
     let (x, y) = map.cell_xy(cell);
     ((y % SECTOR) * SECTOR + x % SECTOR) as usize
 }
@@ -205,7 +205,7 @@ impl FlowCache {
 
     /// Menyesuaikan graf gerbang dengan peta. Hanya sektor yang berubah dan tetangganya yang
     /// dihitung ulang (`TEK-9`).
-    pub fn sync(&mut self, map: &Map) {
+    pub fn sync(&mut self, map: &Lane) {
         let side = (i32::from(map.size()) + SECTOR - 1) / SECTOR;
         if self.side != side || self.sectors.is_empty() {
             self.side = side;
@@ -246,7 +246,7 @@ impl FlowCache {
         }
     }
 
-    fn sector_of(&self, map: &Map, cell: u32) -> usize {
+    fn sector_of(&self, map: &Lane, cell: u32) -> usize {
         let (x, y) = map.cell_xy(cell);
         (y / SECTOR * self.side + x / SECTOR) as usize
     }
@@ -266,7 +266,7 @@ impl FlowCache {
         std::iter::once(sector).chain((0..4).filter_map(move |side| self.neighbour(sector, side)))
     }
 
-    fn find_gates(&mut self, map: &Map, index: usize) {
+    fn find_gates(&mut self, map: &Lane, index: usize) {
         let (ox, oy) = self.origin(index);
         let size = i32::from(map.size());
         let mut gates = Vec::new();
@@ -311,7 +311,7 @@ impl FlowCache {
         (sector.gates, sector.sides) = (gates, sides);
     }
 
-    fn link_gates(&mut self, map: &Map, index: usize) {
+    fn link_gates(&mut self, map: &Lane, index: usize) {
         let origin = self.origin(index);
         for from in 0..self.sectors[index].gates.len() {
             self.local.clear();
@@ -334,7 +334,7 @@ impl FlowCache {
     }
 
     /// Biaya dari setiap gerbang ke tujuan.
-    fn cost_from_gates(&mut self, map: &Map, goal: u32, cost: &mut Vec<u32>) {
+    fn cost_from_gates(&mut self, map: &Lane, goal: u32, cost: &mut Vec<u32>) {
         let total: usize = self.sectors.iter().map(|sector| sector.gates.len()).sum();
         cost.clear();
         cost.resize(total, UNREACHED);
@@ -378,7 +378,7 @@ impl FlowCache {
 
     /// Nomor flow field untuk tujuan ini. Dibuat dulu kalau belum ada, menggantikan yang paling
     /// lama tidak dipakai kalau cache penuh.
-    pub fn ensure(&mut self, map: &Map, goal: u32) -> usize {
+    pub fn ensure(&mut self, map: &Lane, goal: u32) -> usize {
         self.sync(map);
         self.clock += 1;
         if let Some(index) = self.fields.iter().position(|field| field.goal == goal) {
@@ -419,7 +419,7 @@ impl FlowCache {
         index
     }
 
-    fn order_from(&self, map: &Map, goal: u32, gate_cost: &[u32]) -> Vec<(u32, u32)> {
+    fn order_from(&self, map: &Lane, goal: u32, gate_cost: &[u32]) -> Vec<(u32, u32)> {
         let home = self.sector_of(map, goal);
         let nearest = |sector: &Sector| {
             let gates = sector.base as usize..sector.base as usize + sector.gates.len();
@@ -441,7 +441,7 @@ impl FlowCache {
 
     /// Peta berubah sejak flow field ini dibuat. Sektor yang tidak tersentuh, dan yang jalannya ke
     /// tujuan tidak melewati sektor yang tersentuh, tidak perlu dihitung lagi (`TEK-9`).
-    fn refresh(&mut self, map: &Map, index: usize) {
+    fn refresh(&mut self, map: &Lane, index: usize) {
         let goal = self.fields[index].goal;
         let old_version = self.fields[index].version;
         let old = std::mem::take(&mut self.fields[index].gate_cost);
@@ -478,7 +478,7 @@ impl FlowCache {
     }
 
     /// Menghitung arah tiap petak di satu sektor, setelah sektor-sektor di antara dia dan tujuan.
-    fn fill_sector(&mut self, map: &Map, index: usize, sector: usize) {
+    fn fill_sector(&mut self, map: &Lane, index: usize, sector: usize) {
         for gate in 0..self.sectors[sector].gates.len() {
             let side = usize::from(self.sectors[sector].gates[gate].side);
             if let Some(next) = self.neighbour(sector, side)
@@ -551,7 +551,7 @@ impl FlowCache {
         self.sector_builds
     }
 
-    fn next_cell(&mut self, index: usize, map: &Map, cell: u32) -> Option<(u32, usize)> {
+    fn next_cell(&mut self, index: usize, map: &Lane, cell: u32) -> Option<(u32, usize)> {
         let sector = self.sector_of(map, cell);
         if !self.fields[index].ready[sector] {
             self.fill_sector(map, index, sector);
@@ -562,7 +562,7 @@ impl FlowCache {
     }
 
     /// Biaya jalan dari satu petak ke tujuan, mengikuti arah flow field.
-    pub fn walk_cost(&mut self, index: usize, map: &Map, from: u32) -> Option<u32> {
+    pub fn walk_cost(&mut self, index: usize, map: &Lane, from: u32) -> Option<u32> {
         let mut cell = from;
         let mut cost = 0;
         while cell != self.fields[index].goal {
@@ -577,7 +577,7 @@ impl FlowCache {
     }
 
     /// Petak yang harus dituju dari `cell`: paling jauh beberapa langkah, selama jalannya lapang.
-    pub(crate) fn heading(&mut self, index: usize, map: &Map, cell: u32) -> Option<u32> {
+    pub(crate) fn heading(&mut self, index: usize, map: &Lane, cell: u32) -> Option<u32> {
         let mut target = self.next_cell(index, map, cell)?.0;
         for _ in 1..Self::LOOK_AHEAD {
             match self.next_cell(index, map, target) {
@@ -589,7 +589,7 @@ impl FlowCache {
     }
 
     /// Mengumpulkan petak bebas terdekat dari `start`, terurut menurut biaya jalan.
-    pub(crate) fn nearest_cells(&mut self, map: &Map, start: u32, count: usize, out: &mut Vec<u32>) {
+    pub(crate) fn nearest_cells(&mut self, map: &Lane, start: u32, count: usize, out: &mut Vec<u32>) {
         out.clear();
         if count == 0 {
             return;

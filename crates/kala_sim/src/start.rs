@@ -10,6 +10,7 @@ impl World {
         let Layout { map, starts } = generate(data, seed, size.into(), kind.into(), players);
         let mut world = Self::with_map(data, seed, map, starts.len() as u8);
         world.contest = true;
+        world.map_kind = usize::from(kind).min(data.map_kinds.len() - 1);
         // Rentang yang aneh dirapikan, bukan ditolak (`ZMN-5`).
         let first = ages[0].clamp(1, data.max_age);
         world.last_age = ages[1].clamp(first, data.max_age);

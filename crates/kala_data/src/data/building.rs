@@ -59,6 +59,9 @@ building_kinds! {
     FusionPlant => "fusion-plant",
     Trench => "trench",
     Bunker => "bunker",
+    Dock => "dock",
+    Bridge => "bridge",
+    OffshorePlatform => "offshore-platform",
 }
 
 /// Cara lahan dipakai, untuk mencari pengali hasilnya di `terrain.ron`.
@@ -111,6 +114,9 @@ pub struct Beside {
     pub terrain: Vec<Terrain>,
     /// Petak dari tepi tapak.
     pub radius: i32,
+    /// Luas perairan tersambung paling sedikit, dalam petak. 0 berarti tidak diperiksa.
+    #[serde(default)]
+    pub waters: i32,
 }
 
 /// Halaman menu pekerja tempat bangunan ini ditawarkan.
@@ -163,6 +169,15 @@ pub struct BuildingDef {
     pub city_boost: Option<CityBoost>,
     #[serde(default)]
     pub beside: Option<Beside>,
+    /// Hanya di medan ini. Kosong berarti di daratan yang boleh dibangun.
+    #[serde(default)]
+    pub on: Vec<Terrain>,
+    /// Boleh di luar wilayah sendiri, asal bukan wilayah orang lain (`EKO-16`).
+    #[serde(default)]
+    pub outside: bool,
+    /// Dilewati unit darat di atas air, dan harus menyentuh daratan atau jembatan lain.
+    #[serde(default)]
+    pub bridge: bool,
     #[serde(default)]
     pub heal: Option<Heal>,
     /// Bisa dilewati, seperti rel dan parit.
@@ -237,6 +252,7 @@ impl BuildingDef {
         }
         if let Some(beside) = &self.beside {
             in_range(name, "beside", beside.radius, 1, 10)?;
+            in_range(name, "waters", beside.waters, 0, 10_000)?;
         }
         if let Some(attack) = self.attack {
             in_range(name, "attack", attack.attack, 1, 10_000)?;

@@ -1,10 +1,11 @@
 //! Gerak: mengejar sasaran, mengikuti flow field, lalu saling menghindar (langkah 7 §12.4).
 
+use crate::World;
 use crate::avoid::{length, resize};
 use crate::flow::{FlowCache, STRAIGHT};
+use crate::lane::{Lane, NO_REGION};
 use crate::units::{NO_GOAL, NONE, Units};
-use crate::{Map, World};
-use kala_data::TILE;
+use kala_data::{TILE, Travel};
 
 /// Unit berhenti kalau selama ini tidak bisa lebih dekat ke tempat berdirinya.
 const GIVE_UP_TICKS: u16 = 40;
@@ -33,17 +34,21 @@ impl World {
             }
             let kind = usize::from(self.units.kind[row]);
             let full = self.players[usize::from(self.units.owner[row])].fighters[kind].speed;
-            let slowness = self.map.cell_at(here.0, here.1).map_or(STRAIGHT, |cell| self.map.slowness(cell));
+            let travel = self.tables.kinds[kind].travel;
+            let lane = self.map.lane(travel);
+            let slowness = lane.cell_at(here.0, here.1).map_or(STRAIGHT, |cell| lane.slowness(cell));
             let speed = full * STRAIGHT as i32 / slowness.max(STRAIGHT) as i32;
             let walk = match self.pursue(row, speed) {
                 Some(walk) => walk,
-                None => match steer(&self.map, &mut self.flow, &mut self.units, row, speed) {
-                    Walk::By(walk) => walk,
-                    Walk::Arrived(walk) => {
-                        arrived.push(row as u32);
-                        walk
+                None => {
+                    match steer(self.map.lane(travel), &mut self.flow[travel as usize], &mut self.units, row, speed) {
+                        Walk::By(walk) => walk,
+                        Walk::Arrived(walk) => {
+                            arrived.push(row as u32);
+                            walk
+                        }
                     }
-                },
+                }
             };
             if walk != (0, 0) {
                 self.face(row, walk);
@@ -56,7 +61,7 @@ impl World {
             if size > limit {
                 step = resize(step, size, limit);
             }
-            next.push(slide(&self.map, here, step));
+            next.push(slide(self.map.lane(travel), here, step));
         }
         for (row, (x, y)) in next.iter().copied().enumerate() {
             (self.units.x[row], self.units.y[row]) = (x, y);
@@ -95,38 +100,69 @@ impl World {
         };
         // Dinding bangunan sasaran sendiri tidak dihitung sebagai penghalang.
         let stop = resize(way, distance, (distance - self.reach(row, &shape)).max(1));
-        if self.map.line_is_free(here, (here.0 + stop.0, here.1 + stop.1)) {
+        let travel = self.travel_of(row);
+        let lane = self.map.lane(travel);
+        if lane.line_is_free(here, (here.0 + stop.0, here.1 + stop.1)) {
             return Some(direct(point));
         }
-        let goal = self.map.cell_at(point.0, point.1).and_then(|cell| self.open_cell_near(cell, here));
-        let cell = self.map.cell_at(here.0, here.1)?;
-        let field = self.flow.ensure(&self.map, goal?);
-        let target = self.flow.heading(field, &self.map, cell);
-        Some(target.map_or((0, 0), |target| direct(self.map.cell_center(target))))
+        // Sasaran yang tidak bisa didekati lagi ditunggu di tempat, bukan dikejar.
+        let Some(goal) = lane
+            .cell_at(point.0, point.1)
+            .and_then(|cell| self.open_cell_near(travel, self.region_of(row), cell, here))
+        else {
+            return Some((0, 0));
+        };
+        let cell = lane.cell_at(here.0, here.1)?;
+        let flow = &mut self.flow[travel as usize];
+        let field = flow.ensure(lane, goal);
+        let target = flow.heading(field, lane, cell);
+        Some(target.map_or((0, 0), |target| direct(lane.cell_center(target))))
     }
 
-    /// Petak bebas di sekitar `cell` yang paling dekat dengan `here`. Dipakai untuk mendekati bangunan.
-    pub(crate) fn open_cell_near(&self, cell: u32, here: (i32, i32)) -> Option<u32> {
-        if self.map.is_free(cell) {
+    /// Petak bebas di daerah ini, di sekitar `cell` dan paling dekat dengan `here`. Dipakai untuk
+    /// mendekati bangunan. Tanpa daerah berarti di mana saja.
+    pub(crate) fn open_cell_near(&self, travel: Travel, region: u16, cell: u32, here: (i32, i32)) -> Option<u32> {
+        let lane = self.map.lane(travel);
+        let fits = |cell: &u32| lane.is_free(*cell) && (region == NO_REGION || lane.region(*cell) == region);
+        if fits(&cell) {
             return Some(cell);
         }
-        let center = self.map.cell_xy(cell);
-        for radius in 1..=6 {
-            let ring = self.map.disc(center, radius).filter(|cell| self.map.is_free(*cell));
+        let (cell_wanted, center) = (cell, lane.cell_xy(cell));
+        for radius in (1..=6).chain([12, 24, 48]) {
+            let ring = lane.disc(center, radius).filter(fits);
             let nearest = ring.min_by_key(|cell| {
-                let (x, y) = self.map.cell_center(*cell);
-                (length(x - here.0, y - here.1), *cell)
+                // Di sekitar bangunan dipilih sisi yang dekat dengan unit; di seberang air, tepi yang
+                // dekat dengan sasaran.
+                let from = if radius <= 6 { here } else { lane.cell_center(cell_wanted) };
+                let (x, y) = lane.cell_center(*cell);
+                (length(x - from.0, y - from.1), *cell)
             });
             if nearest.is_some() {
                 return nearest;
             }
         }
-        self.map.nearest_free(cell)
+        lane.nearest_in(region, cell)
+    }
+
+    /// Lajur gerak unit ini.
+    pub(crate) fn travel_of(&self, row: usize) -> Travel {
+        self.tables.kinds[usize::from(self.units.kind[row])].travel
+    }
+
+    /// Daerah tempat unit ini berada di lajurnya sendiri.
+    pub(crate) fn region_of(&self, row: usize) -> u16 {
+        self.region_at(self.travel_of(row), (self.units.x[row], self.units.y[row]))
+    }
+
+    /// Daerah di satu titik untuk satu lajur.
+    pub(crate) fn region_at(&self, travel: Travel, (x, y): (i32, i32)) -> u16 {
+        let lane = self.map.lane(travel);
+        lane.cell_at(x, y).map_or(NO_REGION, |cell| lane.region(cell))
     }
 }
 
 /// Langkah menuju tujuan perintah.
-fn steer(map: &Map, flow: &mut FlowCache, units: &mut Units, row: usize, speed: i32) -> Walk {
+fn steer(map: &Lane, flow: &mut FlowCache, units: &mut Units, row: usize, speed: i32) -> Walk {
     let goal = units.goal[row];
     if goal == NO_GOAL {
         return Walk::By((0, 0));
@@ -167,6 +203,6 @@ fn steer(map: &Map, flow: &mut FlowCache, units: &mut Units, row: usize, speed: 
 }
 
 /// Memindahkan unit tanpa memasuki rintangan. Kalau terhalang, unit menyusuri tepinya.
-fn slide(map: &Map, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> (i32, i32) {
+fn slide(map: &Lane, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> (i32, i32) {
     [(x + dx, y + dy), (x + dx, y), (x, y + dy)].into_iter().find(|(x, y)| map.is_free_at(*x, *y)).unwrap_or((x, y))
 }

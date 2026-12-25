@@ -1,6 +1,8 @@
 //! Membangun, melatih, meriset, dan naik zaman (langkah 3 §12.4).
 
+use crate::avoid::length;
 use crate::buildings::{Job, JobKind};
+use crate::tables::Kind;
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{BuildingKind, Cost, EntityId, TICKS_PER_SECOND, TILE, TimeOf, UnitClass};
@@ -47,13 +49,27 @@ impl World {
             unit.offered
                 && if unit.at.is_empty() { def.trains.contains(&unit.class) } else { unit.at.contains(&building) }
                 && (!def.machines || unit.is_machine() || unit.class == UnitClass::Sup)
-                && if unit.class.has_line() {
+                && if unit.side {
+                    // Pilihan samping tetap ada setelah lini utamanya naik (`ZMN-2`).
+                    unit.age <= state.lines[unit.class as usize]
+                } else if unit.class.has_line() {
                     state.lines[unit.class as usize] == unit.age
                 } else {
                     unit.age <= state.age && !retired(&unit.id)
                 }
         });
         fits.map(|(index, _)| index as u8).collect()
+    }
+
+    /// Unit yang bisa dilatih di satu bangunan. Kapal besar hanya kalau laut dalamnya dekat.
+    pub(crate) fn trainable_at(&self, player: u8, row: usize) -> Vec<u8> {
+        let mut kinds = self.trainable(player, self.buildings.kind[row]);
+        let shape = self.buildings.shape_of(row);
+        kinds.retain(|kind| {
+            let water = self.tables.kinds[usize::from(*kind)].travel.is_water();
+            !water || self.launch_cell(row, *kind, (shape.x, shape.y)).is_some()
+        });
+        kinds
     }
 
     /// Riset yang tersedia di bangunan ini dan belum dimiliki atau diantrekan.
@@ -129,7 +145,7 @@ impl World {
 
     pub(crate) fn order_train(&mut self, player: u8, building: EntityId, kind: u8) {
         let Some(row) = self.workshop(player, building) else { return };
-        if !self.trainable(player, self.buildings.kind[row]).contains(&kind) {
+        if !self.trainable_at(player, row).contains(&kind) {
             return;
         }
         let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
@@ -257,13 +273,14 @@ impl World {
         let player = usize::from(owner);
         match what {
             JobKind::Train(kind) => {
+                let Some(cell) = self.launch_cell(row, kind, self.gathering_point(row)) else { return false };
                 let needed = self.tables.kinds[usize::from(kind)].population;
                 let state = &mut self.players[player];
                 if needed > 0 && state.population + needed > state.population_cap {
                     return false;
                 }
                 state.population += needed;
-                self.muster(row, kind);
+                self.muster(row, kind, cell);
             }
             JobKind::Research(tech) => {
                 self.players[player].techs |= 1 << tech;
@@ -297,24 +314,48 @@ impl World {
         self.events.push(Event::Advanced { player: owner, age: self.players[usize::from(owner)].age });
     }
 
-    /// Unit baru muncul di tepi bangunan, lalu menuju titik kumpul.
-    fn muster(&mut self, row: usize, kind: u8) {
-        let owner = self.buildings.owner[row];
+    /// Titik kumpul bangunan ini, atau titik di depan pintunya.
+    fn gathering_point(&self, row: usize) -> (i32, i32) {
         let shape = self.buildings.shape_of(row);
         let rally = (self.buildings.rally_x[row], self.buildings.rally_y[row]);
-        let toward = if rally.0 >= 0 { rally } else { (shape.x, shape.y + shape.half + TILE) };
-        let Some(cell) = self.map.cell_at(shape.x, shape.y).and_then(|cell| self.open_cell_near(cell, toward)) else {
-            return;
-        };
+        if rally.0 >= 0 { rally } else { (shape.x, shape.y + shape.half + TILE) }
+    }
+
+    /// Petak tempat unit baru muncul: di tepi bangunan, atau di perairan terdekat untuk kapal.
+    fn launch_cell(&self, row: usize, kind: u8, toward: (i32, i32)) -> Option<u32> {
+        let travel = self.tables.kinds[usize::from(kind)].travel;
+        let shape = self.buildings.shape_of(row);
+        let start = self.map.cell_at(shape.x, shape.y)?;
+        if !travel.is_water() {
+            return self.open_cell_near(travel, self.region_at(travel, (shape.x, shape.y)), start, toward);
+        }
+        let waters = self.tables.building(self.buildings.kind[row]).beside.as_ref().map_or(0, |beside| beside.waters);
+        let lane = self.map.lane(travel);
+        let radius = i32::from(self.buildings.size[row]) / 2 + self.tables.data.rules.naval.launch_radius;
+        let wide = |cell: &u32| lane.is_free(*cell) && lane.area(lane.region(*cell)).cast_signed() >= waters;
+        lane.disc(lane.cell_xy(start), radius).filter(wide).min_by_key(|cell| {
+            let (x, y) = lane.cell_center(*cell);
+            (shape.distance((x, y)) / TILE, length(x - toward.0, y - toward.1), *cell)
+        })
+    }
+
+    /// Unit baru muncul, lalu menuju titik kumpul. Nelayan tanpa titik kumpul langsung mencari ikan.
+    fn muster(&mut self, row: usize, kind: u8, cell: u32) {
+        let owner = self.buildings.owner[row];
+        let rally = (self.buildings.rally_x[row], self.buildings.rally_y[row]);
         let (x, y) = self.map.cell_center(cell);
         let Some(id) = self.spawn(kind, owner, x, y) else { return };
-        let Some(unit) = self.units.row(id).filter(|_| rally.0 >= 0) else { return };
+        let Some(unit) = self.units.row(id) else { return };
+        if rally.0 < 0 {
+            self.seek_fish(unit);
+            return;
+        }
         let site = self.map.cell_at(rally.0, rally.1).and_then(|cell| self.map.building_at(cell)).map(EntityId);
         if let Some(site) = site.filter(|site| self.is_worker(unit) && self.own_building(owner, *site).is_some()) {
             self.order_work(owner, &[unit], site, false);
         }
         if self.units.task[unit] == Task::Idle {
-            self.order_move(&[unit], rally, Task::Move, false);
+            self.order_go(&[unit], rally, Task::Move, false);
         }
     }
 
@@ -327,7 +368,10 @@ impl World {
             }
             let (owner, kind) = (self.units.owner[row], self.units.kind[row]);
             let Some(new) = self.newer_line(owner, kind) else { continue };
-            if !self.in_territory(owner, (self.units.x[row], self.units.y[row])) {
+            let here = (self.units.x[row], self.units.y[row]);
+            // Kapal besar hanya muat di laut dalam, jadi kapal kecil menunggu sampai ada di sana.
+            let floats = self.map.lane(self.tables.kinds[usize::from(new)].travel).is_free_at(here.0, here.1);
+            if !floats || !self.in_territory(owner, here) {
                 continue;
             }
             // Gilirannya berbeda-beda supaya pasukan tidak berubah serentak, tetapi selesai tepat waktu.
@@ -346,7 +390,10 @@ impl World {
     fn newer_line(&self, owner: u8, kind: u8) -> Option<u8> {
         let unit = &self.tables.kinds[usize::from(kind)];
         let line = self.players[usize::from(owner)].lines[unit.class as usize];
-        (unit.class.has_line() && line > unit.age).then(|| self.tables.data.unit_in_line(unit.class, line)).flatten()
+        let side = self.tables.data.units[usize::from(kind)].side;
+        (unit.class.has_line() && !side && line > unit.age)
+            .then(|| self.tables.data.unit_in_line(unit.class, line))
+            .flatten()
     }
 
     /// Tabib menyembuhkan kawan yang terluka di sekitarnya, sekali per detik.
@@ -421,7 +468,8 @@ impl World {
                     continue;
                 }
                 let kind = usize::from(self.units.kind[row]);
-                if self.tables.kinds[kind].machine == heal.machines {
+                let Kind { machine, travel, .. } = self.tables.kinds[kind];
+                if machine == heal.machines && (!heal.ships || travel.is_water()) {
                     let full = self.players[usize::from(owner)].fighters[kind].hp[usize::from(self.units.rank[row])];
                     self.units.hp[row] = (self.units.hp[row] + gain).min(full);
                 }

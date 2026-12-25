@@ -22,6 +22,10 @@ pub(crate) enum Task {
     Work,
     /// Masuk ke `site`.
     Board,
+    /// Menangkap ikan di petak `site`.
+    Fish,
+    /// Membawa muatan ke dekat petak `site`, lalu menurunkannya.
+    Land,
 }
 
 impl Word for Task {
@@ -118,7 +122,8 @@ columns! {
         /// Musuh yang sedang diserang atau dikejar.
         target: u32 = NONE,
         task: Task = Task::Idle,
-        /// Bangunan tempat bekerja, atau sasaran perintah serang.
+        /// Bangunan tempat bekerja, sasaran perintah serang, atau nomor petak untuk menangkap ikan dan
+        /// menurunkan muatan. Nomor petak selalu lebih kecil dari ID bangunan mana pun.
         site: u32 = NONE,
         stance: Stance = Stance::Aggressive,
         formation: Formation = Formation::Line,
@@ -134,6 +139,8 @@ columns! {
         inside: u32 = NONE,
         /// Detik tanpa suplai di wilayah musuh atau medan berat (`EKO-18`).
         exposed: u16 = 0,
+        /// Bagian satuan ikan yang belum dikurangkan dari petaknya.
+        carry: i32 = 0,
         /// Petak tujuan bersama satu kelompok, atau `NO_GOAL`.
         goal: u32 = NO_GOAL,
         /// Tempat berdiri unit ini sendiri di sekitar tujuan.

@@ -2,12 +2,15 @@
 
 use crate::avoid::length;
 use crate::buildings::footprint;
+use crate::lane::NO_REGION;
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE};
+use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE, Travel};
 
 /// Perintah antre terbanyak per unit.
 const QUEUE_LIMIT: usize = 20;
+/// Tempat berdiri terbanyak untuk pekerja di pantai.
+const SHORE_SPOTS: usize = 12;
 
 impl World {
     pub(crate) fn apply_commands(&mut self) {
@@ -28,7 +31,7 @@ impl World {
             Command::Move { units, x, y, attack, queued } => {
                 let task = if attack { Task::AttackMove } else { Task::Move };
                 let rows = self.own_rows(player, units);
-                self.order_move(&rows, (x, y), task, queued);
+                self.order_go(&rows, (x, y), task, queued);
             }
             Command::Attack { units, target, queued } => {
                 let hostile = self.owner_of(target.0).is_some_and(|owner| owner != player);
@@ -99,8 +102,10 @@ impl World {
             if let Some(at) = at.filter(|_| id.is_building()) {
                 // Bangunan tidak bisa menurunkan di tempat jauh, kecuali lewat rel ke stasiun lain.
                 self.depart(id, at);
+            } else if let Some((row, at)) = self.units.row(id).zip(at) {
+                self.order_landing(row, at, false, &mut Vec::new());
             } else {
-                self.unload(id, at);
+                self.unload(id);
             }
         }
     }
@@ -141,19 +146,31 @@ impl World {
 
     /// Tugas berikutnya dari antrean, atau menganggur.
     pub(crate) fn next_step(&mut self, row: usize) {
-        if self.unit_queues[row].is_empty() {
-            self.units.idle(row);
-        } else {
+        self.units.idle(row);
+        while !self.unit_queues[row].is_empty() {
             let step = self.unit_queues[row].remove(0);
-            self.units.idle(row);
-            self.units.begin(row, step);
+            if let Some(step) = self.renewed(row, step) {
+                self.units.begin(row, step);
+                return;
+            }
         }
+    }
+
+    /// Tempat kerja di air bisa baru terjangkau setelah pekerjaan sebelumnya selesai, misalnya bagian
+    /// tengah jembatan. `None` kalau tetap tidak terjangkau.
+    fn renewed(&self, row: usize, step: Step) -> Option<Step> {
+        let site = if step.task == Task::Work { self.buildings.row(EntityId(step.site)) } else { None };
+        let Some(site) = site.filter(|site| self.is_over_water(*site)) else { return Some(step) };
+        let spots = self.work_spots(site);
+        let cell = spots[self.nearest_spot(row, &spots)?];
+        Some(Step { goal: cell, slot: self.map.cell_center(cell), ..step })
     }
 
     /// Unit sampai di tempat berdirinya.
     pub(crate) fn arrive(&mut self, row: usize) {
         match self.units.task[row] {
-            Task::Work | Task::Board => self.units.halt(row),
+            Task::Work | Task::Board | Task::Fish => self.units.halt(row),
+            Task::Land => self.come_ashore(row),
             Task::Idle => {
                 let home = (self.units.home_x[row], self.units.home_y[row]);
                 self.units.idle(row);
@@ -163,15 +180,42 @@ impl World {
         }
     }
 
+    /// Perintah jalan. Nelayan yang diarahkan ke ikan menangkapnya, dan kapal bermuatan yang diarahkan ke
+    /// daratan menurunkan muatannya di sana.
+    pub(crate) fn order_go(&mut self, rows: &[usize], at: (i32, i32), task: Task, queued: bool) {
+        let mut berths = Vec::new();
+        let mut walkers = Vec::with_capacity(rows.len());
+        for &row in rows {
+            let loaded = queued || self.load_of(self.units.id(row)) > 0;
+            if !self.order_fish(row, at, queued) && !(loaded && self.order_landing(row, at, queued, &mut berths)) {
+                walkers.push(row);
+            }
+        }
+        self.order_move(&walkers, at, task, queued);
+    }
+
+    /// Unit yang tidak bisa mencapai titik ini berhenti di petak terdekat yang terjangkau.
     pub(crate) fn order_move(&mut self, rows: &[usize], (x, y): (i32, i32), task: Task, queued: bool) {
-        let Some(goal) = self.map.cell_at(x, y).and_then(|cell| self.map.nearest_free(cell)) else { return };
-        let Some(&first) = rows.first() else { return };
-        let mut rows = rows.to_vec();
+        let Some(wanted) = self.map.cell_at(x, y) else { return };
+        let mut waiting = rows.to_vec();
+        while let Some(&first) = waiting.first() {
+            let (travel, region) = (self.travel_of(first), self.region_of(first));
+            let same = |row: &mut usize| self.travel_of(*row) == travel && self.region_of(*row) == region;
+            let group: Vec<usize> = waiting.extract_if(.., same).collect();
+            if let Some(goal) = self.map.lane(travel).nearest_in(region, wanted) {
+                self.order_group(group, travel, goal, task, queued);
+            }
+        }
+    }
+
+    /// Satu kelompok yang bergerak di lajur dan daerah yang sama.
+    fn order_group(&mut self, mut rows: Vec<usize>, travel: Travel, goal: u32, task: Task, queued: bool) {
         let mut cells = std::mem::take(&mut self.cells);
+        let first = rows[0];
         let formation = self.units.formation[first];
         // Kotak berdiri rapat: kuat bertahan, tetapi satu percikan mengenai lebih banyak unit.
         let tight = formation == Formation::Box;
-        self.formation_cells(goal, &rows, formation, &mut cells);
+        self.formation_cells(travel, goal, &rows, formation, &mut cells);
         let (goal_x, goal_y) = self.map.cell_center(goal);
         let farthest = cells.iter().map(|cell| {
             let (x, y) = self.map.cell_center(*cell);
@@ -192,7 +236,7 @@ impl World {
                 let mut slot = self.map.cell_center(cell);
                 if tight {
                     let pulled = (goal_x + (slot.0 - goal_x) * 3 / 4, goal_y + (slot.1 - goal_y) * 3 / 4);
-                    slot = if self.map.is_free_at(pulled.0, pulled.1) { pulled } else { slot };
+                    slot = if self.map.lane(travel).is_free_at(pulled.0, pulled.1) { pulled } else { slot };
                 }
                 self.give(row, Step { task, site: NONE, goal, slot, near }, queued);
             }
@@ -202,15 +246,16 @@ impl World {
     }
 
     /// Tempat berdiri untuk sekelompok unit di sekitar tujuan (`TMP-4`).
-    fn formation_cells(&mut self, goal: u32, rows: &[usize], formation: Formation, out: &mut Vec<u32>) {
+    fn formation_cells(&mut self, travel: Travel, goal: u32, rows: &[usize], formation: Formation, out: &mut Vec<u32>) {
         let count = rows.len();
+        let (lane, flow) = (self.map.lane(travel), &mut self.flow[travel as usize]);
         if formation == Formation::Box || count < 3 {
-            self.flow.nearest_cells(&self.map, goal, count, out);
+            flow.nearest_cells(lane, goal, count, out);
             return;
         }
         // Petak di sekitar tujuan yang benar-benar terhubung, dari yang terdekat.
         let mut near = Vec::new();
-        self.flow.nearest_cells(&self.map, goal, count * 6 + 30, &mut near);
+        flow.nearest_cells(lane, goal, count * 6 + 30, &mut near);
         out.clear();
         if formation == Formation::Spread {
             let even = |cell: &u32| {
@@ -283,28 +328,66 @@ impl World {
         // Membangun boleh ramai-ramai, memanen dibatasi jumlah tempat.
         let room = if needs_hands { usize::MAX } else { usize::from(def.workers) };
         let mut spots = self.work_spots(site);
+        let over_water = self.is_over_water(site);
+        let Some(door) = self.map.cell(self.buildings.x[site], self.buildings.y[site]) else { return };
         let mut staff = self.staff(building.0);
         for &row in rows {
             let already = self.units.task[row] == Task::Work && self.units.site[row] == building.0;
-            if !self.is_worker(row) || (already && !queued) || staff >= room || spots.is_empty() {
+            if !self.is_worker(row) || (already && !queued) || staff >= room {
                 continue;
             }
-            let here = (self.units.x[row], self.units.y[row]);
-            let distance = |cell: &u32| {
-                let (x, y) = self.map.cell_center(*cell);
-                (length(x - here.0, y - here.1), *cell)
+            let cell = match self.nearest_spot(row, &spots) {
+                Some(index) => spots.swap_remove(index),
+                // Tempat berdirinya dicari lagi saat gilirannya tiba.
+                None if queued && over_water => door,
+                None => continue,
             };
-            let Some(index) = (0..spots.len()).min_by_key(|index| distance(&spots[*index])) else { continue };
-            let cell = spots.swap_remove(index);
             let slot = self.map.cell_center(cell);
             self.give(row, Step { task: Task::Work, site: building.0, goal: cell, slot, near: 3 * TILE }, queued);
             staff += 1;
         }
     }
 
+    /// Bangunan ini berdiri di air dan dikerjakan dari pantai.
+    fn is_over_water(&self, site: usize) -> bool {
+        !self.tables.building(self.buildings.kind[site]).on.is_empty()
+    }
+
+    /// Tempat berdiri yang paling dekat dengan unit ini dan bisa dicapainya.
+    fn nearest_spot(&self, row: usize, spots: &[u32]) -> Option<usize> {
+        let here = (self.units.x[row], self.units.y[row]);
+        let region = self.region_of(row);
+        let near = spots.iter().enumerate().filter(|(_, cell)| {
+            let there = self.map.region(**cell);
+            region == NO_REGION || there == NO_REGION || there == region
+        });
+        let distance = |cell: u32| {
+            let (x, y) = self.map.cell_center(cell);
+            (length(x - here.0, y - here.1), cell)
+        };
+        near.min_by_key(|(_, cell)| distance(**cell)).map(|(index, _)| index)
+    }
+
+    /// Daratan terdekat dari tapak di air, mulai dari yang paling dekat.
+    pub(crate) fn shore_spots(&self, corner: (i32, i32), size: u8) -> Vec<u32> {
+        let half = i32::from(size) / 2;
+        let center = (corner.0 + half, corner.1 + half);
+        let reach = self.tables.data.rules.naval.shore_reach + half;
+        let mut cells: Vec<u32> = self.map.disc(center, reach).filter(|cell| self.map.is_free(*cell)).collect();
+        cells.sort_by_key(|cell| {
+            let (x, y) = self.map.cell_xy(*cell);
+            ((x - center.0).pow(2) + (y - center.1).pow(2), *cell)
+        });
+        cells.truncate(SHORE_SPOTS);
+        cells
+    }
+
     /// Tempat berdiri pekerja: di dalam lahan, atau mengelilingi bangunan.
     fn work_spots(&self, site: usize) -> Vec<u32> {
         let (corner, size) = ((self.buildings.x[site], self.buildings.y[site]), self.buildings.size[site]);
+        if self.is_over_water(site) {
+            return self.shore_spots(corner, size);
+        }
         let open = self.tables.building(self.buildings.kind[site]).is_open();
         let id = self.buildings.id(site).0;
         let ring = footprint((corner.0 - 1, corner.1 - 1), size + 2);

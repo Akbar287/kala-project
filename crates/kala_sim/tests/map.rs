@@ -75,7 +75,8 @@ fn peta_4_start_resources_differ_by_at_most_5_percent() {
         for (size, players) in [(0, 2), (1, 3), (1, 4), (2, 8)] {
             let world = start(seed, size, players);
             let amounts: Vec<_> = towns(&world).into_iter().map(|town| wealth_around(&world, town)).collect();
-            for deposit in Deposit::ALL {
+            // Ikan hanya ada di peta laut, dan diperiksa di test peta laut.
+            for deposit in Deposit::ALL.into_iter().filter(|deposit| *deposit != Deposit::Fish) {
                 let column = amounts.iter().map(|amount| amount[deposit as usize]);
                 let (low, high) = (column.clone().min().unwrap(), column.max().unwrap());
                 assert!(low > 0, "seed {seed}: tidak ada {deposit:?}");

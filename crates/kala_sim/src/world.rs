@@ -8,7 +8,7 @@ use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, UnitClass,
+    BuildingKind, EntityId, GameData, Missile, PlayerCommand, Scenario, TICKS_PER_SECOND, TILE, Travel, UnitClass,
 };
 
 /// Hash keadaan dihitung tiap sekian tick (§12.4).
@@ -88,13 +88,16 @@ pub struct World {
     pub(crate) territory: Territory,
     /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
     pub(crate) contest: bool,
+    /// Nomor jenis peta di data.
+    pub(crate) map_kind: usize,
     /// Zaman tertinggi yang bisa dicapai di laga ini (`ZMN-5`).
     pub(crate) last_age: u8,
     pub(crate) winner: Option<u8>,
     pub(crate) ending: Option<Ending>,
     pub(crate) pending: Vec<PlayerCommand>,
     pub(crate) last_hash: (u32, u64),
-    pub(crate) flow: FlowCache,
+    /// Satu cache per lajur gerak.
+    pub(crate) flow: [FlowCache; Travel::ALL.len()],
     pub(crate) events: Vec<Event>,
     /// Pekerja yang sedang bekerja di tiap bangunan, dihitung ulang tiap tick.
     pub(crate) crew: Vec<u8>,
@@ -166,7 +169,7 @@ impl World {
     /// kalau hanya ada dua kelas, sama seperti kerumunan di M0.
     fn gather_crowd(&mut self, owner: u8, start: u32, count: u32, classes: &[UnitClass]) {
         let mut cells = Vec::new();
-        self.flow.nearest_cells(&self.map, start, count as usize, &mut cells);
+        self.flow[Travel::Land as usize].nearest_cells(&self.map, start, count as usize, &mut cells);
         for (index, cell) in cells.into_iter().enumerate() {
             let (x, y) = self.map.cell_center(cell);
             let class =
@@ -179,10 +182,14 @@ impl World {
 
     /// Dunia kosong di peta ini, tanpa kabut dan tanpa pemenang.
     #[must_use]
-    pub fn with_map(data: &GameData, seed: u64, map: Map, players: u8) -> Self {
+    pub fn with_map(data: &GameData, seed: u64, mut map: Map, players: u8) -> Self {
         let tables = Tables::new(data);
-        let mut flow = FlowCache::default();
-        flow.sync(&map);
+        map.refresh_regions();
+        let flow = Travel::ALL.map(|travel| {
+            let mut flow = FlowCache::default();
+            flow.sync(map.lane(travel));
+            flow
+        });
         Self {
             tick: 0,
             rng: Pcg32::new(seed, 1),
@@ -195,6 +202,7 @@ impl World {
             fog: Fog::default(),
             territory: Territory::default(),
             contest: false,
+            map_kind: 0,
             last_age: data.max_age,
             winner: None,
             ending: None,
@@ -218,7 +226,7 @@ impl World {
 
     pub fn spawn(&mut self, kind: u8, owner: u8, x: i32, y: i32) -> Option<EntityId> {
         let hp = self.players.get(usize::from(owner))?.fighters.get(usize::from(kind))?.hp[0];
-        if !self.map.is_free_at(x, y) {
+        if !self.map.lane(self.tables.kinds[usize::from(kind)].travel).is_free_at(x, y) {
             return None;
         }
         let id = self.units.spawn(kind, owner, x, y, hp)?;
@@ -245,6 +253,7 @@ impl World {
         }
         self.unit_queues[row].clear();
         let id = self.units.id(row);
+        self.lose_cargo(id);
         self.units.despawn(id);
     }
 
@@ -259,6 +268,7 @@ impl World {
     pub fn step(&mut self) {
         self.tick += 1;
         self.events.clear();
+        self.map.refresh_regions();
         self.apply_commands();
         self.census();
         let every_second = self.tick.is_multiple_of(TICKS_PER_SECOND);
@@ -487,7 +497,7 @@ impl World {
     /// Jumlah flow field yang pernah dibuat.
     #[must_use]
     pub const fn flow_builds(&self) -> u32 {
-        self.flow.builds()
+        self.flow[0].builds() + self.flow[1].builds() + self.flow[2].builds()
     }
 
     #[must_use]

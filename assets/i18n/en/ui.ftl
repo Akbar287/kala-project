@@ -23,6 +23,15 @@ menu-rivals-value = { $count ->
 }
 menu-from = Start in
 menu-to = Play until
+menu-kind = Map type
+kind-continent = Continent
+kind-continent-about = One landmass with lakes and mountains
+kind-islands = Islands
+kind-islands-about = Rivals can only be reached by ship
+kind-great-river = Great River
+kind-great-river-about = A deep river splits the map, with a few crossings
+kind-delta = Delta and Mangroves
+kind-delta-about = Many shallow channels and swamps
 menu-map = Map size
 map-small = Small
 map-medium = Medium

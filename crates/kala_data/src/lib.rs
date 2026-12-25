@@ -21,8 +21,8 @@ pub use data::{
     AgeDef, AttritionRules, Beside, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, CityBoost, Cluster,
     Cost, Cover, DataError, Deposit, DepositDef, Effect, FieldBoost, FocusRules, GameData, Heal, Hold, LandUse,
     LateStart, MapKind, MapSize, MarketRules, Matrix, Menu, Missile, Multipliers, Neutral, PolicyRules, RailRules,
-    Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, Tune, UnitClass, UnitDef,
-    UnitStats,
+    Relief, Resource, Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, Travel, Tune, UnitClass,
+    UnitDef, UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{

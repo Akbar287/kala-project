@@ -32,7 +32,7 @@
     repair_per_mille: 5, // [awal]
     queue_limit: 10, // [awal]
     gather_radius: 5, // [awal]
-    forest_regrow_seconds: 40, // EKO-6 menyebut "perlahan", angkanya [awal]
+    naval: (fish_search: 16, launch_radius: 10, shore_reach: 6, landing_reach: 3), // [awal]
     forest_reveal: 5, // §4.4
     // PETA-9 menyebut menitnya, isi skornya [awal].
     score: (minutes: 75, per_city: 500, per_age: 300, value_per_point: 10),

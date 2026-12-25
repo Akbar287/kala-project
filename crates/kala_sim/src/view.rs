@@ -157,12 +157,18 @@ impl View<'_> {
     /// Tempat yang mungkin menjadi titik awal lawan. Bentuk peta ini diketahui semua pemain.
     pub fn start_guesses(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
         let side = self.map_size();
-        let reach = side / 2 * self.data().map_kinds.first().map_or(640, |kind| kind.start_distance) / 1000;
+        let reach = side / 2 * self.data().map_kinds[self.world.map_kind].start_distance / 1000;
         (0..8).map(move |index| {
             let (dx, dy) = direction(index);
             let at = |way: i32| (side / 2 + way * reach / 1000) * TILE;
             (at(dx), at(dy))
         })
+    }
+
+    /// Lawan hanya bisa dicapai dengan kapal. Jenis peta diketahui semua pemain.
+    #[must_use]
+    pub fn is_overseas(&self) -> bool {
+        self.data().map_kinds[self.world.map_kind].is_overseas()
     }
 
     #[must_use]
@@ -316,7 +322,7 @@ impl View<'_> {
                     Task::Attack => Duty::Fighting,
                     _ if units.target[row] != crate::units::NONE => Duty::Fighting,
                     Task::Idle => Duty::Idle,
-                    Task::Move | Task::AttackMove | Task::Board => Duty::Moving,
+                    Task::Move | Task::AttackMove | Task::Board | Task::Fish | Task::Land => Duty::Moving,
                 };
                 if let Duty::Working(site) = duty
                     && let Ok(index) = out.buildings.binary_search_by_key(&site.slot(), |building| building.id.slot())

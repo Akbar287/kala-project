@@ -10,15 +10,17 @@
         (kind: Snow, attrition: 25, speed: 80, farm: 50, ranch: 50, plantation: 50, buildable: true),
         (kind: Oasis, speed: 100, farm: 100, ranch: 100, plantation: 100, buildable: true),
         (kind: Mountain, speed: 60, farm: 0, ranch: 0, plantation: 0, buildable: true),
-        (kind: Shallow, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
-        (kind: Deep, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
+        (kind: Shallow, speed: 0, boat: 100, farm: 0, ranch: 0, plantation: 0, buildable: false),
+        (kind: Deep, speed: 0, boat: 100, ship: 100, farm: 0, ranch: 0, plantation: 0, buildable: false),
     ],
     // Isi satu petak [awal]. Cukup untuk laga sampai zaman 10.
     deposits: [
         (kind: Game, resource: Food, amount: 150, blocks: false),
-        (kind: Forest, resource: Wood, amount: 200, blocks: false),
+        // Spesifikasi menyebut hutan tumbuh "perlahan", angkanya [awal].
+        (kind: Forest, resource: Wood, amount: 200, blocks: false, regrow_seconds: 40),
         (kind: Metal, resource: Mineral, amount: 1000, blocks: true),
         (kind: Gold, resource: Wealth, amount: 800, blocks: true),
         (kind: Oil, resource: Energy, amount: 1000, blocks: false),
+        (kind: Fish, resource: Food, amount: 400, blocks: false, regrow_seconds: 4),
     ],
 )
