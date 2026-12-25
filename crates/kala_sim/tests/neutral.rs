@@ -145,6 +145,8 @@ fn eko_21_mercenaries_come_at_once_for_150_percent_in_wealth() {
     assert_eq!((game.world.ids().len(), game.world.camp_stock(camp)), (6, 0), "kubunya bisa kosong");
     game.run(41);
     assert_eq!(game.world.camp_stock(camp), 2);
+    game.run(200);
+    assert_eq!(game.world.camp_stock(camp), 6, "kubu tidak pernah melebihi isi awalnya");
 }
 
 #[test]
