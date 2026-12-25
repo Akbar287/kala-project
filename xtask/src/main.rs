@@ -28,6 +28,7 @@ Pakai: cargo xtask <perintah>
     --search N      mencari ukuran badan yang paling cocok selama N detik
   match             laga bot tanpa layar
     --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --verbose
+  art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
   build             build rilis ke dist/";
 
 fn main() -> ExitCode {
@@ -43,6 +44,7 @@ fn main() -> ExitCode {
         ["duel", "--search", seconds] => duel::search(seconds),
         ["match", ref options @ ..] => matches::run(options),
         ["match-run", ref options @ ..] => matches::play_all(options),
+        ["art"] => assets::art(),
         ["bench"] => bench::run(),
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
         ["bench-tick"] => bench::native_tick(),

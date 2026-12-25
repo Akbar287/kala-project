@@ -287,6 +287,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "kala_artgen"
+version = "0.1.0"
+dependencies = [
+ "kala_data",
+ "ron",
+ "serde",
+ "thiserror",
+]
+
+[[package]]
 name = "kala_bot"
 version = "0.1.0"
 dependencies = [
@@ -1189,6 +1199,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
+ "kala_artgen",
  "kala_bot",
  "kala_data",
  "kala_sim",

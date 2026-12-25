@@ -1,0 +1,72 @@
+//! Aturan seni yang bisa diperiksa mesin.
+
+use kala_artgen::{ArtError, load};
+use kala_data::{ArtPack, BONES, BuildingKind, Clip, GameData, POSE_TEXELS, VERTEX_BYTES};
+use std::path::Path;
+
+fn root() -> &'static Path {
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets"))
+}
+
+fn data() -> GameData {
+    GameData::shipped()
+}
+
+fn pack() -> ArtPack {
+    let read =
+        |file: &str| Ok::<_, ArtError>(std::fs::read_to_string(root().join("art").join(file)).expect("resep ada"));
+    load(read).expect("resep terbaca").build(&data()).expect("resep sah")
+}
+
+#[test]
+fn seni_3_same_recipes_give_same_bytes() {
+    let first = pack().encode();
+    assert_eq!(first, pack().encode());
+    assert!(ArtPack::decode(&first).is_ok());
+}
+
+#[test]
+fn seni_4_seni_7_every_rig_has_24_bones_and_eight_clips() {
+    let pack = pack();
+    let rows = pack.poses.len() / (POSE_TEXELS * 4);
+    assert_eq!(BONES, 24);
+    for rig in &pack.skeletons {
+        assert_eq!(rig.clips.len(), Clip::COUNT);
+        assert!(rig.clips.iter().all(|clip| clip.frames > 0 && usize::from(clip.first + clip.frames) <= rows));
+    }
+}
+
+#[test]
+fn seni_8_models_stay_within_triangle_limits() {
+    for model in pack().models {
+        for (mesh, limit) in model.meshes.iter().zip([900, 300]) {
+            let triangles = mesh.indices.len() / 3;
+            assert!((1..=limit).contains(&triangles), "{} punya {triangles} segitiga", model.id);
+            let vertices = mesh.vertices.len() / VERTEX_BYTES;
+            assert!(mesh.indices.iter().all(|index| usize::from(*index) < vertices));
+        }
+    }
+}
+
+#[test]
+fn seni_9_everything_playable_has_a_model_and_an_icon() {
+    let (data, pack) = (data(), pack());
+    let units = data.units.iter().filter(|unit| unit.offered).map(|unit| format!("unit-{}", unit.id));
+    let buildings = BuildingKind::ALL.iter().map(|kind| format!("building-{}", kind.id()));
+    for id in units.chain(buildings) {
+        assert!(pack.model(&id).is_some(), "{id} tanpa model");
+        assert!(pack.icon_names.contains(&id), "{id} tanpa ikon");
+    }
+}
+
+#[test]
+fn ui_4_twelve_players_differ_in_colour_and_pattern() {
+    let players = pack().players;
+    assert_eq!(players.len(), 12);
+    for (index, look) in players.iter().enumerate() {
+        for other in &players[index + 1..] {
+            assert_ne!(look.colour, other.colour);
+            assert_ne!(look.pattern, other.pattern, "{} dan {}", look.id, other.id);
+        }
+    }
+}

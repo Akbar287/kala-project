@@ -1,7 +1,7 @@
 //! Mengemas data RON menjadi biner. Runtime tidak pernah membaca RON (§13).
 
 use crate::shell::{self, Result, root};
-use kala_data::{GameData, Replay, Sources};
+use kala_data::{ArtPack, GameData, Replay, Sources};
 
 const GENERATED: &str = "web/src/generated";
 const MESSAGES: &str = "web/src/generated/messages.ts";
@@ -9,6 +9,35 @@ const MESSAGES: &str = "web/src/generated/messages.ts";
 pub fn game_data() -> Result<GameData> {
     let sources = Sources::read(|file| shell::read(&format!("assets/data/{file}")))?;
     sources.build().map_err(|error| format!("assets/data/{error}").into())
+}
+
+pub fn recipes() -> Result<kala_artgen::Recipes> {
+    kala_artgen::load(|file| shell::read(&format!("assets/art/{file}")))
+}
+
+pub fn art_pack() -> Result<ArtPack> {
+    Ok(recipes()?.build(&game_data()?)?)
+}
+
+/// `cargo xtask art`: membuat ulang paket seni, lalu gambar pratinjaunya di `target/art/`.
+pub fn art() -> Result {
+    let (recipes, pack) = (recipes()?, art_pack()?);
+    let bytes = pack.encode();
+    shell::write(&format!("{GENERATED}/pkg/art.bin"), &bytes)?;
+    let blue = pack.players.first().map_or(0x00ff_ffff, |look| look.colour);
+    shell::write("target/art/icons.png", &kala_artgen::preview(&pack.icons, blue))?;
+    shell::write("target/art/sprites.png", &kala_artgen::preview(&pack.sprites, blue))?;
+    for model in pack.models.iter().filter_map(|model| model.id.strip_prefix("unit-")) {
+        let film = kala_artgen::film(&recipes, model, 8)?;
+        shell::write(&format!("target/art/film-{model}.png"), &kala_artgen::preview(&film, blue))?;
+    }
+    println!("{:<28} {:>7} {:>7}  segitiga", "model", "dekat", "jauh");
+    for model in &pack.models {
+        let [near, far] = model.meshes.each_ref().map(|mesh| mesh.indices.len() / 3);
+        println!("{:<28} {near:>7} {far:>7}", model.id);
+    }
+    println!("Paket seni {} KB. Gambar pratinjau ada di target/art/.", bytes.len() / 1000);
+    Ok(())
 }
 
 /// Semua replay emas, terurut menurut nama file.
@@ -34,6 +63,7 @@ pub fn write_generated() -> Result {
 /// Hanya data biner, yang tidak disimpan di Git.
 pub fn write_generated_binaries() -> Result {
     shell::write(&format!("{GENERATED}/pkg/core.bin"), &game_data()?.encode())?;
+    shell::write(&format!("{GENERATED}/pkg/art.bin"), &art_pack()?.encode())?;
     for replay in golden_replays()? {
         shell::write(&format!("{GENERATED}/pkg/replays/{}.bin", replay.name), &replay.encode())?;
     }

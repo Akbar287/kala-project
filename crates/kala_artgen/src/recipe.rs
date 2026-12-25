@@ -1,0 +1,175 @@
+//! Bentuk resep di `assets/art/`.
+
+use crate::ArtError;
+use kala_data::PlayerLook;
+use serde::Deserialize;
+
+pub type Vec3 = [f32; 3];
+
+/// Bentuk dasar. Semuanya bersisi rata, jadi gayanya selalu low-poly (`SENI-1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum Form {
+    Box,
+    /// Tabung, atau kerucut kalau `taper` 0.
+    Round,
+    /// Atap pelana dengan bubungan searah z. `taper` memendekkan bubungannya.
+    Roof,
+    Ball,
+}
+
+const fn one() -> f32 {
+    1.0
+}
+
+const fn six() -> u8 {
+    6
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Shape {
+    pub form: Form,
+    /// Tengah sisi bawah, dalam petak. Sumbu y ke atas, muka ke arah z positif, kanan ke x negatif.
+    pub at: Vec3,
+    pub size: Vec3,
+    /// Putaran x, y, z dalam derajat, berporos di tengah bentuk.
+    #[serde(default)]
+    pub turn: Vec3,
+    /// Ukuran sisi atas dibagi sisi bawah.
+    #[serde(default = "one")]
+    pub taper: f32,
+    #[serde(default = "six")]
+    pub sides: u8,
+    /// Nama warna di `palette.ron`, atau `team` dan `team-dark`, atau `mark` untuk panji.
+    pub paint: String,
+    #[serde(default)]
+    pub bone: String,
+    /// Hilang di tingkat detail kedua.
+    #[serde(default)]
+    pub fine: bool,
+    /// Ditambah kembarannya di sisi seberang, dengan tulang `.R` dan `.L` yang ditukar.
+    #[serde(default)]
+    pub mirror: bool,
+    /// Diulang sekian kali dengan geseran ini.
+    #[serde(default)]
+    pub repeat: Option<(u8, Vec3)>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Bone {
+    pub id: String,
+    #[serde(default)]
+    pub parent: String,
+    /// Letak sendinya saat rangka berdiri tegak.
+    pub at: Vec3,
+}
+
+/// Gerak satu tulang. Waktunya 0 sampai 1 sepanjang klip.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Track {
+    pub bone: String,
+    /// Putaran dalam derajat.
+    #[serde(default)]
+    pub turn: Vec<(f32, Vec3)>,
+    /// Geseran dalam petak.
+    #[serde(default)]
+    pub shift: Vec<(f32, Vec3)>,
+    /// Putaran tetap di sumbu x selama satu klip, dalam derajat. Untuk roda.
+    #[serde(default)]
+    pub spin: f32,
+    /// Memakai gerak tulang lain di klip ini, digeser sekian bagian klip.
+    #[serde(default)]
+    pub like: Option<(String, f32)>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClipRecipe {
+    pub seconds: f32,
+    #[serde(default)]
+    pub once: bool,
+    pub tracks: Vec<Track>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rig {
+    pub id: String,
+    /// Rangka yang disalin, dengan beberapa sendi dipindah.
+    #[serde(default)]
+    pub base: String,
+    #[serde(default)]
+    pub moved: Vec<(String, Vec3)>,
+    #[serde(default)]
+    pub bones: Vec<Bone>,
+    /// Pose yang dipakai semua klip untuk tulang yang tidak disebut klip itu.
+    #[serde(default)]
+    pub rest: Vec<(String, Vec3)>,
+    /// Urutannya mengikuti `Clip` di `kala_data`.
+    #[serde(default)]
+    pub clips: Vec<ClipRecipe>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Part {
+    pub id: String,
+    pub shapes: Vec<Shape>,
+}
+
+/// Model unit: rangka dan bagian-bagiannya. Awalan nama bagian adalah lapisannya (`SENI-4`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitRecipe {
+    /// Sama dengan `id` di `assets/data/units.ron`.
+    pub id: String,
+    pub rig: String,
+    pub parts: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StillRecipe {
+    pub id: String,
+    pub shapes: Vec<Shape>,
+}
+
+/// Semua resep seni.
+#[derive(Debug, Clone)]
+pub struct Recipes {
+    pub palette: Vec<(String, u32)>,
+    pub players: Vec<PlayerLook>,
+    pub rigs: Vec<Rig>,
+    pub parts: Vec<Part>,
+    pub units: Vec<UnitRecipe>,
+    pub buildings: Vec<StillRecipe>,
+    pub props: Vec<StillRecipe>,
+    /// Benda kecil yang hanya tampil sebagai ikon.
+    pub icons: Vec<StillRecipe>,
+}
+
+impl Rig {
+    pub fn bone(&self, id: &str) -> Option<usize> {
+        self.bones.iter().position(|bone| bone.id == id)
+    }
+}
+
+/// Mengisi rangka yang disalin dari rangka lain.
+pub fn derive(rigs: Vec<Rig>) -> Result<Vec<Rig>, ArtError> {
+    let mut done: Vec<Rig> = Vec::with_capacity(rigs.len());
+    for mut rig in rigs {
+        if !rig.base.is_empty() {
+            let base = done.iter().find(|known| known.id == rig.base);
+            let base = base.ok_or_else(|| ArtError::new(&rig.id, format!("rangka {} belum ada", rig.base)))?;
+            (rig.bones, rig.rest, rig.clips) = (base.bones.clone(), base.rest.clone(), base.clips.clone());
+        }
+        for (id, at) in &rig.moved {
+            let bone = rig.bones.iter_mut().find(|bone| bone.id == *id);
+            bone.ok_or_else(|| ArtError::new(&rig.id, format!("tulang {id} tidak ada")))?.at = *at;
+        }
+        done.push(rig);
+    }
+    Ok(done)
+}

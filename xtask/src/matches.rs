@@ -113,7 +113,7 @@ fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
                 trace += &format!("{:>6} {event:?}\n", world.tick());
             }
         }
-        if options.verbose && world.tick() % MINUTE == 0 {
+        if options.verbose && world.tick().is_multiple_of(MINUTE) {
             for player in 0..count {
                 let me = world.player(player);
                 trace += &format!(

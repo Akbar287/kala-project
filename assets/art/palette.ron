@@ -1,0 +1,17 @@
+// Warna dasar, dalam sRGB. Nama `team`, `team-dark`, dan `mark` sudah dipakai untuk warna pemain.
+[
+    ("skin", 0xC68A62), ("skin-dark", 0xA66F4C), ("hair", 0x35271F), ("eye", 0x241A16),
+    ("linen", 0xE4D7B8), ("linen-dark", 0xC2B28D), ("wool", 0x9A7B55), ("fur", 0x6F5239), ("fur-light", 0xB08D63),
+    ("leather", 0x74502F), ("leather-dark", 0x4B3422), ("straw", 0xD9BC6B), ("straw-dark", 0xB08F45),
+    ("wood", 0x8F6640), ("wood-dark", 0x634429), ("wood-light", 0xB98C5C), ("bark", 0x5C4531),
+    ("bronze", 0xC98F3E), ("bronze-dark", 0x94642A), ("iron", 0xA9B0B6), ("iron-dark", 0x6F777E),
+    ("stone", 0xA8A294), ("stone-dark", 0x7F796D), ("stone-light", 0xCBC5B4), ("flint", 0x5E615F),
+    ("plaster", 0xDCCBA4), ("plaster-dark", 0xB9A57B), ("clay", 0xB4694A), ("clay-dark", 0x8C4C35),
+    ("thatch", 0xBE9A55), ("thatch-dark", 0x95753B), ("soil", 0x6E4D31), ("soil-dark", 0x573B25),
+    ("leaf", 0x4F8A3C), ("leaf-dark", 0x35652F), ("leaf-light", 0x86AE48), ("pine", 0x2F6343), ("pine-light", 0x42805A),
+    ("wheat", 0xE0BD54), ("fruit", 0xC9462E), ("water", 0x3F8FB0), ("water-light", 0x7CC3D6),
+    ("metal-ore", 0x7E90A3), ("metal-ore-light", 0xB8C8D6), ("gold", 0xF0B92E), ("gold-dark", 0xB8811C),
+    ("coat", 0x7A4E30), ("coat-dark", 0x54341F), ("coat-light", 0xB88A5C), ("mane", 0x2E211A), ("hoof", 0x2A2320),
+    ("white", 0xF1ECDF), ("red", 0xC23B2A), ("black", 0x26211D), ("paper", 0xEFE2BF), ("ink", 0x3A4A6B),
+    ("fire", 0xF28C28), ("fire-light", 0xFFD25A), ("sheep", 0xE9E2D2),
+]

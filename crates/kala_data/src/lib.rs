@@ -3,6 +3,7 @@
 //! Crate ini tidak mengenal simulasi maupun tampilan. Karena itu bentuk `Command` dan `Snapshot`
 //! tinggal di sini: keduanya satu-satunya bahasa antara worker dan main thread.
 
+mod art;
 mod command;
 mod data;
 mod json;
@@ -10,6 +11,10 @@ mod messages;
 mod replay;
 mod snapshot;
 
+pub use art::{
+    ArtPack, BONES, CLIP_FPS, ClipRows, Image, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
+    SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, Skeleton, VERTEX_BYTES,
+};
 pub use command::{Command, EntityId, Formation, PlayerCommand, Stance};
 pub use data::{
     AgeDef, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError, Deposit,

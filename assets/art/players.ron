@@ -1,0 +1,16 @@
+// Dua belas warna pemain (UI-4). Terangnya sengaja berjauhan, jadi tetap berbeda bagi mata buta warna.
+// pattern: sembilan petak panji dari kiri atas, bit 1 berarti petak itu putih.
+[
+    (id: "blue", colour: 0x2F6FDB, pattern: 0b000000000),
+    (id: "vermilion", colour: 0xD5482A, pattern: 0b000111000),
+    (id: "yellow", colour: 0xEBC22E, pattern: 0b010010010),
+    (id: "teal", colour: 0x1E9A7A, pattern: 0b100010001),
+    (id: "purple", colour: 0x8C4FB8, pattern: 0b010111010),
+    (id: "sky", colour: 0x6CC5EE, pattern: 0b000010000),
+    (id: "orange", colour: 0xEF8E1B, pattern: 0b101010101),
+    (id: "pink", colour: 0xE58ABF, pattern: 0b000000111),
+    (id: "white", colour: 0xEDEDE6, pattern: 0b001010100),
+    (id: "brown", colour: 0x8A5A32, pattern: 0b111101111),
+    (id: "slate", colour: 0x3B4350, pattern: 0b001001001),
+    (id: "lime", colour: 0xA8D13A, pattern: 0b101000101),
+]

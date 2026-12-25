@@ -1,0 +1,18 @@
+[package]
+name = "kala_artgen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kala_data.workspace = true
+ron.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+kala_data = { workspace = true, features = ["tooling"] }
+
+[lints]
+workspace = true

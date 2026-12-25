@@ -1,0 +1,269 @@
+//! Generator seni Kala (`SENI-3`): membaca resep di `assets/art/` dan menghasilkan model, animasi,
+//! gambar datar, dan ikon. Tidak ada model buatan tangan dan tidak ada aset dari luar.
+
+mod math;
+mod mesh;
+mod png;
+mod raster;
+mod recipe;
+mod rig;
+
+use kala_data::{
+    ArtPack, BuildingKind, GameData, Image, ModelArt, POSE_TEXELS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN,
+    SPRITE_TURNS, UnitClass,
+};
+use math::{Mat, half};
+use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
+use raster::{Shot, draw};
+pub use recipe::Recipes;
+use recipe::{Rig, Shape};
+use serde::de::DeserializeOwned;
+
+/// Berkas resep yang dibaca dari `assets/art/`.
+pub const FILES: [&str; 8] =
+    ["palette.ron", "players.ron", "rigs.ron", "parts.ron", "units.ron", "buildings.ron", "props.ron", "icons.ron"];
+
+/// Batas segitiga per tingkat detail (`SENI-8`).
+const TRIANGLES: [usize; 2] = [900, 300];
+/// Bagian permukaan unit yang wajib memakai warna pemain, dalam persen (`SENI-2`).
+const TEAM_SHARE: f32 = 15.0;
+const SPRITE_SIZE: u16 = 40;
+const ICON_SIZE: u16 = 96;
+const ICON_COLUMNS: u16 = 8;
+/// Kemiringan kamera permainan, dalam derajat. Sama dengan `PITCH` di renderer.
+const GAME_PITCH: f32 = 54.4;
+
+#[derive(Debug, Clone, thiserror::Error)]
+#[error("assets/art/ {item}: {problem}")]
+pub struct ArtError {
+    item: String,
+    problem: String,
+}
+
+impl ArtError {
+    fn new(item: &str, problem: impl Into<String>) -> Self {
+        Self { item: item.into(), problem: problem.into() }
+    }
+}
+
+/// Membaca semua resep. `read` mengembalikan isi satu berkas.
+pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) -> Result<Recipes, E> {
+    let mut texts = Vec::new();
+    for file in FILES {
+        texts.push(read(file)?);
+    }
+    Ok(Recipes {
+        palette: parse(FILES[0], &texts[0])?,
+        players: parse(FILES[1], &texts[1])?,
+        rigs: recipe::derive(parse(FILES[2], &texts[2])?)?,
+        parts: parse(FILES[3], &texts[3])?,
+        units: parse(FILES[4], &texts[4])?,
+        buildings: parse(FILES[5], &texts[5])?,
+        props: parse(FILES[6], &texts[6])?,
+        icons: parse(FILES[7], &texts[7])?,
+    })
+}
+
+fn parse<T: DeserializeOwned>(file: &str, text: &str) -> Result<T, ArtError> {
+    let options = ron::Options::default().with_default_extension(ron::extensions::Extensions::IMPLICIT_SOME);
+    options.from_str(text).map_err(|error| ArtError::new(file, error.to_string()))
+}
+
+impl Recipes {
+    fn paint(&self, name: &str) -> Result<Paint, ArtError> {
+        // Warna pemain dikalikan di shader, jadi di sini hanya terang gelapnya.
+        let mark = match name {
+            "team" => return Ok(Paint { rgb: [255; 3], mark: TEAM }),
+            "team-dark" => return Ok(Paint { rgb: [176; 3], mark: TEAM }),
+            "mark" => MARK,
+            _ => PLAIN,
+        };
+        if mark == MARK {
+            return Ok(Paint { rgb: [120; 3], mark });
+        }
+        let found = self.palette.iter().find(|(known, _)| known == name);
+        let (_, hex) = found.ok_or_else(|| ArtError::new("palette.ron", format!("warna {name} tidak ada")))?;
+        Ok(Paint { rgb: [(hex >> 16) as u8, (hex >> 8) as u8, *hex as u8], mark })
+    }
+
+    fn faces<'a>(
+        &self,
+        id: &str,
+        shapes: impl Iterator<Item = &'a Shape>,
+        rig: Option<&Rig>,
+        coarse: bool,
+    ) -> Result<Faces, ArtError> {
+        let bone = |name: &str| match rig {
+            Some(rig) => {
+                let found = rig.bone(if name.is_empty() { "root" } else { name });
+                found.map(|bone| bone as u8).ok_or_else(|| ArtError::new(id, format!("tulang {name} tidak ada")))
+            }
+            None => Ok(0),
+        };
+        let mut faces = Faces::default();
+        for shape in shapes {
+            faces.add(shape, coarse, &bone, &|name| self.paint(name))?;
+        }
+        Ok(faces)
+    }
+
+    fn model<'a>(
+        &self,
+        id: String,
+        shapes: impl Iterator<Item = &'a Shape> + Clone,
+        rig: Option<(u8, &Rig)>,
+    ) -> Result<(ModelArt, Faces), ArtError> {
+        let mut meshes = Vec::new();
+        for (level, limit) in TRIANGLES.into_iter().enumerate() {
+            let faces = self.faces(&id, shapes.clone(), rig.map(|(_, rig)| rig), level == 1)?;
+            let count = faces.triangles();
+            if count == 0 || count > limit {
+                return Err(ArtError::new(&id, format!("tingkat {level} punya {count} segitiga, batasnya {limit}")));
+            }
+            meshes.push(faces);
+        }
+        let (height, radius) = meshes[0].extent();
+        let art = ModelArt {
+            id,
+            skeleton: rig.map(|(index, _)| index),
+            height: (height * 1000.0) as u16,
+            radius: (radius * 1000.0) as u16,
+            meshes: [meshes[0].pack(), meshes[1].pack()],
+            sprite: None,
+        };
+        Ok((art, meshes.swap_remove(0)))
+    }
+
+    /// Membuat paket seni lengkap untuk semua yang bisa muncul di permainan.
+    pub fn build(&self, data: &GameData) -> Result<ArtPack, ArtError> {
+        // Baris pertama tidak mengubah apa pun.
+        let still: Vec<u16> = Mat::ONE.0.iter().flatten().map(|value| half(*value)).collect();
+        let mut poses: Vec<u16> = still.iter().copied().cycle().take(POSE_TEXELS * 4).collect();
+        let mut skeletons = Vec::new();
+        for rig in &self.rigs {
+            skeletons.push(rig.bake(&mut poses)?);
+        }
+        let mut models = Vec::new();
+        let mut icons: Vec<(String, Vec<u8>)> = Vec::new();
+        let mut sprites = Vec::new();
+        for unit in data.units.iter().filter(|unit| unit.offered) {
+            let recipe = self.units.iter().find(|recipe| recipe.id == unit.id);
+            let recipe = recipe.ok_or_else(|| ArtError::new(&unit.id, "unit ini belum punya resep"))?;
+            let index = self.rigs.iter().position(|rig| rig.id == recipe.rig);
+            let index = index.ok_or_else(|| ArtError::new(&unit.id, format!("rangka {} tidak ada", recipe.rig)))?;
+            let rig = &self.rigs[index];
+            let shapes = self.layers(&recipe.id, &recipe.parts)?;
+            let id = format!("unit-{}", unit.id);
+            let (mut art, faces) = self.model(id.clone(), shapes.iter().copied(), Some((index as u8, rig)))?;
+            if faces.team_share() < TEAM_SHARE {
+                let share = faces.team_share();
+                return Err(ArtError::new(&id, format!("hanya {share:.0}% berwarna pemain, minimal {TEAM_SHARE:.0}%")));
+            }
+            art.sprite = Some((sprites.len() / (SPRITE_TURNS * SPRITE_POSES)) as u16);
+            for (clip, time) in [(0, 0.0), (1, 0.0)] {
+                let pose = rig.pose(&rig.clips[clip], time);
+                for turn in 0..SPRITE_TURNS {
+                    let yaw = 360.0 * turn as f32 / SPRITE_TURNS as f32;
+                    let shot = Shot { yaw, pitch: GAME_PITCH, center: [0.0, SPRITE_CENTER, 0.0], span: SPRITE_SPAN };
+                    sprites.push(draw(&faces, &pose, &shot, SPRITE_SIZE.into()));
+                }
+            }
+            // Potret memakai pose siaga dari samping depan.
+            let pose = rig.pose(&rig.clips[0], 0.0);
+            let pitch = if unit.class == UnitClass::Sge { 26.0 } else { 14.0 };
+            let shot = Shot::framed(&faces, &pose, 32.0, pitch, 1.06);
+            icons.push((id, draw(&faces, &pose, &shot, ICON_SIZE.into())));
+            models.push(art);
+        }
+        for kind in BuildingKind::ALL {
+            let recipe = self.buildings.iter().find(|recipe| recipe.id == kind.id());
+            let recipe = recipe.ok_or_else(|| ArtError::new(kind.id(), "bangunan ini belum punya resep"))?;
+            let id = format!("building-{}", kind.id());
+            let (art, faces) = self.model(id.clone(), recipe.shapes.iter(), None)?;
+            let shot = Shot::framed(&faces, &[], 38.0, 30.0, 1.06);
+            icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
+            models.push(art);
+        }
+        for recipe in &self.props {
+            models.push(self.model(format!("prop-{}", recipe.id), recipe.shapes.iter(), None)?.0);
+        }
+        for recipe in &self.icons {
+            let faces = self.faces(&recipe.id, recipe.shapes.iter(), None, false)?;
+            let shot = Shot::framed(&faces, &[], 30.0, 24.0, 1.08);
+            icons.push((recipe.id.clone(), draw(&faces, &[], &shot, ICON_SIZE.into())));
+        }
+        let needed = data.techs.iter().filter(|tech| tech.offered).map(|tech| format!("tech-{}", tech.id));
+        let ages = data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id));
+        let goods = kala_data::Resource::ALL.into_iter().take(5).map(|good| good.id().to_owned());
+        if let Some(missing) =
+            needed.chain(ages).chain(goods).find(|wanted| !icons.iter().any(|(name, _)| name == wanted))
+        {
+            return Err(ArtError::new("icons.ron", format!("ikon {missing} belum ada")));
+        }
+        Ok(ArtPack {
+            skeletons,
+            poses,
+            models,
+            sprites: sheet(SPRITE_SIZE, (SPRITE_TURNS * SPRITE_POSES) as u16, &sprites),
+            icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons.iter().map(|(_, cell)| cell.clone()).collect::<Vec<_>>()),
+            icon_names: icons.into_iter().map(|(name, _)| name).collect(),
+            players: self.players.clone(),
+        })
+    }
+
+    /// Bentuk semua bagian unit. Satu lapisan hanya boleh diisi satu bagian (`SENI-4`).
+    fn layers(&self, unit: &str, parts: &[String]) -> Result<Vec<&Shape>, ArtError> {
+        let mut shapes = Vec::new();
+        let mut used: Vec<&str> = Vec::new();
+        for name in parts {
+            let layer = name.split('-').next().unwrap_or(name);
+            if used.contains(&layer) {
+                return Err(ArtError::new(unit, format!("lapisan {layer} diisi dua kali")));
+            }
+            used.push(layer);
+            let part = self.parts.iter().find(|part| part.id == *name);
+            shapes.extend(&part.ok_or_else(|| ArtError::new(unit, format!("bagian {name} tidak ada")))?.shapes);
+        }
+        Ok(shapes)
+    }
+}
+
+fn sheet(cell: u16, columns: u16, cells: &[Vec<u8>]) -> Image {
+    let mut image = Image::blank(cell, columns, (cells.len() as u16).div_ceil(columns));
+    cells.iter().enumerate().for_each(|(index, cell)| image.put(index, cell));
+    image
+}
+
+/// Gambar PNG untuk dilihat manusia, dengan warna pemain yang diberikan di atas latar polos.
+#[must_use]
+pub fn preview(image: &Image, team: u32) -> Vec<u8> {
+    let tint = [(team >> 16) & 0xff, (team >> 8) & 0xff, team & 0xff];
+    let pixels = image.pixels.as_chunks::<4>().0.iter().flat_map(|[r, g, b, alpha]| match alpha {
+        0 => [74, 84, 58, 255],
+        255 => {
+            let part = |value: u8, tint: u32| (u32::from(value) * tint / 255) as u8;
+            [part(*r, tint[0]), part(*g, tint[1]), part(*b, tint[2]), 255]
+        }
+        _ => [*r, *g, *b, 255],
+    });
+    png::encode(image.width(), image.height(), &pixels.collect::<Vec<u8>>())
+}
+
+/// Beberapa pose tiap klip satu unit, untuk memeriksa animasi dengan mata.
+pub fn film(recipes: &Recipes, unit: &str, columns: u16) -> Result<Image, ArtError> {
+    let recipe = recipes.units.iter().find(|recipe| recipe.id == unit);
+    let recipe = recipe.ok_or_else(|| ArtError::new(unit, "unit ini belum punya resep"))?;
+    let rig = recipes.rigs.iter().find(|rig| rig.id == recipe.rig);
+    let rig = rig.ok_or_else(|| ArtError::new(unit, "rangkanya tidak ada"))?;
+    let shapes = recipes.layers(unit, &recipe.parts)?;
+    let faces = recipes.faces(unit, shapes.into_iter(), Some(rig), false)?;
+    let mut cells = Vec::new();
+    for clip in &rig.clips {
+        for step in 0..columns {
+            let time = f32::from(step) / f32::from(if clip.once { columns - 1 } else { columns });
+            let shot = Shot { yaw: 55.0, pitch: 22.0, center: [0.0, 0.8, 0.0], span: 3.0 };
+            cells.push(draw(&faces, &rig.pose(clip, time), &shot, 110));
+        }
+    }
+    Ok(sheet(110, columns, &cells))
+}

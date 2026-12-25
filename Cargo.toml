@@ -24,6 +24,7 @@ web-sys = "=0.3.108"
 wgpu = { version = "=31.0.1", default-features = false, features = ["std", "wgsl", "webgpu", "webgl"] }
 xxhash-rust = { version = "=0.8.21", features = ["xxh3"] }
 
+kala_artgen = { path = "crates/kala_artgen" }
 kala_bot = { path = "crates/kala_bot" }
 kala_data = { path = "crates/kala_data" }
 kala_render = { path = "crates/kala_render" }
