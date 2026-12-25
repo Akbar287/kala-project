@@ -303,7 +303,7 @@ fn tmp_1_archers_fight_ships_in_range() {
     (0..5).for_each(|index| {
         unit(&mut game, "composite-archer", 0, 38, 58 + index);
     });
-    game.run(4);
+    game.run(2);
     assert!(game.world.hit_points(galley).unwrap() < full);
 }
 

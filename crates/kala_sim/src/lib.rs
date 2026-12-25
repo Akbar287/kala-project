@@ -39,6 +39,6 @@ pub use map::Map;
 pub use players::Player;
 pub use replay::{CHECKPOINT_EVERY, run_replay};
 pub use rng::Pcg32;
-pub use trial::{DUEL_AGE, DUEL_BUDGET, DUELS, duel};
+pub use trial::{DUEL_AGE, DUEL_BUDGET, DUELS, SHORE_DUELS, duel, shore_duel};
 pub use view::{Duty, EnemyBuilding, EnemyUnit, OwnBuilding, OwnUnit, Survey, View};
 pub use world::{Ending, Event, World};

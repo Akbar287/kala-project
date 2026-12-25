@@ -7,7 +7,7 @@
 use crate::assets;
 use crate::shell::Result;
 use kala_data::{GameData, Matrix, UnitClass};
-use kala_sim::{DUEL_AGE, DUELS, Pcg32, duel};
+use kala_sim::{DUEL_AGE, DUELS, Pcg32, SHORE_DUELS, duel, shore_duel};
 use std::time::{Duration, Instant};
 
 const TOLERANCE: i32 = 10;
@@ -35,7 +35,15 @@ pub fn run() -> Result {
         println!("  {a:?} lawan {b:?}: §5.3 meminta {want:>4}, hasilnya {}", shown.join(" "));
     }
     println!("Selisih terbesar {worst} poin, batasnya {TOLERANCE}.");
-    if worst > TOLERANCE { Err("UJI-3 belum lolos".into()) } else { Ok(()) }
+    println!("Kapal lawan pasukan pantai berbiaya sama [awal]:");
+    let mut out_of_range = false;
+    for (class, low, high) in SHORE_DUELS {
+        let row: Vec<i32> = AGES.map(|age| shore_duel(&data, age, class)).collect();
+        out_of_range |= row.iter().any(|got| !(low..=high).contains(got));
+        let shown: Vec<String> = row.iter().map(|got| format!("{got:>4}")).collect();
+        println!("  Nav lawan {class:?}: diminta {low:>4} sampai {high:>4}, hasilnya {}", shown.join(" "));
+    }
+    if worst > TOLERANCE || out_of_range { Err("duel belum sesuai".into()) } else { Ok(()) }
 }
 
 fn all_duels(data: &GameData, age: u8) -> [i32; DUELS.len()] {
@@ -57,6 +65,15 @@ pub fn tune(era: &str) -> Result {
     for ((a, b, want), (ours, theirs, results)) in DUELS.into_iter().zip(found) {
         println!("  {a:?} lawan {b:?}: {ours} dan {theirs}, hasil {results:?}, diminta {want}");
         tuned = with_pair(&tuned, era[0], (a, b, ours), (b, a, theirs));
+    }
+    let shore: Vec<_> = std::thread::scope(|scope| {
+        let (data, era) = (&tuned, &era);
+        let runs = SHORE_DUELS.map(|(class, low, high)| scope.spawn(move || tune_shore(data, era, class, low, high)));
+        runs.into_iter().map(|run| run.join().expect("duel tidak boleh panic")).collect()
+    });
+    for ((class, ..), (ours, theirs, results)) in SHORE_DUELS.into_iter().zip(shore) {
+        println!("  Nav lawan {class:?}: {ours} dan {theirs}, hasil {results:?}");
+        tuned = with_pair(&tuned, era[0], (UnitClass::Nav, class, ours), (class, UnitClass::Nav, theirs));
     }
     println!("        ({}, [", era[0]);
     for (class, row) in tuned.matrix.eras.last().map(|(_, rows)| rows).into_iter().flatten() {
@@ -89,6 +106,23 @@ fn tune_pair(data: &GameData, era: &[u8], (a, b): (UnitClass, UnitClass), want: 
     let grid = (-40..=40_i32).step_by(4).flat_map(|up| (-40..=40_i32).step_by(4).map(move |down| (up, down)));
     let tries = grid.map(|(up, down)| (up.abs().max(down.abs()), attempt(up, down)));
     tries.min_by_key(|(away, tried)| (worst(&tried.2), *away)).map_or(best, |(_, tried)| tried)
+}
+
+/// Pengganda antara kapal dan satu kelas darat, sedekat mungkin dengan tengah rentang yang diminta.
+fn tune_shore(data: &GameData, era: &[u8], class: UnitClass, low: i32, high: i32) -> (i32, i32, Vec<i32>) {
+    let want = (low + high) / 2;
+    let grid = (3..=9).flat_map(|ours| (2..=20).map(move |theirs| (ours * 20, theirs * 15)));
+    let tries = grid.map(|(ours, theirs)| {
+        let tried = with_pair(data, era[0], (UnitClass::Nav, class, ours), (class, UnitClass::Nav, theirs));
+        (ours, theirs, era.iter().map(|age| shore_duel(&tried, *age, class)).collect::<Vec<i32>>())
+    });
+    // Yang dekat dengan 100 lebih mudah dipahami pemain.
+    tries
+        .min_by_key(|(ours, theirs, results)| {
+            let gap = results.iter().map(|got| (got - want).abs()).max().unwrap_or(0);
+            (gap * 4 + (ours - 100).abs() + (theirs - 100).abs() / 2, *ours, *theirs)
+        })
+        .expect("ada yang dicoba")
 }
 
 type Entry = (UnitClass, UnitClass, i32);

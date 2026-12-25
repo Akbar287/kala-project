@@ -2,7 +2,7 @@
 //! Aturan pertempuran §5.
 
 use kala_data::GameData;
-use kala_sim::{DUEL_AGE, DUELS, duel};
+use kala_sim::{DUEL_AGE, DUELS, SHORE_DUELS, duel, shore_duel};
 
 /// `UJI-3`: pemenang harus benar dan sisanya dalam selisih 10 poin dari §5.3, juga setelah kelasnya
 /// memakai senjata api.
@@ -21,6 +21,16 @@ fn uji_3_tmp_2_duels_match_table_5_3_in_every_age() {
     });
     let wrong: Vec<_> = results.iter().filter(|(_, want, got)| (want - got).abs() > 10).collect();
     assert!(wrong.is_empty(), "di luar 10 poin: {wrong:#?}");
+}
+
+/// Duel pantai [awal]: artileri menghalau kapal, pemanah melukainya, infanteri dan kavaleri tidak.
+#[test]
+fn tmp_2_shore_duels_have_the_intended_winner_in_every_age() {
+    let data = &GameData::shipped();
+    let results = (DUEL_AGE..=GameData::AGES)
+        .flat_map(|age| SHORE_DUELS.map(|(class, low, high)| (age, class, low, shore_duel(data, age, class), high)));
+    let wrong: Vec<_> = results.filter(|(.., low, got, high)| !(low..=high).contains(&got)).collect();
+    assert!(wrong.is_empty(), "zaman, kelas, paling sedikit, hasil, paling banyak: {wrong:?}");
 }
 
 mod field {
