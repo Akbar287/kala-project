@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used)]
+
 use kala_data::{Command, EntityId, GameData, PlayerCommand, Replay, Scenario, Snapshot, TILE, UnitClass};
 use kala_sim::{FlowCache, Map, Pcg32, World, run_replay};
 

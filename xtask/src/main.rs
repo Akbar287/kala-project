@@ -1,1 +1,68 @@
-fn main() {}
+//! Perintah pengembang Kala. Daftarnya ada di `AGENTS.md`.
+
+mod assets;
+mod bench;
+mod check;
+mod det;
+mod setup;
+mod shell;
+mod wasm;
+
+use shell::Result;
+use std::process::ExitCode;
+
+const HELP: &str = "\
+Pakai: cargo xtask <perintah>
+
+  setup             memasang alat sesuai versi terkunci
+  dev               build debug dan server lokal di http://localhost:5173
+    --release       memakai Wasm rilis, untuk mengukur laju gambar
+    --lan           bisa dibuka dari ponsel di Wi-Fi yang sama, lewat HTTPS
+  check             format, Clippy, test, data, dan TypeScript
+  det               replay emas di native dan Wasm, hash harus sama
+    --record        mencatat ulang replay emas (hanya kalau perubahan memang disengaja)
+  bench             waktu tick dan ukuran file terhadap anggaran §14.1
+  build             build rilis ke dist/";
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let result = match args[..] {
+        ["setup"] => setup::run(),
+        ["dev", ref flags @ ..] => dev(flags),
+        ["check"] => check::run(),
+        ["det"] => det::run(),
+        ["det", "--record"] => det::record(),
+        ["bench"] => bench::run(),
+        // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
+        ["bench-tick"] => bench::native_tick(),
+        ["build"] => build(),
+        _ => Err(HELP.into()),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn dev(flags: &[&str]) -> Result {
+    if let Some(unknown) = flags.iter().find(|flag| !["--release", "--lan"].contains(flag)) {
+        return Err(format!("opsi tidak dikenal: {unknown}\n\n{HELP}").into());
+    }
+    assets::write_generated()?;
+    wasm::build(if flags.contains(&"--release") { wasm::Profile::Release } else { wasm::Profile::Dev })?;
+    let mut vite = shell::npx("vite");
+    if flags.contains(&"--lan") {
+        vite.env("KALA_LAN", "1");
+    }
+    shell::run(&mut vite)
+}
+
+fn build() -> Result {
+    assets::write_generated()?;
+    wasm::build(wasm::Profile::Release)?;
+    shell::run(shell::npx("vite").arg("build"))
+}

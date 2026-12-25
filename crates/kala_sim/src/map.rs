@@ -22,7 +22,7 @@ impl Map {
     pub fn generate(size: u16, rng: &mut Pcg32) -> Self {
         let mut map = Self::open(size);
         let side = i32::from(size);
-        let clear = side / 6;
+        let clear = side / 9;
         for _ in 0..(side * side / 260) {
             let x = rng.below(u32::from(size)).cast_signed();
             let y = rng.below(u32::from(size)).cast_signed();

@@ -33,6 +33,17 @@ impl Replay {
         postcard::to_stdvec(self).expect("menulis ke Vec tidak bisa gagal")
     }
 
+    /// Tick pertama yang hash-nya berbeda dari catatan, atau `None` kalau semuanya sama.
+    #[must_use]
+    pub fn first_difference(&self, result: &[Checkpoint]) -> Option<u32> {
+        let pairs = self.checkpoints.iter().zip(result);
+        pairs.into_iter().find(|(want, got)| want != got).map(|(want, _)| want.tick).or_else(|| {
+            let shared = self.checkpoints.len().min(result.len());
+            (self.checkpoints.is_empty() || self.checkpoints.len() != result.len())
+                .then(|| self.checkpoints.get(shared).or(result.get(shared)).map_or(0, |point| point.tick))
+        })
+    }
+
     pub fn decode(bytes: &[u8]) -> Result<Self, DataError> {
         postcard::from_bytes(bytes).map_err(DataError::Binary)
     }

@@ -1,0 +1,133 @@
+//! Uji determinisme `UJI-2`: replay emas di native dan Wasm harus menghasilkan hash yang sama.
+
+use crate::shell::{self, Result, root};
+use crate::{assets, wasm};
+use kala_data::{Command, EntityId, GameData, PlayerCommand, Replay, Scenario, TILE};
+use kala_sim::{World, run_replay};
+
+pub fn run() -> Result {
+    let data = assets::game_data()?;
+    let replays = assets::golden_replays()?;
+    if replays.is_empty() {
+        return Err("tests/replays/ kosong, jadi tidak ada yang dibandingkan".into());
+    }
+    assets::write_generated()?;
+    println!("Determinisme, {} replay emas:", replays.len());
+    shell::together(vec![
+        ("native", Box::new(|| native(&data, &replays))),
+        ("Wasm (Node)", Box::new(|| in_wasm(&replays))),
+    ])
+}
+
+fn native(data: &GameData, replays: &[Replay]) -> Result<String> {
+    // Satu thread per replay. Tiap simulasi berdiri sendiri, jadi hasilnya tidak berubah.
+    let results: Vec<_> = std::thread::scope(|scope| {
+        let running: Vec<_> = replays.iter().map(|replay| scope.spawn(|| run_replay(data, replay))).collect();
+        running.into_iter().map(|run| run.join().expect("simulasi tidak boleh panic")).collect()
+    });
+    let mut summary = String::new();
+    for (replay, result) in replays.iter().zip(&results) {
+        if let Some(tick) = replay.first_difference(result) {
+            return Err(format!("{}: hash berbeda mulai tick {tick}", replay.name).into());
+        }
+        let last = result.last().ok_or("replay tanpa hasil")?;
+        summary += &format!("\n           {} tick {} {:016x}", replay.name, last.tick, last.hash);
+    }
+    Ok(summary)
+}
+
+fn in_wasm(replays: &[Replay]) -> Result<String> {
+    let module = wasm::build_worker_for_node()?;
+    let pkg = root().join("web/src/generated/pkg");
+    let files = replays.iter().map(|replay| pkg.join("replays").join(format!("{}.bin", replay.name)));
+    let mut node = shell::program("node");
+    node.arg("web/scripts/det.mjs").arg(module).arg(pkg.join("core.bin")).args(files);
+    shell::capture(&mut node)
+}
+
+/// Mencatat ulang semua replay emas (`UJI-10`). Alasannya wajib ditulis di pesan commit.
+pub fn record() -> Result {
+    let data = assets::game_data()?;
+    for mut replay in scenarios(&data) {
+        replay.checkpoints = run_replay(&data, &replay);
+        let path = format!("tests/replays/{}.ron", replay.name);
+        shell::write(&path, to_ron(&replay)?.as_bytes())?;
+        println!("{path}: {} hash", replay.checkpoints.len());
+    }
+    Ok(())
+}
+
+/// Replay emas M0. Replay baru ditambah di sini, lalu dicatat dengan `det --record`.
+fn scenarios(data: &GameData) -> Vec<Replay> {
+    let replay = |name: &str, scenario, ticks, commands| Replay {
+        name: name.into(),
+        scenario,
+        ticks,
+        commands,
+        checkpoints: Vec::new(),
+    };
+    let order = |tick, player, seq, units: &[EntityId], x: i32, y: i32| PlayerCommand {
+        tick,
+        player,
+        seq,
+        command: Command::Move { units: units.to_vec(), x: x * TILE + 100, y: y * TILE + 900 },
+    };
+    let ids = |scenario: &Scenario| World::new(data, scenario).ids();
+
+    let small = Scenario { seed: 4, map_size: 64, units: 100 };
+    let units = ids(&small);
+    let small_orders = vec![
+        order(3, 0, 0, &units, 55, 8),
+        order(80, 0, 1, &units[..50], 6, 55),
+        order(80, 0, 2, &units[30..70], 32, 60),
+        order(300, 0, 3, &units, 32, 32),
+    ];
+
+    let thousand = Scenario { seed: 2026, map_size: 256, units: 1000 };
+    let units = ids(&thousand);
+    let thousand_orders = vec![
+        order(5, 0, 0, &units, 210, 60),
+        order(400, 0, 1, &units[..500], 40, 200),
+        order(420, 0, 2, &units[500..], 128, 20),
+        order(900, 0, 3, &units, 128, 128),
+    ];
+
+    let hostile = Scenario { seed: 99, map_size: 96, units: 60 };
+    let units = ids(&hostile);
+    let unknown = [EntityId(5000), EntityId::new(3, 7), EntityId(u32::MAX), units[4]];
+    let hostile_orders = vec![
+        order(10, 0, 5, &units, 80, 80),
+        order(10, 1, 0, &units, 5, 5),
+        order(10, 0, 4, &units, 5, 5),
+        order(0, 0, 0, &units, 5, 5),
+        order(60, 0, 6, &unknown, 10, 90),
+        order(61, 0, 7, &units, -1, 4),
+        order(62, 0, 8, &units, 96, 4),
+        order(63, 255, 9, &[], 4, 4),
+    ];
+
+    vec![
+        replay("m0_small_groups", small, 700, small_orders),
+        replay("m0_thousand_units", thousand, 1500, thousand_orders),
+        replay("m0_illegal_commands", hostile, 500, hostile_orders),
+    ]
+}
+
+/// Satu perintah dan satu hash per baris, supaya perubahan mudah dibaca di Git.
+fn to_ron(replay: &Replay) -> Result<String> {
+    let mut out = format!(
+        "(\n    name: {:?},\n    scenario: {},\n    ticks: {},\n    commands: [\n",
+        replay.name,
+        ron::to_string(&replay.scenario)?,
+        replay.ticks
+    );
+    for command in &replay.commands {
+        out += &format!("        {},\n", ron::to_string(command)?);
+    }
+    out += "    ],\n    checkpoints: [\n";
+    for point in &replay.checkpoints {
+        out += &format!("        (tick: {}, hash: 0x{:016x}),\n", point.tick, point.hash);
+    }
+    out += "    ],\n)\n";
+    Ok(out)
+}

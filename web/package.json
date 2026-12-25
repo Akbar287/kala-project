@@ -1,0 +1,15 @@
+{
+  "name": "kala-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": {
+    "@fluent/bundle": "0.19.1"
+  },
+  "devDependencies": {
+    "binaryen": "134.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

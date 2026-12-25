@@ -1,6 +1,6 @@
 use kala_data::{
-    Command, DataError, EntityId, GameData, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitClass,
-    UnitStats,
+    Checkpoint, Command, DataError, EntityId, GameData, Replay, Scenario, Snapshot, SnapshotError, SnapshotHeader,
+    SnapshotWriter, UnitClass, UnitStats,
 };
 
 fn sample_snapshot() -> Vec<u8> {
@@ -88,4 +88,23 @@ fn data_2_validator_rejects_bad_numbers() {
         GameData::from_ron("(classes: [(class: Inf, speed: 1.05, radius: 300)])"),
         Err(DataError::Ron(_))
     ));
+}
+
+#[test]
+fn uji_2_first_difference_never_hides_a_mismatch() {
+    let point = |tick, hash| Checkpoint { tick, hash };
+    let replay = |checkpoints| Replay {
+        name: "uji".into(),
+        scenario: Scenario { seed: 1, map_size: 64, units: 1 },
+        ticks: 200,
+        commands: vec![],
+        checkpoints,
+    };
+    let golden = replay(vec![point(100, 7), point(200, 8)]);
+    assert_eq!(golden.first_difference(&[point(100, 7), point(200, 8)]), None);
+    assert_eq!(golden.first_difference(&[point(100, 7), point(200, 9)]), Some(200));
+    assert_eq!(golden.first_difference(&[point(100, 7)]), Some(200), "hasil kurang panjang");
+    assert_eq!(golden.first_difference(&[]), Some(100), "tidak ada hasil");
+    // Replay tanpa catatan hash tidak boleh dianggap lolos.
+    assert_eq!(replay(vec![]).first_difference(&[]), Some(0));
 }
