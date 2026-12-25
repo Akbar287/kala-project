@@ -5,9 +5,10 @@ mod common;
 
 use common::Game;
 use kala_data::{
-    BuildingKind, Command, Cost, Deposit, EntityId, GameData, PointMode, Scenario, Stance, TILE, Terrain, Travel,
+    BuildingKind, Command, Cost, Deposit, EntityId, GameData, Missile, PointMode, Scenario, Stance, TILE, Terrain,
+    Travel,
 };
-use kala_sim::World;
+use kala_sim::{Event, World};
 
 fn modern(age: u8) -> Game {
     prepare(Game::rich(), age)
@@ -451,4 +452,20 @@ fn eko_1_satellite_pass_is_announced_once() {
         }
     }
     assert_eq!(heard, [1, 0]);
+}
+
+/// Bom jatuh dari dekat, tetapi tetap harus terlihat pemain.
+#[test]
+fn tmp_3_falling_bombs_are_announced() {
+    let mut game = modern(8);
+    let target = unit(&mut game, "rifle-infantry", 1, 45, 45);
+    let bomber = unit(&mut game, "bomber", 0, 45, 49);
+    game.order(0, Command::Attack { units: vec![bomber], target, queued: false });
+    let mut bombs = 0;
+    for _ in 0..60 {
+        game.world.step();
+        let dropped = |event: &&Event| matches!(event, Event::Shot { missile: Missile::Bomb, high: [true, false], .. });
+        bombs += game.world.events().iter().filter(dropped).count();
+    }
+    assert!(bombs >= 1);
 }

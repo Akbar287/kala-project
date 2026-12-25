@@ -319,6 +319,31 @@ fn tmp_3_shots_and_wrecks_come_from_the_sky() {
 }
 
 #[test]
+fn tmp_3_bombs_explode_where_they_land() {
+    let mut stage = Stage::new();
+    let blast = stage.scene.looks.props.blast;
+    let at = |x: i32| (x * TILE).cast_unsigned();
+    let mut size = |missile: Missile| {
+        let shot = u32::from(event::SHOT) | (missile as u32) << 8;
+        stage.send(0.0, &[], &[], &[[shot, at(20), at(20), at(24), at(20)]]);
+        stage.draw(0.0, 0.01);
+        assert!(stage.frame.models[blast].is_empty(), "belum sampai");
+        // Sampai, lalu membesar.
+        stage.draw(0.0, 2.0);
+        stage.draw(0.0, 0.1);
+        let seen = stage.frame.models[blast].clone();
+        // Sebentar kemudian padam.
+        stage.draw(0.0, 1.0);
+        assert!(stage.frame.models[blast].is_empty(), "tidak padam");
+        seen
+    };
+    let bomb = size(Missile::Bomb);
+    assert_eq!((bomb[0], bomb[2]), (24.0, 20.0));
+    assert!(size(Missile::Shell).len() == INSTANCE_FLOATS && size(Missile::Rocket).len() == INSTANCE_FLOATS);
+    assert!(size(Missile::Bullet).is_empty() && size(Missile::Arrow).is_empty());
+}
+
+#[test]
 fn tmp_10_paratroopers_float_down() {
     let mut stage = Stage::new();
     let id = EntityId::new(0, 0);

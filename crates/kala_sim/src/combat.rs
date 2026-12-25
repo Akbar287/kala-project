@@ -257,11 +257,13 @@ impl World {
         let (against, versus_building) = (self.tables.kinds[kind].against, self.tables.kinds[kind].versus_building);
         self.units.cooldown[row] = fighter.cooldown;
         let point = shape.nearest_point((self.units.x[row], self.units.y[row]));
-        if fighter.range > MELEE_RANGE {
+        let missile = self.tables.data.units[kind].missile;
+        // Bom dijatuhkan dari dekat, tetapi jatuhnya tetap digambar.
+        if fighter.range > MELEE_RANGE || missile == Missile::Bomb {
             self.events.push(Event::Shot {
                 from: (self.units.x[row], self.units.y[row]),
                 to: point,
-                missile: self.tables.data.units[kind].missile,
+                missile,
                 high: [self.travel_of(row).is_air(), self.is_high(target)],
             });
         }

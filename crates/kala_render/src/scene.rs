@@ -173,6 +173,16 @@ struct Flying {
     seconds: f32,
 }
 
+/// Ledakan di tempat bom, peluru meriam, atau roket jatuh.
+#[derive(Debug, Clone, Copy)]
+struct Blast {
+    at: [f32; 2],
+    height: f32,
+    /// Garis tengahnya dalam petak.
+    size: f32,
+    age: f32,
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Ruin {
     kind: u8,
@@ -195,6 +205,7 @@ pub struct Scene {
     ghost: Option<Ghost>,
     fallen: Vec<Fallen>,
     flying: Vec<Flying>,
+    blasts: Vec<Blast>,
     ruins: Vec<Ruin>,
     /// Petak rel, stasiun, dan parit yang tampak, terurut.
     joints: Vec<(u8, u8, u8)>,
@@ -241,6 +252,7 @@ impl Scene {
             ghost: None,
             fallen: Vec::new(),
             flying: Vec::new(),
+            blasts: Vec::new(),
             ruins: Vec::new(),
             joints: Vec::new(),
         }
@@ -436,7 +448,7 @@ impl Scene {
             frame.models[*model].clear();
         }
         let props = self.looks.props;
-        for model in props.missiles.into_iter().chain([props.rubble, props.parachute]) {
+        for model in props.missiles.into_iter().chain([props.rubble, props.parachute, props.blast]) {
             frame.models[model].clear();
         }
         frame.sprites.clear();
@@ -638,11 +650,33 @@ impl Scene {
     }
 
     fn build_effects(&mut self, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
+        const BURN: f32 = 0.45;
         let looks = &self.looks;
+        self.blasts.retain_mut(|blast| {
+            blast.age += elapsed;
+            let part = blast.age / BURN;
+            if part < 1.0 && visible.contains(blast.at[0], blast.at[1]) {
+                let mut placed = Placed::new(blast.at);
+                placed.at[1] = blast.height;
+                // Cepat membesar, lalu menipis.
+                placed.scale = blast.size * (0.35 + 0.65 * (part * 3.0).min(1.0));
+                placed.fade = (part * 1.6 - 0.6).max(0.0);
+                placed.yaw = blast.at[0] * 5.0 + blast.at[1] * 3.0;
+                placed.mode = Mode::Clear;
+                placed.write(&mut frame.models[looks.props.blast]);
+            }
+            part < 1.0
+        });
+        let blasts = &mut self.blasts;
         self.flying.retain_mut(|shot| {
             shot.age += elapsed;
             let part = shot.age / shot.seconds;
             if part >= 1.0 {
+                let size = blast_size(shot.missile);
+                if size > 0.0 {
+                    let height = if shot.heights[1] > CHEST { shot.heights[1] } else { 0.0 };
+                    blasts.push(Blast { at: shot.to, height, size, age: 0.0 });
+                }
                 return false;
             }
             let at = [0, 1].map(|axis| shot.from[axis] + (shot.to[axis] - shot.from[axis]) * part);
@@ -731,6 +765,16 @@ const fn speed(missile: Missile) -> f32 {
         Missile::Rocket => 22.0,
         Missile::Shell => 30.0,
         Missile::Bullet => 45.0,
+    }
+}
+
+/// Garis tengah ledakannya dalam petak, atau 0 kalau tidak meledak.
+const fn blast_size(missile: Missile) -> f32 {
+    match missile {
+        Missile::Bomb => 2.4,
+        Missile::Shell => 1.0,
+        Missile::Rocket => 0.8,
+        Missile::Bolt | Missile::Stone | Missile::Arrow | Missile::Bullet => 0.0,
     }
 }
 

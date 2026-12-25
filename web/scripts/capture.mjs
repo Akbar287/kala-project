@@ -24,7 +24,11 @@ const endpoint = await new Promise((resolve, reject) => {
     if (match) resolve(match[0]);
   });
   child.on('exit', () => reject(new Error(`browser berhenti:\n${log}`)));
-  setTimeout(() => reject(new Error(`browser tidak siap:\n${log}`)), 20_000).unref();
+  setTimeout(() => reject(new Error(`browser tidak siap:\n${log}`)), 60_000).unref();
+}).catch((error) => {
+  // Tanpa ini browsernya tetap berjalan setelah skrip berhenti.
+  child.kill();
+  throw error;
 });
 
 const { host } = new URL(endpoint);

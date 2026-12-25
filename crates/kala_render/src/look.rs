@@ -59,6 +59,7 @@ pub(crate) struct Props {
     pub rock: usize,
     pub missiles: [usize; Missile::ALL.len()],
     pub parachute: usize,
+    pub blast: usize,
     pub rubble: usize,
 }
 
@@ -135,6 +136,7 @@ impl Looks {
                 rock: prop("rock")?,
                 missiles: missiles.try_into().ok()?,
                 parachute: prop("parachute")?,
+                blast: prop("blast")?,
                 oil: prop("oil")?,
                 fish: prop("fish")?,
                 rubble: prop("rubble")?,
