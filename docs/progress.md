@@ -4,7 +4,7 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 5 dari 7 selesai |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 6 dari 7 selesai |
 
 ## M2 Sepuluh zaman
 
@@ -15,8 +15,48 @@
 | 3. Laut | Selesai: `TEK-7`, `TEK-8`, `EKO-1`, `4`, `6`, `9`, `19`, `PETA-2` (Kepulauan, Sungai Besar, Delta), `TMP-2` pantai, `BOT-2` |
 | 4. Udara | Selesai: `TMP-3`, `TMP-10`, `EKO-1`, `4`, `18`, `19` untuk pesawat, `BOT-2` |
 | 5. Peta lain | Selesai: `PETA-2` (Gurun dan Oasis, Stepa, Pegunungan, Utara Bersalju), `EKO-18` di medan, `BOT-2` |
-| 6. Dagang dan diplomasi | Belum |
+| 6. Dagang dan diplomasi | Selesai: `EKO-10`, `11`, `12`, `13`, `15`, `21`, `22` (Roda, Perisai Drone), `EKO-6` (isi deposit), `TEK-17`, `BOT-2` |
 | 7. Penyetelan akhir | Belum |
+
+### Hasil ukur setelah tahap 6
+
+Diukur 26 Desember 2026, dari zaman 1 sampai 10, setelah isi deposit dinaikkan (`EKO-6`). Semua laga punya pemenang.
+
+| Laga | Lama, nilai tengah | Lewat skor |
+|---|---|---|
+| Benua, 2 pemain, 60 laga | 42,6 menit (30–57) | 0 |
+| Kepulauan, 2 pemain, 150 laga | 49,7 menit | 24 |
+| Benua, 4 pemain, 12 laga | | 2 |
+| Kepulauan, 4 pemain, 12 laga | | 10 |
+
+Pemain 0 dan 1 sekarang seimbang: 28 lawan 32 di Benua, 75 lawan 75 di Kepulauan. `UJI-4` 20 seed: selisih
+terbesar 7,7% di zaman 3.
+
+Simpanan `TEK-17`: 383 KB untuk dua pemain dan 1,9 MB untuk delapan, ditulis dalam 0,8 dan 4 ms. Laga yang dimuat
+berlanjut dengan hash dan keputusan bot yang sama. `cargo xtask det` di Wasm sekarang menyimpan dan memuat
+setiap replay emas di tengah jalan.
+
+Anggaran §14.1: tick 1.600 unit 0,6 ms di native dan 2,6 ms di Wasm, tujuh bot 0,04 ms, Wasm klien 805 KB, worker
+284 KB, HUD 54 KB, aset inti 1.018 KB.
+
+Dilihat di Chrome, WebGPU dan `?gl`, Indonesia dan Inggris, juga di layar 844×390: karavan, kapal dagang,
+pedagang di barang langka, panel diplomasi, tawaran damai yang ditolak bot, menu jeda, menyimpan, melanjutkan,
+membuka file simpanan, dan penolakan file asing atau rusak. Tombol unduh di jendela browser biasa belum dicoba,
+begitu juga simpanan di Safari dan Firefox.
+
+### Aturan dagang dan diplomasi yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Rute dagang | Jarak 14 sampai 80 petak. Rute sejauh 40 petak setara satu pekerja |
+| Barang langka | Satu pedagang duduk di sana dan mengirim bonusnya. Diserang berarti bonusnya hilang |
+| Kota netral | Pengaruh datang dari Balai Budaya di dekatnya dan dari rute dagang. Kota yang diserang marah selama 60 detik |
+| Perjanjian | Damai dan dagang mulai zaman 3, aliansi mulai zaman 6. Tawaran berlaku 60 detik, dan berakhir 20 detik setelah dibatalkan. Sekutu menang bersama |
+| Reruntuhan | Sumber daya dikali zaman penemunya, atau peta di sekitarnya terbuka |
+| Tentara bayaran | Tiap kubu menyimpan enam prajurit dan mengisi satu tiap 20 detik |
+| Perisai Drone | Benteng, yang tidak menembak ke udara, jadi bisa menembak drone |
+| Simpan otomatis | Tiap 2 menit permainan, saat tab disembunyikan, dan saat keluar. Terhapus kalau laganya selesai |
+| Simpanan versi lama | Ditolak kalau data permainannya sudah berubah, karena hasilnya tidak akan sama |
 
 ### Hasil ukur setelah tahap 5
 
