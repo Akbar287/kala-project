@@ -4,7 +4,7 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 3 dari 7 selesai |
+| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 4 dari 7 selesai |
 
 ## M2 Sepuluh zaman
 
@@ -13,10 +13,62 @@
 | 1. Kota dan wilayah | Selesai: `PETA-9`, `BOT-4`, `EKO-1` (pajak), `EKO-7`, `8`, `16`, `17`, `18`, `TMP-7` |
 | 2. Sepuluh zaman di darat | Selesai: `ZMN-1`, `2`, `3`, `5`, `EKO-1`, `6`, `22`, `TMP-1`, `2`, `7`, `SENI-9`, `BOT-2`, `UJI-3`, `UJI-4` |
 | 3. Laut | Selesai: `TEK-7`, `TEK-8`, `EKO-1`, `4`, `6`, `9`, `19`, `PETA-2` (Kepulauan, Sungai Besar, Delta), `TMP-2` pantai, `BOT-2` |
-| 4. Udara | Belum |
+| 4. Udara | Selesai: `TMP-3`, `TMP-10`, `EKO-1`, `4`, `18`, `19` untuk pesawat, `BOT-2` |
 | 5. Peta lain | Belum |
 | 6. Dagang dan diplomasi | Belum |
 | 7. Penyetelan akhir | Belum |
+
+### Hasil ukur setelah tahap 4
+
+Diukur 26 Desember 2026, dua pemain, peta kecil.
+
+| Laga | Selesai | Lama, nilai tengah | Lewat skor |
+|---|---|---|---|
+| Benua, zaman 1–10, 400 laga | semua | 45 menit | 10 |
+| Kepulauan, 50 laga | semua | 49,7 menit | 5 |
+| Sungai Besar, 50 laga | semua | 48,7 menit | 2 |
+| Delta dan Bakau, 50 laga | semua | 45,5 menit | 1 |
+| Benua, zaman 8–10, 50 laga | semua | 22,8 menit | 0 |
+
+Pesawat lawan pasukan berbiaya sama di zaman 8, 9, dan 10, sisa pasukan dalam persen:
+
+| Lawan | Hasil | Artinya |
+|---|---|---|
+| Infanteri, kavaleri, pengepung | 100, 100, 100 | Tidak bisa menembak ke atas |
+| Unit jarak jauh | −38, −19, −39 | Pesawat kalah tipis |
+| Antikavaleri (zaman 9, 10) | −79, −77 | Pesawat kalah telak |
+| Kapal | 20, 23, −12 | Seimbang |
+
+`UJI-3` di darat dan duel pantai tidak berubah. `UJI-4` 20 seed: selisih terbesar 10,5% di zaman 2.
+
+Anggaran §14.1, saat laptop sedang sibuk (beban 30): 1.600 unit campuran darat, laut, dan udara 0,6 ms di native
+dan 0,8 ms di Wasm. Skenario bergerak 0,7 dan 3,1 ms, tujuh bot 0,03 ms. Kode sebelum udara diukur bergantian di
+beban yang sama dan hasilnya sama. Aset inti 923 KB.
+
+Diuji lewat klik biasa di Chrome, WebGPU dan `?gl`, bahasa Indonesia dan Inggris: membangun Pangkalan Udara dan
+Sumur Energi, melatih pesawat tempur dan pembom, mengebom pekerja lawan, menerjunkan tiga prajurit, Pusat
+Antariksa sampai satelitnya lewat, dan melatih Kapal Induk. Mendaratkan pesawat di Kapal Induk baru diuji lewat test.
+
+### Aturan udara yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Bahan bakar | Tidak ada. Pesawat terbang bebas dan yang menunggu berputar di tempat |
+| Biaya | Setiap pesawat bersenjata butuh 40 Energi |
+| Pangkalan Udara | Memperbaiki pesawat dalam 6 petak dan menampung 10 pasukan payung |
+| Pasukan payung | Infanteri 1,5 kali biaya, dilatih di Pangkalan Udara, terjun paling jauh 40 petak |
+| Kapal Induk | Menampung empat pesawat dan memperbaikinya |
+| Satelit | Tiap 90 detik peta terbuka 10 detik |
+| Kota | Pesawat bisa merusak kota, tetapi tidak menahan atau merebutnya |
+| Ledakan | Bom, meriam, dan roket. Hanya tampilan |
+
+Bot membuat pesawat, tetapi belum memakai pasukan payung, Kapal Induk, dan Pusat Antariksa.
+
+### Yang belum beres di tahap 4
+
+- **Pemain 1 sedikit diuntungkan.** Ia menang 361 dari 650 laga bot (56%). Sebabnya belum dicari. Masuk tahap 7.
+- **Bot lambat membuka laga zaman akhir.** Kalau laga dimulai dari zaman 8, sekitar 24 dari 34 pekerjanya masih
+  diam sampai menit 2. Masuk tahap 7.
 
 ### Hasil ukur setelah tahap 3
 
