@@ -127,11 +127,17 @@ pub enum Neutral {
         terrain: Terrain,
         per_10k: i32,
         cells: (u16, u16),
+        /// Medan di tengah gugusan dan bagiannya dalam persen, misalnya kolam di tengah oasis.
+        #[serde(default)]
+        core: Option<(Terrain, i32)>,
     },
     Deposit {
         deposit: Deposit,
         per_10k: i32,
         cells: (u16, u16),
+        /// Hanya di medan ini, misalnya bijih di pegunungan. Biasanya di medan dasar.
+        #[serde(default)]
+        on: Option<Terrain>,
     },
 }
 
@@ -145,6 +151,12 @@ pub struct MapKind {
     pub clear_radius: i32,
     #[serde(default)]
     pub relief: Relief,
+    /// Medan dasar daratannya.
+    #[serde(default = "MapKind::grass")]
+    pub ground: Terrain,
+    /// Medan yang lebih subur di sekeliling tiap Balai Kota, dan radiusnya dalam petak.
+    #[serde(default)]
+    pub home: Option<(Terrain, i32)>,
     /// Rumput di dekat air tawar menjadi tepi sungai yang subur (§4.4).
     #[serde(default)]
     pub banks: bool,
@@ -175,9 +187,16 @@ pub enum Relief {
         /// Penyeberangan alami berupa rawa: jarak awal dan akhirnya dari tengah, per seribu setengah sisi.
         fords: [(i32, i32); 2],
     },
+    /// Punggung gunung dari tengah peta ke tepinya, di antara para pemain. Maknanya seperti sungai;
+    /// `passes` celah tanpa gunung.
+    Ridges { branches: i32, half_width: i32, bend: i32, passes: [(i32, i32); 2] },
 }
 
 impl MapKind {
+    const fn grass() -> Terrain {
+        Terrain::Grass
+    }
+
     /// Para pemain dipisahkan laut, jadi lawan hanya bisa dicapai dengan kapal.
     #[must_use]
     pub const fn is_overseas(&self) -> bool {
@@ -199,6 +218,14 @@ impl MapKind {
                 in_range(&self.id, "deep", deep, 0, half_width)?;
                 in_range(&self.id, "bend", bend, 0, 20)?;
             }
+            Relief::Ridges { branches, half_width, bend, .. } => {
+                in_range(&self.id, "branches", branches, 1, 3)?;
+                in_range(&self.id, "half_width", half_width, 1, 12)?;
+                in_range(&self.id, "bend", bend, 0, 20)?;
+            }
+        }
+        if let Some((_, radius)) = self.home {
+            in_range(&self.id, "home", radius, 1, self.clear_radius)?;
         }
         in_range(&self.id, "start_distance", self.start_distance, 300, 850)?;
         in_range(&self.id, "clear_radius", self.clear_radius, 10, 40)?;

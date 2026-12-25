@@ -180,7 +180,13 @@ impl World {
 
     /// Rata-rata hasil medan di bawah lahan.
     fn ground_yield(&self, row: usize, land: LandUse) -> i32 {
-        let cells = self.buildings.footprint(row).filter_map(|(x, y)| self.map.cell(x, y));
+        self.yield_at((self.buildings.x[row], self.buildings.y[row]), self.buildings.size[row], land)
+    }
+
+    pub(crate) fn yield_at(&self, corner: (i32, i32), size: u8, land: LandUse) -> i32 {
+        let side = i32::from(size);
+        let cells =
+            (0..side * side).filter_map(|index| self.map.cell(corner.0 + index % side, corner.1 + index / side));
         let yields = cells.filter_map(|cell| self.tables.data.terrain(self.map.terrain_at(cell)));
         let (sum, count) = yields.fold((0, 0), |(sum, count), terrain| (sum + land_yield(terrain, land), count + 1));
         if count == 0 { 0 } else { sum / count }

@@ -240,6 +240,13 @@ impl View<'_> {
         Some((deposit, amounts.filter(|(kind, _)| *kind == deposit).map(|(_, amount)| i32::from(amount)).sum()))
     }
 
+    /// Kesuburan tapak ini untuk satu jenis lahan, dalam persen. 100 untuk bangunan lain (§4.4).
+    #[must_use]
+    pub fn fertility(&self, kind: BuildingKind, corner: (i32, i32)) -> i32 {
+        let def = self.world.tables.building(kind);
+        if let Source::Land(_, land) = def.source { self.world.yield_at(corner, def.size, land) } else { 100 }
+    }
+
     /// Isi semua deposit yang sudah diketahui di sekitar satu petak.
     #[must_use]
     pub fn riches(&self, center: (i32, i32), radius: i32) -> i32 {

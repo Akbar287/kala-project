@@ -117,7 +117,8 @@ impl Search {
                 }
                 amount.min(2500) - 40 * away
             }
-            Source::Land(..) => -20 * away - 8 * crowded,
+            // Satu persen kesuburan sebanding dengan berjalan sepertiga petak lebih jauh.
+            Source::Land(..) => 7 * view.fertility(self.kind, corner) - 20 * away - 8 * crowded,
             Source::Indoor(_) | Source::None if def.attack.is_some() => 10 * away.min(9),
             Source::Indoor(_) | Source::None => -10 * away,
         })

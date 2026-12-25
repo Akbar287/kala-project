@@ -18,6 +18,9 @@ const COLOURS: [u32; 10] = [
     0x014d_9db6, // Shallow
     0x012a_6a94, // Deep
 ];
+/// Lantai hutan di peta gurun dan bersalju.
+const DRY_FOREST: u32 = 0x008f_8a4c;
+const COLD_FOREST: u32 = 0x00a3_b3ab;
 /// Benda diam disusun untuk daerah sebesar ini di luar layar, supaya tidak disusun tiap frame.
 const PADDING: f32 = 10.0;
 /// Kecerahan kabut: belum terlihat, pernah terlihat, terlihat, dan terlihat dari dekat.
@@ -30,6 +33,11 @@ pub struct Ground {
     terrain: Vec<u8>,
     /// 0 kosong, selain itu nomor deposit ditambah satu.
     deposits: Vec<u8>,
+    /// Medan dasar yang paling luas: rumput, gurun, atau salju. Menentukan jenis pohonnya.
+    climate: Terrain,
+    /// Petak di bawah bangunan, tanpa hiasan, dan sidik daftar bangunan yang menghasilkannya.
+    occupied: Vec<bool>,
+    occupants: u64,
     props: Props,
     /// Daerah yang benda diamnya sudah disusun.
     covered: Option<Bounds>,
@@ -45,10 +53,16 @@ impl Ground {
     pub fn new(looks: &Looks, size: u16, terrain: &[u8], deposits: &[u8]) -> Self {
         let cells = usize::from(size) * usize::from(size);
         let filled = |bytes: &[u8]| (0..cells).map(|cell| bytes.get(cell).copied().unwrap_or(0)).collect();
+        let area = |wanted: &Terrain| terrain.iter().filter(|kind| **kind == *wanted as u8).count();
+        // Rumput menang kalau sama luasnya, misalnya di lapangan ukur.
+        let climate = [Terrain::Desert, Terrain::Snow, Terrain::Grass].into_iter().max_by_key(area);
         Self {
             size,
+            climate: climate.unwrap_or(Terrain::Grass),
             terrain: filled(terrain),
             deposits: filled(deposits),
+            occupied: vec![false; cells],
+            occupants: 0,
             props: looks.props,
             covered: None,
             fog: vec![255; cells],
@@ -123,6 +137,28 @@ impl Ground {
         &self.borders
     }
 
+    /// Menyembunyikan hiasan di bawah bangunan: sudut kiri atas dan sisinya, dalam petak.
+    pub(crate) fn occupy(&mut self, sites: impl Iterator<Item = (u16, u16, u16)> + Clone) {
+        let mix = |sum: u64, (x, y, size): (u16, u16, u16)| {
+            let site = u64::from(x) << 32 | u64::from(y) << 16 | u64::from(size);
+            (sum ^ site).wrapping_mul(0x0000_0100_0000_01b3)
+        };
+        let occupants = sites.clone().fold(1, mix);
+        if occupants == self.occupants {
+            return;
+        }
+        self.occupants = occupants;
+        self.covered = None;
+        self.occupied.fill(false);
+        let side = usize::from(self.size);
+        for (x, y, size) in sites {
+            for row in usize::from(y)..usize::from(y + size).min(side) {
+                let left = usize::from(x).min(side);
+                self.occupied[row * side + left..row * side + (left + usize::from(size)).min(side)].fill(true);
+            }
+        }
+    }
+
     /// Deposit di petak ini habis.
     pub fn exhaust(&mut self, cell: u32) {
         if let Some(deposit) = self.deposits.get_mut(cell as usize) {
@@ -134,11 +170,15 @@ impl Ground {
     /// Warna medan per petak, sRGB. Alfa menandai air.
     #[must_use]
     pub fn texture(&self) -> Vec<u8> {
-        self.terrain.iter().flat_map(|kind| Self::colour(*kind)).collect()
+        self.terrain.iter().flat_map(|kind| self.colour(*kind)).collect()
     }
 
-    fn colour(kind: u8) -> [u8; 4] {
-        let colour = COLOURS[usize::from(kind).min(COLOURS.len() - 1)];
+    fn colour(&self, kind: u8) -> [u8; 4] {
+        let colour = match (Terrain::ALL.get(usize::from(kind)), self.climate) {
+            (Some(Terrain::Forest), Terrain::Desert) => DRY_FOREST,
+            (Some(Terrain::Forest), Terrain::Snow) => COLD_FOREST,
+            _ => COLOURS[usize::from(kind).min(COLOURS.len() - 1)],
+        };
         [(colour >> 16) as u8, (colour >> 8) as u8, colour as u8, if colour >> 24 == 1 { 255 } else { 0 }]
     }
 
@@ -150,8 +190,8 @@ impl Ground {
         let covered =
             Bounds { min: visible.min.map(|value| value - PADDING), max: visible.max.map(|value| value + PADDING) };
         self.covered = Some(covered);
-        let Props { trees, palm, metal, gold, oil, game, rock, fish, .. } = self.props;
-        for model in trees.into_iter().chain([palm, metal, gold, oil, game, rock, fish]) {
+        let Props { trees, palm, snowy, metal, gold, oil, game, rock, crag, fish, .. } = self.props;
+        for model in trees.into_iter().chain([palm, snowy, metal, gold, oil, game, rock, crag, fish]) {
             lists[model].clear();
         }
         let range = |axis: usize| {
@@ -174,11 +214,17 @@ impl Ground {
                     (Some(Deposit::Oil), _) => (oil, 1.0),
                     (Some(Deposit::Game), _) => (game, 1.0),
                     (Some(Deposit::Fish), _) => (fish, 0.8 + noise(5) * 0.35),
-                    (Some(Deposit::Forest), Some(Terrain::Desert | Terrain::Oasis)) => (palm, 0.9 + noise(5) * 0.4),
-                    (Some(Deposit::Forest), Some(Terrain::Snow)) => (trees[1], 0.85 + noise(5) * 0.4),
+                    (Some(Deposit::Forest), _) if self.climate == Terrain::Desert => (palm, 0.9 + noise(5) * 0.4),
+                    (Some(Deposit::Forest), _) if self.climate == Terrain::Snow => (snowy, 0.85 + noise(5) * 0.4),
                     (Some(Deposit::Forest), _) => (trees[(noise(6) * 3.0) as usize % 3], 0.8 + noise(5) * 0.45),
-                    (None, Some(Terrain::Mountain)) if noise(7) > 0.86 => (rock, 0.35 + noise(5) * 0.4),
-                    (None, Some(Terrain::Oasis)) if noise(7) > 0.9 => (palm, 0.9 + noise(5) * 0.4),
+                    (None, _) if self.occupied[cell] => continue,
+                    (None, Some(Terrain::Mountain)) if noise(7) > 0.84 && self.is_ridge(x, y) => {
+                        (crag, 0.75 + noise(5) * 0.6)
+                    }
+                    (None, Some(Terrain::Mountain)) if noise(7) > 0.7 => (rock, 0.3 + noise(5) * 0.45),
+                    (None, Some(Terrain::Oasis)) if noise(7) > 0.65 && self.is_shore(x, y) => {
+                        (palm, 0.8 + noise(5) * 0.4)
+                    }
                     _ => continue,
                 };
                 let mut placed = Placed::new([x as f32 + 0.3 + noise(1) * 0.4, y as f32 + 0.3 + noise(2) * 0.4]);
@@ -190,6 +236,24 @@ impl Ground {
         true
     }
 
+    fn near(&self, x: usize, y: usize) -> impl Iterator<Item = u8> + '_ {
+        let side = usize::from(self.size);
+        let around = [(x + 2, y), (x.wrapping_sub(2), y), (x, y + 2), (x, y.wrapping_sub(2))];
+        // Di luar peta dianggap sama dengan petak ini.
+        let own = self.terrain[y * side + x];
+        around.into_iter().map(move |(x, y)| if x < side && y < side { self.terrain[y * side + x] } else { own })
+    }
+
+    /// Petak di tepi kolam.
+    fn is_shore(&self, x: usize, y: usize) -> bool {
+        self.near(x, y).any(|kind| kind == Terrain::Shallow as u8)
+    }
+
+    /// Petak di tengah pegunungan, jauh dari kakinya.
+    fn is_ridge(&self, x: usize, y: usize) -> bool {
+        self.near(x, y).all(|kind| kind == Terrain::Mountain as u8)
+    }
+
     /// Peta mini RGBA, satu piksel per petak. `dots` berisi petak dan warnanya, `tints` warna tiap pemain.
     #[must_use]
     pub fn minimap(&self, tints: &[u32], dots: impl Iterator<Item = (usize, u32)>) -> Vec<u8> {
@@ -198,7 +262,7 @@ impl Ground {
             [0x00a9_7a4a, 0x002f_4a26, 0x009f_b4c8, 0x00f0_c23c, 0x0033_2a38, 0x00b4_e6ee];
         let mut pixels = Vec::with_capacity(self.terrain.len() * 4);
         for (cell, kind) in self.terrain.iter().enumerate() {
-            let [mut r, mut g, mut b, _] = Self::colour(*kind);
+            let [mut r, mut g, mut b, _] = self.colour(*kind);
             if let Some(mark) = self.deposits[cell].checked_sub(1).and_then(|index| MARKS.get(usize::from(index))) {
                 [r, g, b] = [(mark >> 16) as u8, (mark >> 8) as u8, *mark as u8];
             }

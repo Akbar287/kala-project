@@ -51,6 +51,9 @@ pub(crate) struct Team {
 pub(crate) struct Props {
     pub trees: [usize; 3],
     pub palm: usize,
+    /// Pohon bersalju dan tebing di tengah pegunungan.
+    pub snowy: usize,
+    pub crag: usize,
     pub metal: usize,
     pub gold: usize,
     pub oil: usize,
@@ -130,6 +133,8 @@ impl Looks {
             props: Props {
                 trees: [prop("tree-1")?, prop("tree-2")?, prop("tree-3")?],
                 palm: prop("palm")?,
+                snowy: prop("tree-snow")?,
+                crag: prop("crag")?,
                 metal: prop("metal")?,
                 gold: prop("gold")?,
                 game: prop("game")?,

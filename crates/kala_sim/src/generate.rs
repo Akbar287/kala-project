@@ -109,11 +109,16 @@ impl<'a> Builder<'a> {
         let corners =
             bases.iter().flat_map(|base| turns.iter().map(|turn| rotate(corner(*base), *turn, side, town))).collect();
         let facing = if bases[0] < 4 { 2 + 4 * bases[0] } else { 4 * (bases[0] - 4) };
-        Self { data, kind, map: Map::grassland(data, size), side, turns, corners, players, town, facing }
+        let mut map = Map::grassland(data, size);
+        if kind.ground != Terrain::Grass {
+            (0..map.cells() as u32).for_each(|cell| map.set_terrain(cell, kind.ground));
+        }
+        Self { data, kind, map, side, turns, corners, players, town, facing }
     }
 
     fn build(mut self, dry: bool, rng: &mut Pcg32) -> Option<Layout> {
         self.shape_land(rng);
+        self.settle_homes(rng);
         self.place_clusters(rng);
         for neutral in &self.kind.neutral {
             if !(dry && matches!(neutral, Neutral::Ground { terrain: Terrain::Shallow | Terrain::Deep, .. })) {
@@ -134,7 +139,7 @@ impl<'a> Builder<'a> {
     /// Semua titik awal bisa saling mencapai, atau di Kepulauan punya pulau yang cukup luas.
     fn is_playable(&mut self) -> Option<bool> {
         let start = self.beside(self.corners[0])?;
-        if self.kind.relief == Relief::Land {
+        if matches!(self.kind.relief, Relief::Land | Relief::Ridges { .. }) {
             self.map.close_pockets(start);
             return Some(
                 self.corners.iter().all(|corner| self.beside(*corner).is_some_and(|cell| self.map.is_free(cell))),
@@ -173,7 +178,39 @@ impl<'a> Builder<'a> {
         })
     }
 
+    /// Lahan subur di sekeliling tiap Balai Kota, bertepi tidak rata dan sama untuk satu kelompok pemain.
+    fn settle_homes(&mut self, rng: &mut Pcg32) {
+        let Some((terrain, radius)) = self.kind.home else { return };
+        for group in self.corners.clone().chunks(self.turns.len()) {
+            let Some(home) = group.first() else { continue };
+            let town = (home.0 + self.town / 2, home.1 + self.town / 2);
+            let mut discs = vec![(town, radius)];
+            for step in 0..16 {
+                let (dx, dy) = heading(step);
+                let bump = rng.below(5).cast_signed();
+                discs.push(((town.0 + dx * radius / 1000, town.1 + dy * radius / 1000), bump));
+            }
+            self.flood(discs.into_iter(), terrain, &[self.kind.ground]);
+        }
+    }
+
+    /// Jumlah jalur air atau gunung di antara dua pemain bertetangga, dan arah masing-masing.
+    fn divides(&self, branches: i32) -> impl Iterator<Item = (i32, i32)> + use<> {
+        // Jarak antara dua titik awal bertetangga, dalam langkah 22,5 derajat.
+        let sector = 16 / self.corners.len();
+        let branches = (branches as usize).min(sector - 1);
+        let facing = self.facing;
+        (1..=branches).map(move |branch| heading(facing + sector * branch / (branches + 1)))
+    }
+
+    /// Bagian jalur di antara dua jarak dari tengah, per seribu setengah sisi peta.
+    fn stretch(course: &[(i32, i32)], (from, to): (i32, i32), half: i32) -> &[(i32, i32)] {
+        let at = |part: i32| ((part * half / 1000) as usize).min(course.len());
+        course.get(at(from)..at(to)).unwrap_or_default()
+    }
+
     fn shape_land(&mut self, rng: &mut Pcg32) {
+        let ground = self.kind.ground;
         match self.kind.relief {
             Relief::Land => {}
             Relief::Islands { radius, shift, shelf } => {
@@ -183,29 +220,40 @@ impl<'a> Builder<'a> {
             }
             Relief::Rivers { lagoon, branches, half_width, deep, bend, fords } => {
                 let half = self.side / 2;
-                // Jarak antara dua titik awal bertetangga, dalam langkah 22,5 derajat.
-                let sector = 16 / (self.turns.len() * (self.corners.len() / self.turns.len()));
-                let branches = (branches as usize).min(sector - 1);
-                for branch in 1..=branches {
-                    let way = heading(self.facing + sector * branch / (branches + 1));
+                for way in self.divides(branches) {
                     let course = self.river_course(way, bend, rng);
                     let wide = |point: &(i32, i32)| (*point, half_width);
-                    self.flood(course.iter().map(wide), Terrain::Shallow, &[Terrain::Grass]);
+                    self.flood(course.iter().map(wide), Terrain::Shallow, &[ground]);
                     if deep > 0 {
                         self.flood(course.iter().map(|point| (*point, deep)), Terrain::Deep, &[Terrain::Shallow]);
                     }
-                    for (from, to) in fords {
-                        let range = (from * half / 1000) as usize..(to * half / 1000) as usize;
-                        let crossing = course.get(range.start.min(course.len())..range.end.min(course.len()));
-                        let spots = crossing.unwrap_or_default().iter().map(|point| (*point, half_width + 1));
+                    for ford in fords {
+                        let spots = Self::stretch(&course, ford, half).iter().map(|point| (*point, half_width + 1));
                         self.flood(spots, Terrain::Swamp, &[Terrain::Shallow, Terrain::Deep]);
                     }
                 }
                 let (middle, radius) = ((half, half), lagoon * half / 1000);
                 if radius > 0 {
-                    let water = [Terrain::Grass, Terrain::Shallow, Terrain::Swamp];
+                    let water = [ground, Terrain::Shallow, Terrain::Swamp];
                     self.flood(std::iter::once((middle, radius)), Terrain::Shallow, &water);
                     self.flood(std::iter::once((middle, radius * 6 / 10)), Terrain::Deep, &[Terrain::Shallow]);
+                }
+            }
+            Relief::Ridges { branches, half_width, bend, passes } => {
+                for way in self.divides(branches) {
+                    let course = self.river_course(way, bend, rng);
+                    // Lebarnya berubah-ubah, supaya tidak terlihat seperti sungai kering.
+                    let mut slopes = Vec::with_capacity(course.len());
+                    for (step, point) in course.iter().enumerate() {
+                        if step % 3 == 0 {
+                            slopes.push((*point, half_width - 1 + rng.below(4).cast_signed()));
+                        }
+                    }
+                    self.flood(slopes.into_iter(), Terrain::Mountain, &[ground]);
+                    for pass in passes {
+                        let gap = Self::stretch(&course, pass, self.side / 2).iter();
+                        self.flood(gap.map(|point| (*point, half_width + 3)), ground, &[Terrain::Mountain]);
+                    }
                 }
             }
         }
@@ -258,9 +306,10 @@ impl<'a> Builder<'a> {
     }
 
     /// Mengubah medan di dalam lingkaran-lingkaran ini, lalu menyalinnya untuk semua putaran. Hanya petak
-    /// dengan medan di `over` yang berubah, dan air tidak pernah terlalu dekat dengan Balai Kota.
+    /// dengan medan di `over` yang berubah. Air dan gunung tidak pernah terlalu dekat dengan Balai Kota.
     fn flood(&mut self, discs: impl Iterator<Item = ((i32, i32), i32)>, terrain: Terrain, over: &[Terrain]) {
-        let dry = terrain == Terrain::Grass;
+        let home = self.kind.home.is_some_and(|(home, _)| home == terrain);
+        let dry = home || terrain == Terrain::Grass || terrain == self.kind.ground;
         for (center, radius) in discs {
             for dy in -radius..=radius {
                 let half = (radius * radius - dy * dy).unsigned_abs().isqrt().cast_signed();
@@ -311,8 +360,12 @@ impl<'a> Builder<'a> {
     }
 
     /// Medan tempat satu deposit bisa berada.
-    const fn bed_of(deposit: Deposit) -> &'static [Terrain] {
-        if matches!(deposit, Deposit::Fish) { &[Terrain::Shallow, Terrain::Deep] } else { &[Terrain::Grass] }
+    fn bed_of(&self, deposit: Deposit) -> [Terrain; 2] {
+        if deposit == Deposit::Fish {
+            [Terrain::Shallow, Terrain::Deep]
+        } else {
+            [self.kind.ground, self.kind.home.map_or(self.kind.ground, |(terrain, _)| terrain)]
+        }
     }
 
     /// Gumpalan `count` petak yang tumbuh acak dari `center` di petak yang diterima `fits`.
@@ -359,7 +412,7 @@ impl<'a> Builder<'a> {
                 let clear = |cell: (i32, i32)| {
                     let near_town = (home.0 - 2..home.0 + self.town + 2).contains(&cell.0)
                         && (home.1 - 2..home.1 + self.town + 2).contains(&cell.1);
-                    self.is_vacant(cell, Self::bed_of(cluster.deposit)) && !near_town
+                    self.is_vacant(cell, &self.bed_of(cluster.deposit)) && !near_town
                 };
                 let center = Self::nearest_fit(at, &clear);
                 let cells =
@@ -387,9 +440,10 @@ impl<'a> Builder<'a> {
         // Daratan baru di laut menjadi pulau kecil. Letaknya harus di laut dalam, jadi tidak pernah
         // menyambung ke daratan lain.
         let bed = match neutral {
-            Neutral::Deposit { deposit, .. } => Self::bed_of(*deposit),
-            Neutral::Ground { terrain: Terrain::Grass, .. } => &[Terrain::Deep],
-            Neutral::Ground { .. } => &[Terrain::Grass],
+            Neutral::Deposit { on: Some(terrain), .. } => [*terrain; 2],
+            Neutral::Deposit { deposit, .. } => self.bed_of(*deposit),
+            Neutral::Ground { terrain: Terrain::Grass, .. } if self.kind.is_overseas() => [Terrain::Deep; 2],
+            Neutral::Ground { .. } => [self.kind.ground; 2],
         };
         let copies = self.turns.len() as i32;
         for _ in 0..(per_10k * self.side * self.side / 10_000 / copies).max(1) {
@@ -397,25 +451,38 @@ impl<'a> Builder<'a> {
             let draw = |rng: &mut Pcg32| (rng.below(side).cast_signed(), rng.below(side).cast_signed());
             let mut center = draw(rng);
             let count = low + rng.below(u32::from(high.max(low) - low) + 1) as u16;
-            let far = |cell: (i32, i32)| self.is_vacant(cell, bed) && self.town_distance(cell) > clear * clear;
-            // Perairan bisa sempit, jadi titiknya dicari sampai kena.
-            let tries = if matches!(neutral, Neutral::Deposit { deposit: Deposit::Fish, .. }) { 60 } else { 0 };
+            let far = |cell: (i32, i32)| self.is_vacant(cell, &bed) && self.town_distance(cell) > clear * clear;
+            // Perairan dan gunung bisa sempit, jadi titiknya dicari sampai kena.
+            let narrow = matches!(
+                neutral,
+                Neutral::Deposit { deposit: Deposit::Fish, .. } | Neutral::Deposit { on: Some(_), .. }
+            );
+            let tries = if narrow { 60 } else { 0 };
             for _ in 0..tries {
                 if far(center) {
                     break;
                 }
                 center = draw(rng);
             }
-            let cells = Self::blob(center, count.into(), rng, far);
+            let mut cells = Self::blob(center, count.into(), rng, far);
+            // Yang paling dekat ke tengah gugusan dulu, untuk isi tengahnya.
+            let inner = match neutral {
+                Neutral::Ground { core: Some((terrain, percent)), .. } => {
+                    cells.sort_by_key(|(x, y)| ((x - center.0).pow(2) + (y - center.1).pow(2), *y, *x));
+                    Some((*terrain, cells.len() * *percent as usize / 100))
+                }
+                _ => None,
+            };
             for turn in self.turns {
-                for cell in &cells {
+                for (index, cell) in cells.iter().enumerate() {
                     let (x, y) = rotate(*cell, *turn, self.side, 1);
                     match neutral {
                         Neutral::Deposit { deposit, .. } => self.put_deposit((x, y), *deposit),
                         Neutral::Ground { terrain, .. } => {
+                            let terrain = inner.filter(|(_, count)| index < *count).map_or(*terrain, |(core, _)| core);
                             if let Some(cell) = self.map.cell(x, y).filter(|cell| self.map.deposit_at(*cell).is_none())
                             {
-                                self.map.set_terrain(cell, *terrain);
+                                self.map.set_terrain(cell, terrain);
                             }
                         }
                     }

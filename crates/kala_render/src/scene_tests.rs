@@ -1,5 +1,5 @@
 use super::*;
-use kala_data::{BuildingKind, BuildingView, GameData, SnapshotHeader, SnapshotWriter};
+use kala_data::{BuildingKind, BuildingView, Deposit, GameData, SnapshotHeader, SnapshotWriter, Terrain};
 
 fn looks() -> Looks {
     let data = GameData::shipped();
@@ -357,4 +357,42 @@ fn tmp_10_paratroopers_float_down() {
     stage.draw(0.0, 0.9);
     assert!(stage.frame.models[chute].is_empty());
     assert_eq!(stage.list()[1], 0.0);
+}
+
+/// Pohonnya mengikuti iklim peta: palem di gurun, pinus bersalju di utara.
+#[test]
+fn peta_2_trees_follow_the_climate() {
+    let mut stage = Stage::new();
+    let props = stage.scene.looks.props;
+    let mut deposits = vec![0; 128 * 128];
+    deposits[20 * 128 + 20] = Deposit::Forest as u8 + 1;
+    for (terrain, tree) in [(Terrain::Desert, props.palm), (Terrain::Snow, props.snowy)] {
+        let mut land = vec![terrain as u8; 128 * 128];
+        land[20 * 128 + 20] = Terrain::Forest as u8;
+        stage.ground = Ground::new(&stage.scene.looks, 128, &land, &deposits);
+        stage.draw(0.0, 0.0);
+        assert_eq!(stage.frame.models[tree].len(), INSTANCE_FLOATS, "{terrain:?}");
+        assert!(props.trees.iter().all(|model| stage.frame.models[*model].is_empty()));
+    }
+}
+
+#[test]
+fn seni_8_buildings_hide_the_rocks_under_them() {
+    let mut stage = Stage::new();
+    stage.ground = Ground::new(&stage.scene.looks, 128, &[Terrain::Mountain as u8; 128 * 128], &[0; 128 * 128]);
+    let props = stage.scene.looks.props;
+    let under = |stage: &Stage| {
+        let rocks = [props.rock, props.crag].into_iter().flat_map(|model| {
+            stage.frame.models[model].chunks(INSTANCE_FLOATS).map(|item| [item[0], item[2]]).collect::<Vec<_>>()
+        });
+        rocks.filter(|[x, y]| (18.0..22.0).contains(x) && (18.0..22.0).contains(y)).count()
+    };
+    stage.send(0.0, &[], &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert!(under(&stage) > 0);
+    let town =
+        BuildingView { x: 18, y: 18, kind: BuildingKind::TownCenter as u8, built: 255, ..BuildingView::default() };
+    stage.send(100.0, &[], &[town], &[]);
+    stage.draw(100.0, 0.016);
+    assert_eq!(under(&stage), 0);
 }
