@@ -2,6 +2,12 @@
 import { button, find, make, write } from './dom';
 import { language, number, setLanguage, text } from './i18n';
 
+export interface KindChoice {
+  readonly id: string;
+  /** Lawan hanya bisa dicapai dengan kapal. */
+  readonly overseas: boolean;
+}
+
 export interface MapChoice {
   id: string;
   size: number;
@@ -78,7 +84,7 @@ export class Menu {
   constructor(
     private readonly maps: readonly MapChoice[],
     /** Nama semua jenis peta. */
-    private readonly kinds: readonly string[],
+    private readonly kinds: readonly KindChoice[],
     /** Kunci teks semua zaman, urut dari zaman 1. */
     private readonly ages: readonly string[],
     private readonly actions: {
@@ -212,7 +218,7 @@ export class Menu {
         (by) => this.change({ ages: [from, to + by] }),
       ),
     );
-    const kinds = this.kinds.map((id, index) => {
+    const kinds = this.kinds.map(({ id }, index) => {
       const element = button(
         'option tall', () => this.change({ kind: index }),
         make('strong', '', text(`kind-${id}`)),

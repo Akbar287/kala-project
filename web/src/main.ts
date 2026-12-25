@@ -10,7 +10,7 @@ import { clock, language, setLanguage, text } from './i18n';
 import { Icons } from './icons';
 import { attachInput, type Controls } from './input';
 import { Match } from './match';
-import { type Choice, Menu, Notice, StatsLine } from './menu';
+import { type Choice, type KindChoice, Menu, Notice, StatsLine } from './menu';
 import { type Assets, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
@@ -77,8 +77,7 @@ class App {
   /** Pertandingan bot yang berjalan di belakang menu. */
   private backdrop: Session | undefined;
   private setup: Setup | undefined;
-  /** Nama semua jenis peta. */
-  readonly kinds: readonly string[];
+  readonly kinds: readonly KindChoice[];
   private readonly moveCamera: (elapsed: number) => void;
   onFrame: ((frameMs: number, drawMs: number) => void) | undefined;
   /** Berubah tiap kali layar berganti, supaya pemuatan yang terlambat tidak menimpa yang baru. */
@@ -108,7 +107,10 @@ class App {
       const [id = '', size, players] = line.split(':');
       return { id, size: Number(size), players: Number(players) };
     });
-    this.kinds = kind_choices(new Uint8Array(assets.data));
+    this.kinds = kind_choices(new Uint8Array(assets.data)).map((line) => {
+      const [id = '', overseas] = line.split(':');
+      return { id, overseas: overseas === '1' };
+    });
     this.menu = new Menu(maps, this.kinds, age_choices(new Uint8Array(assets.data)), {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
@@ -179,7 +181,8 @@ class App {
       const session = await this.open(setup, Math.max(1, setting('speed', 1, 50)), setting('skip', 0, 60_000));
       if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
-      this.hud.reset(setup.type === 'match');
+      const overseas = 'kind' in setup && (this.kinds[setup.kind]?.overseas ?? false);
+      this.hud.reset(setup.type === 'match', overseas);
       this.hud.visible = setup.type === 'match' || setup.type === 'watch';
       const match = new Match(session, this.hud, this.world);
       match.onMenu = () => this.openPause();

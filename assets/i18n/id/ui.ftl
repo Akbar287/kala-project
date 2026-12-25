@@ -174,4 +174,6 @@ guide-gather-touch = Ketuk pekerja, lalu ketuk bangunan tempat mereka bekerja.
 guide-build = Bangun Pondok Pemburu dekat hewan dan Kamp Kayu dekat hutan.
 guide-train = Pilih Balai Kota untuk melatih pekerja dan naik zaman.
 guide-fight = Bangun Barak, latih infanteri, lalu rebut Balai Kota lawan.
+guide-sail = Lawan ada di pulau lain. Bangun Dermaga di pantai dan latih Kapal Angkut. Klik kanan kapal itu untuk naik, lalu klik kanan pulau tujuan.
+guide-sail-touch = Lawan ada di pulau lain. Bangun Dermaga di pantai dan latih Kapal Angkut. Ketuk kapal itu untuk naik, lalu ketuk pulau tujuan.
 guide-close = Mengerti

@@ -184,6 +184,48 @@ fn eko_4_transport_carries_soldiers_across_the_sea() {
 }
 
 #[test]
+fn eko_4_everyone_boards_a_ship_that_lies_behind_its_dock() {
+    for (x, y) in [(41, 31), (40, 29), (41, 34), (44, 32)] {
+        let mut game = strait();
+        harbour_town(&mut game);
+        // Dermaga menutup pantai di depan kapal, seperti kapal yang baru selesai dibuat.
+        game.place(0, BuildingKind::Dock, 37, 30);
+        let ship = unit(&mut game, "transport-ship", 0, x, y);
+        let men: Vec<EntityId> =
+            (0..12).map(|index| unit(&mut game, "worker", 0, 33 + index % 3, 30 + index / 3)).collect();
+        game.order(0, Command::Board { units: men, into: ship, queued: false });
+        game.run(20);
+        assert_eq!(game.world.guests_of(ship).len(), 12, "kapal di {x}, {y}, sekarang {:?}", at(&game, ship));
+    }
+}
+
+/// Satu petak daratan menjorok ke laut, terkurung dermaga.
+fn walled_in_harbour() -> (Game, EntityId) {
+    let mut game = strait();
+    harbour_town(&mut game);
+    sea(&mut game, 40, 29, Terrain::Grass);
+    game.place(0, BuildingKind::Dock, 37, 30);
+    let ship = unit(&mut game, "transport-ship", 0, 41, 30);
+    (game, ship)
+}
+
+#[test]
+fn eko_4_nobody_waits_at_a_beach_that_cannot_be_reached() {
+    let (mut game, ship) = walled_in_harbour();
+    let men: Vec<EntityId> =
+        (0..12).map(|index| unit(&mut game, "worker", 0, 33 + index % 3, 30 + index / 3)).collect();
+    // Menutup jalan lewat utara, jadi petak yang menjorok itu tidak punya jalan masuk.
+    game.place(0, BuildingKind::House, 38, 28);
+    game.order(0, Command::Board { units: men, into: ship, queued: false });
+    game.run(25);
+    assert_eq!(game.world.guests_of(ship).len(), 12);
+    // Turunnya juga di tempat yang lapang, bukan satu orang di petak yang terkurung.
+    game.order(0, Command::Unload { from: vec![ship], x: -1, y: -1 });
+    game.run(2);
+    assert!(game.world.guests_of(ship).is_empty());
+}
+
+#[test]
 fn eko_4_moving_a_loaded_transport_onto_land_unloads_it() {
     let mut game = strait();
     let ship = unit(&mut game, "transport-ship", 0, 40, 50);

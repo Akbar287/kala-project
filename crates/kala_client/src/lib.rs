@@ -262,11 +262,11 @@ pub fn age_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     Ok(data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id)).collect())
 }
 
-/// Nama jenis peta (`PETA-2`), urut seperti di data.
+/// Jenis peta (`PETA-2`), urut seperti di data: namanya, lalu 1 kalau lawannya di seberang laut.
 #[wasm_bindgen]
 pub fn kind_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     let data = GameData::decode(data)?;
-    Ok(data.map_kinds.into_iter().map(|kind| kind.id).collect())
+    Ok(data.map_kinds.iter().map(|kind| format!("{}:{}", kind.id, u8::from(kind.is_overseas()))).collect())
 }
 
 /// Pilihan ukuran peta (`PETA-1`): nama, sisi, dan jumlah pemain, dipisah titik dua.

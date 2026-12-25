@@ -90,6 +90,7 @@ export class Hud {
   private modeKey: [string, string] | undefined;
   private refusal: ReturnType<typeof setTimeout> | undefined;
   private guideSeen = false;
+  private overseas = false;
   private lastAttack = 0;
 
   constructor(
@@ -155,7 +156,7 @@ export class Hud {
   }
 
   /** Kembali ke keadaan awal untuk pertandingan baru. */
-  reset(guided: boolean): void {
+  reset(guided: boolean, overseas: boolean): void {
     this.panel = undefined;
     this.page = 0;
     this.infoShown = '';
@@ -164,7 +165,21 @@ export class Hud {
     this.news.replaceChildren();
     this.setMode();
     this.setGroups([]);
+    this.overseas = overseas;
+    this.showGuide();
     this.guide.hidden = this.guideSeen || !guided;
+  }
+
+  private showGuide(): void {
+    const either = (mouse: string, touch: string): string => (this.touch.matches ? touch : mouse);
+    const steps = [either('guide-gather', 'guide-gather-touch'), 'guide-build', 'guide-train', 'guide-fight'];
+    if (this.overseas) steps.push(either('guide-sail', 'guide-sail-touch'));
+    const close = button('primary', () => {
+      this.guideSeen = true;
+      this.guide.hidden = true;
+    }, text('guide-close'));
+    const list = make('ol', '', ...steps.map((step) => make('li', '', text(step))));
+    this.guide.replaceChildren(make('h2', '', text('guide-title')), list, close);
   }
 
   setPaused(paused: boolean): void {
@@ -449,13 +464,7 @@ export class Hud {
     write(this.menuButton, text('bar-menu'));
     this.setPaused(this.root.classList.contains('paused'));
     this.minimap.root.setAttribute('aria-label', text('minimap-label'));
-    const steps = [this.touch.matches ? 'guide-gather-touch' : 'guide-gather', 'guide-build', 'guide-train', 'guide-fight'];
-    const close = button('primary', () => {
-      this.guideSeen = true;
-      this.guide.hidden = true;
-    }, text('guide-close'));
-    const list = make('ol', '', ...steps.map((step) => make('li', '', text(step))));
-    this.guide.replaceChildren(make('h2', '', text('guide-title')), list, close);
+    this.showGuide();
     this.infoShown = '';
     delete this.rivals.dataset.shown;
     this.showBanner();

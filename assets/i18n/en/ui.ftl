@@ -177,4 +177,6 @@ guide-gather-touch = Tap workers, then tap the building where they should work.
 guide-build = Build a Hunters' Lodge near game and a Lumber Camp near a forest.
 guide-train = Select the Town Center to train workers and advance to the next age.
 guide-fight = Build a Barracks, train infantry, then capture the rival Town Center.
+guide-sail = Your rival is on another island. Build a Dock on the shore and train a Transport Ship. Right-click the ship to board, then right-click the island to land on.
+guide-sail-touch = Your rival is on another island. Build a Dock on the shore and train a Transport Ship. Tap the ship to board, then tap the island to land on.
 guide-close = Got it

@@ -5,12 +5,21 @@
 
 use crate::avoid::length;
 use crate::lane::NO_REGION;
-use crate::units::{NONE, Step, Task};
+use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
 use kala_data::{EntityId, Hold, TILE, Travel};
 
 /// Jarak dari tepi yang cukup untuk masuk.
 const DOOR: i32 = 2 * TILE;
+
+/// Tempat kapal bertemu penumpangnya.
+#[derive(Clone, Copy)]
+struct Pier {
+    /// Petak daratan tempat penumpang menunggu.
+    shore: u32,
+    /// Petak air tempat kapalnya merapat, kalau ia perlu bergeser.
+    berth: Option<u32>,
+}
 
 impl World {
     /// Daya muat satu bangunan yang sudah jadi atau satu kendaraan.
@@ -55,28 +64,72 @@ impl World {
             return;
         }
         let Some(shape) = self.shape(into.0) else { return };
-        let mut meeting = None;
+        let ship = self.units.row(into).filter(|ship| self.travel_of(*ship).is_water());
+        let mut pier: Option<(u16, Pier)> = None;
         for &row in rows {
             if !self.fits(row, into) {
                 continue;
             }
-            let here = (self.units.x[row], self.units.y[row]);
-            let door = shape.nearest_point(here);
-            let goal = self.map.cell_at(door.0, door.1);
-            let goal = goal.and_then(|cell| self.open_cell_near(Travel::Land, self.region_of(row), cell, here));
+            let region = self.region_of(row);
+            let (goal, near) = if let Some(ship) = ship {
+                // Penumpang dari pulau yang sama bertemu kapal di satu pantai.
+                if pier.is_none_or(|(at, _)| at != region) {
+                    let Some(found) = self.pier(ship, row) else { continue };
+                    if let (None, Some(berth)) = (pier, found.berth) {
+                        self.order_move(&[ship], self.map.cell_center(berth), Task::Move, true);
+                    }
+                    pier = Some((region, found));
+                }
+                (pier.map(|(_, pier)| pier.shore), TILE)
+            } else {
+                let here = (self.units.x[row], self.units.y[row]);
+                let door = shape.nearest_point(here);
+                let cell = self.map.cell_at(door.0, door.1);
+                (cell.and_then(|cell| self.open_cell_near(Travel::Land, region, cell, here)), 3 * TILE)
+            };
             let Some(goal) = goal else { continue };
             let slot = self.map.cell_center(goal);
-            self.give(row, Step { task: Task::Board, site: into.0, goal, slot, near: 3 * TILE }, queued);
-            meeting = meeting.or(Some(slot));
+            self.give(row, Step { task: Task::Board, site: into.0, goal, slot, near }, queued);
         }
-        // Kapal yang menganggur datang menjemput kalau pantainya terlalu jauh.
-        let ship = self.units.row(into).filter(|ship| self.units.task[*ship] == Task::Idle && !queued);
-        if let Some((ship, meeting)) = ship.zip(meeting)
-            && self.travel_of(ship).is_water()
-            && shape.distance(meeting) > self.doorway(into)
-        {
-            self.order_move(&[ship], meeting, Task::Move, false);
+    }
+
+    /// Pantai tempat penumpang bisa naik ke satu kapal: tempat merapat yang paling dekat dengan kapalnya
+    /// dan bersebelahan dengan daratan yang bisa dicapai penumpang, jadi bukan yang tertutup dermaga.
+    fn pier(&mut self, ship: usize, walker: usize) -> Option<Pier> {
+        let (region, waters) = (self.region_of(walker), self.region_of(ship));
+        let (sea, land) = (self.map.lane(self.travel_of(ship)), self.map.lane(Travel::Land));
+        let from = land.cell_at(self.units.x[walker], self.units.y[walker])?;
+        // Kapal yang sedang berlayar menjemput setelah sampai di tujuannya.
+        let moored = self.units.task[ship] == Task::Idle;
+        let end = if moored { NO_GOAL } else { self.units.goal[ship] };
+        let here = if end == NO_GOAL { sea.cell_at(self.units.x[ship], self.units.y[ship])? } else { end };
+        let apart = |a: u32, b: u32| {
+            let ((ax, ay), (bx, by)) = (sea.cell_xy(a), sea.cell_xy(b));
+            (ax - bx).pow(2) + (ay - by).pow(2)
+        };
+        // Satu petak lebih dekat dari jarak naik, supaya kapal yang sedikit terdorong tetap terjangkau.
+        let reach = (self.tables.data.rules.naval.landing_reach - 1).max(1);
+        let coast = land.nearest_in(region, here)?;
+        let mut closed = Vec::new();
+        for center in [here, sea.nearest_in(waters, coast)?] {
+            let mut berths: Vec<u32> = sea.disc(sea.cell_xy(center), 12).collect();
+            berths.retain(|cell| sea.is_free(*cell) && sea.region(*cell) == waters);
+            berths.sort_unstable_by_key(|cell| (apart(*cell, here), *cell));
+            for berth in berths {
+                let mut shores: Vec<u32> = land.disc(land.cell_xy(berth), reach).collect();
+                shores.retain(|cell| land.is_free(*cell) && land.region(*cell) == region && !closed.contains(cell));
+                shores.sort_unstable_by_key(|cell| (apart(*cell, berth), *cell));
+                for shore in shores {
+                    let flow = &mut self.flow[Travel::Land as usize];
+                    let field = flow.ensure(land, shore);
+                    if flow.walk_cost(field, land, from).is_some() {
+                        return Some(Pier { shore, berth: (berth != here).then_some(berth) });
+                    }
+                    closed.push(shore);
+                }
+            }
         }
+        Some(Pier { shore: coast, berth: None })
     }
 
     /// Jarak dari tepi yang cukup untuk naik. Ke kapal lebih jauh, karena harus lewat air dangkal.
@@ -189,10 +242,31 @@ impl World {
 
     /// Menaruh unit di petak bebas sekitar satu titik. Yang tidak kebagian tempat tetap di dalam.
     pub(crate) fn set_down(&mut self, rows: &[usize], (x, y): (i32, i32)) {
-        let start = self.map.cell_at(x, y).and_then(|cell| self.map.nearest_free(cell));
-        let Some(start) = start.filter(|_| !rows.is_empty()) else { return };
+        let Some(center) = self.map.cell_at(x, y).filter(|_| !rows.is_empty()) else { return };
+        let Some(nearest) = self.map.nearest_free(center) else { return };
         let mut cells = std::mem::take(&mut self.cells);
-        self.flow[Travel::Land as usize].nearest_cells(&self.map, start, rows.len(), &mut cells);
+        let flow = &mut self.flow[Travel::Land as usize];
+        flow.nearest_cells(&self.map, nearest, rows.len(), &mut cells);
+        if cells.len() < rows.len() {
+            // Petak terdekat bisa terkurung, misalnya di antara dermaga dan air. Cari yang lapang.
+            let reach = self.tables.data.rules.naval.landing_reach;
+            let mut others: Vec<u32> = self.map.disc(self.map.cell_xy(center), reach).collect();
+            others.retain(|cell| self.map.is_free(*cell) && !cells.contains(cell));
+            others.sort_by_key(|cell| {
+                let (at_x, at_y) = self.map.cell_center(*cell);
+                (length(at_x - x, at_y - y), *cell)
+            });
+            let mut wide = Vec::new();
+            for other in others {
+                flow.nearest_cells(&self.map, other, rows.len(), &mut wide);
+                if wide.len() > cells.len() {
+                    std::mem::swap(&mut cells, &mut wide);
+                }
+                if cells.len() >= rows.len() {
+                    break;
+                }
+            }
+        }
         for (&row, &cell) in rows.iter().zip(&cells) {
             (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
             (self.units.inside[row], self.units.ride[row]) = (NONE, 0);

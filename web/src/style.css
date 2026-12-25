@@ -758,6 +758,7 @@ button:disabled {
 
 .option.tall {
   display: grid;
+  align-content: start;
   gap: 0.1rem;
   text-align: left;
 }
