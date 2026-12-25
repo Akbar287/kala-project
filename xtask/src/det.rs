@@ -119,8 +119,10 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
     let duel = Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: FULL };
     let four = Scenario::Match { seed: 2, size: 1, kind: 0, players: 4, ages: FULL };
     let late = Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, GameData::AGES] };
-    let islands = data.map_kinds.iter().position(|kind| kind.id == "islands").expect("peta kepulauan ada") as u8;
-    let sea = Scenario::Match { seed: 5, size: 0, kind: islands, players: 2, ages: FULL };
+    let kind = |id: &str| data.map_kinds.iter().position(|kind| kind.id == id).expect("jenis peta ada") as u8;
+    let sea = Scenario::Match { seed: 5, size: 0, kind: kind("islands"), players: 2, ages: FULL };
+    // Dipilih karena kedua pemainnya sampai zaman 10.
+    let whole = Scenario::Match { seed: 2010, size: 0, kind: kind("great-river"), players: 2, ages: FULL };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 
@@ -129,6 +131,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         matches::record(data, "m1_four_bots", four, 6000),
         matches::record(data, "m2_late_ages", late, u32::MAX),
         matches::record(data, "m2_islands", sea, u32::MAX),
+        matches::record(data, "m2_ten_ages", whole, u32::MAX),
         replay("m1_battle", battle, 1200, Vec::new()),
         replay("m2_combined", combined, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),
