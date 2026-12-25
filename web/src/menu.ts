@@ -19,6 +19,9 @@ export interface EndFacts {
   resigned: boolean;
   duration: string;
   age: string;
+  byScore: boolean;
+  /** Skor semua pemain (`PETA-9`). */
+  scores: number[];
 }
 
 const MAX_RIVALS = 7;
@@ -212,6 +215,12 @@ export class Menu {
     );
   }
 
+  private endReason({ won, resigned, byScore }: EndFacts): string {
+    if (resigned) return 'end-resigned-about';
+    if (byScore) return won ? 'end-won-score' : 'end-lost-score';
+    return won ? 'end-won-about' : 'end-lost-about';
+  }
+
   private drawEnd(): void {
     const facts = this.endFacts;
     if (!facts) return;
@@ -220,13 +229,15 @@ export class Menu {
         this.closeEnd();
         run();
       }, text(key));
-    const line = (key: string, value: string): HTMLElement =>
-      make('div', '', make('dt', '', text(key)), make('dd', '', value));
+    const line2 = (name: string, value: string): HTMLElement =>
+      make('div', '', make('dt', '', name), make('dd', '', value));
+    const line = (key: string, value: string): HTMLElement => line2(text(key), value);
+    const scores = facts.scores.map((score, player) => line2(text('end-score', { player: player + 1 }), number(score)));
     this.end.classList.toggle('won', facts.won);
     this.end.replaceChildren(
       make('h2', '', text(facts.won ? 'end-won' : 'end-lost')),
-      make('p', '', text(facts.won ? 'end-won-about' : facts.resigned ? 'end-resigned-about' : 'end-lost-about')),
-      make('dl', 'facts', line('end-duration', facts.duration), line('end-age', text(facts.age))),
+      make('p', '', text(this.endReason(facts))),
+      make('dl', 'facts', line('end-duration', facts.duration), line('end-age', text(facts.age)), ...scores),
       act('primary', 'end-again', () => this.actions.again()),
       make(
         'div', 'foot',

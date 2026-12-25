@@ -98,7 +98,7 @@ staff: [number, number] | null,
  */
 output: Amount | null, queue: Array<QueueItem>, };
 
-export type PlayerLine = { age: number, defeated: boolean, };
+export type PlayerLine = { age: number, score: number, defeated: boolean, };
 
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**
@@ -112,7 +112,15 @@ advancing: number | null, players: Array<PlayerLine>, selection: Selection | nul
 /**
  * Pemenang kalau pertandingan sudah selesai.
  */
-winner: number | null, };
+winner: number | null, 
+/**
+ * Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
+ */
+by_score: boolean, 
+/**
+ * Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
+ */
+time_left: number | null, };
 
 export type ToWorker = { "type": "start", data: Buffer, setup: Setup, speed: number, skip: number, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, target: number, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 

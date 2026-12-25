@@ -4,13 +4,13 @@ use crate::assets;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
 use kala_data::{Checkpoint, GameData, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
-use kala_sim::{CHECKPOINT_EVERY, Event, World};
+use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 const MINUTE: u32 = 60 * TICKS_PER_SECOND;
-/// Laga yang belum selesai setelah ini dihitung tanpa pemenang. Batas yang sama dengan `PETA-9`.
-const LIMIT_MINUTES: u32 = 75;
+/// Pengaman saja. Skor sudah menentukan pemenang di menit 75 (`PETA-9`).
+const LIMIT_MINUTES: u32 = 80;
 
 #[derive(Debug, Clone, Copy)]
 struct Options {
@@ -25,6 +25,7 @@ struct Options {
 struct Outcome {
     seed: u64,
     winner: Option<u8>,
+    by_score: bool,
     ticks: u32,
     ages: Vec<[Option<u32>; 2]>,
     trace: String,
@@ -130,7 +131,8 @@ fn play(data: &GameData, seed: u64, options: &Options) -> Outcome {
         }
     }
     let think = think / f64::from(world.tick().max(1)) / f64::from(count);
-    Outcome { seed, winner: world.winner(), ticks: world.tick(), ages, trace, think }
+    let by_score = world.ending() == Some(Ending::Score);
+    Outcome { seed, winner: world.winner(), by_score, ticks: world.tick(), ages, trace, think }
 }
 
 fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
@@ -139,8 +141,9 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
         outcomes.iter().for_each(|outcome| print!("{}", outcome.trace));
     }
     let finished: Vec<&Outcome> = outcomes.iter().filter(|outcome| outcome.winner.is_some()).collect();
+    let by_score = finished.iter().filter(|outcome| outcome.by_score).count();
     println!("{} laga, {} pemain, {:.0} detik", outcomes.len(), options.players, seconds);
-    println!("  selesai dengan pemenang: {} dari {}", finished.len(), outcomes.len());
+    println!("  selesai dengan pemenang: {} dari {}, {by_score} lewat skor", finished.len(), outcomes.len());
     for player in 0..options.players {
         let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();
         println!("  pemain {} menang {wins} kali", player + 1);

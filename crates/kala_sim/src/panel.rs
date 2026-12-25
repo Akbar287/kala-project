@@ -3,7 +3,7 @@
 
 use crate::buildings::{Job, JobKind};
 use crate::units::Task;
-use crate::world::{Event, World};
+use crate::world::{Ending, Event, World};
 use kala_data::{
     Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Formation, Group, Panel, PlayerLine, PointMode,
     QueueItem, Resource, ResourceLine, Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
@@ -14,6 +14,8 @@ const PAGE_ECONOMY: u8 = 1;
 const PAGE_MILITARY: u8 = 2;
 /// Jumlah yang ditukar sekali tekan di Pasar.
 const TRADE_AMOUNT: u16 = 100;
+/// Hitung mundur `PETA-9` tampil selama sekian detik terakhir.
+const LAST_CALL: i32 = 600;
 
 impl World {
     #[must_use]
@@ -59,7 +61,12 @@ impl World {
             players: self
                 .players
                 .iter()
-                .map(|player| PlayerLine { age: player.age, defeated: player.defeated })
+                .zip(0..)
+                .map(|(state, player)| PlayerLine {
+                    age: state.age,
+                    score: self.score(player),
+                    defeated: state.defeated,
+                })
                 .collect(),
             selection: if units.is_empty() {
                 building.map(|row| self.describe_building(player, row))
@@ -68,6 +75,8 @@ impl World {
             },
             buttons: buttons.list,
             winner: self.winner,
+            by_score: self.ending == Some(Ending::Score),
+            time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && self.winner.is_none()),
         }
     }
 
@@ -112,7 +121,16 @@ impl World {
                 _ => return None,
             })
         });
-        alerts.collect()
+        let last_call = self.tick.is_multiple_of(TICKS_PER_SECOND)
+            && self.winner.is_none()
+            && self.seconds_left().is_some_and(|left| left == LAST_CALL || left == 60);
+        alerts.chain(last_call.then(|| alert("alert-last-call"))).collect()
+    }
+
+    /// Sisa detik sampai skor menentukan pemenang.
+    fn seconds_left(&self) -> Option<i32> {
+        let left = self.deadline().saturating_sub(self.tick) / TICKS_PER_SECOND;
+        self.contest.then_some(left.cast_signed())
     }
 
     fn job_percent(&self, row: usize, job: &Job) -> i32 {

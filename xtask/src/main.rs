@@ -31,6 +31,7 @@ Pakai: cargo xtask <perintah>
   match             laga bot tanpa layar
     --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --verbose
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
+  types             menulis ulang tipe pesan, data, dan paket seni untuk web/
   build             build rilis ke dist/";
 
 fn main() -> ExitCode {
@@ -47,6 +48,7 @@ fn main() -> ExitCode {
         ["match", ref options @ ..] => matches::run(options),
         ["match-run", ref options @ ..] => matches::play_all(options),
         ["art"] => assets::art(),
+        ["types"] => assets::write_generated(),
         ["data"] => data::run(),
         ["bench"] => bench::run(),
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.

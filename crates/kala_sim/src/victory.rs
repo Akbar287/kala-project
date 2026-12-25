@@ -1,8 +1,8 @@
-//! Merebut kota dan menentukan pemenang (`EKO-19`, `PETA-5`).
+//! Merebut kota dan menentukan pemenang (`EKO-19`, `PETA-5`, `PETA-9`).
 
 use crate::avoid::length;
 use crate::units::NONE;
-use crate::world::{Event, World};
+use crate::world::{Ending, Event, World};
 use kala_data::{Resource, TICKS_PER_SECOND, TILE, UnitClass};
 
 const NOBODY: u8 = u8::MAX;
@@ -111,15 +111,50 @@ impl World {
         self.events.push(Event::Defeated { player });
     }
 
-    /// Langkah 10 §12.4: yang terakhir bertahan menang (`PETA-5`).
+    /// Skor pemain sekarang: kota, zaman, dan nilai semua yang masih berdiri (`PETA-9`).
+    #[must_use]
+    pub fn score(&self, player: u8) -> i32 {
+        let state = &self.players[usize::from(player)];
+        if state.defeated {
+            return 0;
+        }
+        let rules = &self.tables.data.rules.score;
+        let army = self.units.rows().filter(|row| self.units.owner[*row] == player).map(|row| {
+            let kind = &self.tables.kinds[usize::from(self.units.kind[row])];
+            i64::from(kind.value) * i64::from(self.tables.data.age(kind.age).unit_cost) / 1000
+        });
+        let standing = |row: &usize| self.buildings.owner[*row] == player && self.buildings.done[*row];
+        let town = self.buildings.rows().filter(standing);
+        let town = town.map(|row| i64::from(self.tables.building(self.buildings.kind[row]).cost.total()));
+        let value = army.chain(town).sum::<i64>() / i64::from(rules.value_per_point);
+        rules.per_city * self.cities(player).count() as i32 + rules.per_age * i32::from(state.age) + value as i32
+    }
+
+    /// Tick saat skor tertinggi menang.
+    #[must_use]
+    pub const fn deadline(&self) -> u32 {
+        self.tables.data.rules.score.minutes.cast_unsigned() * 60 * TICKS_PER_SECOND
+    }
+
+    fn win(&mut self, player: u8, ending: Ending) {
+        (self.winner, self.ending) = (Some(player), Some(ending));
+        self.events.push(Event::Won { player });
+    }
+
+    /// Langkah 10 §12.4: yang terakhir bertahan menang (`PETA-5`), atau yang skornya tertinggi saat
+    /// waktu habis (`PETA-9`). Seri dimenangkan nomor pemain terkecil (`TEK-4`).
     pub(crate) fn check_victory(&mut self) {
         if !self.contest || self.winner.is_some() {
             return;
         }
         let mut standing = (0..self.players.len()).filter(|player| !self.players[*player].defeated);
         if let (Some(last), None) = (standing.next(), standing.next()) {
-            self.winner = Some(last as u8);
-            self.events.push(Event::Won { player: last as u8 });
+            self.win(last as u8, Ending::Conquest);
+        } else if self.tick >= self.deadline() {
+            let best = (0..self.player_count()).max_by_key(|player| (self.score(*player), std::cmp::Reverse(*player)));
+            if let Some(best) = best {
+                self.win(best, Ending::Score);
+            }
         }
     }
 }

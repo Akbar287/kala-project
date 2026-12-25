@@ -186,6 +186,17 @@ pub struct MarketRules {
     pub max_price: i32,
 }
 
+/// Skor saat waktu habis (`PETA-9`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ScoreRules {
+    /// Menit saat skor tertinggi menang.
+    pub minutes: i32,
+    pub per_city: i32,
+    pub per_age: i32,
+    /// Sumber daya senilai ini, dalam pasukan atau bangunan yang masih berdiri, bernilai satu poin.
+    pub value_per_point: i32,
+}
+
 /// Aturan permainan yang bukan milik satu unit atau bangunan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rules {
@@ -228,6 +239,7 @@ pub struct Rules {
     pub forest_regrow_seconds: i32,
     /// Unit di hutan hanya terlihat dari jarak ini, petak (§4.4).
     pub forest_reveal: i32,
+    pub score: ScoreRules,
 }
 
 impl Rules {
@@ -253,6 +265,10 @@ impl Rules {
             ("forest_regrow_seconds", self.forest_regrow_seconds, 1, 6_000),
             ("forest_reveal", self.forest_reveal, 1, 20),
             ("stat_bonus_max", self.stat_bonus_max, 0, 100),
+            ("score.minutes", self.score.minutes, 1, 600),
+            ("score.per_city", self.score.per_city, 0, 10_000),
+            ("score.per_age", self.score.per_age, 0, 10_000),
+            ("score.value_per_point", self.score.value_per_point, 1, 10_000),
         ] {
             in_range(item, field, value, min, max)?;
         }

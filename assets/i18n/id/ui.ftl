@@ -38,6 +38,9 @@ end-won-about = Semua kota lawan sudah jatuh ke tanganmu.
 end-lost = Kekalahan
 end-lost-about = Kota terakhirmu sudah jatuh.
 end-resigned-about = Kamu menyerah.
+end-won-score = Waktu habis dan skormu paling tinggi.
+end-lost-score = Waktu habis dan skor lawan lebih tinggi.
+end-score = Skor pemain { $player }
 end-duration = Lama pertandingan
 end-age = Zaman terakhir
 end-again = Main lagi
@@ -50,6 +53,7 @@ bar-population = Pasukan
 bar-population-about = { $count } dari { $cap } tempat pasukan terpakai. Bangun Rumah untuk menambah tempat. Pekerja tidak dihitung.
 bar-workers = Pekerja
 bar-workers-about = Kamu punya { $count } pekerja.
+bar-score = Pemain { $player }, skor { $score }
 bar-idle = Menganggur: { $count }
 bar-idle-about = Pilih pekerja yang menganggur satu per satu.
 bar-army = Semua tentara
@@ -118,6 +122,7 @@ alert-rival-advanced = Pemain { $player } memasuki { $item }
 alert-defeated = Pemain { $player } kalah
 alert-building-lost = Bangunan hancur: { $item }
 alert-attacked = Pasukanmu gugur. Klik untuk melihat.
+alert-last-call = Waktu hampir habis. Skor tertinggi akan menang.
 
 # Langkah pertama
 guide-title = Langkah pertama

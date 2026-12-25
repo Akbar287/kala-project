@@ -201,7 +201,9 @@ export class Hud {
     this.icons.show(this.ageIcon, panel.age);
     this.ageMeter.style.setProperty('--part', `${panel.advancing ?? 0}%`);
     this.ageMeter.hidden = panel.advancing === null;
-    write(this.clockText, clock(panel.tick / 10));
+    // Menjelang skor menentukan pemenang, jamnya berganti menjadi hitung mundur (`PETA-9`).
+    write(this.clockText, panel.time_left === null ? clock(panel.tick / 10) : `−${clock(panel.time_left)}`);
+    this.clockText.classList.toggle('last-call', panel.time_left !== null);
     write(this.idleButton, text('bar-idle', { count: panel.idle_workers.length }));
     this.idleButton.classList.toggle('alarm', panel.idle_workers.length > 0);
     this.showRivals(panel);
@@ -232,7 +234,7 @@ export class Hud {
     this.rivals.replaceChildren(
       ...panel.players.map((player, index) => {
         const item = make('span', player.defeated ? 'rival gone' : 'rival', flag(this.teams[index]), String(player.age));
-        item.title = text('pick-enemy', { player: index + 1 });
+        item.title = text('bar-score', { player: index + 1, score: number(player.score) });
         return item;
       }),
     );

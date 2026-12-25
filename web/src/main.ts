@@ -180,7 +180,10 @@ class App {
       match.onEnd = (won) => {
         const { panel } = match;
         const { resigned } = match;
-        this.menu.openEnd({ won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '' });
+        this.menu.openEnd({
+          won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
+          byScore: panel?.by_score ?? false, scores: panel?.players.map((player) => player.score) ?? [],
+        });
       };
       this.match = match;
       this.hud.setPaused(false);

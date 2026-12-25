@@ -243,6 +243,7 @@ pub struct Selection {
 #[cfg_attr(feature = "tooling", derive(TS))]
 pub struct PlayerLine {
     pub age: u8,
+    pub score: i32,
     pub defeated: bool,
 }
 
@@ -267,6 +268,10 @@ pub struct Panel {
     pub buttons: Vec<Button>,
     /// Pemenang kalau pertandingan sudah selesai.
     pub winner: Option<u8>,
+    /// Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
+    pub by_score: bool,
+    /// Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
+    pub time_left: Option<i32>,
 }
 
 /// Isi file TypeScript yang memuat semua pesan.

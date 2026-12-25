@@ -59,6 +59,15 @@ pub enum Event {
     },
 }
 
+/// Cara pertandingan berakhir (§8.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending {
+    /// Semua lawan kehilangan seluruh kota (`PETA-5`).
+    Conquest,
+    /// Waktu habis dan skornya tertinggi (`PETA-9`).
+    Score,
+}
+
 /// Seluruh keadaan satu pertandingan.
 #[derive(Debug, Clone)]
 pub struct World {
@@ -75,6 +84,7 @@ pub struct World {
     /// Pertandingan sungguhan: kota bisa direbut dan ada yang menang.
     pub(crate) contest: bool,
     pub(crate) winner: Option<u8>,
+    pub(crate) ending: Option<Ending>,
     pub(crate) pending: Vec<PlayerCommand>,
     pub(crate) last_hash: (u32, u64),
     pub(crate) flow: FlowCache,
@@ -170,6 +180,7 @@ impl World {
             fog: Fog::default(),
             contest: false,
             winner: None,
+            ending: None,
             pending: Vec::new(),
             last_hash: (0, 0),
             flow,
@@ -301,6 +312,11 @@ impl World {
     #[must_use]
     pub const fn winner(&self) -> Option<u8> {
         self.winner
+    }
+
+    #[must_use]
+    pub const fn ending(&self) -> Option<Ending> {
+        self.ending
     }
 
     #[must_use]

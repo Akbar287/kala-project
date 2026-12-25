@@ -41,6 +41,9 @@ end-won-about = Every rival city has fallen to you.
 end-lost = Defeat
 end-lost-about = Your last city has fallen.
 end-resigned-about = You resigned.
+end-won-score = Time is up and your score is the highest.
+end-lost-score = Time is up and a rival has a higher score.
+end-score = Player { $player } score
 end-duration = Match length
 end-age = Final age
 end-again = Play again
@@ -53,6 +56,7 @@ bar-population = Troops
 bar-population-about = { $count } of { $cap } troop places in use. Build Houses for more room. Workers do not count.
 bar-workers = Workers
 bar-workers-about = You have { $count } workers.
+bar-score = Player { $player }, score { $score }
 bar-idle = Idle: { $count }
 bar-idle-about = Select idle workers one by one.
 bar-army = Whole army
@@ -121,6 +125,7 @@ alert-rival-advanced = Player { $player } has entered the { $item }
 alert-defeated = Player { $player } has been defeated
 alert-building-lost = Building destroyed: { $item }
 alert-attacked = You are losing troops. Click to look.
+alert-last-call = Time is almost up. The highest score will win.
 
 # First steps
 guide-title = First steps

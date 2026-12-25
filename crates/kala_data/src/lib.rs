@@ -19,7 +19,7 @@ pub use command::{Command, EntityId, Formation, PlayerCommand, Stance};
 pub use data::{
     AgeDef, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError, Deposit,
     DepositDef, Effect, FieldBoost, GameData, Heal, LandUse, MapKind, MapSize, MarketRules, Matrix, Neutral, Resource,
-    Rules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass, UnitDef, UnitStats,
+    Rules, ScoreRules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass, UnitDef, UnitStats,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{
