@@ -331,11 +331,13 @@ impl World {
         }
         let waters = self.tables.building(self.buildings.kind[row]).beside.as_ref().map_or(0, |beside| beside.waters);
         let lane = self.map.lane(travel);
-        let radius = i32::from(self.buildings.size[row]) / 2 + self.tables.data.rules.naval.launch_radius;
+        let naval = &self.tables.data.rules.naval;
+        let radius = i32::from(self.buildings.size[row]) / 2 + naval.launch_radius;
         let wide = |cell: &u32| lane.is_free(*cell) && lane.area(lane.region(*cell)).cast_signed() >= waters;
         lane.disc(lane.cell_xy(start), radius).filter(wide).min_by_key(|cell| {
             let (x, y) = lane.cell_center(*cell);
-            (shape.distance((x, y)) / TILE, length(x - toward.0, y - toward.1), *cell)
+            let gap = (shape.distance((x, y)) / TILE - naval.launch_gap).abs();
+            (gap, length(x - toward.0, y - toward.1), *cell)
         })
     }
 

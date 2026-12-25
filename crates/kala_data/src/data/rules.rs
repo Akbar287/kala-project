@@ -341,6 +341,7 @@ impl Rules {
             ("gather_radius", self.gather_radius, 1, 12),
             ("naval.fish_search", self.naval.fish_search, 1, 60),
             ("naval.launch_radius", self.naval.launch_radius, 1, 30),
+            ("naval.launch_gap", self.naval.launch_gap, 0, self.naval.launch_radius),
             ("naval.shore_reach", self.naval.shore_reach, 1, 20),
             ("naval.landing_reach", self.naval.landing_reach, 1, 10),
             ("forest_reveal", self.forest_reveal, 1, 20),
@@ -442,6 +443,8 @@ pub struct NavalRules {
     pub fish_search: i32,
     /// Kapal baru muncul paling jauh sejauh ini dari tepi Dermaga.
     pub launch_radius: i32,
+    /// Jarak ini dari tepi Dermaga paling disukai, supaya kapal baru tidak tertutup atapnya.
+    pub launch_gap: i32,
     /// Pekerja membangun dan mengurus bangunan di air dari pantai sejauh ini.
     pub shore_reach: i32,
     /// Jarak naik dan turun antara kapal dan daratan.

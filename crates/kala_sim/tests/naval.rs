@@ -124,6 +124,8 @@ fn eko_1_dock_launches_ships_into_the_water() {
         // Kapal yang muncul di petak yang sama saling mendorong, jadi sebagian bergeser ke laut dalam.
         let (x, y) = at(&game, ship);
         assert!((40..46).contains(&x) && (27..36).contains(&y), "muncul di {x}, {y}");
+        // Tidak menempel, supaya tidak tertutup atap dermaga dan mudah diklik.
+        assert!(x >= 41 || !(29..34).contains(&y), "tertutup dermaga di {x}, {y}");
     }
 }
 
