@@ -78,7 +78,8 @@ export function attachInput(world: HTMLElement, controls: Controls): (elapsed: n
   };
   world.addEventListener('pointerup', (event) => release(event, false));
   world.addEventListener('pointercancel', (event) => release(event, true));
-  document.addEventListener('pointerleave', () => {
+  // Tanpa ini kamera terus bergeser setelah mouse keluar lewat tepi jendela.
+  document.documentElement.addEventListener('mouseleave', () => {
     mouse = undefined;
   });
 

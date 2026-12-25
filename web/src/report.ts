@@ -1,8 +1,9 @@
 // Mode ukur `?report=<nama>`. Hanya dimuat di server pengembang, tidak ikut ke rilis.
+// `&seconds=<n>` memendekkan pengukuran untuk percobaan. Angka resmi memakai 20 detik.
 import type { Game } from './main';
 
-const MEASURE_MS = 20_000;
-const ORDER_EVERY_MS = 4_000;
+const MEASURE_MS = Number(new URLSearchParams(location.search).get('seconds') ?? 20) * 1000;
+const ORDER_EVERY_MS = MEASURE_MS / 5;
 const replayUrls = import.meta.glob<string>('./generated/pkg/replays/*.bin', {
   query: '?url',
   import: 'default',
@@ -58,7 +59,7 @@ export async function report(game: Game, label: string): Promise<void> {
   let picture = '';
   for (const [index, [x, y]] of targets.entries()) {
     game.order(innerWidth * x, innerHeight * y);
-    await wait(started + (index + 1) * ORDER_EVERY_MS - performance.now() - 1_000);
+    await wait(started + (index + 1) * ORDER_EVERY_MS - performance.now() - ORDER_EVERY_MS / 4);
     if (index === 0) picture = await screenshot(game);
     await wait(started + (index + 1) * ORDER_EVERY_MS - performance.now());
   }
