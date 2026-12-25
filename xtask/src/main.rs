@@ -3,6 +3,7 @@
 mod assets;
 mod bench;
 mod check;
+mod data;
 mod det;
 mod duel;
 mod matches;
@@ -21,6 +22,7 @@ Pakai: cargo xtask <perintah>
     --release       memakai Wasm rilis, untuk mengukur laju gambar
     --lan           bisa dibuka dari ponsel di Wi-Fi yang sama, lewat HTTPS
   check             format, Clippy, test, data, dan TypeScript
+  data              memeriksa isi permainan, nama dalam dua bahasa, dan ikonnya
   det               replay emas di native dan Wasm, hash harus sama
     --record        mencatat ulang replay emas (hanya kalau perubahan memang disengaja)
   bench             waktu tick dan ukuran file terhadap anggaran §14.1
@@ -45,6 +47,7 @@ fn main() -> ExitCode {
         ["match", ref options @ ..] => matches::run(options),
         ["match-run", ref options @ ..] => matches::play_all(options),
         ["art"] => assets::art(),
+        ["data"] => data::run(),
         ["bench"] => bench::run(),
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
         ["bench-tick"] => bench::native_tick(),

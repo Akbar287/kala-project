@@ -1,9 +1,11 @@
 //! Pemeriksaan wajib sebelum commit.
 
 use crate::shell::{self, Result};
-use crate::{assets, wasm};
+use crate::{assets, data, wasm};
 
-const NATIVE: [&str; 6] = ["-p", "kala_data", "-p", "kala_sim", "-p", "kala_render"];
+/// `xtask` ikut diuji, jadi aturan pemeriksanya juga terjaga.
+const NATIVE: [&str; 12] =
+    ["-p", "kala_data", "-p", "kala_sim", "-p", "kala_bot", "-p", "kala_render", "-p", "kala_artgen", "-p", "xtask"];
 const FEATURES: [&str; 2] = ["--features", "kala_data/tooling"];
 const STRICT: [&str; 3] = ["--", "-D", "warnings"];
 
@@ -13,7 +15,7 @@ pub fn run() -> Result {
     // sendiri dan berjalan bersamaan. TypeScript menunggu tipe hasil wasm-bindgen.
     shell::together(vec![
         ("format", Box::new(|| shell::capture(shell::cargo().args(["fmt", "--all", "--check"])))),
-        ("data dan tipe pesan", Box::new(data)),
+        ("data dan tipe pesan", Box::new(contents)),
         ("teks dan alat web", Box::new(web_tests)),
         ("Clippy dan test native", Box::new(native)),
         ("Clippy Wasm dan TypeScript", Box::new(browser)),
@@ -22,11 +24,10 @@ pub fn run() -> Result {
     Ok(())
 }
 
-fn data() -> Result<String> {
-    assets::game_data()?;
+fn contents() -> Result<String> {
     assets::golden_replays()?;
     assets::check_generated()?;
-    Ok(String::new())
+    data::check()
 }
 
 fn web_tests() -> Result<String> {
@@ -35,7 +36,7 @@ fn web_tests() -> Result<String> {
 }
 
 fn native() -> Result<String> {
-    let clippy = ["clippy", "--quiet", "--all-targets", "-p", "xtask"];
+    let clippy = ["clippy", "--quiet", "--all-targets"];
     shell::capture(shell::cargo().args(clippy).args(NATIVE).args(FEATURES).args(STRICT))?;
     let output = shell::capture(shell::cargo().arg("test").args(NATIVE).args(FEATURES))?;
     let passed: u32 = output
