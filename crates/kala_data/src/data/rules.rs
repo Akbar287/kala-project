@@ -1,0 +1,286 @@
+use super::{BuildingKind, DataError, GameData, UnitClass, in_range, invalid, unit::yes};
+use serde::{Deserialize, Serialize};
+
+/// Sumber daya §4.1 yang disimpan sebagai stok.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Resource {
+    Food,
+    Wood,
+    Mineral,
+    Wealth,
+    Knowledge,
+    Energy,
+}
+
+impl Resource {
+    pub const COUNT: usize = 6;
+    pub const ALL: [Self; Self::COUNT] =
+        [Self::Food, Self::Wood, Self::Mineral, Self::Wealth, Self::Knowledge, Self::Energy];
+
+    /// Kunci untuk teks dan ikon.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Food => "food",
+            Self::Wood => "wood",
+            Self::Mineral => "mineral",
+            Self::Wealth => "wealth",
+            Self::Knowledge => "knowledge",
+            Self::Energy => "energy",
+        }
+    }
+}
+
+/// Harga dalam sumber daya.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Cost {
+    pub food: i32,
+    pub wood: i32,
+    pub mineral: i32,
+    pub wealth: i32,
+    pub knowledge: i32,
+    pub energy: i32,
+}
+
+impl Cost {
+    /// Menurut urutan [`Resource::ALL`].
+    #[must_use]
+    pub const fn amounts(&self) -> [i32; Resource::COUNT] {
+        [self.food, self.wood, self.mineral, self.wealth, self.knowledge, self.energy]
+    }
+
+    #[must_use]
+    pub const fn from_amounts([food, wood, mineral, wealth, knowledge, energy]: [i32; Resource::COUNT]) -> Self {
+        Self { food, wood, mineral, wealth, knowledge, energy }
+    }
+
+    /// Setiap angka dikali `numerator / denominator`, dibulatkan setengah ke atas.
+    #[must_use]
+    pub fn scaled(&self, numerator: i64, denominator: i64) -> Self {
+        let scale = |value: i32| ((i64::from(value) * numerator + denominator / 2) / denominator) as i32;
+        Self::from_amounts(self.amounts().map(scale))
+    }
+
+    #[must_use]
+    pub fn total(&self) -> i32 {
+        self.amounts().iter().sum()
+    }
+
+    pub(crate) fn validate(&self, item: &str) -> Result<(), DataError> {
+        self.amounts().iter().try_for_each(|value| in_range(item, "biaya", *value, 0, 100_000))
+    }
+}
+
+/// Angka per zaman §3.2 dan §3.4.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AgeDef {
+    pub id: String,
+    /// Biaya dan lama riset untuk masuk ke zaman ini. Zaman 1 gratis.
+    #[serde(default)]
+    pub cost: Cost,
+    #[serde(default)]
+    pub research_seconds: i32,
+    /// Hasil satu pekerja per menit.
+    pub worker_rate: i32,
+    /// Batas niaga per sumber daya per menit (`EKO-3`).
+    pub commerce_cap: i32,
+    pub population_cap: i32,
+    pub city_limit: i32,
+    /// Pengganda HP, serangan, dan armor, per seribu.
+    pub power: i32,
+    /// Pengganda biaya unit, per seribu.
+    pub unit_cost: i32,
+}
+
+impl AgeDef {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        in_range(&self.id, "worker_rate", self.worker_rate, 1, 1_000)?;
+        in_range(&self.id, "commerce_cap", self.commerce_cap, 1, 10_000)?;
+        in_range(&self.id, "population_cap", self.population_cap, 1, 1_000)?;
+        in_range(&self.id, "power", self.power, 1_000, 10_000)?;
+        in_range(&self.id, "unit_cost", self.unit_cost, 1_000, 10_000)?;
+        in_range(&self.id, "research_seconds", self.research_seconds, 0, 600)?;
+        self.cost.validate(&self.id)
+    }
+}
+
+/// Kategori riset `EKO-22`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Category {
+    Economy,
+    Military,
+    Civic,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Stat {
+    Hp,
+    Attack,
+    Armor,
+    Range,
+    Speed,
+    Sight,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TimeOf {
+    Research,
+    Training,
+}
+
+/// Efek dari kosakata §13.3 yang sudah dipakai data. Efek lain menyusul bersama pemakainya.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Effect {
+    /// Hasil kumpul satu sumber daya, atau hanya dari satu bangunan.
+    Gather { resource: Resource, building: Option<BuildingKind>, percent: i32 },
+    /// Stat unit. `flat` ditambahkan sebelum pengganda zaman, `percent` sesudahnya.
+    Stat { stat: Stat, classes: Vec<UnitClass>, flat: i32, percent: i32 },
+    /// Stat bangunan. Saat ini hanya jarak pandang.
+    BuildingStat { stat: Stat, flat: i32 },
+    /// Lama pekerjaan. Angka negatif berarti lebih cepat.
+    Time { of: TimeOf, percent: i32 },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TechDef {
+    pub id: String,
+    pub age: u8,
+    pub category: Category,
+    pub at: BuildingKind,
+    pub cost: Cost,
+    pub seconds: i32,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    /// `false` untuk riset yang belum bermanfaat di versi ini.
+    #[serde(default = "yes")]
+    pub offered: bool,
+}
+
+impl TechDef {
+    pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
+        in_range(&self.id, "zaman", self.age.into(), 1, GameData::AGES.into())?;
+        in_range(&self.id, "seconds", self.seconds, 30, 45)?;
+        // `EKO-22`: 20% dari biaya naik ke zaman berikutnya, zaman 10 memakai angka zaman 9.
+        let want = data.age((self.age + 1).min(GameData::AGES)).cost.total() / 5;
+        if self.cost.total() != want {
+            return invalid(&self.id, format!("biaya {} seharusnya {want} (EKO-22)", self.cost.total()));
+        }
+        if self.offered && self.effects.is_empty() {
+            return invalid(&self.id, "ditawarkan tanpa efek");
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketRules {
+    /// Potongan tiap penukaran, persen.
+    pub fee: i32,
+    /// Pergeseran harga per 100 unit, persen.
+    pub shift_per_100: i32,
+    /// Persen yang pulih per menit.
+    pub recover_per_minute: i32,
+    /// Harga tidak pernah keluar dari rentang ini, persen dari harga awal.
+    pub min_price: i32,
+    pub max_price: i32,
+}
+
+/// Aturan permainan yang bukan milik satu unit atau bangunan.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Rules {
+    pub start_stock: Cost,
+    pub start_workers: u8,
+    /// Harga pekerja: dasar + tambahan × jumlah pekerja (`EKO-2`).
+    pub worker_cost_base: i32,
+    pub worker_cost_step: i32,
+    pub territory_radius: i32,
+    pub territory_per_age: i32,
+    /// Peningkatan lini seharga sekian unit (`ZMN-2`).
+    pub upgrade_cost_units: i32,
+    pub upgrade_seconds: i32,
+    pub upgrade_spread_seconds: i32,
+    /// Potongan per lawan yang lebih maju dan batasnya, persen (`ZMN-4`).
+    pub catch_up_percent: i32,
+    pub catch_up_max: i32,
+    pub market: MarketRules,
+    pub loot_percent: i32,
+    pub capture_seconds: i32,
+    /// Petak dari tepi Balai Kota.
+    pub capture_radius: i32,
+    /// HP kota sesudah direbut, persen.
+    pub capture_hp_percent: i32,
+    pub unrest_seconds: i32,
+    pub unrest_output: i32,
+    /// Ambang veteran dalam jumlah unit setara (`TMP-5`).
+    pub veteran_kills: [i32; 3],
+    pub veteran_percent: i32,
+    /// Batas total bonus satu stat, persen (`TMP-1`).
+    pub stat_bonus_max: i32,
+    /// Tambahan kecepatan bangun per pekerja kedua dan seterusnya, persen.
+    pub extra_builder_percent: i32,
+    /// HP yang dipulihkan satu pekerja per detik saat memperbaiki, per seribu HP maksimum.
+    pub repair_per_mille: i32,
+    pub queue_limit: u8,
+    /// Jarak deposit dari tepi bangunan pengumpul, petak.
+    pub gather_radius: i32,
+    /// Detik sampai satu petak hutan tumbuh satu satuan.
+    pub forest_regrow_seconds: i32,
+    /// Unit di hutan hanya terlihat dari jarak ini, petak (§4.4).
+    pub forest_reveal: i32,
+}
+
+impl Rules {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        let item = "rules.ron";
+        for (field, value, min, max) in [
+            ("start_workers", i32::from(self.start_workers), 1, 50),
+            ("worker_cost_base", self.worker_cost_base, 0, 1_000),
+            ("worker_cost_step", self.worker_cost_step, 0, 100),
+            ("territory_radius", self.territory_radius, 4, 40),
+            ("territory_per_age", self.territory_per_age, 0, 5),
+            ("upgrade_seconds", self.upgrade_seconds, 1, 600),
+            ("upgrade_spread_seconds", self.upgrade_spread_seconds, 1, 600),
+            ("market.fee", self.market.fee, 0, 90),
+            ("market.min_price", self.market.min_price, 1, 100),
+            ("market.max_price", self.market.max_price, 100, 1_000),
+            ("loot_percent", self.loot_percent, 0, 100),
+            ("capture_seconds", self.capture_seconds, 1, 600),
+            ("capture_radius", self.capture_radius, 1, 20),
+            ("capture_hp_percent", self.capture_hp_percent, 1, 100),
+            ("queue_limit", i32::from(self.queue_limit), 1, 30),
+            ("gather_radius", self.gather_radius, 1, 12),
+            ("forest_regrow_seconds", self.forest_regrow_seconds, 1, 6_000),
+            ("forest_reveal", self.forest_reveal, 1, 20),
+            ("stat_bonus_max", self.stat_bonus_max, 0, 100),
+        ] {
+            in_range(item, field, value, min, max)?;
+        }
+        self.start_stock.validate(item)
+    }
+}
+
+/// Satu tingkat bot (§9). Gaya mainnya data, bukan kode (`BOT-4`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BotLevel {
+    pub id: String,
+    pub commands_per_minute: i32,
+    pub reaction_ticks: i32,
+    /// Pekerja yang dikejar per zaman, sampai zaman tertinggi yang terbuka.
+    pub workers: Vec<i32>,
+    /// Pasukan yang dikumpulkan sebelum menyerang, dalam populasi, per zaman.
+    pub army_to_attack: Vec<i32>,
+    /// Menit paling awal menyerang.
+    pub first_attack_minute: i32,
+}
+
+impl BotLevel {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        in_range(&self.id, "commands_per_minute", self.commands_per_minute, 1, 1_000)?;
+        in_range(&self.id, "reaction_ticks", self.reaction_ticks, 0, 600)?;
+        if self.workers.is_empty() || self.army_to_attack.is_empty() {
+            return invalid(&self.id, "workers dan army_to_attack tidak boleh kosong");
+        }
+        Ok(())
+    }
+}

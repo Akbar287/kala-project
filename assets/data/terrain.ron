@@ -1,0 +1,23 @@
+// Medan §4.4 dalam persen. ranch mengikuti catatan "Peternakan +10%" di padang rumput.
+// plantation dan buildable tidak ada di spesifikasi [awal].
+(
+    terrain: [
+        (kind: Grass, speed: 100, farm: 100, ranch: 110, plantation: 100, buildable: true),
+        (kind: Riverbank, speed: 100, farm: 110, ranch: 100, plantation: 110, buildable: true),
+        (kind: Forest, speed: 70, farm: 0, ranch: 0, plantation: 0, buildable: false),
+        (kind: Swamp, speed: 60, farm: 80, ranch: 80, plantation: 80, buildable: true),
+        (kind: Desert, speed: 90, farm: 60, ranch: 60, plantation: 60, buildable: true),
+        (kind: Snow, speed: 80, farm: 50, ranch: 50, plantation: 50, buildable: true),
+        (kind: Oasis, speed: 100, farm: 100, ranch: 100, plantation: 100, buildable: true),
+        (kind: Mountain, speed: 60, farm: 0, ranch: 0, plantation: 0, buildable: true),
+        (kind: Shallow, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
+        (kind: Deep, speed: 0, farm: 0, ranch: 0, plantation: 0, buildable: false),
+    ],
+    // Isi satu petak [awal].
+    deposits: [
+        (kind: Game, resource: Food, amount: 150, blocks: false),
+        (kind: Forest, resource: Wood, amount: 80, blocks: false),
+        (kind: Metal, resource: Mineral, amount: 250, blocks: true),
+        (kind: Gold, resource: Wealth, amount: 200, blocks: true),
+    ],
+)

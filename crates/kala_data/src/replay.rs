@@ -3,11 +3,13 @@ use serde::{Deserialize, Serialize};
 
 /// Pengaturan awal satu pertandingan. Bersama log perintah, ini cukup untuk mengulang semuanya.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Scenario {
-    pub seed: u64,
-    /// Sisi peta persegi dalam petak.
-    pub map_size: u16,
-    pub units: u32,
+pub enum Scenario {
+    /// Kerumunan satu pemain di peta acak. Untuk menguji jalur dan beban gambar.
+    Crowd { seed: u64, map_size: u16, units: u32 },
+    /// Pasukan semua pemain bertemu di tengah. Untuk mengukur beban tempur.
+    Battle { seed: u64, map_size: u16, units: u32, players: u8 },
+    /// Pertandingan sungguhan. `size` dan `kind` adalah nomor di `maps.ron`.
+    Match { seed: u64, size: u8, kind: u8, players: u8 },
 }
 
 /// Hash keadaan pada satu tick.

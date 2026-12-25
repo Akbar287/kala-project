@@ -1,0 +1,14 @@
+// Riset umum §4.6 (EKO-22) untuk zaman 1 sampai 3.
+// Tempat risetnya [awal]: Balai Kota sebelum Universitas ada, lalu Universitas.
+[
+    (id: "woven-basket", age: 1, category: Economy, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [Gather(resource: Food, building: None, percent: 10)]),
+    (id: "stone-point", age: 1, category: Military, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [Stat(stat: Attack, classes: [Inf, Acv], flat: 0, percent: 10)]),
+    (id: "campfire", age: 1, category: Civic, at: TownCenter, cost: (food: 30, wood: 30), seconds: 30, effects: [BuildingStat(stat: Sight, flat: 2)]),
+    (id: "plough", age: 2, category: Economy, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
+    (id: "bronze-forging", age: 2, category: Military, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, effects: [Stat(stat: Armor, classes: [Inf, Acv], flat: 1, percent: 0)]),
+    // Mempercepat karavan, yang baru ada di M2.
+    (id: "wheel", age: 2, category: Civic, at: TownCenter, cost: (food: 70, wood: 70), seconds: 35, offered: false),
+    (id: "irrigation", age: 3, category: Economy, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)]),
+    (id: "laminated-bow", age: 3, category: Military, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Stat(stat: Attack, classes: [Rng], flat: 0, percent: 10)]),
+    (id: "written-law", age: 3, category: Civic, at: University, cost: (wealth: 130, knowledge: 130), seconds: 40, effects: [Time(of: Research, percent: -10)]),
+]

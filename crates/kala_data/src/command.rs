@@ -1,4 +1,4 @@
-use crate::DataError;
+use crate::{BuildingKind, DataError, Resource, UnitClass};
 use serde::{Deserialize, Serialize};
 
 /// ID entitas bergenerasi (`TEK-6`): 20 bit nomor slot dan 12 bit generasi.
@@ -13,10 +13,17 @@ impl EntityId {
     pub const SLOT_BITS: u32 = 20;
     pub const MAX_SLOTS: u32 = 1 << Self::SLOT_BITS;
     pub const GENERATION_MASK: u16 = 0x0fff;
+    /// Slot mulai dari sini milik bangunan, sebelumnya milik unit.
+    pub const FIRST_BUILDING: u32 = 1 << 19;
 
     #[must_use]
     pub const fn new(slot: u32, generation: u16) -> Self {
         Self((slot & (Self::MAX_SLOTS - 1)) | (((generation & Self::GENERATION_MASK) as u32) << Self::SLOT_BITS))
+    }
+
+    #[must_use]
+    pub const fn is_building(self) -> bool {
+        self.slot() >= Self::FIRST_BUILDING
     }
 
     #[must_use]
@@ -30,11 +37,108 @@ impl EntityId {
     }
 }
 
+/// Sikap unit terhadap musuh (`TMP-4`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Stance {
+    /// Mengejar musuh yang terlihat.
+    #[default]
+    Aggressive,
+    /// Melawan di sekitar tempatnya, lalu kembali.
+    Defensive,
+    /// Tidak menyerang sebelum diperintah.
+    HoldFire,
+}
+
+/// Susunan kelompok di tempat tujuan (`TMP-4`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Formation {
+    /// Melebar menghadap arah jalan, berjarak satu petak.
+    #[default]
+    Line,
+    /// Rapat, berjarak tiga perempat petak.
+    Box,
+    /// Jarak antarunit dua petak, supaya percikan mengenai lebih sedikit unit.
+    Spread,
+}
+
 /// Perintah pemain. Satu-satunya cara mengubah jalannya simulasi dari luar.
+///
+/// Posisi `x` dan `y` dalam satuan simulasi, 1 petak = [`crate::TILE`]. `queued` berarti perintah
+/// dikerjakan setelah yang sebelumnya selesai.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Command {
-    /// Berjalan ke satu titik. Posisi dalam satuan simulasi, 1 petak = [`crate::TILE`].
-    Move { units: Vec<EntityId>, x: i32, y: i32 },
+    /// Berjalan ke satu titik. Dengan `attack`, musuh yang terlihat di jalan ikut diserang.
+    Move {
+        units: Vec<EntityId>,
+        x: i32,
+        y: i32,
+        attack: bool,
+        queued: bool,
+    },
+    Attack {
+        units: Vec<EntityId>,
+        target: EntityId,
+        queued: bool,
+    },
+    /// Bekerja di bangunan sendiri, atau membangun dan memperbaikinya kalau perlu.
+    Work {
+        units: Vec<EntityId>,
+        building: EntityId,
+        queued: bool,
+    },
+    Stop {
+        units: Vec<EntityId>,
+    },
+    Stance {
+        units: Vec<EntityId>,
+        stance: Stance,
+    },
+    Formation {
+        units: Vec<EntityId>,
+        formation: Formation,
+    },
+    /// Mendirikan bangunan. `x` dan `y` adalah petak sudut kiri atas.
+    Build {
+        units: Vec<EntityId>,
+        kind: BuildingKind,
+        x: u16,
+        y: u16,
+        queued: bool,
+    },
+    /// Melatih unit menurut nomornya di data.
+    Train {
+        building: EntityId,
+        unit: u8,
+    },
+    Research {
+        building: EntityId,
+        tech: u8,
+    },
+    AdvanceAge {
+        building: EntityId,
+    },
+    /// Peningkatan lini satu kelas ke zaman sekarang (`ZMN-2`).
+    Upgrade {
+        building: EntityId,
+        class: UnitClass,
+    },
+    /// Membatalkan antrean ke-`index` dan mengembalikan biayanya.
+    Cancel {
+        building: EntityId,
+        index: u8,
+    },
+    Rally {
+        building: EntityId,
+        x: i32,
+        y: i32,
+    },
+    /// Menukar `amount` satuan di Pasar (`EKO-9`).
+    Trade {
+        sell: Resource,
+        buy: Resource,
+        amount: u16,
+    },
+    Resign,
 }
 
 impl Command {
@@ -45,6 +149,21 @@ impl Command {
 
     pub fn decode(bytes: &[u8]) -> Result<Self, DataError> {
         postcard::from_bytes(bytes).map_err(DataError::Binary)
+    }
+
+    /// Bentuk teks untuk tombol panel. HUD mengirimkannya kembali apa adanya.
+    #[must_use]
+    pub fn to_hex(&self) -> String {
+        self.encode().iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
+    #[must_use]
+    pub fn from_hex(text: &str) -> Option<Self> {
+        let digits = text.as_bytes();
+        let pair = |pair: &[u8; 2]| u8::from_str_radix(std::str::from_utf8(pair).ok()?, 16).ok();
+        let (pairs, rest) = digits.as_chunks::<2>();
+        let bytes: Vec<u8> = pairs.iter().map(pair).collect::<Option<_>>()?;
+        if rest.is_empty() { Self::decode(&bytes).ok() } else { None }
     }
 }
 

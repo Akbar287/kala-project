@@ -1,0 +1,31 @@
+// Aturan permainan. Kode aturan di tiap baris menunjuk ke specification.md.
+(
+    start_stock: (food: 150, wood: 100, mineral: 50), // EKO-5
+    start_workers: 6, // EKO-5
+    worker_cost_base: 40, // EKO-2
+    worker_cost_step: 2, // EKO-2
+    territory_radius: 14, // EKO-16
+    territory_per_age: 1, // EKO-16
+    upgrade_cost_units: 2, // ZMN-2
+    upgrade_seconds: 20, // [awal]
+    upgrade_spread_seconds: 20, // ZMN-2
+    catch_up_percent: 5, // ZMN-4
+    catch_up_max: 15, // ZMN-4
+    // EKO-9. Laju pulih dan batas harga [awal].
+    market: (fee: 20, shift_per_100: 2, recover_per_minute: 2, min_price: 25, max_price: 400),
+    loot_percent: 15, // EKO-14
+    capture_seconds: 15, // EKO-19
+    capture_radius: 4, // [awal]
+    capture_hp_percent: 25, // [awal]
+    unrest_seconds: 90, // EKO-19
+    unrest_output: 50, // EKO-19
+    veteran_kills: (5, 15, 30), // TMP-5
+    veteran_percent: 5, // TMP-5
+    stat_bonus_max: 60, // TMP-1
+    extra_builder_percent: 60, // [awal]
+    repair_per_mille: 5, // [awal]
+    queue_limit: 10, // [awal]
+    gather_radius: 5, // [awal]
+    forest_regrow_seconds: 40, // EKO-6 menyebut "perlahan", angkanya [awal]
+    forest_reveal: 5, // §4.4
+)

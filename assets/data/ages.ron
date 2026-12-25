@@ -1,0 +1,16 @@
+// Biaya naik zaman §3.2 dan angka per zaman §3.4. M1 membuka zaman 1 sampai 3.
+(
+    max_age: 3,
+    ages: [
+        (id: "stone", worker_rate: 30, commerce_cap: 180, population_cap: 30, city_limit: 1, power: 1000, unit_cost: 1000),
+        (id: "bronze", cost: (food: 200, wood: 100), research_seconds: 30, worker_rate: 33, commerce_cap: 350, population_cap: 50, city_limit: 1, power: 1180, unit_cost: 1120),
+        (id: "classical", cost: (food: 400, wood: 150, mineral: 150), research_seconds: 40, worker_rate: 36, commerce_cap: 550, population_cap: 75, city_limit: 2, power: 1392, unit_cost: 1254),
+        (id: "medieval", cost: (food: 600, wealth: 300, knowledge: 400), research_seconds: 45, worker_rate: 40, commerce_cap: 800, population_cap: 100, city_limit: 3, power: 1643, unit_cost: 1405),
+        (id: "gunpowder", cost: (food: 1000, wealth: 800, knowledge: 800), research_seconds: 50, worker_rate: 45, commerce_cap: 1050, population_cap: 120, city_limit: 3, power: 1939, unit_cost: 1574),
+        (id: "enlightenment", cost: (food: 1000, wealth: 1300, knowledge: 1400), research_seconds: 55, worker_rate: 50, commerce_cap: 1350, population_cap: 140, city_limit: 4, power: 2288, unit_cost: 1762),
+        (id: "industrial", cost: (food: 1000, mineral: 1200, wealth: 1000, knowledge: 1600), research_seconds: 60, worker_rate: 56, commerce_cap: 1650, population_cap: 160, city_limit: 4, power: 2700, unit_cost: 1974),
+        (id: "modern", cost: (mineral: 1500, wealth: 1300, knowledge: 2000, energy: 1200), research_seconds: 60, worker_rate: 62, commerce_cap: 1950, population_cap: 180, city_limit: 5, power: 3185, unit_cost: 2211),
+        (id: "information", cost: (mineral: 1500, wealth: 1800, knowledge: 2400, energy: 1500), research_seconds: 60, worker_rate: 70, commerce_cap: 2250, population_cap: 200, city_limit: 5, power: 3759, unit_cost: 2476),
+        (id: "ai", cost: (mineral: 1500, wealth: 2100, knowledge: 2800, energy: 2000), research_seconds: 60, worker_rate: 80, commerce_cap: 2600, population_cap: 200, city_limit: 5, power: 4435, unit_cost: 2773),
+    ],
+)

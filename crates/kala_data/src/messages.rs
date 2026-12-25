@@ -1,8 +1,9 @@
 //! Pesan antara main thread dan worker. Bentuk TypeScript-nya dibuat dari sini lewat `ts-rs`.
 //!
-//! Isi biner (perintah, snapshot, peta) dikirim sebagai `ArrayBuffer` yang dipindahkan. Di sisi
-//! Rust tipenya hanya penanda, karena pembungkusnya selalu dibuat di TypeScript.
+//! Isi biner (snapshot, peta) dikirim sebagai `ArrayBuffer` yang dipindahkan. Di sisi Rust tipenya
+//! hanya penanda, karena pembungkusnya dibuat di TypeScript. Panel dikirim sebagai JSON.
 
+use serde::Serialize;
 #[cfg(feature = "tooling")]
 use ts_rs::TS;
 
@@ -11,18 +12,68 @@ use ts_rs::TS;
 #[cfg_attr(feature = "tooling", derive(TS), ts(type = "ArrayBuffer"))]
 pub struct Buffer;
 
+/// Pertandingan yang dijalankan worker.
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
+pub enum Setup {
+    /// Lawan bot. `size` dan `level` adalah nomor di `maps.ron` dan `bots.ron`.
+    Match { seed: u32, size: u8, players: u8, level: u8 },
+    /// Bot memainkan semua pihak, termasuk pemain ini.
+    Watch { seed: u32, size: u8, players: u8, level: u8 },
+    /// Kerumunan untuk mengukur laju gambar.
+    Crowd { seed: u32, map_size: u16, units: u32 },
+    /// Pertempuran besar untuk mengukur laju gambar.
+    Battle { seed: u32, map_size: u16, units: u32, players: u8 },
+}
+
+/// Arti klik di peta. Nomornya dikirim ke Rust.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS), ts(rename_all = "camelCase"))]
+#[serde(rename_all = "camelCase")]
+pub enum PointMode {
+    /// Perintah cerdas: artinya mengikuti apa yang ditunjuk (`UI-3`).
+    Smart,
+    /// Maju sambil menyerang.
+    Attack,
+    /// Mendirikan bangunan bernomor `kind`.
+    Build,
+    /// Titik kumpul bangunan.
+    Rally,
+}
+
 /// Pesan dari main thread ke worker.
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum ToWorker {
     Start {
         data: Buffer,
-        seed: u32,
-        map_size: u16,
-        units: u32,
+        setup: Setup,
     },
-    Command {
-        bytes: Buffer,
+    /// Yang sedang dipilih pemain: ID sebagai `Uint32Array`.
+    Select {
+        ids: Buffer,
+    },
+    /// Klik di peta untuk yang sedang dipilih. `target` adalah entitas di bawah kursor, atau 0.
+    Point {
+        mode: PointMode,
+        kind: u8,
+        x: i32,
+        y: i32,
+        target: u32,
+        queued: bool,
+    },
+    /// Tombol panel ditekan. Isinya disalin apa adanya dari `Button::command`.
+    Press {
+        command: String,
+    },
+    /// Bolehkah bangunan ini berdiri dengan sudut kiri atas di petak ini.
+    Ghost {
+        kind: u8,
+        x: i32,
+        y: i32,
+    },
+    Pause {
+        paused: bool,
     },
     /// Mengembalikan buffer snapshot yang sudah dibaca supaya bisa dipakai lagi.
     Recycle {
@@ -39,10 +90,33 @@ pub enum ToWorker {
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum FromWorker {
-    Map { size: u16, blocked: Buffer },
-    Snapshot { buffer: Buffer, tick_ms: f64 },
-    Replays { results: Vec<ReplayResult> },
-    Failed { message: String },
+    /// Medan dan deposit, satu byte per petak. Deposit 0 berarti tidak ada.
+    Map {
+        size: u16,
+        terrain: Buffer,
+        deposits: Buffer,
+        player: u8,
+        focus: [i32; 2],
+    },
+    Snapshot {
+        buffer: Buffer,
+        tick_ms: f64,
+    },
+    Panel {
+        panel: Box<Panel>,
+    },
+    Ghost {
+        kind: u8,
+        x: i32,
+        y: i32,
+        allowed: bool,
+    },
+    Replays {
+        results: Vec<ReplayResult>,
+    },
+    Failed {
+        message: String,
+    },
 }
 
 /// Hasil satu replay emas.
@@ -54,6 +128,126 @@ pub struct ReplayResult {
     pub final_hash: String,
 }
 
+/// Jumlah satu sumber daya. `id` menjadi kunci teks dan ikon.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Amount {
+    pub id: &'static str,
+    pub value: i32,
+}
+
+/// Satu sumber daya di bilah atas (`UI-1`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct ResourceLine {
+    pub id: &'static str,
+    pub stock: i32,
+    /// Per menit, setelah batas niaga.
+    pub income: i32,
+    pub cap: i32,
+    /// Sebagian hasil terbuang karena batas niaga.
+    pub capped: bool,
+}
+
+/// Satu tombol di kisi perintah 4×3.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Button {
+    /// Halaman kisi dan tempatnya, 0 sampai 11.
+    pub page: u8,
+    pub slot: u8,
+    /// Kunci teks dan ikon, misalnya `unit-axeman`.
+    pub key: String,
+    /// Kunci teks kata kerjanya, misalnya `action-train`.
+    pub verb: &'static str,
+    pub cost: Vec<Amount>,
+    pub seconds: i32,
+    pub enabled: bool,
+    /// Kunci teks alasan kalau tidak bisa ditekan.
+    pub reason: Option<&'static str>,
+    /// Sedang aktif, misalnya sikap yang dipilih.
+    pub active: bool,
+    /// Perintah siap kirim, dalam heksadesimal.
+    pub command: Option<String>,
+    /// Klik berikutnya di peta memakai mode ini.
+    pub mode: Option<PointMode>,
+    /// Nomor dan sisi bangunan untuk `PointMode::Build`.
+    pub build: Option<[u8; 2]>,
+    /// Membuka halaman lain.
+    pub open: Option<u8>,
+}
+
+/// Satu pekerjaan di antrean bangunan.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct QueueItem {
+    pub key: String,
+    pub percent: i32,
+    /// Selesai tetapi menunggu tempat, misalnya karena populasi penuh.
+    pub waiting: bool,
+    pub cancel: String,
+}
+
+/// Jenis dan jumlah unit di pilihan campuran.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Group {
+    pub key: String,
+    pub count: i32,
+}
+
+/// Keterangan tentang yang dipilih.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Selection {
+    pub groups: Vec<Group>,
+    pub owner: u8,
+    pub hp: i32,
+    pub max_hp: i32,
+    pub attack: i32,
+    pub armor: i32,
+    /// Sepersepuluh petak.
+    pub range: i32,
+    pub rank: u8,
+    /// Kemajuan pembangunan dalam persen.
+    pub built: i32,
+    /// Pekerja di tempat ini dan batasnya.
+    pub staff: Option<[i32; 2]>,
+    /// Hasil bangunan ini per menit.
+    pub output: Option<Amount>,
+    pub queue: Vec<QueueItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct PlayerLine {
+    pub age: u8,
+    pub defeated: bool,
+}
+
+/// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Panel {
+    pub tick: u32,
+    pub player: u8,
+    pub resources: Vec<ResourceLine>,
+    pub population: i32,
+    pub population_cap: i32,
+    pub workers: i32,
+    pub idle_workers: Vec<u32>,
+    /// Kunci teks zaman, misalnya `age-stone`.
+    pub age: String,
+    pub age_number: u8,
+    /// Kemajuan riset zaman dalam persen, atau tidak ada.
+    pub advancing: Option<i32>,
+    pub players: Vec<PlayerLine>,
+    pub selection: Option<Selection>,
+    pub buttons: Vec<Button>,
+    /// Pemenang kalau pertandingan sudah selesai.
+    pub winner: Option<u8>,
+}
+
 /// Isi file TypeScript yang memuat semua pesan.
 #[cfg(feature = "tooling")]
 #[must_use]
@@ -61,7 +255,22 @@ pub fn typescript() -> String {
     let cfg = ts_rs::Config::new();
     let mut out =
         String::from("// Dibuat otomatis dari crates/kala_data/src/messages.rs oleh `cargo xtask`. Jangan diubah.\n");
-    for decl in [Buffer::decl(&cfg), ReplayResult::decl(&cfg), ToWorker::decl(&cfg), FromWorker::decl(&cfg)] {
+    for decl in [
+        Buffer::decl(&cfg),
+        Setup::decl(&cfg),
+        PointMode::decl(&cfg),
+        ReplayResult::decl(&cfg),
+        Amount::decl(&cfg),
+        ResourceLine::decl(&cfg),
+        Button::decl(&cfg),
+        QueueItem::decl(&cfg),
+        Group::decl(&cfg),
+        Selection::decl(&cfg),
+        PlayerLine::decl(&cfg),
+        Panel::decl(&cfg),
+        ToWorker::decl(&cfg),
+        FromWorker::decl(&cfg),
+    ] {
         out.push_str("\nexport ");
         out.push_str(&decl);
         out.push('\n');

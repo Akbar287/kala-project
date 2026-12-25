@@ -1,8 +1,36 @@
-// Stat dasar kelas unit, §5.2. M0 baru memakai kecepatan dan ukuran badan INF dan CAV.
-// speed: seperseribu petak per detik. radius: seperseribu petak [awal].
+// Stat dasar kelas §5.2 dan lini unit §3.3 untuk zaman 1 sampai 3.
+// speed: seperseribu petak per detik. range, splash, radius: seperseribu petak. cooldown: tick.
+// Yang tidak ada di spesifikasi dan masih [awal]: sight serta stat Civ (pekerja).
+// radius lima kelas darat [uji]: dicari dengan `cargo xtask duel --search` supaya UJI-3 lolos.
 (
     classes: [
-        (class: Inf, speed: 1050, radius: 300),
-        (class: Cav, speed: 1900, radius: 420),
+        (class: Inf, cost: (food: 60, mineral: 20), hp: 110, attack: 11, cooldown: 10, range: 500, speed: 1050, armor: 2, train_seconds: 12, population: 1, sight: 8, radius: 320),
+        (class: Acv, cost: (food: 50, wood: 30), hp: 90, attack: 10, cooldown: 10, range: 800, speed: 1050, armor: 1, train_seconds: 12, population: 1, sight: 8, radius: 300),
+        (class: Rng, cost: (food: 40, wood: 40), hp: 60, attack: 9, cooldown: 12, range: 6000, speed: 1100, armor: 0, train_seconds: 14, population: 1, sight: 9, radius: 220),
+        (class: Cav, cost: (food: 90, mineral: 50), hp: 175, attack: 16, cooldown: 10, range: 500, speed: 1900, armor: 2, train_seconds: 20, population: 2, sight: 9, radius: 510),
+        (class: Sge, cost: (wood: 90, mineral: 90), hp: 85, attack: 44, cooldown: 50, range: 10000, splash: 900, speed: 650, armor: 0, train_seconds: 30, population: 3, sight: 11, radius: 530),
+        (class: Sup, cost: (food: 60, wood: 40), hp: 70, speed: 1200, armor: 0, train_seconds: 15, population: 1, sight: 8, radius: 300),
+        (class: Civ, hp: 45, speed: 1100, armor: 0, train_seconds: 12, population: 0, sight: 6, radius: 260),
+    ],
+    units: [
+        (id: "worker", class: Civ, age: 1),
+        (id: "scout", class: Sup, age: 1, sight: Some(12)),
+        (id: "healer", class: Sup, age: 2, heal: Some((hp_per_second: 3, radius: 4))),
+        // Penghenti atrisi. Atrisi baru ada di M2, jadi sebelum itu unit ini tidak bermanfaat.
+        (id: "supply-wagon", class: Sup, age: 3, offered: false),
+        (id: "clubman", class: Inf, age: 1),
+        (id: "axeman", class: Inf, age: 2),
+        (id: "swordsman", class: Inf, age: 3),
+        (id: "wood-spearman", class: Acv, age: 1),
+        (id: "bronze-spearman", class: Acv, age: 2),
+        (id: "phalanx", class: Acv, age: 3),
+        (id: "stone-thrower", class: Rng, age: 1),
+        (id: "archer", class: Rng, age: 2),
+        (id: "composite-archer", class: Rng, age: 3),
+        (id: "chariot", class: Cav, age: 2),
+        (id: "light-cavalry", class: Cav, age: 3),
+        // Bengkel Pengepungan §4.5 baru terbuka di zaman 3, jadi Pendobrak belum punya tempat latih.
+        (id: "ram", class: Sge, age: 2, offered: false),
+        (id: "ballista", class: Sge, age: 3),
     ],
 )

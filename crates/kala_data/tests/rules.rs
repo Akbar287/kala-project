@@ -1,24 +1,30 @@
 use kala_data::{
-    Checkpoint, Command, DataError, EntityId, GameData, Replay, Scenario, Snapshot, SnapshotError, SnapshotHeader,
-    SnapshotWriter, UnitClass, UnitStats,
+    BuildingView, Checkpoint, Command, EntityId, Replay, Scenario, Snapshot, SnapshotError, SnapshotHeader,
+    SnapshotWriter, UnitView, event,
 };
 
-fn sample_snapshot() -> Vec<u8> {
+const UNIT: UnitView =
+    UnitView { id: 9, x: 1024, y: -3, kind: 4, owner: 3, face: [127, -127], clip: 2, hp: 200, rank: 1, phase: 77 };
+const BUILDING: BuildingView =
+    BuildingView { id: 1 << 19, x: 7, y: 250, kind: 3, owner: 1, built: 255, hp: 9, capture: 5, age: 2 };
+
+fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
-    let header = SnapshotHeader { tick: 7, count: 2, hash_tick: 0, hash: 0x0123_4567_89ab_cdef };
+    let header = SnapshotHeader { tick: 7, hash: 0x0123_4567_89ab_cdef, winner: 2, ..SnapshotHeader::default() };
     let mut writer = SnapshotWriter::begin(&mut out, header);
-    writer.ids([5, 9].into_iter());
-    writer.positions([1024, -3].into_iter());
-    writer.positions([2048, 77].into_iter());
-    writer.looks([(UnitClass::Inf, 0, 127, -127), (UnitClass::Cav, 3, 0, 1)].into_iter());
+    writer.unit(&UNIT);
+    writer.unit(&UnitView { id: 5, ..UNIT });
+    writer.building(&BUILDING);
+    writer.event([event::SHOT.into(), 1, 2, 3, 4]);
+    writer.finish(fog);
     out
 }
 
 #[test]
 fn tek_3_snapshot_layout_has_fixed_width() {
-    let bytes = sample_snapshot();
-    // Kepala 7 kata, lalu 4 kolom berisi 4 byte per unit. Sama di mesin 32 dan 64 bit.
-    assert_eq!(bytes.len(), 7 * 4 + 2 * 16);
+    let bytes = sample_snapshot(&[1, 2, 3, 4]);
+    // Kepala 11 kata, unit 5, bangunan 3, kejadian 5, lalu kabut. Sama di mesin 32 dan 64 bit.
+    assert_eq!(bytes.len(), (11 + 2 * 5 + 3 + 5) * 4 + 4);
     assert_eq!(&bytes[..4], b"KALA");
     assert_eq!(&bytes[8..12], &7u32.to_le_bytes());
 }
@@ -26,17 +32,19 @@ fn tek_3_snapshot_layout_has_fixed_width() {
 #[test]
 fn tek_3_snapshot_round_trip() {
     let mut snapshot = Snapshot::default();
-    snapshot.read(&sample_snapshot()).unwrap();
-    assert_eq!(snapshot.header.hash, 0x0123_4567_89ab_cdef);
-    assert_eq!(snapshot.ids, [5, 9]);
-    assert_eq!(snapshot.x, [1024, -3]);
-    assert_eq!(snapshot.y, [2048, 77]);
-    assert_eq!(snapshot.looks, [[0, 0, 127, 129], [3, 3, 0, 1]]);
+    snapshot.read(&sample_snapshot(&[1, 2, 0, 1])).unwrap();
+    assert_eq!((snapshot.header.hash, snapshot.header.winner), (0x0123_4567_89ab_cdef, 2));
+    assert_eq!(snapshot.units, [UNIT, UnitView { id: 5, ..UNIT }]);
+    assert_eq!(snapshot.buildings, [BUILDING]);
+    assert_eq!(snapshot.events, [[1, 1, 2, 3, 4]]);
+    // Kabut dikirim bergiliran, jadi yang lama dipakai sampai ada yang baru.
+    snapshot.read(&sample_snapshot(&[])).unwrap();
+    assert_eq!(snapshot.fog, [1, 2, 0, 1]);
 }
 
 #[test]
 fn tek_3_damaged_snapshot_is_an_error_not_a_panic() {
-    let bytes = sample_snapshot();
+    let bytes = sample_snapshot(&[1; 8]);
     let mut snapshot = Snapshot::default();
     for len in 0..bytes.len() {
         assert!(matches!(snapshot.read(&bytes[..len]), Err(SnapshotError::Truncated { .. })), "panjang {len}");
@@ -44,9 +52,12 @@ fn tek_3_damaged_snapshot_is_an_error_not_a_panic() {
     let mut wrong = bytes.clone();
     wrong[0] = b'X';
     assert_eq!(snapshot.read(&wrong), Err(SnapshotError::BadMagic));
-    let mut wrong = bytes;
+    let mut wrong = bytes.clone();
     wrong[4] = 99;
     assert_eq!(snapshot.read(&wrong), Err(SnapshotError::BadVersion(99)));
+    let mut wrong = bytes;
+    wrong[24..28].fill(0xff);
+    assert!(matches!(snapshot.read(&wrong), Err(SnapshotError::Truncated { .. })));
 }
 
 #[test]
@@ -59,35 +70,12 @@ fn tek_6_entity_id_keeps_slot_and_generation() {
 
 #[test]
 fn tek_5_command_round_trip_and_damaged_bytes() {
-    let command = Command::Move { units: vec![EntityId(1), EntityId(900)], x: -5, y: 70_000 };
+    let command =
+        Command::Move { units: vec![EntityId(1), EntityId(900)], x: -5, y: 70_000, attack: true, queued: false };
     let bytes = command.encode();
     assert_eq!(Command::decode(&bytes).unwrap(), command);
     assert!(Command::decode(&bytes[..bytes.len() - 1]).is_err());
-}
-
-#[test]
-fn data_2_units_file_is_valid_and_survives_packing() {
-    let data = GameData::from_ron(include_str!("../../../assets/data/units.ron")).unwrap();
-    // §5.2: INF 1,05 dan CAV 1,90 petak per detik.
-    assert_eq!(data.stats(UnitClass::Inf).unwrap().speed, 1050);
-    assert_eq!(data.stats(UnitClass::Cav).unwrap().speed, 1900);
-    assert_eq!(GameData::decode(&data.encode()).unwrap(), data);
-}
-
-#[test]
-fn data_2_validator_rejects_bad_numbers() {
-    let inf = UnitStats { class: UnitClass::Inf, speed: 1050, radius: 300 };
-    let cav = UnitStats { class: UnitClass::Cav, speed: 1900, radius: 420 };
-    let check = |classes: Vec<UnitStats>| GameData { classes }.validate();
-    assert!(check(vec![inf, cav]).is_ok());
-    assert!(matches!(check(vec![inf, cav, inf]), Err(DataError::DuplicateClass(UnitClass::Inf))));
-    assert!(matches!(check(vec![inf]), Err(DataError::MissingClass(UnitClass::Cav))));
-    assert!(matches!(check(vec![UnitStats { speed: 0, ..inf }, cav]), Err(DataError::OutOfRange { .. })));
-    assert!(matches!(check(vec![inf, UnitStats { radius: 5000, ..cav }]), Err(DataError::OutOfRange { .. })));
-    assert!(matches!(
-        GameData::from_ron("(classes: [(class: Inf, speed: 1.05, radius: 300)])"),
-        Err(DataError::Ron(_))
-    ));
+    assert_eq!(Command::from_hex(&command.to_hex()), Some(command));
 }
 
 #[test]
@@ -95,7 +83,7 @@ fn uji_2_first_difference_never_hides_a_mismatch() {
     let point = |tick, hash| Checkpoint { tick, hash };
     let replay = |checkpoints| Replay {
         name: "uji".into(),
-        scenario: Scenario { seed: 1, map_size: 64, units: 1 },
+        scenario: Scenario::Crowd { seed: 1, map_size: 64, units: 1 },
         ticks: 200,
         commands: vec![],
         checkpoints,

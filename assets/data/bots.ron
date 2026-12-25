@@ -1,0 +1,4 @@
+// Tingkat bot §9. M1 baru punya Mudah. Perintah per menit dan jeda reaksi dari spesifikasi, sisanya [awal].
+[
+    (id: "easy", commands_per_minute: 40, reaction_ticks: 20, workers: [14, 24, 34], army_to_attack: [12, 20, 32], first_attack_minute: 6),
+]

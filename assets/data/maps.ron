@@ -1,0 +1,35 @@
+// Ukuran peta PETA-1 dan jenis peta PETA-2. M1 baru punya Benua.
+(
+    sizes: [
+        (id: "small", size: 128, players: 2),
+        (id: "medium", size: 192, players: 4),
+        (id: "large", size: 256, players: 8),
+    ],
+    kinds: [
+        (
+            id: "continent",
+            start_distance: 640,
+            clear_radius: 20,
+            // Letak dalam petak, dihitung dari Balai Kota: ahead ke arah tengah peta, right ke kanannya.
+            clusters: [
+                (deposit: Game, ahead: 2, right: 8, cells: 6),
+                (deposit: Game, ahead: -7, right: -6, cells: 6),
+                (deposit: Forest, ahead: 0, right: -10, cells: 34),
+                (deposit: Forest, ahead: -11, right: 5, cells: 30),
+                (deposit: Metal, ahead: 9, right: 5, cells: 8),
+                (deposit: Gold, ahead: 10, right: -6, cells: 6),
+                (deposit: Metal, ahead: 17, right: -3, cells: 8),
+                (deposit: Forest, ahead: 13, right: 14, cells: 30),
+            ],
+            neutral: [
+                Ground(terrain: Shallow, per_10k: 2, cells: (50, 130)),
+                Ground(terrain: Mountain, per_10k: 4, cells: (30, 90)),
+                Ground(terrain: Swamp, per_10k: 2, cells: (25, 60)),
+                Deposit(deposit: Forest, per_10k: 14, cells: (18, 50)),
+                Deposit(deposit: Metal, per_10k: 3, cells: (5, 9)),
+                Deposit(deposit: Gold, per_10k: 3, cells: (4, 7)),
+                Deposit(deposit: Game, per_10k: 3, cells: (4, 7)),
+            ],
+        ),
+    ],
+)

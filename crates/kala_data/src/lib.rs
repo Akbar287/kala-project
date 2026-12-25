@@ -5,16 +5,27 @@
 
 mod command;
 mod data;
+mod json;
 mod messages;
 mod replay;
 mod snapshot;
 
-pub use command::{Command, EntityId, PlayerCommand};
-pub use data::{DataError, GameData, UnitClass, UnitStats};
-pub use messages::{FromWorker, ReplayResult, ToWorker};
+pub use command::{Command, EntityId, Formation, PlayerCommand, Stance};
+pub use data::{
+    AgeDef, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, Cluster, Cost, DataError, Deposit,
+    DepositDef, Effect, FieldBoost, GameData, Heal, LandUse, MapKind, MapSize, MarketRules, Matrix, Neutral, Resource,
+    Rules, Source, Stat, TechDef, Terrain, TerrainDef, TimeOf, UnitClass, UnitDef, UnitStats,
+};
+pub use json::{JsonError, to_json};
+pub use messages::{
+    Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine, Selection,
+    Setup, ToWorker,
+};
 pub use replay::{Checkpoint, Replay, Scenario};
-pub use snapshot::{Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter};
+pub use snapshot::{BuildingView, Clip, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter, UnitView, event};
 
+#[cfg(feature = "tooling")]
+pub use data::Sources;
 #[cfg(feature = "tooling")]
 pub use messages::typescript;
 

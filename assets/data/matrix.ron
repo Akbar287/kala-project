@@ -1,0 +1,12 @@
+// Matriks pengganda §5.3 dalam persen. Kolom: INF, ACV, RNG, CAV, SGE, bangunan.
+(
+    rows: [
+        (Inf, (100, 95, 110, 75, 160, 60)),
+        (Acv, (90, 100, 65, 155, 185, 40)),
+        (Rng, (130, 80, 100, 105, 65, 20)),
+        (Cav, (75, 85, 125, 100, 230, 40)),
+        (Sge, (95, 95, 95, 55, 100, 400)),
+    ],
+    // Sasaran SUP dan pekerja, juga serangan bangunan, tidak ada di §5.3 [awal].
+    other: 100,
+)
