@@ -118,3 +118,23 @@ fn bot_2_answers_cavalry_with_spears() {
     let (usual, _) = trained(None);
     assert!(spears > usual || spears > swords, "tombak {spears}, pedang {swords}, biasanya {usual}");
 }
+
+#[test]
+fn bot_4_style_comes_from_data() {
+    let spears = |army: [(UnitClass, i32); 2]| {
+        let mut data = GameData::shipped();
+        data.bots[0].army = army.to_vec();
+        let mut game = start(8, 2, []);
+        game.bots.push(Bot::new(&data.bots, 0, 8, 0));
+        // Di menit awal hampir semuanya masuk ke ekonomi, jadi dilihat sampai pasukannya terbentuk.
+        game.run(0, 14 * 600);
+        let trained = game.log.iter().filter(|order| match order.command {
+            Command::Train { unit, .. } => game.world.data().units[usize::from(unit)].class == UnitClass::Acv,
+            _ => false,
+        });
+        trained.count()
+    };
+    let (many, few) =
+        (spears([(UnitClass::Acv, 90), (UnitClass::Inf, 10)]), spears([(UnitClass::Acv, 10), (UnitClass::Inf, 90)]));
+    assert!(many > few * 2, "tombak {many} lawan {few}");
+}

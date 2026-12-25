@@ -1,7 +1,7 @@
 //! Perencana militer (`BOT-2`): bertahan, memilih kelas dari matriks §5.3, dan menyerang.
 
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, UnitClass};
 use kala_sim::{Duty, OwnUnit, View};
 
 /// Jarak dari Balai Kota yang masih dianggap wilayah yang harus dijaga, di luar radius wilayah.
@@ -116,24 +116,39 @@ impl Bot {
             .map(|(class, _)| class)
     }
 
+    /// Melatih kelas yang paling dibutuhkan. Kalau belum terbeli, kelas lain hanya dilatih selama tidak
+    /// memakai bahan yang sedang kurang itu, supaya gayanya tidak ditentukan harga.
     pub(crate) fn train_soldier(&self, view: &View<'_>) -> Option<Command> {
         let (population, room) = view.me().population();
         if population >= room {
             return None;
         }
-        let schools = self.survey.buildings.iter().filter(|site| site.done && site.queue < 2);
         let mut options = Vec::new();
-        for school in schools {
+        for school in self.survey.buildings.iter().filter(|site| site.done && site.queue < 2) {
             for unit in view.trainable(school.kind) {
                 let class = view.data().units[usize::from(unit)].class;
-                if class.has_line() && self.can_spend(view, &view.unit_cost(unit)) {
-                    options.push((class, school.id, unit));
+                if class.has_line() {
+                    options.push((class, school.id, unit, view.unit_cost(unit)));
                 }
             }
         }
-        let open: Vec<UnitClass> = options.iter().map(|(class, ..)| *class).collect();
-        let class = self.next_class(view.data(), &open)?;
-        let (_, building, unit) = options.into_iter().find(|(option, ..)| *option == class)?;
+        let classes = |options: &[(UnitClass, EntityId, u8, Cost)]| -> Vec<UnitClass> {
+            options.iter().map(|(class, ..)| *class).collect()
+        };
+        // Kelas yang bahannya tidak lagi masuk, misalnya setelah hutan habis, tidak pantas ditunggu.
+        let (stock, income) = (view.me().stock(), view.me().income());
+        let hopeful =
+            |cost: &Cost| (0..stock.len()).all(|slot| income[slot] > 0 || stock[slot] >= cost.amounts()[slot]);
+        options.retain(|(.., cost)| hopeful(cost));
+        let wanted = self.next_class(view.data(), &classes(&options))?;
+        let price = options.iter().find(|(class, ..)| *class == wanted).map(|(.., cost)| *cost)?;
+        // Bahan yang masih kurang untuk kelas itu tidak boleh dipakai kelas lain.
+        let kept = self.reserve.amounts();
+        let short = |slot: usize| stock[slot] < price.amounts()[slot] + kept[slot];
+        let harmless = |cost: &Cost| (0..stock.len()).all(|slot| cost.amounts()[slot] == 0 || !short(slot));
+        options.retain(|(class, .., cost)| self.can_spend(view, cost) && (*class == wanted || harmless(cost)));
+        let class = self.next_class(view.data(), &classes(&options))?;
+        let (_, building, unit, _) = options.into_iter().find(|(option, ..)| *option == class)?;
         Some(Command::Train { building, unit })
     }
 

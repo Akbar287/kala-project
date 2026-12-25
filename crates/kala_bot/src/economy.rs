@@ -262,9 +262,11 @@ impl Bot {
         let goods = [Resource::Food, Resource::Wood, Resource::Mineral, Resource::Wealth];
         let sell = goods.into_iter().max_by_key(|good| (spare(*good), std::cmp::Reverse(*good)))?;
         let buy = goods.into_iter().min_by_key(|good| (spare(*good), *good))?;
-        // Harga jelek tetap diterima kalau barangnya menumpuk, misalnya setelah hutan terakhir habis.
+        // Harga jelek tetap diterima kalau barangnya menumpuk, atau kalau pasar satu-satunya sumbernya,
+        // misalnya setelah hutan terakhir habis.
         let quote = view.quote(sell, buy, TRADE);
-        let worthwhile = quote * 2 >= i32::from(TRADE) || (quote > 0 && spare(sell) >= PLENTY);
+        let last_resort = spare(sell) >= PLENTY || view.me().income()[buy as usize] == 0;
+        let worthwhile = quote * 2 >= i32::from(TRADE) || (quote > 0 && last_resort);
         (spare(sell) >= 200 && spare(buy) < 60 && worthwhile).then_some(Command::Trade { sell, buy, amount: TRADE })
     }
 
