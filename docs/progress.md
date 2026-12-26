@@ -4,7 +4,7 @@
 |---|---|
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
-| **M2 Sepuluh zaman** | Sedang dikerjakan di cabang `m2/sepuluh-zaman`. Tahap 6 dari 7 selesai |
+| **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 
 ## M2 Sepuluh zaman
 
@@ -16,7 +16,7 @@
 | 4. Udara | Selesai: `TMP-3`, `TMP-10`, `EKO-1`, `4`, `18`, `19` untuk pesawat, `BOT-2` |
 | 5. Peta lain | Selesai: `PETA-2` (Gurun dan Oasis, Stepa, Pegunungan, Utara Bersalju), `EKO-18` di medan, `BOT-2` |
 | 6. Dagang dan diplomasi | Selesai: `EKO-10`, `11`, `12`, `13`, `15`, `21`, `22` (Roda, Perisai Drone), `EKO-6` (isi deposit), `TEK-17`, `BOT-2` |
-| 7. Penyetelan akhir | Belum |
+| 7. Penyetelan akhir | Selesai: `BOT-2`, `EKO-5`, `13`, `16`, `22`, `UI-1`, `DATA-3`, `UJI-2`, `UJI-6`. Yang belum beres dicatat di bawah |
 
 ### Hasil ukur setelah tahap 7
 
@@ -25,8 +25,13 @@ Diukur 26 Desember 2026, dari zaman 1 sampai 10. Semua laga punya pemenang.
 | Laga | Lama, nilai tengah | Lewat skor | Menang per posisi |
 |---|---|---|---|
 | Benua, 2 pemain, 100 laga | 43,2 menit (30–67) | 0 | 48 dan 52 |
-| Kepulauan, 2 pemain, 60 laga | 47,6 menit | 7 | 31 dan 29 |
-| Delta, Gurun, Sungai, Pegunungan, Salju, Stepa, masing-masing 30 laga | 42,1 sampai 46,8 menit | 1 dari 180 | |
+| Kepulauan, 2 pemain, 60 laga | 46,5 menit (29–75) | 7 | 30 dan 30 |
+| Sungai Besar, 30 laga | 46,4 menit | 0 | 16 dan 14 |
+| Delta dan Bakau, 30 laga | 44,5 menit | 0 | 10 dan 20 |
+| Gurun dan Oasis, 30 laga | 42,4 menit | 0 | 17 dan 13 |
+| Stepa, 30 laga | 44,3 menit | 0 | 10 dan 20 |
+| Pegunungan, 30 laga | 45,1 menit | 0 | 18 dan 12 |
+| Utara Bersalju, 30 laga | 44,6 menit | 0 | 15 dan 15 |
 
 | Empat pemain, 24 laga | Lewat skor, sebelum | Sesudah |
 |---|---|---|
@@ -45,21 +50,42 @@ Diukur 26 Desember 2026, dari zaman 1 sampai 10. Semua laga punya pemenang.
 `UJI-4` 20 seed: selisih terbesar 7,7% di zaman 3. `UJI-3`: pemenang sama di semua zaman, selisih terbesar 10 poin.
 `UJI-2`: replay emas `m2_ten_ages` memainkan satu laga penuh sampai zaman 10, hash native dan Wasm sama.
 
+Anggaran §14.1 (`UJI-6`): tick 1.600 unit 0,41 ms di native dan 1,82 ms di Wasm, campuran darat, laut, dan udara 0,33
+dan 0,47 ms, tujuh bot 0,02 ms, Wasm klien 805 KB, worker 285 KB, HUD 54 KB, aset inti 1.018 KB.
+
+Dicoba di Chrome tanpa jendela:
+
+| Hal | Cara | Hasil |
+|---|---|---|
+| Menang di zaman 10, dimulai dari zaman 1 | Bot memegang pihak pemain, `/?watch&seed=7007&kind=1` | Menang di menit 56:32, sama dengan laga native |
+| Kalah lewat penaklukan | Klik dan papan ketik saja | Layar akhir benar, dalam ID, EN, dan `?gl` |
+| Kalah lewat skor | `/?watch&seed=3001&kind=1&size=1&players=4` | Layar akhir menyebut skor, menit 75:00 |
+| Laga zaman 8 sampai 10 dari menu, spesialisasi kota, kebijakan | Klik | Jalan |
+| Kapal Induk menerima dan melepas pesawat | Klik | Jalan |
+| Empat gaya bangunan, normal dan `?gl` | Tangkapan layar | Kedua jalur sama |
+
 ### Aturan baru di tahap 7 `[awal]`
 
 | Hal | Aturan |
 |---|---|
 | Damai dengan bot | Berakhir setelah 8 menit. Bot tidak menawarkan damai lagi setelah zaman 5, tetapi masih menerima tawaran pemain |
-| Kamp Kayu pertama (`EKO-5`) | Dibayar dengan Pangan kalau Kayu pemain habis dan ia belum punya satu pun. Tanpa ini laganya buntu |
+| Kamp Kayu pertama (`EKO-5`) | Dibayar dengan Pangan kalau Kayu pemain kurang dan ia belum punya satu pun. Tanpa ini laganya buntu. Kalau dibatalkan saat Kayunya masih kurang, biayanya tidak kembali |
+| Menu bangunan | Pasar dan Universitas ada di halaman pertama. Embung, Kebun, dan Balai Budaya di halaman kedua |
 | Bangunan yang ditolak (`EKO-16`) | Pemain diberi tahu sebabnya: terisi, di luar wilayah, belum dijelajahi, dan seterusnya |
 
 ### Yang belum beres di tahap 7
 
+- **Belum ada yang menang lawan bot Mudah lewat klik.** Skrip yang bermain dengan mouse, sekitar 230 klik per menit,
+  sudah mencoba tiga cara: membangun dulu lalu bertahan, laga zaman 9 sampai 10 dengan 100 pasukan, dan serbuan awal
+  dengan 16 prajurit. Semuanya kalah, di menit 15 sampai 33. Skripnya bermain kaku, jadi ini belum bukti bahwa Mudah
+  terlalu sulit bagi manusia, tetapi cukup untuk dicurigai. Pilihannya: tingkat Santai (§9) ditarik maju dari M5, atau
+  angka bot Mudah di `bots.ron` dilunakkan. Diputuskan setelah pemilik proyek bermain.
 - **Kepulauan dengan empat pemain.** 20 dari 24 laga diputus lewat skor di menit 75. Tiga cara sudah dicoba: kapal
   angkut diperbanyak, bot mengejar lawan terlemah, dan damai dimatikan. Para bot saling merebut kota bergiliran
   sampai Kayu dan Mineral di pulau habis. Pilihannya: deposit dan jarak pulau disetel khusus untuk empat pemain,
   atau batas waktu skornya dipercepat di peta ini.
-- **Zaman 10 jarang tercapai** kalau dua bot bertarung dari zaman 1 di Benua (4 dari 200 pemain).
+- **Zaman 10 jarang tercapai** kalau dua bot bertarung dari zaman 1 di Benua (3 dari 80 pemain). Di Kepulauan
+  tercapai di sebagian besar laga (29 dari 80 pemain).
 - Bot belum memakai Rel, Parit, Insinyur, mobil suplai, Jembatan, Anjungan Lepas Pantai, pasukan payung, Kapal Induk,
   dan Pusat Antariksa. Pemain bisa memakainya.
 
@@ -180,7 +206,7 @@ Bot membuat pesawat, tetapi belum memakai pasukan payung, Kapal Induk, dan Pusat
 ### Yang belum beres di tahap 4
 
 - **Pemain 1 sedikit diuntungkan.** Ia menang 361 dari 650 laga bot (56%). Setelah tahap 6 dan 7 selisihnya hilang:
-  79 lawan 81 dari 160 laga.
+  164 lawan 176 dari 340 laga.
 - **Bot lambat membuka laga zaman akhir.** Kalau laga dimulai dari zaman 8, sekitar 24 dari 34 pekerjanya masih
   diam sampai menit 2. Beres di tahap 7: rata-rata 0,5 pekerja diam di menit 1.
 
