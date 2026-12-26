@@ -1,4 +1,4 @@
-use super::{Boon, BuildingKind, Cost, DataError, Edge, GameData, Kin, Knack, Role, in_range, invalid};
+use super::{Boon, BuildingKind, Cost, DataError, Edge, GameData, Kin, Knack, Role, boon::Bearer, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Kelas unit §3.3. Urutannya menjadi nomor di snapshot, jadi kelas baru ditambah di belakang.
@@ -401,7 +401,8 @@ impl UnitDef {
         }
         in_range(&self.id, "pierce", self.knack.pierce, 0, 100)?;
         in_range(&self.id, "reveal", self.knack.reveal, 0, 20)?;
-        self.traits.iter().try_for_each(|boon| boon.validate(&self.id, data))?;
+        in_range(&self.id, "jumlah sifat", self.traits.len() as i32, 0, super::MAX_POWERS as i32)?;
+        self.traits.iter().try_for_each(|boon| boon.validate(&self.id, Bearer::Unit, data))?;
         self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(&self.id))
     }
 }

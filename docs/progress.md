@@ -5,6 +5,44 @@
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
+| **M3 Sistem bangsa** | Sedang dikerjakan di cabang `m3/bangsa` |
+
+## M3 Sistem bangsa
+
+Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk dinilai pemilik setelah Indonesia lawan Mongolia bisa dimainkan. Bagian B baru dimulai setelah itu.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Format file bangsa, pemeriksanya, dan laga yang hanya memuat bangsa yang ikut | Selesai |
+| 2 | 32 efek, syaratnya, sifat kelas `BGS-6`, dan batas `TMP-1` | Selesai |
+| 3 | Landmark, tokoh, objek khas | Berikutnya |
+| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe` | |
+| 5 | Pilih bangsa dan Pustaka | |
+| 6 | Bot memakai kekhasan bangsa, lalu diukur | |
+
+### Bukti setelah tahap 2
+
+- Kesepuluh replay emas dari M0 sampai M2 menghasilkan hash yang sama di native dan Wasm, jadi laga bangsa umum tidak berubah.
+- `duel`: selisih terbesar 10 poin. `tempo`: selisih terbesar 7,7%. Keduanya sama dengan M2.
+- Kekuatan 195 bangsa di Lampiran B bisa ditulis dalam format baru, kecuali yang menunggu M4 dan `Storage` Qatar.
+
+### Aturan yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Pengaruh ke sekitar | Yang sejenis tidak bertumpuk. Tiga Komandan yang berdekatan sama dengan satu |
+| Potongan harga | Paling banyak 40% bersama potongan kebijakan. Yang tertulis gratis tetap gratis |
+| HP bersyarat, misalnya "+20% di dekat Balai Kota" | Dihitung sebagai kerusakan yang lebih kecil, supaya HP tidak naik turun saat unit berjalan. Panel tetap menampilkannya sebagai HP |
+| Unit khas | Hanya dilatih di zamannya, dan langsung versi zaman itu tanpa membeli peningkatan. Setelah zaman terakhirnya, yang masih hidup ikut lini umum begitu pemain membeli peningkatannya |
+| Kota sungai | Ada tepi sungai dalam 8 petak |
+| Hutan utuh | Paling sedikit 25 petak bersambung di wilayah sendiri yang belum ditebang |
+| Istirahat | 10 detik tanpa menyerang atau diserang |
+| Kapal hadiah tanpa Dermaga | Pemain mendapat harganya |
+| Milisi | 60% HP, tidak memakan populasi, bubar 60 detik setelah pertempuran terakhir |
+| Kapal dagang yang mengangkut pasukan | Tidak menghasilkan dagang, kecuali yang memang bisa keduanya |
+| Pesawat kecil yang menumpang | Paling banyak dua di satu kendaraan |
+
+Ditunda ke tahap 9: hadiah merampok karavan (Niger dan satu bangsa lain), karena permainan belum punya hadiah membunuh pengangkut barang.
 
 ## M2 Sepuluh zaman
 
@@ -476,3 +514,10 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 25 Desember 2026 | Pendobrak dan riset Roda belum ditawarkan. Pengintai dan Tabib dilatih di Balai Kota |
 | 25 Desember 2026 | Pekerja adalah unit sungguhan yang berjalan dan bisa diserang |
 | 25 Desember 2026 | `BOT-4` digabung di M2 bersama `PETA-9`, bukan di M1 |
+| 26 Desember 2026 | M3 dimulai sebelum M0 lengkap dan sebelum M2 dinilai |
+| 26 Desember 2026 | Delapan bangsa pertama sesuai Lampiran A. Berhenti untuk dinilai setelah Indonesia dan Mongolia |
+| 26 Desember 2026 | Kekuatan bot Mudah dibiarkan dulu |
+| 26 Desember 2026 | Format M3: file bangsa, bangsa di pengaturan laga, dan perintah baru. Simpanan dari M2 tidak bisa dibuka lagi |
+| 26 Desember 2026 | 32 efek dan syarat baru `BGS-19`, sifat unit baru, serta tiga `RuleId`: `MovableCity`, `AutoRoads`, `LakeFarm` |
+| 26 Desember 2026 | Efek komputasi dan kepercayaan, program AI tiap bangsa, dan poin Kejayaan landmark pindah ke M4. Musik kit dan suara pindah ke M9 |
+| 26 Desember 2026 | Tunisia dan Niger dipakai membuktikan bahwa bangsa tingkat C cukup berupa data |

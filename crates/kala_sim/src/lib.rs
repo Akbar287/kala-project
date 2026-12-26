@@ -5,6 +5,7 @@
 
 mod air;
 mod avoid;
+mod boons;
 mod buildings;
 mod cargo;
 mod civics;

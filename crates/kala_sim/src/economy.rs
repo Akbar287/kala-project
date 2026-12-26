@@ -2,11 +2,12 @@
 
 use crate::avoid::length;
 use crate::players::{BASE_PRICE, STOCK_UNIT};
+use crate::tables::{gathers, times};
 use crate::units::{Step, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, Cost, Deposit, LandUse, Policy, Resource, Source, TICKS_PER_SECOND, TILE, Terrain, TerrainDef,
-    UnitClass,
+    BuildingKind, Cost, Deposit, Effect, LandUse, Policy, Resource, Source, TICKS_PER_SECOND, TILE, Terrain,
+    TerrainDef, UnitClass,
 };
 
 /// Jala menjangkau ikan sejauh ini.
@@ -35,7 +36,8 @@ impl World {
         for row in units.rows() {
             let kind = &tables.kinds[usize::from(units.kind[row])];
             let player = &mut players[usize::from(units.owner[row])];
-            player.population += kind.population;
+            // Milisi tidak memakan populasi (`TMP-11`).
+            player.population += if units.militia[row] { 0 } else { kind.population };
             if let Some(host) = buildings.row(kala_data::EntityId(units.inside[row])) {
                 guests[host] = guests[host].saturating_add(1);
             }
@@ -50,11 +52,27 @@ impl World {
             }
         }
         for row in buildings.rows().filter(|row| buildings.done[*row]) {
+            let kind = buildings.kind[row];
+            let nation = players.get(usize::from(buildings.founder[row])).and_then(|founder| founder.nation);
             let player = &mut players[usize::from(buildings.owner[row])];
-            player.population_cap += tables.building(buildings.kind[row]).housing;
+            player.population_cap += tables.native(nation, kind, player.age).housing;
+            if kind == BuildingKind::House {
+                player.population_cap += tables.total(player.perks(), 0, |effect| match effect {
+                    Effect::HousePop { flat } => *flat,
+                    _ => 0,
+                });
+            }
         }
         for player in players {
-            player.population_cap = player.population_cap.min(tables.data.age(player.age).population_cap);
+            let more = |pick: fn(i32, i32) -> i32| {
+                tables.total(player.perks(), 0, |effect| match effect {
+                    Effect::PopCap { flat, percent } => pick(*flat, *percent),
+                    _ => 0,
+                })
+            };
+            let limit = times(tables.data.age(player.age).population_cap, 100 + more(|_, percent| percent));
+            let limit = limit + more(|flat, _| flat);
+            player.population_cap = player.population_cap.min(limit);
         }
     }
 
@@ -63,7 +81,7 @@ impl World {
         self.buildings.row(kala_data::EntityId(self.units.site[row])).is_some_and(|site| {
             self.buildings.done[site]
                 && self.buildings.hp[site] >= self.building_max_hp(site)
-                && self.tables.building(self.buildings.kind[site]).workers > 0
+                && self.def_of(site).workers > 0
         })
     }
 
@@ -89,15 +107,17 @@ impl World {
         self.run_fishing(&mut raw);
         self.run_goods(&mut raw);
         self.run_trade(&mut raw);
+        self.run_grants(&mut raw);
         let recover = i64::from(self.tables.data.rules.market.recover_per_minute * 100);
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
         let recover = (recover * (second + 1) / 60 - recover * second / 60) as i32;
         for (index, raw) in raw.into_iter().enumerate() {
             // Batas niaga berlaku per sumber daya (`EKO-3`).
-            let cap = i64::from(self.commerce_cap(index as u8)) * STOCK_UNIT / 60;
+            let caps = Resource::ALL.map(|resource| i64::from(self.commerce_cap(index as u8, resource)));
             let player = &mut self.players[index];
             for resource in 0..Resource::COUNT {
+                let cap = caps[resource] * STOCK_UNIT / 60;
                 let kept = raw[resource].min(cap);
                 player.stock[resource] += kept;
                 player.raw_income[resource] = (raw[resource] * 60 / STOCK_UNIT) as i32;
@@ -109,12 +129,30 @@ impl World {
         self.regrow_deposits();
     }
 
+    /// Pemasukan tetap dan bunga stok dari kekuatan bangsa.
+    fn run_grants(&self, raw: &mut [[i64; Resource::COUNT]]) {
+        for (player, raw) in self.players.iter().zip(raw).filter(|(player, _)| player.nation.is_some()) {
+            for (effect, scale) in self.tables.effects(player.perks(), 0) {
+                let (resource, per_minute) = match effect {
+                    Effect::FlatIncome { resource, amount, workers } => {
+                        let rate = self.tables.data.age(player.age).worker_rate;
+                        (*resource, i64::from(amount + workers * rate) * STOCK_UNIT)
+                    }
+                    Effect::Interest { resource, percent, max } => {
+                        let interest = player.stock[*resource as usize] * i64::from(*percent) / 100;
+                        (*resource, interest.min(i64::from(*max) * STOCK_UNIT))
+                    }
+                    _ => continue,
+                };
+                raw[resource as usize] += per_minute * i64::from(scale) / 100 / 60;
+            }
+        }
+    }
+
     /// Hasil satu bangunan selama satu detik, dalam satuan stok.
     fn harvest(&mut self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
-        let kind = self.buildings.kind[row];
-        let def = self.tables.building(kind);
-        let owner = usize::from(self.buildings.owner[row]);
-        let player = &self.players[owner];
+        let def = self.def_of(row);
+        let player = &self.players[usize::from(self.buildings.owner[row])];
         let crew = i64::from(self.crew[row].min(def.workers));
         let (resource, ground, boost) = match &def.source {
             Source::None => return None,
@@ -141,18 +179,22 @@ impl World {
         Some((resource, amount))
     }
 
-    /// Bonus riset untuk satu bangunan penghasil, dalam persen.
+    /// Bonus riset dan bangsa untuk satu bangunan penghasil, dalam persen.
     fn gather_bonus(&self, row: usize, resource: Resource) -> i32 {
-        self.research_bonus(row, resource, None) + self.research_bonus(row, resource, Some(self.buildings.kind[row]))
+        self.site_total(row, gathers(resource, None))
+            + self.site_total(row, gathers(resource, Some(self.buildings.kind[row])))
     }
 
-    /// Riset pemilik bangunan ini untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan.
-    fn research_bonus(&self, row: usize, resource: Resource, only: Option<BuildingKind>) -> i32 {
-        self.tables.gather_bonus(self.players[usize::from(self.buildings.owner[row])].perks(), resource, only)
+    /// Umur deposit yang digali di sini, persen tambahannya.
+    fn deposit_life(&self, row: usize, deposit: Deposit) -> i32 {
+        self.site_total(row, |effect| match effect {
+            Effect::DepositLife { deposits, percent, .. } if deposits.contains(&deposit) => *percent,
+            _ => 0,
+        })
     }
 
     fn boosts_city(&self, row: usize) -> bool {
-        self.buildings.done[row] && self.tables.building(self.buildings.kind[row]).city_boost.is_some()
+        self.buildings.done[row] && self.def_of(row).city_boost.is_some()
     }
 
     /// Bonus Pabrik di kota yang sama. Beberapa pabrik di satu kota tidak bertumpuk (§4.5).
@@ -160,9 +202,9 @@ impl World {
         let near = boosters.iter().filter(|other| self.buildings.owner[**other] == self.buildings.owner[row]);
         let boosts = near.filter_map(|other| {
             let kind = self.buildings.kind[*other];
-            let boost = self.tables.building(kind).city_boost.as_ref()?;
+            let boost = self.def_of(*other).city_boost.as_ref()?;
             let helps = boost.resources.contains(&resource) && self.city_of(*other) == self.city_of(row);
-            helps.then(|| boost.percent + self.research_bonus(*other, resource, Some(kind)))
+            helps.then(|| boost.percent + self.site_total(*other, gathers(resource, Some(kind))))
         });
         boosts.max().unwrap_or(0)
     }
@@ -198,7 +240,7 @@ impl World {
     fn field_boost(&self, row: usize, land: LandUse) -> i32 {
         let here = self.buildings.shape_of(row);
         let boosts = self.buildings.rows().filter_map(|other| {
-            let boost = self.tables.building(self.buildings.kind[other]).boost.filter(|boost| boost.land == land)?;
+            let boost = self.def_of(other).boost.filter(|boost| boost.land == land)?;
             let helps = self.buildings.owner[other] == self.buildings.owner[row] && self.buildings.done[other];
             let shape = self.buildings.shape_of(other);
             let gap = shape.distance((here.x, here.y)) - here.half;
@@ -215,7 +257,9 @@ impl World {
     /// Mengambil dari deposit terdekat. Mengembalikan jumlah yang benar-benar didapat.
     fn dig(&mut self, row: usize, deposit: Deposit, amount: i64) -> i64 {
         let corner = (self.buildings.x[row], self.buildings.y[row]);
-        let wanted = i64::from(self.buildings.carry[row]) + amount;
+        // Deposit yang lebih awet berkurang lebih sedikit untuk hasil yang sama.
+        let life = i64::from(100 + self.deposit_life(row, deposit));
+        let wanted = i64::from(self.buildings.carry[row]) + amount * 100 / life;
         let mut whole = (wanted / STOCK_UNIT) as i32;
         let nearest = |world: &Self| {
             let cells = world.deposit_cells(corner, world.buildings.size[row]);
@@ -243,7 +287,7 @@ impl World {
                 self.dismiss_crew(row);
             }
         }
-        (amount - i64::from(whole) * STOCK_UNIT).max(0)
+        (amount - i64::from(whole) * STOCK_UNIT * life / 100).max(0)
     }
 
     fn exhaust(&mut self, cell: u32, deposit: Deposit) {
@@ -266,7 +310,11 @@ impl World {
     /// Hutan dan ikan yang belum habis bertambah satu satuan tiap `regrow_seconds` (`EKO-6`). Tiap detik
     /// hanya sebagian petak yang diperiksa.
     fn regrow_deposits(&mut self) {
-        for def in self.tables.data.deposits.iter().filter(|def| def.regrow_seconds > 0) {
+        for index in 0..self.tables.data.deposits.len() {
+            let def = self.tables.data.deposits[index];
+            if def.regrow_seconds <= 0 {
+                continue;
+            }
             let period = def.regrow_seconds.cast_unsigned();
             let start = self.tick / TICKS_PER_SECOND % period;
             for cell in (start..self.map.cells() as u32).step_by(period as usize) {
@@ -274,6 +322,31 @@ impl World {
                     && deposit == def.kind
                     && amount > 0
                     && i32::from(amount) < def.amount
+                {
+                    self.map.set_amount(cell, amount + 1);
+                }
+            }
+            self.regrow_faster(def.kind, def.amount, period);
+        }
+    }
+
+    /// Pertumbuhan tambahan di wilayah pemain yang kekuatannya mempercepatnya.
+    fn regrow_faster(&mut self, kind: Deposit, full: i32, period: u32) {
+        for player in 0..self.player_count() {
+            let faster = self.player_total(player, |effect| match effect {
+                Effect::DepositLife { deposits, regrow, .. } if deposits.contains(&kind) => *regrow,
+                _ => 0,
+            });
+            if faster <= 0 {
+                continue;
+            }
+            let period = (period * 100 / faster.cast_unsigned()).max(1);
+            let start = self.tick / TICKS_PER_SECOND % period;
+            for cell in (start..self.map.cells() as u32).step_by(period as usize) {
+                if let Some((deposit, amount)) = self.map.deposit_at(cell)
+                    && deposit == kind
+                    && (1..full).contains(&i32::from(amount))
+                    && self.in_territory(player, self.map.cell_center(cell))
                 {
                     self.map.set_amount(cell, amount + 1);
                 }
@@ -333,7 +406,8 @@ impl World {
             }
             let player = &self.players[owner];
             let agrarian = player.policy == Some(Policy::Agrarian);
-            let bonus = self.tables.gather_bonus(player.perks(), Resource::Food, None)
+            let bonus = self.tables.total(player.perks(), 0, gathers(Resource::Food, None))
+                + self.tables.total(player.perks(), 0, gathers(Resource::Food, Some(BuildingKind::Dock)))
                 + if agrarian { self.tables.data.rules.policy.food } else { 0 };
             let share = self.tables.data.units[usize::from(self.units.kind[row])].fishes;
             let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
@@ -342,10 +416,18 @@ impl World {
             let whole = ((wanted / STOCK_UNIT) as i32).min(left.into());
             self.units.carry[row] = (wanted % STOCK_UNIT) as i32;
             raw[owner][Resource::Food as usize] += i64::from(whole) * STOCK_UNIT;
-            if whole == i32::from(left) {
+            let life = 100
+                + self.player_total(owner as u8, |effect| match effect {
+                    Effect::DepositLife { deposits, percent, .. } if deposits.contains(&Deposit::Fish) => *percent,
+                    _ => 0,
+                });
+            // Pecahannya digilir menurut waktu, jadi jumlah yang diambil tepat dalam jangka panjang.
+            let turn = (self.tick / TICKS_PER_SECOND * 37 % life.cast_unsigned()).cast_signed();
+            let taken = (whole * 100 + turn) / life;
+            if taken == i32::from(left) {
                 self.exhaust(cell, Deposit::Fish);
             } else {
-                self.map.set_amount(cell, left - whole as u16);
+                self.map.set_amount(cell, left - taken as u16);
             }
         }
     }
@@ -375,13 +457,18 @@ impl World {
     fn exchange(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> (i32, (i32, i32)) {
         let rules = &self.tables.data.rules.market;
         let (low, high) = (rules.min_price * 100, rules.max_price * 100);
-        let kept = i64::from(100 - self.market_fee(player));
+        let better = self.player_total(player, |effect| match effect {
+            Effect::MarketRate { percent } => *percent,
+            Effect::Sell { resource, percent } if resource.covers(sell) => *percent,
+            _ => 0,
+        });
+        let kept = i64::from((100 - self.market_fee(player)) * (100 + better));
         let state = &self.players[usize::from(player)];
         let (mut selling, mut buying) = (state.prices[sell as usize], state.prices[buy as usize]);
         let (mut left, mut bought) = (i32::from(amount), 0);
         while left > 0 {
             let part = left.min(100);
-            bought += (i64::from(part) * i64::from(selling) * kept / (i64::from(buying) * 100)) as i32;
+            bought += (i64::from(part) * i64::from(selling) * kept / (i64::from(buying) * 10_000)) as i32;
             let shift = part * rules.shift_per_100;
             (selling, buying) = ((selling - shift).clamp(low, high), (buying + shift).clamp(low, high));
             left -= part;
@@ -408,8 +495,8 @@ impl World {
     }
 
     /// Penyerang menjarah stok yang terkait dengan bangunan ekonomi (`EKO-14`).
-    pub(crate) fn loot(&mut self, row: usize, attacker: u8) {
-        let resource = match &self.tables.building(self.buildings.kind[row]).source {
+    pub(crate) fn loot(&mut self, row: usize, attacker: u8, by: Option<usize>) {
+        let resource = match &self.def_of(row).source {
             Source::None => return,
             Source::Land(resource, _) | Source::Indoor(resource) => Some(*resource),
             Source::Deposits(kinds) => {
@@ -418,14 +505,26 @@ impl World {
             }
         };
         if let Some(resource) = resource.filter(|_| self.buildings.done[row]) {
-            self.plunder(self.buildings.owner[row], attacker, &[resource]);
+            let site = self.buildings.id(row).0;
+            let bonus = by.map_or(0, |by| {
+                self.unit_total(by, Some(site), |effect| match effect {
+                    Effect::Plunder { percent, .. } => *percent,
+                    _ => 0,
+                })
+            });
+            self.plunder(self.buildings.owner[row], attacker, &[resource], bonus);
         }
     }
 
-    pub(crate) fn plunder(&mut self, victim: u8, attacker: u8, resources: &[Resource]) {
-        let percent = i64::from(self.tables.data.rules.loot_percent);
+    /// Memindahkan sebagian stok korban, `bonus` persen lebih banyak dari biasanya.
+    pub(crate) fn plunder(&mut self, victim: u8, attacker: u8, resources: &[Resource], bonus: i32) {
         for resource in resources {
-            let slot = *resource as usize;
+            let kept = self.player_total(victim, |effect| match effect {
+                Effect::LootProtect { resource: what, percent, .. } if what.covers(*resource) => *percent,
+                _ => 0,
+            });
+            let percent = times(times(self.tables.data.rules.loot_percent, 100 + bonus), (100 - kept).max(0));
+            let (slot, percent) = (*resource as usize, i64::from(percent.min(100)));
             let share = self.players[usize::from(victim)].stock[slot] * percent / 100;
             self.players[usize::from(victim)].stock[slot] -= share;
             self.players[usize::from(attacker)].stock[slot] += share;

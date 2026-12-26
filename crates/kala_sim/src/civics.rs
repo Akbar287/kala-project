@@ -1,7 +1,8 @@
 //! Spesialisasi kota dan kebijakan nasional (`EKO-7`, `EKO-8`).
 
+use crate::tables::{duration, hastens};
 use crate::world::World;
-use kala_data::{BuildingKind, Cost, EntityId, Focus, Policy, Resource, TICKS_PER_SECOND};
+use kala_data::{BuildingKind, Cost, Effect, EntityId, Focus, Order, Policy, Resource, TICKS_PER_SECOND};
 
 impl World {
     /// Pilihan pertama langsung berlaku. Menggantinya menghentikan bonus lama, dan yang baru menyusul.
@@ -19,7 +20,9 @@ impl World {
 
     pub(crate) fn order_policy(&mut self, player: u8, policy: Policy) {
         let rules = &self.tables.data.rules.policy;
-        let wait = rules.wait_seconds.cast_unsigned() * TICKS_PER_SECOND;
+        let change = self.player_total(player, hastens(&Order::Policy));
+        // Potongan penuh berarti tanpa masa tunggu sama sekali.
+        let wait = if change <= -100 { 0 } else { duration(rules.wait_seconds, change) };
         let open = self.players[usize::from(player)].age >= self.policy_age(policy);
         let state = &mut self.players[usize::from(player)];
         if open && state.policy != Some(policy) && self.tick >= state.policy_until {
@@ -71,11 +74,15 @@ impl World {
 
     /// Batas niaga pemain ini per sumber daya per menit (`EKO-3`).
     #[must_use]
-    pub fn commerce_cap(&self, player: u8) -> i32 {
+    pub fn commerce_cap(&self, player: u8, resource: Resource) -> i32 {
         let state = &self.players[usize::from(player)];
         let cap = self.tables.data.age(state.age).commerce_cap;
         let extra = if state.policy == Some(Policy::Trade) { self.tables.data.rules.policy.commerce } else { 0 };
-        cap * (100 + extra) / 100
+        let own = self.player_total(player, |effect| match effect {
+            Effect::CommerceCap { resource: what, percent } if what.covers(resource) => *percent,
+            _ => 0,
+        });
+        cap * (100 + extra + own) / 100
     }
 
     fn discounted(&self, player: u8, cost: Cost, policy: Policy, percent: i32) -> Cost {
@@ -86,11 +93,19 @@ impl World {
         }
     }
 
-    /// Harga bangunan untuk pemain ini.
+    /// Harga bangunan untuk pemain ini, sebelum tempatnya dipilih.
     #[must_use]
     pub fn building_cost(&self, player: u8, kind: BuildingKind) -> Cost {
-        let percent = self.tables.data.rules.policy.industry;
-        let cost = self.discounted(player, self.tables.building(kind).cost, Policy::Industry, percent);
+        self.building_cost_at(player, kind, None)
+    }
+
+    /// Harga bangunan di satu tempat. Sebagian bangsa membangun lebih murah di medan tertentu.
+    pub(crate) fn building_cost_at(&self, player: u8, kind: BuildingKind, corner: Option<(i32, i32)>) -> Cost {
+        let state = &self.players[usize::from(player)];
+        let def = self.tables.native(state.nation, kind, state.age);
+        let cut = self.discounted(player, def.cost, Policy::Industry, self.tables.data.rules.policy.industry);
+        let fits = self.order_fits(player, kind, corner, false);
+        let cost = self.bargain(player, &Order::Building(def), def.cost, cut, fits);
         if self.is_out_of_wood(player, kind, cost) {
             let food = self.players[usize::from(player)].stock()[Resource::Food as usize];
             return Cost { food: cost.wood.min(food), wood: 0, ..cost };
@@ -120,7 +135,8 @@ impl World {
     /// Harga satu riset untuk pemain ini.
     #[must_use]
     pub fn research_cost(&self, player: u8, tech: u8) -> Cost {
-        self.scholarly(player, self.tables.data.techs[usize::from(tech)].cost)
+        let def = &self.tables.data.techs[usize::from(tech)];
+        self.bargain(player, &Order::Tech(def), def.cost, self.scholarly(player, def.cost), 0)
     }
 
     /// Potongan kebijakan Ilmu, juga untuk riset zaman (`ZMN-1`).

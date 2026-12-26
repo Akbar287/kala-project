@@ -6,6 +6,7 @@
 use crate::avoid::length;
 use crate::lane::NO_REGION;
 use crate::players::STOCK_UNIT;
+use crate::tables::{gathers, trades};
 use crate::units::{NO_GOAL, Step, Task};
 use crate::world::World;
 use kala_data::{BuildingKind, EntityId, Pact, Resource, Route, TICKS_PER_SECOND, TILE, Travel};
@@ -85,8 +86,8 @@ impl World {
         let (share, travel) =
             (self.tables.data.units[usize::from(kind)].trades, self.tables.kinds[usize::from(kind)].travel);
         let route = if travel.is_water() { Route::Sea } else { Route::Land };
-        let bonus = self.tables.trade_bonus(perks, route)
-            + self.tables.gather_bonus(perks, Resource::Wealth, None)
+        let bonus = self.site_total(hub, trades(route))
+            + self.site_total(hub, gathers(Resource::Wealth, None))
             + self.civic_harvest(hub, Resource::Wealth);
         let foreign = if self.buildings.owner[fair] == player { 0 } else { rules.foreign_percent };
         let tiles = self.tiles_between(hub, fair).min(rules.max_tiles);
@@ -123,7 +124,7 @@ impl World {
     pub(crate) fn best_route(&self, player: u8, kind: u8, region: u16, fair: Option<usize>) -> Option<(usize, usize)> {
         let travel = self.tables.kinds[usize::from(kind)].travel;
         let room = |hub: &usize| {
-            let places = i32::from(self.tables.building(self.buildings.kind[*hub]).routes);
+            let places = i32::from(self.def_of(*hub).routes);
             self.routes_from(self.buildings.id(*hub).0) < places
         };
         let hubs: Vec<usize> = self.hubs(player, travel).filter(room).collect();
@@ -233,9 +234,15 @@ impl World {
                 }
                 continue;
             };
-            if self.units.traded[row] {
-                raw[usize::from(owner)][Resource::Wealth as usize] +=
-                    self.route_yield(owner, self.units.kind[row], hub, fair);
+            if self.units.traded[row] && self.hauls_goods(row) {
+                let amount = self.route_yield(owner, self.units.kind[row], hub, fair);
+                raw[usize::from(owner)][Resource::Wealth as usize] += amount;
+                let host = self.buildings.owner[fair];
+                if host != owner {
+                    // Tuan rumah mendapat bagiannya sendiri, bukan mengambil milik pedagangnya.
+                    let share = self.site_total(fair, trades(Route::Guests));
+                    raw[usize::from(host)][Resource::Wealth as usize] += amount * i64::from(share) / 100;
+                }
             }
             if self.units.goal[row] == NO_GOAL && self.units.cooldown[row] == 0 {
                 let back = self.units.site[row] == self.units.fair[row];
@@ -245,6 +252,13 @@ impl World {
                 }
             }
         }
+    }
+
+    /// Kapal yang sedang mengangkut pasukan tidak punya tempat untuk barang, kecuali yang memang besar.
+    fn hauls_goods(&self, row: usize) -> bool {
+        !self.is_national()
+            || self.tables.data.units[usize::from(self.units.kind[row])].knack.hauls_both
+            || self.load_of(self.units.id(row)) == 0
     }
 
     /// Masih ada rute yang bisa ditempati unit jenis ini, dan hasilnya per menit.

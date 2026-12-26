@@ -76,6 +76,24 @@ impl BuildingKind {
     pub const fn is_wild(self) -> bool {
         matches!(self, Self::RareGood | Self::Ruins | Self::Camp)
     }
+
+    /// Bukan bangunan militer, menurut "Istilah di kolom kekuatan" di Lampiran B.
+    #[must_use]
+    pub const fn is_civil(self) -> bool {
+        !matches!(
+            self,
+            Self::Barracks
+                | Self::ArcheryRange
+                | Self::Stable
+                | Self::SiegeWorkshop
+                | Self::Tower
+                | Self::Wall
+                | Self::Fortress
+                | Self::Trench
+                | Self::Bunker
+                | Self::AirBase
+        )
+    }
 }
 
 /// Cara lahan dipakai, untuk mencari pengali hasilnya di `terrain.ron`.

@@ -299,6 +299,12 @@ impl View<'_> {
         self.world.unit_cost(self.player, kind)
     }
 
+    /// Zaman bangunan ini terbuka untuk pemain ini.
+    #[must_use]
+    pub fn opens_at(&self, kind: BuildingKind) -> u8 {
+        self.world.opens_at(self.player, kind)
+    }
+
     #[must_use]
     pub fn building_cost(&self, kind: BuildingKind) -> Cost {
         self.world.building_cost(self.player, kind)
@@ -331,7 +337,7 @@ impl View<'_> {
 
     #[must_use]
     pub fn upgrade_cost(&self, kind: u8) -> Cost {
-        self.world.upgrade_cost(kind)
+        self.world.upgrade_cost(self.player, kind)
     }
 
     #[must_use]
@@ -512,7 +518,7 @@ impl View<'_> {
                 let (supply, heal) = (def.supply, def.heal.as_ref().map_or(0, |heal| heal.radius));
                 let hold = def.hold.as_ref().filter(|hold| hold.classes.contains(&UnitClass::Inf));
                 let capacity = hold.map_or(0, |hold| i32::from(hold.capacity));
-                let full = world.players[usize::from(owner)].fighters[kind].hp[usize::from(units.rank[row])];
+                let full = world.unit_max_hp(row);
                 out.units.push(OwnUnit {
                     id: units.id(row),
                     class,
@@ -530,7 +536,10 @@ impl View<'_> {
                     capacity,
                     duty,
                 });
-            } else if world.is_foe(self.player, owner) && world.sees(self.player, at.0, at.1) {
+            } else if world.is_foe(self.player, owner)
+                && world.sees(self.player, at.0, at.1)
+                && !world.is_hidden_from(self.player, row)
+            {
                 let travel = world.tables.kinds[kind].travel;
                 out.enemies.push(EnemyUnit { class, travel, at, population, armed });
             }

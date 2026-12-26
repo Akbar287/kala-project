@@ -4,7 +4,7 @@ use crate::World;
 use crate::avoid::{length, resize};
 use crate::flow::{FlowCache, STRAIGHT};
 use crate::lane::{Lane, NO_REGION};
-use crate::units::{NO_GOAL, NONE, Units};
+use crate::units::{NO_GOAL, NONE, Task, Units};
 use kala_data::{TILE, Travel};
 
 /// Unit berhenti kalau selama ini tidak bisa lebih dekat ke tempat berdirinya.
@@ -33,10 +33,14 @@ impl World {
                 continue;
             }
             let kind = usize::from(self.units.kind[row]);
-            let full = self.players[usize::from(self.units.owner[row])].fighters[kind].speed;
+            let full = self.speed_of(row);
             let travel = self.tables.kinds[kind].travel;
             let lane = self.map.lane(travel);
-            let slowness = lane.cell_at(here.0, here.1).map_or(STRAIGHT, |cell| lane.slowness(cell));
+            let sure = self.units.sure[row];
+            let slowness = lane.cell_at(here.0, here.1).map_or(STRAIGHT, |cell| {
+                let steady = sure >> self.map.terrain_at(cell) as u16 & 1 == 1;
+                if steady { STRAIGHT } else { lane.slowness(cell) }
+            });
             let speed = full * STRAIGHT as i32 / slowness.max(STRAIGHT) as i32;
             let walk = match self.pursue(row, speed) {
                 Some(walk) => walk,
@@ -80,7 +84,8 @@ impl World {
     /// Langkah menuju musuh yang sedang diserang, atau `None` kalau tidak ada sasaran.
     fn pursue(&mut self, row: usize, speed: i32) -> Option<(i32, i32)> {
         let target = self.units.target[row];
-        if target == NONE {
+        // Yang menembak sambil berjalan tidak mengejar sasarannya.
+        if target == NONE || self.units.task[row] == Task::Move {
             return None;
         }
         let shape = self.shape(target)?;

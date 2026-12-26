@@ -2,8 +2,8 @@
 //! langka, bangsa, tokoh, landmark, dan sifat unit semuanya memakai kosakata yang sama.
 
 use super::{
-    BuildingKind, Category, Cost, DataError, Deposit, GameData, Resource, Terrain, UnitClass, UnitDef, in_range,
-    invalid,
+    BuildingDef, BuildingKind, Category, Cost, DataError, Deposit, GameData, Resource, TechDef, Terrain, UnitClass,
+    UnitDef, in_range, invalid,
 };
 use crate::Formation;
 use serde::{Deserialize, Serialize};
@@ -112,6 +112,10 @@ pub enum Stat {
     Capacity,
 }
 
+impl Stat {
+    pub const COUNT: usize = 8;
+}
+
 /// Yang dibayar atau dikerjakan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum What {
@@ -134,6 +138,40 @@ pub enum What {
     Hires,
     /// Masa tunggu mengganti kebijakan (`EKO-8`).
     Policy,
+}
+
+/// Satu pembelian atau pekerjaan, untuk dicocokkan dengan [`What`].
+#[derive(Debug, Clone, Copy)]
+pub enum Order<'a> {
+    Unit(&'a UnitDef),
+    Building(&'a BuildingDef),
+    Tech(&'a TechDef),
+    /// Naik zaman atau meningkatkan lini unit.
+    Progress,
+    Hire,
+    Policy,
+}
+
+impl What {
+    #[must_use]
+    pub fn covers(&self, order: &Order) -> bool {
+        let within = |ages: (u8, u8), age: u8| (ages.0..=ages.1).contains(&age);
+        match (self, order) {
+            (Self::Research, Order::Tech(_) | Order::Progress)
+            | (Self::Training, Order::Unit(_))
+            | (Self::Hires, Order::Hire)
+            | (Self::Policy, Order::Policy) => true,
+            (Self::Techs { category, ages }, Order::Tech(tech)) => {
+                category.is_none_or(|category| category == tech.category)
+                    && ages.is_none_or(|ages| within(ages, tech.age))
+            }
+            (Self::Units(who), Order::Unit(unit)) => who.picks(unit),
+            (Self::Buildings(kinds), Order::Building(def)) => kinds.is_empty() || kinds.contains(&def.kind),
+            (Self::BuildingsOf(first, last), Order::Building(def)) => within((*first, *last), def.age),
+            (Self::Civil, Order::Building(def)) => def.kind.is_civil(),
+            _ => false,
+        }
+    }
 }
 
 /// Yang pulih lebih cepat.
@@ -431,6 +469,96 @@ impl Effect {
         )
     }
 
+    /// Terasa pada unit satu per satu, bukan pada pemain atau bangunannya.
+    #[must_use]
+    pub const fn is_personal(&self) -> bool {
+        match self {
+            Self::Stat { .. }
+            | Self::FirstStrike { .. }
+            | Self::Poison { .. }
+            | Self::Veterancy { .. }
+            | Self::Plunder { .. }
+            | Self::AttritionImmune { .. }
+            | Self::TerrainImmune { .. }
+            | Self::Stealth { .. }
+            | Self::Heal { of: Healing::Units(_), .. } => true,
+            Self::DamageTaken { buildings, .. } => buildings.is_empty(),
+            _ => false,
+        }
+    }
+
+    /// Unit yang merasakannya, kalau efek ini memang tentang unit.
+    #[must_use]
+    pub const fn who(&self) -> Option<&Who> {
+        match self {
+            Self::Stat { who, .. }
+            | Self::FirstStrike { who, .. }
+            | Self::Poison { who, .. }
+            | Self::Veterancy { who, .. }
+            | Self::Plunder { who, .. }
+            | Self::AttritionImmune { who }
+            | Self::TerrainImmune { who, .. }
+            | Self::Stealth { who, .. }
+            | Self::DamageTaken { who, .. }
+            | Self::Heal { of: Healing::Units(who), .. } => Some(who),
+            _ => None,
+        }
+    }
+
+    /// Riset dan barang langka berlaku untuk seluruh pemain, jadi yang butuh keadaan satu unit atau satu
+    /// kejadian tidak akan pernah terasa dari sana.
+    pub(crate) fn validate_plain(&self, item: &str, data: &GameData) -> Result<(), DataError> {
+        let stat = matches!(self, Self::Stat { .. });
+        if (self.is_personal() && !stat) || matches!(self, Self::Grant { .. } | Self::Reveal { .. } | Self::Rule(_)) {
+            return invalid(item, "efek ini hanya untuk bangsa dan unit");
+        }
+        self.validate(item, data)
+    }
+
+    /// Syarat jenis ini dibaca simulasi untuk efek ini. Yang tidak dibaca ditolak, supaya tidak ada
+    /// kekuatan yang diam-diam tidak berlaku.
+    fn reads(&self, bearer: Bearer, sort: Sort) -> bool {
+        let strike = matches!(
+            self,
+            Self::Stat { stat: Stat::Attack, .. }
+                | Self::Plunder { .. }
+                | Self::FirstStrike { .. }
+                | Self::Veterancy { .. }
+        );
+        // Armor dan daya angkut hanya dihitung sekali untuk seluruh pemain.
+        let fixed = matches!(self, Self::Stat { stat: Stat::Armor | Stat::Capacity, .. });
+        if fixed && (sort != Sort::Nation || bearer == Bearer::Unit) {
+            return false;
+        }
+        match sort {
+            Sort::Nation => true,
+            Sort::Strike => strike,
+            Sort::Body => self.is_personal() || bearer == Bearer::Unit,
+            Sort::Place => {
+                self.is_personal()
+                    || bearer == Bearer::Unit
+                    || matches!(
+                        self,
+                        Self::Gather { .. }
+                            | Self::TradeIncome { .. }
+                            | Self::DepositLife { .. }
+                            | Self::BuildingStat { .. }
+                            | Self::DamageTaken { .. }
+                            | Self::Heal { .. }
+                            | Self::Garrison { .. }
+                            | Self::Attrition { .. }
+                            | Self::Cost { .. }
+                            | Self::Time { .. }
+                    )
+            }
+            Sort::Order => matches!(self, Self::Cost { .. } | Self::Time { .. }),
+            Sort::Event => {
+                matches!(self, Self::Grant { .. } | Self::Reveal { .. } | Self::Heal { of: Healing::Units(_), .. })
+                    && bearer == Bearer::Nation
+            }
+        }
+    }
+
     pub(crate) fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
         let percent = |value: i32| in_range(item, "percent", value, -100, 10_000);
         match self {
@@ -489,7 +617,7 @@ impl Effect {
             }
             Self::AttritionImmune { who } | Self::TerrainImmune { who, .. } => who.validate(item, data),
             Self::Stealth { who, tiles } => {
-                in_range(item, "tiles", *tiles, 0, 20)?;
+                in_range(item, "tiles", *tiles, 1, 20)?;
                 who.validate(item, data)
             }
             Self::Unlock { age, .. } => in_range(item, "age", i32::from(*age), 1, GameData::AGES.into()),
@@ -642,13 +770,37 @@ impl When {
         .iter()
     }
 
+    /// Golongan satu syarat sederhana.
+    #[must_use]
+    pub const fn sort(&self) -> Sort {
+        match self {
+            Self::Terrain(_)
+            | Self::NearTerrain(..)
+            | Self::Near(..)
+            | Self::NearHero(_)
+            | Self::OwnTerritory
+            | Self::HomeIsland
+            | Self::OutOfCombat => Sort::Place,
+            Self::JustLanded(_) | Self::Ranks { .. } | Self::InFormation(_) => Sort::Body,
+            Self::Against(_) | Self::AgainstBuildings => Sort::Strike,
+            Self::First | Self::Rebuilt | Self::Builders(_) | Self::Inside(_) => Sort::Order,
+            Self::CityAttacked { .. } | Self::CityTaken | Self::TownJoined | Self::Built(_) | Self::OnAgeUp(0) => {
+                Sort::Event
+            }
+            _ => Sort::Nation,
+        }
+    }
+
     /// Terjadi sekali, bukan keadaan yang bertahan.
     #[must_use]
     pub fn is_event(&self) -> bool {
-        self.parts().any(|part| {
-            matches!(part, Self::CityAttacked { .. } | Self::CityTaken | Self::TownJoined | Self::Built(_))
-                || matches!(part, Self::OnAgeUp(0))
-        })
+        self.parts().any(|part| part.sort() == Sort::Event)
+    }
+
+    /// Berlaku sama untuk seluruh milik pemain.
+    #[must_use]
+    pub fn is_national(&self) -> bool {
+        self.parts().all(|part| part.sort() == Sort::Nation)
     }
 
     pub(crate) fn validate(&self, item: &str) -> Result<(), DataError> {
@@ -685,6 +837,31 @@ impl When {
     }
 }
 
+/// Yang membawa sebuah kekuatan. Syarat tempat dibaca dari tempat pembawanya.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Bearer {
+    Nation,
+    Unit,
+    Building,
+}
+
+/// Golongan syarat menurut kapan ia dihitung.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sort {
+    /// Sama untuk seluruh milik pemain.
+    Nation,
+    /// Tergantung tempat unit atau bangunan.
+    Place,
+    /// Tergantung keadaan satu unit.
+    Body,
+    /// Tergantung sasaran serangan.
+    Strike,
+    /// Ditentukan saat memesan bangunan, unit, atau riset.
+    Order,
+    /// Terjadi sekali.
+    Event,
+}
+
 /// Satu kekuatan: efek, syaratnya, dan siapa yang mendapatkannya.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -701,9 +878,21 @@ pub struct Boon {
 }
 
 impl Boon {
-    pub(crate) fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
+    pub(crate) fn validate(&self, item: &str, bearer: Bearer, data: &GameData) -> Result<(), DataError> {
         in_range(item, "reach", self.reach, 0, 30)?;
         self.when.validate(item)?;
+        if let Some(part) = self.when.parts().find(|part| !self.effect.reads(bearer, part.sort())) {
+            // Termasuk `Always` untuk efek yang tidak dikenal di pembawa ini.
+            return invalid(item, format!("syarat {part:?} tidak dibaca untuk efek {:?}", self.effect));
+        }
+        let spreads = matches!(self.effect, Effect::Stat { .. } | Effect::Heal { .. } | Effect::Time { .. })
+            || (self.effect.is_personal() && matches!(self.effect, Effect::DamageTaken { .. }));
+        if self.reach > 0 && (bearer != Bearer::Unit || !spreads) {
+            return invalid(item, "hanya unit yang bisa memengaruhi sekitarnya, dan tidak dengan semua efek");
+        }
+        if self.foes && !matches!(self.effect, Effect::Stat { .. }) {
+            return invalid(item, "hanya Stat yang bisa ditujukan ke lawan");
+        }
         if let Effect::Rule(rule) = self.effect
             && !rule.is_ready()
         {

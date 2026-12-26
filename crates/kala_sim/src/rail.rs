@@ -12,9 +12,7 @@ impl World {
         let mut rails = std::mem::take(&mut self.rails);
         rails.clear();
         rails.resize(self.buildings.len(), 0);
-        let is_track = |world: &Self, row: usize| {
-            world.buildings.done[row] && world.tables.building(world.buildings.kind[row]).track
-        };
+        let is_track = |world: &Self, row: usize| world.buildings.done[row] && world.def_of(row).track;
         let (mut group, mut open, mut members) = (0_u16, Vec::new(), Vec::new());
         for first in self.buildings.rows() {
             if rails[first] != 0 || !is_track(self, first) {
@@ -33,7 +31,7 @@ impl World {
                     }
                 }
             }
-            let station = members.iter().any(|row| self.tables.building(self.buildings.kind[*row]).hold.is_some());
+            let station = members.iter().any(|row| self.def_of(*row).hold.is_some());
             for row in &members {
                 if !station {
                     rails[*row] = 0;
@@ -65,7 +63,7 @@ impl World {
     /// Persen tambahan untuk tambang yang tersambung rel ke stasiun.
     pub(crate) fn rail_boost(&self, row: usize) -> i32 {
         let linked = self.rails.get(row).is_some_and(|group| *group != 0);
-        if linked { self.tables.building(self.buildings.kind[row]).rail_boost } else { 0 }
+        if linked { self.def_of(row).rail_boost } else { 0 }
     }
 
     /// Stasiun sendiri di titik ini yang terjangkau rel dari `from`.
@@ -75,7 +73,7 @@ impl World {
         let target = self.map.cell_at(x, y).and_then(|cell| self.map.building_at(cell)).map(EntityId)?;
         let end = self.buildings.row(target).filter(|end| *end != start)?;
         let is_station = |row: usize| {
-            let def = self.tables.building(self.buildings.kind[row]);
+            let def = self.def_of(row);
             def.track && def.hold.is_some()
         };
         let same = self.rails[start] != 0 && self.rails[start] == self.rails[end];

@@ -1,7 +1,7 @@
 //! Keadaan tiap pemain.
 
 use crate::hash::Hasher;
-use crate::tables::{Fighter, Perks, Tables};
+use crate::tables::{Fighter, POWERS, Perks, Tables};
 use kala_data::{Cost, Policy, Resource, UnitClass};
 use serde::{Deserialize, Serialize};
 
@@ -32,6 +32,20 @@ pub struct Player {
     /// Kebijakan nasional, dan tick saat boleh diganti lagi (`EKO-8`).
     pub(crate) policy: Option<Policy>,
     pub(crate) policy_until: u32,
+    /// Tick kehilangan kota yang terakhir, atau 0.
+    pub(crate) bereft: u32,
+    /// Jenis bangunan yang pernah dipesan, dan yang dihancurkan lawan dan belum diganti, satu bit per
+    /// jenis.
+    pub(crate) built: u64,
+    pub(crate) razed: u64,
+    /// Seluruh peta terlihat sampai tick ini.
+    pub(crate) glimpse: u32,
+    /// Faktor tiap kekuatan bangsanya sekarang, dan apakah landmark-nya berdiri. Dihitung tiap detik.
+    pub(crate) gains: [u8; POWERS],
+    pub(crate) landmark: bool,
+    /// Kelompok hutan utuh di wilayahnya, dan tambahan pengaruh dari diplomatnya, persen.
+    pub(crate) groves: u8,
+    pub(crate) sway_up: i16,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
     pub(crate) fighters: Vec<Fighter>,
     pub(crate) workers: i32,
@@ -55,6 +69,14 @@ impl Player {
             defeated: false,
             policy: None,
             policy_until: 0,
+            bereft: 0,
+            built: 0,
+            razed: 0,
+            glimpse: 0,
+            gains: [0; POWERS],
+            landmark: false,
+            groves: 0,
+            sway_up: 0,
             fighters: tables.fighters(Perks::default()),
             workers: 0,
             population: 0,
@@ -117,7 +139,14 @@ impl Player {
 
     /// Semua yang memberi bonus.
     pub(crate) const fn perks(&self) -> Perks {
-        Perks { techs: self.techs, goods: self.goods }
+        Perks {
+            techs: self.techs,
+            goods: self.goods,
+            nation: self.nation,
+            age: self.age,
+            gains: self.gains,
+            landmark: self.landmark,
+        }
     }
 
     #[must_use]
@@ -160,5 +189,12 @@ impl Player {
         hasher.word(self.goods.into());
         hasher.word(self.policy.map_or(0, |policy| policy as u32 + 1));
         hasher.word(self.policy_until);
+        if self.nation.is_some() {
+            [self.bereft, self.glimpse].into_iter().for_each(|word| hasher.word(word));
+            [self.built, self.razed].into_iter().for_each(|word| hasher.wide(word));
+            hasher.word(u32::from(self.landmark) | u32::from(self.groves) << 8);
+            hasher.word(i32::from(self.sway_up).cast_unsigned());
+            self.gains.iter().for_each(|gain| hasher.word((*gain).into()));
+        }
     }
 }

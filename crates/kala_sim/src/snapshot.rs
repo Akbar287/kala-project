@@ -52,7 +52,7 @@ impl World {
         let units = &self.units;
         let (kind, owner) = (units.kind[row], units.owner[row]);
         let fighter = &self.players[usize::from(owner)].fighters[usize::from(kind)];
-        let swing = i32::from(fighter.cooldown);
+        let swing = i32::from(self.pause_of(row));
         let fighting = units.target[row] != NONE && (units.cooldown[row] > 0 || self.in_reach(row));
         let walking = units.goal[row] != NO_GOAL || units.target[row] != NONE;
         let clip = if fighting {
@@ -72,7 +72,7 @@ impl World {
             owner: self.shown(owner),
             face: [units.face_x[row], units.face_y[row]],
             clip: clip as u8,
-            hp: part(units.hp[row], fighter.hp[usize::from(units.rank[row])]),
+            hp: part(units.hp[row], self.unit_max_hp(row)),
             rank: units.rank[row],
             phase: part(swing - i32::from(units.cooldown[row]), swing),
         }
@@ -80,11 +80,11 @@ impl World {
 
     fn building_view(&self, row: usize) -> BuildingView {
         let buildings = &self.buildings;
-        let def = self.tables.building(buildings.kind[row]);
+        let def = self.def_of(row);
         // Barang langka memakai warna pemain yang sedang mengumpulkannya (`EKO-11`).
         let holder = self.units.row(kala_data::EntityId(buildings.holder[row]));
         let owner = holder.map_or(buildings.owner[row], |unit| self.units.owner[unit]);
-        let capture_ticks = self.tables.data.rules.capture_seconds * 10;
+        let capture_ticks = self.capture_ticks(row);
         BuildingView {
             id: buildings.id(row).0,
             x: buildings.x[row] as u8,

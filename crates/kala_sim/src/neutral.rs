@@ -2,12 +2,14 @@
 //! (`EKO-21`). Semuanya bangunan milik pihak netral.
 
 use crate::avoid::length;
+use crate::boons::Moment;
 use crate::fog::EXPLORED;
 use crate::hash::Hasher;
 use crate::players::STOCK_UNIT;
+use crate::tables::{gathers, times};
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, EntityId, Find, Resource, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{BuildingKind, Cost, Effect, EntityId, Find, Order, Resource, TICKS_PER_SECOND, TILE, UnitClass};
 use serde::{Deserialize, Serialize};
 
 /// Pengaruh dihitung per detik dalam seperenam puluh poin.
@@ -80,14 +82,20 @@ impl World {
 
     fn influence_rate(&self, town: EntityId, player: u8) -> i32 {
         let known = self.has_seen(player, town) && !self.players[usize::from(player)].defeated;
-        if !known || self.is_foe(player, self.neutral()) {
+        let shielded = || self.buildings.row(town).is_some_and(|row| self.is_shielded(row, player));
+        if !known || self.is_foe(player, self.neutral()) || shielded() {
             return 0;
         }
         let halls = self.buildings.rows().filter(|row| {
             self.buildings.owner[*row] == player && self.buildings.done[*row] && self.buildings.hp[*row] > 0
         });
-        let halls: i32 = halls.map(|row| self.tables.building(self.buildings.kind[row]).influence).sum();
-        halls + self.routes_to(player, town) * self.tables.data.rules.towns.per_route
+        let halls: i32 = halls.map(|row| self.def_of(row).influence).sum();
+        let better = self.player_total(player, |effect| match effect {
+            Effect::Influence { percent } => *percent,
+            _ => 0,
+        });
+        let rate = halls + self.routes_to(player, town) * self.tables.data.rules.towns.per_route;
+        times(rate, 100 + better + i32::from(self.players[usize::from(player)].sway_up))
     }
 
     /// Kota netral, sekali per detik: tumbuh bersama pemain, pulih, dan bergabung kalau pengaruhnya cukup.
@@ -127,6 +135,8 @@ impl World {
                 self.annex(row, best);
                 let shape = self.buildings.shape_of(row);
                 self.events.push(Event::Joined { player: best, at: (shape.x, shape.y) });
+                self.refresh_gains(best.into());
+                self.happen(best, Moment::TownJoined, Some(row));
             }
         }
     }
@@ -165,9 +175,10 @@ impl World {
             goods[owner] |= 1 << self.buildings.content[row];
             let player = &self.players[owner];
             let share = i64::from(self.tables.data.units[usize::from(self.units.kind[unit])].collects);
-            let bonus = i64::from(self.tables.gather_bonus(player.perks(), Resource::Wealth, None));
+            let bonus = self.tables.total(player.perks(), 0, gathers(Resource::Wealth, None))
+                + self.tables.total(player.perks(), 0, gathers(Resource::Wealth, Some(BuildingKind::RareGood)));
             let rate = i64::from(self.tables.data.age(player.age).worker_rate) * STOCK_UNIT / 60;
-            raw[owner][Resource::Wealth as usize] += rate * share / 100 * (100 + bonus) / 100;
+            raw[owner][Resource::Wealth as usize] += rate * share / 100 * i64::from(100 + bonus) / 100;
         }
         for (player, goods) in goods.into_iter().enumerate() {
             if self.players[player].goods != goods {
@@ -258,16 +269,17 @@ impl World {
 
     fn unearth(&mut self, row: usize, player: u8) {
         let shape = self.buildings.shape_of(row);
+        let share = self.finders_share(player);
         let finds = &self.tables.data.rules.ruins;
         let index = usize::from(self.buildings.content[row]) % finds.len();
         match finds[index] {
             Find::Stock(stock) => {
                 let state = &mut self.players[usize::from(player)];
-                state.receive(&stock.scaled(state.age.into(), 1));
+                state.receive(&stock.scaled(i64::from(state.age) * i64::from(share), 100));
             }
             Find::Chart(radius) => {
                 if let Some(cell) = self.map.cell_at(shape.x, shape.y).filter(|_| self.fog.is_on()) {
-                    self.fog.stamp(usize::from(player), cell, radius, EXPLORED);
+                    self.fog.stamp(usize::from(player), cell, times(radius, share), EXPLORED);
                 }
             }
         }
@@ -294,8 +306,9 @@ impl World {
         let hire = &self.tables.data.rules.hire;
         let age = self.players[usize::from(player)].age;
         let kind = self.tables.data.unit_in_line(class, age).filter(|_| hire.classes.contains(&class))?;
-        let total = i64::from(self.unit_cost(player, kind).total()) * i64::from(hire.percent);
-        (age >= hire.age).then(|| (kind, Cost { wealth: crate::tables::rounded(total, 100), ..Cost::default() }))
+        let total = i64::from(self.draft_cost(player, kind).total()) * i64::from(hire.percent);
+        let price = Cost { wealth: crate::tables::rounded(total, 100), ..Cost::default() };
+        (age >= hire.age).then(|| (kind, self.bargain(player, &Order::Hire, price, price, 0)))
     }
 
     /// Tentara yang masih bisa disewa di kubu ini.

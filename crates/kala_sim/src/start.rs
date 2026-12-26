@@ -1,6 +1,7 @@
 //! Menyiapkan pertandingan: peta, titik awal, dan modal awal (`EKO-5`).
 
 use crate::World;
+use crate::boons::Moment;
 use crate::fog::Fog;
 use crate::generate::{Layout, generate};
 use kala_data::{BuildingKind, GameData, Lineup, UnitClass};
@@ -24,6 +25,10 @@ impl World {
         world.last_age = ages[1].clamp(first, data.max_age);
         // Pihak netral ikut mulai di zaman yang sama.
         world.players.iter_mut().for_each(|player| player.age = first);
+        for player in 0..starts.len() {
+            world.refresh_gains(player);
+            world.refresh_fighters(player);
+        }
         world.fog = Fog::new(world.map.size(), starts.len());
         for (player, corner) in starts.into_iter().enumerate() {
             world.settle(player as u8, corner);
@@ -31,7 +36,11 @@ impl World {
         for site in sites {
             world.place_site(site.kind, site.corner.0, site.corner.1, site.content);
         }
-        (0..usize::from(world.player_count())).for_each(|player| world.reveal(player));
+        for player in 0..world.player_count() {
+            let home = world.cities(player).next();
+            world.happen(player, Moment::Start, home);
+            world.reveal(player.into());
+        }
         world
     }
 

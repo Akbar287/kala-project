@@ -1,10 +1,37 @@
 #![allow(dead_code, clippy::unwrap_used, reason = "tiap file test hanya memakai sebagian")]
 //! Alat bantu yang dipakai beberapa file test.
 
-use kala_data::{BuildingKind, Command, Cost, EntityId, GameData, PlayerCommand, Resource, TILE};
+use kala_data::{
+    BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Resource, Selection, Sources, TILE,
+};
 use kala_sim::{Map, World};
 
 pub const WORKER: u8 = 0;
+
+/// Bangsa uji tingkat C. Kekuatannya kosong, dan objek khasnya baru muncul di zaman 10 supaya tidak
+/// mengubah angka di test lain.
+pub const NATION: &str = r#"(
+    code: "ZZZ", kit: "oceania", level: C, styles: [Maritime],
+    bonuses: [],
+    units: [(id: "zzz_guard", class: Inf, ages: (4, 5), rig: "human", parts: [], status: Draft, sources: [])],
+    heroes: [(id: "zzz_leader", role: Commander, age: 4, died: Some(1364), status: Draft, sources: [])],
+    landmark: (id: "zzz_hall", age: 4, recipe: "hall", status: Draft, sources: []),
+    goods: [(id: "zzz_shell", category: Military, age: 10, status: Draft, sources: [])],
+    shared_heritage: None,
+)"#;
+
+/// Kekuatan yang tidak pernah terasa di test, untuk bangsa uji tanpa kekuatan.
+const IDLE: &str = "(effect: Gather(resource: Wealth, building: Some(RareGood), percent: 1))";
+
+fn with_power(bonuses: &str) -> String {
+    NATION.replace("bonuses: []", &format!("bonuses: [{}]", if bonuses.is_empty() { IDLE } else { bonuses }))
+}
+
+/// Data dengan bangsa uji ini, semua zaman terbuka.
+pub fn nation_data(text: &str) -> GameData {
+    let data = Sources::shipped().with_nation("ZZZ", text).build().unwrap();
+    GameData { max_age: GameData::AGES, ..data }
+}
 
 pub struct Game {
     pub world: World,
@@ -19,7 +46,34 @@ impl Game {
     }
 
     pub fn with(data: &GameData) -> Self {
-        let mut world = World::with_map(data, 1, Map::grassland(data, 96), 3);
+        Self::seated(data, &Lineup::GENERIC)
+    }
+
+    /// Pemain 0 memakai bangsa uji dengan kekuatan ini, dan semua pemain punya stok yang cukup.
+    pub fn nation(bonuses: &str) -> Self {
+        Self::nation_with(|_| with_power(bonuses))
+    }
+
+    /// Seperti `nation`, tetapi seluruh filenya bisa diubah.
+    pub fn nation_with(change: impl FnOnce(String) -> String) -> Self {
+        let mut game = Self::seated(&nation_data(&change(with_power(""))), &Lineup::new(&[Code::new("ZZZ").unwrap()]));
+        let plenty = Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 5000, energy: 0 };
+        (0..3).for_each(|player| game.world.grant(player, &plenty));
+        game
+    }
+
+    /// Bangsa uji di kursi 1, untuk efek yang dirasakan lawannya.
+    pub fn rival_nation(bonuses: &str) -> Self {
+        let text = with_power(bonuses);
+        let lineup = Lineup::new(&[Code::GENERIC, Code::new("ZZZ").unwrap()]);
+        let mut game = Self::seated(&nation_data(&text), &lineup);
+        let plenty = Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 5000, energy: 0 };
+        (0..3).for_each(|player| game.world.grant(player, &plenty));
+        game
+    }
+
+    fn seated(data: &GameData, lineup: &Lineup) -> Self {
+        let mut world = World::with_nations(data, 1, Map::grassland(data, 96), 3, lineup);
         world.place_building(0, BuildingKind::TownCenter, 20, 20, true).unwrap();
         world.place_building(1, BuildingKind::TownCenter, 70, 70, true).unwrap();
         world.place_building(2, BuildingKind::TownCenter, 70, 20, true).unwrap();
@@ -62,6 +116,15 @@ impl Game {
 
     pub fn income(&self, player: u8, resource: Resource) -> i32 {
         self.world.player(player).income()[resource as usize]
+    }
+
+    /// Yang tampil di HUD untuk satu unit atau bangunan.
+    pub fn shown(&self, player: u8, id: EntityId) -> Selection {
+        self.world.panel(player, &[id]).selection.unwrap()
+    }
+
+    pub fn hp(&self, id: EntityId) -> i32 {
+        self.world.hit_points(id).unwrap_or(0)
     }
 
     pub fn town(&self, player: u8) -> EntityId {

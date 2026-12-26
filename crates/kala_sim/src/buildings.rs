@@ -1,17 +1,28 @@
 //! Tabel bangunan dan penempatannya (§4.5, `EKO-16`).
 
+use crate::boons::Moment;
 use crate::combat::Shape;
 use crate::hash::{Hasher, Word};
 use crate::lane::NO_REGION;
 use crate::map::NO_BUILDING;
+use crate::tables::times;
 use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, Deposit, EntityId, Focus, SiteRefusal, Source, TILE, Travel, UnitClass};
+use kala_data::{
+    BuildingDef, BuildingKind, Cost, Deposit, Effect, EntityId, Focus, SiteRefusal, Source, Stat, TILE, Travel,
+    UnitClass,
+};
 use serde::{Deserialize, Serialize};
 
 impl Word for BuildingKind {
     fn word(self) -> u32 {
         self as u32
+    }
+}
+
+impl Word for Cost {
+    fn word(self) -> u32 {
+        self.amounts().iter().fold(0, |word: u32, amount| word.wrapping_mul(0x0100_0193) ^ amount.cast_unsigned())
     }
 }
 
@@ -69,6 +80,21 @@ columns! {
         /// Tentara bayaran yang bisa disewa (`EKO-21`).
         store: u8 = 0,
     }
+    nation {
+        /// Pemain yang mendirikannya. Bangsanya menentukan bentuk dan fungsinya (`EKO-20`).
+        founder: u8 = u8::MAX,
+        /// Kekuatan bangsa dan sifat bangunan yang syaratnya sedang terpenuhi, satu bit masing-masing.
+        fits: u32 = 0,
+        /// Harga yang dibayar, supaya tapak yang dibatalkan kembali tepat sebanyak itu.
+        paid: Cost = Cost::default(),
+        /// Tambahan HP, persen.
+        sturdy: i16 = 0,
+        /// Tick terakhir diserang, dan tick sampai kota ini boleh memanggil bantuan lagi.
+        struck: u32 = 0,
+        alarm: u32 = 0,
+        /// Tambahan dagang kota ini dari diplomat di dekatnya, persen.
+        guild: i16 = 0,
+    }
 }
 
 /// Satu pekerjaan di antrean bangunan. Biayanya disimpan supaya bisa dikembalikan utuh.
@@ -123,8 +149,8 @@ impl Buildings {
         footprint((self.x[row], self.y[row]), self.size[row])
     }
 
-    pub fn hash_into(&self, hasher: &mut Hasher) {
-        self.hash_columns(hasher);
+    pub fn hash_into(&self, hasher: &mut Hasher, national: bool) {
+        self.hash_columns(hasher, national);
     }
 }
 
@@ -142,14 +168,24 @@ impl World {
 
     pub(crate) fn building_armor(&self, id: u32) -> i32 {
         self.buildings.row(EntityId(id)).map_or(0, |row| {
-            let base = self.tables.building(self.buildings.kind[row]).armor;
-            self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age)
+            let base = self.def_of(row).armor;
+            let armor = self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age);
+            times(armor, 100 + self.site_bonus(row, Stat::Armor).percent)
         })
     }
 
     pub(crate) fn building_max_hp(&self, row: usize) -> i32 {
-        let base = self.tables.building(self.buildings.kind[row]).hp;
-        self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age)
+        let base = self.def_of(row).hp;
+        let full = self.tables.powered(base, self.players[usize::from(self.buildings.owner[row])].age);
+        times(full, 100 + i32::from(self.buildings.sturdy[row]))
+    }
+
+    /// Data bangunan ini, dengan bentuk khas bangsa pendirinya. Bangunan yang direbut tetap berfungsi
+    /// seperti semula (`EKO-20`).
+    pub(crate) fn def_of(&self, row: usize) -> &BuildingDef {
+        let nation = self.players.get(usize::from(self.buildings.founder[row])).and_then(|founder| founder.nation);
+        let age = self.players[usize::from(self.buildings.owner[row])].age;
+        self.tables.native(nation, self.buildings.kind[row], age)
     }
 
     /// Kota milik pemain ini yang sudah berdiri.
@@ -191,7 +227,7 @@ impl World {
     pub fn site_refusal(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let player = self.players.get(usize::from(owner));
-        if !player.is_some_and(|player| def.offered && def.age <= player.age && !player.defeated) {
+        if !player.is_some_and(|player| def.offered && self.opens_at(owner, kind) <= player.age && !player.defeated) {
             return Some(SiteRefusal::Unavailable);
         }
         let unseen = |(x, y)| self.map.cell(x, y).is_some_and(|cell| !self.fog.explored(owner, cell));
@@ -237,8 +273,7 @@ impl World {
         let sides = [(1, 0), (-1, 0), (0, 1), (0, -1)].into_iter().filter_map(|(dx, dy)| self.map.cell(x + dx, y + dy));
         sides.into_iter().any(|cell| {
             let span = self.map.building_at(cell).and_then(|id| self.buildings.row(EntityId(id)));
-            self.map.region(cell) != NO_REGION
-                || span.is_some_and(|row| self.tables.building(self.buildings.kind[row]).bridge)
+            self.map.region(cell) != NO_REGION || span.is_some_and(|row| self.def_of(row).bridge)
         })
     }
 
@@ -300,6 +335,9 @@ impl World {
         self.building_queues[row].clear();
         let id = self.buildings.id(row);
         self.buildings.deposit[row] = deposit;
+        self.buildings.founder[row] = owner;
+        self.players[usize::from(owner)].built |= 1 << kind as u32;
+        self.appraise(row);
         let full = self.building_max_hp(row);
         (self.buildings.hp[row], self.buildings.work[row]) = if done { (full, seconds * 1000) } else { (full / 10, 0) };
         self.buildings.seen[row] = 1 << owner;
@@ -337,13 +375,14 @@ impl World {
     pub(crate) fn finish_building(&mut self, row: usize) {
         self.buildings.done[row] = true;
         self.buildings.founded[row] = self.tick;
+        self.refresh_gains(self.buildings.owner[row].into());
         if self.shapes_borders(row) {
             self.redraw_borders();
         }
         self.set_span(row, true);
         let owner = usize::from(self.buildings.owner[row]);
         let age = self.players[owner].age;
-        let def = self.tables.building(self.buildings.kind[row]);
+        let def = self.def_of(row);
         let dropped = def.airdrop.iter().flat_map(|drop| &drop.classes);
         for class in def.trains.iter().chain(dropped).copied().collect::<Vec<_>>() {
             let line = self.tables.data.unit_in_line(class, age);
@@ -351,11 +390,12 @@ impl World {
                 self.players[owner].lines[class as usize] = self.tables.kinds[usize::from(kind)].age;
             }
         }
+        self.happen(owner as u8, Moment::Built(self.buildings.kind[row]), Some(row));
     }
 
     /// Jembatan yang jadi membuka jalan di atas air, dan yang hancur menutupnya lagi.
     fn set_span(&mut self, row: usize, standing: bool) {
-        if self.tables.building(self.buildings.kind[row]).bridge {
+        if self.def_of(row).bridge {
             for (x, y) in self.buildings.footprint(row) {
                 if let Some(cell) = self.map.cell(x, y) {
                     self.map.set_bridge(cell, standing);
@@ -366,7 +406,7 @@ impl World {
 
     /// Batas wilayah bergantung pada bangunan ini.
     fn shapes_borders(&self, row: usize) -> bool {
-        self.is_city(row) || self.tables.building(self.buildings.kind[row]).territory > 0
+        self.is_city(row) || self.def_of(row).territory > 0
     }
 
     pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
@@ -374,21 +414,44 @@ impl World {
         if self.buildings.owner[row] == self.neutral() {
             self.provoke(attacker);
         }
+        let hit = if self.is_national() { self.braced(row, hit, by) } else { hit };
+        self.buildings.struck[row] = self.tick;
         self.buildings.hp[row] = (self.buildings.hp[row] - hit).max(0);
         if self.buildings.hp[row] == 0 {
             self.unload(EntityId(id));
+        }
+        let owner = self.buildings.owner[row];
+        if self.is_city(row) && self.is_foe(owner, attacker) {
+            self.happen(owner, Moment::Raid, Some(row));
         }
         if self.buildings.hp[row] > 0 || self.is_city(row) {
             // Kota ber-HP 0 menunggu direbut (`EKO-19`).
             return;
         }
-        let def = self.tables.building(self.buildings.kind[row]);
+        let def = self.def_of(row);
         let value = def.cost.total();
-        self.loot(row, attacker);
+        self.loot(row, attacker, by);
+        self.players[usize::from(owner)].razed |= 1 << self.buildings.kind[row] as u32;
         if let Some(by) = by {
             self.reward(by, value);
         }
         self.remove_building(row);
+    }
+
+    /// Kerusakan yang benar-benar diterima bangunan ini.
+    fn braced(&self, row: usize, hit: i32, by: Option<usize>) -> i32 {
+        let kind = self.buildings.kind[row];
+        let from = by.map(|by| self.tables.kinds[usize::from(self.units.kind[by])].class);
+        let less = self.site_total(row, |effect| match effect {
+            Effect::DamageTaken { buildings, from: classes, percent, .. }
+                if buildings.contains(&kind)
+                    && (classes.is_empty() || from.is_some_and(|from| classes.contains(&from))) =>
+            {
+                *percent
+            }
+            _ => 0,
+        });
+        times(hit, (100 + less).max(10)).max(1)
     }
 
     pub(crate) fn remove_building(&mut self, row: usize) {

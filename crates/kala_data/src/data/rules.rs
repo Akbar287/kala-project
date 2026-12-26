@@ -1,6 +1,6 @@
 use super::{
     Boon, BuildingKind, DataError, Effect, GameData, HeirloomKind, HeroRules, LandmarkRules, MilitiaRules, NativeRules,
-    UnitClass, in_range, invalid, unit::yes,
+    UnitClass, boon::Bearer, in_range, invalid, unit::yes,
 };
 use crate::{Focus, Policy};
 use serde::{Deserialize, Serialize};
@@ -135,7 +135,7 @@ impl GoodDef {
         if self.effects.is_empty() {
             return invalid(&self.id, "barang langka tanpa bonus");
         }
-        self.effects.iter().try_for_each(|effect| effect.validate(&self.id, data))
+        self.effects.iter().try_for_each(|effect| effect.validate_plain(&self.id, data))
     }
 }
 
@@ -230,7 +230,7 @@ impl TechDef {
         if self.offered && self.effects.is_empty() {
             return invalid(&self.id, "ditawarkan tanpa efek");
         }
-        self.effects.iter().try_for_each(|effect| effect.validate(&self.id, data))?;
+        self.effects.iter().try_for_each(|effect| effect.validate_plain(&self.id, data))?;
         Ok(())
     }
 }
@@ -487,7 +487,7 @@ impl Rules {
         self.heirlooms
             .iter()
             .flat_map(|(_, boons)| boons)
-            .try_for_each(|boon| boon.validate("rules.ron heirlooms", data))
+            .try_for_each(|boon| boon.validate("rules.ron heirlooms", Bearer::Nation, data))
     }
 }
 

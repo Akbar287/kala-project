@@ -50,15 +50,18 @@ pub(crate) struct Step {
 }
 
 /// Membuat tabel kolom (`TEK-6`): satu `Vec` per atribut, nomor baris sama dengan nomor slot.
-/// Semua kolom ikut di-hash, jadi kolom baru tidak bisa terlupa.
+/// Semua kolom ikut di-hash, jadi kolom baru tidak bisa terlupa. Kolom di `nation` hanya terpakai di laga
+/// yang punya bangsa.
 macro_rules! columns {
-    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $type:ty = $default:expr,)* }) => {
+    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $type:ty = $default:expr,)* }
+        nation { $($(#[$extra_doc:meta])* $extra:ident: $extra_type:ty = $extra_default:expr,)* }) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
         pub(crate) struct $name {
             pub generation: Vec<u16>,
             pub alive: Vec<bool>,
             $($(#[$doc])* pub $field: Vec<$type>,)*
+            $($(#[$extra_doc])* pub $extra: Vec<$extra_type>,)*
             free: Vec<u32>,
         }
 
@@ -73,6 +76,7 @@ macro_rules! columns {
                     let row = slot as usize;
                     self.alive[row] = true;
                     $(self.$field[row] = $default;)*
+                    $(self.$extra[row] = $extra_default;)*
                     return Some(row);
                 }
                 if self.len() as u32 >= limit {
@@ -81,6 +85,7 @@ macro_rules! columns {
                 self.generation.push(0);
                 self.alive.push(true);
                 $(self.$field.push($default);)*
+                $(self.$extra.push($extra_default);)*
                 Some(self.len() - 1)
             }
 
@@ -94,11 +99,14 @@ macro_rules! columns {
                 (0..self.len()).filter(|row| self.alive[*row])
             }
 
-            fn hash_columns(&self, hasher: &mut Hasher) {
+            fn hash_columns(&self, hasher: &mut Hasher, national: bool) {
                 for row in 0..self.len() {
                     hasher.word(u32::from(self.generation[row]) << 1 | u32::from(self.alive[row]));
                     if self.alive[row] {
                         $(hasher.word(self.$field[row].word());)*
+                        if national {
+                            $(hasher.word(self.$extra[row].word());)*
+                        }
                     }
                 }
                 // Urutan slot kosong menentukan ID berikutnya, jadi ikut di-hash.
@@ -160,6 +168,37 @@ columns! {
         /// Jarak terdekat ke tempat berdiri yang pernah dicapai, dan berapa tick tanpa kemajuan.
         best: i32 = 0,
         stall: u16 = 0,
+    }
+    nation {
+        /// Kekuatan bangsa dan sifat unit yang syaratnya sedang terpenuhi, satu bit masing-masing.
+        fits: u32 = 0,
+        /// Tambahan bersyarat dan dari kawan di sekitar, persen. Pandang dalam petak.
+        attack_up: i16 = 0,
+        hp_up: i16 = 0,
+        speed_up: i16 = 0,
+        rate_up: i16 = 0,
+        range_up: i16 = 0,
+        sight_up: i16 = 0,
+        /// Perubahan kerusakan yang diterima berkat kawan di sekitar, persen.
+        ward: i16 = 0,
+        /// Pemulihan dari penyembuh di sekitar, per sepuluh ribu HP penuh tiap detik.
+        tended: u16 = 0,
+        /// Hanya terlihat dari jarak sekian petak, atau 0 kalau tidak bersembunyi, dan siapa yang sudah
+        /// melihatnya, satu bit per pemain.
+        veil: u8 = 0,
+        spotted: u16 = 0,
+        /// Tick terakhir menyerang atau diserang, dan tick turun dari kapal.
+        fought: u32 = 0,
+        landed: u32 = 0,
+        /// Racun yang masih bekerja: sampai kapan, dan berapa per sepuluh ribu HP penuh tiap detik.
+        poisoned: u32 = 0,
+        poison: u16 = 0,
+        /// Medan yang tidak memperlambatnya, satu bit per medan.
+        sure: u16 = 0,
+        /// Kebal atrisi.
+        hardy: bool = false,
+        /// Milisi (`TMP-11`).
+        militia: bool = false,
     }
 }
 
@@ -226,7 +265,7 @@ impl Units {
         }
     }
 
-    pub fn hash_into(&self, hasher: &mut Hasher) {
-        self.hash_columns(hasher);
+    pub fn hash_into(&self, hasher: &mut Hasher, national: bool) {
+        self.hash_columns(hasher, national);
     }
 }

@@ -24,6 +24,7 @@ words! {
     u16 => |v| u32::from(v);
     u32 => |v| v;
     i8 => |v| i32::from(v).cast_unsigned();
+    i16 => |v| i32::from(v).cast_unsigned();
     i32 => |v| v.cast_unsigned();
     bool => |v| u32::from(v);
     Stance => |v| v as u32;

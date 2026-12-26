@@ -12,19 +12,19 @@ const DRIFT: i32 = 3;
 impl World {
     fn airdrop_of(&self, base: EntityId) -> Option<(usize, &Airdrop)> {
         let row = self.buildings.row(base).filter(|row| self.buildings.done[*row] && self.buildings.hp[*row] > 0)?;
-        Some((row, self.tables.building(self.buildings.kind[row]).airdrop.as_ref()?))
+        Some((row, self.def_of(row).airdrop.as_ref()?))
     }
 
     /// Bangunan ini menerjunkan pasukan.
     pub(crate) fn launches(&self, base: EntityId) -> bool {
         let row = self.buildings.row(base);
-        row.is_some_and(|row| self.tables.building(self.buildings.kind[row]).airdrop.is_some())
+        row.is_some_and(|row| self.def_of(row).airdrop.is_some())
     }
 
     /// Kelas ini diterjunkan dari bangunan ini.
     pub(crate) fn drops(&self, base: EntityId, class: UnitClass) -> bool {
         let row = self.buildings.row(base);
-        row.is_some_and(|row| self.tables.building(self.buildings.kind[row]).drops(class).is_some())
+        row.is_some_and(|row| self.def_of(row).drops(class).is_some())
     }
 
     /// Pasukan yang menunggu di pangkalan ini, tidak termasuk yang sedang terbang.

@@ -176,6 +176,8 @@ pub struct World {
     pub(crate) rails: Vec<u16>,
     /// Petak yang terjangkau suplai, satu bit per pemain. Hanya buffer kerja.
     pub(crate) supplied: Vec<u16>,
+    /// Tokoh dan unit yang memengaruhi sekitarnya. Hanya terisi selama `run_boons`.
+    pub(crate) carriers: Vec<u32>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -332,6 +334,7 @@ impl World {
             crew: Vec::new(),
             guests: Vec::new(),
             supplied: Vec::new(),
+            carriers: Vec::new(),
             rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
@@ -342,6 +345,7 @@ impl World {
             map,
         };
         world.refresh_foes();
+        (0..seats).for_each(|player| world.refresh_gains(player));
         world
     }
 
@@ -361,6 +365,9 @@ impl World {
             self.unit_queues.resize(row + 1, Vec::new());
         }
         self.unit_queues[row].clear();
+        if self.is_national() {
+            self.refresh_unit(row);
+        }
         Some(id)
     }
 
@@ -410,12 +417,14 @@ impl World {
         }
         self.update_fog();
         self.grid.rebuild(&self.units, self.map.size());
+        self.run_boons();
         if every_second {
             self.explore_ruins();
             self.finish_rides();
             self.heal_units();
             self.wear_down();
         }
+        self.carry_along();
         self.find_targets();
         self.attack();
         self.buildings_attack();
@@ -534,6 +543,13 @@ impl World {
         self.units.row(id).map(|row| self.units.kind[row])
     }
 
+    /// Kendaraan atau bangunan tempat unit ini sedang menumpang.
+    #[must_use]
+    pub fn host_of(&self, id: EntityId) -> Option<EntityId> {
+        let row = self.units.row(id)?;
+        (!self.units.is_out(row)).then(|| EntityId(self.units.inside[row]))
+    }
+
     /// Bangunan milik pemain ini, semua jenis kalau `kind` kosong.
     #[must_use]
     pub fn building_ids(&self, player: u8, kind: Option<BuildingKind>) -> Vec<EntityId> {
@@ -602,8 +618,8 @@ impl World {
 
     /// Mengenai satu unit dengan serangan jenis unit ini. Untuk test.
     pub fn shoot(&mut self, target: EntityId, attack: i32, kind: u8) {
-        let against = self.tables.kinds[usize::from(kind)].against;
-        self.wound(target.0, attack, &against, None);
+        let kind = self.tables.kinds[usize::from(kind)];
+        self.wound(target.0, attack, &kind.against, Some(kind.class), None);
     }
 
     pub fn enable_fog(&mut self) {
@@ -650,7 +666,8 @@ impl World {
         self.players.iter().for_each(|player| player.hash_into(&mut hasher));
         self.hash_pacts(&mut hasher);
         self.hash_towns(&mut hasher);
-        self.units.hash_into(&mut hasher);
+        let national = self.is_national();
+        self.units.hash_into(&mut hasher, national);
         for queue in &self.unit_queues {
             hasher.word(queue.len() as u32);
             for step in queue {
@@ -661,7 +678,7 @@ impl World {
                 hasher.word(step.slot.1.cast_unsigned());
             }
         }
-        self.buildings.hash_into(&mut hasher);
+        self.buildings.hash_into(&mut hasher, national);
         for queue in &self.building_queues {
             hasher.word(queue.len() as u32);
             queue.iter().for_each(|job| hasher.word(job.ticks));

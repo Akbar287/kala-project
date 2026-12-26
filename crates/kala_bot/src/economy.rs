@@ -159,7 +159,7 @@ impl Bot {
 
     /// Boleh didirikan di zaman ini, dan belum lama ini gagal mendapat tempat.
     fn is_open(&self, view: &View<'_>, kind: BuildingKind) -> bool {
-        let known = view.data().building(kind).is_some_and(|def| def.offered && def.age <= view.me().age());
+        let known = view.data().building(kind).is_some_and(|def| def.offered && view.opens_at(kind) <= view.me().age());
         known && self.no_room[kind as usize] <= view.tick()
     }
 

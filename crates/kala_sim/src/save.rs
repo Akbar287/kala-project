@@ -73,6 +73,7 @@ state! {
         flow,
         events,
         supplied,
+        carriers,
         grid,
         next,
         arrived,

@@ -5,8 +5,8 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu, NEUTRAL, Pact,
-    Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance,
+    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu, NEUTRAL, Order,
+    Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance,
     TICKS_PER_SECOND, TILE, UnitClass,
 };
 
@@ -32,7 +32,6 @@ impl World {
     #[must_use]
     pub fn panel(&self, player: u8, selected: &[EntityId]) -> Panel {
         let state = self.player(player);
-        let cap = self.commerce_cap(player);
         let resources = Resource::ALL.into_iter().filter(|resource| Self::is_open(*resource, state.age));
         let advancing = self.building_queues.iter().enumerate().find_map(|(row, queue)| {
             let running = queue.first().is_some_and(|job| job.what == JobKind::AdvanceAge);
@@ -56,7 +55,8 @@ impl World {
             tick: self.tick,
             player,
             resources: resources
-                .map(|resource| ResourceLine {
+                .map(|resource| (resource, self.commerce_cap(player, resource)))
+                .map(|(resource, cap)| ResourceLine {
                     id: resource.id(),
                     stock: state.stock()[resource as usize],
                     income: state.income[resource as usize],
@@ -168,7 +168,10 @@ impl World {
                         Find::Chart(_) => Alert { at, ..alert("alert-found-chart") },
                         Find::Stock(stock) => {
                             let best = Resource::ALL.into_iter().max_by_key(|good| stock.amounts()[*good as usize])?;
-                            let amount = stock.amounts()[best as usize] * i32::from(self.player(player).age);
+                            let amount = stock.amounts()[best as usize]
+                                * i32::from(self.player(player).age)
+                                * self.finders_share(player)
+                                / 100;
                             Alert { item: Some(best.id().into()), amount: Some(amount), at, ..alert("alert-found") }
                         }
                     }
@@ -224,25 +227,26 @@ impl World {
         let row = rows[0];
         let owner = self.units.owner[row];
         let fighter = &self.players[usize::from(owner)].fighters[usize::from(self.units.kind[row])];
-        let rank = usize::from(self.units.rank[row]);
+        // HP bersyarat ditampilkan sebagai HP, walaupun simulasi menghitungnya sebagai ketahanan.
+        let tough = |row: usize, hp: i32| {
+            let (stout, full) = self.toughness(row);
+            if stout == full { hp } else { (i64::from(hp) * i64::from(stout) / i64::from(full.max(1))) as i32 }
+        };
         let sum = |pick: &dyn Fn(usize) -> i32| rows.iter().map(|row| pick(*row)).sum::<i32>();
         Selection {
             groups: groups.into_iter().map(|(kind, count)| Group { key: self.unit_key(kind), count }).collect(),
             owner,
-            hp: sum(&|row| self.units.hp[row]),
-            max_hp: sum(&|row| {
-                self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].hp
-                    [usize::from(self.units.rank[row])]
-            }),
-            attack: fighter.attack[rank],
+            hp: sum(&|row| tough(row, self.units.hp[row])),
+            max_hp: sum(&|row| self.toughness(row).0),
+            attack: self.attack_of(row, None),
             armor: fighter.armor,
-            range: fighter.range * 10 / TILE,
+            range: self.range_of(row) * 10 / TILE,
             rank: self.units.rank[row],
             weary: if owner == viewer { sum(&|row| i32::from(self.units.exposed[row] > 0)) } else { 0 },
             load: self
-                .hold_of(self.units.id(row))
+                .capacity_of(self.units.id(row))
                 .filter(|_| rows.len() == 1)
-                .map(|hold| [self.load_of(self.units.id(row)), i32::from(hold.capacity)]),
+                .map(|capacity| [self.load_of(self.units.id(row)), capacity]),
             built: 100,
             staff: None,
             output: self.trade_output(viewer, rows),
@@ -265,7 +269,7 @@ impl World {
     }
 
     fn describe_building(&self, player: u8, row: usize) -> Selection {
-        let def = self.tables.building(self.buildings.kind[row]);
+        let def = self.def_of(row);
         let owner = self.buildings.owner[row];
         let own = owner == player;
         let age = self.players[usize::from(owner)].age;
@@ -303,11 +307,9 @@ impl World {
             owner: self.shown(owner),
             hp: if kind.is_wild() { 0 } else { self.buildings.hp[row] },
             max_hp: if kind.is_wild() { 0 } else { self.building_max_hp(row) },
-            attack: def
-                .attack
-                .map_or(0, |attack| self.tables.powered(attack.attack, age) * (100 + self.garrison_bonus(row)) / 100),
-            armor: self.tables.powered(def.armor, age),
-            range: def.attack.map_or(0, |attack| attack.range / 100),
+            attack: self.firepower(row),
+            armor: self.building_armor(id.0),
+            range: self.gun_range(row) / 100,
             rank: 0,
             weary: 0,
             load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
@@ -392,8 +394,7 @@ impl World {
     fn is_station_under(&self, player: u8, from: EntityId, x: i32, y: i32) -> bool {
         let is_station = |id: EntityId| {
             let row = self.own_building(player, id).filter(|row| self.buildings.done[*row]);
-            row.map(|row| self.tables.building(self.buildings.kind[row]))
-                .is_some_and(|def| def.track && def.hold.is_some())
+            row.map(|row| self.def_of(row)).is_some_and(|def| def.track && def.hold.is_some())
         };
         let under = self.building_under(player, x, y).filter(|to| *to != from);
         self.load_of(from) > 0 && is_station(from) && under.is_some_and(is_station)
@@ -431,7 +432,7 @@ impl World {
         let has_worker = units.iter().filter_map(|id| self.units.row(*id)).any(|unit| self.is_worker(unit));
         let useful = !self.buildings.done[row]
             || self.buildings.hp[row] < self.building_max_hp(row)
-            || self.tables.building(self.buildings.kind[row]).workers > 0;
+            || self.def_of(row).workers > 0;
         has_worker && useful
     }
 
@@ -533,10 +534,11 @@ impl Buttons<'_> {
             self.push(0, "menu-economy", "action-open").open = Some(PAGE_ECONOMY);
             self.push(0, "menu-military", "action-open").open = Some(PAGE_MILITARY);
             let (cities, city_limit) = (world.city_count(self.player), world.city_limit(self.player));
+            let player = self.player;
             let open = |def: &&kala_data::BuildingDef| {
                 // Kota kedua baru dikenal setelah zamannya mengizinkan (`EKO-16`).
                 let known = def.kind != BuildingKind::TownCenter || city_limit > 1;
-                def.offered && def.age <= state.age && known
+                def.offered && world.opens_at(player, def.kind) <= state.age && known
             };
             if world.tables.data.buildings.iter().any(|def| open(&def) && def.menu == Menu::Industry) {
                 self.push(0, "menu-industry", "action-open").open = Some(PAGE_INDUSTRY);
@@ -686,8 +688,10 @@ impl Buttons<'_> {
             return;
         }
         let data = &world.tables.data;
+        let lead =
+            |seconds: i32, order: &Order| world.lead_time(row, seconds, order).div_ceil(TICKS_PER_SECOND).cast_signed();
         for unit in world.trainable_at(self.player, row) {
-            let seconds = world.tables.kinds[usize::from(unit)].train_seconds;
+            let seconds = world.training_time(row, unit).div_ceil(TICKS_PER_SECOND).cast_signed();
             self.push(0, world.unit_key(unit), "action-train").command =
                 Some(Command::Train { building: id, unit }.to_hex());
             self.price(&world.unit_cost_at(self.player, kind, unit), seconds);
@@ -703,14 +707,14 @@ impl Buttons<'_> {
             if let Some(unit) = world.upgrade_for(self.player, *class) {
                 self.push(0, world.unit_key(unit), "action-upgrade").command =
                     Some(Command::Upgrade { building: id, class: *class }.to_hex());
-                self.price(&world.upgrade_cost(unit), data.rules.upgrade_seconds);
+                self.price(&world.upgrade_cost(self.player, unit), lead(data.rules.upgrade_seconds, &Order::Progress));
             }
         }
         for tech in world.researchable(self.player, kind) {
             let def = &data.techs[usize::from(tech)];
             self.push(0, format!("tech-{}", def.id), "action-research").command =
                 Some(Command::Research { building: id, tech }.to_hex());
-            self.price(&world.research_cost(self.player, tech), def.seconds);
+            self.price(&world.research_cost(self.player, tech), lead(def.seconds, &Order::Tech(def)));
         }
         if kind == BuildingKind::TownCenter
             && let Some(cost) = world.advance_cost(self.player)
@@ -718,7 +722,7 @@ impl Buttons<'_> {
             let next = data.age(world.player(self.player).age + 1);
             self.push(0, format!("age-{}", next.id), "action-advance").command =
                 Some(Command::AdvanceAge { building: id }.to_hex());
-            self.price(&cost, next.research_seconds);
+            self.price(&cost, lead(next.research_seconds, &Order::Progress));
         }
         if world.is_ready_to_drop(id) {
             self.push(0, "action-drop", "action-order").mode = Some(PointMode::Drop);

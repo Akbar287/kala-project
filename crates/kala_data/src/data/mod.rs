@@ -7,7 +7,7 @@ mod nation;
 mod rules;
 mod unit;
 
-pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Route, RuleId, Stat, What, When, Who};
+pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Order, Route, RuleId, Sort, Stat, What, When, Who};
 pub use building::{
     Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Satellite,
     Source,
@@ -15,8 +15,8 @@ pub use building::{
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use nation::{
     Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LandmarkDef, LandmarkRules,
-    Level, Lineup, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit, REFERENCE_YEAR,
-    Region, Role, RoleDef, SEATS, Status, Style,
+    Level, Lineup, MAX_POWERS, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit,
+    REFERENCE_YEAR, Region, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
     AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,

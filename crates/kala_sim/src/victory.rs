@@ -1,9 +1,11 @@
 //! Merebut kota dan menentukan pemenang (`EKO-19`, `PETA-5`, `PETA-9`).
 
 use crate::avoid::length;
+use crate::boons::Moment;
+use crate::tables::times;
 use crate::units::{NONE, Task};
 use crate::world::{Ending, Event, World};
-use kala_data::{Pact, Resource, TICKS_PER_SECOND, TILE, Travel, UnitClass};
+use kala_data::{Effect, Pact, Resource, TICKS_PER_SECOND, TILE, Travel, UnitClass};
 
 const NOBODY: u8 = u8::MAX;
 
@@ -25,13 +27,22 @@ impl World {
                         (self.buildings.captor[row], self.buildings.capture[row]) = (player, 0);
                     }
                     self.buildings.capture[row] += 1;
-                    let needed = self.tables.data.rules.capture_seconds * TICKS_PER_SECOND as i32;
+                    let needed = self.capture_ticks(row);
                     if i32::from(self.buildings.capture[row]) >= needed {
                         self.capture(row, player);
                     }
                 }
             }
         }
+    }
+
+    /// Tick yang dibutuhkan untuk merebut kota ini.
+    pub(crate) fn capture_ticks(&self, row: usize) -> i32 {
+        let longer = self.player_total(self.buildings.owner[row], |effect| match effect {
+            Effect::CaptureTime { percent } => *percent,
+            _ => 0,
+        });
+        times(self.tables.data.rules.capture_seconds * TICKS_PER_SECOND as i32, (100 + longer).max(10))
     }
 
     /// Siapa yang menguasai sekitar kota ini. Hanya infanteri yang bisa merebut, dan pemilik kota yang
@@ -70,14 +81,24 @@ impl World {
 
     fn capture(&mut self, row: usize, captor: u8) {
         let rules = &self.tables.data.rules;
-        let (unrest, percent) = (rules.unrest_seconds.cast_unsigned() * TICKS_PER_SECOND, rules.capture_hp_percent);
+        let calmer = self.player_total(captor, |effect| match effect {
+            Effect::Unrest { percent } => *percent,
+            _ => 0,
+        });
+        let unrest = times(rules.unrest_seconds, (100 + calmer).max(0)).cast_unsigned() * TICKS_PER_SECOND;
+        let percent = rules.capture_hp_percent;
         let loser = self.buildings.owner[row];
-        self.plunder(loser, captor, &Resource::ALL);
+        let bonus = self.raid_bonus(captor);
+        self.plunder(loser, captor, &Resource::ALL, bonus);
         self.annex(row, captor);
         self.buildings.hp[row] = self.building_max_hp(row) * percent / 100;
         self.buildings.unrest[row] = self.tick + unrest;
         (self.buildings.captor[row], self.buildings.capture[row]) = (NOBODY, 0);
         self.events.push(Event::Captured { by: captor, from: loser });
+        self.players[usize::from(loser)].bereft = self.tick;
+        self.refresh_gains(loser.into());
+        self.refresh_gains(captor.into());
+        self.happen(captor, Moment::CityTaken, Some(row));
         if loser != self.neutral() && self.cities(loser).next().is_none() {
             self.defeat(loser);
         }
@@ -106,6 +127,8 @@ impl World {
         }
         let before = i64::from(self.building_max_hp(row));
         self.buildings.owner[row] = owner;
+        self.buildings.fits[row] = 0;
+        self.appraise(row);
         let after = i64::from(self.building_max_hp(row));
         self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * after / before) as i32;
         self.buildings.seen[row] |= 1 << owner;
@@ -149,13 +172,14 @@ impl World {
             return 0;
         }
         let rules = &self.tables.data.rules.score;
-        let army = self.units.rows().filter(|row| self.units.owner[*row] == player).map(|row| {
+        let own = |row: &usize| self.units.owner[*row] == player && !self.units.militia[*row];
+        let army = self.units.rows().filter(own).map(|row| {
             let kind = &self.tables.kinds[usize::from(self.units.kind[row])];
             i64::from(kind.value) * i64::from(self.tables.data.age(kind.age).unit_cost) / 1000
         });
         let standing = |row: &usize| self.buildings.owner[*row] == player && self.buildings.done[*row];
         let town = self.buildings.rows().filter(standing);
-        let town = town.map(|row| i64::from(self.tables.building(self.buildings.kind[row]).cost.total()));
+        let town = town.map(|row| i64::from(self.def_of(row).cost.total()));
         let value = army.chain(town).sum::<i64>() / i64::from(rules.value_per_point);
         rules.per_city * self.cities(player).count() as i32 + rules.per_age * i32::from(state.age) + value as i32
     }

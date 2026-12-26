@@ -63,6 +63,10 @@
         edge: (hp: 12, attack: 12, cost: 10),
         hold: (capacity: 10, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ]),
         trades: 100,
+        perch: 2,
+        rest_seconds: 10,
+        grove_cells: 25,
+        river_tiles: 8,
         traits: [
             (Inf, [(effect: DamageTaken(percent: -10), when: Ranks(count: 5, tiles: 3))]),
             (Acv, [(effect: Stat(stat: Attack, percent: 15), when: Against((classes: [Cav])))]),

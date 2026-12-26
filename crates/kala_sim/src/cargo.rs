@@ -7,7 +7,7 @@ use crate::avoid::length;
 use crate::lane::NO_REGION;
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{EntityId, Hold, TILE, Travel, UnitClass};
+use kala_data::{Effect, EntityId, Hold, Kin, TILE, Travel, UnitClass};
 
 /// Jarak dari tepi yang cukup untuk masuk.
 const DOOR: i32 = 2 * TILE;
@@ -26,7 +26,7 @@ impl World {
     pub(crate) fn hold_of(&self, id: EntityId) -> Option<&Hold> {
         if id.is_building() {
             let row = self.buildings.row(id).filter(|row| self.buildings.done[*row] && self.buildings.hp[*row] > 0)?;
-            self.tables.building(self.buildings.kind[row]).hold.as_ref()
+            self.def_of(row).hold.as_ref()
         } else {
             let row = self.units.row(id)?;
             self.tables.data.units[usize::from(self.units.kind[row])].hold.as_ref()
@@ -58,13 +58,35 @@ impl World {
         if self.drops(into, class) {
             return false;
         }
+        if self.perches(row, into) {
+            return true;
+        }
         let floats = self.travel_of(row).is_water();
         !floats && self.units.id(row) != into && self.hold_of(into).is_some_and(|hold| hold.classes.contains(&class))
     }
 
     /// Masih ada `needed` tempat di dalam.
     pub(crate) fn has_room(&self, into: EntityId, needed: i32) -> bool {
-        self.hold_of(into).is_some_and(|hold| i32::from(hold.capacity) - self.load_of(into) >= needed)
+        self.capacity_of(into).is_some_and(|capacity| capacity - self.load_of(into) >= needed)
+    }
+
+    /// Daya muatnya sekarang, setelah bonus pemiliknya.
+    pub(crate) fn capacity_of(&self, id: EntityId) -> Option<i32> {
+        let hold = self.hold_of(id)?;
+        let row = self.units.row(id);
+        Some(row.map_or_else(
+            || hold.capacity.into(),
+            |row| self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].hold,
+        ))
+    }
+
+    /// Unit ini boleh menumpang di atas kendaraan itu, walaupun kendaraannya bukan pengangkut.
+    fn perches(&self, row: usize, into: EntityId) -> bool {
+        let hops = self.tables.data.units[usize::from(self.units.kind[row])].knack.hops;
+        let Some(host) = self.units.row(into).filter(|host| hops && *host != row) else { return false };
+        let def = &self.tables.data.units[usize::from(self.units.kind[host])];
+        let room = usize::from(self.tables.data.rules.natives.perch);
+        def.is_kin(Kin::Vehicle) && self.guest_rows(into).filter(|guest| *guest != row).count() < room
     }
 
     pub(crate) fn order_board(&mut self, player: u8, rows: &[usize], into: EntityId, queued: bool) {
@@ -191,7 +213,8 @@ impl World {
 
     /// Kendaraan hancur: muatan kendaraan darat turun, muatan kapal ikut tenggelam.
     pub(crate) fn lose_cargo(&mut self, id: EntityId) {
-        let Some(row) = self.units.row(id).filter(|_| self.hold_of(id).is_some()) else { return };
+        let carries = self.hold_of(id).is_some() || self.is_national();
+        let Some(row) = self.units.row(id).filter(|_| carries) else { return };
         if !self.travel_of(row).is_water() {
             self.unload(id);
         }
@@ -223,7 +246,7 @@ impl World {
                 }
                 continue;
             }
-            if self.has_room(into, self.room_for(row)) {
+            if self.perches(row, into) || self.has_room(into, self.room_for(row)) {
                 self.unit_queues[row].clear();
                 self.units.idle(row);
                 self.units.inside[row] = into.0;
@@ -249,6 +272,13 @@ impl World {
         self.set_down(Travel::Air, &flyers, here);
         if ashore {
             self.set_down(Travel::Land, &walkers, here);
+        }
+        if self.travel_of(row).is_water() {
+            for walker in walkers {
+                if self.units.is_out(walker) {
+                    self.units.landed[walker] = self.tick;
+                }
+            }
         }
     }
 
@@ -310,6 +340,14 @@ impl World {
 
     /// Tambahan serangan bangunan dari garnisunnya, dalam persen.
     pub(crate) fn garrison_bonus(&self, building: usize) -> i32 {
-        i32::from(self.guests.get(building).copied().unwrap_or(0)) * self.tables.data.rules.garrison_percent
+        let guests = i32::from(self.guests.get(building).copied().unwrap_or(0));
+        if guests == 0 {
+            return 0;
+        }
+        let better = self.site_total(building, |effect| match effect {
+            Effect::Garrison { percent, .. } => *percent,
+            _ => 0,
+        });
+        guests * self.tables.data.rules.garrison_percent * (100 + better) / 100
     }
 }

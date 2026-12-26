@@ -2,7 +2,8 @@
 
 use crate::World;
 use crate::hash::Hasher;
-use kala_data::{Pact, TICKS_PER_SECOND, TILE, Terrain};
+use crate::tables::{Bonus, times};
+use kala_data::{Pact, Stat, TICKS_PER_SECOND, TILE, Terrain};
 use serde::{Deserialize, Serialize};
 
 /// Belum pernah terlihat, pernah terlihat, terlihat sekarang, dan terlihat dari dekat.
@@ -76,16 +77,26 @@ impl World {
         let mut stamps = std::mem::take(&mut self.fog.stamps);
         // Sekutu berbagi pandangan (`EKO-13`).
         let shares = |other: u8| other == owner || self.pact(owner, other) == Pact::Alliance;
+        let national = self.is_national();
         stamps.clear();
         for row in self.units.rows_out().filter(|row| shares(self.units.owner[*row])) {
-            let sight = self.players[player].fighters[usize::from(self.units.kind[row])].sight;
+            let sight = if national {
+                self.sight_of(row)
+            } else {
+                self.players[player].fighters[usize::from(self.units.kind[row])].sight
+            };
             stamps.extend(self.map.cell_at(self.units.x[row], self.units.y[row]).map(|cell| (cell, sight)));
         }
         let perks = self.players[player].perks();
         for row in self.buildings.rows().filter(|row| shares(self.buildings.owner[*row])) {
             let shape = self.buildings.shape_of(row);
             let kind = self.buildings.kind[row];
-            let sight = self.tables.building(kind).sight + self.tables.building_sight_bonus(kind, perks);
+            let Bonus { flat, percent } = if national {
+                self.site_bonus(row, Stat::Sight)
+            } else {
+                self.tables.building_bonus(kind, Stat::Sight, perks, 0)
+            };
+            let sight = times(self.def_of(row).sight + flat, 100 + percent);
             // Bangunan yang belum jadi hanya melihat sekelilingnya sendiri.
             let sight = if self.buildings.done[row] { sight } else { i32::from(self.buildings.size[row]) };
             stamps.extend(self.map.cell_at(shape.x, shape.y).map(|cell| (cell, sight)));
@@ -94,7 +105,7 @@ impl World {
         stamps.sort_unstable();
         stamps.dedup();
         let close = self.tables.data.rules.forest_reveal;
-        if self.satellite_over(owner) {
+        if self.satellite_over(owner) || self.tick < self.players[player].glimpse {
             self.fog.layers[player].fill(VISIBLE);
         }
         for (cell, sight) in &stamps {
@@ -123,7 +134,7 @@ impl World {
     pub(crate) fn satellite_phase(&self, player: u8) -> Option<(i32, i32)> {
         let own = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player);
         let mut ready = own.filter(|row| self.buildings.done[*row] && self.buildings.hp[*row] > 0);
-        let satellite = ready.find_map(|row| self.tables.building(self.buildings.kind[row]).satellite)?;
+        let satellite = ready.find_map(|row| self.def_of(row).satellite)?;
         let second = (self.tick / TICKS_PER_SECOND).cast_signed() % satellite.every_seconds;
         Some((second, satellite.seconds))
     }
@@ -139,6 +150,9 @@ impl World {
 
     /// Pemain melihat unit ini. Pesawat tidak bisa bersembunyi di hutan.
     pub(crate) fn sees_unit(&self, player: u8, row: usize) -> bool {
+        if self.is_hidden_from(player, row) {
+            return false;
+        }
         let (x, y) = (self.units.x[row], self.units.y[row]);
         if self.travel_of(row).is_air() {
             self.map.cell_at(x, y).is_some_and(|cell| self.fog.level(player, cell) >= VISIBLE)

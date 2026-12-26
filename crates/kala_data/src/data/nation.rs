@@ -1,6 +1,6 @@
 //! Bangsa (§7, §13.1). Satu bangsa adalah satu file data, dan kode tidak pernah menyebut nama bangsa.
 
-use super::boon::check_ages;
+use super::boon::{Bearer, check_ages};
 use super::{
     Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, Travel, Tune,
     UnitClass, UnitDef, in_range, invalid,
@@ -11,6 +11,9 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 pub const REFERENCE_YEAR: i32 = 2026;
 /// Tokoh harus sudah wafat paling sedikit selama ini.
 const AT_REST: i32 = 70;
+/// Kekuatan terbanyak satu bangsa, dan sifat terbanyak satu unit atau bangunan. Simulasi menyimpan satu
+/// bit untuk masing-masing.
+pub const MAX_POWERS: usize = 16;
 /// Pemain terbanyak di satu laga.
 pub const SEATS: usize = 8;
 
@@ -407,6 +410,21 @@ impl NationDef {
         units.chain(heroes).chain([landmark]).chain(buildings).chain(goods)
     }
 
+    /// Semua kekuatannya di laga: utama, tambahan, lalu objek khas. Disertai apakah ia kekuatan utama dan
+    /// sejak zaman berapa berlaku.
+    pub fn powers<'a>(
+        &'a self,
+        heirlooms: &'a [(HeirloomKind, Vec<Boon>)],
+    ) -> impl Iterator<Item = (&'a Boon, bool, u8)> {
+        let own =
+            self.bonuses.iter().map(|boon| (boon, true, 1)).chain(self.extras.iter().map(|boon| (boon, false, 1)));
+        let gift = move |good: &'a HeirloomDef| {
+            let boons = heirlooms.iter().filter(move |(kind, _)| *kind == good.category).flat_map(|(_, boons)| boons);
+            boons.map(move |boon| (boon, false, good.age))
+        };
+        own.chain(self.goods.iter().flat_map(gift))
+    }
+
     /// Kekuatan utamanya berupa kekebalan atau aturan khusus, jadi tidak bisa dikali (`BGS-7`).
     #[must_use]
     pub fn is_fixed(&self) -> bool {
@@ -476,6 +494,7 @@ impl NationDef {
             check_ages(&building.id, building.ages)?;
             in_range(&building.id, "supply", building.supply, 0, 30)?;
             in_range(&building.id, "lanes", building.lanes.into(), 0, 4)?;
+            in_range(&building.id, "jumlah sifat", building.traits.len() as i32, 0, MAX_POWERS as i32)?;
         }
         for (index, building) in self.buildings.iter().enumerate() {
             let twin = self.buildings[..index].iter().find(|other| {
@@ -493,9 +512,10 @@ impl NationDef {
         for unit in &own.units[data.units.len()..] {
             unit.validate(&own)?;
         }
-        self.bonuses.iter().chain(&self.extras).try_for_each(|boon| boon.validate(name, &own))?;
+        in_range(name, "jumlah kekuatan", self.powers(&data.rules.heirlooms).count() as i32, 1, MAX_POWERS as i32)?;
+        self.bonuses.iter().chain(&self.extras).try_for_each(|boon| boon.validate(name, Bearer::Nation, &own))?;
         for building in &self.buildings {
-            building.traits.iter().try_for_each(|boon| boon.validate(&building.id, &own))?;
+            building.traits.iter().try_for_each(|boon| boon.validate(&building.id, Bearer::Building, &own))?;
         }
         Ok(())
     }
@@ -757,6 +777,14 @@ pub struct NativeRules {
     /// Muatan dan hasil dagang kapal khas.
     pub hold: Hold,
     pub trades: i32,
+    /// Pesawat kecil yang bisa menumpang di satu kendaraan.
+    pub perch: u8,
+    /// Detik tanpa bertempur sebelum dihitung beristirahat.
+    pub rest_seconds: i32,
+    /// Petak paling sedikit untuk satu hutan yang utuh.
+    pub grove_cells: i32,
+    /// Kota sedekat ini dari tepi sungai dihitung kota sungai, petak.
+    pub river_tiles: i32,
 }
 
 /// Kemampuan aktif tokoh (`BGS-8`).
@@ -833,7 +861,10 @@ impl NativeRules {
         self.edge.validate(item)?;
         self.hold.validate(item)?;
         in_range(item, "trades", self.trades, 0, 1_000)?;
-        self.traits.iter().flat_map(|(_, boons)| boons).try_for_each(|boon| boon.validate(item, data))
+        in_range(item, "rest_seconds", self.rest_seconds, 1, 120)?;
+        in_range(item, "grove_cells", self.grove_cells, 1, 1_000)?;
+        in_range(item, "river_tiles", self.river_tiles, 0, 30)?;
+        self.traits.iter().flat_map(|(_, boons)| boons).try_for_each(|boon| boon.validate(item, Bearer::Unit, data))
     }
 }
 
@@ -852,7 +883,7 @@ impl HeroRules {
         }
         for role in &self.roles {
             in_range(item, "wait", role.wait, 1, 600)?;
-            role.passive.iter().try_for_each(|boon| boon.validate(item, data))?;
+            role.passive.iter().try_for_each(|boon| boon.validate(item, Bearer::Unit, data))?;
         }
         Ok(())
     }

@@ -2,8 +2,9 @@
 //! ikut di-hash, dan hanya dihitung ulang saat salah satunya berubah.
 
 use crate::avoid::length;
+use crate::tables::times;
 use crate::world::World;
-use kala_data::{BuildingKind, TILE, Travel};
+use kala_data::{BuildingKind, Effect, TILE, Travel};
 use serde::{Deserialize, Serialize};
 
 /// Petak yang tidak dikuasai kota mana pun.
@@ -13,6 +14,16 @@ const NO_CITY: u16 = u16::MAX;
 pub(crate) struct Territory {
     /// Baris Balai Kota pemilik tiap petak. Kosong sebelum ada kota.
     cities: Vec<u16>,
+}
+
+/// Keunggulan suplai satu pemain.
+#[derive(Clone, Copy)]
+struct Supplies {
+    /// Tambahan radius.
+    percent: i32,
+    /// Detik tambahan sebelum atrisi mulai.
+    grace: i32,
+    everywhere: bool,
 }
 
 impl World {
@@ -63,10 +74,19 @@ impl World {
         let halls =
             self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner && self.buildings.done[*row]);
         let wider = halls
-            .map(|row| (self.tables.building(self.buildings.kind[row]).territory, row))
+            .map(|row| (self.def_of(row).territory, row))
             .filter(|(extra, row)| *extra > 0 && self.nearest_city(owner, *row) == Some(city))
             .map(|(extra, _)| extra);
-        rules.territory_radius + rules.territory_per_age * (age - 1) + wider.max().unwrap_or(0)
+        let radius = rules.territory_radius + rules.territory_per_age * (age - 1) + wider.max().unwrap_or(0);
+        let percent = self.player_total(owner, |effect| match effect {
+            Effect::Border { percent, .. } => *percent,
+            _ => 0,
+        });
+        let flat = self.player_total(owner, |effect| match effect {
+            Effect::Border { flat, .. } => *flat,
+            _ => 0,
+        });
+        times(radius, 100 + percent) + flat
     }
 
     /// Kota sendiri yang paling dekat dengan bangunan ini.
@@ -144,22 +164,38 @@ impl World {
     /// Kota yang boleh dimiliki di zaman ini, tidak termasuk yang direbut (§3.4).
     #[must_use]
     pub fn city_limit(&self, player: u8) -> i32 {
-        self.tables.data.age(self.players[usize::from(player)].age).city_limit
+        let state = &self.players[usize::from(player)];
+        let limits = self.tables.effects(state.perks(), 0).filter_map(|(effect, _)| match effect {
+            Effect::CityLimit { max } => Some(*max),
+            _ => None,
+        });
+        limits.min().unwrap_or(i32::MAX).min(self.tables.data.age(state.age).city_limit)
     }
 
     /// Atrisi sekali per detik (`EKO-18`, §4.4): di wilayah musuh sejak zaman 3 pemiliknya, atau di gurun
     /// dan salju di luar wilayah sendiri. Suplai di dekatnya menghentikannya.
     pub(crate) fn wear_down(&mut self) {
+        let supplies: Vec<_> = (0..self.players.len()).map(|player| self.supplies_of(player as u8)).collect();
         let mut supplied = std::mem::take(&mut self.supplied);
         supplied.clear();
         supplied.resize(self.map.cells(), 0);
         for row in self.units.rows_out() {
             let radius = self.tables.data.units[usize::from(self.units.kind[row])].supply;
+            let radius = times(radius, 100 + supplies[usize::from(self.units.owner[row])].percent);
             let Some(cell) = self.map.cell_at(self.units.x[row], self.units.y[row]).filter(|_| radius > 0) else {
                 continue;
             };
             let near: Vec<u32> = self.map.disc(self.map.cell_xy(cell), radius).collect();
             near.into_iter().for_each(|cell| supplied[cell as usize] |= 1_u16 << self.units.owner[row]);
+        }
+        if self.is_national() {
+            for row in self.buildings.rows().filter(|row| self.buildings.done[*row] && self.def_of(*row).supply > 0) {
+                let (shape, owner) = (self.buildings.shape_of(row), self.buildings.owner[row]);
+                let radius = times(self.def_of(row).supply, 100 + supplies[usize::from(owner)].percent);
+                let Some(cell) = self.map.cell_at(shape.x, shape.y) else { continue };
+                let near = self.map.disc(self.map.cell_xy(cell), radius + shape.half / TILE);
+                near.for_each(|cell| supplied[cell as usize] |= 1_u16 << owner);
+            }
         }
         let rules = self.tables.data.rules.attrition.clone();
         for row in 0..self.units.len() {
@@ -174,18 +210,20 @@ impl World {
                 lord.is_some_and(|lord| self.is_foe(owner, lord) && self.players[usize::from(lord)].age >= rules.age);
             let harsh = self.tables.data.terrain(self.map.terrain_at(cell)).map_or(0, |terrain| terrain.attrition);
             let harsh = if lord == Some(owner) { 0 } else { harsh };
-            let loss = if hostile { rules.per_10k } else { 0 }.max(harsh);
-            if loss == 0 || supplied[cell as usize] & 1_u16 << owner != 0 {
+            let angry = lord.filter(|_| hostile).map_or(0, |lord| self.harshness(row, lord));
+            let loss = if hostile { times(rules.per_10k, (100 + angry).max(0)) } else { 0 }.max(harsh);
+            let supply = supplies[usize::from(owner)];
+            let safe = self.units.hardy[row] || supply.everywhere;
+            if loss == 0 || safe || supplied[cell as usize] & 1_u16 << owner != 0 {
                 self.units.exposed[row] = 0;
                 continue;
             }
             self.units.exposed[row] = self.units.exposed[row].saturating_add(1);
-            let seconds = i64::from(self.units.exposed[row]) - i64::from(rules.grace_seconds);
+            let seconds = i64::from(self.units.exposed[row]) - i64::from(rules.grace_seconds + supply.grace);
             if seconds <= 0 {
                 continue;
             }
-            let fighter = &self.players[usize::from(owner)].fighters[usize::from(self.units.kind[row])];
-            let full = i64::from(fighter.hp[usize::from(self.units.rank[row])]) * i64::from(loss);
+            let full = i64::from(self.unit_max_hp(row)) * i64::from(loss);
             // Selisih dua pembagian, jadi jumlahnya tepat walaupun tiap detiknya tidak bulat.
             self.units.hp[row] -= (full * seconds / 10_000 - full * (seconds - 1) / 10_000) as i32;
             if self.units.hp[row] <= 0 {
@@ -193,6 +231,20 @@ impl World {
             }
         }
         self.supplied = supplied;
+    }
+
+    fn supplies_of(&self, player: u8) -> Supplies {
+        let read = |pick: fn(i32, i32, bool) -> i32| {
+            self.player_total(player, |effect| match effect {
+                Effect::Supply { percent, grace, everywhere } => pick(*percent, *grace, *everywhere),
+                _ => 0,
+            })
+        };
+        Supplies {
+            percent: read(|percent, _, _| percent),
+            grace: read(|_, grace, _| grace),
+            everywhere: read(|_, _, everywhere| i32::from(everywhere)) > 0,
+        }
     }
 
     /// Kota baru di sini tidak berimpitan dengan kota mana pun.

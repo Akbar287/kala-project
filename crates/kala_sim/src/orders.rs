@@ -37,7 +37,8 @@ impl World {
                 let wild = self.buildings.row(target).is_some_and(|row| self.buildings.kind[row].is_wild());
                 let hostile = !wild && self.owner_of(target.0).is_some_and(|owner| self.may_attack(player, owner));
                 let Some(shape) = self.shape(target.0).filter(|_| hostile) else { return };
-                if !self.sees(player, shape.x, shape.y) && !self.has_seen(player, target) {
+                let hidden = self.units.row(target).is_some_and(|row| self.is_hidden_from(player, row));
+                if hidden || !self.sees(player, shape.x, shape.y) && !self.has_seen(player, target) {
                     return;
                 }
                 for row in self.own_rows(player, units) {
@@ -319,12 +320,17 @@ impl World {
     fn order_build(&mut self, player: u8, units: Vec<EntityId>, kind: BuildingKind, (x, y): (i32, i32), queued: bool) {
         let mut rows = self.own_rows(player, units);
         rows.retain(|row| self.is_worker(*row));
-        let cost = self.building_cost(player, kind);
+        let cost = self.building_cost_at(player, kind, Some((x, y)));
+        let fits = self.order_fits(player, kind, Some((x, y)), false);
         if rows.is_empty() || !self.can_place(player, kind, x, y) || !self.players[usize::from(player)].can_pay(&cost) {
             return;
         }
         if let Some(id) = self.place_building(player, kind, x, y, false) {
             self.players[usize::from(player)].pay(&cost);
+            self.players[usize::from(player)].razed &= !(1 << kind as u32);
+            if let Some(row) = self.buildings.row(id) {
+                (self.buildings.paid[row], self.buildings.fits[row]) = (cost, fits);
+            }
             self.order_work(player, &rows, id, queued);
         }
     }
@@ -341,7 +347,7 @@ impl World {
 
     pub(crate) fn order_work(&mut self, player: u8, rows: &[usize], building: EntityId, queued: bool) {
         let Some(site) = self.own_building(player, building) else { return };
-        let def = self.tables.building(self.buildings.kind[site]);
+        let def = self.def_of(site);
         let needs_hands = !self.buildings.done[site] || self.buildings.hp[site] < self.building_max_hp(site);
         // Membangun boleh ramai-ramai, memanen dibatasi jumlah tempat.
         let room = if needs_hands { usize::MAX } else { usize::from(def.workers) };
@@ -368,7 +374,7 @@ impl World {
 
     /// Bangunan ini berdiri di air dan dikerjakan dari pantai.
     fn is_over_water(&self, site: usize) -> bool {
-        !self.tables.building(self.buildings.kind[site]).on.is_empty()
+        !self.def_of(site).on.is_empty()
     }
 
     /// Tempat berdiri yang paling dekat dengan unit ini dan bisa dicapainya.
@@ -406,7 +412,7 @@ impl World {
         if self.is_over_water(site) {
             return self.shore_spots(corner, size);
         }
-        let open = self.tables.building(self.buildings.kind[site]).is_open();
+        let open = self.def_of(site).is_open();
         let id = self.buildings.id(site).0;
         let ring = footprint((corner.0 - 1, corner.1 - 1), size + 2);
         let cells = ring

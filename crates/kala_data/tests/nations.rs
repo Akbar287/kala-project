@@ -109,6 +109,24 @@ fn rejected(from: &str, to: &str) -> String {
     .expect_err("seharusnya ditolak")
 }
 
+#[test]
+fn data_3_validator_rejects_conditions_nothing_reads() {
+    let with = |power: &str| rejected(POWER, &format!("bonuses: [{power}]"));
+    for power in [
+        "(effect: PopCap(flat: 5), when: Terrain([Desert]))",
+        "(effect: Border(flat: 1), when: Near([Tower], 8))",
+        "(effect: Gather(percent: 5), when: OnAgeUp(0))",
+        "(effect: Gather(percent: 5), when: First)",
+        "(effect: Gather(percent: 5), when: JustLanded(5))",
+        "(effect: Stat(stat: Speed, percent: 5), when: AgainstBuildings)",
+        "(effect: Heal(of: Buildings([]), per_10k: 5), when: CityTaken)",
+    ] {
+        assert!(with(power).contains("tidak dibaca"), "{power}: {}", with(power));
+    }
+    assert!(with("(effect: Gather(percent: 5), reach: 4)").contains("sekitarnya"));
+    assert!(with("(effect: Gather(percent: 5), foes: true)").contains("lawan"));
+}
+
 /// Contoh di spesifikasi harus tetap bisa dibaca.
 #[test]
 fn data_1_the_example_in_section_13_1_is_read() {
