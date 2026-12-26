@@ -20,6 +20,7 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | 5 | Pilih bangsa, Pustaka, nama asli di tooltip, garis sejarah saat naik zaman (`BGS-2`, `18`, `UI-6`, `7`) | Selesai |
 | 6 | Bot memakai kekhasan bangsa, lalu diukur (`BOT-4`, `UJI-2`, `UJI-6`) | Selesai. Bagian A disetujui pemilik |
 | 7 | Enam perbaikan sejarah yang disetujui (`BGS-11`, `12`, `13`) | Selesai |
+| 8 | Jepang, Mesir, Italia, Meksiko, Mali, Amerika Serikat, masing-masing dengan kitnya. `AutoRoads`, `LakeFarm`, rampasan karavan (`BGS-3`, `6`, `17`, `19`, `EKO-10`, `ZAI-4`) | Selesai |
 
 ### Hasil ukur setelah tahap 6
 
@@ -116,7 +117,51 @@ Sumber lengkapnya di `docs/sumber/`. Baris Lampiran A dan B di `specification.md
 
 Aturan situs suci (`BGS-13`) ditulis di data bangsa dengan `sacred: true`. Kalau kotanya jatuh, situsnya tetap milik pendirinya tetapi tidak bekerja sampai kotanya kembali. Kalau pemiliknya kalah, situs yang sudah jadi tetap berdiri di peta.
 
-Ditunda ke tahap 9: hadiah merampok karavan (Niger dan satu bangsa lain), karena permainan belum punya hadiah membunuh pengangkut barang.
+Merampok karavan (`EKO-10`) memberi perampoknya hasil rute itu selama 60 detik. Karavan Niger dikawal, jadi perampoknya tidak mendapat apa-apa.
+
+### Enam bangsa baru: yang berbeda dari Lampiran
+
+Baris Lampiran A dan B di `specification.md` **belum diubah**. Semua item masih `Draft`, dan pemilik proyek yang memutuskan. Sumber dan alasan lengkapnya ada di bagian "Ringkasan masalah" tiap berkas `docs/sumber/`.
+
+Yang sudah memakai nama lain, karena nama di Lampiran sama persis dengan unit di game lain (`BGS-12`) atau ejaannya keliru:
+
+| Bangsa | Di Lampiran | Yang tampil sekarang | Alasan |
+|---|---|---|---|
+| Meksiko | Prajurit Jaguar | Ocelotl | Nama, kelas, dan bonusnya sama dengan unit Age of Empires II |
+| Meksiko | Prajurit Elang | Quimichin, mata-mata Mexica | Sama dengan unit Age of Empires II, dan prajurit elang bukan pengintai |
+| Meksiko | Insurgente | Pengumban Insurgen | Sama dengan unit Age of Empires III. Senapan langka, umban lazim |
+| Meksiko | Adelita | Soldadera | Tokoh lagu, bukan sebutan pasukan |
+| Meksiko | Lapangan Tlachtli | Lapangan Bola Karet | Sama dengan bangunan Civilization VI, dan tlachtli sudah berarti lapangan bola |
+| Meksiko | Garis sejarah 4 | Toltek dan Mixtek | Mexica baru berkuasa di zaman 5 |
+| Mali | Mandekalu | Kavaleri Manden | Artinya "orang Manden", dan sama dengan unit Civilization V dan VI |
+| Amerika Serikat | Minuteman | Milisi Siaga | Sama dengan unit Age of Empires III |
+| Amerika Serikat | Tank Sherman | Tank M4 | Jenderal Sherman pernah menulis soal memusnahkan orang Sioux. Namanya disebut di Pustaka saja |
+| Italia | Kolosseum | Koloseum | Ejaan Jerman |
+
+Yang masih mengikuti Lampiran, tetapi periset menyarankan perubahan:
+
+| Bangsa | Item | Usul |
+|---|---|---|
+| Mali | Sankoré, masjid yang masih dipakai (`BGS-13`) | Ganti dengan Perpustakaan Timbuktu. Untuk sementara `sacred: true` seperti Borobudur, tanpa orang di modelnya |
+| Mali | Sofa, nama unit Mali di Age of Empires IV | "Prajurit Manden" |
+| Italia | Julius Caesar: perang Galia menewaskan dan memperbudak sangat banyak orang (`BGS-11`) | Ganti dengan Marcus Agrippa, atau tetap dengan teks yang jujur seperti sekarang |
+| Italia | Bonus Balestrieri melawan kavaleri, tanpa dasar sejarah dan sama dengan Age of Empires II | Ganti bonusnya |
+| Italia | Arsenale membuat dua kapal sekaligus, mirip Civilization VI | Ganti efeknya |
+| Italia | Condottieri, nama unit Age of Empires II | "Lance Condotta" |
+| Jepang | Bonus Samurai melawan unit khas, dan infanteri menyerang lebih cepat, mirip Age of Empires II | Ganti keduanya |
+| Jepang | Shinobi menghentikan bangunan, mirip Age of Empires IV | Jadikan pengumpul kabar |
+| Jepang | Dojo sejak zaman 4, padahal arti "ruang bela diri" baru muncul di masa Edo | Zaman 6 saja |
+| Jepang | Tokugawa Ieyasu, didewakan sejak 1617 (`BGS-11`) | Tetap, ditampilkan sebagai pemimpin manusia |
+| Mesir | Nizami di zaman 6, padahal dibentuk 1822 | Zaman 7 saja, bernama "Infanteri Nizam" |
+| Mesir | Garis sejarah 6 dan 7 | "Mesir Utsmaniyah", lalu "Mesir Muhammad Ali dan Khedivat" |
+| Meksiko | Sor Juana di zaman 5, padahal hidup sampai 1695 | Zaman 6 |
+| Meksiko | Bonus Ocelotl melawan infanteri | Ganti bonusnya |
+| Amerika Serikat | Bonus Milisi Siaga dekat Balai Kota, mirip Age of Empires III | Ganti bonusnya |
+| Amerika Serikat | Garis sejarah 5 | "Negeri Powhatan dan koloni pesisir timur" |
+| Niger | Sarraounia sebagai Komandan, padahal sumber menyebutnya pemimpin agama | Peran Diplomat. Sekarang diberi label tokoh legenda |
+| Niger | Kota Tua Agadez, perak Agadez | "Istana Sultan Agadez", "Perhiasan Perak Agadez" |
+
+**Menunggu tinjauan masyarakatnya (`BGS-14`):** dua belas item Meksiko, zaman 1 sampai 4 Amerika Serikat, dan item Tuareg serta Azna di Niger. Untuk Mali, periset juga menyarankan tinjauan warga Sorko, griot, dan pemilik manuskrip. Semua cara baca masih perkiraan dan perlu didengar penutur asli.
 
 ## M2 Sepuluh zaman
 

@@ -1,0 +1,144 @@
+// Amerika Serikat (§A.8): industri, imigrasi, dan riset. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15),
+// dan isi zaman 1-4 menunggu tinjauan masyarakat adat (BGS-14).
+(
+    code: "USA",
+    kit: "north_america",
+    level: A,
+    styles: [Industry, Science],
+    bonuses: [
+        (effect: Grant(units: [("worker", 3)]), when: OnAgeUp(0)),
+        (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15)),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([Rail]), percent: -20)),
+        (effect: Time(of: Units((kin: [Vehicle])), percent: -5)),
+    ],
+    units: [
+        (
+            id: "usa_milisi_siaga", class: Rng, ages: (6, 6), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-usa-milisi", "body-usa-milisi", "head-usa-topi-tiga-sudut", "right-usa-lontak", "back-usa-tanduk-mesiu"],
+            traits: [(effect: Time(of: Training, percent: -40), when: Near([TownCenter], 8))],
+            status: Draft, sources: [
+                "https://www.nps.gov/mima/learn/historyculture/the-militia-and-minute-men-of-1775.htm",
+                "https://en.wikipedia.org/wiki/Minutemen",
+            ],
+        ),
+        (
+            id: "usa_monitor", class: Nav, ages: (7, 7),
+            rig: "flagship", parts: ["hull-usa-monitor", "wake-large"],
+            tune: (speed: 1200, armor: 6),
+            status: Draft, sources: [
+                "https://monitor.noaa.gov/about/history.html",
+                "https://oceanexplorer.noaa.gov/ocean-fact/monitor/",
+                "https://www.marinersmuseum.org/learn/explore-topics/uss-monitor-story/",
+            ],
+        ),
+        (
+            id: "usa_pekerja_pabrik", class: Sup, ages: (8, 8), like: "engineer",
+            rig: "human", parts: ["legs-usa-terusan", "body-usa-las", "head-usa-kacamata-las", "right-usa-obor-las", "left-usa-kotak-alat"],
+            traits: [(effect: Time(of: Units((kin: [Vehicle])), percent: -10), when: Inside([Factory]))],
+            status: Draft, sources: [
+                "https://www.nationalww2museum.org/war/articles/rosie-riveter-women-war-workers-wwii-home-front",
+                "https://www.nps.gov/rori/learn/historyculture/who-was-rosie-the-riveter.htm",
+                "https://www.sfomuseum.org/exhibitions/rosie-riveter/gallery",
+            ],
+        ),
+        (
+            id: "usa_tank_m4", class: Cav, ages: (8, 8),
+            rig: "vehicle", parts: ["chassis-usa-m4"],
+            edge: (cost: -15),
+            status: Draft, sources: [
+                "https://www.globalsecurity.org/military/world/usa/m4-sherman.htm",
+                "https://ss.sites.mtu.edu/mhugl/2016/10/18/m4-sherman-tank/",
+                "https://en.wikipedia.org/wiki/M4_Sherman",
+            ],
+        ),
+        (
+            id: "usa_agen_lapangan", class: Sup, ages: (10, 10), like: "engineer", fiction: true,
+            rig: "human", parts: ["legs-usa-agen", "body-usa-agen", "head-usa-agen", "right-usa-kunci-robot", "left-usa-sabit-robot", "back-usa-suku-cadang"],
+            knack: (repairs: true, gathers: true, eager: true),
+            status: Draft, sources: [
+                "https://www.darpa.mil/research/programs/darpa-robotics-challenge",
+                "https://en.wikipedia.org/wiki/DARPA_Robotics_Challenge",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "usa_tubman", role: Explorer, age: 7, died: Some(1913),
+            rig: "human", parts: ["legs-usa-tubman", "body-usa-tubman", "head-usa-tubman", "right-usa-tongkat-jalan", "left-usa-lentera", "back-usa-tas-selempang"],
+            status: Draft, sources: [
+                "https://www.nps.gov/people/harriet-tubman.htm",
+                "https://www.nps.gov/articles/000/we-called-ourselves-combee.htm",
+                "https://en.wikipedia.org/wiki/Harriet_Tubman",
+            ],
+        ),
+        (
+            id: "usa_lincoln", role: Diplomat, age: 7, died: Some(1865),
+            rig: "human", parts: ["legs-usa-lincoln", "body-usa-lincoln", "head-usa-lincoln", "right-usa-gulungan", "back-usa-syal"],
+            status: Draft, sources: [
+                "https://www.nps.gov/people/abraham-lincoln.htm",
+                "https://www.battlefields.org/learn/biographies/abraham-lincoln",
+                "https://www3.mnhs.org/usdakotawar/stories/history/aftermath/trials-hanging",
+                "https://en.wikipedia.org/wiki/Abraham_Lincoln",
+            ],
+        ),
+        (
+            id: "usa_edison", role: Scholar, age: 7, died: Some(1931),
+            rig: "human", parts: ["legs-usa-edison", "body-usa-edison", "head-usa-edison", "right-usa-lampu", "left-usa-fonograf"],
+            status: Draft, sources: [
+                "https://www.nps.gov/edis/learn/historyculture/edison-biography.htm",
+                "https://edison.rutgers.edu/life-of-edison/biography",
+                "https://en.wikipedia.org/wiki/Thomas_Edison",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "usa_liberty", age: 7, recipe: "usa_liberty",
+        status: Draft, sources: [
+            "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+            "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm",
+            "https://www.nps.gov/stli/learn/historyculture/abolition.htm",
+            "https://www.statueofliberty.org/statue-of-liberty/overview-history/",
+        ],
+    ),
+    buildings: [
+        (
+            id: "usa_jalur_perakitan", replaces: Factory, lanes: 2, recipe: "usa_jalur_perakitan",
+            status: Draft, sources: [
+                "https://askus.thehenryford.org/K12/faq/433848",
+                "https://guides.loc.gov/this-month-in-business-history/October/Ford",
+                "https://albertkahnlegacy.org/work-of-albert-kahn/",
+            ],
+        ),
+        (
+            // Komputasinya menyusul bersama Zaman AI (M4).
+            id: "usa_kampus_riset", replaces: University, ages: (9, 10), recipe: "usa_kampus_riset",
+            status: Draft, sources: [
+                "https://www.ncbi.nlm.nih.gov/sites/books/NBK158815/",
+                "https://paloaltohistory.org/stanford-research-park-1",
+                "https://en.wikipedia.org/wiki/Stanford_Research_Park",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "usa_transistor", category: Technology, age: 8, recipe: "usa_transistor",
+            status: Draft, sources: [
+                "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/",
+                "https://www.computerhistory.org/revolution/digital-logic/12/273",
+                "https://www.nobelprize.org/prizes/physics/1956/summary/",
+            ],
+        ),
+        (
+            id: "usa_rel_lintas_benua", category: Economy, age: 7, recipe: "usa_rel_lintas_benua",
+            status: Draft, sources: [
+                "https://www.nps.gov/gosp/learn/historyculture/chinese-labor-and-the-iron-road.htm",
+                "https://www.nps.gov/gosp/learn/historyculture/indigenous-people.htm",
+                "https://www.nps.gov/gosp/learn/historyculture/a-moment-in-time.htm",
+                "https://en.wikipedia.org/wiki/First_transcontinental_railroad",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Zaman 1-4 menampilkan masyarakat adat yang keturunannya masih ada. Pada 2026 pemerintah federal mengakui 575 bangsa suku."),
+)

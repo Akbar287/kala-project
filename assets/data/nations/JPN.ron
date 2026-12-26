@@ -1,0 +1,144 @@
+// Jepang (§A.3): infanteri elit dan teknologi. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "JPN",
+    kit: "east_asia",
+    level: A,
+    styles: [Science],
+    bonuses: [
+        (effect: Stat(stat: Rate, who: (classes: [Inf]), percent: 10)),
+        (effect: Cost(of: Units((kin: [Autonomous])), percent: -15)),
+    ],
+    extras: [
+        (effect: Stat(stat: Attack, who: (classes: [Inf]), percent: 2), when: PerBuilding(kinds: [Mine], every: 3, max: 3)),
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 10)),
+    ],
+    units: [
+        (
+            id: "jpn_samurai", class: Inf, ages: (4, 5),
+            rig: "human", parts: ["legs-jpn-haidate", "body-jpn-do", "head-jpn-kabuto", "right-jpn-katana", "back-jpn-saya"],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: Against((kin: [Native, Hero])))],
+            status: Draft, sources: [
+                "https://samuraimuseum.de/en/learn/the-heian-period-the-rise-of-the-warrior-class-794-1185/",
+                "https://budojapan.com/kenjutsu-iai/20210714kf/",
+                "https://shop.royalarmouries.org/blogs/news/japanese-warriors",
+            ],
+        ),
+        (
+            // Laju +18% berarti jedanya 15% lebih pendek.
+            id: "jpn_ashigaru_teppo", class: Rng, ages: (5, 5), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-jpn-ashigaru", "body-jpn-okegawa", "head-jpn-jingasa", "right-jpn-teppo", "back-jpn-bekal"],
+            traits: [(effect: Stat(stat: Rate, percent: 18), when: InFormation(Line))],
+            status: Draft, sources: [
+                "https://www.mlit.go.jp/tagengo-db/common/001559626.pdf",
+                "https://www.city.shinshiro.lg.jp/mokuteki/shisetu/shiryokan/shitaragahara/kikakutennnazo.html",
+                "https://kotobank.jp/word/%E9%89%84%E7%A0%B2%E8%B6%B3%E8%BB%BD-576361",
+            ],
+        ),
+        (
+            id: "jpn_shinobi", class: Sup, ages: (5, 5), like: "scout",
+            rig: "human", parts: ["legs-jpn-kelana", "body-jpn-pedagang", "head-jpn-sugegasa", "right-jpn-tongkat", "back-jpn-pikulan"],
+            knack: (sabotage: Some((20, 60))), traits: [(effect: Stealth(tiles: 4))],
+            status: Draft, sources: [
+                "https://www.ndl.go.jp/kaleido/e/entry/33/3.html",
+                "https://www.nippon.com/en/japan-topics/b02354/",
+                "https://www.nippon.com/en/views/b02325/",
+            ],
+        ),
+        (
+            id: "jpn_atakebune", class: Nav, ages: (5, 5),
+            rig: "ship", parts: ["hull-jpn-atakebune", "wake-medium"],
+            tune: (speed: 1200), edge: (hp: 40),
+            status: Draft, sources: [
+                "https://kotobank.jp/word/%E5%AE%89%E5%AE%85%E8%88%B9-25758",
+                "http://suigun-staff.blogspot.com/2020/05/urkami-kaizoku9.html",
+                "https://en.wikipedia.org/wiki/Atakebune",
+            ],
+        ),
+        (
+            // Rekaan. Pengaruhnya pada kepercayaan publik menyusul bersama Zaman AI (M4).
+            id: "jpn_karakuri_otonom", class: Inf, ages: (10, 10), fiction: true,
+            rig: "gunner", parts: ["legs-jpn-karakuri", "body-jpn-karakuri", "head-jpn-karakuri", "right-jpn-pelontar", "back-jpn-kunci"],
+            status: Draft, sources: [
+                "https://homes.luddy.indiana.edu/selmas/Sabanovic-SSS2014.pdf",
+                "https://www.technologyreview.com/2023/01/09/1065135/japan-automating-eldercare-robots/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "jpn_ieyasu", role: Commander, age: 5, died: Some(1616),
+            rig: "human", parts: ["legs-jpn-panglima", "body-jpn-ieyasu", "head-jpn-ieyasu", "right-jpn-kipas", "back-jpn-jinbaori"],
+            status: Draft, sources: [
+                "https://samuraimuseum.de/en/learn/tokugawa-ieyasu/",
+                "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/tokugawa-ieyasu",
+                "https://en.wikipedia.org/wiki/Tokugawa_Ieyasu",
+            ],
+        ),
+        (
+            // Tokoh legenda: hanya dikenal dari Heike Monogatari.
+            id: "jpn_tomoe", role: Commander, age: 4, died: None, class: Some(Cav),
+            rig: "horse", parts: ["mount-horse", "saddle-jpn-kuda", "rider-jpn-tomoe"],
+            status: Draft, sources: [
+                "https://yoshinakayakata-museum.note.jp/n/nd5aa3c542f17?hl=en&gs=221e01c04f7a",
+                "https://www.ebsco.com/research-starters/history/tomoe-gozen-samurai-warrior/",
+                "https://en.wikipedia.org/wiki/Tomoe_Gozen",
+            ],
+        ),
+        (
+            id: "jpn_tanaka", role: Builder, age: 7, died: Some(1881),
+            rig: "human", parts: ["legs-jpn-kimono", "body-jpn-rompi", "head-jpn-tanaka", "right-jpn-palu", "left-jpn-jam"],
+            status: Draft, sources: [
+                "https://museum.seiko.co.jp/en/knowledge/inventors_04/",
+                "https://www.jsme.or.jp/kikaiisan/heritage_022_en.html",
+                "https://www.global.toshiba/ww/news/corporate/2005/03/pr0801.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "jpn_himeji", age: 5, recipe: "jpn_himeji",
+        status: Draft, sources: [
+            "https://www.city.himeji.lg.jp/castle/0000007750.html",
+            "https://rekihaku.pref.hyogo.lg.jp/castle/himeji-chronology/",
+            "https://www.nippon.com/en/guide-to-japan/gu900254/",
+        ],
+    ),
+    buildings: [
+        (
+            id: "jpn_tatara", replaces: Mine, recipe: "jpn_tatara",
+            traits: [(effect: Gather(resource: Mineral, building: Some(Mine), percent: 10), when: NearTerrain([Forest], 3))],
+            status: Draft, sources: [
+                "https://unnan-tatara.jp/en/tatara_about.html",
+                "https://www.mlit.go.jp/tagengo-db/common/001781996.pdf",
+                "https://www.japan.travel/en/japans-local-treasures/shimanes-ancient-tatara-ironworks/",
+            ],
+        ),
+        (
+            id: "jpn_dojo", replaces: Barracks, ages: (4, 6), recipe: "jpn_dojo",
+            traits: [(effect: Veterancy(who: (classes: [Inf, Acv]), percent: 25))],
+            status: Draft, sources: [
+                "https://kotobank.jp/word/%E9%81%93%E5%A0%B4-103713",
+                "https://www.kendo.or.jp/en/knowledge/kendo-history/",
+                "https://en.wikipedia.org/wiki/Dojo",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "jpn_boneka_karakuri", category: Technology, recipe: "jpn_boneka_karakuri",
+            status: Draft, sources: [
+                "https://www.nippon.com/en/views/b00907/",
+                "https://www.museum.kyoto-u.ac.jp/english/materials/chakumiDolleng.html",
+                "https://kammteapotfoundation.org/chahakobi-ningyo-tea-serving-doll/",
+            ],
+        ),
+        (
+            id: "jpn_katana", category: Military, recipe: "jpn_katana",
+            status: Draft, sources: [
+                "https://samuraimuseum.de/en/learn/japanese-swordsmithing/",
+                "https://japanheritage.jp/heritage/tamahagane-steelmaking",
+                "https://en.wikipedia.org/wiki/Katana",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

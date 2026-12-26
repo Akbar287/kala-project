@@ -1,0 +1,149 @@
+// Mali (§A.7): dagang dan ilmu. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "MLI",
+    kit: "west_africa",
+    level: A,
+    styles: [Trade, Science],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(Mine), percent: 25)),
+        (effect: Cost(of: Buildings([University]), percent: -25)),
+    ],
+    extras: [
+        (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 10)),
+        (effect: Gather(resource: Wealth, percent: 2), when: PerBuilding(kinds: [University], max: 3)),
+    ],
+    units: [
+        (
+            id: "mli_kavaleri_manden", class: Cav, ages: (4, 4),
+            rig: "horse", parts: ["mount-mli-manden", "saddle-mli-tebal", "rider-mli-manden"],
+            tune: (price: Some((wealth: 140)), speed: 1700, armor: 3), edge: (hp: 10),
+            status: Draft, sources: [
+                "http://www.lrgaf.org/historical/African%20Knights.htm",
+                "https://artsandculture.google.com/asset/equestrian-warrior-and-archer-inland-niger-delta-artist/TAHzP1xID1WVQw?hl=en",
+                "https://en.wikipedia.org/wiki/Military_history_of_the_Mali_Empire",
+            ],
+        ),
+        (
+            id: "mli_sofa", class: Inf, ages: (4, 4),
+            rig: "human", parts: ["legs-mli-katun", "body-mli-sofa", "head-mli-sofa", "right-mli-tombak", "back-mli-panah"],
+            traits: [(effect: Stat(stat: Attack, percent: 10), when: NearHero(8))],
+            status: Draft, sources: [
+                "https://www.gutenberg.org/cache/epub/74720/pg74720-images.html",
+                "https://warfare.6te.net/13/Mali-Terracotta_Archer_Figure-Smithsonian.htm",
+                "https://en.wikipedia.org/wiki/Military_history_of_the_Mali_Empire",
+                "https://en.wikipedia.org/wiki/Sofa_(warrior)",
+            ],
+        ),
+        (
+            id: "mli_sorko", class: Nav, ages: (5, 5), supply: Some(8),
+            rig: "ship", parts: ["hull-mli-sorko", "wake-medium"],
+            status: Draft, sources: [
+                "https://sryahwapublications.com/annals-of-global-history/pdf/v1-i1/1.pdf",
+                "https://openstax.org/books/world-history-volume-1/pages/15-3-the-people-of-the-sahel",
+                "https://www.africanhistoryextra.com/p/how-the-nile-and-niger-rivers-shaped",
+                "https://www.ebsco.com/research-starters/history/reign-mohammed-i-askia/",
+            ],
+        ),
+        (
+            id: "mli_penjaga_tata", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-mli-tunik", "body-mli-penjaga", "head-mli-penjaga", "right-mli-senapan", "left-mli-mesiu"],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: Near([Wall], 2))],
+            status: Draft, sources: [
+                "https://www.polepatrimoine.org/membres/86:tata-de-sikasso-et-elements-associes",
+                "https://www.gutenberg.org/cache/epub/74720/pg74720-images.html",
+                "https://bamada.net/us-et-coutume-le-tata-de-sikasso",
+            ],
+        ),
+        (
+            id: "mli_harmattan", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-mli-harmattan"],
+            traits: [(effect: Stat(stat: Sight, percent: -30), reach: 6, foes: true)],
+            status: Draft, sources: [
+                "https://theconversation.com/west-africas-hazardous-winds-harmattan-carries-more-than-dust-it-also-spreads-disease-252426",
+                "https://en.wikipedia.org/wiki/Harmattan",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tahun wafatnya perkiraan. Kisahnya bercampur dengan epos griot.
+            id: "mli_sundiata", role: Commander, age: 4, died: Some(1255), class: Some(Cav),
+            rig: "horse", parts: ["mount-horse", "saddle-mli-sundiata", "rider-mli-sundiata"],
+            status: Draft, sources: [
+                "https://pvamu.libguides.com/c.php?g=1169977&p=8551326",
+                "https://artsandculture.google.com/asset/equestrian-warrior-and-archer-inland-niger-delta-artist/TAHzP1xID1WVQw?hl=en",
+                "https://en.wikipedia.org/wiki/Sundiata_Keita",
+            ],
+        ),
+        (
+            // Tahun wafatnya perkiraan.
+            id: "mli_mansa_musa", role: Diplomat, age: 4, died: Some(1337),
+            rig: "human", parts: ["legs-mli-musa", "body-mli-musa", "head-mli-musa", "right-mli-tongkat", "left-mli-emas", "back-mli-jubah"],
+            status: Draft, sources: [
+                "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo",
+                "https://education.nationalgeographic.org/resource/mansa-musa-musa-i-mali/",
+                "https://en.wikipedia.org/wiki/Mansa_Musa",
+            ],
+        ),
+        (
+            id: "mli_askia", role: Builder, age: 5, died: Some(1538),
+            rig: "human", parts: ["legs-mli-askia", "body-mli-askia", "head-mli-askia", "right-mli-timbangan", "left-mli-takar"],
+            status: Draft, sources: [
+                "https://www.ebsco.com/research-starters/history/reign-mohammed-i-askia/",
+                "https://human.libretexts.org/Bookshelves/History/World_History/World_History_II:_From_1400_(OpenStax)/01:_Connections_Across_Continents_15001800/03:_Early_Modern_Africa_and_the_Wider_World/3.03:_The_Songhai_Empire",
+                "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/askia-muhammad-i",
+            ],
+        ),
+    ],
+    landmark: (
+        // Masjidnya masih dipakai (BGS-13).
+        id: "mli_sankore", age: 4, recipe: "mli_sankore", sacred: true,
+        status: Draft, sources: [
+            "https://artsandculture.google.com/story/pwWBjgmaagX5JA",
+            "https://culturalheritageonline.com/places/timbuktu-mali-sahara-manuscripts-mosques/",
+            "https://en.wikipedia.org/wiki/Sankor%C3%A9_Madrasah",
+        ],
+    ),
+    buildings: [
+        (
+            id: "mli_tata", replaces: Wall, recipe: "mli_tata",
+            traits: [(effect: Heal(of: Buildings([]), per_10k: 100))],
+            status: Draft, sources: [
+                "https://www.polepatrimoine.org/membres/86:tata-de-sikasso-et-elements-associes",
+                "https://bamada.net/une-muraille-defensive-originale",
+                "https://www.africanhistoryextra.com/p/a-complete-history-of-the-sudano",
+                "https://human.libretexts.org/Bookshelves/Art/Art_History_(Boundless)/15:_Africa_Before_1800_CE/15.03:_Architecture_of_the_Sub-Saharan_Civilizations",
+            ],
+        ),
+        (
+            // Biaya tukar 20% menjadi 10%.
+            id: "mli_pasar_djenne", replaces: Market, recipe: "mli_pasar_djenne",
+            traits: [(effect: MarketFee(percent: -50))],
+            status: Draft, sources: [
+                "https://assets.cambridge.org/97805210/12430/excerpt/9780521012430_excerpt.pdf",
+                "https://artsandculture.google.com/story/explore-the-djenn%C3%A9-market-the-mcubed-initiative/OgWxgjWJWsS5Kg?hl=en",
+                "https://www.africanhistoryextra.com/p/a-complete-history-of-jenne-250bc",
+                "https://skyviewsdjenne.wordpress.com/wp-content/uploads/2016/07/marchand-final-pages-to-au.pdf",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "mli_garam", category: Economy, recipe: "mli_garam",
+            status: Draft, sources: [
+                "https://www.gutenberg.org/cache/epub/74720/pg74720-images.html",
+                "https://archive.aramcoworld.com/issue/200502/the.river.htm",
+                "https://en.wikipedia.org/wiki/Taoudenni",
+            ],
+        ),
+        (
+            id: "mli_manuskrip", category: Science, recipe: "mli_manuskrip",
+            status: Draft, sources: [
+                "https://tombouctoumanuscripts.uct.ac.za/manuscript-libraries/ahmed-baba-institute-higher-learning-and-islamic-research-iheri-ab",
+                "https://publication.codesria.org/index.php/pub/catalog/download/141/1237/4155?inline=1",
+                "https://understandingslavery.com/casestudy/the-lost-libraries-of-timbuktu/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kekaisaran Songhai juga warisan Niger. Kisah Sundiata juga milik Guinea, Gambia, dan negara tetangga."),
+)

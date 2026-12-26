@@ -1,0 +1,69 @@
+// Kit Afrika Barat (BGS-17). Zaman 2-3 pondok bundar berdinding tanah liat dan beratap jerami, 4-6 rumah banco beratap
+// datar dengan sudut membulat dan balok toron. Sejak zaman 7 hanya aksen di atas gaya umum. Menara bertingkat dengan
+// deretan toron adalah ciri masjid, jadi tidak dipakai di sini.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "mli-banco"), ("plaster-dark", "mli-banco-tua"), ("clay", "thatch"), ("clay-dark", "thatch-dark"), ("stone-dark", "mli-banco-tua")],
+            roofs: ["thatch", "clay"],
+            crown: Ger, pitch: 1.5,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.03, 0.0), size: (0.16, 0.12, 0.16), sides: 6, taper: 0.6, paint: "thatch-dark"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "mli-banco"), ("plaster-dark", "mli-banco-tua"), ("lime", "mli-banco"), ("brick", "mli-banco"), ("brick-dark", "mli-banco-tua"), ("thatch", "mli-banco-muda"), ("thatch-dark", "mli-banco-muda"), ("tile", "mli-banco-muda"), ("tile-dark", "mli-banco-muda"), ("slate", "mli-banco-muda"), ("clay", "mli-banco-muda"), ("yard", "soil"), ("fur", "tikar")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark"],
+            crown: Flat,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.62,
+            extras: [
+                (form: Round, at: (-0.88, -0.02, -0.88), size: (0.26, 0.26, 0.26), sides: 7, taper: 0.45, paint: "mli-banco-muda"),
+                (form: Round, at: (0.88, -0.02, -0.88), size: (0.26, 0.26, 0.26), sides: 7, taper: 0.45, paint: "mli-banco-muda"),
+                (form: Round, at: (-0.88, -0.02, 0.88), size: (0.26, 0.26, 0.26), sides: 7, taper: 0.45, paint: "mli-banco-muda"),
+                (form: Round, at: (0.88, -0.02, 0.88), size: (0.26, 0.26, 0.26), sides: 7, taper: 0.45, paint: "mli-banco-muda"),
+                (form: Box, at: (-0.6, -0.26, 0.86), size: (0.06, 0.06, 0.34), paint: "wood-dark"),
+                (form: Box, at: (-0.2, -0.26, 0.86), size: (0.06, 0.06, 0.34), paint: "wood-dark"),
+                (form: Box, at: (0.2, -0.26, 0.86), size: (0.06, 0.06, 0.34), paint: "wood-dark"),
+                (form: Box, at: (0.6, -0.26, 0.86), size: (0.06, 0.06, 0.34), paint: "wood-dark"),
+                (form: Box, at: (0.86, -0.26, -0.45), size: (0.34, 0.06, 0.06), paint: "wood-dark", fine: true),
+                (form: Box, at: (0.86, -0.26, 0.0), size: (0.34, 0.06, 0.06), paint: "wood-dark", fine: true),
+                (form: Box, at: (0.86, -0.26, 0.45), size: (0.34, 0.06, 0.06), paint: "wood-dark", fine: true),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("thatch", "mli-banco-tua"), ("slate", "mli-banco-tua"), ("tile", "mli-banco-tua"), ("brick", "mli-banco-muda"), ("plaster", "mli-banco-muda"), ("lime", "mli-banco-muda")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat,
+            extras: [
+                (form: Round, at: (-0.88, -0.02, -0.88), size: (0.22, 0.32, 0.22), sides: 6, taper: 0.35, paint: "mli-banco-muda"),
+                (form: Round, at: (0.88, -0.02, -0.88), size: (0.22, 0.32, 0.22), sides: 6, taper: 0.35, paint: "mli-banco-muda"),
+                (form: Round, at: (-0.88, -0.02, 0.88), size: (0.22, 0.32, 0.22), sides: 6, taper: 0.35, paint: "mli-banco-muda"),
+                (form: Round, at: (0.88, -0.02, 0.88), size: (0.22, 0.32, 0.22), sides: 6, taper: 0.35, paint: "mli-banco-muda"),
+                (form: Box, at: (-0.4, 0.0, -0.3), size: (0.32, 0.24, 0.3), paint: "zinc", fine: true),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster", "mli-banco-muda"), ("lime", "mli-banco-muda"), ("brick", "mli-banco-muda"), ("slate", "mli-banco-tua"), ("thatch", "mli-banco-tua"), ("tile", "mli-banco-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat,
+            extras: [
+                (form: Box, at: (-0.3, 0.05, 0.1), size: (0.55, 0.05, 0.7), turn: (18.0, 0.0, 0.0), paint: "solar"),
+                (form: Box, at: (-0.88, -0.02, 0.88), size: (0.16, 0.4, 0.16), taper: 0.5, paint: "mli-banco-muda"),
+                (form: Box, at: (0.88, -0.02, 0.88), size: (0.16, 0.4, 0.16), taper: 0.5, paint: "mli-banco-muda"),
+                (form: Box, at: (-0.88, -0.02, -0.88), size: (0.16, 0.4, 0.16), taper: 0.5, paint: "mli-banco-muda"),
+                (form: Box, at: (0.88, -0.02, -0.88), size: (0.16, 0.4, 0.16), taper: 0.5, paint: "mli-banco-muda"),
+            ],
+        ),
+    ],
+    // Palang kayu di atas dan tepi bawah bergerigi segitiga.
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.12, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.4, 0.0), size: (1.02, 0.06, 0.07), paint: "mli-singa"),
+        (form: Round, at: (-0.375, -0.58, 0.0), size: (0.25, 0.2, 0.05), turn: (180.0, 0.0, 0.0), sides: 4, taper: 0.0, paint: "team", repeat: (4, (0.25, 0.0, 0.0)), fine: true),
+    ],
+)

@@ -1,0 +1,153 @@
+// Italia (§A.5): jalan dan teknik. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "ITA",
+    kit: "mediterranean",
+    level: A,
+    styles: [Industry],
+    bonuses: [
+        (effect: Rule(AutoRoads)),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([]), percent: -10), when: First),
+        (effect: Gather(resource: Knowledge, building: Some(University), percent: 5)),
+    ],
+    units: [
+        (
+            id: "ita_legiun", class: Inf, ages: (3, 3),
+            rig: "human", parts: ["legs-ita-legiun", "body-ita-segmentata", "head-ita-galea", "right-ita-pilum", "left-ita-scutum", "back-ita-dolabra"],
+            knack: (raises: Some(Encampment)),
+            status: Draft, sources: [
+                "https://romaninscriptionsofbritain.org/inscriptions/2139",
+                "https://scarf.scot/thematic/theantoninewall/3-understanding-the-wall/3-3-the-distance-stones/",
+                "https://en.wikipedia.org/wiki/Roman_military_engineering",
+                "https://en.wikipedia.org/wiki/Roman_military_personal_equipment",
+            ],
+        ),
+        (
+            id: "ita_balestrieri", class: Rng, ages: (4, 4), missile: Some(Bolt),
+            rig: "gunner", parts: ["legs-ita-balestrieri", "body-ita-balestrieri", "head-ita-cervelliera", "right-ita-balestra", "back-ita-pavese"],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: Against((classes: [Cav])))],
+            status: Draft, sources: [
+                "https://deremilitari.org/2024/05/the-battle-of-crecy-1346-according-to-jean-froissart/",
+                "https://www.treccani.it/enciclopedia/capitani-di-ventura_(Enciclopedia-dei-ragazzi)/",
+                "https://en.wikipedia.org/wiki/Genoese_crossbowmen",
+            ],
+        ),
+        (
+            // Dibayar dengan Kekayaan saja, sebesar harga kelasnya.
+            id: "ita_condottieri", class: Cav, ages: (5, 5),
+            rig: "horse", parts: ["mount-horse", "saddle-ita-barda", "rider-ita-condottiero"],
+            tune: (price: Some((wealth: 140))), knack: (instant: true),
+            status: Draft, sources: [
+                "https://www.treccani.it/enciclopedia/capitani-di-ventura_(Enciclopedia-dei-ragazzi)/",
+                "https://www.treccani.it/enciclopedia/compagnia-di-ventura_(Dizionario-di-Storia)/",
+                "https://www.nationalgallery.org.uk/paintings/paolo-uccello-the-battle-of-san-romano",
+                "https://en.wikipedia.org/wiki/Condottiere",
+            ],
+        ),
+        (
+            id: "ita_galeas", class: Nav, ages: (5, 5),
+            rig: "ship", parts: ["hull-ita-galeas", "wake-medium"],
+            tune: (speed: 1200), edge: (attack: 30),
+            status: Draft, sources: [
+                "https://gjh.ojs.chass.ncsu.edu/index.php/Graduate/article/download/13/pdf_7",
+                "https://en.wikipedia.org/wiki/Galleass",
+            ],
+        ),
+        (
+            id: "ita_bersaglieri", class: Inf, ages: (7, 7),
+            rig: "gunner", parts: ["legs-ita-bersaglieri", "body-ita-bersaglieri", "head-ita-vaira", "right-ita-carabina", "back-ita-mantellina"],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [
+                "https://museovirtualedellemura.romasitounesco.it/en/pin/the-epic-of-the-bersaglieri/",
+                "https://www.anblombardia.it/storia.html",
+                "https://en.wikipedia.org/wiki/Bersaglieri",
+            ],
+        ),
+        (
+            // Rekaan, menurut rancangan ksatria mekanik Leonardo.
+            id: "ita_automa", class: Inf, ages: (10, 10), fiction: true,
+            rig: "human", parts: ["legs-ita-automa", "body-ita-automa", "head-ita-automa", "right-ita-palu", "back-ita-kunci"],
+            knack: (repairs: true),
+            status: Draft, sources: [
+                "https://www.endourology.org/images/endourology-history-articles/The-da-Vinci-Robot.pdf",
+                "https://historyofinformation.com/detail.php?id=4974",
+                "https://en.wikipedia.org/wiki/Leonardo's_robot",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ita_caesar", role: Commander, age: 3, died: Some(-44), class: Some(Cav),
+            rig: "horse", parts: ["mount-ita-merah", "saddle-ita-cesare", "rider-ita-cesare"],
+            status: Draft, sources: [
+                "https://revue-etudes-anciennes.fr/sophie-hulot-cesar-genocidaire-le-massacre-des-usipetes-et-des-tencteres-55-av-j-c/",
+                "https://www.livius.org/sources/content/caesar/caesar-on-the-usipetes-and-tencteri",
+                "https://docslib.org/doc/11505079/caesar-and-genocide-confronting-the-dark-side-of-caesar-s-gallic-wars",
+                "https://en.wikipedia.org/wiki/Julius_Caesar",
+            ],
+        ),
+        (
+            id: "ita_leonardo", role: Scholar, age: 5, died: Some(1519),
+            rig: "human", parts: ["legs-ita-leonardo", "body-ita-leonardo", "head-ita-berretto", "right-ita-pena", "left-ita-catatan", "back-ita-gulungan"],
+            status: Draft, sources: [
+                "https://www.nationalgallery.org.uk/artists/leonardo-da-vinci",
+                "https://www.mos.org/leonardo/biography.html",
+            ],
+        ),
+        (
+            id: "ita_garibaldi", role: Commander, age: 7, died: Some(1882),
+            rig: "human", parts: ["legs-ita-garibaldi", "body-ita-garibaldi", "head-ita-garibaldi", "right-ita-sciabola", "back-ita-sarung"],
+            status: Draft, sources: [
+                "https://www.treccani.it/enciclopedia/giuseppe-garibaldi/",
+                "https://library.brown.edu/cds/garibaldi/",
+                "https://en.wikipedia.org/wiki/Giuseppe_Garibaldi",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ita_kolosseum", age: 3, recipe: "ita_kolosseum",
+        status: Draft, sources: [
+            "https://www.archeoroma.org/sites/colosseum/",
+            "https://en.wikipedia.org/wiki/Colosseum",
+            "https://id.wikipedia.org/wiki/Koloseum",
+        ],
+    ),
+    buildings: [
+        (
+            // Tersambung ke gunung atau sungai kalau salah satunya ada dalam 4 petak.
+            id: "ita_akuaduk", replaces: Reservoir, recipe: "ita_akuaduk",
+            boost: Some((land: Farm, radius: 6, percent: 10, wide: Some((terrain: [Mountain, Riverbank], tiles: 4, radius: 12)))),
+            status: Draft, sources: [
+                "https://www.penn.museum/sites/expedition/roman-aqueducts/",
+                "https://www.forumtraiani.de/en/roman-aqueducts/",
+                "https://en.wikipedia.org/wiki/Aqua_Virgo",
+            ],
+        ),
+        (
+            id: "ita_arsenale", replaces: Dock, ages: (4, 6), lanes: 2, recipe: "ita_arsenale",
+            status: Draft, sources: [
+                "https://visit.venice.it/things-to-do/venice-arsenale-history",
+                "https://gjh.ojs.chass.ncsu.edu/index.php/Graduate/article/download/13/pdf_7",
+                "https://en.wikipedia.org/wiki/Venetian_Arsenal",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "ita_beton_romawi", category: Technology, age: 3, recipe: "ita_beton_romawi",
+            status: Draft, sources: [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC9821858/",
+                "https://news.mit.edu/2023/roman-concrete-durability-lime-casts-0106",
+            ],
+        ),
+        (
+            id: "ita_kaca_murano", category: Economy, recipe: "ita_kaca_murano",
+            status: Draft, sources: [
+                "https://visit.venice.it/things-to-do/venice-murano-glass-history",
+                "https://en.wikipedia.org/wiki/Venetian_glass",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

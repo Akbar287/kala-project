@@ -1,0 +1,40 @@
+// Kit Asia Timur (BGS-17). Zaman 2-3 rumah kayu berdinding tanah dengan atap jerami tebal, 4-6 dinding putih berangka
+// kayu dengan atap genteng kelabu yang melengkung. Sejak zaman 7 hanya aksen di atas gaya umum. Kit ini dipakai
+// beberapa bangsa, jadi tidak memuat lambang satu bangsa.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "jpn-plester-tua"), ("plaster-dark", "wood-light"), ("clay", "thatch"), ("clay-dark", "thatch-dark"), ("stone-dark", "wood-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.25,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "jpn-plester"), ("plaster-dark", "jpn-plester"), ("lime", "jpn-plester"), ("brick", "jpn-plester"), ("brick-dark", "wood-dark"), ("thatch", "jpn-genteng"), ("thatch-dark", "jpn-genteng-gelap"), ("tile", "jpn-genteng"), ("tile-dark", "jpn-genteng-gelap"), ("slate", "jpn-genteng"), ("clay", "jpn-genteng"), ("yard", "cobble"), ("fur", "canvas")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark"],
+            crown: Saddle, hall: Some(Tiers(2)), pitch: 0.85,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.45,
+        ),
+        (
+            age: 7,
+            paints: [("thatch", "jpn-genteng"), ("slate", "jpn-genteng"), ("tile", "jpn-genteng"), ("slate-dark", "jpn-genteng-gelap"), ("clay", "jpn-genteng")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.75,
+        ),
+        (
+            age: 9,
+            paints: [("thatch", "jpn-genteng"), ("slate", "jpn-genteng"), ("tile", "jpn-genteng")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.5,
+        ),
+    ],
+    // Batang kayu berujung emas di atas dan bawah, dengan satu rumbai.
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.14, 0.08, 0.09), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.42, 0.0), size: (1.14, 0.08, 0.09), paint: "wood-dark"),
+        (form: Box, at: (-0.6, 0.33, 0.0), size: (0.08, 0.1, 0.11), paint: "gold", repeat: (2, (1.2, 0.0, 0.0)), fine: true),
+        (form: Round, at: (0.0, -0.74, 0.0), size: (0.13, 0.32, 0.13), sides: 5, taper: 0.5, paint: "red", fine: true),
+    ],
+)

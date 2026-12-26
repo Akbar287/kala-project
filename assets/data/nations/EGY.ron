@@ -1,0 +1,145 @@
+// Mesir (§A.4): sungai dan pembangun. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "EGY",
+    kit: "north_africa",
+    level: A,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([Landmark]), percent: -25)),
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 10), when: Terrain([Riverbank])),
+    ],
+    extras: [
+        // Pekerja dihitung 1,5 kali, jadi lamanya dua pertiga.
+        (effect: Time(of: Buildings([Landmark]), percent: -33)),
+        (effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 10), when: NearTerrain([Riverbank], 4)),
+    ],
+    units: [
+        (
+            id: "egy_kereta_perang", class: Cav, ages: (2, 2), missile: Some(Arrow),
+            rig: "chariot", parts: ["mount-egy-sepasang", "car-egy-ringan", "rider-egy-pemanah"],
+            tune: (range: 4000), edge: (attack: -15), knack: (moving_fire: true),
+            status: Draft, sources: [
+                "https://www.griffith.ox.ac.uk/gri/4tutchar.html",
+                "https://www.colleendarnell.com/blog/ancient-egyptian-chariots-an-introduction",
+                "https://en.wikipedia.org/wiki/Chariotry_in_ancient_Egypt",
+            ],
+        ),
+        (
+            id: "egy_kapal_nil", class: Nav, ages: (2, 3),
+            rig: "ship", parts: ["hull-egy-nil", "wake-medium"],
+            traits: [(effect: Time(of: Buildings([Landmark]), percent: -10), reach: 8)],
+            status: Draft, sources: [
+                "https://escholarship.org/content/qt31v360n5/qt31v360n5.pdf",
+                "https://www.nationalgeographic.com/premium/article/red-sea-scrolls-pyramids-egypt",
+                "https://en.wikipedia.org/wiki/Diary_of_Merer",
+            ],
+        ),
+        (
+            id: "egy_mamluk", class: Cav, ages: (4, 5),
+            rig: "horse", parts: ["mount-horse", "saddle-egy-mamluk", "rider-egy-mamluk"],
+            traits: [(effect: Stat(stat: Attack, percent: 25), when: Against((classes: [Cav])))],
+            status: Draft, sources: [
+                "https://openstax.org/books/world-history-volume-1/pages/17-2-from-the-mamluks-to-ming-china",
+                "https://www.medievalists.net/2020/03/slave-sultan-baybars/",
+                "https://warfare.x10host.com/WRG/Middle_Ages_2-17-18-Mamluks_in_armour.htm",
+                "https://en.wikipedia.org/wiki/Mamluk",
+            ],
+        ),
+        (
+            id: "egy_nizami", class: Rng, ages: (6, 7), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-egy-nizam", "body-egy-nizam", "head-egy-tarbus", "right-bayonet", "back-cartridge"],
+            edge: (time: -20),
+            status: Draft, sources: [
+                "https://psi427.cankaya.edu.tr/uploads/files/Daly%20(ed),%20The%20Cambridge%20History%20of%20Egypt--Fahmy,%20The%20Era%20of%20Muhammad%20Ali%20Pasha,%201805-1848.pdf",
+                "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/D80F42B31DD1CC7937D6ECA4E92DB6DB/S0020859098000236a.pdf/the-nation-and-its-deserters-conscription-in-mehmed-alis-egypt.pdf",
+                "https://www.gutenberg.org/cache/epub/70796/pg70796-images.html",
+            ],
+        ),
+        (
+            // Rekaan. Pemakaian komputasinya menyusul bersama Zaman AI (M4).
+            id: "egy_elang_nil", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-egy-elang"],
+            traits: [(effect: Stat(stat: Sight, flat: 6), when: NearTerrain([Riverbank, Shallow], 4))],
+            status: Draft, sources: [
+                "https://osme.org/wp-content/uploads/2021/05/Sandgrouse-43-1_Jobson_et_al.pdf",
+                "https://www.iahr.org/library/infor?pid=16236",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tahun wafatnya perkiraan.
+            id: "egy_imhotep", role: Builder, age: 2, died: Some(-2600),
+            rig: "human", parts: ["legs-egy-linen", "body-egy-imhotep", "head-egy-gundul", "right-egy-hasta", "left-egy-denah"],
+            status: Draft, sources: [
+                "https://arce.org/resource/search-imhotep-tomb-architect-turned-god-remains-mystery/",
+                "https://egyptmanchester.wordpress.com/2020/05/31/the-cult-of-imhotep-part-1/",
+                "https://en.wikipedia.org/wiki/Imhotep",
+            ],
+        ),
+        (
+            id: "egy_hatshepsut", role: Diplomat, age: 2, died: Some(-1458),
+            rig: "human", parts: ["legs-egy-hatshepsut", "body-egy-hatshepsut", "head-egy-nemes", "right-egy-tongkat", "left-egy-kemenyan"],
+            status: Draft, sources: [
+                "https://egymonuments.gov.eg/en/monuments/hatshepsut-temple/",
+                "https://markbwilson.com/courses/~readings/~/Roehrig_Hatshepsut.pdf",
+                "https://gem.eg/en/collection/artefacts/statue-of-queen-hatshepsut",
+            ],
+        ),
+        (
+            id: "egy_shajar", role: Commander, age: 4, died: Some(1257),
+            rig: "human", parts: ["legs-egy-shajar", "body-egy-shajar", "head-egy-tudung", "right-egy-panji"],
+            status: Draft, sources: [
+                "https://teachingmedievalwomen.org/wp-content/uploads/2025/03/Shajar-al-Durr.pdf",
+                "https://arce.org/resource/sultana-pearls-preserving-dome-honors-historic-female-ruler/",
+                "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/shajarat-al-durr",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "egy_giza", age: 2, recipe: "egy_giza",
+        status: Draft, sources: [
+            "https://aeraweb.org/projects/lost-city/",
+            "https://www.harvardmagazine.com/2003/07/who-built-the-pyramids-html",
+            "https://en.wikipedia.org/wiki/Giza_pyramid_complex",
+        ],
+    ),
+    buildings: [
+        (
+            // Luapan sungai menggandakan panen selama satu dari setiap lima menit.
+            id: "egy_nilometer", replaces: Reservoir, recipe: "egy_nilometer",
+            boost: Some((land: Farm, radius: 6, percent: 10, flood: Some((terrain: [Riverbank], tiles: 1, percent: 100, every: 300, lasts: 60)))),
+            status: Draft, sources: [
+                "https://egymonuments.gov.eg/en/monuments/rawda-island-nilometer",
+                "https://islamicart.museumwnf.org/database_item.php?id=monument%3BISL%3Beg%3BMon01%3B1%3Ben",
+                "https://en.wikipedia.org/wiki/Nilometer",
+            ],
+        ),
+        (
+            id: "egy_aleksandria", replaces: University, ages: (3, 3), single: true, recipe: "egy_aleksandria",
+            traits: [(effect: Gather(resource: Knowledge, building: Some(University), percent: 20))],
+            status: Draft, sources: [
+                "https://www.open.edu/openlearn/history-the-arts/library-alexandria/content-section-2.1",
+                "https://www.nationalgeographic.com/history/article/who-burned-library-of-alexandria-egypt",
+                "https://en.wikipedia.org/wiki/Library_of_Alexandria",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "egy_papirus", category: Science, recipe: "egy_papirus",
+            status: Draft, sources: [
+                "https://techblog.brooklynmuseum.org/index.html@p=443.html",
+                "https://en.wikipedia.org/wiki/Papyrus",
+            ],
+        ),
+        (
+            id: "egy_batu_rosetta", category: Science, recipe: "egy_batu_rosetta",
+            status: Draft, sources: [
+                "https://arce.org/resource/rosetta-stone-unlocking-ancient-egyptian-language/",
+                "https://en.wikipedia.org/wiki/Rosetta_Stone",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

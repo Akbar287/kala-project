@@ -1,0 +1,55 @@
+// Kit Mediterania (BGS-17), dipakai Italia, Spanyol, Yunani, dan Portugal. Zaman 2-3 plester hangat, batu, dan atap
+// pelana genteng tanah liat yang landai, 4-6 dinding plester dan bata beratap limasan rendah dengan cerobong bertudung
+// genteng. Sejak zaman 7 hanya aksen di atas gaya umum. Tanpa lambang satu bangsa.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "ita-plester"), ("plaster-dark", "ita-travertin"), ("thatch", "ita-genteng"), ("thatch-dark", "ita-genteng-tua"), ("clay", "ita-genteng"), ("clay-dark", "ita-genteng-tua"), ("stone-dark", "ita-travertin-tua"), ("yard", "ita-travertin-tua")],
+            roofs: ["thatch", "clay"],
+            pitch: 0.62,
+            walls: ["plaster", "plaster-dark"], window: "wood-dark", spacing: 0.55,
+            finials: [
+                (form: Box, at: (0.0, -0.03, 0.0), size: (0.24, 0.1, 0.24), taper: 0.7, paint: "ita-genteng-tua"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "ita-plester"), ("plaster-dark", "ita-bata"), ("lime", "ita-plester"), ("brick", "ita-bata"), ("brick-dark", "ita-bata"), ("thatch", "ita-genteng"), ("thatch-dark", "ita-genteng-tua"), ("tile", "ita-genteng"), ("tile-dark", "ita-genteng-tua"), ("slate", "ita-genteng"), ("slate-dark", "ita-genteng-tua"), ("clay", "ita-genteng"), ("clay-dark", "ita-genteng-tua"), ("yard", "cobble"), ("fur", "canvas")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark"],
+            crown: Tiers(1), pitch: 0.72,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "window", spacing: 0.5,
+            finials: [
+                (form: Ball, at: (0.0, -0.05, 0.0), size: (0.15, 0.15, 0.15), sides: 6, paint: "stone-light"),
+            ],
+            extras: [
+                (form: Box, at: (0.5, 0.05, -0.4), size: (0.2, 0.5, 0.2), paint: "ita-plester-tua"),
+                (form: Round, at: (0.5, 0.55, -0.4), size: (0.38, 0.14, 0.38), taper: 0.15, sides: 4, paint: "ita-genteng"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("brick", "ita-plester-tua"), ("plaster", "ita-plester"), ("lime", "ita-plester"), ("thatch", "ita-genteng"), ("tile", "ita-genteng"), ("slate", "ita-genteng"), ("thatch-dark", "ita-genteng-tua"), ("tile-dark", "ita-genteng-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.55,
+            finials: [
+                (form: Ball, at: (0.0, -0.05, 0.0), size: (0.14, 0.14, 0.14), sides: 6, paint: "stone-light"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("thatch", "ita-genteng"), ("tile", "ita-genteng"), ("slate", "ita-genteng"), ("plaster-dark", "ita-plester")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.42,
+            finials: [
+                (form: Ball, at: (0.0, -0.05, 0.0), size: (0.12, 0.12, 0.12), sides: 6, paint: "stone-light"),
+            ],
+        ),
+    ],
+    // Dua ekor kain berujung emas, seperti panji kota pelabuhan.
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (-0.31, -0.6, 0.0), size: (0.36, 0.27, 0.05), paint: "team", repeat: (2, (0.62, 0.0, 0.0)), fine: true),
+        (form: Box, at: (-0.31, -0.64, 0.0), size: (0.38, 0.06, 0.07), paint: "gold", repeat: (2, (0.62, 0.0, 0.0)), fine: true),
+    ],
+)

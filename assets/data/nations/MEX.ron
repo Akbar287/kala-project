@@ -1,0 +1,156 @@
+// Meksiko (§A.6): pangan dan infanteri. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15), dan dua belas
+// itemnya menunggu tinjauan masyarakat adat (BGS-14).
+(
+    code: "MEX",
+    kit: "mesoamerica",
+    level: A,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(LakeFarm)),
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 15), when: Terrain([Shallow])),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([House]), percent: -15)),
+        (effect: Stat(stat: Hp, who: (classes: [Inf]), percent: 5)),
+    ],
+    units: [
+        (
+            id: "mex_atlatl", class: Rng, ages: (2, 4), missile: Some(Bolt),
+            rig: "human", parts: ["legs-mex-maxtlatl", "body-mex-ichcahuipilli", "head-mex-kipas-bulu", "right-mex-atlatl", "left-mex-lembing"],
+            knack: (pierce: 2),
+            status: Draft, sources: [
+                "https://www.mexicolore.co.uk/aztecs/home/aztecs-and-the-atlatl",
+                "https://www.cambridge.org/core/journals/ancient-mesoamerica/article/abs/aztec-atlatl-in-the-british-museum/BAA84E46361C0D883FF213DF9EBBCFE4",
+                "https://nahuatl.wired-humanities.org/content/atlatl",
+            ],
+        ),
+        (
+            id: "mex_ocelotl", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-mex-ocelotl", "body-mex-ocelotl", "head-mex-ocelotl", "right-mex-macuahuitl", "left-mex-chimalli"],
+            traits: [(effect: Stat(stat: Attack, percent: 25), when: Against((classes: [Inf])))],
+            status: Draft, sources: [
+                "https://nahuatl.wired-humanities.org/content/ocelotl",
+                "https://nahuatl.wired-humanities.org/content/cuauhtli-ocelotl",
+                "https://www.mexicolore.co.uk/aztecs/aztefacts/highest-rank-in-the-army",
+                "https://en.wikipedia.org/wiki/Jaguar_warrior",
+            ],
+        ),
+        (
+            id: "mex_quimichin", class: Sup, ages: (5, 5), like: "scout",
+            rig: "human", parts: ["legs-mex-pedagang", "body-mex-tilma", "head-mex-mecapal", "right-mex-tongkat-tikus", "back-mex-keranjang"],
+            tune: (hp: 90, attack: 9, cooldown: 10, range: 500, armor: 1),
+            status: Draft, sources: [
+                "https://www.mexicolore.co.uk/aztecs/aztefacts/mice-aztec-spies",
+                "https://nahuatl.wired-humanities.org/content/quimichtin",
+                "https://en.wikipedia.org/wiki/Aztec_warfare",
+            ],
+        ),
+        (
+            id: "mex_insurgen", class: Rng, ages: (6, 6), missile: Some(Stone), at: [ArcheryRange, Farm],
+            rig: "human", parts: ["legs-mex-manta", "body-mex-manta", "head-mex-sombrero", "right-mex-umban", "left-mex-kantong"],
+            status: Draft, sources: [
+                "https://www.amc.edu.mx/revistaciencia/images/revista/61_3/PDF/Hidalgo_artilleria.pdf",
+                "https://historynet.com/the-unintended-revolution/",
+                "https://www.ebsco.com/research-starters/history/latin-american-wars-independence/",
+            ],
+        ),
+        (
+            id: "mex_soldadera", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-mex-rok", "body-mex-rebozo", "head-mex-kepang", "right-rifle", "left-mex-bakul", "back-mex-bekal"],
+            traits: [(effect: Heal(of: Units(()), per_10k: 50), reach: 5)],
+            status: Draft, sources: [
+                "https://www.loc.gov/exhibits/mexican-revolution-and-the-united-states/viewpoints-on-women.html",
+                "https://www.cambridge.org/core/journals/americas/article/battleground-women-soldaderas-and-female-soldiers-in-the-mexican-revolution1/49884A287B5D70EE1E03AED721282E30",
+                "https://scholarworks.gvsu.edu/mcnair/vol13/iss1/6/",
+            ],
+        ),
+        (
+            id: "mex_kolibri", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-mex-kolibri"],
+            knack: (reveal: 4),
+            status: Draft, sources: [
+                "https://www.purdue.edu/newsroom/archive/releases/2019/Q2/hummingbird-robot-uses-ai-to-soon-go-where-drones-cant.html",
+                "https://par.nsf.gov/servlets/purl/10387518",
+                "http://www.conabio.gob.mx/web/medios/pdf/bp154_colibries_san_200814.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mex_nezahualcoyotl", role: Builder, age: 5, died: Some(1472),
+            rig: "human", parts: ["legs-mex-raja", "body-mex-raja", "head-mex-raja", "right-mex-uictli", "left-mex-denah"],
+            status: Draft, sources: [
+                "https://www.ebsco.com/research-starters/history/nezahualcoyotl/",
+                "https://resolver.tudelft.nl/uuid:2b98ce21-acdd-4397-8ca3-e23aed8f1a66",
+                "https://nahuatl.wired-humanities.org/content/nezahualcoyotl",
+                "https://en.wikipedia.org/wiki/Nezahualcoyotl_(tlatoani)",
+            ],
+        ),
+        (
+            id: "mex_sor_juana", role: Scholar, age: 5, died: Some(1695),
+            rig: "human", parts: ["legs-mex-habit", "body-mex-habit", "head-mex-kerudung-biara", "right-mex-pena-bulu", "left-mex-buku"],
+            status: Draft, sources: [
+                "https://projectvox.org/sor-juana-1648-1695/",
+                "https://poets.org/poet/sor-juana-ines-de-la-cruz",
+                "https://www.ebsco.com/research-starters/history/sor-juana-ines-de-la-cruz/",
+            ],
+        ),
+        (
+            id: "mex_juarez", role: Diplomat, age: 7, died: Some(1872),
+            rig: "human", parts: ["legs-mex-setelan", "body-mex-juarez", "head-mex-juarez", "right-mex-naskah", "left-mex-map"],
+            status: Draft, sources: [
+                "https://www.napoleon.org/en/history-of-the-two-empires/biographies/juarez-benito/",
+                "https://www.ebsco.com/research-starters/history/benito-juarez/",
+                "https://en.wikipedia.org/wiki/Benito_Ju%C3%A1rez",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mex_piramida_matahari", age: 3, recipe: "mex_piramida_matahari",
+        status: Draft, sources: [
+            "https://ancientengrtech.wisc.edu/teotihuacan/pyramids/",
+            "https://www.ebsco.com/research-starters/anthropology/pyramids-sun-and-moon-teotihuacan/",
+            "https://www.famsi.org/research/pohl/chronology.html",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun",
+        ],
+    ),
+    buildings: [
+        (
+            // Kekuatannya ada di kekuatan utama bangsa: LakeFarm dan pangan ladang danau.
+            id: "mex_chinampa", replaces: Farm, recipe: "mex_chinampa",
+            status: Draft, sources: [
+                "https://www.fao.org/giahs/giahs-around-the-world/mexico-chinampas-agricultural-system/en",
+                "https://chinampaproject.org/en/chinampas/",
+                "https://www.mexicolore.co.uk/aztecs/aztefacts/aztec-floating-gardens",
+                "https://en.wikipedia.org/wiki/Chinampa",
+            ],
+        ),
+        (
+            id: "mex_lapangan_bola", replaces: CultureHall, recipe: "mex_lapangan_bola",
+            traits: [(effect: Influence(percent: 20))],
+            status: Draft, sources: [
+                "https://www.mexicolore.co.uk/aztecs/aztefacts/oh-balls",
+                "https://nahuatl.wired-humanities.org/content/tlachtli",
+                "https://en.wikipedia.org/wiki/Mesoamerican_ballgame",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "mex_obsidian", category: Military, recipe: "mex_obsidian",
+            status: Draft, sources: [
+                "https://www.cambridge.org/core/journals/ancient-mesoamerica/article/abs/cambios-en-la-estrategia-de-la-explotacion-de-la-obsidiana-de-pachuca-teotihuacan-tula-y-la-triple-alianza/91CF0C45F4FC5F8330F0B1AEE72F31E0",
+                "https://www.cambridge.org/core/journals/latin-american-antiquity/article/abs/commodity-or-gift-teotihuacan-obsidian-in-the-maya-region/A0A7AC3842870229033ED63E6D6277E1",
+                "https://historicalmx.org/items/show/78",
+            ],
+        ),
+        (
+            id: "mex_jagung_milpa", category: Food, recipe: "mex_jagung_milpa",
+            status: Draft, sources: [
+                "https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2023.1115490/full",
+                "https://en.wikipedia.org/wiki/Maize",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Atlatl, permainan bola karet, dan ladang milpa adalah warisan bersama banyak bangsa Mesoamerika."),
+)
