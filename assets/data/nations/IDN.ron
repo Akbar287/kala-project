@@ -1,0 +1,169 @@
+// Indonesia (§A.1): maritim dan dagang. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "IDN",
+    kit: "nusantara",
+    level: A,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: TradeIncome(route: Sea, percent: 20)),
+        (effect: CommerceCap(resource: All, percent: 5), when: PerIslandCity(max: 6)),
+    ],
+    extras: [
+        // Gotong royong.
+        (effect: Time(of: Buildings([]), percent: -15), when: Builders(5)),
+        (effect: Stat(stat: Hp, percent: 5), when: HomeIsland),
+    ],
+    units: [
+        (
+            id: "idn_kapal_borobudur", class: Nav, ages: (4, 4),
+            rig: "ship", parts: ["hull-borobudur", "wake-medium"],
+            traits: [(effect: Stat(stat: Speed, percent: 25)), (effect: Stat(stat: Sight, flat: 3))],
+            status: Draft, sources: [
+                "https://os.pennds.org/archaeobib_filestore/pdf_articles/JSEAS/1980_11_2_Manguin.pdf",
+                "https://injourneydestination.id/en/experience/Ocean-Raksa-Ship-Museum/",
+                "https://en.wikipedia.org/wiki/Borobudur_ship",
+            ],
+        ),
+        (
+            id: "idn_jong", class: Nav, ages: (4, 5),
+            rig: "ship", parts: ["hull-jong", "wake-medium"],
+            hold: Some((capacity: 20, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ])), knack: (hauls_both: true),
+            status: Draft, sources: [
+                "https://os.pennds.org/archaeobib_filestore/pdf_articles/JSEAS/1980_11_2_Manguin.pdf",
+                "https://journals.openedition.org/archaeonautica/2397",
+                "https://en.wikipedia.org/wiki/Djong_(ship)",
+            ],
+        ),
+        (
+            id: "idn_bhayangkara", class: Inf, ages: (4, 4),
+            rig: "human", parts: ["legs-kain", "body-siping", "head-gelung", "right-tombak", "left-dadap", "back-keris"],
+            traits: [(effect: Stat(stat: Hp, percent: 20), when: Any([Near([TownCenter], 8), NearHero(8)]))],
+            status: Draft, sources: [
+                "https://regional.kompas.com/read/2023/06/29/172253478/kisah-pasukan-bhayangkara-dari-majapahit-pasukan-elit-yang-dipimpin-gajah?page=all",
+                "https://en.wikipedia.org/wiki/Majapahit",
+                "https://en.wikipedia.org/wiki/Siping-siping",
+            ],
+        ),
+        (
+            id: "idn_inong_balee", class: Rng, ages: (5, 5), missile: Some(Arrow),
+            rig: "human", parts: ["legs-aceh", "body-selendang", "head-kerudung", "right-arrow", "left-bow", "back-quiver"],
+            knack: (fires_aboard: true),
+            status: Draft, sources: [
+                "https://www.iias.asia/sites/iias/files/nwl_article/2019-05/IIAS_NL48_1011.pdf",
+                "https://biblioasia.nlb.gov.sg/chapters-of-asia/chapters-on-asia-2015-women-and-islam-in-pre-19th-century-aceh/",
+                "https://repositori.kemendikdasmen.go.id/32230/",
+            ],
+        ),
+        (
+            id: "idn_bambu_runcing", class: Acv, ages: (8, 8), like: "pikeman",
+            rig: "human", parts: ["legs-celana-pendek", "body-laskar", "head-ikat", "right-bambu", "back-panji"],
+            edge: (cost: -40, time: -50), traits: [(effect: AttritionImmune())],
+            status: Draft, sources: [
+                "http://museumsepuluhnopember.blogspot.com/2018/02/bambu-runcing-pertempuran-surabaya.html",
+                "https://rri.co.id/bogor/berita-lain/1143948/bambu-runcing-senjata-tradisional-yang-diabadikan-di-museum-pahlawan",
+                "https://en.wikipedia.org/wiki/Bambu_runcing",
+            ],
+        ),
+        (
+            // Rekaan. Hanya namanya yang diperiksa.
+            id: "idn_garuda", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-garuda"],
+            traits: [(effect: Heal(of: Units(()), per_10k: 300), when: Near([Dock], 10))],
+            status: Draft, sources: [
+                "https://australian.museum/blog-archive/science/our-global-neighbours-garuda-pancasila/",
+                "https://en.wikipedia.org/wiki/Garuda",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "idn_gajah_mada", role: Commander, age: 4, died: Some(1364),
+            rig: "human", parts: ["legs-kain-emas", "body-gajahmada", "head-sanggul", "right-keris", "back-cape"],
+            status: Draft, sources: [
+                "https://www.ullensentalu.com/kajian/sang-gajah-mada-dalam-nagarakretagama",
+                "https://countrystudies.us/indonesia/4.htm",
+                "https://www.newworldencyclopedia.org/entry/Gajah_Mada",
+            ],
+        ),
+        (
+            // Tahun wafatnya perkiraan. Laksamana perempuan Aceh tercatat pada 1599, tanpa nama.
+            id: "idn_malahayati", role: Explorer, age: 5, died: Some(1615),
+            rig: "human", parts: ["legs-aceh-emas", "body-laksamana", "head-laksamana", "right-rencong", "back-selempang"],
+            status: Draft, sources: [
+                "https://www.iias.asia/sites/iias/files/nwl_article/2019-05/IIAS_NL48_1011.pdf",
+                "https://angkordatabase.asia/libs/docs/publications/female-roles-in-pre-colonial-southeast-asia/female_roles_sea_anthony_reid.pdf",
+                "https://id.wikipedia.org/wiki/Malahayati",
+            ],
+        ),
+        (
+            id: "idn_diponegoro", role: Commander, age: 7, died: Some(1855),
+            rig: "human", parts: ["legs-jubah", "body-jubah", "head-sorban", "right-keris-lurus", "back-selendang"],
+            status: Draft, sources: [
+                "https://media.unesco.org/sites/default/files/webform/mow001/indonesia_netherlands_babad_diponegoro.pdf",
+                "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/java-war-1825-1830",
+                "https://en.wikipedia.org/wiki/Diponegoro",
+            ],
+        ),
+        (
+            id: "idn_kartini", role: Scholar, age: 7, died: Some(1904),
+            rig: "human", parts: ["legs-batik", "body-kebaya", "head-konde", "right-pena", "left-surat"],
+            status: Draft, sources: [
+                "https://www.universiteitleiden.nl/en/news/2025/04/letters-and-archive-of-womens-emancipation-advocate-kartini-unesco-world-heritage",
+                "https://www.unesco.org/en/memory-world/kartini-letters-and-archive-struggle-gender-equality",
+                "https://www.gutenberg.org/files/34647/34647-h/34647-h.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "idn_borobudur", age: 4, recipe: "idn_borobudur",
+        status: Draft, sources: [
+            "https://injourneydestination.id/en/destination/borobudur/",
+            "https://countrystudies.us/indonesia/4.htm",
+            "https://en.wikipedia.org/wiki/Borobudur",
+        ],
+    ),
+    buildings: [
+        (
+            id: "idn_subak", replaces: Reservoir, recipe: "idn_subak",
+            boost: Some((land: Farm, radius: 8, percent: 15)),
+            status: Draft, sources: [
+                "https://news.mongabay.com/2024/08/in-bali-water-temple-priests-guide-a-sustainable-rice-production-system/",
+                "https://www.worldagroforestry.org/news/bali%E2%80%99s-world-heritage-rice-field-system-brink-collapse",
+                "https://en.wikipedia.org/wiki/Subak_(irrigation)",
+            ],
+        ),
+        (
+            id: "idn_pinisi", replaces: Dock, ages: (7, 10), recipe: "idn_pinisi",
+            traits: [(effect: Time(of: Units((kin: [Trader])), percent: -20))],
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/pinisi-art-of-boatbuilding-in-south-sulawesi-01197",
+                "https://www.aramcoworld.com/articles/2021/pinisi-boats-sail-into-the-future",
+                "https://en.wikipedia.org/wiki/Pinisi",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "idn_rempah", category: Economy, recipe: "idn_rempah",
+            status: Draft, sources: [
+                "https://www.rmg.co.uk/stories/maritime-history/spice-islands",
+                "https://static-prod.lib.princeton.edu/visual_materials/maps/websites/pacific/spice-islands/spice-islands-maps.html",
+            ],
+        ),
+        (
+            id: "idn_gamelan", category: Culture, recipe: "idn_gamelan",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/gamelan-01607",
+                "https://artsandculture.google.com/asset/the-raffles-gamelan/2QG72y87aOZaSw?hl=en",
+            ],
+        ),
+        (
+            id: "idn_keris", category: Military, recipe: "idn_keris",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/indonesian-kris-00112",
+                "https://livrustkammaren.se/en/royal-history/royal-histories/arms-and-armour/three-keris-in-detail/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Keris, gamelan, dan Garuda juga dikenal di negara tetangga. UNESCO mencatat keris dan gamelan dari Indonesia, dan Garuda dipakai hanya sebagai nama."),
+)

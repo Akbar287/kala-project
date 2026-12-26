@@ -71,7 +71,7 @@ fn nation_texts(data: &GameData, language: &str) -> Result<Vec<String>> {
         problems.extend(untold(&wanted, &names(&text)).into_iter().map(|problem| format!("{file}: {problem}")));
         for item in nation.items() {
             let told = details(&text, item.id);
-            let lacking = [".native", ".meaning", ".say"].into_iter().filter(|part| !told.contains(part));
+            let lacking = [".native", ".meaning", ".say", ".story"].into_iter().filter(|part| !told.contains(part));
             problems.extend(lacking.map(|part| format!("{file}: {} belum punya {part} (UI-7)", item.id)));
             if item.sources.len() < 2 {
                 problems.push(format!("{}: {} belum punya dua sumber", nation.code, item.id));
@@ -88,7 +88,8 @@ fn nation_texts(data: &GameData, language: &str) -> Result<Vec<String>> {
 fn nation_keys(nation: &NationDef) -> Vec<(String, bool)> {
     let items = nation.items().map(|item| (item.id.to_owned(), true));
     let ages = if nation.level == Level::C { 0 } else { GameData::AGES };
-    items.chain((1..=ages).map(|age| (format!("history-{}-{age}", nation.code), false))).collect()
+    let extras = (nation.level != Level::C).then(|| (format!("extras-{}", nation.code), false));
+    items.chain(extras).chain((1..=ages).map(|age| (format!("history-{}-{age}", nation.code), false))).collect()
 }
 
 /// Bagian yang tertulis di bawah satu kunci, misalnya `.say`.

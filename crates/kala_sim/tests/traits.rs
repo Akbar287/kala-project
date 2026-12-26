@@ -220,6 +220,25 @@ fn bgs_6_an_aura_reaches_friends_and_does_not_stack() {
 }
 
 #[test]
+fn bgs_6_near_a_city_or_a_hero_counts_once() {
+    let trait_ = "traits: [(effect: Stat(stat: Hp, percent: 20), when: Any([Near([TownCenter], 8), NearHero(8)]))],";
+    let mut game = army("Inf", "(4, 4)", trait_);
+    game.world.set_age(0, 4);
+    let (home, away) = (guard(&mut game, 26, 26), guard(&mut game, 60, 45));
+    let most = |game: &Game, unit: EntityId| game.shown(0, unit).max_hp;
+    game.run(2);
+    let plain = most(&game, away);
+    let near = most(&game, home);
+    assert!((near * 100 / plain - 120).abs() <= 1, "{near} dibanding {plain}");
+    let leader = game.kind("zzz_leader");
+    game.unit(leader, 0, 27, 27);
+    game.unit(leader, 0, 61, 45);
+    game.run(2);
+    assert_eq!(most(&game, home), near, "Balai Kota dan tokoh tidak bertumpuk");
+    assert_eq!(most(&game, away), near, "tokoh saja sudah cukup");
+}
+
+#[test]
 fn bgs_6_they_shoot_while_moving() {
     let hit = |knack: &str| {
         let mut game = army("Cav", "(4, 4)", knack);

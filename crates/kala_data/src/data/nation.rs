@@ -859,6 +859,7 @@ pub struct MilitiaRules {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NomadRules {
+    /// Bangunan lain ditulis di bonus bangsanya: `Rule(MovableCity)` dengan syarat `Near([Ranch], 0)`.
     pub kinds: Vec<BuildingKind>,
     pub pack_seconds: i32,
     pub pitch_seconds: i32,

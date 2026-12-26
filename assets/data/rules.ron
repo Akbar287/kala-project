@@ -121,5 +121,5 @@
     ],
     militia: (hp_percent: 60, seconds: 60), // TMP-11
     // MovableCity §7.7. Kecepatan dan HP gerobaknya ada di units.ron, [awal].
-    nomads: (kinds: [TownCenter, Ranch], pack_seconds: 20, pitch_seconds: 20, apart: 15, cart: "city-cart"),
+    nomads: (kinds: [TownCenter], pack_seconds: 20, pitch_seconds: 20, apart: 15, cart: "city-cart"),
 )

@@ -343,6 +343,7 @@ impl World {
                 .filter(|site| kinds.contains(&self.buildings.kind[*site]))
                 .any(|site| self.buildings.shape_of(site).distance(here) <= tiles * TILE),
             When::NearHero(tiles) => self.is_near_hero(lord, here, *tiles),
+            When::Any(parts) => parts.iter().any(|part| self.unit_meets(row, lord, part)),
             When::Inside(kinds) => {
                 let host = self.buildings.row(EntityId(self.units.inside[row]));
                 host.is_some_and(|host| kinds.contains(&self.buildings.kind[host]))
@@ -676,6 +677,7 @@ impl World {
                 .filter(|other| Some(*other) != row && kinds.contains(&self.buildings.kind[*other]))
                 .any(|other| self.buildings.shape_of(other).distance(center) - half <= tiles * TILE),
             When::NearHero(tiles) => self.is_near_hero(owner, center, *tiles),
+            When::Any(parts) => parts.iter().any(|part| self.site_meets(owner, corner, size, row, part)),
             When::OwnTerritory => self.is_home_ground(owner, corner, size),
             When::HomeIsland => {
                 let island = self.island_at(corner, size);

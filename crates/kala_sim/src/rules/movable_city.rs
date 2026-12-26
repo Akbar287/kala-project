@@ -4,7 +4,7 @@
 use crate::avoid::length;
 use crate::units::{NONE, Step, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, EntityId, RuleId, SiteRefusal, TICKS_PER_SECOND, TILE, Travel};
+use kala_data::{BuildingKind, Effect, EntityId, RuleId, SiteRefusal, TICKS_PER_SECOND, TILE, Travel, When};
 
 /// Unit yang tidak mengangkut bangunan.
 pub(crate) const NO_FREIGHT: u8 = u8::MAX;
@@ -13,12 +13,19 @@ pub(crate) const NO_FREIGHT: u8 = u8::MAX;
 const ELBOW_ROOM: i32 = 4;
 
 impl World {
+    /// Bangunan yang bisa dipindahkan pemain ini: yang umum untuk aturannya, dan yang disebut bonusnya
+    /// sendiri.
+    pub(crate) fn movable_kinds(&self, player: u8) -> impl Iterator<Item = BuildingKind> {
+        let common = &self.tables.data.rules.nomads.kinds;
+        let rules = self.tables.powers_of(self.players[usize::from(player)].nation).iter();
+        let rules = rules.filter(|power| matches!(power.boon.effect, Effect::Rule(RuleId::MovableCity)));
+        rules.flat_map(move |power| if let When::Near(kinds, _) = &power.boon.when { kinds } else { common }).copied()
+    }
+
     /// Bangunan ini bisa dibongkar oleh pemiliknya: jenisnya cocok, dan ia sendiri yang mendirikannya.
     pub(crate) fn is_movable(&self, row: usize) -> bool {
         let owner = self.buildings.owner[row];
-        self.buildings.founder[row] == owner
-            && self.tables.data.rules.nomads.kinds.contains(&self.buildings.kind[row])
-            && self.follows(owner, RuleId::MovableCity)
+        self.buildings.founder[row] == owner && self.movable_kinds(owner).any(|kind| kind == self.buildings.kind[row])
     }
 
     /// Mengapa bangunan ini belum bisa dibongkar sekarang.

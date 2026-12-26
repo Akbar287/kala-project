@@ -1,0 +1,135 @@
+// Mongolia (§A.2): kavaleri dan bergerak. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "MNG",
+    kit: "steppe",
+    level: A,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Rule(MovableCity)),
+        (effect: Time(of: Units((classes: [Cav])), percent: -20)),
+    ],
+    extras: [
+        // Peternakan ikut berpindah.
+        (effect: Rule(MovableCity), when: Near([Ranch], 0)),
+        (effect: Heal(of: Units((classes: [Cav])), per_10k: 1000), when: CityTaken),
+    ],
+    units: [
+        (
+            id: "mng_xiongnu", class: Cav, ages: (3, 3), missile: Some(Arrow),
+            rig: "horsegun", parts: ["mount-pony", "saddle-felt", "rider-xiongnu"],
+            tune: (range: 4000), edge: (attack: -15),
+            status: Draft, sources: [
+                "https://depts.washington.edu/silkroad/exhibit/xiongnu/essay.html",
+                "https://edspace.american.edu/silkroadjournal/v16_2018_rumschlag/",
+            ],
+        ),
+        (
+            id: "mng_keshig", class: Cav, ages: (4, 4),
+            rig: "horse", parts: ["mount-steppe", "saddle-lamellar", "rider-keshig"],
+            traits: [(effect: Stat(stat: Attack, who: (classes: [Cav]), percent: 10), reach: 6)],
+            status: Draft, sources: [
+                "https://sourcebooks.fordham.edu/basis/The%20Secret%20History%20of%20the%20Mongols_%20A%20Mongolian%20Epic%20Chronicle%20of.pdf",
+                "https://royalarmouries.org/objects-and-stories/stories/the-mongols/arms-and-armour-of-the-mongol-empire",
+            ],
+        ),
+        (
+            // Namanya tidak terbukti di sumber sezaman. Taktiknya nyata.
+            id: "mng_mangudai", class: Cav, ages: (4, 5), missile: Some(Arrow),
+            rig: "horsegun", parts: ["mount-steppe", "saddle-deel", "rider-mangudai"],
+            tune: (range: 4000), edge: (hp: -10, attack: -20), knack: (moving_fire: true),
+            status: Draft, sources: [
+                "https://historynet.com/genghis-khans-secrets-success/",
+                "https://royalarmouries.org/objects-and-stories/stories/the-mongols/arms-and-armour-of-the-mongol-empire",
+            ],
+        ),
+        (
+            id: "mng_kurir_yam", class: Sup, ages: (4, 6), like: "supply-wagon",
+            rig: "horse", parts: ["mount-steppe", "saddle-pos", "rider-kurir"],
+            tune: (speed: 2500),
+            status: Draft, sources: [
+                "https://accesson.kr/jnah/assets/pdf/57195/journal-19-1-43.pdf",
+                "https://rubinmuseum.org/projecthimalayanart/essays/mongol-messengers-badge-paiza-or-gerege-in-pakpa-script/",
+            ],
+        ),
+        (
+            // Rekaan. Yang diperiksa hanya gagasannya.
+            id: "mng_kawanan_stepa", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-stepa"], knack: (hops: true),
+            status: Draft, sources: [
+                "https://afe.easia.columbia.edu/mongols/pastoral/pastoral.htm",
+                "https://depts.washington.edu/silkroad/texts/rubruck.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mng_chinggis", role: Commander, age: 4, died: Some(1227), class: Some(Cav),
+            rig: "horse", parts: ["mount-white", "saddle-khan", "rider-chinggis"],
+            status: Draft, sources: [
+                "https://afe.easia.columbia.edu/mongols/figures/figu_geng_unity.htm",
+                "https://mongolianembassy.us/about-mongolia/history/",
+                "https://en.wikipedia.org/wiki/Genghis_Khan",
+            ],
+        ),
+        (
+            id: "mng_subutai", role: Commander, age: 4, died: Some(1248), class: Some(Cav),
+            rig: "chariot", parts: ["mount-steppe", "car-besi", "rider-subutai"],
+            status: Draft, sources: [
+                "https://sourcebooks.fordham.edu/basis/The%20Secret%20History%20of%20the%20Mongols_%20A%20Mongolian%20Epic%20Chronicle%20of.pdf",
+                "https://historynet.com/genghis-khans-secrets-success/",
+                "https://en.wikipedia.org/wiki/Subutai",
+            ],
+        ),
+        (
+            // Tahun wafatnya perkiraan.
+            id: "mng_mandukhai", role: Commander, age: 5, died: Some(1510), class: Some(Cav),
+            rig: "horse", parts: ["mount-steppe", "saddle-khatun", "rider-mandukhai"],
+            status: Draft, sources: [
+                "https://www.travelhubmongolia.com/about/history/people/mandukhai-setsen-khatan",
+                "https://www.kirkusreviews.com/book-reviews/jack-weatherford/the-secret-history-of-the-mongol-queens/",
+                "https://en.wikipedia.org/wiki/Mandukhai",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mng_karakorum", age: 4, recipe: "mng_karakorum",
+        status: Draft, sources: [
+            "https://depts.washington.edu/silkroad/texts/rubruck.html",
+            "https://orchontal.de/en/monuments/karakorum/research-history/",
+            "https://afe.easia.columbia.edu/mongols/figures/figu_ogo.htm",
+        ],
+    ),
+    buildings: [
+        (
+            id: "mng_kota_ger", replaces: TownCenter, recipe: "mng_kota_ger",
+            status: Draft, sources: [
+                "https://depts.washington.edu/silkroad/texts/rubruck.html",
+                "https://uhpress.hawaii.edu/title/a-monastery-on-the-move-art-and-politics-in-later-buddhist-mongolia/",
+            ],
+        ),
+        (
+            id: "mng_stasiun_yam", replaces: Tower, recipe: "mng_stasiun_yam", supply: 12,
+            status: Draft, sources: [
+                "https://accesson.kr/jnah/assets/pdf/57195/journal-19-1-43.pdf",
+                "https://afe.easia.columbia.edu/mongols/history/history4_a.htm",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "mng_ger", category: Military, recipe: "mng_ger",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/traditional-craftsmanship-of-the-mongol-ger-and-its-associated-customs-00872",
+                "https://afe.easia.columbia.edu/mongols/pastoral/pastoral9.htm",
+            ],
+        ),
+        (
+            id: "mng_morin_khuur", category: Culture, recipe: "mng_morin_khuur",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068",
+                "https://en.wikipedia.org/wiki/Morin_khuur",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Tenda bundar dipakai banyak bangsa stepa, dan di negeri lain disebut yurt. Ger Mongolia dicatat UNESCO atas nama Mongolia."),
+)

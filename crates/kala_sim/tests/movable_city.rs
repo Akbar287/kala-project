@@ -170,7 +170,14 @@ fn movable_city_can_be_destroyed_while_it_is_set_up_or_picked_up_again() {
 
 #[test]
 fn movable_city_takes_the_ranch_along() {
-    let mut game = nomads();
+    // Bangunan lain ikut berpindah kalau bangsanya punya bonus itu.
+    let mut plain = nomads();
+    let ranch = plain.place(0, BuildingKind::Ranch, 25, 20);
+    plain.order(0, Command::Pack { building: ranch });
+    plain.run(25);
+    assert!(cart(&plain, 0).is_none());
+
+    let mut game = Game::nation("(effect: Rule(MovableCity)), (effect: Rule(MovableCity), when: Near([Ranch], 0))");
     let ranch = game.place(0, BuildingKind::Ranch, 25, 20);
     game.order(0, Command::Pack { building: ranch });
     game.run(20);

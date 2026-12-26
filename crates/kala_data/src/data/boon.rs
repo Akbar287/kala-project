@@ -535,7 +535,9 @@ impl Effect {
             Sort::Strike => strike,
             Sort::Body => self.is_personal() || bearer == Bearer::Unit,
             Sort::Place => {
-                self.is_personal()
+                // Aturan khusus yang hanya untuk bangunan ini.
+                matches!(self, Self::Rule(_))
+                    || self.is_personal()
                     || bearer == Bearer::Unit
                     || matches!(
                         self,
@@ -657,6 +659,8 @@ pub enum When {
     Always,
     /// Semua syaratnya sekaligus, dan semua pengalinya dikalikan.
     All(Vec<When>),
+    /// Salah satu syarat tempat ini. Tidak bertumpuk kalau beberapa terpenuhi.
+    Any(Vec<When>),
     AgeRange(u8, u8),
 
     // Tempat unit, bangunan, atau pangkal rute.
@@ -780,6 +784,7 @@ impl When {
             | Self::NearHero(_)
             | Self::OwnTerritory
             | Self::HomeIsland
+            | Self::Any(_)
             | Self::OutOfCombat => Sort::Place,
             Self::JustLanded(_) | Self::Ranks { .. } | Self::InFormation(_) => Sort::Body,
             Self::Against(_) | Self::AgainstBuildings => Sort::Strike,
@@ -807,6 +812,13 @@ impl When {
         for part in self.parts() {
             match part {
                 Self::All(_) => return invalid(item, "syarat All tidak boleh bersarang"),
+                Self::Any(parts) => {
+                    let place = |part: &Self| part.sort() == Sort::Place && !matches!(part, Self::Any(_));
+                    if parts.len() < 2 || !parts.iter().all(place) {
+                        return invalid(item, "syarat Any berisi minimal dua syarat tempat");
+                    }
+                    parts.iter().try_for_each(|part| part.validate(item))?;
+                }
                 Self::AgeRange(first, last) => check_ages(item, (*first, *last))?,
                 Self::NearTerrain(_, tiles) | Self::Near(_, tiles) | Self::NearHero(tiles) => {
                     in_range(item, "tiles", *tiles, 0, 30)?;

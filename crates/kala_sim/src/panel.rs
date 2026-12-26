@@ -585,13 +585,13 @@ impl Buttons<'_> {
         for row in rows.iter().copied() {
             self.ability(row);
         }
-        for kind in &world.tables.data.rules.nomads.kinds {
-            if world.cart_among(self.player, &ids, *kind).is_some() {
-                let size = world.tables.building(*kind).size;
-                let key = world.tables.data.building_key(state.nation, *kind, state.age);
+        for kind in world.movable_kinds(self.player) {
+            if world.cart_among(self.player, &ids, kind).is_some() {
+                let size = world.tables.building(kind).size;
+                let key = world.tables.data.building_key(state.nation, kind, state.age);
                 let seconds = world.tables.data.rules.nomads.pitch_seconds;
                 let button = self.push(0, key, "action-unpack");
-                (button.mode, button.build) = (Some(PointMode::Build), Some([*kind as u8, size]));
+                (button.mode, button.build) = (Some(PointMode::Build), Some([kind as u8, size]));
                 button.seconds = seconds;
             }
         }

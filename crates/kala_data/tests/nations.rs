@@ -236,7 +236,9 @@ fn tek_19_only_the_nations_in_play_are_loaded() {
     let mut other = data.core();
     assert_eq!(other.roster.last().map(|card| card.code), Some(code), "menu tetap mengenalnya");
     other.enlist(&packed).unwrap();
-    assert_eq!(other, data);
+    let mut alone = data.clone();
+    alone.nations.retain(|nation| nation.code == code);
+    assert_eq!(other, alone);
     // Paket dari versi lain tidak boleh tercampur.
     let mut changed = data.nation(code).unwrap().clone();
     changed.shared_heritage = Some("lain".into());
