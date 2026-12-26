@@ -1,13 +1,14 @@
 //! Yang diketahui satu pemain tentang pertandingan. Bot hanya menerima ini, jadi ia tidak bisa
 //! mengintip apa yang belum terlihat (`BOT-1`).
 
+use crate::avoid::length;
 use crate::generate::direction;
 use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
     BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Role, Source, Style, TICKS_PER_SECOND,
-    TILE, Travel, UnitClass,
+    TILE, Travel, UnitClass, When,
 };
 
 #[derive(Clone, Copy)]
@@ -296,6 +297,47 @@ impl View<'_> {
         let Source::Land(resource, land) = def.source else { return 100 };
         let bonus = self.world.ground_bonus(self.player, kind, corner, resource);
         self.world.yield_at(self.player, corner, def.size, land) * (100 + bonus) / 100
+    }
+
+    /// Bangunan khas bangsa ini yang menguatkan lahan di sekitarnya, misalnya Subak (`BGS-3`).
+    pub fn native_boosters(&self) -> impl Iterator<Item = BuildingKind> + '_ {
+        let (nation, age) = (self.me().nation, self.me().age);
+        let own = self
+            .world
+            .tables
+            .natives()
+            .filter(move |(owner, ages, _)| Some(*owner) == nation && (ages.0..=ages.1).contains(&age));
+        own.filter(|(_, _, def)| def.boost.is_some()).map(|(_, _, def)| def.kind)
+    }
+
+    /// Lahan sendiri yang belum dikuatkan apa pun, dan akan dikuatkan bangunan khas ini kalau berdiri di
+    /// sudut itu. Tanpa sudut, semua lahan yang belum dikuatkan dihitung.
+    #[must_use]
+    pub fn fields_helped(&self, kind: BuildingKind, corner: Option<(i32, i32)>) -> i32 {
+        let world = self.world;
+        let def = world.tables.native(self.me().nation, kind, self.me().age);
+        let Some(boost) = &def.boost else { return 0 };
+        let half = i32::from(def.size) * TILE / 2;
+        let center = corner.map(|(x, y)| (x * TILE + half, y * TILE + half));
+        let fields = world.buildings.rows().filter(|row| {
+            let field = matches!(world.def_of(*row).source, Source::Land(_, land) if land == boost.land);
+            let near = center.is_none_or(|center| {
+                let shape = world.buildings.shape_of(*row);
+                let out = |gap: i32| (gap.abs() - half).max(0);
+                let gap = length(out(shape.x - center.0), out(shape.y - center.1)) - shape.half;
+                gap <= boost.radius * TILE
+            });
+            field && near && world.buildings.owner[*row] == self.player && world.field_boost(*row, boost.land) == 0
+        });
+        fields.count() as i32
+    }
+
+    /// Jumlah pembangun yang dituntut kekuatan bangsa ini, misalnya gotong royong.
+    #[must_use]
+    pub fn crew_wanted(&self) -> Option<u8> {
+        let powers = self.world.tables.powers_of(self.me().nation).iter().filter(|power| power.age <= self.me().age);
+        let crews = powers.flat_map(|power| power.boon.when.parts());
+        crews.filter_map(|part| if let When::Builders(hands) = part { Some(*hands) } else { None }).max()
     }
 
     /// Isi semua deposit yang sudah diketahui di sekitar satu petak.

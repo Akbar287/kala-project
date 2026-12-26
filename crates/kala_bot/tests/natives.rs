@@ -2,7 +2,7 @@
 //! Bot memakai unit khas yang bekerja dan aturan bangsanya (`BOT-4`), dibaca dari datanya saja.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Code, Cost, EntityId, GameData, Lineup, Scenario, Sources, TILE, Terrain};
+use kala_data::{BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, Scenario, Sources, TILE, Terrain};
 use kala_sim::{Event, Survey, World};
 
 const NATION: &str = r#"(
@@ -27,13 +27,16 @@ struct Table {
 fn table(age: u8, class: &str, fields: &str, bonuses: &str) -> Table {
     let ages = format!("({age}, {age})");
     let text = NATION.replace("CLASS", class).replace("AGES", &ages).replace("FIELDS", fields);
-    let text = text.replace("bonuses: [", &format!("bonuses: [{bonuses}"));
-    let data = Sources::shipped().with_nation("ZZZ", &text).build().unwrap();
+    start(age, &text.replace("bonuses: [", &format!("bonuses: [{bonuses}")), bonuses.is_empty())
+}
+
+fn start(age: u8, text: &str, fed: bool) -> Table {
+    let data = Sources::shipped().with_nation("ZZZ", text).build().unwrap();
     let data = GameData { max_age: GameData::AGES, ..data };
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
     let mut world =
         World::new(&data, &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [age, age], nations });
-    let food = if bonuses.is_empty() { 5000 } else { 0 };
+    let food = if fed { 5000 } else { 0 };
     let gift = Cost { food, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 1000, energy: 1000 };
     world.grant(0, &gift);
     Table { world, bot: Bot::new(&data.bots, 0, 5, 0) }
@@ -146,4 +149,62 @@ fn bot_4_prefers_the_better_ground_for_farms() {
     assert_eq!(wet("(effect: Time(of: Research, percent: -1)), ").0, 0);
     let (lakes, all) = wet(lake);
     assert!(lakes > 0, "{lakes} dari {all} ladang di danau");
+}
+
+/// Bangsa tanpa sifat apa pun, dengan bangunan ini sebagai bangunan khasnya.
+fn with_building(age: u8, building: &str) -> Table {
+    let text = NATION.replace("CLASS", "Inf").replace("AGES", "(10, 10)").replace("FIELDS", "");
+    start(age, &text.replace("goods: [", &format!("buildings: [{building}], goods: [")), true)
+}
+
+#[test]
+fn bot_4_waters_its_fields_with_the_native_reservoir() {
+    let served = |building: &str| {
+        let mut table = with_building(3, building);
+        let (x, y) = table.city(0);
+        for (dx, dy) in [(7, -4), (7, 0), (7, 4), (11, 0)] {
+            table.place(0, BuildingKind::Farm, (x + dx, y + dy));
+        }
+        let known = |world: &World| {
+            let mut survey = Survey::default();
+            world.view(0).survey(&mut survey);
+            survey.buildings
+        };
+        let done = |world: &World| known(world).iter().any(|site| site.kind == BuildingKind::Reservoir && site.done);
+        table.until(300, done);
+        let sites = known(&table.world);
+        let dams: Vec<_> = sites.iter().filter(|site| site.kind == BuildingKind::Reservoir).collect();
+        let near = |farm: &(i32, i32)| {
+            dams.iter().any(|dam| (dam.center.0 - farm.0).pow(2) + (dam.center.1 - farm.1).pow(2) <= (10 * TILE).pow(2))
+        };
+        (dams.len(), sites.iter().filter(|site| site.kind == BuildingKind::Farm && near(&site.center)).count())
+    };
+    let subak = "(id: \"zzz_dam\", replaces: Reservoir, recipe: \"dam\", boost: Some((land: Farm, radius: 8, percent: 15)), status: Draft, sources: [])";
+    let (dams, fields) = served(subak);
+    assert_eq!(dams, 1, "satu waduk cukup untuk ladang yang berdekatan");
+    assert!(fields >= 3, "hanya {fields} ladang terairi");
+    let hall = "(id: \"zzz_dam\", replaces: Barracks, recipe: \"dam\", status: Draft, sources: [])";
+    assert_eq!(served(hall).0, 0, "bangsa tanpa waduk khas tidak berubah");
+}
+
+#[test]
+fn bot_4_sends_enough_builders_for_the_bonus() {
+    // Rombongan tiga atau empat orang setelah pekerjanya cukup: tinggal menambah satu dua orang untuk
+    // mendapat bonusnya. Yang berdua saja berarti hampir semua sedang sibuk.
+    let short = |bonuses: &str| {
+        let mut table = table(3, "Inf", "", bonuses);
+        let mut short = 0;
+        for _ in 0..6000 {
+            if let Some(order) = table.bot.act(&table.world.view(0)) {
+                let few = matches!(&order.command, Command::Build { units, .. } if (3..5).contains(&units.len()));
+                short += usize::from(few && table.world.tick() > 1200);
+                table.world.queue(order);
+            }
+            table.world.step();
+        }
+        short
+    };
+    let usual = short("(effect: Time(of: Research, percent: -1)), ");
+    let united = short("(effect: Time(of: Buildings([]), percent: -15), when: Builders(5)), ");
+    assert!(usual >= 3 && united == 0, "{usual} menjadi {united}");
 }

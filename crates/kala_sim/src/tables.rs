@@ -211,6 +211,11 @@ impl Tables {
         own.map_or_else(|| self.building(kind), |(_, _, def)| def)
     }
 
+    /// Bentuk khas semua bangsa: bangsanya, zamannya, dan datanya.
+    pub fn natives(&self) -> impl Iterator<Item = &(u8, (u8, u8), BuildingDef)> {
+        self.natives.iter()
+    }
+
     pub fn powers_of(&self, nation: Option<u8>) -> &[Power] {
         nation.map_or(&[], |nation| &self.powers[usize::from(nation)])
     }

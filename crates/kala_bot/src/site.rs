@@ -113,6 +113,10 @@ impl Search {
             let riches = view.riches((corner.0 + size / 2, corner.1 + size / 2), CITY_REACH);
             return Some(riches.min(12_000) / 10 - 25 * away);
         }
+        if def.boost.is_some() {
+            let helped = view.fields_helped(self.kind, Some(corner));
+            return (helped >= crate::economy::FIELDS_PER_BOOSTER).then_some(100 * helped - 10 * away);
+        }
         Some(match &def.source {
             Source::Deposits(_) => {
                 let (deposit, amount) = view.deposit_value(self.kind, corner)?;

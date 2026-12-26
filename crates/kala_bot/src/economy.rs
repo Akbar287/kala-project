@@ -11,6 +11,10 @@ const RETRY_TICKS: u32 = 600;
 /// Pembangun untuk satu bangunan baru, ditambah satu tiap sekian pekerja yang dimiliki.
 const BUILDERS: usize = 2;
 const WORKERS_PER_BUILDER: usize = 25;
+/// Rombongan pembangun khas bangsa dipakai kalau pekerjanya paling sedikit sekian kali jumlah itu.
+const WORKERS_PER_CREW: usize = 5;
+/// Bangunan khas yang menguatkan lahan didirikan kalau menolong paling sedikit sekian lahan.
+pub const FIELDS_PER_BOOSTER: i32 = 3;
 /// Bangunan dengan HP di bawah sekian persen diperbaiki oleh sekian pekerja, kalau tidak ada penyerang
 /// sejauh ini, dalam petak.
 const REPAIR: i32 = 60;
@@ -292,6 +296,12 @@ impl Bot {
                 return Some((kind, Some(resource)));
             }
         }
+        // Subak, Nilometer, dan sejenisnya (`BOT-4`). Satu per satu, supaya lahannya tidak dihitung dua kali.
+        let rising = |kind: BuildingKind| self.survey.buildings.iter().any(|site| site.kind == kind && !site.done);
+        let helps = |kind: BuildingKind| view.fields_helped(kind, None) >= FIELDS_PER_BOOSTER;
+        if let Some(kind) = view.native_boosters().find(|kind| allowed(*kind) && !rising(*kind) && helps(*kind)) {
+            return Some((kind, None));
+        }
         // Kota baru membuka lahan dan deposit baru (`EKO-16`).
         if view.has_room_for_city()
             && age >= 3
@@ -349,6 +359,8 @@ impl Bot {
         hands.retain(|unit| view.can_walk_to(unit.at, kind, (x, y)));
         let spare = if self.is_crowded() { self.idle as usize / 5 } else { 0 };
         let crew = BUILDERS + hands.len() / WORKERS_PER_BUILDER + spare;
+        let united = view.crew_wanted().map(usize::from).filter(|crew| hands.len() >= crew * WORKERS_PER_CREW);
+        let crew = crew.max(united.unwrap_or(0));
         // Yang menganggur dulu, lalu yang terdekat.
         hands.sort_by_key(|unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
         let units: Vec<EntityId> = hands.into_iter().take(crew).map(|unit| unit.id).collect();

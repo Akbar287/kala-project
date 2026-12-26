@@ -264,7 +264,7 @@ impl World {
     }
 
     /// Bonus terbesar dari bangunan pendukung di sekitar, misalnya Waduk.
-    fn field_boost(&self, row: usize, land: LandUse) -> i32 {
+    pub(crate) fn field_boost(&self, row: usize, land: LandUse) -> i32 {
         let here = self.buildings.shape_of(row);
         let boosts = self.buildings.rows().filter_map(|other| {
             let boost = self.def_of(other).boost.as_ref().filter(|boost| boost.land == land)?;
