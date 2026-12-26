@@ -2,7 +2,7 @@
 //! Bot di peta darat selain Benua (`BOT-2`, `PETA-2`).
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, GameData, Scenario, TILE};
+use kala_data::{BuildingKind, GameData, Lineup, Scenario, TILE};
 use kala_sim::{OwnBuilding, Survey, World};
 
 const MINUTE: u32 = 600;
@@ -12,7 +12,10 @@ const MINUTE: u32 = 600;
 fn farm_yield(id: &str, seed: u64, minutes: u32) -> i32 {
     let data = GameData::shipped();
     let kind = data.map_kinds.iter().position(|kind| kind.id == id).unwrap() as u8;
-    let mut world = World::new(&data, &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10] });
+    let mut world = World::new(
+        &data,
+        &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+    );
     let mut bots: Vec<_> = (0..2).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let homes = [0, 1].map(|player| world.city_center(player).unwrap());
     for _ in 0..minutes * MINUTE {

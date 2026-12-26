@@ -1,8 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
 use kala_data::{
-    BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Route, Stat, TICKS_PER_SECOND, TILE, TimeOf,
-    Travel, UnitClass, UnitDef,
+    BuildingAttack, BuildingKind, Cost, Effect, GameData, Resource, Route, Stat, TICKS_PER_SECOND, TILE, Travel,
+    UnitClass, UnitDef, What,
 };
 use serde::{Deserialize, Serialize};
 
@@ -90,7 +90,7 @@ const CLASSES: [UnitClass; UnitClass::COUNT] = [
 ];
 
 impl Tables {
-    pub fn new(data: &GameData) -> Self {
+    pub fn new(data: GameData) -> Self {
         let kinds = data.units.iter().map(|unit| {
             let stats = data.unit_stats(unit).expect("validator menjamin setiap kelas punya stat");
             Kind {
@@ -110,7 +110,7 @@ impl Tables {
                 value: stats.cost.total().max(data.rules.worker_cost_base),
             }
         });
-        Self { kinds: kinds.collect(), data: data.clone() }
+        Self { kinds: kinds.collect(), data }
     }
 
     /// Pengganda serangan bangunan: sama untuk semua sasaran, kecuali udara (`TMP-3`).
@@ -181,9 +181,9 @@ impl Tables {
     fn stat_bonus(&self, unit: &UnitDef, wanted: Stat, perks: Perks) -> Bonus {
         let mut total = Bonus::default();
         for effect in self.effects(perks) {
-            if let Effect::Stat { stat, classes, units, flat, percent } = effect
+            if let Effect::Stat { stat, who, flat, percent } = effect
                 && *stat == wanted
-                && (classes.contains(&unit.class) || units.contains(&unit.id))
+                && who.picks(unit)
             {
                 total.flat += flat;
                 total.percent += percent;
@@ -215,7 +215,9 @@ impl Tables {
     /// Bonus riset untuk satu sumber daya: yang umum, atau khusus satu jenis bangunan. Dalam persen.
     pub fn gather_bonus(&self, perks: Perks, resource: Resource, only: Option<BuildingKind>) -> i32 {
         let bonus = |effect: &Effect| match effect {
-            Effect::Gather { resource: what, building, percent } if *what == resource && *building == only => *percent,
+            Effect::Gather { resource: what, building, percent } if what.covers(resource) && *building == only => {
+                *percent
+            }
             _ => 0,
         };
         self.effects(perks).map(bonus).sum()
@@ -224,8 +226,8 @@ impl Tables {
     /// Tambahan pandang satu jenis bangunan dalam petak.
     pub fn building_sight_bonus(&self, kind: BuildingKind, perks: Perks) -> i32 {
         let sight = self.effects(perks).map(|effect| match effect {
-            Effect::BuildingStat { stat: Stat::Sight, building, flat, .. }
-                if building.is_none_or(|only| only == kind) =>
+            Effect::BuildingStat { stat: Stat::Sight, buildings, flat, .. }
+                if buildings.is_empty() || buildings.contains(&kind) =>
             {
                 *flat
             }
@@ -238,8 +240,8 @@ impl Tables {
     pub fn building_versus(&self, kind: BuildingKind, unit: u8, perks: Perks) -> i32 {
         let id = &self.data.units[usize::from(unit)].id;
         let bonus = |effect: &Effect| match effect {
-            Effect::BuildingStat { stat: Stat::Attack, building, percent, versus, .. }
-                if building.is_none_or(|only| only == kind) && versus.contains(id) =>
+            Effect::BuildingStat { stat: Stat::Attack, buildings, percent, versus, .. }
+                if (buildings.is_empty() || buildings.contains(&kind)) && versus.contains(id) =>
             {
                 *percent
             }
@@ -261,11 +263,11 @@ impl Tables {
     }
 
     /// Lama pekerjaan dalam tick setelah bonus waktu.
-    pub fn duration(&self, seconds: i32, of: TimeOf, perks: Perks) -> u32 {
+    pub fn duration(&self, seconds: i32, of: &What, perks: Perks) -> u32 {
         let percent: i32 = self
             .effects(perks)
             .map(|effect| match effect {
-                Effect::Time { of: what, percent } if *what == of => *percent,
+                Effect::Time { of: what, percent } if what == of => *percent,
                 _ => 0,
             })
             .sum();

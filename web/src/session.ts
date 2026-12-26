@@ -1,6 +1,7 @@
 // Satu pertandingan: worker yang menjalankan simulasi, dan `Client` yang menggambarnya.
 import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import { type Art, Client, create_gpu } from './generated/pkg/kala_client/kala_client.js';
+import { loadPacks } from './packs';
 
 const MAX_PIXEL_RATIO = 2;
 const GPU_ATTEMPTS = 3;
@@ -19,7 +20,7 @@ export interface Assets {
 export class GpuUnavailable extends Error {}
 
 /** Laga baru, atau simpanan yang dilanjutkan (`TEK-17`). */
-export type Beginning = { setup: Setup; skip: number } | { file: ArrayBuffer };
+export type Beginning = { setup: Setup; skip: number } | { file: ArrayBuffer; nations: string[] };
 
 export interface SaveResult {
   done: boolean;
@@ -60,6 +61,8 @@ export class Session {
     world: HTMLElement,
     options: { speed: number; forceGl: boolean },
   ): Promise<Session> {
+    const lineup = 'setup' in beginning ? ('nations' in beginning.setup ? beginning.setup.nations : []) : beginning.nations;
+    const packs = await loadPacks(lineup);
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     const session = await new Promise<Session>((resolve, reject) => {
       let made: Session | undefined;
@@ -69,9 +72,12 @@ export class Session {
           console.error(message.message);
           reject(new Error(message.message));
         } else if (message.type === 'map') {
-          const { size, terrain, deposits, player, focus } = message;
+          const { size, terrain, deposits, player, focus, nations } = message;
           const data = new Uint8Array(assets.data);
-          const client = new Client(data, assets.art, size, new Uint8Array(terrain), new Uint8Array(deposits), player);
+          const client = new Client(
+            data, packs.map((pack) => new Uint8Array(pack)), nations, assets.art, size, new Uint8Array(terrain),
+            new Uint8Array(deposits), player,
+          );
           client.look_at(focus[0] / 1024, focus[1] / 1024);
           made = new Session(client, assets, worker, world, options.forceGl, { size, focus });
         } else if (made) {
@@ -80,12 +86,15 @@ export class Session {
         }
       };
       const data = assets.data.slice(0);
+      const copies = packs.map((pack) => pack.slice(0));
       const { speed } = options;
       if ('file' in beginning) {
         const file = beginning.file.slice(0);
-        worker.postMessage({ type: 'resume', data, file, speed } satisfies ToWorker, [data, file]);
+        const message = { type: 'resume', data, packs: copies, file, speed } satisfies ToWorker;
+        worker.postMessage(message, [data, file, ...copies]);
       } else {
-        worker.postMessage({ type: 'start', data, ...beginning, speed } satisfies ToWorker, [data]);
+        const message = { type: 'start', data, packs: copies, ...beginning, speed } satisfies ToWorker;
+        worker.postMessage(message, [data, ...copies]);
       }
     });
     await session.prepareGpu();
@@ -178,10 +187,11 @@ export class Session {
     });
   }
 
-  verifyReplays(replays: ArrayBuffer[]): Promise<ReplayResult[]> {
+  /** `data` memuat semua bangsa, karena tiap replay memakai susunannya sendiri. */
+  verifyReplays(data: ArrayBuffer, replays: ArrayBuffer[]): Promise<ReplayResult[]> {
     return new Promise((resolve) => {
       this.replaysDone = resolve;
-      this.send({ type: 'verifyReplays', data: this.assets.data.slice(0), replays }, replays);
+      this.send({ type: 'verifyReplays', data, replays }, [data, ...replays]);
     });
   }
 

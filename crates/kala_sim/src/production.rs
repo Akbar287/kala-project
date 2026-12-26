@@ -5,7 +5,7 @@ use crate::buildings::{Job, JobKind};
 use crate::tables::Kind;
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, EntityId, TICKS_PER_SECOND, TILE, TimeOf, UnitClass};
+use kala_data::{BuildingKind, Cost, EntityId, TICKS_PER_SECOND, TILE, UnitClass, What};
 
 impl World {
     /// Harga melatih satu unit sekarang. Pekerja makin mahal menurut jumlahnya (`EKO-2`).
@@ -161,7 +161,7 @@ impl World {
             return;
         }
         let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
-        let ticks = self.tables.duration(seconds, TimeOf::Training, self.players[usize::from(player)].perks());
+        let ticks = self.tables.duration(seconds, &What::Training, self.players[usize::from(player)].perks());
         let ticks = self.drilled(row, ticks);
         let cost = self.unit_cost_at(player, self.buildings.kind[row], kind);
         self.enqueue(player, row, JobKind::Train(kind), ticks, cost);
@@ -173,7 +173,7 @@ impl World {
             return;
         }
         let (cost, seconds) = (self.research_cost(player, tech), self.tables.data.techs[usize::from(tech)].seconds);
-        let ticks = self.tables.duration(seconds, TimeOf::Research, self.players[usize::from(player)].perks());
+        let ticks = self.tables.duration(seconds, &What::Research, self.players[usize::from(player)].perks());
         self.enqueue(player, row, JobKind::Research(tech), ticks, cost);
     }
 
@@ -185,7 +185,7 @@ impl World {
         };
         let state = &self.players[usize::from(player)];
         let seconds = self.tables.data.age(state.age + 1).research_seconds;
-        let ticks = self.tables.duration(seconds, TimeOf::Research, state.perks());
+        let ticks = self.tables.duration(seconds, &What::Research, state.perks());
         self.enqueue(player, row, JobKind::AdvanceAge, ticks, cost);
     }
 
@@ -194,7 +194,7 @@ impl World {
         let trains = self.tables.building(self.buildings.kind[row]).trains.contains(&class);
         let Some(kind) = self.upgrade_for(player, class).filter(|_| trains) else { return };
         let perks = self.players[usize::from(player)].perks();
-        let ticks = self.tables.duration(self.tables.data.rules.upgrade_seconds, TimeOf::Research, perks);
+        let ticks = self.tables.duration(self.tables.data.rules.upgrade_seconds, &What::Research, perks);
         self.enqueue(player, row, JobKind::Upgrade(class, kind), ticks, self.upgrade_cost(kind));
     }
 

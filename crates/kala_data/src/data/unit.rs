@@ -1,4 +1,4 @@
-use super::{BuildingKind, Cost, DataError, GameData, in_range, invalid};
+use super::{Boon, BuildingKind, Cost, DataError, Edge, GameData, Kin, Knack, Role, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Kelas unit §3.3. Urutannya menjadi nomor di snapshot, jadi kelas baru ditambah di belakang.
@@ -149,6 +149,30 @@ pub struct Tune {
     pub radius: i32,
 }
 
+impl Tune {
+    /// Angka khusus ini, dan angka `base` untuk yang tidak ditulis.
+    #[must_use]
+    pub fn over(&self, base: &Self) -> Self {
+        let pick = |own: i32, base: i32| if own == 0 { base } else { own };
+        let (own, cost) = (self.cost.amounts(), base.cost.amounts());
+        Self {
+            cost: Cost::from_amounts(std::array::from_fn(|index| pick(own[index], cost[index]))),
+            price: self.price.or(base.price),
+            hp: pick(self.hp, base.hp),
+            attack: pick(self.attack, base.attack),
+            cooldown: pick(self.cooldown, base.cooldown),
+            range: pick(self.range, base.range),
+            splash: pick(self.splash, base.splash),
+            speed: pick(self.speed, base.speed),
+            armor: pick(self.armor, base.armor),
+            train_seconds: pick(self.train_seconds, base.train_seconds),
+            population: pick(self.population, base.population),
+            sight: pick(self.sight, base.sight),
+            radius: pick(self.radius, base.radius),
+        }
+    }
+}
+
 /// Yang terlihat melayang saat unit ini menembak. Hanya untuk tampilan. Urutannya menjadi nomor di
 /// snapshot.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -233,6 +257,25 @@ pub struct UnitDef {
     /// `false` untuk unit yang datanya ada tetapi belum bisa dilatih.
     #[serde(default = "yes")]
     pub offered: bool,
+    /// Tambahan tetap terhadap stat kelasnya.
+    #[serde(default)]
+    pub edge: Edge,
+    #[serde(default)]
+    pub knack: Knack,
+    /// Sifat unit ini. Efeknya hanya untuk dirinya, kecuali yang punya jangkauan.
+    #[serde(default)]
+    pub traits: Vec<Boon>,
+    /// Bangsa pemiliknya di data laga, kalau ini unit khas atau tokoh.
+    #[serde(default)]
+    pub nation: Option<u8>,
+    /// Zaman terakhir unit khas ini bisa dilatih.
+    #[serde(default)]
+    pub until: u8,
+    #[serde(default)]
+    pub role: Option<Role>,
+    /// Kunci teks dan rupa unit khas. Kosong untuk unit umum.
+    #[serde(default)]
+    pub label: String,
 }
 
 /// Muatan bangunan atau kendaraan. Unit memakai tempat sebanyak populasinya.
@@ -253,10 +296,82 @@ impl Hold {
 }
 
 impl UnitDef {
-    /// Unit utama kelasnya, bukan pilihan samping atau pengintai (`ZMN-2`).
+    /// Unit biasa kelas ini tanpa kekhasan apa pun.
+    pub(crate) fn plain(id: String, class: UnitClass, age: u8) -> Self {
+        Self {
+            id,
+            class,
+            age,
+            tune: Tune::default(),
+            missile: Missile::default(),
+            at: Vec::new(),
+            replaces: String::new(),
+            heal: None,
+            supply: 0,
+            hold: None,
+            travel: Travel::default(),
+            fishes: 0,
+            trades: 0,
+            collects: 0,
+            side: false,
+            unarmed: false,
+            ground_only: false,
+            vehicle: false,
+            offered: true,
+            edge: Edge::default(),
+            knack: Knack::default(),
+            traits: Vec::new(),
+            nation: None,
+            until: 0,
+            role: None,
+            label: String::new(),
+        }
+    }
+
+    /// Kunci teks dan rupanya.
+    #[must_use]
+    pub fn key(&self) -> String {
+        if self.label.is_empty() { format!("unit-{}", self.id) } else { self.label.clone() }
+    }
+
+    #[must_use]
+    pub const fn is_hero(&self) -> bool {
+        self.role.is_some()
+    }
+
+    /// Termasuk golongan ini, menurut istilah di Lampiran B.
+    #[must_use]
+    pub fn is_kin(&self, kin: Kin) -> bool {
+        match kin {
+            Kin::Native => self.nation.is_some() && !self.is_hero(),
+            Kin::Hero => self.is_hero(),
+            Kin::Vehicle => {
+                (matches!(self.class, UnitClass::Cav | UnitClass::Sge) && self.age >= 8)
+                    || (self.vehicle && self.supply > 0)
+            }
+            // `ZAI-4` mengecualikan Infanteri Eksoskeleton dan Operator Drone.
+            Kin::Autonomous => {
+                self.age == GameData::AGES && !matches!(self.class, UnitClass::Inf | UnitClass::Rng | UnitClass::Civ)
+            }
+            Kin::SmallShip => {
+                self.travel.is_water()
+                    && match self.class {
+                        UnitClass::Nav => self.age <= 4,
+                        _ => self.hold.is_none(),
+                    }
+            }
+            Kin::Army => self.class.has_line() && !self.unarmed,
+            Kin::Worker => self.class == UnitClass::Civ,
+            Kin::Trader => self.trades > 0,
+            Kin::Healer => self.heal.is_some_and(|heal| !heal.machines),
+            Kin::Ferry => self.is_ferry(),
+        }
+    }
+
+    /// Unit utama kelasnya, bukan pilihan samping, pengintai, atau unit khas (`ZMN-2`).
     #[must_use]
     pub const fn fits_line(&self) -> bool {
-        !self.side && !self.unarmed
+        !self.side && !self.unarmed && self.nation.is_none() && self.role.is_none()
     }
 
     /// Badannya mesin: diperbaiki insinyur, bukan disembuhkan tabib.
@@ -284,6 +399,9 @@ impl UnitDef {
         if !self.replaces.is_empty() && data.unit_index(&self.replaces).is_none() {
             return invalid(&self.id, format!("menggantikan {} yang tidak ada", self.replaces));
         }
+        in_range(&self.id, "pierce", self.knack.pierce, 0, 100)?;
+        in_range(&self.id, "reveal", self.knack.reveal, 0, 20)?;
+        self.traits.iter().try_for_each(|boon| boon.validate(&self.id, data))?;
         self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(&self.id))
     }
 }

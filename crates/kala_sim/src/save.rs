@@ -30,7 +30,7 @@ macro_rules! state {
 
             pub fn load(data: &GameData, bytes: &[u8]) -> Result<Self, SaveError> {
                 let state: Read = postcard::from_bytes(bytes).map_err(|_| SaveError::Damaged)?;
-                let mut world = Self::with_map(data, 0, Map::open(16), 1);
+                let mut world = Self::with_nations(data, 0, Map::open(16), 1, &state.lineup);
                 $(world.$field = state.$field;)*
                 world.flow = Self::flows(&world.map);
                 world.grid.rebuild(&world.units, world.map.size());
@@ -44,6 +44,7 @@ state! {
     saved {
         tick: u32,
         rng: crate::Pcg32,
+        lineup: kala_data::Lineup,
         map: Map,
         players: Vec<crate::players::Player>,
         bonds: Vec<crate::diplomacy::Bond>,
@@ -86,7 +87,8 @@ impl World {
     #[must_use]
     pub fn save_info(&self, player: u8) -> SaveInfo {
         let age = self.players[usize::from(player)].age;
-        SaveInfo { tick: self.tick, age, map_kind: self.map_kind, players: self.player_count() }
+        let nations = self.nations().to_vec();
+        SaveInfo { tick: self.tick, age, map_kind: self.map_kind, players: self.player_count(), nations }
     }
 
     /// Peta jalan tiap lajur. Pesawat terbang lurus, jadi lajurnya tidak butuh.

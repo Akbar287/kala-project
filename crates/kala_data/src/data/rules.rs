@@ -1,4 +1,7 @@
-use super::{BuildingKind, DataError, GameData, UnitClass, in_range, invalid, unit::yes};
+use super::{
+    Boon, BuildingKind, DataError, Effect, GameData, HeirloomKind, HeroRules, LandmarkRules, MilitiaRules, NativeRules,
+    UnitClass, in_range, invalid, unit::yes,
+};
 use crate::{Focus, Policy};
 use serde::{Deserialize, Serialize};
 
@@ -112,90 +115,6 @@ pub enum Category {
     Economy,
     Military,
     Civic,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Stat {
-    Hp,
-    Attack,
-    Armor,
-    Range,
-    Speed,
-    Sight,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum TimeOf {
-    Research,
-    Training,
-}
-
-/// Efek dari kosakata §13.3 yang sudah dipakai data. Efek lain menyusul bersama pemakainya.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Effect {
-    /// Hasil kumpul satu sumber daya, atau hanya dari satu bangunan.
-    Gather { resource: Resource, building: Option<BuildingKind>, percent: i32 },
-    /// Stat unit. `flat` ditambahkan sebelum pengganda zaman, `percent` sesudahnya.
-    /// Berlaku untuk semua unit di `classes` dan unit bernama di `units`.
-    Stat {
-        stat: Stat,
-        classes: Vec<UnitClass>,
-        #[serde(default)]
-        units: Vec<String>,
-        flat: i32,
-        percent: i32,
-    },
-    /// Stat bangunan, semua jenis kalau `building` kosong. `Sight` memakai `flat`, dalam petak.
-    /// `Attack` memakai `percent` dan hanya berlaku terhadap unit di `versus`: angkanya ditambahkan
-    /// ke pengganda serangan, jadi 100 menggandakan menara dan membuat benteng bisa menembak mereka.
-    BuildingStat {
-        stat: Stat,
-        building: Option<BuildingKind>,
-        #[serde(default)]
-        flat: i32,
-        #[serde(default)]
-        percent: i32,
-        #[serde(default)]
-        versus: Vec<String>,
-    },
-    /// Potongan penukaran di Pasar, persen dari potongan semula.
-    MarketFee { percent: i32 },
-    /// Lama pekerjaan. Angka negatif berarti lebih cepat.
-    Time { of: TimeOf, percent: i32 },
-    /// Hasil rute dagang (`EKO-10`).
-    TradeIncome { route: Route, percent: i32 },
-}
-
-/// Jalan yang ditempuh rute dagang.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Route {
-    Land,
-    Sea,
-    All,
-}
-
-impl Effect {
-    fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
-        let named = match self {
-            Self::Stat { units, .. } => units.as_slice(),
-            Self::BuildingStat { versus, .. } => versus.as_slice(),
-            _ => &[],
-        };
-        if let Some(id) = named.iter().find(|id| data.unit_index(id).is_none()) {
-            return invalid(item, format!("efeknya menyebut unit {id} yang tidak ada"));
-        }
-        if let Self::BuildingStat { stat, flat, percent, versus, .. } = self {
-            let used = match stat {
-                Stat::Sight => *flat != 0 && *percent == 0 && versus.is_empty(),
-                Stat::Attack => *flat == 0 && *percent > 0 && !versus.is_empty(),
-                _ => false,
-            };
-            if !used {
-                return invalid(item, "efek bangunan ini tidak dikenal simulasi");
-            }
-        }
-        Ok(())
-    }
 }
 
 /// Satu dari 12 barang langka (`EKO-11`).
@@ -425,8 +344,9 @@ pub struct Rules {
     /// Ambang veteran dalam jumlah unit setara (`TMP-5`).
     pub veteran_kills: [i32; 3],
     pub veteran_percent: i32,
-    /// Batas total bonus satu stat, persen (`TMP-1`).
+    /// Batas total bonus satu stat dan total potongan biaya, persen (`TMP-1`).
     pub stat_bonus_max: i32,
+    pub cost_cut_max: i32,
     /// Tambahan kecepatan bangun per pekerja kedua dan seterusnya, persen.
     pub extra_builder_percent: i32,
     /// HP yang dipulihkan satu pekerja per detik saat memperbaiki, per seribu HP maksimum.
@@ -451,6 +371,12 @@ pub struct Rules {
     /// Isi reruntuhan, dibagikan bergiliran di tiap peta.
     pub ruins: Vec<Find>,
     pub hire: HireRules,
+    pub natives: NativeRules,
+    pub heroes: HeroRules,
+    pub landmark: LandmarkRules,
+    /// Efek objek khas tiap kategori (`BGS-9`).
+    pub heirlooms: Vec<(HeirloomKind, Vec<Boon>)>,
+    pub militia: MilitiaRules,
 }
 
 /// Pajak kota §4.1: Kekayaan per kota dalam persen hasil satu pekerja.
@@ -492,6 +418,11 @@ impl Rules {
             ("naval.landing_reach", self.naval.landing_reach, 1, 10),
             ("forest_reveal", self.forest_reveal, 1, 20),
             ("stat_bonus_max", self.stat_bonus_max, 0, 100),
+            ("cost_cut_max", self.cost_cut_max, 0, 90),
+            ("landmark.power_percent", self.landmark.power_percent, 0, 100),
+            ("landmark.city_percent", self.landmark.city_percent, 0, 100),
+            ("militia.hp_percent", self.militia.hp_percent, 1, 100),
+            ("militia.seconds", self.militia.seconds, 1, 600),
             ("score.minutes", self.score.minutes, 1, 600),
             ("score.per_city", self.score.per_city, 0, 10_000),
             ("score.per_age", self.score.per_age, 0, 10_000),
@@ -540,8 +471,23 @@ impl Rules {
         if self.ruins.is_empty() || !self.hire.classes.iter().all(|class| class.has_line()) {
             return invalid(item, "reruntuhan harus berisi dan tentara bayaran harus dari kelas berlini");
         }
+        for kind in HeirloomKind::ALL {
+            if !self.heirlooms.iter().any(|(known, boons)| *known == kind && !boons.is_empty()) {
+                return invalid(item, format!("objek khas {kind:?} belum punya efek"));
+            }
+        }
         self.late_start.stock.validate(item)?;
         self.start_stock.validate(item)
+    }
+
+    /// Bagian yang menyebut unit, jadi diperiksa setelah daftar unitnya sah.
+    pub(crate) fn validate_boons(&self, data: &GameData) -> Result<(), DataError> {
+        self.natives.validate(data)?;
+        self.heroes.validate(data)?;
+        self.heirlooms
+            .iter()
+            .flat_map(|(_, boons)| boons)
+            .try_for_each(|boon| boon.validate("rules.ron heirlooms", data))
     }
 }
 

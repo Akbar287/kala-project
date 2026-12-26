@@ -3,6 +3,7 @@
 //! Urutannya: penanda, nomor versi, pemeriksa kerusakan, lalu isi `postcard`. Nomor versi berada di
 //! tempat yang sama selamanya, supaya simpanan lama selalu bisa dikenali.
 
+use crate::Code;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 #[cfg(feature = "tooling")]
@@ -11,7 +12,7 @@ use xxhash_rust::xxh3::xxh3_64;
 
 const MAGIC: [u8; 4] = *b"KALA";
 /// Dinaikkan setiap kali bentuk keadaan yang disimpan berubah.
-pub const SAVE_VERSION: u16 = 1;
+pub const SAVE_VERSION: u16 = 2;
 const HEAD: usize = MAGIC.len() + 2 + 8;
 
 /// Ringkasan simpanan untuk ditampilkan di menu.
@@ -24,6 +25,8 @@ pub struct SaveInfo {
     /// Nomor jenis peta di `maps.ron`.
     pub map_kind: u8,
     pub players: u8,
+    /// Bangsa tiap pemain, supaya paketnya bisa dimuat dulu (`TEK-19`).
+    pub nations: Vec<Code>,
 }
 
 /// Alasan simpanan ditolak.

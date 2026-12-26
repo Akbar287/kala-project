@@ -2,7 +2,7 @@
 //! Bot yang berdagang, menyewa tentara, dan berunding (`EKO-10` sampai `EKO-13`, `EKO-21`).
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, Cost, GameData, Pact, PlayerCommand, Scenario};
+use kala_data::{BuildingKind, Command, Cost, GameData, Lineup, Pact, PlayerCommand, Scenario};
 use kala_sim::World;
 
 struct Match {
@@ -14,8 +14,17 @@ struct Match {
 /// Laga dengan bot di kursi yang disebut. Kursi lain diam.
 fn start(seed: u64, players: u8, age: u8, seats: &[u8]) -> Match {
     let data = GameData::shipped();
-    let world =
-        World::new(&data, &Scenario::Match { seed, size: u8::from(players > 2), kind: 0, players, ages: [age, 10] });
+    let world = World::new(
+        &data,
+        &Scenario::Match {
+            seed,
+            size: u8::from(players > 2),
+            kind: 0,
+            players,
+            ages: [age, 10],
+            nations: Lineup::GENERIC,
+        },
+    );
     let bots = seats.iter().map(|seat| (*seat, Bot::new(&data.bots, 0, seed, *seat))).collect();
     Match { world, bots, log: Vec::new() }
 }
@@ -187,7 +196,10 @@ fn eko_11_unreachable_goods_do_not_eat_the_command_allowance() {
     let data = GameData::shipped();
     let kind = data.map_kinds.iter().position(|kind| kind.id == "islands").unwrap() as u8;
     for seed in [5, 121] {
-        let world = World::new(&data, &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10] });
+        let world = World::new(
+            &data,
+            &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+        );
         let bots = (0..2).map(|seat| (seat, Bot::new(&data.bots, 0, seed, seat))).collect();
         let mut game = Match { world, bots, log: Vec::new() };
         game.run(45 * 60);

@@ -3,7 +3,9 @@
 
 use js_sys::Uint8Array;
 use kala_bot::{Bot, Saved, write as write_saved};
-use kala_data::{Command, EntityId, GameData, PlayerCommand, PointMode, Replay, Scenario, fingerprint, to_json};
+use kala_data::{
+    Code, Command, EntityId, GameData, Lineup, PlayerCommand, PointMode, Replay, Scenario, fingerprint, to_json,
+};
 use kala_sim::{World, run_replay_resumed};
 use wasm_bindgen::prelude::*;
 
@@ -35,18 +37,23 @@ impl Sim {
     #[expect(clippy::too_many_arguments, reason = "isi pesan mulai dari TypeScript, satu per satu")]
     pub fn start_match(
         data: &[u8],
+        packs: Vec<Uint8Array>,
         seed: u32,
         size: u8,
         kind: u8,
         players: u8,
         level: u8,
         ages: &[u8],
+        nations: Vec<String>,
         watch: bool,
     ) -> Result<Sim, JsError> {
         let content = fingerprint(data);
-        let data = GameData::decode(data)?;
+        let data = open(data, &packs)?;
+        // Kode yang tidak dikenal menjadi bangsa umum, bukan kesalahan.
+        let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
         let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
-        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages };
+        let nations = Lineup::new(&nations);
+        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations };
         let world = World::new(&data, &scenario);
         let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
         let bots = (first..world.player_count())
@@ -56,9 +63,9 @@ impl Sim {
     }
 
     /// Melanjutkan simpanan (`TEK-17`). Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
-    pub fn resume(data: &[u8], file: &[u8]) -> Result<Sim, JsError> {
+    pub fn resume(data: &[u8], packs: Vec<Uint8Array>, file: &[u8]) -> Result<Sim, JsError> {
         let content = fingerprint(data);
-        let saved = Saved::read(&GameData::decode(data)?, content, file).map_err(|error| JsError::new(error.key()))?;
+        let saved = Saved::read(&open(data, &packs)?, content, file).map_err(|error| JsError::new(error.key()))?;
         let mut sim = Self::wrap(saved.world, saved.bots, Some(LOCAL_PLAYER), content);
         sim.next_seq = saved.next_seq;
         Ok(sim)
@@ -222,6 +229,11 @@ impl Sim {
         (0..map.cells() as u32).map(|cell| map.deposit_at(cell).map_or(0, |(deposit, _)| deposit as u8 + 1)).collect()
     }
 
+    /// Kode bangsa tiap pemain.
+    pub fn nations(&self) -> Vec<String> {
+        self.world.nations().iter().map(Code::to_string).collect()
+    }
+
     pub fn player(&self) -> u8 {
         LOCAL_PLAYER
     }
@@ -232,6 +244,13 @@ impl Sim {
         let (x, y) = self.world.city_center(LOCAL_PLAYER).unwrap_or((middle, middle));
         vec![x, y]
     }
+}
+
+/// Data umum ditambah paket bangsa yang ikut bermain (`TEK-19`).
+fn open(data: &[u8], packs: &[Uint8Array]) -> Result<GameData, JsError> {
+    let mut data = GameData::decode(data)?;
+    packs.iter().try_for_each(|pack| data.enlist(&pack.to_vec()))?;
+    Ok(data)
 }
 
 /// Tanpa ini, kesalahan di Rust hanya terlihat sebagai "unreachable".

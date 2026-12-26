@@ -93,12 +93,15 @@ function loop(): void {
   setTimeout(loop, Math.max(0, nextTick - performance.now()));
 }
 
-function create(data: Uint8Array, setup: Setup): Sim {
+const views = (buffers: ArrayBuffer[]): Uint8Array[] => buffers.map((buffer) => new Uint8Array(buffer));
+
+function create(data: Uint8Array, packs: Uint8Array[], setup: Setup): Sim {
   switch (setup.type) {
     case 'match':
     case 'watch':
       return Sim.start_match(
-        data, setup.seed, setup.size, setup.kind, setup.players, setup.level, new Uint8Array(setup.ages), setup.type === 'watch',
+        data, packs, setup.seed, setup.size, setup.kind, setup.players, setup.level, new Uint8Array(setup.ages),
+        setup.nations, setup.type === 'watch',
       );
     case 'crowd':
       return Sim.crowd(data, setup.seed, setup.map_size, setup.units);
@@ -121,7 +124,10 @@ function begin(source: Sim, speed: number): void {
   const terrain = source.terrain().slice().buffer;
   const deposits = source.deposits().slice().buffer;
   const [x = 0, y = 0] = source.focus();
-  const map = { size: source.map_size(), terrain, deposits, player: source.player(), focus: [x, y] as [number, number] };
+  const map = {
+    size: source.map_size(), terrain, deposits, player: source.player(), focus: [x, y] as [number, number],
+    nations: source.nations(),
+  };
   send({ type: 'map', ...map }, [terrain, deposits]);
   sendSnapshot(source, 0);
   sendPanel(source);
@@ -133,15 +139,17 @@ async function handle(message: ToWorker): Promise<void> {
   await ready;
   switch (message.type) {
     case 'start': {
-      const made = create(new Uint8Array(message.data), message.setup);
+      const made = create(new Uint8Array(message.data), views(message.packs), message.setup);
       for (let tick = 0; tick < message.skip; tick += 1) made.step();
       begin(made, message.speed);
       break;
     }
-    case 'resume':
+    case 'resume': {
+      const { data, packs, file, speed } = message;
       autosaved = true;
-      begin(Sim.resume(new Uint8Array(message.data), new Uint8Array(message.file)), message.speed);
+      begin(Sim.resume(new Uint8Array(data), views(packs), new Uint8Array(file)), speed);
       break;
+    }
     case 'save':
       if (sim) save(sim, message.to);
       break;

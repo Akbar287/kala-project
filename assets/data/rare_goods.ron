@@ -1,16 +1,16 @@
 // Barang langka EKO-11. Bonusnya [awal] dan hanya memakai efek §13.3. Paling banyak 16 jenis, satu bit
 // per jenis. Memegang dua tempat dengan barang yang sama tidak menggandakan bonusnya.
 [
-    (id: "salt", age: 1, effects: [Gather(resource: Food, building: None, percent: 5)]),
-    (id: "pearl", age: 1, coastal: true, effects: [Gather(resource: Wealth, building: None, percent: 6)]),
-    (id: "obsidian", age: 1, effects: [Stat(stat: Attack, classes: [Inf, Acv], flat: 0, percent: 4)]),
-    (id: "jade", age: 1, effects: [Gather(resource: Knowledge, building: None, percent: 6)]),
-    (id: "tin", age: 2, effects: [Gather(resource: Mineral, building: None, percent: 5)]),
+    (id: "salt", age: 1, effects: [Gather(resource: Food, percent: 5)]),
+    (id: "pearl", age: 1, coastal: true, effects: [Gather(resource: Wealth, percent: 6)]),
+    (id: "obsidian", age: 1, effects: [Stat(stat: Attack, who: (classes: [Inf, Acv]), percent: 4)]),
+    (id: "jade", age: 1, effects: [Gather(resource: Knowledge, percent: 6)]),
+    (id: "tin", age: 2, effects: [Gather(resource: Mineral, percent: 5)]),
     (id: "silk", age: 2, effects: [TradeIncome(route: All, percent: 12)]),
     (id: "spice", age: 2, effects: [Time(of: Training, percent: -4)]),
     (id: "indigo", age: 2, effects: [MarketFee(percent: -15)]),
     (id: "tea", age: 3, effects: [Time(of: Research, percent: -5)]),
-    (id: "saltpeter", age: 4, effects: [Stat(stat: Attack, classes: [Rng, Sge], flat: 0, percent: 4)]),
-    (id: "rubber", age: 6, effects: [Stat(stat: Hp, classes: [Cav, Sge, Air], flat: 0, percent: 5)]),
-    (id: "uranium", age: 8, effects: [Gather(resource: Energy, building: None, percent: 10)]),
+    (id: "saltpeter", age: 4, effects: [Stat(stat: Attack, who: (classes: [Rng, Sge]), percent: 4)]),
+    (id: "rubber", age: 6, effects: [Stat(stat: Hp, who: (classes: [Cav, Sge, Air]), percent: 5)]),
+    (id: "uranium", age: 8, effects: [Gather(resource: Energy, percent: 10)]),
 ]

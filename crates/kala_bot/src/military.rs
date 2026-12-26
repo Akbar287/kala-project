@@ -464,14 +464,17 @@ impl Bot {
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
-    use kala_data::{PlayerCommand, Scenario};
+    use kala_data::{Lineup, PlayerCommand, Scenario};
     use kala_sim::World;
 
     /// Satu unit yang sudah sampai tidak boleh menggempur kota sendirian sementara sisanya diam di kejauhan.
     #[test]
     fn bot_2_calls_the_rest_of_the_army_to_the_siege() {
         let data = GameData::shipped();
-        let mut world = World::new(&data, &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [3, 10] });
+        let mut world = World::new(
+            &data,
+            &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [3, 10], nations: Lineup::GENERIC },
+        );
         let sword = data.unit_in_line(UnitClass::Inf, 3).unwrap();
         let city = world.city_center(1).unwrap();
         let near = world.spawn(sword, 0, city.0, city.1 + 6 * TILE).unwrap();

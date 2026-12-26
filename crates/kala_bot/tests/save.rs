@@ -2,7 +2,7 @@
 //! Simpan dan muat (`TEK-17`).
 
 use kala_bot::{Bot, Saved};
-use kala_data::{Command, GameData, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
+use kala_data::{Command, GameData, Lineup, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
 use kala_sim::World;
 
 struct Table {
@@ -13,7 +13,10 @@ struct Table {
 
 fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
     let data = GameData::shipped();
-    let world = World::new(&data, &Scenario::Match { seed, size: u8::from(players > 2), kind, players, ages });
+    let world = World::new(
+        &data,
+        &Scenario::Match { seed, size: u8::from(players > 2), kind, players, ages, nations: Lineup::GENERIC },
+    );
     let bots = (0..players).map(|player| (player, Bot::new(&data.bots, 0, seed, player))).collect();
     Table { saved: Saved { world, bots, next_seq: 7 }, content: fingerprint(&data.encode()), data }
 }

@@ -2,7 +2,7 @@
 
 export type Buffer = ArrayBuffer;
 
-export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
+export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
 export type PointMode = "smart" | "attack" | "build" | "rally" | "drop";
 
@@ -16,7 +16,11 @@ age: number,
 /**
  * Nomor jenis peta di `maps.ron`.
  */
-map_kind: number, players: number, };
+map_kind: number, players: number, 
+/**
+ * Bangsa tiap pemain, supaya paketnya bisa dimuat dulu (`TEK-19`).
+ */
+nations: Array<string>, };
 
 export type ReplayResult = { name: string, matches: boolean, final_hash: string, };
 
@@ -180,9 +184,13 @@ won: boolean,
  */
 time_left: number | null, };
 
-export type ToWorker = { "type": "start", data: Buffer, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, target: number, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
+export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, packs: Array<Buffer>, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, target: number, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 
-export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposits: Buffer, player: number, focus: [number, number], } | { "type": "snapshot", buffer: Buffer, tick_ms: number, } | { "type": "panel", panel: Panel, } | { "type": "alerts", alerts: Array<Alert>, } | { "type": "ghost", kind: number, x: number, y: number, 
+export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposits: Buffer, player: number, focus: [number, number], 
+/**
+ * Kode bangsa tiap pemain.
+ */
+nations: Array<string>, } | { "type": "snapshot", buffer: Buffer, tick_ms: number, } | { "type": "panel", panel: Panel, } | { "type": "alerts", alerts: Array<Alert>, } | { "type": "ghost", kind: number, x: number, y: number, 
 /**
  * Kunci teks alasannya kalau tidak boleh.
  */

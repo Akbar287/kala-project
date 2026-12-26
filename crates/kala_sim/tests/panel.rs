@@ -2,13 +2,15 @@
 //! Isi HUD dan arti klik di peta (`UI-1`, `UI-3`).
 
 use kala_data::{
-    BuildingKind, Command, EntityId, GameData, PlayerCommand, PointMode, Scenario, TILE, UnitClass, to_json,
+    BuildingKind, Command, EntityId, GameData, Lineup, PlayerCommand, PointMode, Scenario, TILE, UnitClass, to_json,
 };
 use kala_sim::World;
 
 fn start() -> World {
-    let mut world =
-        World::new(&GameData::shipped(), &Scenario::Match { seed: 6, size: 0, kind: 0, players: 2, ages: [1, 10] });
+    let mut world = World::new(
+        &GameData::shipped(),
+        &Scenario::Match { seed: 6, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+    );
     world.step();
     world
 }

@@ -2,7 +2,7 @@
 //! Bot di Kepulauan (`BOT-2`, `PETA-2`): melaut, menangkap ikan, dan mendarat di pulau lawan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, GameData, Scenario, UnitClass};
+use kala_data::{BuildingKind, Command, GameData, Lineup, Scenario, UnitClass};
 use kala_sim::{Ending, Survey, World};
 
 const MINUTE: u32 = 600;
@@ -10,7 +10,10 @@ const MINUTE: u32 = 600;
 fn islands(seed: u64) -> (World, Vec<Bot>) {
     let data = GameData::shipped();
     let kind = data.map_kinds.iter().position(|kind| kind.id == "islands").unwrap() as u8;
-    let world = World::new(&data, &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10] });
+    let world = World::new(
+        &data,
+        &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+    );
     let bots = (0..2).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     (world, bots)
 }

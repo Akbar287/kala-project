@@ -752,4 +752,13 @@
         (form: Box, at: (0.38, 1.52, -1.1), size: (0.7, 0.62, 0.04), paint: "red"),
         (form: Round, at: (0.38, 1.83, -1.06), size: (0.34, 0.04, 0.34), turn: (90.0, 0.0, 0.0), sides: 8, paint: "gold"),
     ]),
+    // Pengganti untuk bangsa yang modelnya belum dimuat. Landmark sungguhan ada di resep tiap bangsa.
+    (id: "landmark", timeless: true, shapes: [
+        (form: Box, at: (0.0, 0.0, 0.0), size: (4.6, 0.3, 4.6), taper: 0.96, paint: "stone-dark"),
+        (form: Box, at: (0.0, 0.3, 0.0), size: (3.7, 0.4, 3.7), taper: 0.95, paint: "stone"),
+        (form: Box, at: (0.0, 0.7, 0.0), size: (2.8, 0.4, 2.8), taper: 0.95, paint: "stone-light"),
+        (form: Box, at: (0.0, 1.1, 0.0), size: (1.0, 3.2, 1.0), taper: 0.6, paint: "stone-light"),
+        (form: Box, at: (0.0, 4.3, 0.0), size: (0.62, 0.5, 0.62), taper: 0.04, paint: "gold"),
+        (form: Box, at: (0.0, 0.72, 1.72), size: (1.4, 0.5, 0.1), paint: "team"),
+    ]),
 ]

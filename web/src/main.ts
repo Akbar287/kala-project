@@ -30,13 +30,14 @@ function setting(name: string, fallback: number, max: number): number {
 
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
-/** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `?watch`, `?crowd=1000`, `?battle=1600`,
+/** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `&nations=IDN,MNG`, `?watch`, `?crowd=1000`, `?battle=1600`,
  * dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
 function setupFromQuery(): Setup | undefined {
   const seed = setting('seed', 2026, 2 ** 31);
   const players = setting('players', 2, 8);
   const ages: [number, number] = [setting('from', 1, LAST_AGE), setting('to', LAST_AGE, LAST_AGE)];
-  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, level: 0, ages };
+  const nations = (query.get('nations') ?? '').split(',');
+  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, level: 0, ages, nations };
   if (query.has('play')) return { type: 'match', ...match };
   if (query.has('watch')) return { type: 'watch', ...match };
   const map_size = setting('map', 256, 256);
@@ -201,7 +202,8 @@ class App {
   }
 
   private playChoice({ rivals, map, kind, ages }: Choice): void {
-    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages });
+    const nations: string[] = [];
+    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages, nations });
   }
 
   private clear(): void {
@@ -218,7 +220,7 @@ class App {
   }
 
   private resume(save: SaveFile): Promise<void> {
-    return this.launch({ file: save.bytes }, undefined, save.info.map_kind);
+    return this.launch({ file: save.bytes, nations: save.info.nations }, undefined, save.info.map_kind);
   }
 
   private async launch(beginning: Beginning, setup: Setup | undefined, kind: number | undefined): Promise<void> {
@@ -280,7 +282,7 @@ class App {
     void listSaves(this.assets.data).then((saves) => turn === this.turn && this.menu.showSaves(saves));
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
     const setup: Setup = {
-      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE],
+      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations: [],
     };
     this.open({ setup, skip: BACKDROP_START }, 1)
       .then((session) => {

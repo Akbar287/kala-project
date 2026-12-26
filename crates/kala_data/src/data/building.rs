@@ -1,5 +1,5 @@
 use super::unit::yes;
-use super::{Cost, DataError, Deposit, Heal, Hold, Resource, Terrain, UnitClass, in_range, invalid};
+use super::{Boon, Cost, DataError, Deposit, Heal, Hold, Resource, Terrain, UnitClass, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Menulis enum beserta daftar dan kunci teksnya dari satu tabel, supaya tidak ada yang tertinggal.
@@ -67,6 +67,7 @@ building_kinds! {
     RareGood => "rare-good",
     Ruins => "ruins",
     Camp => "mercenary-camp",
+    Landmark => "landmark",
 }
 
 impl BuildingKind {
@@ -259,6 +260,15 @@ pub struct BuildingDef {
     /// Rute dagang yang bisa berpangkal di sini (`EKO-10`).
     #[serde(default)]
     pub routes: u8,
+    /// Radius suplai yang menghentikan atrisi, petak (`EKO-18`).
+    #[serde(default)]
+    pub supply: i32,
+    /// Pekerjaan yang dikerjakan sekaligus. 0 berarti satu.
+    #[serde(default)]
+    pub lanes: u8,
+    /// Kekuatan bangunan ini sendiri.
+    #[serde(default)]
+    pub traits: Vec<Boon>,
     /// `false` untuk bangunan yang tidak bisa didirikan pemain di versi ini.
     #[serde(default = "yes")]
     pub offered: bool,

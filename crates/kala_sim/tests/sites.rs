@@ -2,13 +2,16 @@
 //! Letak kota netral, barang langka, reruntuhan, dan kubu bayaran di semua jenis peta
 //! (`EKO-11`, `EKO-12`, `EKO-15`, `EKO-21`, `PETA-4`).
 
-use kala_data::{BuildingKind, EntityId, GameData, MapSize, Scenario, TILE};
+use kala_data::{BuildingKind, EntityId, GameData, Lineup, MapSize, Scenario, TILE};
 use kala_sim::World;
 
 const SIZES: [(u8, u8); 3] = [(0, 2), (1, 4), (2, 8)];
 
 fn start(kind: u8, seed: u64, size: u8, players: u8) -> World {
-    World::new(&GameData::shipped(), &Scenario::Match { seed, size, kind, players, ages: [1, 10] })
+    World::new(
+        &GameData::shipped(),
+        &Scenario::Match { seed, size, kind, players, ages: [1, 10], nations: Lineup::GENERIC },
+    )
 }
 
 fn sites(world: &World, kind: BuildingKind) -> Vec<EntityId> {

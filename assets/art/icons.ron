@@ -529,4 +529,41 @@
         (form: Ball, at: (0.18, 0.3, 0.02), size: (0.32, 0.28, 0.3), sides: 7, paint: "gold"),
         (form: Ball, at: (0.0, 0.36, -0.1), size: (0.28, 0.3, 0.28), sides: 7, paint: "silk"),
     ]),
+    // Kemampuan tokoh (BGS-8): panji dan panah ke atas, teropong, pelita, palu dan bata, dan burung perdamaian.
+    (id: "ability-rally", shapes: [
+        (form: Round, at: (-0.36, 0.0, 0.0), size: (0.08, 1.2, 0.08), sides: 6, paint: "wood-light"),
+        (form: Box, at: (-0.02, 0.7, 0.0), size: (0.62, 0.42, 0.05), paint: "team"),
+        (form: Box, at: (0.26, 0.04, 0.1), size: (0.16, 0.4, 0.08), paint: "gold"),
+        (form: Round, at: (0.26, 0.42, 0.1), size: (0.46, 0.34, 0.12), sides: 4, taper: 0.0, paint: "gold"),
+    ]),
+    (id: "ability-survey", shapes: [
+        (form: Round, at: (-0.42, 0.1, 0.0), size: (0.24, 0.5, 0.24), turn: (0.0, 0.0, -58.0), taper: 1.15, sides: 9, paint: "leather-dark"),
+        (form: Round, at: (-0.02, 0.35, 0.0), size: (0.32, 0.46, 0.32), turn: (0.0, 0.0, -58.0), taper: 1.15, sides: 9, paint: "bronze"),
+        (form: Round, at: (0.36, 0.59, 0.0), size: (0.42, 0.12, 0.42), turn: (0.0, 0.0, -58.0), sides: 9, paint: "gold"),
+        (form: Round, at: (0.44, 0.64, 0.0), size: (0.34, 0.06, 0.34), turn: (0.0, 0.0, -58.0), sides: 9, paint: "glow"),
+    ]),
+    (id: "ability-insight", shapes: [
+        (form: Round, at: (0.0, 0.0, 0.0), size: (0.6, 0.1, 0.6), sides: 9, paint: "bronze-dark"),
+        (form: Round, at: (0.0, 0.1, 0.0), size: (0.14, 0.2, 0.14), sides: 7, paint: "bronze"),
+        (form: Ball, at: (0.0, 0.24, 0.0), size: (0.8, 0.36, 0.5), sides: 9, paint: "bronze"),
+        (form: Round, at: (0.42, 0.44, 0.0), size: (0.22, 0.2, 0.2), sides: 7, paint: "bronze"),
+        (form: Round, at: (0.44, 0.62, 0.0), size: (0.26, 0.5, 0.2), sides: 6, taper: 0.05, paint: "fire"),
+        (form: Round, at: (0.44, 0.62, 0.05), size: (0.14, 0.3, 0.14), sides: 6, taper: 0.05, paint: "fire-light"),
+    ]),
+    (id: "ability-restore", shapes: [
+        (form: Box, at: (-0.24, 0.0, 0.0), size: (0.46, 0.24, 0.3), paint: "tile"),
+        (form: Box, at: (0.26, 0.0, 0.0), size: (0.46, 0.24, 0.3), paint: "tile"),
+        (form: Box, at: (0.0, 0.27, 0.0), size: (0.46, 0.24, 0.3), paint: "tile"),
+        (form: Round, at: (0.06, 0.3, 0.22), size: (0.09, 0.8, 0.09), turn: (0.0, 0.0, -28.0), sides: 6, paint: "wood-light"),
+        (form: Box, at: (0.4, 0.86, 0.22), size: (0.5, 0.24, 0.22), turn: (0.0, 0.0, -28.0), paint: "iron"),
+    ]),
+    (id: "ability-truce", shapes: [
+        (form: Ball, at: (0.0, 0.3, 0.0), size: (0.66, 0.34, 0.3), turn: (0.0, 0.0, 18.0), sides: 9, paint: "white"),
+        (form: Ball, at: (0.34, 0.56, 0.0), size: (0.26, 0.24, 0.24), sides: 8, paint: "white"),
+        (form: Round, at: (0.46, 0.64, 0.0), size: (0.08, 0.14, 0.08), turn: (0.0, 0.0, -90.0), sides: 5, taper: 0.1, paint: "gold"),
+        (form: Box, at: (-0.02, 0.5, 0.1), size: (0.34, 0.6, 0.05), turn: (0.0, 0.0, 34.0), taper: 0.35, paint: "white"),
+        (form: Box, at: (-0.42, 0.2, 0.0), size: (0.3, 0.3, 0.05), turn: (0.0, 0.0, 66.0), taper: 0.5, paint: "white"),
+        (form: Box, at: (0.52, 0.42, 0.08), size: (0.05, 0.3, 0.03), turn: (0.0, 0.0, -30.0), paint: "leaf-dark"),
+        (form: Ball, at: (0.6, 0.38, 0.08), size: (0.2, 0.1, 0.06), sides: 6, paint: "leaf"),
+    ]),
 ]

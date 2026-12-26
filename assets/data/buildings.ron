@@ -46,4 +46,8 @@
     (kind: RareGood, age: 1, cost: (), size: 2, hp: 100, build_seconds: 1, sight: 1, offered: false),
     (kind: Ruins, age: 1, cost: (), size: 2, hp: 100, build_seconds: 1, sight: 1, offered: false),
     (kind: Camp, age: 1, cost: (), size: 3, hp: 100, build_seconds: 1, sight: 1, offered: false),
+    // Landmark BGS-7: bentuk, nama, dan zamannya milik tiap bangsa, harganya dikali pengganda biaya zaman.
+    // Tidak bisa dihancurkan (EKO-20), jadi HP-nya hanya dipakai selama dibangun. size, hp, dan
+    // build_seconds [awal].
+    (kind: Landmark, age: 1, menu: Economy, cost: (wealth: 800), size: 5, hp: 4000, armor: 5, build_seconds: 150, sight: 12, territory: 3, offered: false),
 ]

@@ -28,6 +28,7 @@
     veteran_kills: (5, 15, 30), // TMP-5
     veteran_percent: 5, // TMP-5
     stat_bonus_max: 60, // TMP-1
+    cost_cut_max: 40, // TMP-1
     extra_builder_percent: 60, // [awal]
     repair_per_mille: 5, // [awal]
     queue_limit: 10, // [awal]
@@ -57,4 +58,62 @@
     ],
     // EKO-21. Zaman dan harga dari spesifikasi, sisanya [awal].
     hire: (age: 3, percent: 150, stock: 6, refill_seconds: 20, classes: [Inf, Acv, Rng, Cav]),
+    // BGS-6. Sifat bawaan tiap kelas. Kapal khas memuat 10 unit atau berdagang; hasil dagangnya [awal].
+    natives: (
+        edge: (hp: 12, attack: 12, cost: 10),
+        hold: (capacity: 10, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ]),
+        trades: 100,
+        traits: [
+            (Inf, [(effect: DamageTaken(percent: -10), when: Ranks(count: 5, tiles: 3))]),
+            (Acv, [(effect: Stat(stat: Attack, percent: 15), when: Against((classes: [Cav])))]),
+            (Rng, [(effect: Stat(stat: Range, flat: 1000))]),
+            (Cav, [(effect: FirstStrike(percent: 25))]),
+            (Sge, [(effect: Stat(stat: Attack, percent: 20), when: AgainstBuildings)]),
+            (Sup, [(effect: Heal(of: Units(()), per_10k: 50), when: OutOfCombat, reach: 6)]),
+        ],
+    ),
+    // BGS-8 dan TMP-6. Harga setara empat unit kelasnya, HP, serangan, dan lama latihnya [awal].
+    heroes: (
+        limit: 2,
+        return_seconds: 120,
+        edge: (hp: 300, attack: 150, cost: 300, time: 100),
+        at: [TownCenter, Fortress],
+        roles: [
+            (role: Commander, class: Inf, wait: 90, ability: Rally(percent: 20, tiles: 8, seconds: 10), passive: [
+                (effect: Stat(stat: Attack, percent: 10), reach: 8),
+            ]),
+            (role: Explorer, class: Sup, wait: 60, ability: Survey(tiles: 12, seconds: 10), passive: [
+                (effect: Stat(stat: Sight, percent: 50)),
+                (effect: Stat(stat: Speed, percent: 20)),
+            ]),
+            (role: Scholar, class: Sup, wait: 180, ability: Insight(seconds: 30), passive: [
+                (effect: Time(of: Research, percent: -10), when: Inside([University])),
+            ]),
+            (role: Builder, class: Sup, wait: 120, ability: Restore(percent: 25, tiles: 6), passive: [
+                (effect: Time(of: Buildings([]), percent: -25), reach: 8),
+            ]),
+            (role: Diplomat, class: Sup, wait: 240, ability: Truce(tiles: 8, seconds: 15), passive: [
+                (effect: Influence(percent: 25), when: Near([TownCenter], 8)),
+                (effect: TradeIncome(route: All, percent: 10), when: Near([TownCenter], 8)),
+            ]),
+        ],
+    ),
+    // BGS-7. Wilayah +3 petak ada di buildings.ron.
+    landmark: (power_percent: 25, city_percent: 5),
+    // BGS-9.
+    heirlooms: [
+        (Economy, [(effect: FlatIncome(resource: Wealth, workers: 2))]),
+        (Food, [(effect: FlatIncome(resource: Food, workers: 2))]),
+        (Military, [
+            (effect: Cost(of: Units((kin: [Native])), percent: -8)),
+            (effect: Stat(stat: Hp, who: (kin: [Native]), percent: 5)),
+        ]),
+        (Science, [(effect: FlatIncome(resource: Knowledge, workers: 1), when: AgeRange(3, 10))]),
+        (Culture, [(effect: Border(flat: 1)), (effect: Influence(percent: 10))]),
+        (Technology, [
+            (effect: Time(of: Research, percent: -5)),
+            (effect: Gather(resource: Energy, percent: 5), when: AgeRange(7, 10)),
+        ]),
+    ],
+    militia: (hp_percent: 60, seconds: 60), // TMP-11
 )

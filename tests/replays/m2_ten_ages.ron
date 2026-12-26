@@ -1,6 +1,6 @@
 (
     name: "m2_ten_ages",
-    scenario: Match(seed:2010,size:0,kind:2,players:2,ages:(1,10)),
+    scenario: Match(seed:2010,size:0,kind:2,players:2,ages:(1,10),nations:(("","","","","","","",""))),
     ticks: 39400,
     commands: [
         (tick:1,player:0,seq:1,command:Train(building:524288,unit:0)),

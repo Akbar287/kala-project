@@ -5,7 +5,7 @@ mod common;
 
 use common::{Game, WORKER};
 use kala_data::{
-    BuildingKind, Command, Cost, Deposit, EntityId, GameData, Resource, Scenario, TILE, Terrain, UnitClass,
+    BuildingKind, Command, Cost, Deposit, EntityId, GameData, Lineup, Resource, Scenario, TILE, Terrain, UnitClass,
 };
 use kala_sim::{Map, World};
 
@@ -426,7 +426,7 @@ fn eko_5_real_match_opening_is_playable() {
         let mut game = Game {
             world: World::new(
                 &GameData::shipped(),
-                &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [1, 10] },
+                &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
             ),
             seq: 0,
         };

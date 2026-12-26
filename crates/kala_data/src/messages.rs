@@ -17,10 +17,10 @@ pub struct Buffer;
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum Setup {
     /// Lawan bot. `size` dan `kind` adalah nomor di `maps.ron`, `level` di `bots.ron`, dan `ages` zaman
-    /// awal dan akhirnya (`ZMN-5`).
-    Match { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2] },
+    /// awal dan akhirnya (`ZMN-5`). `nations` kode bangsa tiap pemain, dan yang kosong berarti bangsa umum.
+    Match { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String> },
     /// Bot memainkan semua pihak, termasuk pemain ini.
-    Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2] },
+    Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String> },
     /// Kerumunan untuk mengukur laju gambar.
     Crowd { seed: u32, map_size: u16, units: u32 },
     /// Pertempuran besar untuk mengukur laju gambar. `combined` menambah kapal dan pesawat.
@@ -105,8 +105,10 @@ pub enum SaveTo {
 pub enum ToWorker {
     /// `speed` lebih dari 1 mempercepat jam untuk pengujian. Aturan permainannya tidak berubah.
     /// `skip` adalah jumlah tick yang dijalankan sebelum gambar pertama.
+    /// `packs` adalah paket semua bangsa yang ikut bermain (`TEK-19`).
     Start {
         data: Buffer,
+        packs: Vec<Buffer>,
         setup: Setup,
         speed: u8,
         skip: u32,
@@ -114,6 +116,7 @@ pub enum ToWorker {
     /// Melanjutkan simpanan (`TEK-17`).
     Resume {
         data: Buffer,
+        packs: Vec<Buffer>,
         file: Buffer,
         speed: u8,
     },
@@ -169,6 +172,8 @@ pub enum FromWorker {
         deposits: Buffer,
         player: u8,
         focus: [i32; 2],
+        /// Kode bangsa tiap pemain.
+        nations: Vec<String>,
     },
     Snapshot {
         buffer: Buffer,

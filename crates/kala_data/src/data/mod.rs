@@ -1,19 +1,26 @@
 //! Semua angka permainan. Ditulis dalam RON, divalidasi, lalu dikemas ke biner (§13).
 
+mod boon;
 mod building;
 mod map;
+mod nation;
 mod rules;
 mod unit;
 
+pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Route, RuleId, Stat, What, When, Who};
 pub use building::{
     Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Satellite,
     Source,
 };
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
+pub use nation::{
+    Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LandmarkDef, LandmarkRules,
+    Level, Lineup, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit, REFERENCE_YEAR,
+    Region, Role, RoleDef, SEATS, Status, Style,
+};
 pub use rules::{
-    AgeDef, AttritionRules, BotLevel, Category, Cost, Effect, Find, FocusRules, GoodDef, HireRules, LateStart,
-    MarketRules, PactRules, PolicyRules, RailRules, Resource, Route, Rules, ScoreRules, Stat, TechDef, TimeOf,
-    TownRules, TradeRules,
+    AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,
+    PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
 };
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 
@@ -38,6 +45,12 @@ pub struct GameData {
     pub map_kinds: Vec<MapKind>,
     pub rules: Rules,
     pub bots: Vec<BotLevel>,
+    pub kits: Vec<KitDef>,
+    /// Bangsa yang dimuat, urut menurut kodenya. Di data satu laga, urut menurut pemainnya
+    /// (`GameData::joined`).
+    pub nations: Vec<NationDef>,
+    /// Semua bangsa yang bisa dipilih, juga yang paketnya belum dimuat.
+    pub roster: Vec<NationCard>,
 }
 
 #[derive(Debug, Error)]
@@ -163,6 +176,8 @@ impl GameData {
         for tech in &self.techs {
             tech.validate(self)?;
         }
+        self.rules.validate_boons(self)?;
+        unique("kit", self.kits.iter().map(|kit| &kit.id))?;
         in_range("rare_goods.ron", "jumlah barang langka", self.goods.len() as i32, 1, 16)?;
         self.goods.iter().try_for_each(|good| good.validate(self))?;
         for (what, missing) in [
@@ -180,7 +195,10 @@ impl GameData {
         if self.unit_in_line(UnitClass::Civ, 1).is_none() || self.unit_in_line(UnitClass::Sup, 1).is_none() {
             return invalid("units.ron", "pekerja dan pengintai harus tersedia di zaman 1");
         }
-        Ok(())
+        self.nations.iter().try_for_each(|nation| nation.validate(self))?;
+        // `BGS-4`: setiap item khas dimiliki tepat satu bangsa.
+        unique("bangsa", self.nations.iter().map(|nation| nation.code))?;
+        unique("item khas", self.nations.iter().flat_map(|nation| nation.items().map(|item| item.id)))
     }
 
     #[must_use]
@@ -210,11 +228,13 @@ impl GameData {
 #[derive(Debug, Clone)]
 pub struct Sources {
     texts: Vec<(&'static str, String)>,
+    /// Nama dan isi tiap file bangsa.
+    nations: Vec<(String, String)>,
 }
 
 #[cfg(feature = "tooling")]
 impl Sources {
-    pub const FILES: [&'static str; 10] = [
+    pub const FILES: [&'static str; 11] = [
         "units.ron",
         "matrix.ron",
         "ages.ron",
@@ -225,11 +245,29 @@ impl Sources {
         "maps.ron",
         "rules.ron",
         "bots.ron",
+        "kits.ron",
     ];
 
-    /// Membaca semua file lewat fungsi yang diberikan.
+    /// Membaca semua file umum lewat fungsi yang diberikan.
     pub fn read<E>(mut load: impl FnMut(&str) -> Result<String, E>) -> Result<Self, E> {
-        Ok(Self { texts: Self::FILES.into_iter().map(|file| Ok((file, load(file)?))).collect::<Result<_, E>>()? })
+        let texts = Self::FILES.into_iter().map(|file| Ok((file, load(file)?))).collect::<Result<_, E>>()?;
+        Ok(Self { texts, nations: Vec::new() })
+    }
+
+    /// Menambah file bangsa: kodenya dan isinya.
+    #[must_use]
+    pub fn with_nation(mut self, code: &str, text: impl Into<String>) -> Self {
+        self.nations.retain(|(known, _)| known != code);
+        self.nations.push((code.into(), text.into()));
+        self.nations.sort();
+        self
+    }
+
+    /// Mengganti isi satu file bangsa, untuk menguji data yang salah.
+    #[must_use]
+    pub fn with_changed_nation(self, code: &str, change: impl FnOnce(&str) -> String) -> Self {
+        let text = self.nations.iter().find(|(known, _)| known == code).map(|(_, text)| change(text));
+        self.with_nation(code, text.unwrap_or_default())
     }
 
     /// Mengganti isi satu file, untuk menguji data yang salah.
@@ -271,6 +309,8 @@ impl Sources {
         let ages: Ages = self.parse("ages.ron")?;
         let ground: Ground = self.parse("terrain.ron")?;
         let maps: Maps = self.parse("maps.ron")?;
+        let nations = self.nations()?;
+        let roster = nations.iter().map(NationDef::card).collect();
         let data = GameData {
             classes: units.classes,
             units: units.units,
@@ -286,9 +326,21 @@ impl Sources {
             map_kinds: maps.kinds,
             rules: self.parse("rules.ron")?,
             bots: self.parse("bots.ron")?,
+            kits: self.parse("kits.ron")?,
+            nations,
+            roster,
         };
         data.validate()?;
         Ok(data)
+    }
+
+    fn nations(&self) -> Result<Vec<NationDef>, DataError> {
+        let read = |(code, text): &(String, String)| {
+            let wrong = |problem: String| DataError::Invalid { item: format!("nations/{code}.ron"), problem };
+            let nation: NationDef = ron::from_str(text).map_err(|error| wrong(error.to_string()))?;
+            if nation.code.as_str() == code { Ok(nation) } else { Err(wrong(format!("berisi bangsa {}", nation.code))) }
+        };
+        self.nations.iter().map(read).collect()
     }
 }
 
@@ -306,6 +358,19 @@ impl GameData {
 
 #[cfg(feature = "tooling")]
 impl Sources {
+    /// Menambah semua file bangsa di satu folder. Folder yang belum ada berarti belum ada bangsa.
+    pub fn with_folder(mut self, folder: &std::path::Path) -> std::io::Result<Self> {
+        let Ok(files) = std::fs::read_dir(folder) else { return Ok(self) };
+        for file in files {
+            let path = file?.path();
+            if path.extension().is_some_and(|extension| extension == "ron") {
+                let code = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+                self = self.with_nation(&code, std::fs::read_to_string(&path)?);
+            }
+        }
+        Ok(self)
+    }
+
     #[must_use]
     pub fn shipped() -> Self {
         let text = |file: &str| -> Result<String, std::convert::Infallible> {
@@ -319,13 +384,16 @@ impl Sources {
                 "terrain.ron" => include_str!("../../../../assets/data/terrain.ron"),
                 "maps.ron" => include_str!("../../../../assets/data/maps.ron"),
                 "rules.ron" => include_str!("../../../../assets/data/rules.ron"),
+                "kits.ron" => include_str!("../../../../assets/data/kits.ron"),
                 _ => include_str!("../../../../assets/data/bots.ron"),
             }
             .into())
         };
-        match Self::read(text) {
+        let sources = match Self::read(text) {
             Ok(sources) => sources,
             Err(never) => match never {},
-        }
+        };
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/data/nations");
+        sources.with_folder(&folder).expect("folder bangsa di repo harus terbaca")
     }
 }

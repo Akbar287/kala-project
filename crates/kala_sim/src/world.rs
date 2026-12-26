@@ -10,8 +10,8 @@ use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, EntityId, GameData, Missile, Pact, PlayerCommand, Resource, Scenario, TICKS_PER_SECOND, TILE,
-    Terrain, Travel, UnitClass, UnitDef,
+    BuildingKind, Code, EntityId, GameData, Lineup, Missile, Pact, PlayerCommand, Resource, Scenario, TICKS_PER_SECOND,
+    TILE, Terrain, Travel, UnitClass, UnitDef,
 };
 use serde::{Deserialize, Serialize};
 
@@ -138,6 +138,8 @@ pub struct World {
     pub(crate) rng: Pcg32,
     pub(crate) map: Map,
     pub(crate) tables: Tables,
+    /// Bangsa tiap pemain. Menentukan isi `tables`.
+    pub(crate) lineup: Lineup,
     /// Semua pemain, lalu pihak netral di urutan terakhir.
     pub(crate) players: Vec<Player>,
     /// Hubungan tiap pasangan pemain (`EKO-13`).
@@ -194,8 +196,8 @@ impl World {
             Scenario::Combined { seed, map_size, units, players } => {
                 Self::battle(data, seed, map_size, units, players, true)
             }
-            Scenario::Match { seed, size, kind, players, ages } => {
-                Self::start_match(data, seed, size, kind, players, ages)
+            Scenario::Match { seed, size, kind, players, ages, nations } => {
+                Self::start_match(data, seed, size, kind, players, ages, &nations)
             }
         };
         world.census();
@@ -283,17 +285,30 @@ impl World {
         }
     }
 
-    /// Dunia kosong di peta ini, tanpa kabut dan tanpa pemenang.
+    /// Dunia kosong di peta ini, tanpa kabut dan tanpa pemenang. Semua pemainnya bangsa umum.
     #[must_use]
-    pub fn with_map(data: &GameData, seed: u64, mut map: Map, players: u8) -> Self {
-        let tables = Tables::new(data);
+    pub fn with_map(data: &GameData, seed: u64, map: Map, players: u8) -> Self {
+        Self::with_nations(data, seed, map, players, &Lineup::GENERIC)
+    }
+
+    /// Dunia kosong dengan bangsa tiap pemain (`TEK-19`).
+    #[must_use]
+    pub fn with_nations(data: &GameData, seed: u64, mut map: Map, players: u8, lineup: &Lineup) -> Self {
+        let tables = Tables::new(data.joined(lineup));
         map.refresh_regions();
         let flow = Self::flows(&map);
         let seats = usize::from(players);
         let mut world = Self {
             tick: 0,
             rng: Pcg32::new(seed, 1),
-            players: vec![Player::new(&tables); seats + 1],
+            // Pihak netral di urutan terakhir selalu bangsa umum.
+            players: (0..=seats)
+                .map(|seat| {
+                    let code = lineup.0.get(seat).filter(|_| seat < seats).copied().unwrap_or_default();
+                    Player::new(&tables, tables.data.nation_index(code))
+                })
+                .collect(),
+            lineup: *lineup,
             bonds: vec![Bond::default(); seats * seats],
             foes: Vec::new(),
             anger: vec![0; seats],
@@ -455,6 +470,12 @@ impl World {
     #[must_use]
     pub const fn player_count(&self) -> u8 {
         self.players.len() as u8 - 1
+    }
+
+    /// Bangsa tiap pemain.
+    #[must_use]
+    pub fn nations(&self) -> &[Code] {
+        &self.lineup.0[..usize::from(self.player_count())]
     }
 
     #[must_use]

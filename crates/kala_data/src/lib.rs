@@ -19,11 +19,14 @@ pub use art::{
 };
 pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{
-    AgeDef, Airdrop, AttritionRules, Beside, BotLevel, BuildingAttack, BuildingDef, BuildingKind, Category, CityBoost,
-    Cluster, Cost, Cover, DataError, Deposit, DepositDef, Effect, FieldBoost, Find, FocusRules, GameData, GoodDef,
-    Heal, HireRules, Hold, LandUse, LateStart, MapKind, MapSize, MarketRules, Matrix, Menu, Missile, Multipliers,
-    Neutral, PactRules, PolicyRules, RailRules, Relief, Resource, Route, Rules, Satellite, ScoreRules, Source, Stat,
-    TechDef, Terrain, TerrainDef, TimeOf, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats,
+    Ability, AgeDef, Airdrop, AttritionRules, Beside, Boon, BotLevel, BuildingAttack, BuildingDef, BuildingKind,
+    Category, CityBoost, Cluster, Code, Cost, Cover, DataError, Deposit, DepositDef, Edge, Effect, FieldBoost, Find,
+    FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules,
+    Hold, Item, Kin, KitDef, Knack, LandUse, LandmarkDef, LandmarkRules, LateStart, Level, Lineup, MapKind, MapSize,
+    MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard, NationDef, NativeBuilding, NativeRules,
+    NativeUnit, Neutral, PactRules, PolicyRules, REFERENCE_YEAR, RailRules, Region, Relief, Resource, Role, RoleDef,
+    Route, RuleId, Rules, SEATS, Satellite, ScoreRules, Source, Stat, Status, Style, TechDef, Terrain, TerrainDef,
+    TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
 };
 pub use json::{JsonError, to_json};
 pub use messages::{

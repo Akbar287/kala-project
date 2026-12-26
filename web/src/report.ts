@@ -1,6 +1,7 @@
 // Mode ukur `?report=<nama>`. Hanya dimuat di server pengembang, tidak ikut ke rilis.
 // `&seconds=<n>` memendekkan pengukuran untuk percobaan. Angka resmi memakai 20 detik.
 import type { App } from './main';
+import wholeUrl from './generated/pkg/whole.bin?url';
 import type { Session } from './session';
 
 const MEASURE_MS = Number(new URLSearchParams(location.search).get('seconds') ?? 20) * 1000;
@@ -86,8 +87,10 @@ export async function report(app: App, label: string): Promise<void> {
   session.onTick = undefined;
   const movedHash = client.state_hash();
 
-  const replays = await Promise.all(Object.values(replayUrls).map(async (url) => (await fetch(url)).arrayBuffer()));
-  const replayResults = await session.verifyReplays(replays);
+  const load = async (url: string): Promise<ArrayBuffer> => (await fetch(url)).arrayBuffer();
+  const [whole, ...replays] = await Promise.all([wholeUrl, ...Object.values(replayUrls)].map(load));
+  if (!whole) throw new Error('data replay tidak ada');
+  const replayResults = await session.verifyReplays(whole, replays);
   const backend = client.backend();
   const result = {
     label,

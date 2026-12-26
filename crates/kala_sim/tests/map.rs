@@ -1,13 +1,16 @@
 #![allow(clippy::unwrap_used)]
 //! Peta §8.1 dan medan §4.4.
 
-use kala_data::{Command, Deposit, GameData, PlayerCommand, Resource, Scenario, TILE, Terrain};
+use kala_data::{Command, Deposit, GameData, Lineup, PlayerCommand, Resource, Scenario, TILE, Terrain};
 use kala_sim::{Map, World};
 
 const INF: u8 = 6;
 
 fn start(seed: u64, size: u8, players: u8) -> World {
-    World::new(&GameData::shipped(), &Scenario::Match { seed, size, kind: 0, players, ages: [1, 10] })
+    World::new(
+        &GameData::shipped(),
+        &Scenario::Match { seed, size, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC },
+    )
 }
 
 /// Posisi Balai Kota tiap pemain, dalam petak.

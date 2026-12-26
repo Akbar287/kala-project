@@ -2,7 +2,7 @@
 
 use crate::shell::{self, Result, root};
 use crate::{assets, matches, wasm};
-use kala_data::{Command, EntityId, GameData, PlayerCommand, Replay, Scenario, TILE};
+use kala_data::{Command, EntityId, GameData, Lineup, PlayerCommand, Replay, Scenario, TILE};
 use kala_sim::{World, run_replay};
 
 const FULL: [u8; 2] = [1, GameData::AGES];
@@ -43,7 +43,7 @@ fn in_wasm(replays: &[Replay]) -> Result<String> {
     let pkg = root().join("web/src/generated/pkg");
     let files = replays.iter().map(|replay| pkg.join("replays").join(format!("{}.bin", replay.name)));
     let mut node = shell::program("node");
-    node.arg("web/scripts/det.mjs").arg(module).arg(pkg.join("core.bin")).args(files);
+    node.arg("web/scripts/det.mjs").arg(module).arg(pkg.join("whole.bin")).args(files);
     shell::capture(&mut node)
 }
 
@@ -116,13 +116,22 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
 
     // Laga bot memuat ekonomi, bangunan, riset, kabut, dan pertempuran sekaligus. Perintah botnya ikut
     // direkam, jadi replay ini tetap sah walaupun botnya kelak berubah.
-    let duel = Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: FULL };
-    let four = Scenario::Match { seed: 2, size: 1, kind: 0, players: 4, ages: FULL };
-    let late = Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, GameData::AGES] };
+    let duel = Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: FULL, nations: Lineup::GENERIC };
+    let four = Scenario::Match { seed: 2, size: 1, kind: 0, players: 4, ages: FULL, nations: Lineup::GENERIC };
+    let late =
+        Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, GameData::AGES], nations: Lineup::GENERIC };
     let kind = |id: &str| data.map_kinds.iter().position(|kind| kind.id == id).expect("jenis peta ada") as u8;
-    let sea = Scenario::Match { seed: 5, size: 0, kind: kind("islands"), players: 2, ages: FULL };
+    let sea =
+        Scenario::Match { seed: 5, size: 0, kind: kind("islands"), players: 2, ages: FULL, nations: Lineup::GENERIC };
     // Dipilih karena kedua pemainnya sampai zaman 10.
-    let whole = Scenario::Match { seed: 2010, size: 0, kind: kind("great-river"), players: 2, ages: FULL };
+    let whole = Scenario::Match {
+        seed: 2010,
+        size: 0,
+        kind: kind("great-river"),
+        players: 2,
+        ages: FULL,
+        nations: Lineup::GENERIC,
+    };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 

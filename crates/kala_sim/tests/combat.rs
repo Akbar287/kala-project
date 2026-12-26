@@ -46,8 +46,8 @@ fn tmp_3_air_duels_have_the_intended_winner_in_every_age() {
 
 mod field {
     use kala_data::{
-        BuildingKind, Command, Cost, EntityId, Formation, GameData, PlayerCommand, Resource, Scenario, Snapshot,
-        Stance, TILE, Terrain, event,
+        BuildingKind, Command, Cost, EntityId, Formation, GameData, Lineup, PlayerCommand, Resource, Scenario,
+        Snapshot, Stance, TILE, Terrain, event,
     };
     use kala_sim::{Event, Map, World};
 
@@ -284,7 +284,10 @@ mod field {
     #[test]
     fn peta_5_resigning_ends_the_match() {
         let data = GameData::shipped();
-        let mut world = World::new(&data, &Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: [1, 10] });
+        let mut world = World::new(
+            &data,
+            &Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+        );
         world.queue(PlayerCommand { tick: 5, player: 0, seq: 0, command: Command::Resign });
         (0..5).for_each(|_| world.step());
         assert_eq!(world.winner(), Some(1));
@@ -300,7 +303,10 @@ mod field {
     #[test]
     fn bot_1_fog_hides_what_the_player_cannot_see() {
         let data = GameData::shipped();
-        let mut world = World::new(&data, &Scenario::Match { seed: 4, size: 0, kind: 0, players: 2, ages: [1, 10] });
+        let mut world = World::new(
+            &data,
+            &Scenario::Match { seed: 4, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+        );
         (0..4).for_each(|_| world.step());
         let read = |world: &World, viewer| {
             let mut bytes = Vec::new();

@@ -8,6 +8,7 @@ const MESSAGES: &str = "web/src/generated/messages.ts";
 
 pub fn game_data() -> Result<GameData> {
     let sources = Sources::read(|file| shell::read(&format!("assets/data/{file}")))?;
+    let sources = sources.with_folder(&root().join("assets/data/nations"))?;
     sources.build().map_err(|error| format!("assets/data/{error}").into())
 }
 
@@ -66,7 +67,13 @@ pub fn write_generated() -> Result {
 
 /// Hanya data biner, yang tidak disimpan di Git.
 pub fn write_generated_binaries() -> Result {
-    shell::write(&format!("{GENERATED}/pkg/core.bin"), &game_data()?.encode())?;
+    let data = game_data()?;
+    shell::write(&format!("{GENERATED}/pkg/core.bin"), &data.core().encode())?;
+    for nation in &data.nations {
+        shell::write(&format!("{GENERATED}/pkg/nations/{}.bin", nation.code), &nation.encode())?;
+    }
+    // Hanya untuk memutar replay emas. Tidak ikut ke rilis.
+    shell::write(&format!("{GENERATED}/pkg/whole.bin"), &data.encode())?;
     shell::write(&format!("{GENERATED}/pkg/art.bin"), &art_pack()?.encode())?;
     for replay in golden_replays()? {
         shell::write(&format!("{GENERATED}/pkg/replays/{}.bin", replay.name), &replay.encode())?;

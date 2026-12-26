@@ -310,6 +310,7 @@ dependencies = [
 name = "kala_client"
 version = "0.1.0"
 dependencies = [
+ "js-sys",
  "kala_data",
  "kala_render",
  "wasm-bindgen",

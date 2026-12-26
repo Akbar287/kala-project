@@ -12,6 +12,8 @@ pub(crate) const BASE_PRICE: i32 = 10_000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Player {
+    /// Tempat bangsanya di data laga, atau `None` untuk bangsa umum.
+    pub(crate) nation: Option<u8>,
     pub(crate) stock: [i64; Resource::COUNT],
     /// Pemasukan per menit sebelum dan sesudah batas niaga, untuk ditampilkan.
     pub(crate) raw_income: [i32; Resource::COUNT],
@@ -38,8 +40,9 @@ pub struct Player {
 }
 
 impl Player {
-    pub(crate) fn new(tables: &Tables) -> Self {
+    pub(crate) fn new(tables: &Tables, nation: Option<u8>) -> Self {
         Self {
+            nation,
             stock: [0; Resource::COUNT],
             raw_income: [0; Resource::COUNT],
             income: [0; Resource::COUNT],

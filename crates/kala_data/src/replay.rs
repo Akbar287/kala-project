@@ -1,4 +1,4 @@
-use crate::{DataError, PlayerCommand};
+use crate::{DataError, Lineup, PlayerCommand};
 use serde::{Deserialize, Serialize};
 
 /// Pengaturan awal satu pertandingan. Bersama log perintah, ini cukup untuk mengulang semuanya.
@@ -9,8 +9,8 @@ pub enum Scenario {
     /// Pasukan semua pemain bertemu di tengah. Untuk mengukur beban tempur.
     Battle { seed: u64, map_size: u16, units: u32, players: u8 },
     /// Pertandingan sungguhan. `size` dan `kind` adalah nomor di `maps.ron`, `ages` zaman awal dan
-    /// zaman akhirnya (`ZMN-5`).
-    Match { seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2] },
+    /// zaman akhirnya (`ZMN-5`). `nations` adalah bangsa tiap pemain (`TEK-19`).
+    Match { seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2], nations: Lineup },
     /// Seperti `Battle`, ditambah armada di danau tengah dan pesawat. Tujuh dari sepuluh unit di darat.
     Combined { seed: u64, map_size: u16, units: u32, players: u8 },
 }

@@ -3,12 +3,20 @@
 use crate::World;
 use crate::fog::Fog;
 use crate::generate::{Layout, generate};
-use kala_data::{BuildingKind, GameData, UnitClass};
+use kala_data::{BuildingKind, GameData, Lineup, UnitClass};
 
 impl World {
-    pub(crate) fn start_match(data: &GameData, seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2]) -> Self {
+    pub(crate) fn start_match(
+        data: &GameData,
+        seed: u64,
+        size: u8,
+        kind: u8,
+        players: u8,
+        ages: [u8; 2],
+        lineup: &Lineup,
+    ) -> Self {
         let Layout { map, starts, sites } = generate(data, seed, size.into(), kind.into(), players);
-        let mut world = Self::with_map(data, seed, map, starts.len() as u8);
+        let mut world = Self::with_nations(data, seed, map, starts.len() as u8, lineup);
         world.contest = true;
         world.map_kind = kind.min(data.map_kinds.len() as u8 - 1);
         // Rentang yang aneh dirapikan, bukan ditolak (`ZMN-5`).

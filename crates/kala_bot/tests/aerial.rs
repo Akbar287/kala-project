@@ -2,14 +2,19 @@
 //! Bot dan pesawat (`BOT-2`, `TMP-3`): membuat, memakai, dan melawan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, GameData, PlayerCommand, Resource, Scenario, Stance, TILE, Travel, UnitClass};
+use kala_data::{
+    BuildingKind, Command, GameData, Lineup, PlayerCommand, Resource, Scenario, Stance, TILE, Travel, UnitClass,
+};
 use kala_sim::{Survey, World};
 
 const MINUTE: u32 = 600;
 
 fn modern(seed: u64, bots: &[u8]) -> (World, Vec<(u8, Bot)>) {
     let data = GameData::shipped();
-    let world = World::new(&data, &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [8, 10] });
+    let world = World::new(
+        &data,
+        &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [8, 10], nations: Lineup::GENERIC },
+    );
     let bots = bots.iter().map(|player| (*player, Bot::new(&data.bots, 0, seed, *player))).collect();
     (world, bots)
 }

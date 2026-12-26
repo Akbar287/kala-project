@@ -1,7 +1,8 @@
 //! Titik masuk Wasm di main thread: kamera, pilihan, dan renderer.
 #![cfg(target_arch = "wasm32")]
 
-use kala_data::{ArtPack, GameData, TILE, fingerprint, read_save, to_json};
+use js_sys::Uint8Array;
+use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, TILE, fingerprint, read_save, to_json};
 use kala_render::{Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
@@ -81,15 +82,23 @@ pub struct Client {
 #[wasm_bindgen]
 impl Client {
     #[wasm_bindgen(constructor)]
+    #[expect(clippy::too_many_arguments, reason = "isi pesan peta dari worker, satu per satu")]
     pub fn new(
         data: &[u8],
+        packs: Vec<Uint8Array>,
+        nations: Vec<String>,
         art: &Art,
         size: u16,
         terrain: &[u8],
         deposits: &[u8],
         player: u8,
     ) -> Result<Client, JsError> {
-        let looks = Looks::new(&GameData::decode(data)?, &art.0).ok_or(JsError::new("paket seni tidak cocok"))?;
+        let mut data = GameData::decode(data)?;
+        packs.iter().try_for_each(|pack| data.enlist(&pack.to_vec()))?;
+        // Nomor unit di snapshot mengikuti susunan yang sama seperti di simulasi (`TEK-19`).
+        let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
+        let looks =
+            Looks::new(&data.joined(&Lineup::new(&nations)), &art.0).ok_or(JsError::new("paket seni tidak cocok"))?;
         let ground = Ground::new(&looks, size, terrain, deposits);
         Ok(Self {
             camera: Camera::new(size),
@@ -274,6 +283,18 @@ pub fn save_info(data: &[u8], file: &[u8]) -> Result<String, JsError> {
 pub fn kind_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     let data = GameData::decode(data)?;
     Ok(data.map_kinds.iter().map(|kind| format!("{}:{}", kind.id, u8::from(kind.is_overseas()))).collect())
+}
+
+/// Bangsa yang bisa dipilih (`BGS-2`): kode, kit, wilayah, tingkat, lalu gaya mainnya, dipisah titik dua.
+#[wasm_bindgen]
+pub fn nation_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
+    let data = GameData::decode(data)?;
+    let line = |card: &NationCard| {
+        let region = data.kits.iter().find(|kit| kit.id == card.kit).map_or("", |kit| kit.region.id());
+        let styles: Vec<&str> = card.styles.iter().map(|style| style.id()).collect();
+        format!("{}:{}:{region}:{:?}:{}", card.code, card.kit, card.level, styles.join(","))
+    };
+    Ok(data.roster.iter().map(line).collect())
 }
 
 /// Pilihan ukuran peta (`PETA-1`): nama, sisi, dan jumlah pemain, dipisah titik dua.

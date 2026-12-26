@@ -4,7 +4,7 @@ use crate::assets;
 use crate::matches::TEMPO;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
-use kala_data::{GameData, Resource, Scenario, TICKS_PER_SECOND};
+use kala_data::{GameData, Lineup, Resource, Scenario, TICKS_PER_SECOND};
 use kala_sim::{Event, World};
 
 const MINUTE: u32 = 60 * TICKS_PER_SECOND;
@@ -68,7 +68,14 @@ pub fn measure(args: &[&str]) -> Result {
 }
 
 fn play(data: &GameData, level: usize, seed: u64, verbose: bool) -> Vec<Entered> {
-    let scenario = Scenario::Match { seed, size: 0, kind: 0, players: PLAYERS, ages: [1, GameData::AGES] };
+    let scenario = Scenario::Match {
+        seed,
+        size: 0,
+        kind: 0,
+        players: PLAYERS,
+        ages: [1, GameData::AGES],
+        nations: Lineup::GENERIC,
+    };
     let mut world = World::new(data, &scenario);
     let mut bots: Vec<Bot> = (0..PLAYERS).map(|player| Bot::new(&data.bots, level, seed, player)).collect();
     let mut entered = vec![[None; TEMPO.len()]; PLAYERS.into()];

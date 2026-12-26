@@ -3,7 +3,7 @@
 use crate::assets;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Checkpoint, GameData, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
+use kala_data::{BuildingKind, Checkpoint, Code, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -22,6 +22,8 @@ struct Options {
     ages: [u8; 2],
     /// Jenis peta (`PETA-2`) menurut namanya di `maps.ron`.
     kind: String,
+    /// Bangsa tiap pemain, menurut kode ISO.
+    nations: Vec<String>,
     verbose: bool,
 }
 
@@ -57,6 +59,7 @@ fn parse(args: &[&str]) -> Result<Options> {
         seed: 1,
         ages: [1, GameData::AGES],
         kind: "continent".into(),
+        nations: Vec::new(),
         verbose: false,
     };
     let mut rest = args.iter();
@@ -76,11 +79,38 @@ fn parse(args: &[&str]) -> Result<Options> {
                 let (first, last) = value.split_once('-').ok_or("--ages ditulis seperti 4-8")?;
                 options.ages = [first.parse()?, last.parse()?];
             }
-            "--p1" | "--p2" => return Err("bangsa baru ada di M3. Sekarang semua pihak memakai bangsa umum".into()),
+            flag if seat(flag).is_some() => {
+                let seat = seat(flag).unwrap_or_default();
+                options.nations.resize(options.nations.len().max(seat + 1), String::new());
+                options.nations[seat] = (*value).into();
+            }
             _ => return Err(format!("opsi tidak dikenal: {flag}").into()),
         }
     }
     Ok(options)
+}
+
+/// `--p1` sampai `--p8` memilih bangsa pemain itu.
+fn seat(flag: &str) -> Option<usize> {
+    let number: usize = flag.strip_prefix("--p")?.parse().ok()?;
+    (1..=kala_data::SEATS).contains(&number).then(|| number - 1)
+}
+
+/// Susunan bangsa satu laga. `random` memilih bangsa lain menurut seed-nya.
+fn lineup(data: &GameData, wanted: &[String], seed: u64) -> Result<Lineup> {
+    let named: Vec<&str> = wanted.iter().map(String::as_str).collect();
+    let free: Vec<Code> =
+        data.nations.iter().map(|it| it.code).filter(|code| !named.contains(&code.as_str())).collect();
+    let pick = |(seat, name): (usize, &String)| -> Result<Code> {
+        if name == "random" {
+            let turn = (seed as usize).wrapping_mul(7).wrapping_add(seat);
+            return free.get(turn % free.len().max(1)).copied().ok_or("tidak ada bangsa lain".into());
+        }
+        let code = Code::new(name).filter(|code| code.is_generic() || data.nation(*code).is_some());
+        code.ok_or_else(|| format!("bangsa {name:?} belum punya data di assets/data/nations/").into())
+    };
+    let codes = wanted.iter().enumerate().map(pick).collect::<Result<Vec<_>>>()?;
+    Ok(Lineup::new(&codes))
 }
 
 pub fn play_all(args: &[&str]) -> Result {
@@ -89,6 +119,7 @@ pub fn play_all(args: &[&str]) -> Result {
     let known: Vec<&str> = data.map_kinds.iter().map(|kind| kind.id.as_str()).collect();
     let kind = known.iter().position(|kind| *kind == options.kind);
     let kind = kind.ok_or_else(|| format!("jenis peta {:?} tidak ada, pilih dari {known:?}", options.kind))? as u8;
+    lineup(&data, &options.nations, 0)?;
     let next = AtomicU64::new(0);
     let started = Instant::now();
     let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
@@ -111,7 +142,9 @@ pub fn play_all(args: &[&str]) -> Result {
 }
 
 fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
-    let scenario = Scenario::Match { seed, size: options.size, kind, players: options.players, ages: options.ages };
+    let nations = lineup(data, &options.nations, seed).expect("susunannya sudah diperiksa");
+    let Options { size, players, ages, .. } = *options;
+    let scenario = Scenario::Match { seed, size, kind, players, ages, nations };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
@@ -177,7 +210,8 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
     println!("  selesai dengan pemenang: {} dari {}, {by_score} lewat skor", finished.len(), outcomes.len());
     for player in 0..options.players {
         let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();
-        println!("  pemain {} menang {wins} kali", player + 1);
+        let nation = options.nations.get(usize::from(player)).map_or("umum", String::as_str);
+        println!("  pemain {} ({nation}) menang {wins} kali", player + 1);
     }
     let mut lengths: Vec<u32> = finished.iter().map(|outcome| outcome.ticks).collect();
     lengths.sort_unstable();

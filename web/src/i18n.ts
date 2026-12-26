@@ -1,20 +1,30 @@
 // Teks antarmuka (`UI-5`, `KEP-10`). Tidak ada teks langsung di kode.
 import { FluentBundle, FluentResource } from '@fluent/bundle';
 import enNames from '../../assets/i18n/en/names.ftl?raw';
+import enNations from '../../assets/i18n/en/nations.ftl?raw';
 import enUi from '../../assets/i18n/en/ui.ftl?raw';
 import idNames from '../../assets/i18n/id/names.ftl?raw';
+import idNations from '../../assets/i18n/id/nations.ftl?raw';
 import idUi from '../../assets/i18n/id/ui.ftl?raw';
 
 export type Language = 'id' | 'en';
 type Values = Record<string, string | number>;
 
 const STORAGE_KEY = 'kala.language';
-const bundles: Record<Language, FluentBundle> = { id: bundle('id', idUi, idNames), en: bundle('en', enUi, enNames) };
+const bundles: Record<Language, FluentBundle> = {
+  id: bundle('id', idUi, idNames, idNations),
+  en: bundle('en', enUi, enNames, enNations),
+};
 
 function bundle(language: Language, ...sources: string[]): FluentBundle {
   const result = new FluentBundle(language, { useIsolating: false });
   for (const source of sources) result.addResource(new FluentResource(source));
   return result;
+}
+
+/** Menambah teks yang dimuat belakangan, misalnya milik satu bangsa. */
+export function addTexts(language: Language, source: string): void {
+  bundles[language].addResource(new FluentResource(source));
 }
 
 function isLanguage(value: string | null | undefined): value is Language {

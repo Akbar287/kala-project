@@ -21,8 +21,9 @@ function variables(source, key) {
 }
 
 test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
-  const files = readdirSync(new URL('id/', folder));
-  assert.deepEqual(files, readdirSync(new URL('en/', folder)));
+  const list = (language) => readdirSync(new URL(`${language}/`, folder), { recursive: true }).filter((file) => file.endsWith('.ftl')).sort();
+  const files = list('id');
+  assert.deepEqual(files, list('en'));
   assert.ok(files.length > 0);
   for (const file of files) {
     const [id, en] = ['id', 'en'].map((language) => messages(language, file));
