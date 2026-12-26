@@ -6,7 +6,7 @@
     level: A,
     styles: [Industry, Science],
     bonuses: [
-        (effect: Grant(units: [("worker", 3)]), when: OnAgeUp(0)),
+        (effect: Grant(units: [("worker", 1)]), when: OnAgeUp(0)),
         (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15)),
     ],
     extras: [

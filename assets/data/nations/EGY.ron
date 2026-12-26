@@ -117,7 +117,7 @@
         ),
         (
             id: "egy_aleksandria", replaces: University, ages: (3, 3), single: true, recipe: "egy_aleksandria",
-            traits: [(effect: Gather(resource: Knowledge, building: Some(University), percent: 20))],
+            traits: [(effect: Gather(resource: Knowledge, building: Some(University), percent: 10))],
             status: Draft, sources: [
                 "https://www.open.edu/openlearn/history-the-arts/library-alexandria/content-section-2.1",
                 "https://www.nationalgeographic.com/history/article/who-burned-library-of-alexandria-egypt",

@@ -5,11 +5,11 @@
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
-| **M3 Sistem bangsa** | Bagian A selesai di cabang `m3/bangsa`. Menunggu penilaian pemilik proyek sebelum Bagian B |
+| **M3 Sistem bangsa** | Semua tahap selesai di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia. Menunggu keputusan dan penilaian pemilik proyek |
 
 ## M3 Sistem bangsa
 
-Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk dinilai pemilik setelah Indonesia lawan Mongolia bisa dimainkan. Bagian B baru dimulai setelah itu.
+Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) disetujui pemilik setelah Indonesia lawan Mongolia bisa dimainkan, lalu Bagian B dikerjakan sampai selesai.
 
 | Tahap | Isi | Status |
 |---|---|---|
@@ -21,6 +21,86 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | 6 | Bot memakai kekhasan bangsa, lalu diukur (`BOT-4`, `UJI-2`, `UJI-6`) | Selesai. Bagian A disetujui pemilik |
 | 7 | Enam perbaikan sejarah yang disetujui (`BGS-11`, `12`, `13`) | Selesai |
 | 8 | Jepang, Mesir, Italia, Meksiko, Mali, Amerika Serikat, masing-masing dengan kitnya. `AutoRoads`, `LakeFarm`, rampasan karavan (`BGS-3`, `6`, `17`, `19`, `EKO-10`, `ZAI-4`) | Selesai |
+| 9 | Tunisia dan Niger, hanya lewat data, serta rangka gajah dan unta (`BGS-4`, `SENI-4`) | Selesai. Kedua commit-nya tidak memuat satu pun file `.rs` atau `.ts` |
+| 10 | Keseimbangan, Kepulauan empat pemain, dan anggaran (`UJI-8`, `BGS-20`) | Diukur dan disetel. Lima dari delapan bangsa ada di 45–55% |
+
+### Hasil ukur setelah tahap 10
+
+Diukur 27 Desember 2026 dengan bot Mudah, zaman 1 sampai 10, dua pemain di peta kecil. Tiap pasangan bangsa bertemu di Benua, Kepulauan, dan Stepa, dan tiap peta dimainkan dua kali dengan tempat awal yang ditukar. Peta untuk mengukur berbeda dari peta yang dipakai menyetel.
+
+| Bangsa | Sebelum disetel, 168 laga | Ukuran akhir, 630 laga | Benua | Kepulauan | Stepa |
+|---|---|---|---|---|---|
+| Mali | 73% | 54,5% | 44% | 78% | 42% |
+| Indonesia | 38% | 52,1% | 52% | 47% | 56% |
+| Mesir | 40,5% | 51,1% | 52% | 54% | 47% |
+| Amerika Serikat | 72% | 47,6% | 52% | 42% | 50% |
+| Jepang | 43% | 46,5% | 41% | 55% | 44% |
+| **Italia** | 56,5% | **59,7%** | 59% | 60% | 60% |
+| **Meksiko** | 46% | **44,8%** | 48% | 34% | 52% |
+| **Mongolia** | 31% | **43,8%** | 52% | 30% | 50% |
+
+Ketelitiannya sekitar ±4 poin, dan ±7 poin untuk angka per jenis peta.
+
+**`UJI-8` belum lolos untuk tiga bangsa.** Lima bangsa ada di 45–55%. Meksiko dan Mongolia sedikit di bawah batas, sedangkan Italia jelas di atasnya. Penyetelan dihentikan setelah dua putaran yang gagal di peta baru dan dua pencarian penyebab:
+
+| Yang dicoba | Hasil |
+|---|---|
+| Jalan, bangunan pertama, dan Condottieri Italia dilemahkan | 50,9% di 336 laga penyetelan, tetapi 59,7% di 630 laga peta baru. Yang pertama ternyata kebetulan |
+| Universitas Italia +3%, Akuaduk 9 petak, ladang danau Meksiko +25%, gaya Kavaleri dengan satu Kandang dan kebijakan Ilmu | 630 laga di peta baru lagi: Italia 62,9%, Meksiko 43,0%, Mongolia 42,9%. Tidak menolong, jadi semuanya dikembalikan |
+| Tokoh dilemahkan atau dimahalkan, karena Italia punya Komandan paling awal | Tanpa Caesar pun Italia menang 48% atas kembarannya, 168 laga. Bukan ini penyebabnya |
+| Gaya bot diadu pada bangsa tanpa kekuatan apa pun, 336 laga per gaya | Industri 51%, Kavaleri 51%, Bertahan 48%, Bahari 48%, Dagang 45%, Ilmu 58%. Bukan penyebab Italia kuat |
+
+Kekuatan Italia tampaknya jumlah dari banyak kelebihan kecil di awal laga, dan tidak ada satu angka yang terbukti menentukan. Dua pilihan untuk pemilik proyek:
+
+1. **Dibiarkan sampai bot lebih pandai di M5** dan ada penilaian pemain sungguhan. Ini yang disarankan, karena bot jarang memakai kekuatan utama Meksiko (ladang danau) dan Mongolia (kota berpindah, sekitar sekali per laga).
+2. **Salah satu kekuatan Italia dibuang,** misalnya bonus universitas atau bangunan pertama. Itu mengubah Lampiran A, jadi perlu persetujuan.
+
+**Ketimpangan menurut peta.** Mali menang 78% di Kepulauan, sedangkan Mongolia 30% dan Meksiko 34%. Sebagian wajar, karena Mongolia bangsa kavaleri dan Mali punya armada sungai dan dagang. Rata-ratanya masuk target, tetapi pemain akan merasakannya kalau memilih peta itu.
+
+**Penyebab ketimpangan yang ditemukan.** Sebagian besar bukan soal angka, melainkan bot:
+
+| Temuan | Akibat | Perbaikan |
+|---|---|---|
+| Saat keadaan aman, bot mengusir semua isi bangunan, termasuk Cendekia dan pekerja pabrik, lalu memasukkannya lagi | Bot Amerika Serikat menghabiskan sekitar 200 perintah tiap enam menit dan menang 20% saja di Kepulauan | Yang bekerja di dalam dibiarkan |
+| Bot tidak pernah membangun Waduk | Subak, Nilometer, dan Akuaduk tidak terpakai | Didirikan kalau menolong paling sedikit tiga ladang |
+| Bot tidak pernah mengirim lima pembangun | Gotong royong Indonesia tidak terpakai | Jumlah pembangun mengikuti syarat kekuatan bangsanya |
+| Landmark dibeli sejak 24 pekerja | Bangsa yang landmark-nya di Zaman 2 dan 3 tertinggal | Menunggu 44 pekerja |
+| Gaya Dagang memakai kebijakan Militer | Lebih lemah daripada kebijakan Ilmu | Kebijakan Ilmu |
+
+**Angka yang berbeda dari spesifikasi.** `BGS-20` mengizinkan penyetelan lewat angka. Tabel `BGS-9` dan Lampiran A dan B di `specification.md` **belum diubah** dan menunggu keputusan pemilik.
+
+| Hal | Spesifikasi | Sekarang | Alasan |
+|---|---|---|---|
+| Objek khas ekonomi | Kekayaan 2 pekerja sejak awal | 1 pekerja sejak Zaman 5 | Menang 61% sampai 73% atas kembarannya yang tanpa objek itu |
+| Objek khas pangan | Pangan 2 pekerja sejak awal | 2 pekerja sejak Zaman 3 | 67% sampai 69% |
+| Objek khas ilmu | Pengetahuan 1 pekerja sejak Zaman 3 | sejak Zaman 5 | 56% sampai 69% |
+| Objek khas teknologi | Riset 5% lebih cepat | 10% | Yang 5% tidak terasa |
+| Italia, jalan | Unit 20% lebih cepat di jalan | 10%, dan jalan dalam kota 4 petak | 71% |
+| Italia, bangunan pertama | 10% lebih murah | 5% | 70% |
+| Italia, Condottieri | Seharga kelasnya | 240 Kekayaan | Langsung datang tanpa dilatih |
+| Amerika Serikat, naik zaman | 3 pekerja gratis | 1 | 88%. Yang 2 masih membuatnya menang 58% sampai 65% |
+| Mali, tambang emas | +25% Kekayaan | +10% | 65% |
+| Mali, Pasar Djenné | Biaya tukar 10% | 15% | 65% |
+| Indonesia, gotong royong | 15% lebih cepat | 25% | Terlalu lemah |
+| Indonesia, Subak | +15% pangan | +25% | Terlalu lemah |
+| Mongolia, kavaleri | Dilatih 20% lebih cepat | 30% | Terlalu lemah |
+| Mesir, Perpustakaan Aleksandria | +20% Pengetahuan | +10% | Sedikit terlalu kuat |
+
+Bonus tempur, misalnya HP atau kecepatan serang infanteri, hampir tidak mengubah kemenangan bot. Yang menentukan adalah ekonomi di lima zaman pertama. Manusia bisa merasakannya lain, jadi angka-angka ini perlu dinilai lagi setelah dimainkan.
+
+**Kepulauan dengan empat pemain.** Kayu dan Mineral ditambah kalau pemainnya empat atau lebih. Di peta sedang, 22 dari 28 laga (79%) masih diputus lewat skor di menit 75, sebelumnya 37 dari 40. Membaik sedikit, belum beres. Benua dengan empat pemain selesai semua sebelum menit 75, nilai tengah 54 menit.
+
+**Ladang danau Meksiko jarang terpakai.** Dari 20 laga, tidak ada satu pun yang punya tempat ladang danau di wilayah awal. Di menit 35 tempatnya 14 sampai 140 petak di Sungai Besar dan 4 sampai 36 di Benua, tetapi hampir tidak ada di Kepulauan.
+
+**Tunisia dan Niger (tingkat C).** Diadu dengan delapan bangsa di atas dan satu sama lain, 408 laga dua kali: Tunisia menang 40,5% dan Niger 27%. Tidak ada kekuatannya yang rusak. Kekuatan Niger baru terasa saat karavannya dirampok atau setelah punya Pembangkit Nuklir, padahal laga ditentukan di lima zaman pertama. **Untuk M7:** bangsa tingkat C yang kekuatannya baru terasa di akhir laga perlu satu kekuatan kecil di awal, atau `UJI-8` tidak akan lolos.
+
+| Bukti lain | Hasil |
+|---|---|
+| `det` | 12 replay emas, native dan Wasm sama. `m3_idn_mng` direkam ulang karena angka bangsanya disetel. Yang baru `m3_eight_nations`: delapan bangsa sejak zaman 4, 15 menit |
+| `duel` dan `tempo` | Selisih terbesar 10 poin dan 7,7%, sama dengan M2, jadi bangsa umum tidak berubah |
+| `bench`, tick rata-rata | Paling berat 0,62 ms di native dan 2,8 ms di Wasm, target 4 ms. Tujuh bot 0,04 ms |
+| Ukuran setelah Brotli | Klien 859 KB, worker 399 KB, HUD 122 KB, aset inti 1.051 KB, paket satu bangsa dan kitnya paling besar 358 KB |
+| Perintah gambar, delapan bangsa sekaligus | Paling banyak 110 di WebGPU dan 113 di WebGL2, batas 300. Diukur di layar paling ramai: 88 bangunan dan 244 unit |
 
 ### Hasil ukur setelah tahap 6
 
@@ -90,6 +170,10 @@ Belum diuji: ponsel, Safari, Firefox, Edge, dan rasa bermain manusia.
 | Kota Ger | Balai Kota dan Peternakan dibongkar 20 detik, berjalan sebagai gerobak, lalu dipasang 20 detik, paling dekat 15 petak dari kota lain. Selama berjalan tidak punya wilayah. Bangunan yang ditinggal tetap bekerja, dan pemainnya kalah kalau gerobak kota terakhirnya hancur |
 | Kota berpindah, untuk bot | Dibawa pergi kalau HP-nya 75% ke bawah dan penyerangnya lebih dari dua kali penjaganya, atau kalau hutan dan tambang di sekitarnya hampir habis. Kota terakhir tidak pernah dibongkar bot |
 | Rupa bangunan | Mengikuti bangsa yang mendirikannya, walaupun sudah direbut. Warna dan benderanya milik pemilik sekarang |
+| Jalan Italia | Muncul sendiri 30 detik setelah kota jadi: 4 petak ke empat arah di dalam kota, dan satu jalan ke kota terdekat |
+| Ladang danau | Perairan dangkal yang luasnya paling banyak 4.000 petak dihitung danau. Yang lebih besar dihitung laut |
+| Landmark, untuk bot | Ditabung setelah punya 44 pekerja |
+| Waduk, untuk bot | Didirikan kalau menolong paling sedikit tiga ladang |
 | Bendera negara | Sejak zaman 8, dalam bingkai warna pemain supaya pemiliknya tetap terbaca. Bangsa umum tetap memakai panji pola |
 
 ### Rupa bangsa
@@ -240,7 +324,7 @@ Dicoba di Chrome tanpa jendela:
 - **Kepulauan dengan empat pemain.** 20 dari 24 laga diputus lewat skor di menit 75. Tiga cara sudah dicoba: kapal
   angkut diperbanyak, bot mengejar lawan terlemah, dan damai dimatikan. Para bot saling merebut kota bergiliran
   sampai Kayu dan Mineral di pulau habis. Pilihannya: deposit dan jarak pulau disetel khusus untuk empat pemain,
-  atau batas waktu skornya dipercepat di peta ini.
+  atau batas waktu skornya dipercepat di peta ini. Pilihan pertama dikerjakan di M3 tahap 10, hasilnya di sana.
 - **Zaman 10 jarang tercapai** kalau dua bot bertarung dari zaman 1 di Benua (3 dari 80 pemain). Di Kepulauan
   tercapai di sebagian besar laga (29 dari 80 pemain).
 - Bot belum memakai Rel, Parit, Insinyur, mobil suplai, Jembatan, Anjungan Lepas Pantai, pasukan payung, Kapal Induk,

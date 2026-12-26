@@ -25,6 +25,7 @@
         gather: (wealth: 25), carriers: 1,
         buildings: [(Market, 16, 1)],
         focus: [Farming, Trade],
+        policies: [(3, Science)],
     ),
     (
         style: Science,

@@ -104,7 +104,9 @@ fn bgs_19_only_friends_walk_faster_on_a_road() {
     };
     let normal = march(country(""), 0);
     let [own, foe, friend] = [0, 1, 2].map(|player| march(country(RULE), player));
-    assert!((82..=88).contains(&(own * 100 / normal)), "{own} dibanding {normal} tick");
+    // Di jalan lamanya 100 / (100 + bonus). Ujung-ujung perjalanannya tidak beraspal, jadi sedikit lebih lama.
+    let paved = 10_000 / (100 + kala_data::GameData::shipped().rules.roads.speed_percent.cast_unsigned());
+    assert!((paved - 1..=paved + 5).contains(&(own * 100 / normal)), "{own} dibanding {normal} tick");
     assert_eq!(own, friend, "sekutu ikut cepat");
     // Jalurnya boleh sedikit lebih lurus, karena semua pencari jalur lebih suka jalan.
     assert!(foe * 100 / normal >= 97, "{foe} dibanding {normal} tick: lawan tidak mendapat bonus");

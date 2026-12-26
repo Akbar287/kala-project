@@ -50,7 +50,7 @@ fn main() -> ExitCode {
         ["dev", ref flags @ ..] => dev(flags),
         ["check"] => check::run(),
         ["det"] => det::run(),
-        ["det", "--record"] => det::record(),
+        ["det", "--record", ref names @ ..] => det::record(names),
         ["duel"] => duel::run(),
         ["duel", "--search", seconds] => duel::search(seconds),
         ["duel", "--tune", age] => duel::tune(age),

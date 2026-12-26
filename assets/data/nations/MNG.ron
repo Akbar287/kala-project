@@ -6,7 +6,7 @@
     styles: [Cavalry],
     bonuses: [
         (effect: Rule(MovableCity)),
-        (effect: Time(of: Units((classes: [Cav])), percent: -20)),
+        (effect: Time(of: Units((classes: [Cav])), percent: -30)),
     ],
     extras: [
         // Peternakan ikut berpindah.

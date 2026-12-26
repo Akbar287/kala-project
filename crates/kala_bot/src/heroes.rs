@@ -12,8 +12,9 @@ const FOLLOWERS: i32 = 10;
 const CROWD: usize = 5;
 /// Bangunan di bawah sekian persen HP pantas dipulihkan.
 const WORN: i32 = 70;
-/// Pekerja minimal sebelum landmark didirikan.
-const LANDMARK_HANDS: i32 = 24;
+/// Pekerja minimal sebelum landmark didirikan. Harganya 800 Kekayaan: bot yang membelinya di Zaman 3
+/// tertinggal dari yang menunda sampai Zaman 5, dan menang 40% saja melawan dirinya sendiri.
+const LANDMARK_HANDS: i32 = 44;
 
 impl Bot {
     fn heroes(&self) -> impl Iterator<Item = &OwnUnit> {

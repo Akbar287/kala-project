@@ -10,7 +10,7 @@
     ],
     extras: [
         // Gotong royong.
-        (effect: Time(of: Buildings([]), percent: -15), when: Builders(5)),
+        (effect: Time(of: Buildings([]), percent: -25), when: Builders(5)),
         (effect: Stat(stat: Hp, percent: 5), when: HomeIsland),
     ],
     units: [
@@ -126,7 +126,7 @@
     buildings: [
         (
             id: "idn_subak", replaces: Reservoir, recipe: "idn_subak",
-            boost: Some((land: Farm, radius: 8, percent: 15)),
+            boost: Some((land: Farm, radius: 8, percent: 25)),
             status: Draft, sources: [
                 "https://news.mongabay.com/2024/08/in-bali-water-temple-priests-guide-a-sustainable-rice-production-system/",
                 "https://www.worldagroforestry.org/news/bali%E2%80%99s-world-heritage-rice-field-system-brink-collapse",

@@ -5,7 +5,7 @@
     level: A,
     styles: [Trade, Science],
     bonuses: [
-        (effect: Gather(resource: Wealth, building: Some(Mine), percent: 25)),
+        (effect: Gather(resource: Wealth, building: Some(Mine), percent: 10)),
         (effect: Cost(of: Buildings([University]), percent: -25)),
     ],
     extras: [
@@ -116,9 +116,9 @@
             ],
         ),
         (
-            // Biaya tukar 20% menjadi 10%.
+            // Biaya tukar 20% menjadi 15%.
             id: "mli_pasar_djenne", replaces: Market, recipe: "mli_pasar_djenne",
-            traits: [(effect: MarketFee(percent: -50))],
+            traits: [(effect: MarketFee(percent: -25))],
             status: Draft, sources: [
                 "https://assets.cambridge.org/97805210/12430/excerpt/9780521012430_excerpt.pdf",
                 "https://artsandculture.google.com/story/explore-the-djenn%C3%A9-market-the-mcubed-initiative/OgWxgjWJWsS5Kg?hl=en",

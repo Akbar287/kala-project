@@ -8,7 +8,7 @@
         (effect: Rule(AutoRoads)),
     ],
     extras: [
-        (effect: Cost(of: Buildings([]), percent: -10), when: First),
+        (effect: Cost(of: Buildings([]), percent: -5), when: First),
         (effect: Gather(resource: Knowledge, building: Some(University), percent: 5)),
     ],
     units: [
@@ -34,10 +34,10 @@
             ],
         ),
         (
-            // Dibayar dengan Kekayaan saja, sebesar harga kelasnya.
+            // Dibayar dengan Kekayaan saja. Lebih mahal dari harga kelasnya karena langsung datang.
             id: "ita_condottieri", class: Cav, ages: (5, 5),
             rig: "horse", parts: ["mount-horse", "saddle-ita-barda", "rider-ita-condottiero"],
-            tune: (price: Some((wealth: 140))), knack: (instant: true),
+            tune: (price: Some((wealth: 240))), knack: (instant: true),
             status: Draft, sources: [
                 "https://www.treccani.it/enciclopedia/capitani-di-ventura_(Enciclopedia-dei-ragazzi)/",
                 "https://www.treccani.it/enciclopedia/compagnia-di-ventura_(Dizionario-di-Storia)/",

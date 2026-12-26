@@ -106,18 +106,19 @@
     ),
     // BGS-7. Wilayah +3 petak ada di buildings.ron.
     landmark: (power_percent: 25, city_percent: 5),
-    // BGS-9.
+    // BGS-9, disetel supaya tiap kategori bernilai hampir sama (BGS-20). Yang berbeda dari spesifikasi
+    // dicatat di docs/progress.md.
     heirlooms: [
-        (Economy, [(effect: FlatIncome(resource: Wealth, workers: 2))]),
-        (Food, [(effect: FlatIncome(resource: Food, workers: 2))]),
+        (Economy, [(effect: FlatIncome(resource: Wealth, workers: 1), when: AgeRange(5, 10))]),
+        (Food, [(effect: FlatIncome(resource: Food, workers: 2), when: AgeRange(3, 10))]),
         (Military, [
             (effect: Cost(of: Units((kin: [Native])), percent: -8)),
             (effect: Stat(stat: Hp, who: (kin: [Native]), percent: 5)),
         ]),
-        (Science, [(effect: FlatIncome(resource: Knowledge, workers: 1), when: AgeRange(3, 10))]),
+        (Science, [(effect: FlatIncome(resource: Knowledge, workers: 1), when: AgeRange(5, 10))]),
         (Culture, [(effect: Border(flat: 1)), (effect: Influence(percent: 10))]),
         (Technology, [
-            (effect: Time(of: Research, percent: -5)),
+            (effect: Time(of: Research, percent: -10)),
             (effect: Gather(resource: Energy, percent: 5), when: AgeRange(7, 10)),
         ]),
     ],
@@ -127,5 +128,5 @@
     // LakeFarm §7.7. Air tawar berarti danau dan sungai: laut dalamnya jauh lebih luas dari sungai terbesar, [awal].
     lakes: (terrain: [Shallow], percent: 100, sea_cells: 4000),
     // AutoRoads §7.7. Jedanya dari spesifikasi, sisanya [awal].
-    roads: (delay_seconds: 30, street_tiles: 8, speed_percent: 20, joins: [TownCenter, Encampment]),
+    roads: (delay_seconds: 30, street_tiles: 4, speed_percent: 10, joins: [TownCenter, Encampment]),
 )

@@ -172,21 +172,27 @@ fn bgs_13_a_sacred_landmark_is_never_touched() {
 
 #[test]
 fn bgs_9_heirlooms_follow_their_category() {
-    let nation = |category: &str| {
+    let at_age = |category: &str, age: u8| {
         let mut game = Game::nation_with(|text| {
             text.replace("category: Military, age: 10", &format!("category: {category}, age: 2"))
         });
-        game.world.set_age(0, 3);
+        game.world.set_age(0, age);
         game.run(2);
         game
     };
-    let rate = nation("Culture").world.data().age(3).worker_rate;
-    let income = |category: &str, resource: Resource| nation(category).income(0, resource);
-    let base = income("Culture", Resource::Food);
-    assert_eq!(income("Food", Resource::Food) - base, 2 * rate);
-    let base = income("Culture", Resource::Wealth);
-    assert_eq!(income("Economy", Resource::Wealth) - base, 2 * rate);
-    assert_eq!(income("Science", Resource::Knowledge), rate);
+    let nation = |category: &str| at_age(category, 3);
+    // Hasil tambahannya dalam jumlah pekerja di zaman itu.
+    let hands = |category: &str, resource: Resource, age: u8| {
+        let income = |category: &str| {
+            let game = at_age(category, age);
+            (game.income(0, resource), game.world.data().age(age).worker_rate)
+        };
+        let ((more, rate), (base, _)) = (income(category), income("Culture"));
+        (more - base) / rate
+    };
+    assert_eq!([2, 3].map(|age| hands("Food", Resource::Food, age)), [0, 2]);
+    assert_eq!([4, 5].map(|age| hands("Economy", Resource::Wealth, age)), [0, 1]);
+    assert_eq!([4, 5].map(|age| hands("Science", Resource::Knowledge, age)), [0, 1]);
 
     let guard = |category: &str| {
         let mut game = nation(category);

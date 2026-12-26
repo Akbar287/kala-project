@@ -47,10 +47,14 @@ fn in_wasm(replays: &[Replay]) -> Result<String> {
     shell::capture(&mut node)
 }
 
-/// Mencatat ulang semua replay emas (`UJI-10`). Alasannya wajib ditulis di pesan commit.
-pub fn record() -> Result {
+/// Mencatat ulang replay emas yang disebut, atau semuanya (`UJI-10`). Alasannya wajib ditulis di pesan commit.
+pub fn record(names: &[&str]) -> Result {
     let data = assets::game_data()?;
-    for mut replay in scenarios(&data) {
+    let known = scenarios(&data);
+    if let Some(unknown) = names.iter().find(|name| !known.iter().any(|replay| replay.name == **name)) {
+        return Err(format!("replay {unknown:?} tidak ada").into());
+    }
+    for mut replay in known.into_iter().filter(|replay| names.is_empty() || names.contains(&replay.name.as_str())) {
         replay.checkpoints = run_replay(&data, &replay);
         let path = format!("tests/replays/{}.ron", replay.name);
         shell::write(&path, to_ron(&replay)?.as_bytes())?;
@@ -136,6 +140,9 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
     let code = |code: &str| Code::new(code).expect("kode bangsa sah");
     let nations = Lineup::new(&[code("IDN"), code("MNG")]);
     let national = Scenario::Match { seed: 3021, size: 0, kind: 0, players: 2, ages: FULL, nations };
+    // Delapan bangsa acuan sekaligus, sejak zaman tokoh dan unit khas mulai banyak.
+    let eight = Lineup::new(&["IDN", "MNG", "JPN", "EGY", "ITA", "MEX", "MLI", "USA"].map(code));
+    let crowded = Scenario::Match { seed: 8, size: 2, kind: 0, players: 8, ages: [4, GameData::AGES], nations: eight };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 
@@ -146,6 +153,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         matches::record(data, "m2_islands", sea, u32::MAX),
         matches::record(data, "m2_ten_ages", whole, u32::MAX),
         matches::record(data, "m3_idn_mng", national, u32::MAX),
+        matches::record(data, "m3_eight_nations", crowded, 9000),
         replay("m1_battle", battle, 1200, Vec::new()),
         replay("m2_combined", combined, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),
