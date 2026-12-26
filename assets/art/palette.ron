@@ -56,4 +56,6 @@
     ("jpn-kulit", 0xD8A880), ("jpn-urushi", 0x2E2A2E), ("jpn-uban", 0xB9B6B0), ("jpn-kesemek", 0x8E5A3A), ("jpn-nila", 0x33406B),
     ("jpn-plester", 0xF4F1E8), ("jpn-plester-tua", 0xD8D2C2), ("jpn-genteng", 0x6B737A), ("jpn-genteng-gelap", 0x4C5359), ("jpn-genteng-terang", 0xA3AAAF), ("jpn-sirap", 0x7A6A58),
     ("jpn-batu", 0x9C968A), ("jpn-batu-terang", 0xBDB7A9), ("jpn-lantai", 0xC79A66), ("jpn-pasir-besi", 0x3B3D42), ("jpn-merah", 0xBC002D),
+    // Gajah dan unta.
+    ("gajah", 0x857B70), ("gajah-dark", 0x6A6158), ("unta", 0xC9A06B), ("unta-dark", 0xA57E4E), ("unta-light", 0xDDBB88), ("ivory", 0xEFE6CF),
 ]
