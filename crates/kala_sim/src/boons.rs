@@ -103,21 +103,22 @@ impl World {
     pub(crate) fn refresh_gains(&mut self, player: usize) {
         let state = &self.players[player];
         let Some(nation) = state.nation.map(usize::from) else { return };
-        let (before, age) = (state.gains, state.age);
+        let (before, age, had) = (state.gains, state.age, state.landmark);
+        let landmark = self.landmark_of(player as u8).is_some_and(|row| self.is_awake(row));
         let mut gains = [0; POWERS];
         for (gain, power) in gains.iter_mut().zip(&self.tables.powers[nation]) {
             if power.age <= age {
                 *gain = self.gain(player as u8, &power.boon.when);
             }
         }
-        if gains == before {
+        if gains == before && landmark == had {
             return;
         }
-        self.players[player].gains = gains;
+        (self.players[player].gains, self.players[player].landmark) = (gains, landmark);
         self.rearm(player);
         let powers = self.tables.powers[nation].iter().enumerate();
         let mut borders = powers.filter(|(_, power)| matches!(power.boon.effect, Effect::Border { .. }));
-        if borders.any(|(index, _)| gains[index] != before[index]) {
+        if borders.any(|(index, _)| gains[index] != before[index] || landmark != had) {
             self.redraw_borders();
         }
     }
@@ -329,7 +330,7 @@ impl World {
     }
 
     /// Satu syarat tempat atau keadaan, dilihat dari unit ini. `lord` pemilik kekuatannya.
-    fn unit_meets(&self, row: usize, lord: u8, part: &When) -> bool {
+    pub(crate) fn unit_meets(&self, row: usize, lord: u8, part: &When) -> bool {
         let here = (self.units.x[row], self.units.y[row]);
         let Some(cell) = self.map.cell_at(here.0, here.1) else { return false };
         match part {
@@ -474,6 +475,9 @@ impl World {
                     _ => {}
                 }
             }
+        }
+        if self.units.spurred[row] > self.tick {
+            raises[Stat::Speed as usize].own.percent += i32::from(self.units.spur[row]);
         }
         let stats = self.tables.data.unit_stats(def).expect("validator menjamin setiap kelas punya stat");
         let up = |stat: Stat, base: i32| {
@@ -1041,8 +1045,12 @@ impl World {
     /// Zaman bangunan ini terbuka untuk pemain itu.
     #[must_use]
     pub fn opens_at(&self, player: u8, kind: BuildingKind) -> u8 {
-        let base = self.tables.building(kind).age;
         let perks = self.players[usize::from(player)].perks();
+        if kind == BuildingKind::Landmark {
+            let nation = perks.nation.map(|nation| &self.tables.data.nations[usize::from(nation)]);
+            return nation.map_or(u8::MAX, |nation| nation.landmark.age);
+        }
+        let base = self.tables.building(kind).age;
         let early = self.tables.powers_of(perks.nation).iter().filter_map(|power| match power.boon.effect {
             Effect::Unlock { building, age } if building == kind => Some(age),
             _ => None,

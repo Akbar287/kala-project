@@ -42,11 +42,13 @@ pub enum PointMode {
     Rally,
     /// Tempat mendarat pasukan payung (`TMP-10`).
     Drop,
+    /// Tempat kemampuan tokoh berlaku (`BGS-8`).
+    Cast,
 }
 
 impl PointMode {
     /// Urutan nomornya di pesan ke worker.
-    pub const ALL: [Self; 5] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop];
+    pub const ALL: [Self; 6] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast];
 }
 
 /// Mengapa sebuah bangunan tidak boleh berdiri di satu tempat (`EKO-16`).
@@ -329,6 +331,8 @@ pub struct Selection {
     /// Pemain yang mengumpulkan barang langka ini (`EKO-11`).
     pub holder: Option<u8>,
     pub queue: Vec<QueueItem>,
+    /// Objek khas yang ada di kota ini (`BGS-9`).
+    pub heirlooms: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

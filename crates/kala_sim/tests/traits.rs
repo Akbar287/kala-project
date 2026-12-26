@@ -88,7 +88,7 @@ fn bgs_6_veterans_of_an_old_age_join_the_line() {
     let unit = guard(&mut game, 24, 28);
     let name = |game: &Game| game.shown(0, unit).groups[0].key.clone();
     game.run(25);
-    assert_eq!(name(&game), "unit-zzz_guard");
+    assert_eq!(name(&game), "zzz_guard");
     let full = game.hp(unit);
     game.world.set_age(0, 5);
     game.run(25);

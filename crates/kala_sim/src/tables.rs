@@ -114,6 +114,8 @@ pub(crate) struct Tables {
     pub kinds: Vec<Kind>,
     /// Kekuatan tiap bangsa di laga ini. Kosong kalau semua pemain memakai bangsa umum.
     pub powers: Vec<Vec<Power>>,
+    /// Kekuatan utamanya punya angka yang bisa diperbesar landmark, satu per bangsa (`BGS-7`).
+    pub amplified: Vec<bool>,
     /// Kekuatan mana yang mengenai tiap jenis unit, satu bit masing-masing, per bangsa.
     touch: Vec<Vec<u32>>,
     /// Bentuk khas bangunan tiap bangsa, dan zaman pemakainya.
@@ -188,7 +190,9 @@ impl Tables {
             let base = |kind| data.building(kind).expect("validator menjamin setiap bangunan punya data");
             nation.buildings.iter().map(move |own| (index as u8, own.ages, own.applied(base(own.replaces))))
         });
-        Self { kinds, powers, touch, natives: natives.collect(), data }
+        let grows = |powers: &Vec<Power>| powers.iter().any(|power| power.main && power.boon.effect.has_amount());
+        let amplified = powers.iter().map(grows).collect();
+        Self { kinds, amplified, touch, natives: natives.collect(), powers, data }
     }
 
     /// Bangunan ini seperti yang didirikan bangsa ini di zaman ini.

@@ -67,6 +67,8 @@ state! {
         crew: Vec<u8>,
         guests: Vec<u8>,
         rails: Vec<u16>,
+        glimpses: Vec<crate::heroes::Zone>,
+        truces: Vec<crate::heroes::Zone>,
     }
     rebuilt {
         tables,

@@ -181,6 +181,11 @@ columns! {
         sight_up: i16 = 0,
         /// Perubahan kerusakan yang diterima berkat kawan di sekitar, persen.
         ward: i16 = 0,
+        /// Seruan komandan: tambahan kecepatan dalam persen, sampai tick ini.
+        spur: i16 = 0,
+        spurred: u32 = 0,
+        /// Kemampuan tokoh siap lagi di tick ini.
+        ready: u32 = 0,
         /// Pemulihan dari penyembuh di sekitar, per sepuluh ribu HP penuh tiap detik.
         tended: u16 = 0,
         /// Hanya terlihat dari jarak sekian petak, atau 0 kalau tidak bersembunyi, dan siapa yang sudah

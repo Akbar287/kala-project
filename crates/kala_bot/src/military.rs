@@ -1,7 +1,9 @@
 //! Perencana militer (`BOT-2`): bertahan, memilih kelas dari matriks §5.3, dan menyerang.
 
 use crate::{Bot, gap, within};
-use kala_data::{BotLevel, BuildingKind, Command, Cost, EntityId, GameData, TICKS_PER_SECOND, TILE, Travel, UnitClass};
+use kala_data::{
+    BotLevel, BuildingKind, Command, Cost, EntityId, GameData, Role, TICKS_PER_SECOND, TILE, Travel, UnitClass,
+};
 use kala_sim::{Duty, OwnUnit, View};
 use serde::{Deserialize, Serialize};
 
@@ -86,6 +88,11 @@ impl War {
     /// Unit ini ikut rombongan yang sedang menyerang.
     pub fn marches(&self, id: EntityId) -> bool {
         self.troops.contains(&id)
+    }
+
+    /// Pasukannya sedang di luar.
+    pub const fn is_out(&self) -> bool {
+        !self.troops.is_empty()
     }
 
     pub fn disband(&mut self) {
@@ -449,7 +456,11 @@ impl Bot {
             return self.scout_sea(view);
         }
         let scout = self.survey.units.iter().find(|unit| {
-            let scouts = unit.class == UnitClass::Sup && !unit.armed && !unit.is_support() && !unit.is_ship();
+            let scouts = unit.class == UnitClass::Sup
+                && unit.role.is_none_or(|role| role == Role::Explorer)
+                && !unit.armed
+                && !unit.is_support()
+                && !unit.is_ship();
             scouts && !unit.trades && !unit.collects && unit.duty == Duty::Idle
         });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;

@@ -5,9 +5,9 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu, NEUTRAL, Order,
-    Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source, Stance,
-    TICKS_PER_SECOND, TILE, UnitClass,
+    Ability, Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu,
+    NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source,
+    Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
@@ -179,6 +179,12 @@ impl World {
                 Event::Hired { player: who, at, unit } if who == player => {
                     Alert { item: Some(self.unit_key(unit)), at: Some([at.0, at.1]), ..alert("alert-hired") }
                 }
+                Event::HeroFell { player: who, unit } if who == player => {
+                    Alert { item: Some(self.unit_key(unit)), ..alert("alert-hero-fell") }
+                }
+                Event::HeroBack { player: who, unit } if who == player => {
+                    Alert { item: Some(self.unit_key(unit)), ..alert("alert-hero-back") }
+                }
                 Event::Tribute { from, to, resource, amount } if to == player => {
                     let item = Some(resource.id().into());
                     Alert { item, amount: Some(amount), player: Some(from), ..alert("alert-tribute") }
@@ -254,6 +260,7 @@ impl World {
             hirable: None,
             holder: None,
             queue: Vec::new(),
+            heirlooms: Vec::new(),
         }
     }
 
@@ -265,7 +272,7 @@ impl World {
     }
 
     fn unit_key(&self, kind: u8) -> String {
-        format!("unit-{}", self.tables.data.units[usize::from(kind)].id)
+        self.tables.data.units[usize::from(kind)].key()
     }
 
     fn describe_building(&self, player: u8, row: usize) -> Selection {
@@ -297,7 +304,8 @@ impl World {
         let key = if kind == BuildingKind::RareGood {
             format!("good-{}", self.tables.data.goods[usize::from(self.buildings.content[row])].id)
         } else {
-            format!("building-{}", def.name_at(age))
+            let nation = self.players.get(usize::from(self.buildings.founder[row])).and_then(|founder| founder.nation);
+            self.tables.data.building_key(nation, kind, age)
         };
         let needed_influence = self.tables.data.rules.towns.joins_at;
         let neutral_town = owner == self.neutral() && self.is_city(row);
@@ -327,6 +335,7 @@ impl World {
             hirable: (kind == BuildingKind::Camp).then(|| self.buildings.store[row].into()),
             holder: holder.map(|unit| self.units.owner[unit]),
             queue: queue.collect(),
+            heirlooms: if self.capital(owner) == Some(row) { self.heirlooms(owner) } else { Vec::new() },
         }
     }
 
@@ -366,6 +375,10 @@ impl World {
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
             PointMode::Rally | PointMode::Drop => None,
+            PointMode::Cast => {
+                let mut heroes = units.into_iter().filter(|id| self.ability_wait(*id).is_some());
+                heroes.next().map(|unit| Command::Cast { unit, x, y })
+            }
             PointMode::Smart => {
                 let target =
                     self.owner_of(target.0).map_or_else(|| self.building_under(player, x, y), |_| Some(target));
@@ -418,7 +431,7 @@ impl World {
 
     /// Klik di milik pihak lain berarti menyerang. Kota netral hanya diserang pasukan bersenjata.
     fn wants_fight(&self, units: &[EntityId], target: EntityId, owner: u8) -> bool {
-        let wild = self.buildings.row(target).is_some_and(|row| self.buildings.kind[row].is_wild());
+        let wild = self.is_untouchable(target);
         let armed = units.iter().filter_map(|id| self.units.row(*id)).any(|row| self.can_harm(row, target));
         !wild && (self.is_foe(self.units_owner(units), owner) || (owner == self.neutral() && armed))
     }
@@ -538,7 +551,7 @@ impl Buttons<'_> {
             let open = |def: &&kala_data::BuildingDef| {
                 // Kota kedua baru dikenal setelah zamannya mengizinkan (`EKO-16`).
                 let known = def.kind != BuildingKind::TownCenter || city_limit > 1;
-                def.offered && world.opens_at(player, def.kind) <= state.age && known
+                world.is_offered(player, def.kind) && world.opens_at(player, def.kind) <= state.age && known
             };
             if world.tables.data.buildings.iter().any(|def| open(&def) && def.menu == Menu::Industry) {
                 self.push(0, "menu-industry", "action-open").open = Some(PAGE_INDUSTRY);
@@ -549,7 +562,8 @@ impl Buttons<'_> {
                     Menu::Military => PAGE_MILITARY,
                     Menu::Industry => PAGE_INDUSTRY,
                 };
-                let button = self.push(page, format!("building-{}", def.name_at(state.age)), "action-build");
+                let button =
+                    self.push(page, world.tables.data.building_key(state.nation, def.kind, state.age), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
                 self.price(&world.building_cost(self.player, def.kind), def.build_seconds);
                 if def.kind == BuildingKind::TownCenter && cities >= city_limit {
@@ -562,6 +576,9 @@ impl Buttons<'_> {
             self.push(0, "action-attack-move", "action-order").mode = Some(PointMode::Attack);
         }
         self.push(0, "action-stop", "action-order").command = Some(Command::Stop { units: ids.clone() }.to_hex());
+        for row in rows.iter().copied() {
+            self.ability(row);
+        }
         self.seeks_trade(rows, &ids);
         let loaded: Vec<EntityId> = ids.iter().copied().filter(|id| world.load_of(*id) > 0).collect();
         if !loaded.is_empty() {
@@ -588,6 +605,26 @@ impl Buttons<'_> {
                 button.active = world.units.formation[first] == formation;
                 button.command = Some(Command::Formation { units: ids.clone(), formation }.to_hex());
             }
+        }
+    }
+
+    /// Kemampuan satu tokoh, atau berapa lama lagi ia siap (`BGS-8`).
+    fn ability(&mut self, row: usize) {
+        let world = self.world;
+        let unit = world.units.id(row);
+        let Some((ability, wait)) = world.ability_of(row).zip(world.ability_wait(unit)) else { return };
+        let idle = matches!(ability, Ability::Insight { .. }) && world.longest_research(self.player).is_none();
+        let button = self.push(0, ability.id(), "action-ability");
+        if matches!(ability, Ability::Survey { .. }) {
+            button.mode = Some(PointMode::Cast);
+        } else {
+            button.command = Some(Command::Cast { unit, x: -1, y: -1 }.to_hex());
+        }
+        button.seconds = wait;
+        if wait > 0 {
+            (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
+        } else if idle {
+            (button.enabled, button.reason) = (false, Some("reason-ability-research"));
         }
     }
 
@@ -723,6 +760,9 @@ impl Buttons<'_> {
             self.push(0, format!("age-{}", next.id), "action-advance").command =
                 Some(Command::AdvanceAge { building: id }.to_hex());
             self.price(&cost, lead(next.research_seconds, &Order::Progress));
+        }
+        if let Some(hero) = world.hero_inside(id) {
+            self.ability(hero);
         }
         if world.is_ready_to_drop(id) {
             self.push(0, "action-drop", "action-order").mode = Some(PointMode::Drop);

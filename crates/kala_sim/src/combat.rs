@@ -254,6 +254,9 @@ impl World {
                 continue;
             };
             let here = (self.units.x[row], self.units.y[row]);
+            if !self.truces.is_empty() && (self.is_truce(here) || self.is_truce((shape.x, shape.y))) {
+                continue;
+            }
             if self.units.cooldown[row] == 0 && shape.distance(here) <= self.reach(row, &shape) {
                 self.strike(row, target, &shape);
             }
@@ -428,8 +431,11 @@ impl World {
                 let class = self.tables.kinds[usize::from(self.units.kind[unit])].class;
                 against[class as usize] += versus(unit);
             }
-            self.buildings.cooldown[row] = attack.cooldown as u16;
             let Some(to) = self.shape(target) else { continue };
+            if !self.truces.is_empty() && (self.is_truce((shape.x, shape.y)) || self.is_truce((to.x, to.y))) {
+                continue;
+            }
+            self.buildings.cooldown[row] = attack.cooldown as u16;
             let armed = age >= self.tables.data.rules.firearms_age;
             let missile = if armed { Missile::Bullet } else { Missile::Arrow };
             let high = [false, self.is_high(target)];

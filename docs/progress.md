@@ -15,8 +15,8 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 |---|---|---|
 | 1 | Format file bangsa, pemeriksanya, dan laga yang hanya memuat bangsa yang ikut | Selesai |
 | 2 | 32 efek, syaratnya, sifat kelas `BGS-6`, dan batas `TMP-1` | Selesai |
-| 3 | Landmark, tokoh, objek khas | Berikutnya |
-| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe` | |
+| 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai. Objek khas baru tertulis di panel kota, gambarnya di tahap 4 |
+| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe` | Berikutnya |
 | 5 | Pilih bangsa dan Pustaka | |
 | 6 | Bot memakai kekhasan bangsa, lalu diukur | |
 
@@ -41,6 +41,13 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | Milisi | 60% HP, tidak memakan populasi, bubar 60 detik setelah pertempuran terakhir |
 | Kapal dagang yang mengangkut pasukan | Tidak menghasilkan dagang, kecuali yang memang bisa keduanya |
 | Pesawat kecil yang menumpang | Paling banyak dua di satu kendaraan |
+| Tokoh | Dipanggil di Balai Kota atau Benteng, seharga empat unit kelasnya di zaman pemain. Yang sedang dipanggil dan yang menunggu kembali ikut dihitung dalam batas dua tokoh |
+| Kemampuan yang tidak ada gunanya | Tidak menghabiskan jedanya, misalnya Pencerahan saat tidak ada riset |
+| Pencerahan | Memotong riset yang sisanya paling lama, termasuk riset zaman dan peningkatan |
+| Cendekia | Satu orang per Universitas. Tombol kemampuannya juga ada di panel Universitas itu |
+| Gencatan Senjata | Tidak ada yang bisa menyerang dari dalam atau ke dalam lingkarannya, termasuk bangunan |
+| Landmark | Bisa dihancurkan selama dibangun, tidak bisa diserang setelah jadi. Pemain yang landmark-nya direbut tidak bisa mendirikan yang kedua |
+| Bangunan dengan beberapa jalur kerja | Antreannya berjalan sebanyak itu kali lebih cepat |
 
 Ditunda ke tahap 9: hadiah merampok karavan (Niger dan satu bangsa lain), karena permainan belum punya hadiah membunuh pengangkut barang.
 

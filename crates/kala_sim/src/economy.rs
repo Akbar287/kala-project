@@ -181,7 +181,8 @@ impl World {
 
     /// Bonus riset dan bangsa untuk satu bangunan penghasil, dalam persen.
     fn gather_bonus(&self, row: usize, resource: Resource) -> i32 {
-        self.site_total(row, gathers(resource, None))
+        self.landmark_income(row)
+            + self.site_total(row, gathers(resource, None))
             + self.site_total(row, gathers(resource, Some(self.buildings.kind[row])))
     }
 

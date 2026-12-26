@@ -3,6 +3,7 @@
 use crate::avoid::length;
 use crate::boons::Moment;
 use crate::buildings::{Job, JobKind};
+use crate::heroes::overtime;
 use crate::tables::{Kind, hastens};
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
@@ -23,7 +24,7 @@ impl World {
         let full = if self.tables.kinds[usize::from(kind)].class == UnitClass::Civ {
             self.draft_cost(player, kind)
         } else {
-            self.priced(kind, 1)
+            self.priced(player, kind, 1)
         };
         let order = Order::Unit(&self.tables.data.units[usize::from(kind)]);
         self.bargain(player, &order, full, self.draft_cost(player, kind), fits)
@@ -36,13 +37,15 @@ impl World {
             let workers = self.players[usize::from(player)].workers + self.workers_in_training(player);
             return Cost { food: rules.worker_cost_base + rules.worker_cost_step * workers, ..Cost::default() };
         }
-        self.drafted(player, kind, self.priced(kind, 1))
+        self.drafted(player, kind, self.priced(player, kind, 1))
     }
 
-    /// Harga beberapa unit menurut zamannya (§3.4). Energi tidak ikut dikalikan (§5.2).
-    fn priced(&self, kind: u8, count: i32) -> Cost {
+    /// Harga beberapa unit menurut zamannya (§3.4). Tokoh mengikuti zaman pemainnya, sama seperti
+    /// kekuatannya. Energi tidak ikut dikalikan (§5.2).
+    fn priced(&self, player: u8, kind: u8, count: i32) -> Cost {
         let unit = &self.tables.kinds[usize::from(kind)];
-        let scaled = unit.cost.scaled(i64::from(count * self.tables.data.age(unit.age).unit_cost), 1000);
+        let age = if unit.hero { self.players[usize::from(player)].age } else { unit.age };
+        let scaled = unit.cost.scaled(i64::from(count * self.tables.data.age(age).unit_cost), 1000);
         Cost { energy: unit.cost.energy * count, ..scaled }
     }
 
@@ -74,9 +77,11 @@ impl World {
     fn trainable_by(&self, player: u8, def: &BuildingDef) -> Vec<u8> {
         let state = &self.players[usize::from(player)];
         let all = &self.tables.data.units;
+        let heroes = if state.nation.is_some() { self.summoned(player) } else { Vec::new() };
+        let full = heroes.len() >= usize::from(self.tables.data.rules.heroes.limit);
         // Unit pendukung lama tidak ditawarkan lagi setelah penggantinya terbuka.
         let retired = |id: &str| all.iter().any(|unit| unit.offered && unit.age <= state.age && unit.replaces == id);
-        let fits = all.iter().enumerate().filter(|(_, unit)| {
+        let fits = all.iter().enumerate().filter(|(index, unit)| {
             unit.offered
                 && if unit.at.is_empty() {
                     def.trains.contains(&unit.class) || def.drops(unit.class).is_some()
@@ -86,7 +91,12 @@ impl World {
                 && (!def.machines || unit.is_machine() || unit.class == UnitClass::Sup)
                 && if unit.nation.is_some() {
                     // Unit khas hanya ditawarkan di zamannya, dan selalu versi zaman itu.
-                    unit.nation == state.nation && unit.age == state.age && unit.role.is_none()
+                    let own = unit.nation == state.nation;
+                    if unit.is_hero() {
+                        own && unit.age <= state.age && !full && !heroes.contains(&(*index as u8))
+                    } else {
+                        own && unit.age == state.age
+                    }
                 } else if unit.side {
                     // Pilihan samping tetap ada setelah lini utamanya naik (`ZMN-2`).
                     unit.age <= state.lines[unit.class as usize]
@@ -142,7 +152,7 @@ impl World {
 
     #[must_use]
     pub fn upgrade_cost(&self, player: u8, kind: u8) -> Cost {
-        let cost = self.priced(kind, self.tables.data.rules.upgrade_cost_units);
+        let cost = self.priced(player, kind, self.tables.data.rules.upgrade_cost_units);
         self.bargain(player, &Order::Progress, cost, cost, 0)
     }
 
@@ -274,7 +284,14 @@ impl World {
                 continue;
             }
             let Some(job) = self.building_queues[row].first().copied() else { continue };
-            self.buildings.progress[row] = (self.buildings.progress[row] + 1).min(job.ticks);
+            // Beberapa jalur kerja sekaligus sama hasilnya dengan satu jalur yang lebih cepat.
+            let lanes = usize::from(self.def_of(row).lanes.max(1));
+            let mut gain = lanes.min(self.building_queues[row].len()) as u32;
+            let lore = self.players[usize::from(self.buildings.owner[row])].lore;
+            if lore > 0 && job.what.is_research() {
+                gain += overtime(self.tick, lore.into());
+            }
+            self.buildings.progress[row] = (self.buildings.progress[row] + gain).min(job.ticks);
             if self.buildings.progress[row] >= job.ticks && self.finish_job(row, job.what) {
                 self.building_queues[row].remove(0);
                 self.buildings.progress[row] = 0;
@@ -301,6 +318,7 @@ impl World {
         let needed = self.def_of(row).build_seconds * 100 * TICKS_PER_SECOND as i32;
         let before = self.buildings.work[row];
         let haste = self.site_total(row, hastens(&Order::Building(self.def_of(row))));
+        let haste = haste - i32::from(self.buildings.aid[row]);
         let effort = if haste == 0 { effort } else { effort * 100 / (100 + haste.max(FASTEST)) };
         self.buildings.work[row] = (before + effort).min(needed);
         // HP tumbuh dari sepersepuluh sampai penuh mengikuti kemajuan pembangunan.

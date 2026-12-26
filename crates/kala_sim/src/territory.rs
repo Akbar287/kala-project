@@ -73,6 +73,8 @@ impl World {
         let age = i32::from(self.players[usize::from(owner)].age);
         let halls =
             self.buildings.rows().filter(|row| self.buildings.owner[*row] == owner && self.buildings.done[*row]);
+        // Landmark yang direbut tidak memperluas wilayah siapa pun (`EKO-20`).
+        let halls = halls.filter(|row| !self.is_lasting(*row) || self.is_awake(*row));
         let wider = halls
             .map(|row| (self.def_of(row).territory, row))
             .filter(|(extra, row)| *extra > 0 && self.nearest_city(owner, *row) == Some(city))

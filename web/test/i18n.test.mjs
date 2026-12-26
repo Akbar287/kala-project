@@ -59,7 +59,10 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
     ...kinds.flatMap((kind) => [`kind-${kind}`, `kind-${kind}-about`]),
   ]);
   // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
-  const silent = ['action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy'];
+  const silent = [
+    'action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy',
+    'action-ability',
+  ];
   const words = [...used].filter((word) => !silent.includes(word));
   assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
   assert.deepEqual(keys.filter((word) => !used.has(word)), [], 'teks yang tidak dipakai');

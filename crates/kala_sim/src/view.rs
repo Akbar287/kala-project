@@ -6,7 +6,8 @@ use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
-    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Source, TILE, Travel, UnitClass,
+    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Role, Source, TICKS_PER_SECOND, TILE,
+    Travel, UnitClass,
 };
 
 #[derive(Clone, Copy)]
@@ -49,6 +50,9 @@ pub struct OwnUnit {
     pub load: i32,
     pub capacity: i32,
     pub duty: Duty,
+    /// Peran tokoh ini, dan kemampuannya siap dipakai (`BGS-8`).
+    pub role: Option<Role>,
+    pub ready: bool,
 }
 
 impl OwnUnit {
@@ -299,6 +303,12 @@ impl View<'_> {
         self.world.unit_cost(self.player, kind)
     }
 
+    /// Bangunan ini boleh didirikan pemain ini, kalau zamannya sudah sampai.
+    #[must_use]
+    pub fn is_offered(&self, kind: BuildingKind) -> bool {
+        self.world.is_offered(self.player, kind)
+    }
+
     /// Zaman bangunan ini terbuka untuk pemain ini.
     #[must_use]
     pub fn opens_at(&self, kind: BuildingKind) -> u8 {
@@ -313,6 +323,21 @@ impl View<'_> {
     #[must_use]
     pub fn research_cost(&self, tech: u8) -> Cost {
         self.world.research_cost(self.player, tech)
+    }
+
+    /// Sisa riset sendiri yang paling lama, dalam detik.
+    #[must_use]
+    pub fn research_left(&self) -> Option<i32> {
+        let site = self.world.longest_research(self.player)?;
+        let left = self.world.building_queues[site][0].ticks - self.world.buildings.progress[site];
+        Some((left / TICKS_PER_SECOND).cast_signed())
+    }
+
+    /// Cendekia ini boleh belajar di bangunan itu, dan belum ada tokoh lain di dalamnya.
+    #[must_use]
+    pub fn may_study(&self, unit: EntityId, building: EntityId) -> bool {
+        let row = self.world.units.row(unit);
+        row.is_some_and(|row| self.world.studies_in(row, building)) && self.world.hero_inside(building).is_none()
     }
 
     /// Kota sendiri yang belum memilih spesialisasi, kalau zamannya sudah mengizinkan (`EKO-7`).
@@ -490,6 +515,7 @@ impl View<'_> {
             } else if buildings.seen[row] & (1 << self.player) != 0
                 && world.is_foe(self.player, owner)
                 && !kind.is_wild()
+                && !world.is_lasting(row)
             {
                 let fallen = buildings.hp[row] <= 0;
                 out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, fallen });
@@ -535,6 +561,8 @@ impl View<'_> {
                     load: if capacity > 0 { world.load_of(units.id(row)) } else { 0 },
                     capacity,
                     duty,
+                    role: def.role,
+                    ready: def.is_hero() && units.ready[row] <= world.tick,
                 });
             } else if world.is_foe(self.player, owner)
                 && world.sees(self.player, at.0, at.1)

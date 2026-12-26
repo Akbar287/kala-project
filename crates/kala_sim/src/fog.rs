@@ -101,6 +101,9 @@ impl World {
             let sight = if self.buildings.done[row] { sight } else { i32::from(self.buildings.size[row]) };
             stamps.extend(self.map.cell_at(shape.x, shape.y).map(|cell| (cell, sight)));
         }
+        for zone in self.glimpses.iter().filter(|zone| shares(zone.owner) && zone.until > self.tick) {
+            stamps.extend(self.map.cell_at(zone.at.0, zone.at.1).map(|cell| (cell, zone.radius)));
+        }
         // Unit yang berkerumun di satu petak cukup dihitung sekali.
         stamps.sort_unstable();
         stamps.dedup();

@@ -16,6 +16,7 @@ mod flow;
 mod fog;
 mod generate;
 mod hash;
+mod heroes;
 mod lane;
 mod map;
 mod movement;

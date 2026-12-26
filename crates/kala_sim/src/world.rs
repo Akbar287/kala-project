@@ -3,6 +3,7 @@ use crate::buildings::{Buildings, Job};
 use crate::diplomacy::Bond;
 use crate::fog::Fog;
 use crate::hash::Hasher;
+use crate::heroes::Zone;
 use crate::neutral::Sway;
 use crate::players::Player;
 use crate::tables::Tables;
@@ -120,6 +121,20 @@ pub enum Event {
         at: (i32, i32),
         unit: u8,
     },
+    /// Tokoh gugur, kembali, dan memakai kemampuannya (`TMP-6`, `BGS-8`).
+    HeroFell {
+        player: u8,
+        unit: u8,
+    },
+    HeroBack {
+        player: u8,
+        unit: u8,
+    },
+    Cast {
+        player: u8,
+        at: (i32, i32),
+        unit: u8,
+    },
 }
 
 /// Cara pertandingan berakhir (§8.3).
@@ -178,6 +193,9 @@ pub struct World {
     pub(crate) supplied: Vec<u16>,
     /// Tokoh dan unit yang memengaruhi sekitarnya. Hanya terisi selama `run_boons`.
     pub(crate) carriers: Vec<u32>,
+    /// Tempat yang sedang dibuka penjelajah, dan gencatan senjata lokal (`BGS-8`).
+    pub(crate) glimpses: Vec<Zone>,
+    pub(crate) truces: Vec<Zone>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -335,6 +353,8 @@ impl World {
             guests: Vec::new(),
             supplied: Vec::new(),
             carriers: Vec::new(),
+            glimpses: Vec::new(),
+            truces: Vec::new(),
             rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
@@ -385,6 +405,7 @@ impl World {
             });
         }
         self.unit_queues[row].clear();
+        self.mourn(row);
         let id = self.units.id(row);
         self.lose_cargo(id);
         self.units.despawn(id);
@@ -406,6 +427,7 @@ impl World {
         self.census();
         let every_second = self.tick.is_multiple_of(TICKS_PER_SECOND);
         if every_second {
+            self.run_heroes();
             self.run_pacts();
             self.run_towns();
             self.refill_camps();
@@ -685,6 +707,9 @@ impl World {
         }
         self.map.hash_into(&mut hasher);
         self.fog.hash_into(&mut hasher);
+        if national {
+            self.hash_heroes(&mut hasher);
+        }
         hasher.finish()
     }
 }

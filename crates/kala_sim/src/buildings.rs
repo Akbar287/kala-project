@@ -94,6 +94,8 @@ columns! {
         alarm: u32 = 0,
         /// Tambahan dagang kota ini dari diplomat di dekatnya, persen.
         guild: i16 = 0,
+        /// Pembangunan lebih cepat berkat tokoh di dekatnya, persen.
+        aid: i16 = 0,
     }
 }
 
@@ -112,6 +114,13 @@ pub(crate) enum JobKind {
     AdvanceAge,
     /// Kelas dan nomor unit barunya.
     Upgrade(UnitClass, u8),
+}
+
+impl JobKind {
+    /// Riset, peningkatan lini, atau riset zaman.
+    pub const fn is_research(self) -> bool {
+        !matches!(self, Self::Train(_))
+    }
 }
 
 impl Buildings {
@@ -164,6 +173,12 @@ impl World {
         self.is_foe(owner, self.buildings.owner[row])
             && self.buildings.hp[row] > 0
             && !self.buildings.kind[row].is_wild()
+            && !self.is_lasting(row)
+    }
+
+    /// Barang langka, reruntuhan, kubu, dan landmark tidak bisa diserang siapa pun.
+    pub(crate) fn is_untouchable(&self, id: EntityId) -> bool {
+        self.buildings.row(id).is_some_and(|row| self.buildings.kind[row].is_wild() || self.is_lasting(row))
     }
 
     pub(crate) fn building_armor(&self, id: u32) -> i32 {
@@ -227,7 +242,8 @@ impl World {
     pub fn site_refusal(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let player = self.players.get(usize::from(owner));
-        if !player.is_some_and(|player| def.offered && self.opens_at(owner, kind) <= player.age && !player.defeated) {
+        let open = |age: u8| self.is_offered(owner, kind) && self.opens_at(owner, kind) <= age;
+        if !player.is_some_and(|player| open(player.age) && !player.defeated) {
             return Some(SiteRefusal::Unavailable);
         }
         let unseen = |(x, y)| self.map.cell(x, y).is_some_and(|cell| !self.fog.explored(owner, cell));
@@ -411,6 +427,9 @@ impl World {
 
     pub(crate) fn damage_building(&mut self, id: u32, hit: i32, attacker: u8, by: Option<usize>) {
         let Some(row) = self.buildings.row(EntityId(id)).filter(|row| self.buildings.hp[*row] > 0) else { return };
+        if self.is_lasting(row) {
+            return;
+        }
         if self.buildings.owner[row] == self.neutral() {
             self.provoke(attacker);
         }

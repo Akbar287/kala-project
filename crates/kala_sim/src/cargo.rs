@@ -58,7 +58,7 @@ impl World {
         if self.drops(into, class) {
             return false;
         }
-        if self.perches(row, into) {
+        if self.perches(row, into) || self.studies_in(row, into) {
             return true;
         }
         let floats = self.travel_of(row).is_water();
@@ -246,7 +246,8 @@ impl World {
                 }
                 continue;
             }
-            if self.perches(row, into) || self.has_room(into, self.room_for(row)) {
+            let guest = self.studies_in(row, into) && self.hero_inside(into).is_none();
+            if guest || self.perches(row, into) || self.has_room(into, self.room_for(row)) {
                 self.unit_queues[row].clear();
                 self.units.idle(row);
                 self.units.inside[row] = into.0;

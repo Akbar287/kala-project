@@ -1,6 +1,7 @@
 //! Keadaan tiap pemain.
 
 use crate::hash::Hasher;
+use crate::heroes::Fallen;
 use crate::tables::{Fighter, POWERS, Perks, Tables};
 use kala_data::{Cost, Policy, Resource, UnitClass};
 use serde::{Deserialize, Serialize};
@@ -46,6 +47,10 @@ pub struct Player {
     /// Kelompok hutan utuh di wilayahnya, dan tambahan pengaruh dari diplomatnya, persen.
     pub(crate) groves: u8,
     pub(crate) sway_up: i16,
+    /// Riset lebih cepat berkat cendekianya, persen.
+    pub(crate) lore: i16,
+    /// Tokoh yang menunggu kembali.
+    pub(crate) fallen: Vec<Fallen>,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
     pub(crate) fighters: Vec<Fighter>,
     pub(crate) workers: i32,
@@ -77,6 +82,8 @@ impl Player {
             landmark: false,
             groves: 0,
             sway_up: 0,
+            lore: 0,
+            fallen: Vec::new(),
             fighters: tables.fighters(Perks::default()),
             workers: 0,
             population: 0,

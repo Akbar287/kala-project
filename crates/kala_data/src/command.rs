@@ -263,6 +263,12 @@ pub enum Command {
         camp: EntityId,
         class: UnitClass,
     },
+    /// Memakai kemampuan tokoh (`BGS-8`). Titiknya hanya dibaca kemampuan yang memilih tempat.
+    Cast {
+        unit: EntityId,
+        x: i32,
+        y: i32,
+    },
 }
 
 impl Command {

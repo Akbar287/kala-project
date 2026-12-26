@@ -87,6 +87,7 @@ impl World {
             (self.tables.data.units[usize::from(kind)].trades, self.tables.kinds[usize::from(kind)].travel);
         let route = if travel.is_water() { Route::Sea } else { Route::Land };
         let bonus = self.site_total(hub, trades(route))
+            + self.guild_of(hub)
             + self.site_total(hub, gathers(Resource::Wealth, None))
             + self.civic_harvest(hub, Resource::Wealth);
         let foreign = if self.buildings.owner[fair] == player { 0 } else { rules.foreign_percent };

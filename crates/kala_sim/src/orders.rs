@@ -34,7 +34,7 @@ impl World {
                 self.order_go(&rows, (x, y), task, queued);
             }
             Command::Attack { units, target, queued } => {
-                let wild = self.buildings.row(target).is_some_and(|row| self.buildings.kind[row].is_wild());
+                let wild = self.is_untouchable(target);
                 let hostile = !wild && self.owner_of(target.0).is_some_and(|owner| self.may_attack(player, owner));
                 let Some(shape) = self.shape(target.0).filter(|_| hostile) else { return };
                 let hidden = self.units.row(target).is_some_and(|row| self.is_hidden_from(player, row));
@@ -51,6 +51,7 @@ impl World {
                     }
                 }
             }
+            Command::Cast { unit, x, y } => self.cast(player, unit, (x, y)),
             Command::Work { units, building, queued } => {
                 let rows = self.own_rows(player, units);
                 self.order_work(player, &rows, building, queued);

@@ -103,9 +103,12 @@ impl World {
     pub(crate) fn building_cost_at(&self, player: u8, kind: BuildingKind, corner: Option<(i32, i32)>) -> Cost {
         let state = &self.players[usize::from(player)];
         let def = self.tables.native(state.nation, kind, state.age);
-        let cut = self.discounted(player, def.cost, Policy::Industry, self.tables.data.rules.policy.industry);
+        // Harga landmark ikut pengganda biaya zaman pemesannya (§4.5).
+        let scale = if kind == BuildingKind::Landmark { self.tables.data.age(state.age).unit_cost } else { 1000 };
+        let full = def.cost.scaled(scale.into(), 1000);
+        let cut = self.discounted(player, full, Policy::Industry, self.tables.data.rules.policy.industry);
         let fits = self.order_fits(player, kind, corner, false);
-        let cost = self.bargain(player, &Order::Building(def), def.cost, cut, fits);
+        let cost = self.bargain(player, &Order::Building(def), full, cut, fits);
         if self.is_out_of_wood(player, kind, cost) {
             let food = self.players[usize::from(player)].stock()[Resource::Food as usize];
             return Cost { food: cost.wood.min(food), wood: 0, ..cost };
