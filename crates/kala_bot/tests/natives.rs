@@ -9,7 +9,10 @@ const NATION: &str = r#"(
     code: "ZZZ", kit: "oceania", level: C, styles: [Industry],
     bonuses: [(effect: Gather(resource: Wealth, building: Some(RareGood), percent: 1))],
     units: [(id: "zzz_guard", class: CLASS, ages: AGES, rig: "human", parts: [], status: Draft, sources: [], FIELDS)],
-    heroes: [(id: "zzz_leader", role: Commander, age: 10, died: Some(1364), status: Draft, sources: [])],
+    heroes: [
+        (id: "zzz_leader", role: Commander, age: 10, died: Some(1364), status: Draft, sources: []),
+        (id: "zzz_scholar", role: Scholar, age: 5, died: Some(1364), status: Draft, sources: []),
+    ],
     landmark: (id: "zzz_hall", age: 10, recipe: "hall", status: Draft, sources: []),
     goods: [(id: "zzz_shell", category: Military, age: 10, status: Draft, sources: [])],
     shared_heritage: None,
@@ -79,6 +82,19 @@ fn bot_4_puts_a_helper_inside_the_factory() {
     let (x, y) = table.city(0);
     let factory = table.place(0, BuildingKind::Factory, (x + 8, y));
     assert!(table.until(240, |world| !world.guests_of(factory).is_empty()), "tidak ada yang masuk ke pabrik");
+    // Ia bekerja di dalam, bukan berlindung. Bot yang mengusirnya menghabiskan gilirannya untuk itu.
+    assert!(!table.until(120, |world| world.guests_of(factory).is_empty()), "diusir lagi dari pabrik");
+}
+
+#[test]
+fn bot_4_leaves_the_scholar_at_the_university() {
+    let mut table = table(5, "Inf", "", "");
+    let (x, y) = table.city(0);
+    let school = table.place(0, BuildingKind::University, (x + 8, y));
+    let scholar = table.world.data().unit_index("zzz_scholar").unwrap();
+    table.world.spawn(scholar, 0, (x + 6) * TILE, (y + 6) * TILE).unwrap();
+    assert!(table.until(120, |world| !world.guests_of(school).is_empty()), "Cendekia tidak masuk ke Universitas");
+    assert!(!table.until(120, |world| world.guests_of(school).is_empty()), "Cendekia diusir lagi");
 }
 
 #[test]

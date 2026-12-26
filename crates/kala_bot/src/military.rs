@@ -135,7 +135,7 @@ impl Bot {
         });
         let Some((airborne, _, at, home, watch)) = near.min() else {
             self.threat = None;
-            return self.leave_shelter();
+            return self.leave_shelter(view);
         };
         let now = view.tick();
         let threat = self.threat.get_or_insert(Threat { since: now, answered: 0 });
@@ -155,7 +155,7 @@ impl Bot {
         let theirs: i32 = raiders.map(|enemy| enemy.population).sum();
         // Kalau kalah jumlah, bertahan di bawah tembakan Balai Kota, bukan maju satu per satu.
         let meet = ours * 4 >= theirs * 3 || within(at, home, 9);
-        if meet && let Some(order) = self.leave_shelter() {
+        if meet && let Some(order) = self.leave_shelter(view) {
             return Some(order);
         }
         if !meet && let Some(order) = self.take_shelter(&guards) {
@@ -184,10 +184,11 @@ impl Bot {
         (!units.is_empty()).then_some(Command::Board { units, into: hall, queued: false })
     }
 
-    /// Semua yang berlindung keluar lagi begitu keadaan aman atau jumlahnya cukup.
-    fn leave_shelter(&self) -> Option<Command> {
-        let from: Vec<EntityId> =
-            self.survey.buildings.iter().filter(|site| site.load > 0).map(|site| site.id).collect();
+    /// Semua yang berlindung keluar lagi begitu keadaan aman atau jumlahnya cukup. Yang bekerja di dalam,
+    /// misalnya Cendekia di Universitas, tetap di tempatnya.
+    fn leave_shelter(&self, view: &View<'_>) -> Option<Command> {
+        let sheltering = self.survey.buildings.iter().filter(|site| site.load > 0 && !view.is_staffed(site.id));
+        let from: Vec<EntityId> = sheltering.map(|site| site.id).collect();
         (!from.is_empty()).then_some(Command::Unload { from, x: -1, y: -1 })
     }
 
