@@ -3,7 +3,8 @@
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, BuildingView, Clip, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE, UnitView, event,
+    BuildingKind, BuildingView, Clip, FOG_ROAD, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE,
+    UnitView, event,
 };
 
 /// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
@@ -40,7 +41,18 @@ impl World {
         let fog = viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[][..], |viewer| self.fog.layer(viewer));
         // Pemilik wilayah menumpang di empat bit atas, hanya di petak yang sudah dikenal.
         let owners = self.owners().chain(std::iter::repeat(0));
-        writer.finish(fog.iter().zip(owners).map(|(level, owner)| if *level == 0 { 0 } else { level | owner << 4 }));
+        let roads = viewer.filter(|_| self.is_national());
+        let road = |cell: usize, level: u8| {
+            // Jalan lawan hanya dikabarkan selama petaknya terlihat. Tampilan yang mengingatnya.
+            let shown = roads.is_some_and(|viewer| self.shows_road(viewer, cell as u32, level));
+            if shown { FOG_ROAD } else { 0 }
+        };
+        let cells = fog.iter().zip(owners).enumerate();
+        writer.finish(cells.map(
+            |(cell, (level, owner))| {
+                if *level == 0 { 0 } else { level | road(cell, *level) | owner << 4 }
+            },
+        ));
     }
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.

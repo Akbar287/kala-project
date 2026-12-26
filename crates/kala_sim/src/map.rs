@@ -24,6 +24,13 @@ pub struct Map {
     solid: Vec<bool>,
     /// Jembatan yang sudah jadi: darat lewat di atasnya, kapal tetap lewat di bawahnya.
     bridge: Vec<bool>,
+    /// Jalan tiap pemain, satu bit masing-masing (`AutoRoads`).
+    road: Vec<u8>,
+    /// Biaya satu langkah lurus di atas jalan.
+    road_slowness: u8,
+    /// Daerah kapal yang airnya asin, dan luas laut dalam yang membuatnya begitu.
+    salt: Vec<bool>,
+    sea_cells: u32,
     terrain_slowness: [[u8; Terrain::ALL.len()]; Travel::ALL.len()],
     deposit_blocks: [bool; Deposit::ALL.len()],
     /// Medan lajur ini berubah sejak daerahnya terakhir dinomori.
@@ -52,6 +59,10 @@ impl Map {
             building: vec![NO_BUILDING; cells],
             solid: vec![false; cells],
             bridge: vec![false; cells],
+            road: vec![0; cells],
+            road_slowness: STRAIGHT as u8,
+            salt: Vec::new(),
+            sea_cells: u32::MAX,
             terrain_slowness: [plain, [0; Terrain::ALL.len()], [0; Terrain::ALL.len()], plain],
             deposit_blocks: [false; Deposit::ALL.len()],
             stale: [true; Travel::ALL.len()],
@@ -75,6 +86,9 @@ impl Map {
                 self.terrain_slowness[travel as usize][terrain.kind as usize] = slowness as u8;
             }
         }
+        // Jalan dihitung lebih pendek sebanding dengan kecepatannya, supaya pencari jalur memilihnya.
+        self.road_slowness = (STRAIGHT as i32 * 100 / (100 + data.rules.roads.speed_percent)) as u8;
+        self.sea_cells = data.rules.lakes.sea_cells.cast_unsigned();
         for deposit in &data.deposits {
             self.deposit_blocks[deposit.kind as usize] = deposit.blocks;
         }
@@ -175,13 +189,46 @@ impl Map {
         self.settle(cell);
     }
 
+    /// Membangun jalan pemain ini. Petaknya harus bisa dilewati.
+    pub(crate) fn set_road(&mut self, cell: u32, player: u8) {
+        self.road[cell as usize] |= 1 << player;
+        self.settle(cell);
+    }
+
+    /// Pemain yang punya jalan di petak ini, satu bit masing-masing.
+    pub(crate) fn road_at(&self, cell: u32) -> u8 {
+        self.road[cell as usize]
+    }
+
+    /// Air di petak ini tawar: danau atau sungai, bukan laut.
+    #[must_use]
+    pub fn is_fresh(&self, cell: u32) -> bool {
+        let region = self.lane(Travel::Boat).region(cell);
+        region != NO_REGION && !self.salt.get(usize::from(region)).copied().unwrap_or(false)
+    }
+
     #[must_use]
     pub const fn lane(&self, travel: Travel) -> &Lane {
         &self.lanes[travel as usize]
     }
 
+    /// Lambatnya medan di petak ini, tanpa pengaruh jalan.
+    pub(crate) fn footing(&self, travel: Travel, cell: u32) -> u32 {
+        if travel == Travel::Land && self.road[cell as usize] != 0 {
+            self.natural(travel, cell).into()
+        } else {
+            self.lane(travel).slowness(cell)
+        }
+    }
+
     /// Biaya jalan di petak ini kalau tidak ada bangunan yang menghalangi.
     fn ground(&self, travel: Travel, cell: u32) -> u8 {
+        let natural = self.natural(travel, cell);
+        let paved = travel == Travel::Land && self.road[cell as usize] != 0;
+        if paved { natural.min(self.road_slowness) } else { natural }
+    }
+
+    fn natural(&self, travel: Travel, cell: u32) -> u8 {
         if travel.is_air() {
             return STRAIGHT as u8;
         }
@@ -210,6 +257,7 @@ impl Map {
     /// Menomori ulang daerah yang terhubung kalau medannya berubah. Hasilnya hanya bergantung pada isi
     /// peta, jadi tidak perlu ikut disimpan.
     pub(crate) fn refresh_regions(&mut self) {
+        let tide = self.stale[Travel::Boat as usize] || self.stale[Travel::Ship as usize];
         for travel in Travel::ALL {
             if !std::mem::take(&mut self.stale[travel as usize]) {
                 continue;
@@ -218,6 +266,24 @@ impl Map {
             lane.number_regions(|cell| self.ground(travel, cell) != 0);
             self.lanes[travel as usize] = lane;
         }
+        if tide {
+            self.find_seas();
+        }
+    }
+
+    /// Menandai perairan yang tersambung ke laut dalam yang luas.
+    fn find_seas(&mut self) {
+        let (boat, ship) = (self.lane(Travel::Boat), self.lane(Travel::Ship));
+        let salty = |cell: &u32| ship.area(ship.region(*cell)) >= self.sea_cells;
+        let mut salt = Vec::new();
+        for cell in (0..self.cells() as u32).filter(salty) {
+            let region = usize::from(boat.region(cell));
+            if salt.len() <= region {
+                salt.resize(region + 1, false);
+            }
+            salt[region] = region != usize::from(NO_REGION);
+        }
+        self.salt = salt;
     }
 
     pub(crate) fn hash_into(&self, hasher: &mut Hasher) {
@@ -229,6 +295,9 @@ impl Map {
                     | ((self.terrain[cell] as u32) << 20)
                     | (self.slowness(cell as u32) << 24),
             );
+        }
+        if self.road.iter().any(|players| *players != 0) {
+            hasher.bytes(&self.road);
         }
     }
 }

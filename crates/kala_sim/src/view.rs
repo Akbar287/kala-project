@@ -50,7 +50,9 @@ pub struct OwnUnit {
     pub load: i32,
     pub capacity: i32,
     pub duty: Duty,
-    /// Peran tokoh ini, dan kemampuannya siap dipakai (`BGS-8`).
+    /// Nomor jenisnya di data.
+    pub kind: u8,
+    /// Peran tokoh ini, dan kemampuannya siap dipakai (`BGS-8`). Mata-mata juga punya jeda.
     pub role: Option<Role>,
     pub ready: bool,
     /// Bangunan yang diangkut gerobak ini (`MovableCity`).
@@ -125,6 +127,8 @@ pub struct EnemyBuilding {
     pub kind: BuildingKind,
     pub owner: u8,
     pub center: (i32, i32),
+    /// Petak sudut kiri atas tapaknya.
+    pub corner: (i32, i32),
     /// Kota ber-HP 0 menunggu direbut.
     pub fallen: bool,
 }
@@ -289,7 +293,9 @@ impl View<'_> {
     #[must_use]
     pub fn fertility(&self, kind: BuildingKind, corner: (i32, i32)) -> i32 {
         let def = self.world.tables.building(kind);
-        if let Source::Land(_, land) = def.source { self.world.yield_at(corner, def.size, land) } else { 100 }
+        let Source::Land(resource, land) = def.source else { return 100 };
+        let bonus = self.world.ground_bonus(self.player, kind, corner, resource);
+        self.world.yield_at(self.player, corner, def.size, land) * (100 + bonus) / 100
     }
 
     /// Isi semua deposit yang sudah diketahui di sekitar satu petak.
@@ -365,7 +371,14 @@ impl View<'_> {
     #[must_use]
     pub fn may_study(&self, unit: EntityId, building: EntityId) -> bool {
         let row = self.world.units.row(unit);
-        row.is_some_and(|row| self.world.studies_in(row, building)) && self.world.hero_inside(building).is_none()
+        let empty = !self.world.is_occupied(building) && self.world.hero_inside(building).is_none();
+        empty && row.is_some_and(|row| self.world.studies_in(row, building))
+    }
+
+    /// Sudah ada yang bekerja di dalam bangunan ini.
+    #[must_use]
+    pub fn is_staffed(&self, building: EntityId) -> bool {
+        self.world.is_occupied(building)
     }
 
     /// Kota sendiri yang belum memilih spesialisasi, kalau zamannya sudah mengizinkan (`EKO-7`).
@@ -545,8 +558,8 @@ impl View<'_> {
                 && !kind.is_wild()
                 && !world.is_lasting(row)
             {
-                let fallen = buildings.hp[row] <= 0;
-                out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, fallen });
+                let (fallen, corner) = (buildings.hp[row] <= 0, (buildings.x[row], buildings.y[row]));
+                out.enemy_buildings.push(EnemyBuilding { id: buildings.id(row), kind, owner, center, corner, fallen });
             }
         }
         for row in units.rows_out() {
@@ -596,7 +609,8 @@ impl View<'_> {
                     capacity,
                     duty,
                     role: def.role,
-                    ready: def.is_hero() && units.ready[row] <= world.tick,
+                    kind: kind as u8,
+                    ready: (def.is_hero() || def.knack.sabotage.is_some()) && units.ready[row] <= world.tick,
                     freight: world.freight_of(row),
                 });
             } else if world.is_foe(self.player, owner)

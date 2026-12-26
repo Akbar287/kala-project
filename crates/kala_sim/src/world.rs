@@ -458,6 +458,7 @@ impl World {
         if every_second {
             self.refit_units();
             self.run_errands();
+            self.lay_roads();
         }
         self.update_fog();
         self.grid.rebuild(&self.units, self.map.size());

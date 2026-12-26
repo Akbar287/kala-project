@@ -8,6 +8,7 @@ mod commerce;
 mod economy;
 mod heroes;
 mod military;
+mod natives;
 mod naval;
 mod nomad;
 mod save;
@@ -155,11 +156,14 @@ impl Bot {
             .or_else(|| self.upgrade(view))
             .or_else(|| self.lead(view))
             .or_else(|| self.train_hero(view))
+            .or_else(|| self.direct_natives(view))
+            .or_else(|| self.pitch_camp(view))
             .or_else(|| self.train_ship(view))
             .or_else(|| self.sail_fleet(view))
             .or_else(|| self.train_plane(view))
             .or_else(|| self.fly(view))
             .or_else(|| self.train_support(view))
+            .or_else(|| self.train_native(view))
             .or_else(|| self.train_trader(view))
             .or_else(|| self.send_traders(view))
             .or_else(|| self.supply(view))

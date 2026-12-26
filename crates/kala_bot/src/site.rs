@@ -97,7 +97,7 @@ impl Search {
         let solid = !matches!(def.source, Source::Land(..));
         let edge = |index: i32| (corner.0 - 1 + index % (size + 2), corner.1 - 1 + index / (size + 2));
         // Di tepi laut airnya memang terhalang bagi pejalan kaki.
-        let coastal = def.beside.is_some();
+        let coastal = def.beside.is_some() || !solid && view.is_water(corner.0, corner.1);
         let shut = |(x, y): &(i32, i32)| !view.is_clear(*x, *y) && !(coastal && view.is_water(*x, *y));
         let crowded = (0..(size + 2).pow(2)).map(edge).filter(shut).count() as i32;
         if solid && crowded > 0 {

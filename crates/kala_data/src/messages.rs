@@ -69,6 +69,7 @@ pub enum SiteRefusal {
     Beside,
     Shore,
     Unanchored,
+    Adrift,
 }
 
 impl SiteRefusal {
@@ -88,6 +89,7 @@ impl SiteRefusal {
             Self::Beside => "site-beside",
             Self::Shore => "site-shore",
             Self::Unanchored => "site-unanchored",
+            Self::Adrift => "site-adrift",
         }
     }
 }

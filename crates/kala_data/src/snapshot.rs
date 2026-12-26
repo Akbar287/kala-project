@@ -10,6 +10,10 @@ const EVENT_WORDS: usize = 5;
 /// Nomor pemilik untuk pihak netral, misalnya kota netral (`EKO-12`). Muat di empat bit wilayah.
 pub const NEUTRAL: u8 = 14;
 
+/// Bit byte kabut yang berisi tingkatnya, dan bit yang menandai jalan di petak itu (`AutoRoads`).
+pub const FOG_LEVEL: u8 = 3;
+pub const FOG_ROAD: u8 = 4;
+
 /// Kepala snapshot. Semua lebar tetap, tanpa `usize` (`TEK-3`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct SnapshotHeader {
@@ -20,8 +24,8 @@ pub struct SnapshotHeader {
     pub units: u32,
     pub buildings: u32,
     pub events: u32,
-    /// Byte kabut perang, satu per petak, atau 0 kalau kabutnya tidak berubah di tick ini. Empat bit
-    /// bawah berisi tingkat kabut, empat bit atas pemilik wilayah ditambah satu.
+    /// Byte kabut perang, satu per petak, atau 0 kalau kabutnya tidak berubah di tick ini. Bit
+    /// bawah berisi [`FOG_LEVEL`] dan [`FOG_ROAD`], empat bit atas pemilik wilayah ditambah satu.
     pub fog: u32,
     /// Pemenang ditambah satu, atau 0.
     pub winner: u32,

@@ -1,6 +1,8 @@
 //! Aturan khusus bangsa (§7.7). Tiap `RuleId` yang sudah dibuat punya modulnya sendiri, dan bangsa hanya
 //! menyebut namanya di data.
 
+mod auto_roads;
+mod lake_farm;
 mod movable_city;
 
 pub(crate) use movable_city::NO_FREIGHT;

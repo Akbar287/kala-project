@@ -2,8 +2,8 @@
 
 use super::boon::{Bearer, check_ages};
 use super::{
-    Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, Travel, Tune,
-    UnitClass, UnitDef, When, in_range, invalid,
+    Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, Terrain,
+    Travel, Tune, UnitClass, UnitDef, When, in_range, invalid,
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -897,6 +897,48 @@ pub struct NomadRules {
     pub apart: i32,
     /// Unit umum yang mengangkutnya.
     pub cart: String,
+}
+
+/// Ladang di danau dan sungai (`LakeFarm`, §7.7).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LakeRules {
+    pub terrain: Vec<Terrain>,
+    /// Hasil dasarnya dibanding padang rumput, persen.
+    pub percent: i32,
+    /// Perairan yang tersambung ke laut dalam seluas ini airnya asin, petak.
+    pub sea_cells: i32,
+}
+
+impl LakeRules {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        let item = "rules.ron lakes";
+        in_range(item, "percent", self.percent, 1, 300)?;
+        in_range(item, "sea_cells", self.sea_cells, 1, 65_536)
+    }
+}
+
+/// Jalan yang muncul sendiri (`AutoRoads`, §7.7).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RoadRules {
+    /// Jeda setelah bangunannya jadi.
+    pub delay_seconds: i32,
+    /// Panjang jalan ke empat penjuru dari tepi kota, petak.
+    pub street_tiles: i32,
+    /// Tambahan kecepatan pemilik jalan dan sekutunya, persen.
+    pub speed_percent: i32,
+    /// Bangunan yang disambungkan ke kota terdekat.
+    pub joins: Vec<BuildingKind>,
+}
+
+impl RoadRules {
+    pub(crate) fn validate(&self) -> Result<(), DataError> {
+        let item = "rules.ron roads";
+        in_range(item, "delay_seconds", self.delay_seconds, 0, 600)?;
+        in_range(item, "street_tiles", self.street_tiles, 0, 40)?;
+        in_range(item, "speed_percent", self.speed_percent, 0, 60)
+    }
 }
 
 impl NomadRules {

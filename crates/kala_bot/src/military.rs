@@ -464,7 +464,8 @@ impl Bot {
                 && !unit.armed
                 && !unit.is_support()
                 && !unit.is_ship();
-            scouts && !unit.trades && !unit.collects && unit.freight.is_none() && unit.duty == Duty::Idle
+            let free = !unit.trades && !unit.collects && unit.freight.is_none() && !Self::has_errand(view, unit);
+            scouts && free && unit.duty == Duty::Idle
         });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();

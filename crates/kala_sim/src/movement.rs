@@ -2,7 +2,7 @@
 
 use crate::World;
 use crate::avoid::{length, resize};
-use crate::flow::{FlowCache, STRAIGHT};
+use crate::flow::FlowCache;
 use crate::lane::{Lane, NO_REGION};
 use crate::units::{NO_GOAL, NONE, Task, Units};
 use kala_data::{TILE, Travel};
@@ -33,15 +33,8 @@ impl World {
                 continue;
             }
             let kind = usize::from(self.units.kind[row]);
-            let full = self.speed_of(row);
             let travel = self.tables.kinds[kind].travel;
-            let lane = self.map.lane(travel);
-            let sure = self.units.sure[row];
-            let slowness = lane.cell_at(here.0, here.1).map_or(STRAIGHT, |cell| {
-                let steady = sure >> self.map.terrain_at(cell) as u16 & 1 == 1;
-                if steady { STRAIGHT } else { lane.slowness(cell) }
-            });
-            let speed = full * STRAIGHT as i32 / slowness.max(STRAIGHT) as i32;
+            let speed = self.pace(row, travel);
             let walk = match self.pursue(row, speed) {
                 Some(walk) => walk,
                 None => {

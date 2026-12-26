@@ -238,7 +238,10 @@ impl Bot {
         let mut broken: Vec<_> = broken.collect();
         broken.sort_by_key(|(other, health, id, _)| (*other, *health, *id));
         broken.into_iter().find_map(|(.., site)| {
-            let hands = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ);
+            // Unit khas yang bisa memperbaiki membantu selagi menganggur.
+            let mends =
+                |unit: &&OwnUnit| unit.duty == Duty::Idle && view.data().units[usize::from(unit.kind)].knack.repairs;
+            let hands = self.survey.units.iter().filter(|unit| unit.class == UnitClass::Civ || mends(unit));
             // Yang sedang membangun atau memperbaiki dibiarkan selesai dulu.
             let hands = hands.filter(|unit| !matches!(unit.duty, Duty::Working(id) if self.needs_crew(id)));
             let mut hands: Vec<_> = hands.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner)).collect();

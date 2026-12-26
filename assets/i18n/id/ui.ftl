@@ -279,6 +279,7 @@ site-deposit = Harus di dekat sumber daya yang dikerjakannya.
 site-beside = Harus di samping medan yang disebut di keterangannya.
 site-shore = Harus di tepi laut atau danau yang luas.
 site-unanchored = Jembatan harus bersambung ke daratan atau ke jembatan lain.
+site-adrift = Ladang di danau harus bersambung ke daratan atau ke ladang danau lain.
 
 # Kabar
 alert-researched = Riset selesai: { $item }

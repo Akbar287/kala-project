@@ -124,4 +124,8 @@
     militia: (hp_percent: 60, seconds: 60), // TMP-11
     // MovableCity §7.7. Kecepatan dan HP gerobaknya ada di units.ron, [awal].
     nomads: (kinds: [TownCenter], pack_seconds: 20, pitch_seconds: 20, apart: 15, cart: "city-cart"),
+    // LakeFarm §7.7. Air tawar berarti danau dan sungai: laut dalamnya jauh lebih luas dari sungai terbesar, [awal].
+    lakes: (terrain: [Shallow], percent: 100, sea_cells: 4000),
+    // AutoRoads §7.7. Jedanya dari spesifikasi, sisanya [awal].
+    roads: (delay_seconds: 30, street_tiles: 8, speed_percent: 20, joins: [TownCenter, Encampment]),
 )

@@ -349,6 +349,7 @@ impl Scene {
             ground.set_fog(&self.snapshot.fog);
         }
         ground.set_borders(&self.snapshot.fog);
+        ground.set_roads(&self.snapshot.fog);
         let size = |kind: u8| self.looks.buildings.get(usize::from(kind)).map_or(0, |look| look.size as u16);
         ground.occupy(self.snapshot.buildings.iter().map(|site| (site.x.into(), site.y.into(), size(site.kind))));
         let highest = self.snapshot.units.iter().map(|unit| EntityId(unit.id).slot() as usize + 1).max().unwrap_or(0);

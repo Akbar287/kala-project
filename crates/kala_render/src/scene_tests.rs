@@ -1,6 +1,7 @@
 use super::*;
 use kala_data::{
-    ArtPack, BuildingKind, BuildingView, Code, Deposit, GameData, Lineup, SnapshotHeader, SnapshotWriter, Terrain,
+    ArtPack, BuildingKind, BuildingView, Code, Deposit, FOG_ROAD, GameData, Lineup, SnapshotHeader, SnapshotWriter,
+    Terrain,
 };
 use std::sync::OnceLock;
 
@@ -54,12 +55,16 @@ impl Stage {
     }
 
     fn send(&mut self, now: f64, units: &[UnitView], buildings: &[BuildingView], events: &[[u32; 5]]) {
+        self.send_with(now, units, buildings, events, &[]);
+    }
+
+    fn send_with(&mut self, now: f64, units: &[UnitView], buildings: &[BuildingView], events: &[[u32; 5]], fog: &[u8]) {
         let mut out = Vec::new();
         let mut writer = SnapshotWriter::begin(&mut out, SnapshotHeader::default());
         units.iter().for_each(|unit| writer.unit(unit));
         buildings.iter().for_each(|building| writer.building(building));
         events.iter().for_each(|event| writer.event(*event));
-        writer.finish(std::iter::empty());
+        writer.finish(fog.iter().copied());
         self.scene.receive(&out, now, &mut self.ground).unwrap();
     }
 
@@ -401,6 +406,37 @@ fn peta_2_trees_follow_the_climate() {
         assert_eq!(stage.frame.models[tree].len(), INSTANCE_FLOATS, "{terrain:?}");
         assert!(props.trees.iter().all(|model| stage.frame.models[*model].is_empty()));
     }
+}
+
+/// Jalan muncul di petaknya, tetap diingat di balik kabut, dan tertutup bangunan di atasnya (`AutoRoads`).
+#[test]
+fn bgs_19_roads_are_paved_remembered_and_covered_by_buildings() {
+    let mut stage = Stage::new();
+    let road = stage.scene.looks.props.road;
+    let paved = |stage: &mut Stage, now: f64| {
+        stage.draw(now, 0.016);
+        let mut at: Vec<(i32, i32)> =
+            stage.frame.models[road].chunks(INSTANCE_FLOATS).map(|item| (item[0] as i32, item[2] as i32)).collect();
+        at.sort_unstable();
+        at
+    };
+    let mut fog = vec![2_u8; 128 * 128];
+    stage.send_with(0.0, &[], &[], &[], &fog);
+    assert!(paved(&mut stage, 0.0).is_empty());
+    for x in 18..23 {
+        fog[20 * 128 + x] |= FOG_ROAD;
+    }
+    stage.send_with(100.0, &[], &[], &[], &fog);
+    assert_eq!(paved(&mut stage, 100.0), [(18, 20), (19, 20), (20, 20), (21, 20), (22, 20)]);
+    // Petak yang tidak lagi terlihat tidak memberi kabar baru, jadi jalannya tetap tergambar.
+    stage.send_with(200.0, &[], &[], &[], &vec![1; 128 * 128]);
+    assert_eq!(paved(&mut stage, 200.0).len(), 5);
+    let hut = BuildingView { x: 18, y: 19, kind: BuildingKind::House as u8, built: 255, ..BuildingView::default() };
+    stage.send_with(300.0, &[], &[hut], &[], &[]);
+    assert!(!paved(&mut stage, 300.0).contains(&(18, 20)));
+    // Terlihat lagi, dan jalannya memang sudah tidak ada.
+    stage.send_with(400.0, &[], &[], &[], &vec![2; 128 * 128]);
+    assert!(paved(&mut stage, 400.0).is_empty());
 }
 
 #[test]

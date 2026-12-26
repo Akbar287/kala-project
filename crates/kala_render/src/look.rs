@@ -81,6 +81,7 @@ pub(crate) struct Props {
     pub parachute: usize,
     pub blast: usize,
     pub rubble: usize,
+    pub road: usize,
 }
 
 /// Semua yang perlu diketahui tampilan tentang isi permainan.
@@ -227,6 +228,7 @@ impl Looks {
                 oil: prop("oil")?,
                 fish: prop("fish")?,
                 rubble: prop("rubble")?,
+                road: prop("road")?,
             },
             models: art.models.len(),
             styles: art.styles.clone(),

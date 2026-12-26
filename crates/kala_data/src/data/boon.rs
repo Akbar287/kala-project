@@ -972,7 +972,7 @@ impl RuleId {
     /// Sudah punya kodenya di simulasi.
     #[must_use]
     pub const fn is_ready(self) -> bool {
-        matches!(self, Self::MovableCity)
+        matches!(self, Self::MovableCity | Self::AutoRoads | Self::LakeFarm)
     }
 }
 

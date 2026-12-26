@@ -3,7 +3,7 @@
 use crate::look::Props;
 use crate::scene::{Mode, Placed};
 use crate::{Bounds, Looks};
-use kala_data::{Deposit, Terrain};
+use kala_data::{Deposit, FOG_LEVEL, FOG_ROAD, Terrain};
 
 /// Warna sRGB tiap medan, urut seperti [`Terrain::ALL`]. Byte tertinggi 1 berarti air.
 const COLOURS: [u32; 10] = [
@@ -44,6 +44,8 @@ pub struct Ground {
     fog: Vec<u8>,
     /// Pemilik wilayah tiap petak ditambah satu, atau 0.
     owners: Vec<u8>,
+    /// Petak berjalan yang pernah terlihat (`AutoRoads`).
+    roads: Vec<bool>,
     /// Titik di sepanjang batas wilayah, beserta pemiliknya. Disusun ulang hanya saat batasnya berubah.
     borders: Vec<([f32; 2], u8)>,
 }
@@ -67,6 +69,7 @@ impl Ground {
             covered: None,
             fog: vec![255; cells],
             owners: vec![0; cells],
+            roads: vec![false; cells],
             borders: Vec::new(),
         }
     }
@@ -87,7 +90,7 @@ impl Ground {
         let step = (elapsed * 700.0).clamp(1.0, 255.0) as u8;
         let mut changed = false;
         for (shown, level) in self.fog.iter_mut().zip(levels) {
-            let target = FOG[usize::from(*level & 0x0f).min(3)];
+            let target = FOG[usize::from(*level & FOG_LEVEL).min(3)];
             if *shown != target {
                 changed = true;
                 let away = shown.abs_diff(target).min(step);
@@ -99,7 +102,7 @@ impl Ground {
 
     /// Langsung memakai kabut simulasi, untuk snapshot pertama.
     pub fn set_fog(&mut self, levels: &[u8]) {
-        self.fog.iter_mut().zip(levels).for_each(|(shown, level)| *shown = FOG[usize::from(*level & 0x0f).min(3)]);
+        self.fog.iter_mut().zip(levels).for_each(|(shown, level)| *shown = FOG[usize::from(*level & FOG_LEVEL).min(3)]);
     }
 
     /// Memperbarui batas wilayah dari empat bit atas kabut (`EKO-16`).
@@ -114,7 +117,7 @@ impl Ground {
             let (x, y) = (cell % size, cell / size);
             // Hanya ke tetangga yang sudah dikenal, supaya tepi kabut tidak tampak seperti batas.
             let differs = |inside: bool, other: usize| {
-                inside && self.owners[other] != *owner && levels.get(other).is_some_and(|level| level & 0x0f > 0)
+                inside && self.owners[other] != *owner && levels.get(other).is_some_and(|level| level & FOG_LEVEL > 0)
             };
             let sides = [
                 (differs(x > 0, cell.wrapping_sub(1)), [0.12, 0.5]),
@@ -129,6 +132,17 @@ impl Ground {
             // Satu titik per petak tepi. Di sudut letaknya di tengah, jadi garisnya miring dengan halus.
             if count > 0.0 {
                 self.borders.push(([x as f32 + sum[0] / count, y as f32 + sum[1] / count], owner - 1));
+            }
+        }
+    }
+
+    /// Memperbarui jalan. Petak yang tidak sedang terlihat tetap seperti terakhir dikenal.
+    pub fn set_roads(&mut self, levels: &[u8]) {
+        for (road, level) in self.roads.iter_mut().zip(levels) {
+            let now = level & FOG_ROAD != 0;
+            if *road != now && (now || level & FOG_LEVEL >= 2) {
+                *road = now;
+                self.covered = None;
             }
         }
     }
@@ -190,8 +204,8 @@ impl Ground {
         let covered =
             Bounds { min: visible.min.map(|value| value - PADDING), max: visible.max.map(|value| value + PADDING) };
         self.covered = Some(covered);
-        let Props { trees, palm, snowy, metal, gold, oil, game, rock, crag, fish, .. } = self.props;
-        for model in trees.into_iter().chain([palm, snowy, metal, gold, oil, game, rock, crag, fish]) {
+        let Props { trees, palm, snowy, metal, gold, oil, game, rock, crag, fish, road, .. } = self.props;
+        for model in trees.into_iter().chain([palm, snowy, metal, gold, oil, game, rock, crag, fish, road]) {
             lists[model].clear();
         }
         let range = |axis: usize| {
@@ -206,6 +220,13 @@ impl Ground {
                     let mixed = (cell as u32 ^ salt).wrapping_mul(0x9e37_79b1);
                     ((mixed ^ (mixed >> 15)).wrapping_mul(0x85eb_ca77) >> 16) as f32 / 65_536.0
                 };
+                if self.roads[cell] && !self.occupied[cell] {
+                    // Tepat di tengah petak dan diputar kelipatan seperempat, supaya sambungannya rapat.
+                    let mut slab = Placed::new([x as f32 + 0.5, y as f32 + 0.5]);
+                    slab.yaw = (noise(8) * 4.0).floor() * std::f32::consts::FRAC_PI_2;
+                    slab.mode = Mode::Fogged;
+                    slab.write(&mut lists[road]);
+                }
                 let terrain = Terrain::ALL.get(usize::from(self.terrain[cell])).copied();
                 let deposit = self.deposits[cell].checked_sub(1).and_then(|index| Deposit::ALL.get(usize::from(index)));
                 let (model, scale) = match (deposit, terrain) {
@@ -272,6 +293,9 @@ impl Ground {
                 // Wilayah diwarnai tipis sewarna pemiliknya.
                 let mix = |value: u8, shift: u32| ((u32::from(value) * 7 + ((hex >> shift) & 0xff) * 3) / 10) as u8;
                 (r, g, b) = (mix(r, 16), mix(g, 8), mix(b, 0));
+            }
+            if self.roads[cell] {
+                [r, g, b] = [0xd2, 0xc6, 0xa8];
             }
             pixels.extend([r, g, b].map(|value| (u32::from(value) * light / 255) as u8));
             pixels.push(255);

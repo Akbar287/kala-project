@@ -282,6 +282,7 @@ site-deposit = It must be near the resource it works.
 site-beside = It must be beside the terrain named in its description.
 site-shore = It must be on the shore of a sea or a wide lake.
 site-unanchored = A bridge must connect to land or to another bridge.
+site-adrift = A lake farm must connect to land or to another lake farm.
 
 # News
 alert-researched = Research complete: { $item }

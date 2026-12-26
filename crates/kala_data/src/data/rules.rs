@@ -1,6 +1,6 @@
 use super::{
-    Boon, BuildingKind, DataError, Effect, GameData, HeirloomKind, HeroRules, LandmarkRules, MilitiaRules, NativeRules,
-    NomadRules, UnitClass, boon::Bearer, in_range, invalid, unit::yes,
+    Boon, BuildingKind, DataError, Effect, GameData, HeirloomKind, HeroRules, LakeRules, LandmarkRules, MilitiaRules,
+    NativeRules, NomadRules, RoadRules, UnitClass, boon::Bearer, in_range, invalid, unit::yes,
 };
 use crate::{Focus, Policy};
 use serde::{Deserialize, Serialize};
@@ -382,6 +382,8 @@ pub struct Rules {
     pub heirlooms: Vec<(HeirloomKind, Vec<Boon>)>,
     pub militia: MilitiaRules,
     pub nomads: NomadRules,
+    pub lakes: LakeRules,
+    pub roads: RoadRules,
 }
 
 /// Pajak kota §4.1: Kekayaan per kota dalam persen hasil satu pekerja.
@@ -491,6 +493,8 @@ impl Rules {
     pub(crate) fn validate_boons(&self, data: &GameData) -> Result<(), DataError> {
         self.natives.validate(data)?;
         self.nomads.validate(data)?;
+        self.lakes.validate()?;
+        self.roads.validate()?;
         self.heroes.validate(data)?;
         self.heirlooms
             .iter()

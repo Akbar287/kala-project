@@ -10,8 +10,8 @@ use crate::lane::NO_REGION;
 use crate::tables::{Bonus, POWERS, duration, hastens, raises, rounded, times, units_of};
 use crate::units::NONE;
 use kala_data::{
-    Boon, BuildingKind, Cost, Deposit, Effect, EntityId, Healing, Order, Pact, Route, Sort, Stat, TICKS_PER_SECOND,
-    TILE, Travel, UnitClass, UnitDef, When, Who,
+    Boon, BuildingKind, Cost, Deposit, Effect, EntityId, Healing, Order, Pact, Resource, Route, Sort, Stat,
+    TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, When, Who,
 };
 
 /// Unit dan bangunan dihitung ulang sekali per sekian tick.
@@ -739,6 +739,23 @@ impl World {
         let powers = self.tables.powers_of(state.nation).iter().enumerate();
         let fits = powers.filter(|(_, power)| power.local && power.boon.when.parts().all(meets));
         fits.fold(0, |bits, (index, _)| bits | 1 << index)
+    }
+
+    /// Tambahan hasil di tempat ini saja, kalau bangunan itu berdiri di sini, persen. Yang berlaku di
+    /// mana-mana tidak dihitung, jadi angkanya hanya untuk membandingkan tempat.
+    pub(crate) fn ground_bonus(&self, player: u8, kind: BuildingKind, at: (i32, i32), resource: Resource) -> i32 {
+        let state = &self.players[usize::from(player)];
+        let fits = self.order_fits(player, kind, Some(at), false);
+        let powers = self.tables.powers_of(state.nation).iter().enumerate();
+        let here = powers.filter(|(index, _)| fits >> index & 1 == 1).map(|(_, power)| match &power.boon.effect {
+            Effect::Gather { resource: goods, building, percent }
+                if goods.covers(resource) && building.is_none_or(|own| own == kind) =>
+            {
+                *percent
+            }
+            _ => 0,
+        });
+        here.sum()
     }
 
     /// Kekuatan `when` ini dipakai bangunan itu saat dipesan.

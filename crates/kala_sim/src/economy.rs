@@ -245,15 +245,21 @@ impl World {
 
     /// Rata-rata hasil medan di bawah lahan.
     fn ground_yield(&self, row: usize, land: LandUse) -> i32 {
-        self.yield_at((self.buildings.x[row], self.buildings.y[row]), self.buildings.size[row], land)
+        // Ladang danau yang direbut tetap subur, jadi yang dihitung pendirinya.
+        let corner = (self.buildings.x[row], self.buildings.y[row]);
+        self.yield_at(self.buildings.founder[row], corner, self.buildings.size[row], land)
     }
 
-    pub(crate) fn yield_at(&self, corner: (i32, i32), size: u8, land: LandUse) -> i32 {
+    pub(crate) fn yield_at(&self, player: u8, corner: (i32, i32), size: u8, land: LandUse) -> i32 {
         let side = i32::from(size);
+        let lake = self.farms_lakes(player, land);
         let cells =
             (0..side * side).filter_map(|index| self.map.cell(corner.0 + index % side, corner.1 + index / side));
         let yields = cells.filter_map(|cell| self.tables.data.terrain(self.map.terrain_at(cell)));
-        let (sum, count) = yields.fold((0, 0), |(sum, count), terrain| (sum + land_yield(terrain, land), count + 1));
+        let (sum, count) = yields.fold((0, 0), |(sum, count), terrain| {
+            let wet = lake.filter(|lake| lake.terrain.contains(&terrain.kind));
+            (sum + wet.map_or_else(|| land_yield(terrain, land), |lake| lake.percent), count + 1)
+        });
         if count == 0 { 0 } else { sum / count }
     }
 

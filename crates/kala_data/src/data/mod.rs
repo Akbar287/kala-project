@@ -15,9 +15,9 @@ pub use building::{
 };
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use nation::{
-    Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LandmarkDef, LandmarkRules,
-    Level, Lineup, MAX_POWERS, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit,
-    NomadRules, REFERENCE_YEAR, Region, Role, RoleDef, SEATS, Status, Style,
+    Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LakeRules, LandmarkDef,
+    LandmarkRules, Level, Lineup, MAX_POWERS, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules,
+    NativeUnit, NomadRules, REFERENCE_YEAR, Region, RoadRules, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
     AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,

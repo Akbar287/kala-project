@@ -104,6 +104,8 @@ columns! {
         hustle: i16 = 0,
         /// Lumpuh sampai tick ini.
         halted: u32 = 0,
+        /// Jalannya sudah dibangun (`AutoRoads`).
+        paved: bool = false,
     }
 }
 
@@ -289,7 +291,11 @@ impl World {
         if footprint((x, y), def.size).any(unseen) {
             return Some(SiteRefusal::Unexplored);
         }
-        let rooted = if def.bridge {
+        let wet = footprint((x, y), def.size)
+            .any(|(x, y)| self.map.cell(x, y).is_some_and(|cell| self.is_lake(owner, kind, cell)));
+        let rooted = if wet {
+            footprint((x, y), def.size).any(|at| self.is_anchored(at))
+        } else if def.bridge {
             self.is_anchored((x, y))
         } else {
             def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
@@ -301,7 +307,13 @@ impl World {
                 let sea = def.beside.as_ref().is_some_and(|beside| beside.waters > 0);
                 Some(if sea { SiteRefusal::Shore } else { SiteRefusal::Beside })
             } else {
-                (!rooted).then_some(if def.bridge { SiteRefusal::Unanchored } else { SiteRefusal::Shore })
+                (!rooted).then_some(if wet {
+                    SiteRefusal::Adrift
+                } else if def.bridge {
+                    SiteRefusal::Unanchored
+                } else {
+                    SiteRefusal::Shore
+                })
             }
         })
     }
@@ -362,11 +374,14 @@ impl World {
             let Some(cell) = self.map.cell(x, y) else { return Some(SiteRefusal::Ground) };
             let taken = self.map.building_at(cell).is_some() || !def.bridge && self.map.deposit_at(cell).is_some();
             let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
-            let suits = terrain.is_some_and(|terrain| match def.source {
-                Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
-                _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
-                _ => terrain.buildable,
-            });
+            let lake = self.is_lake(owner, kind, cell);
+            let lane = if lake { self.map.lane(Travel::Boat) } else { lane };
+            let suits = lake
+                || terrain.is_some_and(|terrain| match def.source {
+                    Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
+                    _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
+                    _ => terrain.buildable,
+                });
             if taken {
                 Some(SiteRefusal::Occupied)
             } else {
@@ -405,6 +420,12 @@ impl World {
         self.buildings.seen[row] = 1 << owner;
         for cell in &cells {
             self.map.set_building(*cell, id.0, !open);
+        }
+        // Tanggulnya ditimbun dulu, jadi ladang danau bisa dipijak sejak mulai dibangun.
+        for cell in cells {
+            if self.is_lake(owner, kind, cell) {
+                self.map.set_bridge(cell, true);
+            }
         }
         if !open {
             self.clear_site(row);
@@ -463,7 +484,8 @@ impl World {
 
     /// Jembatan yang jadi membuka jalan di atas air, dan yang hancur menutupnya lagi.
     fn set_span(&mut self, row: usize, standing: bool) {
-        if self.def_of(row).bridge {
+        let def = self.def_of(row);
+        if def.bridge || !standing && def.is_open() {
             for (x, y) in self.buildings.footprint(row) {
                 if let Some(cell) = self.map.cell(x, y) {
                     self.map.set_bridge(cell, standing);

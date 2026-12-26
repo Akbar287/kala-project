@@ -73,7 +73,7 @@ fn bgs_1_every_power_passes_the_validator_once_its_rule_exists() {
             Err(error) => assert!(!ready && error.to_string().contains("belum dibuat"), "{code}: {error}"),
         }
     }
-    assert!(RuleId::MovableCity.is_ready());
+    assert!([RuleId::MovableCity, RuleId::AutoRoads, RuleId::LakeFarm].iter().all(|rule| rule.is_ready()));
 }
 
 /// Bangsa tingkat C yang lengkap tetapi tanpa kekuatan, untuk diisi test.

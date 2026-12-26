@@ -81,6 +81,45 @@ impl Scan {
             current += 1;
         }
     }
+
+    /// Petak-petak jalur termurah, termasuk kedua ujungnya. Tiap petak bersentuhan sisi dengan yang
+    /// berikutnya, jadi jalannya tidak putus di langkah miring. Kosong kalau tidak terjangkau.
+    pub(crate) fn path(&mut self, map: &Lane, start: u32, end: u32) -> Vec<u32> {
+        let mut found = false;
+        self.run(map, start, |cell| {
+            found = cell == end;
+            !found
+        });
+        let mut path = Vec::new();
+        if !found {
+            return path;
+        }
+        let mut here = end;
+        loop {
+            path.push(here);
+            if here == start {
+                break;
+            }
+            let at = map.cell_xy(here);
+            let ways = STEPS
+                .into_iter()
+                .enumerate()
+                .filter(|(_, step)| map.is_open(at.0 + step.0, at.1 + step.1) && corner_is_open(map, at, *step));
+            let back = ways.filter_map(|(direction, step)| {
+                let before = map.cell(at.0 + step.0, at.1 + step.1)?;
+                let cost = self.cost[before as usize].checked_add(step_cost(map, before, here, direction))?;
+                (cost == self.cost[here as usize]).then_some((before, step))
+            });
+            let Some((before, (dx, dy))) = back.min_by_key(|(before, _)| (self.cost[*before as usize], *before)) else {
+                break;
+            };
+            if dx != 0 && dy != 0 {
+                path.extend(map.cell(at.0 + dx, at.1));
+            }
+            here = before;
+        }
+        path
+    }
 }
 
 const SECTOR: i32 = 16;
