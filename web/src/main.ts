@@ -4,15 +4,17 @@ import type { Setup } from './generated/messages';
 import artUrl from './generated/pkg/art.bin?url';
 import dataUrl from './generated/pkg/core.bin?url';
 import init, { Art, age_choices, kind_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
+import { drawLots, RANDOM } from './choose';
 import { find } from './dom';
 import { Hud, type Team } from './hud';
 import { clock, language, setLanguage, text } from './i18n';
 import { Icons } from './icons';
 import { attachInput, type Controls } from './input';
+import { Library } from './library';
 import { Match } from './match';
 import { type Choice, type KindChoice, Menu, Notice, StatsLine } from './menu';
 import { download, inspect, listSaves, type SaveFile } from './saves';
-import { readNations } from './packs';
+import { loadTexts, readNations } from './packs';
 import { type Assets, type Beginning, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
@@ -77,6 +79,7 @@ class App {
   readonly world = find('world', HTMLElement);
   private readonly hud: Hud;
   private readonly menu: Menu;
+  private readonly library: Library;
   private readonly stats = new StatsLine();
   private readonly showsStats = query.has('stats') || query.has('report');
   private match: Match | undefined;
@@ -97,7 +100,9 @@ class App {
     const now = (run: (match: Match) => void): void => {
       if (this.match) run(this.match);
     };
-    this.hud = new Hud(icons, teamsOf(assets.art), {
+    const ages = age_choices(new Uint8Array(assets.data));
+    this.library = new Library(assets, ages);
+    this.hud = new Hud(icons, teamsOf(assets.art), ages, {
       press: (command) => now((match) => match.press(command)),
       begin: (mode, key, build) => now((match) => match.begin(mode, key, build)),
       lookAt: (x, y) => now((match) => match.lookAt(x, y)),
@@ -117,7 +122,7 @@ class App {
       const [id = '', overseas] = line.split(':');
       return { id, overseas: overseas === '1' };
     });
-    this.menu = new Menu(maps, this.kinds, age_choices(new Uint8Array(assets.data)), {
+    this.menu = new Menu(maps, this.kinds, ages, assets.nations, {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
       resign: () => now((match) => match.resign()),
@@ -132,6 +137,7 @@ class App {
       save: async () => (await this.match?.session.save('kept'))?.done ?? false,
       download: () => void this.downloadSave(),
       translate: () => this.translate(),
+      read: (code) => this.library.open(code ?? this.match?.session.nations[LOCAL_PLAYER] ?? this.menu.chosen.nations[0] ?? ''),
     });
     const controls: Controls = {
       pan: (dx, dy) => now((match) => match.pan(dx, dy)),
@@ -166,6 +172,10 @@ class App {
     this.world.setAttribute('aria-label', text('world-label'));
     this.hud.translate();
     this.notice.translate();
+    this.library.translate();
+    // Teks bangsa yang sedang bermain dimuat per bahasa.
+    const { match } = this;
+    if (match) void loadTexts(match.session.nations).then(() => this.match === match && this.hud.translate());
   }
 
   private openPause(): void {
@@ -202,8 +212,8 @@ class App {
     }
   }
 
-  private playChoice({ rivals, map, kind, ages }: Choice): void {
-    const nations: string[] = [];
+  private playChoice({ rivals, map, kind, ages, nations: wanted }: Choice): void {
+    const nations = drawLots(wanted.slice(0, rivals + 1), this.assets.nations, Math.random);
     void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages, nations });
   }
 
@@ -240,7 +250,8 @@ class App {
       if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
       const type = setup?.type ?? 'match';
-      this.hud.reset(type === 'match', kind !== undefined && (this.kinds[kind]?.overseas ?? false));
+      const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
+      this.hud.reset(type === 'match', overseas, session.nations);
       this.hud.visible = type === 'match' || type === 'watch';
       const match = new Match(session, this.hud, this.world);
       session.onAutosave = (done) => {
@@ -285,8 +296,9 @@ class App {
     this.menu.showStart();
     void listSaves(this.assets.data).then((saves) => turn === this.turn && this.menu.showSaves(saves));
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
+    const nations = drawLots([RANDOM, RANDOM], this.assets.nations, Math.random);
     const setup: Setup = {
-      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations: [],
+      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations,
     };
     this.open({ setup, skip: BACKDROP_START }, 1)
       .then((session) => {

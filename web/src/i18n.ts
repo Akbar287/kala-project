@@ -65,12 +65,25 @@ export function text(key: string, values?: Values): string {
   return message?.value ? source.formatPattern(message.value, values) : key;
 }
 
-/** Penjelasan satu benda, atau kosong kalau tidak ada. */
-export function about(key: string): string {
+/** Teks dalam bahasa tertentu, misalnya untuk mencari nama bangsa dalam kedua bahasa. */
+export function textIn(tongue: Language, key: string): string {
+  const message = bundles[tongue].getMessage(key);
+  return message?.value ? bundles[tongue].formatPattern(message.value) : key;
+}
+
+export function hasText(key: string): boolean {
+  return bundles[current].hasMessage(key);
+}
+
+/** Satu bagian tambahan dari sebuah nama, atau kosong kalau tidak ada. */
+export function attribute(key: string, name: string): string {
   const source = bundles[current];
-  const pattern = source.getMessage(key)?.attributes.about;
+  const pattern = source.getMessage(key)?.attributes[name];
   return pattern ? source.formatPattern(pattern) : '';
 }
+
+/** Penjelasan satu benda, atau kosong kalau tidak ada. */
+export const about = (key: string): string => attribute(key, 'about');
 
 export function number(value: number, digits = 0): string {
   return value.toLocaleString(current, { minimumFractionDigits: digits, maximumFractionDigits: digits });

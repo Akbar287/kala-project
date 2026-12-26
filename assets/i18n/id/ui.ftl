@@ -16,6 +16,39 @@ error-start = Ada bagian permainan yang gagal dimuat. Periksa koneksi, lalu muat
 
 # Menu mulai
 menu-tagline = Dari Zaman Batu sampai Zaman AI. Bangun kotamu, lalu rebut kota lawan.
+menu-nations = Bangsa
+menu-seat-own = Kamu
+menu-seat-bot = Bot { $number }
+nations-title = Bangsa untuk { $seat }
+nations-search = Cari nama bangsa
+nations-regions = Semua wilayah
+nations-styles = Semua gaya main
+nations-none = Tidak ada bangsa yang cocok.
+nations-random = Acak
+    .about = Diundi saat laga dimulai.
+nations-general = Bangsa umum
+    .about = Tanpa kekuatan, unit, dan tokoh khas.
+
+# Pustaka
+library-title = Pustaka
+library-close = Tutup
+library-failed = Halaman ini gagal dimuat. Periksa koneksi, lalu coba lagi.
+library-history = Garis sejarah
+library-units = Unit khas
+library-heroes = Tokoh
+library-landmark = Landmark
+library-buildings = Bangunan khas
+library-goods = Objek khas
+library-heritage = Warisan bersama
+library-since = Sejak { $from }
+library-between = { $from } sampai { $to }
+library-replaces = Menggantikan { $item }
+library-fiction = Rekaan untuk Zaman AI, bukan benda sungguhan.
+library-draft = Draf. Isinya masih bisa diperbaiki setelah ditinjau.
+library-sources = Sumber ({ $count })
+item-meaning = Artinya: { $value }
+item-say = Dibaca: { $value }
+
 menu-rivals = Lawan
 menu-rivals-value = { $count } bot, tingkat Mudah
 menu-from = Mulai dari

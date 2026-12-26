@@ -2,9 +2,10 @@
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
 import type { Alert, Amount, Button, Panel, PlayerLine, PointMode } from './generated/messages';
-import { about, clock, number, text } from './i18n';
+import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
 import { Minimap } from './minimap';
+import { nationKey, origin } from './nations';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
 export interface Actions {
@@ -101,10 +102,14 @@ export class Hud {
   private lastAttack = 0;
   /** Pemain yang diplomasinya sedang dibuka (`EKO-13`). */
   private rival: number | undefined;
+  /** Kode bangsa tiap pemain, kosong untuk bangsa umum. */
+  private nations: readonly string[] = [];
 
   constructor(
     private readonly icons: Icons,
     private readonly teams: readonly Team[],
+    /** Kunci teks semua zaman, urut dari zaman 1. */
+    private readonly ages: readonly string[],
     private readonly actions: Actions,
   ) {
     this.minimap = new Minimap(actions);
@@ -126,7 +131,13 @@ export class Hud {
     ]);
     this.age = labelled(this.ageIcon, make('span', 'stack', this.ageName, this.ageMeter), () => {
       const percent = this.panel?.advancing;
-      return [text(this.panel?.age ?? ''), ...(percent == null ? [] : [text('bar-advancing', { percent })])];
+      const lines = [text(this.panel?.age ?? '')];
+      const own = this.nations[this.panel?.player ?? 0];
+      if (own) {
+        const period = this.period(this.panel?.age ?? '');
+        lines.push([text(nationKey(own)), period].filter((part) => part).join(': '), about(nationKey(own)));
+      }
+      return percent == null ? lines : [...lines, text('bar-advancing', { percent })];
     });
     const small = (onClick: () => void, tip: string): HTMLButtonElement => {
       const element = button('small', onClick);
@@ -147,6 +158,14 @@ export class Hud {
     const tools = make('div', 'panel tools', this.clockText, this.pauseButton, this.menuButton);
     const quick = make('div', 'quick', this.idleButton, this.armyButton, this.queueButton, this.groups);
     for (let slot = 0; slot < SLOTS; slot += 1) this.grid.append(this.makeSlot(slot));
+    // Nama asli dan artinya untuk satu item khas yang sedang dipilih (`UI-6`).
+    describe(this.info, () => {
+      const groups = this.panel?.selection?.groups ?? [];
+      const [first] = groups;
+      if (!first || groups.length > 1 || this.rival !== undefined) return [];
+      const lines = origin(first.key);
+      return lines.length > 0 ? [make('strong', '', text(first.key)), ...lines, make('p', '', about(first.key))] : [];
+    });
     this.news.setAttribute('role', 'log');
     this.mode.hidden = true;
     const bottom = make('div', 'bottom', this.minimap.root, make('div', 'middle', quick, this.info), this.grid);
@@ -165,8 +184,9 @@ export class Hud {
   }
 
   /** Kembali ke keadaan awal untuk pertandingan baru. */
-  reset(guided: boolean, overseas: boolean): void {
+  reset(guided: boolean, overseas: boolean, nations: readonly string[]): void {
     this.panel = undefined;
+    this.nations = nations;
     this.page = 0;
     this.rival = undefined;
     this.infoShown = '';
@@ -252,6 +272,12 @@ export class Hud {
     refreshTooltip();
   }
 
+  /** Nama bangsa pemain ini pada satu zaman, atau kosong kalau bangsanya tidak punya garis sejarah. */
+  private period(age: string): string {
+    const key = `history-${this.nations[this.panel?.player ?? 0]}-${this.ages.indexOf(age) + 1}`;
+    return hasText(key) ? text(key) : '';
+  }
+
   private makeResource(id: string): ResourceCell {
     const [stock, income] = [make('b'), make('small')];
     const root = make('div', 'cell resource', this.icons.create(id, 'icon-m'), make('span', 'stack', stock, income));
@@ -279,7 +305,9 @@ export class Hud {
         if (player.pact && player.pact !== 'pact-war') item.append(this.icons.create(player.pact, 'icon-s'));
         item.classList.toggle('offering', player.offers !== null);
         item.setAttribute('aria-pressed', String(this.rival === index));
-        const score = text('bar-score', { player: index + 1, score: number(player.score) });
+        const nation = this.nations[index];
+        const line = text('bar-score', { player: index + 1, score: number(player.score) });
+        const score = nation ? `${text(nationKey(nation))}. ${line}` : line;
         item.title = index === panel.player ? score : `${score}. ${text('bar-rival-about')}`;
         return item;
       }),
@@ -292,6 +320,8 @@ export class Hud {
     const add = (className: string, key: string, values: Record<string, string | number> = {}): void => {
       body.append(make('p', className, text(key, values)));
     };
+    const nation = this.nations[index];
+    if (nation) body.append(make('p', '', make('strong', '', text(nationKey(nation))), ` ${about(nationKey(nation))}`));
     add('', 'rival-score', { score: number(line.score) });
     if (index === this.panel?.player) add('', 'rival-self');
     else if (line.defeated) add('bad', 'rival-gone');
@@ -460,6 +490,7 @@ export class Hud {
   private explain(item: Button | undefined): Node[] {
     if (!item) return [];
     const lines: Node[] = [make('strong', '', this.title(item))];
+    lines.push(...origin(item.key));
     const description = about(item.verb) || about(item.key);
     if (description) lines.push(make('p', '', description));
     if ((item.cost.length > 0 || item.seconds > 0) && item.verb !== 'action-trade') lines.push(this.price(item.cost, item.seconds));
@@ -541,6 +572,11 @@ export class Hud {
       });
       if (alert.item) line.append(this.icons.create(alert.item, 'icon-m'));
       line.append(text(alert.key, values));
+      if (alert.key === 'alert-advanced') {
+        // Garis sejarah bangsanya di zaman ini (`BGS-18`).
+        const period = this.period(alert.item ?? '');
+        if (period) line.append(make('strong', 'period', period));
+      }
       line.classList.toggle('bad', BAD_NEWS.has(alert.key));
       this.news.append(line);
       while (this.news.childElementCount > MAX_ALERTS) this.news.firstElementChild?.remove();

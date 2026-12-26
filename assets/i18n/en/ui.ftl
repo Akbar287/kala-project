@@ -16,6 +16,39 @@ error-start = Part of the game failed to load. Check your connection, then reloa
 
 # Start menu
 menu-tagline = From the Stone Age to the AI Age. Build your city, then take theirs.
+menu-nations = Nations
+menu-seat-own = You
+menu-seat-bot = Bot { $number }
+nations-title = Nation for { $seat }
+nations-search = Search nations by name
+nations-regions = All regions
+nations-styles = All play styles
+nations-none = No nation matches.
+nations-random = Random
+    .about = Drawn when the match starts.
+nations-general = Generic nation
+    .about = No unique powers, units, or heroes.
+
+# Pustaka
+library-title = Library
+library-close = Close
+library-failed = This page could not be loaded. Check your connection and try again.
+library-history = Timeline
+library-units = Unique units
+library-heroes = Heroes
+library-landmark = Landmark
+library-buildings = Unique buildings
+library-goods = Heirlooms
+library-heritage = Shared heritage
+library-since = From the { $from }
+library-between = { $from } to { $to }
+library-replaces = Replaces { $item }
+library-fiction = Invented for the AI Age, not a real thing.
+library-draft = Draft. The text may still change after review.
+library-sources = Sources ({ $count })
+item-meaning = Meaning: { $value }
+item-say = Say: { $value }
+
 menu-rivals = Rivals
 menu-rivals-value = { $count ->
     [one] { $count } bot, Easy level

@@ -22,6 +22,42 @@ map_kind: number, players: number,
  */
 nations: Array<string>, };
 
+export type LibraryItem = { 
+/**
+ * Kunci teks, sekaligus nama gambarnya.
+ */
+id: string, 
+/**
+ * Kunci teks kelompoknya.
+ */
+group: string, 
+/**
+ * Kunci teks jenisnya: kelas unit, peran tokoh, atau bangunan yang digantikan.
+ */
+kind: string, 
+/**
+ * Menggantikan bangunan umum di `kind`.
+ */
+replaces: boolean, 
+/**
+ * Zaman pertama dan terakhir pemakainya.
+ */
+ages: [number, number], 
+/**
+ * Rekaan untuk zaman 10.
+ */
+fiction: boolean, 
+/**
+ * Isinya belum disetujui (`BGS-3`).
+ */
+draft: boolean, sources: Array<string>, };
+
+export type NationPage = { code: string, 
+/**
+ * Kunci teks wilayah dan gaya mainnya.
+ */
+region: string, styles: Array<string>, items: Array<LibraryItem>, };
+
 export type ReplayResult = { name: string, matches: boolean, final_hash: string, };
 
 export type Alert = { 

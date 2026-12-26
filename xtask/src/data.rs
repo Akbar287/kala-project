@@ -2,7 +2,9 @@
 
 use crate::assets;
 use crate::shell::{self, Result};
-use kala_data::{BuildingDef, GameData, HeirloomKind, Level, NationDef, Region, Resource, Role, Style, building_model};
+use kala_data::{
+    BuildingDef, GameData, HeirloomKind, Level, NationDef, Region, Resource, Role, Style, UnitClass, building_model,
+};
 use std::collections::BTreeMap;
 
 const LANGUAGES: [&str; 2] = ["id", "en"];
@@ -30,8 +32,9 @@ pub fn check() -> Result<String> {
         missing.extend(nation_texts(&data, language)?);
     }
     // Kit, wilayah, gaya main, peran, dan kemampuan hanya berupa kata.
-    let shown =
-        |key: &String| !["kit-", "region-", "style-", "role-", "heirloom-"].iter().any(|it| key.starts_with(it));
+    let shown = |key: &String| {
+        !["kit-", "region-", "style-", "role-", "heirloom-", "class-"].iter().any(|it| key.starts_with(it))
+    };
     let wanted = keys(&data).into_iter().map(|(key, _)| key).filter(|key| shown(key) && !drawn(key));
     missing.extend(wanted.map(|key| format!("assets/art: {key} tanpa ikon")));
     if !missing.is_empty() {
@@ -71,7 +74,10 @@ fn nation_texts(data: &GameData, language: &str) -> Result<Vec<String>> {
         problems.extend(untold(&wanted, &names(&text)).into_iter().map(|problem| format!("{file}: {problem}")));
         for item in nation.items() {
             let told = details(&text, item.id);
-            let lacking = [".native", ".meaning", ".say", ".story"].into_iter().filter(|part| !told.contains(part));
+            // Nama orang tidak selalu punya arti yang diketahui.
+            let person = nation.heroes.iter().any(|hero| hero.id == item.id);
+            let lacking = [".native", ".meaning", ".say", ".story"].into_iter();
+            let lacking = lacking.filter(|part| !told.contains(part) && !(person && *part == ".meaning"));
             problems.extend(lacking.map(|part| format!("{file}: {} belum punya {part} (UI-7)", item.id)));
             if item.sources.len() < 2 {
                 problems.push(format!("{}: {} belum punya dua sumber", nation.code, item.id));
@@ -89,7 +95,12 @@ fn nation_keys(nation: &NationDef) -> Vec<(String, bool)> {
     let items = nation.items().map(|item| (item.id.to_owned(), true));
     let ages = if nation.level == Level::C { 0 } else { GameData::AGES };
     let extras = (nation.level != Level::C).then(|| (format!("extras-{}", nation.code), false));
-    items.chain(extras).chain((1..=ages).map(|age| (format!("history-{}-{age}", nation.code), false))).collect()
+    let shared = nation.shared_heritage.is_some().then(|| (format!("heritage-{}", nation.code), false));
+    items
+        .chain(extras)
+        .chain(shared)
+        .chain((1..=ages).map(|age| (format!("history-{}-{age}", nation.code), false)))
+        .collect()
 }
 
 /// Bagian yang tertulis di bawah satu kunci, misalnya `.say`.
@@ -124,6 +135,7 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let rare = data.goods.iter().map(|good| (format!("good-{}", good.id), true));
     let kits = data.kits.iter().map(|kit| (format!("kit-{}", kit.id), false));
     let filters = Region::ALL.map(Region::id).into_iter().chain(Style::ALL.map(Style::id));
+    let filters = filters.chain(UnitClass::ALL.map(UnitClass::id));
     let filters = filters.map(|key| (key.to_owned(), false));
     let abilities = data.rules.heroes.roles.iter().map(|role| role.ability.id());
     let powers = Role::ALL.map(Role::id).into_iter().chain(abilities).chain(HeirloomKind::ALL.map(HeirloomKind::id));

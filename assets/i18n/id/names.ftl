@@ -395,6 +395,16 @@ style-trade = Dagang
 style-science = Ilmu
 style-industry = Industri
 
+class-infantry = Infanteri
+class-anticavalry = Antikavaleri
+class-ranged = Penembak
+class-cavalry = Kavaleri
+class-siege = Mesin kepung
+class-naval = Kapal
+class-air = Pesawat
+class-support = Pendukung
+class-civilian = Pekerja
+
 role-commander = Komandan
     .about = Pasukan dalam 8 petak menyerang 10% lebih kuat.
 role-explorer = Penjelajah

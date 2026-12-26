@@ -395,6 +395,16 @@ style-trade = Trade
 style-science = Science
 style-industry = Industry
 
+class-infantry = Infantry
+class-anticavalry = Anti-cavalry
+class-ranged = Ranged
+class-cavalry = Cavalry
+class-siege = Siege
+class-naval = Ship
+class-air = Aircraft
+class-support = Support
+class-civilian = Worker
+
 role-commander = Commander
     .about = Troops within 8 tiles attack 10% harder.
 role-explorer = Explorer

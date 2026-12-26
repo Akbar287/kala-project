@@ -1,6 +1,9 @@
 // Layar di luar permainan: menu mulai, jeda, dan akhir pertandingan (§8.2, `KEP-10`).
+import { GENERAL, RANDOM } from './choose';
 import { button, find, make, write } from './dom';
-import { clock, language, number, setLanguage, text } from './i18n';
+import { about, clock, language, number, setLanguage, text } from './i18n';
+import { NationPicker, nationKey } from './nations';
+import type { NationChoice } from './packs';
 import type { SavedMatch } from './saves';
 
 export interface KindChoice {
@@ -23,6 +26,8 @@ export interface Choice {
   kind: number;
   /** Zaman awal dan akhir, mulai dari 1 (`ZMN-5`). */
   ages: [number, number];
+  /** Bangsa tiap kursi, mulai dari pemain sendiri (`BGS-2`). */
+  nations: string[];
 }
 
 export interface EndFacts {
@@ -41,6 +46,7 @@ const MAX_RIVALS = 7;
 const TEXT_SIZES = [80, 100, 125, 150] as const;
 const TEXT_KEY = 'kala.text-size';
 const CHOICE_KEY = 'kala.choice';
+const NATIONS_KEY = 'kala.nations';
 
 /** Tanda KALA dari segitiga dan balok, meniru deret tumpal pada kain tenun. */
 const WORDMARK = `<svg viewBox="0 0 236 64" aria-hidden="true"><path d="M0 0h12v64H0z M16 32 46 0h-16L16 15z M16 32l30 32H30L16 49z"/><path class="tumpal" d="M82 0l30 64H52z"/><path d="M118 0h12v52h30v12h-42z"/><path class="tumpal" d="M202 0l30 64h-60z"/><path class="eye" d="M82 38l9 18H73z M202 38l9 18h-18z"/></svg>`;
@@ -61,7 +67,19 @@ function recall(key: string): string | null {
   }
 }
 
-function savedChoice(maps: number, kinds: number, lastAge: number): Choice {
+/** Bangsa pilihan terakhir. Yang belum pernah memilih mendapat bangsa pertama di daftar, lawannya diundi. */
+function savedNations(nations: readonly NationChoice[]): string[] {
+  const saved = recall(NATIONS_KEY)?.split(',') ?? [];
+  const known = (code: string | undefined): code is string =>
+    code === RANDOM || code === GENERAL || nations.some((nation) => nation.code === code);
+  return Array.from({ length: MAX_RIVALS + 1 }, (_, seat) => {
+    const code = saved[seat];
+    if (known(code)) return code;
+    return seat === 0 ? (nations[0]?.code ?? GENERAL) : RANDOM;
+  });
+}
+
+function savedChoice(maps: number, kinds: number, lastAge: number, nations: readonly NationChoice[]): Choice {
   const saved = (recall(CHOICE_KEY) ?? '').split(':').map(Number);
   const pick = (index: number, least: number, most: number, fallback: number): number => {
     const value = saved[index];
@@ -73,6 +91,7 @@ function savedChoice(maps: number, kinds: number, lastAge: number): Choice {
     map: pick(1, 0, maps - 1, 0),
     ages: [from, pick(3, from, lastAge, lastAge)],
     kind: pick(4, 0, kinds - 1, 0),
+    nations: savedNations(nations),
   };
 }
 
@@ -87,6 +106,7 @@ export class Menu {
   /** Alasan file simpanan yang baru dibuka ditolak. */
   private fileProblem: string | undefined;
   private canSave = false;
+  private readonly picker: NationPicker;
 
   constructor(
     private readonly maps: readonly MapChoice[],
@@ -94,6 +114,7 @@ export class Menu {
     private readonly kinds: readonly KindChoice[],
     /** Kunci teks semua zaman, urut dari zaman 1. */
     private readonly ages: readonly string[],
+    nations: readonly NationChoice[],
     private readonly actions: {
       play(choice: Choice): void;
       resume(): void;
@@ -106,9 +127,12 @@ export class Menu {
       save(): Promise<boolean>;
       download(): void;
       translate(): void;
+      /** Membuka Pustaka di bangsa ini, atau di bangsa pemain (`UI-7`). */
+      read(code?: string): void;
     },
   ) {
-    this.choice = savedChoice(maps.length, kinds.length, ages.length);
+    this.choice = savedChoice(maps.length, kinds.length, ages.length, nations);
+    this.picker = new NationPicker(nations, (code) => actions.read(code));
     this.fitMap();
     this.textSize = Number(recall(TEXT_KEY)) || 100;
     this.applyTextSize();
@@ -177,6 +201,7 @@ export class Menu {
   private change(choice: Partial<Choice>): void {
     this.choice = { ...this.choice, ...choice };
     this.fitMap();
+    remember(NATIONS_KEY, this.choice.nations.join(','));
     remember(CHOICE_KEY, [this.choice.rivals, this.choice.map, ...this.choice.ages, this.choice.kind].join(':'));
     this.drawStart();
   }
@@ -209,6 +234,22 @@ export class Menu {
     return make('fieldset', 'field', make('legend', '', text('pause-text-size')), make('div', 'options', ...sizes));
   }
 
+  /** Bangsa tiap kursi. Menekannya membuka daftar pilihan (`BGS-2`). */
+  private nationField(): HTMLElement {
+    const seats = this.choice.nations.slice(0, this.choice.rivals + 1).map((code, seat) => {
+      const name = seat === 0 ? text('menu-seat-own') : text('menu-seat-bot', { number: seat });
+      const open = (): void => this.picker.open(name, code, (picked) => {
+        this.change({ nations: this.choice.nations.map((old, index) => (index === seat ? picked : old)) });
+      });
+      const element = button('option tall', open, make('span', '', name), make('strong', '', text(nationKey(code))));
+      // Kekuatannya hanya untuk pemain sendiri, supaya daftarnya tetap pendek.
+      if (seat === 0) element.append(make('span', '', about(nationKey(code))));
+      element.classList.toggle('wide', seat === 0);
+      return element;
+    });
+    return make('fieldset', 'field', make('legend', '', text('menu-nations')), make('div', 'options grid', ...seats));
+  }
+
   /** Laga yang bisa dilanjutkan, dan tombol untuk membuka file simpanan (`TEK-17`). */
   private savedMatches(): HTMLElement {
     const saves = this.saves.map((save) => {
@@ -219,6 +260,7 @@ export class Menu {
         make('strong', '', text(save.key)),
         make('span', '', `${text(this.ages[info.age - 1] ?? '')}, ${clock(info.tick / 10)}`),
         make('span', '', text('save-map', { kind: kind ? text(`kind-${kind}`) : '', count: info.players })),
+        ...(info.nations[0] ? [make('span', '', text(nationKey(info.nations[0])))] : []),
       );
     });
     const input = make('input');
@@ -310,12 +352,13 @@ export class Menu {
     );
     const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
     // Tetap terlihat walaupun pilihannya lebih panjang dari layar.
-    const launch = make('div', 'launch', play, make('div', 'foot', this.languageButton()));
+    const read = button('plain', () => this.actions.read(), text('library-title'));
+    const launch = make('div', 'launch', play, make('div', 'foot', read, this.languageButton()));
     const nameOf = (item: Element | null | undefined): string | null | undefined =>
       item?.getAttribute('aria-label') ?? item?.textContent;
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
     // Yang punya simpanan biasanya datang untuk melanjutkan, jadi simpanannya di atas.
-    const fields: HTMLElement[] = [rivalField, ageField, kindField, mapField];
+    const fields: HTMLElement[] = [this.nationField(), rivalField, ageField, kindField, mapField];
     if (this.saves.length > 0) fields.unshift(this.savedMatches());
     else fields.push(this.savedMatches());
     this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), ...fields, launch);
@@ -353,6 +396,7 @@ export class Menu {
       this.sizePicker(),
       make(
         'div', 'foot', this.languageButton(),
+        button('plain', () => this.actions.read(), text('library-title')),
         act('plain', 'pause-resign', () => this.actions.resign()),
         act('plain', 'pause-leave', () => this.actions.leave()),
       ),
@@ -396,6 +440,7 @@ export class Menu {
     this.drawStart();
     this.drawPause();
     this.drawEnd();
+    this.picker.translate();
   }
 }
 

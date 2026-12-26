@@ -44,7 +44,8 @@ const rules = new URL('../../crates/kala_sim/src/rules/', import.meta.url);
 const panel = [new URL('../panel.rs', rules), ...readdirSync(rules).map((file) => new URL(file, rules))].map(read).join('');
 /** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
-const refusals = ['save', 'messages'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
+/** Kunci lain yang ditulis di data: alasan penolakan simpanan, dan kelompok di Pustaka. */
+const refusals = ['save', 'messages', 'library'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
 const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {

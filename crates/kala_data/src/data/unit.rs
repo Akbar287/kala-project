@@ -25,6 +25,25 @@ impl UnitClass {
     pub const fn has_line(self) -> bool {
         !matches!(self, Self::Sup | Self::Civ)
     }
+
+    pub const ALL: [Self; Self::COUNT] =
+        [Self::Inf, Self::Acv, Self::Rng, Self::Cav, Self::Sge, Self::Nav, Self::Air, Self::Sup, Self::Civ];
+
+    /// Kunci teksnya.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Inf => "class-infantry",
+            Self::Acv => "class-anticavalry",
+            Self::Rng => "class-ranged",
+            Self::Cav => "class-cavalry",
+            Self::Sge => "class-siege",
+            Self::Nav => "class-naval",
+            Self::Air => "class-air",
+            Self::Sup => "class-support",
+            Self::Civ => "class-civilian",
+        }
+    }
 }
 
 /// Medan yang bisa dilewati satu unit (§4.4).

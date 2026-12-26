@@ -2,7 +2,7 @@
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::Uint8Array;
-use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, TILE, fingerprint, read_save, to_json};
+use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, NationDef, TILE, fingerprint, read_save, to_json};
 use kala_render::{Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
@@ -309,6 +309,12 @@ pub fn nation_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
         format!("{}:{}:{region}:{:?}:{}", card.code, card.kit, card.level, styles.join(","))
     };
     Ok(data.roster.iter().map(line).collect())
+}
+
+/// Isi satu bangsa untuk Pustaka (`UI-7`), sebagai JSON `NationPage`.
+#[wasm_bindgen]
+pub fn nation_page(data: &[u8], pack: &[u8]) -> Result<String, JsError> {
+    Ok(to_json(&NationDef::decode(pack)?.page(&GameData::decode(data)?))?)
 }
 
 /// Pilihan ukuran peta (`PETA-1`): nama, sisi, dan jumlah pemain, dipisah titik dua.

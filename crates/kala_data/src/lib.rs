@@ -7,6 +7,7 @@ mod art;
 mod command;
 mod data;
 mod json;
+mod library;
 mod messages;
 mod replay;
 mod save;
@@ -29,6 +30,7 @@ pub use data::{
     TechDef, Terrain, TerrainDef, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
 };
 pub use json::{JsonError, to_json};
+pub use library::{LibraryItem, NationPage};
 pub use messages::{
     Alert, Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine,
     SaveTo, Selection, Setup, SiteRefusal, ToWorker,

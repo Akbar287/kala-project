@@ -21,6 +21,9 @@ const SAME: Record<string, string> = {
   'building-artillery-factory': 'building-siege-workshop',
 };
 
+/** Elemen yang sudah diberi gambar, siapa yang memberinya, dan kuncinya. */
+const shown = new WeakMap<HTMLElement, { by: Icons; key: string }>();
+
 export class Icons {
   /** Zaman pemain ini. Ikon bangunan mengikuti gaya zamannya (`ZMN-3`). */
   age = 1;
@@ -32,6 +35,9 @@ export class Icons {
   private kit = '';
   private kitStyles: number[] = [];
   private address: string | undefined;
+
+  /** Lembar gambarnya berlaku untuk isi `root`. */
+  constructor(private readonly root: HTMLElement = document.documentElement) {}
 
   /** Memakai lembar ikon paket ini. Yang sudah tampil ikut berganti. */
   async use(art: Art, player: number, kit = ''): Promise<void> {
@@ -51,13 +57,14 @@ export class Icons {
     if (blob) {
       const before = this.address;
       this.address = URL.createObjectURL(blob);
-      document.documentElement.style.setProperty('--icons', `url("${this.address}")`);
+      this.root.style.setProperty('--icons', `url("${this.address}")`);
       if (before) URL.revokeObjectURL(before);
     }
-    for (const element of document.querySelectorAll<HTMLElement>('[data-icon]')) {
-      const key = element.dataset.iconKey ?? '';
+    for (const element of this.root.querySelectorAll<HTMLElement>('[data-icon]')) {
+      const known = shown.get(element);
+      if (known?.by !== this) continue;
       delete element.dataset.icon;
-      this.show(element, key);
+      this.show(element, known.key);
     }
   }
 
@@ -80,7 +87,8 @@ export class Icons {
   show(element: HTMLElement, key: string): void {
     const name = this.styled(key.startsWith('trade-') ? (key.split('-')[1] ?? key) : (SAME[key] ?? key));
     if (element.dataset.icon === name) return;
-    [element.dataset.icon, element.dataset.iconKey] = [name, key];
+    element.dataset.icon = name;
+    shown.set(element, { by: this, key });
     const place = this.places.get(name);
     element.classList.toggle('icon', place !== undefined);
     if (!place) return;

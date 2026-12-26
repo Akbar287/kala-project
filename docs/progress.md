@@ -17,8 +17,8 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | 2 | 32 efek, syaratnya, sifat kelas `BGS-6`, dan batas `TMP-1` | Selesai |
 | 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai |
 | 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe`, bendera (`BGS-3`, `16`, `17`, `19`, `SENI-2`, `4`, `5`, `6`) | Selesai. Usul perbaikan sejarahnya di bawah |
-| 5 | Pilih bangsa dan Pustaka | Berikutnya |
-| 6 | Bot memakai kekhasan bangsa, lalu diukur | |
+| 5 | Pilih bangsa, Pustaka, nama asli di tooltip, garis sejarah saat naik zaman (`BGS-2`, `18`, `UI-6`, `7`) | Selesai |
+| 6 | Bot memakai kekhasan bangsa, lalu diukur | Berikutnya |
 
 ### Bukti setelah tahap 2
 
