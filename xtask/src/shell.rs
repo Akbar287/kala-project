@@ -9,8 +9,11 @@ pub type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error + Sen
 /// Pekerjaan bernama yang boleh berjalan bersama pekerjaan lain.
 pub type Job<'a> = (&'a str, Box<dyn FnOnce() -> Result<String> + Send + 'a>);
 
+/// Akar repo. `KALA_ROOT` menunjuk salinan lain, supaya beberapa penulis konten bisa memeriksa `assets/`
+/// masing-masing tanpa saling menunggu.
 pub fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask ada di dalam repo").to_owned()
+    let here = || PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask ada di dalam repo").to_owned();
+    std::env::var_os("KALA_ROOT").map_or_else(here, PathBuf::from)
 }
 
 pub fn read(path: &str) -> Result<String> {

@@ -5,7 +5,7 @@ use crate::shell::{self, Result, root};
 use kala_bot::Bot;
 use kala_data::{BuildingKind, Checkpoint, Code, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 const MINUTE: u32 = 60 * TICKS_PER_SECOND;
@@ -30,6 +30,24 @@ struct Options {
 /// Menit masuk tiap zaman menurut §3.1, mulai dari zaman 2.
 pub const TEMPO: [i32; 9] = [3, 7, 11, 16, 21, 26, 31, 36, 41];
 type AgeTicks = [Option<u32>; TEMPO.len()];
+
+/// Pengaturan satu laga.
+#[derive(Debug, Clone, Copy)]
+pub struct Setup {
+    seed: u64,
+    size: u8,
+    kind: u8,
+    players: u8,
+    ages: [u8; 2],
+    nations: Lineup,
+}
+
+impl Setup {
+    /// Dua pemain di peta terkecil, dari zaman pertama sampai terakhir.
+    pub const fn duel(seed: u64, kind: u8, nations: Lineup) -> Self {
+        Self { seed, size: 0, kind, players: 2, ages: [1, GameData::AGES], nations }
+    }
+}
 
 /// Satu laga: pemenang, lamanya, dan kapan tiap pemain masuk tiap zaman.
 struct Outcome {
@@ -120,30 +138,45 @@ pub fn play_all(args: &[&str]) -> Result {
     let kind = known.iter().position(|kind| *kind == options.kind);
     let kind = kind.ok_or_else(|| format!("jenis peta {:?} tidak ada, pilih dari {known:?}", options.kind))? as u8;
     lineup(&data, &options.nations, 0)?;
-    let next = AtomicU64::new(0);
     let started = Instant::now();
+    let Options { size, players, ages, .. } = options;
+    let setup = |index| {
+        let seed = options.seed + index;
+        let nations = lineup(&data, &options.nations, seed).expect("susunannya sudah diperiksa");
+        Setup { seed, size, kind, players, ages, nations }
+    };
+    let setups: Vec<Setup> = (0..options.games).map(setup).collect();
+    let outcomes = play_each(&data, &setups, options.verbose);
+    report(&outcomes, &options, started.elapsed().as_secs_f64())
+}
+
+/// Pemenang tiap laga, menurut urutan yang diminta.
+pub fn winners(data: &GameData, setups: &[Setup]) -> Vec<Option<u8>> {
+    play_each(data, setups, false).into_iter().map(|outcome| outcome.winner).collect()
+}
+
+/// Memainkan semua laga di separuh inti mesin. Hasilnya menurut urutan `setups`.
+fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
+    let next = AtomicUsize::new(0);
     let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
-    let mut outcomes: Vec<Outcome> = std::thread::scope(|scope| {
+    let mut outcomes: Vec<(usize, Outcome)> = std::thread::scope(|scope| {
         let worker = || {
             let mut done = Vec::new();
             loop {
                 let index = next.fetch_add(1, Ordering::Relaxed);
-                if index >= options.games {
-                    return done;
-                }
-                done.push(play(&data, options.seed + index, kind, &options));
+                let Some(setup) = setups.get(index) else { return done };
+                done.push((index, play(data, setup, verbose)));
             }
         };
         let running: Vec<_> = (0..threads).map(|_| scope.spawn(worker)).collect();
         running.into_iter().flat_map(|run| run.join().expect("laga tidak boleh panic")).collect()
     });
-    outcomes.sort_by_key(|outcome| outcome.seed);
-    report(&outcomes, &options, started.elapsed().as_secs_f64())
+    outcomes.sort_by_key(|(index, _)| *index);
+    outcomes.into_iter().map(|(_, outcome)| outcome).collect()
 }
 
-fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
-    let nations = lineup(data, &options.nations, seed).expect("susunannya sudah diperiksa");
-    let Options { size, players, ages, .. } = *options;
+fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
+    let Setup { seed, size, kind, players, ages, nations } = *setup;
     let scenario = Scenario::Match { seed, size, kind, players, ages, nations };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
@@ -155,7 +188,7 @@ fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
         let orders: Vec<_> =
             bots.iter_mut().enumerate().filter_map(|(player, bot)| bot.act(&world.view(player as u8))).collect();
         think += start.elapsed().as_secs_f64() * 1000.0;
-        if options.verbose {
+        if verbose {
             for order in &orders {
                 let text = format!("{:?}", order.command);
                 trace += &format!("{:>6} p{} {:.6000}\n", world.tick(), order.player, text);
@@ -167,11 +200,11 @@ fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
             if let Event::Advanced { player, age } = event {
                 ages[usize::from(*player)][usize::from(*age) - 2] = Some(world.tick());
             }
-            if options.verbose && !matches!(event, Event::Shot { .. } | Event::Ground { .. }) {
+            if verbose && !matches!(event, Event::Shot { .. } | Event::Ground { .. }) {
                 trace += &format!("{:>6} {event:?}\n", world.tick());
             }
         }
-        if options.verbose && world.tick().is_multiple_of(MINUTE) {
+        if verbose && world.tick().is_multiple_of(MINUTE) {
             for player in 0..count {
                 let me = world.player(player);
                 trace += &format!(

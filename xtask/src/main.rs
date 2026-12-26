@@ -1,6 +1,7 @@
 //! Perintah pengembang Kala. Daftarnya ada di `AGENTS.md`.
 
 mod assets;
+mod balance;
 mod bench;
 mod check;
 mod data;
@@ -32,6 +33,8 @@ Pakai: cargo xtask <perintah>
     --tune A-B      mencari pengganda matriks untuk unit zaman A sampai B
   match             laga bot tanpa layar
     --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --ages 1-10, --verbose
+  balance           persen menang tiap bangsa melawan bangsa lain di tiga jenis peta (UJI-8)
+    --maps N        peta tiap pasangan di tiap jenis (15), --seed N, --nations JPN,EGY
   tempo             menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (UJI-4)
     --games N       jumlah seed (20), atau --verbose untuk satu laga per menit
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
@@ -53,6 +56,8 @@ fn main() -> ExitCode {
         ["duel", "--tune", age] => duel::tune(age),
         ["match", ref options @ ..] => matches::run(options),
         ["match-run", ref options @ ..] => matches::play_all(options),
+        ["balance", ref options @ ..] => balance::run(options),
+        ["balance-run", ref options @ ..] => balance::measure(options),
         ["tempo", ref options @ ..] => tempo::run(options),
         ["tempo-run", ref options @ ..] => tempo::measure(options),
         ["art"] => assets::art(),
