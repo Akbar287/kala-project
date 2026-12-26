@@ -1,12 +1,36 @@
 use super::*;
-use kala_data::{BuildingKind, BuildingView, Deposit, GameData, SnapshotHeader, SnapshotWriter, Terrain};
+use kala_data::{
+    ArtPack, BuildingKind, BuildingView, Code, Deposit, GameData, Lineup, SnapshotHeader, SnapshotWriter, Terrain,
+};
+use std::sync::OnceLock;
+
+fn read(file: &str) -> Result<String, kala_artgen::ArtError> {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/art/");
+    Ok(std::fs::read_to_string(format!("{folder}{file}")).unwrap())
+}
 
 fn looks() -> Looks {
+    static ART: OnceLock<ArtPack> = OnceLock::new();
     let data = GameData::shipped();
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/art/");
-    let read = |file: &str| Ok::<_, kala_artgen::ArtError>(std::fs::read_to_string(format!("{folder}{file}")).unwrap());
-    let art = kala_artgen::load(read).unwrap().build(&data).unwrap();
-    Looks::new(&data, &art).unwrap()
+    let art = ART.get_or_init(|| kala_artgen::load(read).unwrap().build(&data).unwrap());
+    Looks::new(&data, art, &Lineup::GENERIC).unwrap()
+}
+
+/// Kursi pertama Indonesia, kedua Mongolia, sisanya bangsa umum.
+fn nations() -> (GameData, ArtPack, Lineup) {
+    let lineup = Lineup::new(&["IDN", "MNG"].map(|code| Code::new(code).unwrap()));
+    let data = GameData::shipped().joined(&lineup);
+    let recipes = kala_artgen::load(read).unwrap();
+    let mut art = recipes.build(&GameData::shipped()).unwrap();
+    for nation in &data.nations {
+        let kit = format!("kits/{}.ron", nation.kit);
+        let kit = kala_artgen::load_kit(&kit, &read(&kit).unwrap()).unwrap();
+        let own = format!("nations/{}.ron", nation.code);
+        let own = kala_artgen::load_nation(&own, &read(&own).unwrap()).unwrap();
+        art.join(recipes.build_kit(&nation.kit, &kit).unwrap());
+        art.join(recipes.build_nation(nation, &kit, &own).unwrap());
+    }
+    (data, art, lineup)
 }
 
 struct Stage {
@@ -18,7 +42,10 @@ struct Stage {
 
 impl Stage {
     fn new() -> Self {
-        let looks = looks();
+        Self::with(looks())
+    }
+
+    fn with(looks: Looks) -> Self {
         let mut camera = Camera::new(128);
         camera.resize(1600.0, 900.0);
         camera.look_at(20.0, 20.0);
@@ -237,7 +264,7 @@ fn zmn_3_buildings_look_like_their_owners_age() {
 fn eko_22_rails_turn_towards_their_neighbours() {
     let mut stage = Stage::new();
     let rail = |id, x, y| building(id, BuildingKind::Rail, x, y, 7);
-    let (model, _) = stage.scene.looks.building(BuildingKind::Rail as u8, 7).expect("ada rupanya");
+    let (model, _) = stage.scene.looks.building(0, BuildingKind::Rail as u8, 7).expect("ada rupanya");
     let mut yaws = |list: &[BuildingView]| {
         stage.send(0.0, &[], list, &[]);
         stage.draw(0.0, 0.016);
@@ -395,4 +422,71 @@ fn seni_8_buildings_hide_the_rocks_under_them() {
     stage.send(100.0, &[], &[town], &[]);
     stage.draw(100.0, 0.016);
     assert_eq!(under(&stage), 0);
+}
+
+/// Bangunan memakai gaya bangsa pendirinya, warna dan bendera pemiliknya, dan objek khas berdiri di samping
+/// kota tertua (`BGS-7`, `BGS-9`, `BGS-16`, `BGS-17`).
+#[test]
+fn bgs_16_bgs_17_buildings_show_who_founded_and_who_owns_them() {
+    let (data, art, lineup) = nations();
+    let mut stage = Stage::with(Looks::new(&data, &art, &lineup).unwrap());
+    let mut shown = |buildings: &[BuildingView], events: &[[u32; 5]]| {
+        stage.send(0.0, &[], buildings, events);
+        stage.draw(0.0, 0.016);
+        let drawn = art.models.iter().zip(&stage.frame.models).filter(|(_, list)| !list.is_empty());
+        let named = drawn.filter(|(model, _)| !model.id.starts_with("prop-"));
+        named.map(|(model, list)| (model.id.clone(), list.clone())).collect::<Vec<_>>()
+    };
+    let names = |shown: &[(String, Vec<f32>)]| shown.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>();
+    let owned = |kind, age, founder, owner| BuildingView { founder, owner, ..building(1, kind, 20, 20, age) };
+    // Zaman 5: gaya kedua di kedua kit. Kursi ketiga memakai gaya umum.
+    let house = |founder| names(&shown(&[owned(BuildingKind::House, 5, founder, founder)], &[]));
+    assert_eq!(
+        [0, 1, 2].map(house),
+        [["nusantara/building-house-2"], ["steppe/building-house-2"], ["building-house-2"]]
+    );
+
+    // Yang direbut tetap bergaya pendirinya, dengan warna pemilik barunya.
+    let taken = shown(&[owned(BuildingKind::House, 5, 0, 1)], &[]);
+    assert_eq!(names(&taken), ["nusantara/building-house-2"]);
+    let blue = |look: &kala_data::PlayerLook| crate::look::linear(look.colour);
+    assert_eq!(taken[0].1[12..15], blue(&art.players[1]));
+
+    // Landmark dan bangunan pengganti.
+    let of = |shown: Vec<(String, Vec<f32>)>, prefix: &str| {
+        shown.iter().filter(|(name, _)| name.starts_with(prefix)).count()
+    };
+    assert_eq!(names(&shown(&[owned(BuildingKind::Landmark, 5, 0, 0)], &[])), ["idn_borobudur"]);
+    assert_eq!(of(shown(&[owned(BuildingKind::TownCenter, 5, 1, 1)], &[]), "mng_kota_ger"), 1);
+
+    // Bendera negara menutupi panji sejak zaman 8, menurut pemiliknya. Bangsa umum tetap berpanji pola.
+    let mut flags = |age, owner| of(shown(&[owned(BuildingKind::TownCenter, age, 1, owner)], &[]), "flag-");
+    assert_eq!([flags(7, 0), flags(8, 0), flags(8, 2)], [0, 1, 0]);
+    let both = shown(&[owned(BuildingKind::TownCenter, 8, 1, 0)], &[]);
+    let flag = both.iter().find(|(name, _)| name == "flag-IDN").expect("bendera pemiliknya");
+    let city = art
+        .models
+        .iter()
+        .find(|model| {
+            model.id
+                == both.iter().map(|(name, _)| name).find(|name| name.starts_with("mng_kota_ger")).unwrap().as_str()
+        })
+        .unwrap();
+    assert_eq!(flag.1.len(), city.flags.len() * INSTANCE_FLOATS);
+    assert!((flag.1[1] - f32::from(city.flags[0][1]) / 1000.0).abs() < 1e-4);
+
+    // Objek khas: satu bit per objek, berdiri di luar tapak kotanya.
+    let with = BuildingView { heirlooms: 0b101, ..owned(BuildingKind::TownCenter, 5, 0, 0) };
+    let near = shown(&[with], &[]);
+    let goods = &data.nations[0].goods;
+    let stands: Vec<bool> = goods.iter().map(|good| near.iter().any(|(name, _)| *name == good.id)).collect();
+    assert_eq!(stands, [true, false, true]);
+    for (_, list) in near.iter().filter(|(name, _)| goods.iter().any(|good| good.id == *name)) {
+        assert!((list[0] - 22.0).abs().max((list[2] - 22.0).abs()) > 2.0, "berdiri di dalam bangunan");
+    }
+
+    // Reruntuhan memakai gaya pendirinya.
+    let at = 20 * TILE as u32;
+    let fell = [event::COLLAPSE.into(), at, at, u32::from_le_bytes([BuildingKind::House as u8, 1, 0, 0]), 5];
+    assert_eq!(names(&shown(&[], &[fell])), ["nusantara/building-house-2"]);
 }

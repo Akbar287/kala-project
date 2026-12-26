@@ -35,6 +35,7 @@ Pakai: cargo xtask <perintah>
   tempo             menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (UJI-4)
     --games N       jumlah seed (20), atau --verbose untuk satu laga per menit
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
+  art IDN           hanya pratinjau satu bangsa atau satu kit budaya
   types             menulis ulang tipe pesan, data, dan paket seni untuk web/
   build             build rilis ke dist/";
 
@@ -55,6 +56,7 @@ fn main() -> ExitCode {
         ["tempo", ref options @ ..] => tempo::run(options),
         ["tempo-run", ref options @ ..] => tempo::measure(options),
         ["art"] => assets::art(),
+        ["art", name] => assets::preview_culture(name),
         ["types"] => assets::write_generated(),
         ["data"] => data::run(),
         ["bench"] => bench::run(),

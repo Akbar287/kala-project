@@ -46,12 +46,28 @@ pub struct ArtPack {
     pub neutral: PlayerLook,
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
     pub styles: Vec<u8>,
+    /// Kit budaya di dalam paket ini (`BGS-17`).
+    pub kits: Vec<KitArt>,
+}
+
+/// Gaya bangunan satu kit budaya. Modelnya bernama `<kit>/building-…`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KitArt {
+    pub id: String,
+    /// Zaman pertama tiap gayanya.
+    pub styles: Vec<u8>,
 }
 
 /// Nama model dan ikon satu bangunan dalam satu gaya, mulai dari 0.
 #[must_use]
 pub fn building_model(kind: crate::BuildingKind, style: usize) -> String {
-    if style == 0 { format!("building-{}", kind.id()) } else { format!("building-{}-{}", kind.id(), style + 1) }
+    styled_model(&format!("building-{}", kind.id()), style)
+}
+
+/// Nama model bangunan khas dalam satu gaya kitnya.
+#[must_use]
+pub fn styled_model(id: &str, style: usize) -> String {
+    if style == 0 { id.into() } else { format!("{id}-{}", style + 1) }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -86,6 +102,8 @@ pub struct ModelArt {
     pub sprite: Option<u16>,
     /// Sisi gambar datarnya, dalam seperseribu petak.
     pub span: u16,
+    /// Tengah dan lebar tiap panjinya, dalam seperseribu petak. Bendera digambar di sini (`BGS-16`).
+    pub flags: Vec<[i16; 4]>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -104,7 +122,7 @@ pub struct Image {
 }
 
 /// Warna pemain dan pola panjinya (`UI-4`): sembilan petak, satu bit per petak.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerLook {
     pub id: String,
     pub colour: u32,
@@ -115,6 +133,22 @@ impl ArtPack {
     #[must_use]
     pub fn model(&self, id: &str) -> Option<usize> {
         self.models.iter().position(|model| model.id == id)
+    }
+
+    /// Menambah isi paket kit atau bangsa. Rangka dan posenya memakai milik paket ini.
+    pub fn join(&mut self, other: Self) {
+        let before = self.sprites.rows as usize * SPRITES_PER_ROW;
+        self.models.extend(
+            other
+                .models
+                .into_iter()
+                .map(|model| ModelArt { sprite: model.sprite.map(|index| index + before as u16), ..model }),
+        );
+        self.icon_names.resize(usize::from(self.icons.columns) * usize::from(self.icons.rows), String::new());
+        self.icon_names.extend(other.icon_names);
+        self.sprites.append(&other.sprites);
+        self.icons.append(&other.icons);
+        self.kits.extend(other.kits);
     }
 }
 
@@ -144,6 +178,13 @@ impl Image {
         for (row, line) in self.cell_rows(index).zip(cell.chunks_exact(usize::from(self.cell) * 4)) {
             self.pixels[row].copy_from_slice(line);
         }
+    }
+
+    /// Menyambung gambar lain di bawahnya. Ukuran petak dan jumlah kolomnya harus sama.
+    fn append(&mut self, other: &Self) {
+        debug_assert_eq!((self.cell, self.columns), (other.cell, other.columns));
+        self.rows += other.rows;
+        self.pixels.extend_from_slice(&other.pixels);
     }
 
     #[must_use]

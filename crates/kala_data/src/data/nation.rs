@@ -664,18 +664,20 @@ impl GameData {
         nation.buildings.iter().find(|it| it.replaces == kind && (it.ages.0..=it.ages.1).contains(&age))
     }
 
+    /// Landmark atau bangunan pengganti bangsa ini untuk satu jenis bangunan, kalau ada.
+    #[must_use]
+    pub fn own_building(&self, nation: u8, kind: BuildingKind, age: u8) -> Option<&str> {
+        if kind == BuildingKind::Landmark {
+            return self.nations.get(usize::from(nation)).map(|nation| nation.landmark.id.as_str());
+        }
+        self.native_building(Some(nation), kind, age).map(|native| native.id.as_str())
+    }
+
     /// Kunci teks dan rupa sebuah bangunan.
     #[must_use]
     pub fn building_key(&self, nation: Option<u8>, kind: BuildingKind, age: u8) -> String {
-        if kind == BuildingKind::Landmark
-            && let Some(nation) = nation.and_then(|nation| self.nations.get(usize::from(nation)))
-        {
-            return nation.landmark.id.clone();
-        }
-        match self.native_building(nation, kind, age) {
-            Some(native) => native.id.clone(),
-            None => format!("building-{}", self.building(kind).map_or(kind.id(), |def| def.name_at(age))),
-        }
+        let general = || format!("building-{}", self.building(kind).map_or(kind.id(), |def| def.name_at(age)));
+        nation.and_then(|nation| self.own_building(nation, kind, age)).map_or_else(general, str::to_owned)
     }
 }
 

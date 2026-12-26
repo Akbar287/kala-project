@@ -26,4 +26,12 @@
     // Barang langka.
     ("jade", 0x3FA67C), ("jade-dark", 0x2B7A5A), ("silk", 0xC63A5E), ("indigo", 0x3A3C9C), ("indigo-light", 0x6A6CC8),
     ("tea", 0x4B5A2A), ("spice", 0xD9822B), ("fallout", 0xA6E84B),
+    // Kit nusantara: bambu, ijuk, bata merah, atap sirap dan genteng.
+    ("bamboo", 0xCDAF6C), ("bamboo-dark", 0x9C7C44), ("ijuk", 0x4A3B30), ("ijuk-dark", 0x33291F),
+    ("bata", 0xB55A3C), ("bata-dark", 0x8E4430), ("sirap", 0x5E4A3C), ("sirap-dark", 0x443428), ("genteng", 0x9B5B45), ("genteng-dark", 0x7A4535),
+    // Kit steppe: kain felt, bata tanah, genteng berlapis kaca.
+    ("felt", 0xEDE6D6), ("felt-dark", 0xCFC3AC), ("tanah", 0xC9A878), ("tanah-dark", 0xA38257), ("genteng-hijau", 0x5F7768), ("genteng-biru", 0x66788A),
+    ("bambu-kuning", 0xD8C24E), ("batik", 0x7A4A2C), ("tikar", 0xD9C48F), ("padi", 0xA9B84A), ("pasir", 0xE0CC98), ("cengkih", 0x5A3320),
+    ("bendera-merah", 0xCE1126), ("bendera-putih", 0xFFFFFF), ("bendera-biru", 0x015197), ("bendera-kuning", 0xF9CF02), ("bendera-merah-mng", 0xC4272F), ("horn", 0x8A6A3E),
+    ("red-dark", 0x8E2B22), ("andesit", 0x6E6C68), ("andesit-dark", 0x53524F), ("andesit-light", 0x8B8983),
 ]

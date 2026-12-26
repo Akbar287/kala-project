@@ -1,7 +1,7 @@
 // Satu pertandingan: worker yang menjalankan simulasi, dan `Client` yang menggambarnya.
 import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import { type Art, Client, create_gpu } from './generated/pkg/kala_client/kala_client.js';
-import { loadPacks } from './packs';
+import { loadArt, loadPacks, type NationChoice } from './packs';
 
 const MAX_PIXEL_RATIO = 2;
 const GPU_ATTEMPTS = 3;
@@ -14,7 +14,9 @@ export interface Listener {
 
 export interface Assets {
   data: ArrayBuffer;
+  /** Paket seni inti. Tiap laga menambahnya dengan rupa bangsa yang ikut. */
   art: Art;
+  nations: readonly NationChoice[];
 }
 
 export class GpuUnavailable extends Error {}
@@ -45,7 +47,9 @@ export class Session {
 
   private constructor(
     readonly client: Client,
-    private readonly assets: Assets,
+    readonly art: Art,
+    /** Bangsa tiap pemain, kosong untuk bangsa umum. */
+    readonly nations: readonly string[],
     private readonly worker: Worker,
     private readonly world: HTMLElement,
     private readonly forceGl: boolean,
@@ -62,7 +66,7 @@ export class Session {
     options: { speed: number; forceGl: boolean },
   ): Promise<Session> {
     const lineup = 'setup' in beginning ? ('nations' in beginning.setup ? beginning.setup.nations : []) : beginning.nations;
-    const packs = await loadPacks(lineup);
+    const [packs, art] = await Promise.all([loadPacks(lineup), loadArt(assets.art, lineup, assets.nations)]);
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     const session = await new Promise<Session>((resolve, reject) => {
       let made: Session | undefined;
@@ -75,11 +79,11 @@ export class Session {
           const { size, terrain, deposits, player, focus, nations } = message;
           const data = new Uint8Array(assets.data);
           const client = new Client(
-            data, packs.map((pack) => new Uint8Array(pack)), nations, assets.art, size, new Uint8Array(terrain),
+            data, packs.map((pack) => new Uint8Array(pack)), nations, art, size, new Uint8Array(terrain),
             new Uint8Array(deposits), player,
           );
           client.look_at(focus[0] / 1024, focus[1] / 1024);
-          made = new Session(client, assets, worker, world, options.forceGl, { size, focus });
+          made = new Session(client, art, nations, worker, world, options.forceGl, { size, focus });
         } else if (made) {
           made.handle(message);
           if (message.type === 'snapshot') resolve(made);
@@ -111,6 +115,7 @@ export class Session {
     this.worker.terminate();
     this.canvasNow?.remove();
     this.client.free();
+    this.art.free();
   }
 
   private send(message: ToWorker, transfer: Transferable[] = []): void {
@@ -219,7 +224,7 @@ export class Session {
       try {
         const gpu = await create_gpu(canvas, this.forceGl);
         if (this.closed) return;
-        this.client.attach(gpu, this.assets.art);
+        this.client.attach(gpu, this.art);
         canvas.addEventListener('webglcontextlost', () => this.closed || this.client.lose_gpu(), { once: true });
         return;
       } catch (error) {

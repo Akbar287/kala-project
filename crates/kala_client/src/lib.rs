@@ -18,7 +18,7 @@ pub async fn create_gpu(canvas: HtmlCanvasElement, force_gl: bool) -> Result<Gpu
     Ok(GpuHandle(Gpu::new(canvas, force_gl).await?))
 }
 
-/// Paket seni, dibaca sekali dan dipakai semua pertandingan.
+/// Paket seni inti, dibaca sekali dan dipakai semua pertandingan.
 #[wasm_bindgen]
 pub struct Art(ArtPack);
 
@@ -27,6 +27,15 @@ impl Art {
     #[wasm_bindgen(constructor)]
     pub fn new(bytes: &[u8]) -> Result<Art, JsError> {
         Ok(Self(ArtPack::decode(bytes)?))
+    }
+
+    /// Paket baru untuk satu laga: isi paket ini ditambah paket kit dan bangsa yang ikut (`TEK-19`).
+    pub fn joined(&self, packs: Vec<Uint8Array>) -> Result<Art, JsError> {
+        let mut whole = self.0.clone();
+        for pack in packs {
+            whole.join(ArtPack::decode(&pack.to_vec())?);
+        }
+        Ok(Self(whole))
     }
 
     /// Lembar ikon RGBA. Bagian berwarna pemain sudah diwarnai untuk `player`.
@@ -58,6 +67,11 @@ impl Art {
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
     pub fn building_styles(&self) -> Vec<u8> {
         self.0.styles.clone()
+    }
+
+    /// Zaman pertama tiap gaya satu kit budaya, atau kosong kalau kitnya tidak dimuat (`BGS-17`).
+    pub fn kit_styles(&self, kit: &str) -> Vec<u8> {
+        self.0.kits.iter().find(|known| known.id == kit).map_or(Vec::new(), |kit| kit.styles.clone())
     }
 
     /// Warna tiap pemain, lalu pola panjinya.
@@ -97,8 +111,8 @@ impl Client {
         packs.iter().try_for_each(|pack| data.enlist(&pack.to_vec()))?;
         // Nomor unit di snapshot mengikuti susunan yang sama seperti di simulasi (`TEK-19`).
         let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
-        let looks =
-            Looks::new(&data.joined(&Lineup::new(&nations)), &art.0).ok_or(JsError::new("paket seni tidak cocok"))?;
+        let lineup = Lineup::new(&nations);
+        let looks = Looks::new(&data.joined(&lineup), &art.0, &lineup).ok_or(JsError::new("paket seni tidak cocok"))?;
         let ground = Ground::new(&looks, size, terrain, deposits);
         Ok(Self {
             camera: Camera::new(size),

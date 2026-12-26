@@ -507,6 +507,7 @@ impl World {
                 at: (shape.x, shape.y),
                 kind: self.buildings.kind[row],
                 owner: self.buildings.owner[row],
+                founder: self.buildings.founder[row],
                 age: self.players[usize::from(self.buildings.owner[row])].age,
             });
         }

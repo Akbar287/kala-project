@@ -1,8 +1,8 @@
 //! Menghubungkan nomor di snapshot dengan model di paket seni.
 
 use kala_data::{
-    ArtPack, BuildingKind, ClipRows, GameData, MeshArt, Missile, NEUTRAL, PlayerLook, SPRITE_POSES, SPRITE_TURNS,
-    SPRITES_PER_ROW, Skeleton, UnitClass, VERTEX_BYTES, building_model,
+    ArtPack, BuildingKind, ClipRows, GameData, Lineup, MeshArt, Missile, NEUTRAL, PlayerLook, SPRITE_POSES,
+    SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, UnitClass, VERTEX_BYTES, building_model, styled_model,
 };
 
 /// Rupa satu jenis unit.
@@ -27,10 +27,13 @@ pub(crate) struct UnitLook {
 /// Nomor jaringan rel. Stasiun ikut di dalamnya.
 pub(crate) const TRACKS: u8 = u8::MAX;
 
+/// Model satu bangunan dan tingginya dalam petak.
+pub(crate) type Dress = (usize, f32);
+
 #[derive(Debug, Clone)]
 pub(crate) struct BuildingLook {
-    /// Model dan tingginya untuk tiap gaya. Gaya sebelum bangunannya terbuka memakai yang pertama.
-    pub styles: Vec<(usize, f32)>,
+    /// Rupa umumnya untuk tiap gaya. Gaya sebelum bangunannya terbuka memakai yang pertama.
+    pub styles: Vec<Dress>,
     pub size: f32,
     /// Rel dan parit: resepnya membujur ke sumbu z dan diputar mengikuti tetangganya.
     pub joined: bool,
@@ -38,6 +41,16 @@ pub(crate) struct BuildingLook {
     pub track: bool,
     /// Rupanya dipilih oleh jenis barang langkanya, bukan zaman pemiliknya (`EKO-11`).
     pub by_good: bool,
+}
+
+/// Rupa milik bangsa satu pemain (`BGS-16`, `BGS-17`).
+#[derive(Debug, Clone, Default)]
+struct Culture {
+    /// Bangunan yang tidak memakai rupa umum: jenis dan zaman, lalu modelnya. Terurut.
+    buildings: Vec<((u8, u8), Dress)>,
+    flag: Option<usize>,
+    /// Objek khas, menurut urutannya di data.
+    heirlooms: Vec<usize>,
 }
 
 /// Warna satu pemain dalam ruang linear, dan pola panjinya.
@@ -73,6 +86,12 @@ pub(crate) struct Props {
 pub struct Looks {
     pub(crate) units: Vec<Option<UnitLook>>,
     pub(crate) buildings: Vec<BuildingLook>,
+    /// Satu per kursi.
+    cultures: Vec<Culture>,
+    /// Zaman mulai bendera negara (`BGS-16`).
+    pub(crate) flag_age: u8,
+    /// Tengah dan lebar tiap panji sebuah model, dalam petak.
+    banners: Vec<Vec<[f32; 4]>>,
     pub(crate) skeletons: Vec<Skeleton>,
     teams: Vec<Team>,
     /// Rupa pihak netral (`EKO-12`).
@@ -83,13 +102,47 @@ pub struct Looks {
     pub(crate) styles: Vec<u8>,
 }
 
+fn size(thousandths: u16) -> f32 {
+    f32::from(thousandths) / 1000.0
+}
+
+/// Gaya yang berlaku di zaman ini.
+fn style_at(styles: &[u8], age: u8) -> Option<usize> {
+    styles.iter().rposition(|first| *first <= age)
+}
+
+impl Culture {
+    fn new(data: &GameData, art: &ArtPack, nation: u8) -> Option<Self> {
+        let def = data.nations.get(usize::from(nation))?;
+        let kit = art.kits.iter().find(|kit| kit.id == def.kit)?;
+        let find = |id: String| art.model(&id).map(|model| (model, size(art.models[model].height)));
+        let mut buildings = Vec::new();
+        for (kind, age) in BuildingKind::ALL.iter().flat_map(|kind| (1..=GameData::AGES).map(move |age| (*kind, age))) {
+            let style = style_at(&kit.styles, age);
+            let own = data.own_building(nation, kind, age).and_then(|id| {
+                // Gaya terdekat yang ada, atau gaya pertamanya kalau zamannya belum sampai.
+                let older = (0..=style.unwrap_or(0)).rev();
+                older.chain(0..kit.styles.len()).find_map(|style| find(styled_model(id, style)))
+            });
+            // Yang tidak ada di kit berarti sama dengan rupa umumnya.
+            let dress = own.or_else(|| find(format!("{}/{}", kit.id, building_model(kind, style?))));
+            buildings.extend(dress.map(|dress| ((kind as u8, age), dress)));
+        }
+        Some(Self {
+            buildings,
+            flag: Some(art.model(&format!("flag-{}", def.code))?),
+            heirlooms: def.goods.iter().map(|good| art.model(&good.id)).collect::<Option<_>>()?,
+        })
+    }
+}
+
 impl Looks {
+    /// `data` sudah digabung dengan bangsa di `lineup`, dan `art` sudah berisi paket kit dan bangsanya.
     /// Kosong kalau paket seni tidak cocok dengan data permainan.
     #[must_use]
-    pub fn new(data: &GameData, art: &ArtPack) -> Option<Self> {
-        let size = |thousandths: u16| f32::from(thousandths) / 1000.0;
+    pub fn new(data: &GameData, art: &ArtPack, lineup: &Lineup) -> Option<Self> {
         let units = data.units.iter().map(|unit| {
-            let model = art.model(&format!("unit-{}", unit.id))?;
+            let model = art.model(&unit.key())?;
             let shape = &art.models[model];
             let skeleton = usize::from(shape.skeleton?);
             let [altitude, orbit] = art.skeletons.get(skeleton)?.flight;
@@ -135,6 +188,11 @@ impl Looks {
                 by_good: false,
             })
         });
+        let cultures = lineup.0.iter().map(|code| match data.nation_index(*code) {
+            Some(nation) => Culture::new(data, art, nation),
+            None => Some(Culture::default()),
+        });
+        let banner = |[x, y, z, wide]: &[i16; 4]| [*x, *y, *z, *wide].map(|value| f32::from(value) / 1000.0);
         let team =
             |look: &PlayerLook| Team { colour: linear(look.colour), pattern: look.pattern.into(), hex: look.colour };
         let prop = |id: &str| art.model(&format!("prop-{id}"));
@@ -142,6 +200,9 @@ impl Looks {
         Some(Self {
             units: units.collect(),
             buildings: buildings.collect::<Option<_>>()?,
+            cultures: cultures.collect::<Option<_>>()?,
+            flag_age: data.rules.flag_age,
+            banners: art.models.iter().map(|model| model.flags.iter().map(banner).collect()).collect(),
             skeletons: art.skeletons.clone(),
             teams: art.players.iter().map(team).collect(),
             neutral: team(&art.neutral),
@@ -170,11 +231,38 @@ impl Looks {
         self.units.get(usize::from(kind))?.as_ref()
     }
 
-    /// Model dan tinggi bangunan ini untuk pemilik di zaman tertentu.
-    pub(crate) fn building(&self, kind: u8, age: u8) -> Option<(usize, f32)> {
+    /// Rupa bangunan ini di zaman tertentu, menurut bangsa pemain yang mendirikannya (`BGS-17`).
+    pub(crate) fn building(&self, founder: u8, kind: u8, age: u8) -> Option<Dress> {
         let look = self.buildings.get(usize::from(kind))?;
-        let style = self.styles.iter().rposition(|first| *first <= age).unwrap_or(0);
-        look.styles.get(if look.by_good { age.into() } else { style }).copied()
+        if look.by_good {
+            return look.styles.get(usize::from(age)).copied();
+        }
+        let own = self.cultures.get(usize::from(founder)).and_then(|culture| {
+            let at = culture.buildings.binary_search_by_key(&(kind, age), |(key, _)| *key).ok()?;
+            Some(culture.buildings[at].1)
+        });
+        own.or_else(|| look.styles.get(style_at(&self.styles, age).unwrap_or(0)).copied())
+    }
+
+    /// Bendera negara pemain ini dan letaknya di satu bangunan. Bangsa umum tidak punya bendera.
+    pub(crate) fn flags(&self, owner: u8, age: u8, building: usize) -> Option<(usize, &[[f32; 4]])> {
+        let flag = self.cultures.get(usize::from(owner)).filter(|_| age >= self.flag_age)?.flag?;
+        Some((flag, &self.banners[building]))
+    }
+
+    /// Model tiap objek khas pemain ini.
+    pub(crate) fn heirlooms(&self, owner: u8) -> &[usize] {
+        self.cultures.get(usize::from(owner)).map_or(&[], |culture| &culture.heirlooms)
+    }
+
+    /// Semua model yang daftarnya disusun ulang tiap frame: bangunan, bendera, dan objek khas.
+    pub(crate) fn standing(&self) -> impl Iterator<Item = usize> {
+        let general = self.buildings.iter().flat_map(|look| &look.styles).map(|(model, _)| *model);
+        let own = self.cultures.iter().flat_map(|culture| {
+            let buildings = culture.buildings.iter().map(|(_, (model, _))| *model);
+            buildings.chain(culture.flag).chain(culture.heirlooms.iter().copied())
+        });
+        general.chain(own)
     }
 
     /// Jaringan yang diikuti ruas ini: semua yang dilalui kereta, atau jenisnya sendiri.

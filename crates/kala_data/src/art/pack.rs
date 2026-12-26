@@ -1,7 +1,7 @@
 //! Bentuk paket seni di berkas. Isinya sama persis dengan `ArtPack`, hanya ditulis lebih rapat:
 //! gambar memakai palet, titik model ditulis sebagai selisih, lalu semuanya lewat `squeeze`.
 
-use super::{ArtPack, Image, MeshArt, ModelArt, POSE_TEXELS, PlayerLook, SPRITE_POSES, SPRITE_TURNS, Skeleton};
+use super::{ArtPack, Image, KitArt, MeshArt, ModelArt, POSE_TEXELS, PlayerLook, SPRITE_POSES, SPRITE_TURNS, Skeleton};
 use super::{VERTEX_BYTES, squeeze::squeeze, squeeze::unsqueeze};
 use crate::DataError;
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,7 @@ struct Packed {
     players: Vec<PlayerLook>,
     neutral: PlayerLook,
     styles: Vec<u8>,
+    kits: Vec<KitArt>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -33,6 +34,7 @@ struct PackedModel {
     faces: [u16; 2],
     sprite: Option<u16>,
     span: u16,
+    flags: Vec<[i16; 4]>,
 }
 
 /// Bidang semua model berurutan. Tiap sifat di larik sendiri supaya nilai yang mirip berdekatan.
@@ -71,6 +73,7 @@ impl ArtPack {
             faces: model.meshes.each_ref().map(|mesh| faces.push(mesh)),
             sprite: model.sprite,
             span: model.span,
+            flags: model.flags.clone(),
         });
         let packed = Packed {
             skeletons: self.skeletons.clone(),
@@ -83,6 +86,7 @@ impl ArtPack {
             players: self.players.clone(),
             neutral: self.neutral.clone(),
             styles: self.styles.clone(),
+            kits: self.kits.clone(),
         };
         squeeze(&postcard::to_stdvec(&packed).expect("menulis ke Vec tidak bisa gagal"))
     }
@@ -100,6 +104,7 @@ impl ArtPack {
                 meshes: [faces.mesh(near)?, faces.mesh(far)?],
                 sprite: model.sprite,
                 span: model.span,
+                flags: model.flags,
             })
         });
         Ok(Self {
@@ -112,6 +117,7 @@ impl ArtPack {
             players: packed.players,
             neutral: packed.neutral,
             styles: packed.styles,
+            kits: packed.kits,
         })
     }
 }

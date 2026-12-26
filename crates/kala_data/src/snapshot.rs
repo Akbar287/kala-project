@@ -1,10 +1,10 @@
 use thiserror::Error;
 
 const MAGIC: [u8; 4] = *b"KALA";
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 const HEADER_WORDS: usize = 11;
 const UNIT_WORDS: usize = 5;
-const BUILDING_WORDS: usize = 3;
+const BUILDING_WORDS: usize = 4;
 const EVENT_WORDS: usize = 5;
 
 /// Nomor pemilik untuk pihak netral, misalnya kota netral (`EKO-12`). Muat di empat bit wilayah.
@@ -60,7 +60,7 @@ pub mod event {
     pub const SHOT: u8 = 1;
     /// Unit gugur: x, y, rupa.
     pub const FELL: u8 = 2;
-    /// Bangunan runtuh: x, y, jenis dan pemilik.
+    /// Bangunan runtuh: x, y; jenis, pemilik, dan pendirinya; lalu zaman pemiliknya.
     pub const COLLAPSE: u8 = 3;
     /// Deposit habis: nomor petak.
     pub const GROUND: u8 = 4;
@@ -111,6 +111,10 @@ pub struct BuildingView {
     pub capture: u8,
     /// Zaman gaya bangunannya, atau nomor barangnya untuk barang langka (`EKO-11`).
     pub age: u8,
+    /// Pemain yang mendirikannya. Bangunan yang direbut tetap memakai gaya pendirinya (`BGS-17`).
+    pub founder: u8,
+    /// Objek khas pemiliknya yang berdiri di sini, satu bit per objek (`BGS-9`).
+    pub heirlooms: u8,
 }
 
 /// Menulis snapshot ke buffer yang dipakai ulang. Semua kata 4 byte little-endian.
@@ -149,6 +153,7 @@ impl<'a> SnapshotWriter<'a> {
             building.id.to_le_bytes(),
             [building.x, building.y, building.kind, building.owner],
             [building.built, building.hp, building.capture, building.age],
+            [building.founder, building.heirlooms, 0, 0],
         ]);
         self.header.buildings += 1;
     }
@@ -243,8 +248,8 @@ impl Snapshot {
             phase: state[3],
         }));
         self.buildings.clear();
-        self.buildings.extend(building_words.as_chunks::<BUILDING_WORDS>().0.iter().map(|[id, place, state]| {
-            BuildingView {
+        self.buildings.extend(building_words.as_chunks::<BUILDING_WORDS>().0.iter().map(
+            |[id, place, state, roots]| BuildingView {
                 id: u32::from_le_bytes(*id),
                 x: place[0],
                 y: place[1],
@@ -254,8 +259,10 @@ impl Snapshot {
                 hp: state[1],
                 capture: state[2],
                 age: state[3],
-            }
-        }));
+                founder: roots[0],
+                heirlooms: roots[1],
+            },
+        ));
         self.events.clear();
         self.events.extend(
             rest[..events * EVENT_WORDS].as_chunks::<EVENT_WORDS>().0.iter().map(|words| words.map(u32::from_le_bytes)),

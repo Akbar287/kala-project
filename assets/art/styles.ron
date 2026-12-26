@@ -37,7 +37,7 @@
         age: 9,
         paints: [("plaster", "panel"), ("lime", "panel"), ("brick", "panel"), ("plaster-dark", "panel-dark"), ("brick-dark", "panel-dark"), ("thatch", "graphite"), ("thatch-dark", "graphite"), ("clay", "graphite"), ("tile", "graphite"), ("tile-dark", "graphite"), ("slate", "graphite"), ("slate-dark", "graphite"), ("zinc", "graphite"), ("wood", "panel-dark"), ("wood-dark", "graphite"), ("wood-light", "panel"), ("steel", "panel-dark"), ("steel-dark", "graphite"), ("steel-light", "panel"), ("stone", "concrete-light"), ("stone-dark", "concrete"), ("stone-light", "panel"), ("concrete", "concrete-light"), ("concrete-dark", "concrete"), ("yard", "concrete"), ("cobble", "concrete"), ("asphalt", "concrete"), ("straw", "panel-dark"), ("fur", "panel-dark"), ("canvas", "panel-dark"), ("leather", "graphite"), ("leather-dark", "graphite"), ("olive", "panel-dark"), ("olive-dark", "graphite"), ("coat-light", "glass"), ("window", "glass")],
         roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark", "zinc"],
-        flat: true,
+        crown: Flat,
         walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"],
         window: "glass-dark",
         band: true,

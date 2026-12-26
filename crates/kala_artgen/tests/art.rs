@@ -1,7 +1,10 @@
 //! Aturan seni yang bisa diperiksa mesin.
 
-use kala_artgen::{ArtError, load};
-use kala_data::{ArtPack, BONES, BuildingKind, Clip, GameData, POSE_TEXELS, VERTEX_BYTES, building_model};
+use kala_artgen::{ArtError, KitRecipe, NationRecipe, load, load_kit, load_nation};
+use kala_data::{
+    ArtPack, BONES, BuildingKind, Clip, GameData, NationDef, POSE_TEXELS, VERTEX_BYTES, building_model, styled_model,
+};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 fn root() -> &'static Path {
@@ -12,10 +15,34 @@ fn data() -> GameData {
     GameData::shipped()
 }
 
+fn read(file: &str) -> Result<String, ArtError> {
+    Ok(std::fs::read_to_string(root().join("art").join(file)).unwrap_or_else(|_| panic!("resep {file} ada")))
+}
+
 fn pack() -> ArtPack {
-    let read =
-        |file: &str| Ok::<_, ArtError>(std::fs::read_to_string(root().join("art").join(file)).expect("resep ada"));
     load(read).expect("resep terbaca").build(&data()).expect("resep sah")
+}
+
+fn kit_of(nation: &NationDef) -> KitRecipe {
+    let file = format!("kits/{}.ron", nation.kit);
+    load_kit(&file, &read(&file).expect("ada")).expect("resep kit terbaca")
+}
+
+fn recipe_of(nation: &NationDef) -> NationRecipe {
+    let file = format!("nations/{}.ron", nation.code);
+    load_nation(&file, &read(&file).expect("ada")).expect("resep bangsa terbaca")
+}
+
+/// Paket kit dan paket bangsa untuk tiap bangsa yang sudah punya data.
+fn cultures() -> Vec<(NationDef, ArtPack, ArtPack)> {
+    let recipes = load(read).expect("resep terbaca");
+    let made = data().nations.into_iter().map(|nation| {
+        let (kit, own) = (kit_of(&nation), recipe_of(&nation));
+        let dress = recipes.build_kit(&nation.kit, &kit).unwrap_or_else(|error| panic!("{error}"));
+        let own = recipes.build_nation(&nation, &kit, &own).unwrap_or_else(|error| panic!("{error}"));
+        (nation, dress, own)
+    });
+    made.collect()
 }
 
 /// Unit tanpa warna pemain tidak bisa dibedakan kawan dan lawannya.
@@ -32,8 +59,6 @@ fn seni_2_units_without_player_colour_are_rejected() {
 
 #[test]
 fn seni_2_seni_8_every_recipe_is_within_its_limits() {
-    let read =
-        |file: &str| Ok::<_, ArtError>(std::fs::read_to_string(root().join("art").join(file)).expect("resep ada"));
     let found = load(read).expect("resep terbaca").problems(&data());
     let lines: Vec<String> = found.iter().map(ToString::to_string).collect();
     assert!(lines.is_empty(), "{}", lines.join("\n"));
@@ -67,7 +92,8 @@ fn seni_4_seni_7_every_rig_has_24_bones_and_eight_clips() {
 
 #[test]
 fn seni_8_models_stay_within_triangle_limits() {
-    for model in pack().models {
+    let cultures = cultures().into_iter().flat_map(|(_, kit, own)| [kit, own]);
+    for model in cultures.chain([pack()]).flat_map(|pack| pack.models) {
         for (mesh, limit) in model.meshes.iter().zip([900, 300]) {
             let triangles = mesh.indices.len() / 3;
             assert!((1..=limit).contains(&triangles), "{} punya {triangles} segitiga", model.id);
@@ -118,4 +144,106 @@ fn ui_4_twelve_players_differ_in_colour_and_pattern() {
             assert_ne!(look.pattern, other.pattern, "{} dan {}", look.id, other.id);
         }
     }
+}
+
+/// Tiap bangsa punya model untuk semua isinya, dan tiap bangunan kitnya berbeda dari yang umum (`BGS-17`).
+#[test]
+fn bgs_7_bgs_17_every_nation_has_its_own_look() {
+    let general = pack();
+    for (nation, kit, own) in cultures() {
+        let code = nation.code;
+        let styles = kit.kits.first().map_or(0, |kit| kit.styles.len());
+        assert!((3..=4).contains(&styles), "{code}: kitnya punya {styles} gaya");
+        let drawn = |id: &str| {
+            assert!(own.icon_names.iter().any(|name| name == id), "{id} tanpa ikon");
+            own.model(id).map(|model| &own.models[model])
+        };
+        for id in nation.units.iter().map(|unit| &unit.id).chain(nation.heroes.iter().map(|hero| &hero.id)) {
+            let model = drawn(id).unwrap_or_else(|| panic!("{id} tanpa model"));
+            assert!(model.skeleton.is_some() && model.sprite.is_some(), "{id} tanpa rangka atau gambar datar");
+        }
+        for id in nation.goods.iter().map(|good| &good.id) {
+            assert!(drawn(id).is_some(), "{id} tanpa model");
+        }
+        for id in nation.buildings.iter().map(|it| &it.id).chain([&nation.landmark.id]) {
+            let known = (0..styles).map(|style| styled_model(id, style)).filter(|id| own.model(id).is_some());
+            assert!(known.count() > 0, "{id} tanpa model");
+        }
+        // BGS-16: bendera, dan panji di setiap kota supaya benderanya punya tempat.
+        assert!(own.model(&format!("flag-{code}")).is_some(), "{code} tanpa bendera");
+        for style in 0..styles {
+            let city = format!("{}/{}", nation.kit, building_model(BuildingKind::TownCenter, style));
+            let model = kit.model(&city).unwrap_or_else(|| panic!("{city} tidak ada"));
+            assert!(!kit.models[model].flags.is_empty(), "{city} tanpa panji");
+        }
+        assert!(kit.models.iter().all(|model| general.model(&model.id).is_none()));
+    }
+}
+
+/// Unit khas dan tokoh dikenali dari siluetnya: minimal satu bagian badan tidak dipakai unit lain.
+#[test]
+fn seni_5_every_native_unit_has_a_part_of_its_own() {
+    let data = data();
+    let bodies = |nation: &NationDef| {
+        let units = nation.units.iter().map(|unit| (unit.id.clone(), unit.parts.clone()));
+        units.chain(nation.heroes.iter().map(|hero| (hero.id.clone(), hero.parts.clone()))).collect::<Vec<_>>()
+    };
+    let all: Vec<(String, Vec<String>)> = data.nations.iter().flat_map(bodies).collect();
+    let mut wearers: BTreeMap<&str, usize> = BTreeMap::new();
+    for part in all.iter().flat_map(|(_, parts)| parts) {
+        *wearers.entry(part).or_default() += 1;
+    }
+    for (id, parts) in &all {
+        let own = parts.iter().any(|part| wearers[part.as_str()] == 1 && read_parts(&data).contains(part));
+        assert!(own, "{id} tidak punya bagian sendiri");
+    }
+}
+
+/// Bagian badan yang ditulis di resep bangsa, bukan diambil dari unit umum.
+fn read_parts(data: &GameData) -> Vec<String> {
+    data.nations.iter().flat_map(|nation| recipe_of(nation).parts).map(|part| part.id).collect()
+}
+
+/// Paket kit dan bangsa bisa disambung ke paket inti tanpa mengubah isinya, dan ukurannya sesuai anggaran.
+#[test]
+fn tek_19_nation_art_joins_the_core_pack() {
+    let core = pack();
+    let mut whole = core.clone();
+    for (nation, kit, own) in cultures() {
+        let bytes = [&kit, &own].map(ArtPack::encode);
+        assert!(
+            ArtPack::decode(&bytes[0]).expect("terbaca") == kit && ArtPack::decode(&bytes[1]).expect("terbaca") == own
+        );
+        let size = bytes.iter().map(Vec::len).sum::<usize>();
+        assert!(size <= 1 << 20, "{} dan kitnya {size} byte", nation.code);
+        whole.join(kit);
+        whole.join(own.clone());
+        for made in &own.models {
+            let joined = &whole.models[whole.model(&made.id).expect("ikut tersambung")];
+            assert!(joined.meshes == made.meshes && joined.skeleton == made.skeleton);
+            let Some((old, new)) = made.sprite.zip(joined.sprite) else { continue };
+            assert!(picture(&own.sprites, old) == picture(&whole.sprites, new), "gambar {} tertukar", made.id);
+        }
+        for name in own.icon_names.iter().filter(|name| !name.is_empty()) {
+            let at = |pack: &ArtPack| pack.icon_names.iter().position(|known| known == name).expect("ada");
+            assert!(cell(&own.icons, at(&own)) == cell(&whole.icons, at(&whole)), "ikon {name} tertukar");
+        }
+    }
+    assert!(whole.models[..core.models.len()] == core.models[..]);
+}
+
+/// Semua arah dan pose satu unit di lembar gambar datar.
+fn picture(sheet: &kala_data::Image, index: u16) -> Vec<Vec<u8>> {
+    let wide = kala_data::SPRITE_TURNS * kala_data::SPRITE_POSES;
+    (0..wide).map(|offset| cell(sheet, usize::from(index) * wide + offset)).collect()
+}
+
+fn cell(image: &kala_data::Image, index: usize) -> Vec<u8> {
+    let (side, columns) = (usize::from(image.cell), usize::from(image.columns));
+    let (column, row) = (index % columns, index / columns);
+    let line = |y: usize| {
+        let from = ((row * side + y) * image.width() + column * side) * 4;
+        &image.pixels[from..from + side * 4]
+    };
+    (0..side).flat_map(|y| line(y).iter().copied()).collect()
 }

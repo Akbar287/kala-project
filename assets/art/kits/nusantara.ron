@@ -1,0 +1,46 @@
+// Kit Asia Tenggara Kepulauan (BGS-17). Zaman 2-3 rumah panggung kayu beratap ijuk melengkung, 4-6 bata merah dan
+// atap tumpang bersusun. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "bamboo"), ("plaster-dark", "bamboo-dark"), ("thatch", "ijuk"), ("thatch-dark", "ijuk-dark"), ("clay", "ijuk"), ("clay-dark", "ijuk-dark"), ("stone-dark", "wood-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Saddle, pitch: 1.35, stilts: 0.3,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "bata"), ("plaster-dark", "bata-dark"), ("lime", "bata"), ("brick", "bata"), ("brick-dark", "bata-dark"), ("thatch", "sirap"), ("thatch-dark", "sirap-dark"), ("tile", "sirap"), ("tile-dark", "sirap-dark"), ("slate", "sirap"), ("clay", "sirap"), ("yard", "cobble"), ("fur", "canvas")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark"],
+            crown: Tiers(1), hall: Some(Tiers(3)), pitch: 1.2,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.55,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.1, 0.26, 0.1), sides: 5, taper: 0.1, paint: "gold"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("thatch", "genteng"), ("slate", "genteng"), ("tile", "genteng"), ("slate-dark", "genteng-dark"), ("brick", "lime"), ("plaster", "lime")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), hall: Some(Tiers(2)), pitch: 0.85,
+            finials: [
+                (form: Round, at: (0.0, -0.03, 0.0), size: (0.08, 0.2, 0.08), sides: 5, taper: 0.1, paint: "gold"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("thatch", "genteng"), ("slate", "genteng"), ("tile", "genteng")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), hall: Some(Tiers(2)), pitch: 0.6,
+            finials: [
+                (form: Round, at: (0.0, -0.03, 0.0), size: (0.08, 0.2, 0.08), sides: 5, taper: 0.1, paint: "gold"),
+            ],
+        ),
+    ],
+    // Lis emas di atas dan ujung lancip di bawah, seperti umbul-umbul.
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.08, 0.09), paint: "gold"),
+        (form: Box, at: (-0.33, -0.52, 0.0), size: (0.235, 0.235, 0.05), turn: (0.0, 0.0, 45.0), paint: "team", repeat: (3, (0.33, 0.0, 0.0)), fine: true),
+    ],
+)

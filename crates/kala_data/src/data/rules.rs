@@ -315,6 +315,8 @@ pub struct Rules {
     pub late_start: LateStart,
     /// Menara dan kota menembakkan peluru, bukan panah, sejak zaman ini. Hanya tampilan.
     pub firearms_age: u8,
+    /// Bendera negara menggantikan panji pola sejak zaman ini (`BGS-16`). Hanya tampilan.
+    pub flag_age: u8,
     /// Lama pergantian gaya bangunan setelah naik zaman (`ZMN-3`).
     pub restyle_seconds: i32,
     pub rail: RailRules,
@@ -393,6 +395,7 @@ impl Rules {
         for (field, value, min, max) in [
             ("start_workers", i32::from(self.start_workers), 1, 50),
             ("late_start.workers", i32::from(self.late_start.workers), 0, 10),
+            ("flag_age", self.flag_age.into(), 1, 10),
             ("restyle_seconds", self.restyle_seconds, 0, 60),
             ("rail.speed", self.rail.speed, 1, 50),
             ("rail.board_seconds", self.rail.board_seconds, 0, 60),

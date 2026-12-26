@@ -771,12 +771,6 @@ impl Buttons<'_> {
                 self.price(&world.upgrade_cost(self.player, unit), lead(data.rules.upgrade_seconds, &Order::Progress));
             }
         }
-        for tech in world.researchable(self.player, kind) {
-            let def = &data.techs[usize::from(tech)];
-            self.push(0, format!("tech-{}", def.id), "action-research").command =
-                Some(Command::Research { building: id, tech }.to_hex());
-            self.price(&world.research_cost(self.player, tech), lead(def.seconds, &Order::Tech(def)));
-        }
         if kind == BuildingKind::TownCenter
             && let Some(cost) = world.advance_cost(self.player)
         {
@@ -784,6 +778,12 @@ impl Buttons<'_> {
             self.push(0, format!("age-{}", next.id), "action-advance").command =
                 Some(Command::AdvanceAge { building: id }.to_hex());
             self.price(&cost, lead(next.research_seconds, &Order::Progress));
+        }
+        for tech in world.researchable(self.player, kind) {
+            let def = &data.techs[usize::from(tech)];
+            self.push(0, format!("tech-{}", def.id), "action-research").command =
+                Some(Command::Research { building: id, tech }.to_hex());
+            self.price(&world.research_cost(self.player, tech), lead(def.seconds, &Order::Tech(def)));
         }
         if let Some(hero) = world.hero_inside(id) {
             self.ability(hero);

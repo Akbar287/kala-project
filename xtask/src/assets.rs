@@ -1,7 +1,7 @@
 //! Mengemas data RON menjadi biner. Runtime tidak pernah membaca RON (§13).
 
 use crate::shell::{self, Result, root};
-use kala_data::{ArtPack, GameData, Replay, Sources};
+use kala_data::{ArtPack, GameData, Image, NationDef, Replay, Sources};
 
 const GENERATED: &str = "web/src/generated";
 const MESSAGES: &str = "web/src/generated/messages.ts";
@@ -18,6 +18,62 @@ pub fn recipes() -> Result<kala_artgen::Recipes> {
 
 pub fn art_pack() -> Result<ArtPack> {
     Ok(recipes()?.build(&game_data()?)?)
+}
+
+fn kit_recipe(kit: &str) -> Result<kala_artgen::KitRecipe> {
+    let file = format!("kits/{kit}.ron");
+    Ok(kala_artgen::load_kit(&file, &shell::read(&format!("assets/art/{file}"))?)?)
+}
+
+fn nation_recipe(nation: &NationDef) -> Result<kala_artgen::NationRecipe> {
+    let file = format!("nations/{}.ron", nation.code);
+    Ok(kala_artgen::load_nation(&file, &shell::read(&format!("assets/art/{file}"))?)?)
+}
+
+/// Kit yang dipakai bangsa yang datanya sudah ada.
+fn kits_of(data: &GameData) -> Vec<&str> {
+    let mut kits: Vec<&str> = data.nations.iter().map(|nation| nation.kit.as_str()).collect();
+    kits.sort_unstable();
+    kits.dedup();
+    kits
+}
+
+/// Paket seni semua kit dan bangsa, dengan namanya.
+fn culture_packs() -> Result<Vec<(String, ArtPack)>> {
+    let (data, recipes) = (game_data()?, recipes()?);
+    let mut packs = Vec::new();
+    for kit in kits_of(&data) {
+        packs.push((kit.to_owned(), recipes.build_kit(kit, &kit_recipe(kit)?)?));
+    }
+    for nation in &data.nations {
+        let made = recipes.build_nation(nation, &kit_recipe(&nation.kit)?, &nation_recipe(nation)?)?;
+        packs.push((nation.code.to_string(), made));
+    }
+    Ok(packs)
+}
+
+/// Gambar pratinjau satu kit atau satu bangsa, lalu ukuran paketnya.
+pub fn preview_culture(name: &str) -> Result {
+    let (data, recipes) = (game_data()?, recipes()?);
+    let colour = recipes.players.first().map_or(0x00ff_ffff, |look| look.colour);
+    let save = |name: &str, image: &Image| -> Result {
+        shell::write(&format!("target/art/{name}.png"), &kala_artgen::preview(image, colour))
+    };
+    let pack = if let Some(nation) = data.nations.iter().find(|nation| nation.code.as_str() == name) {
+        let (kit, own) = (kit_recipe(&nation.kit)?, nation_recipe(nation)?);
+        save(&format!("nation-{name}"), &recipes.nation_gallery(nation, &kit, &own, 240)?)?;
+        for (unit, film) in recipes.nation_films(nation, &kit, &own)? {
+            save(&format!("film-{unit}"), &film)?;
+        }
+        recipes.build_nation(nation, &kit, &own)?
+    } else {
+        let kit = kit_recipe(name)?;
+        save(&format!("kit-{name}"), &recipes.kit_gallery(name, &kit, 170)?)?;
+        recipes.build_kit(name, &kit)?
+    };
+    let most = pack.models.iter().map(|model| model.meshes[0].indices.len() / 3).max().unwrap_or(0);
+    println!("{name}: {} model, terberat {most} segitiga, {} KB", pack.models.len(), pack.encode().len() / 1000);
+    Ok(())
 }
 
 /// `cargo xtask art`: membuat ulang paket seni, lalu gambar pratinjaunya di `target/art/`.
@@ -40,6 +96,9 @@ pub fn art() -> Result {
     for model in &pack.models {
         let [near, far] = model.meshes.each_ref().map(|mesh| mesh.indices.len() / 3);
         println!("{:<28} {near:>7} {far:>7}", model.id);
+    }
+    for (name, _) in culture_packs()? {
+        preview_culture(&name)?;
     }
     println!("Paket seni {} KB. Gambar pratinjau ada di target/art/.", bytes.len() / 1000);
     Ok(())
@@ -75,6 +134,9 @@ pub fn write_generated_binaries() -> Result {
     // Hanya untuk memutar replay emas. Tidak ikut ke rilis.
     shell::write(&format!("{GENERATED}/pkg/whole.bin"), &data.encode())?;
     shell::write(&format!("{GENERATED}/pkg/art.bin"), &art_pack()?.encode())?;
+    for (name, pack) in culture_packs()? {
+        shell::write(&format!("{GENERATED}/pkg/art/{name}.bin"), &pack.encode())?;
+    }
     for replay in golden_replays()? {
         shell::write(&format!("{GENERATED}/pkg/replays/{}.bin", replay.name), &replay.encode())?;
     }

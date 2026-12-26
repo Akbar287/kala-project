@@ -14,7 +14,22 @@ pub enum Form {
     Round,
     /// Atap pelana dengan bubungan searah z. `taper` memendekkan bubungannya.
     Roof,
+    /// Atap pelana dengan bubungan melengkung, kedua ujungnya naik. `taper` memendekkan tepi bawahnya.
+    Saddle,
     Ball,
+}
+
+/// Bentuk pengganti atap pelana di resep dasar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+pub enum Crown {
+    #[default]
+    Gable,
+    Flat,
+    Saddle,
+    /// Limasan bersusun sekian tingkat.
+    Tiers(u8),
+    /// Tenda bundar. Dinding di bawahnya ikut menjadi bundar.
+    Ger,
 }
 
 const fn one() -> f32 {
@@ -25,7 +40,7 @@ const fn six() -> u8 {
     6
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shape {
     pub form: Form,
@@ -176,9 +191,20 @@ pub struct Style {
     /// Tinggi atap dibanding resepnya.
     #[serde(default = "one")]
     pub pitch: f32,
-    /// Atap pelana menjadi datar.
     #[serde(default)]
-    pub flat: bool,
+    pub crown: Crown,
+    /// Atap untuk bangunan besar, kalau berbeda.
+    #[serde(default)]
+    pub hall: Option<Crown>,
+    /// Warna kain tenda bundar, kalau berbeda dari atap lain.
+    #[serde(default)]
+    pub tent: String,
+    /// Tinggi tiang rumah panggung, dalam petak.
+    #[serde(default)]
+    pub stilts: f32,
+    /// Hiasan di puncak setiap atap, diukur dari puncaknya.
+    #[serde(default)]
+    pub finials: Vec<Shape>,
     /// Bahan dinding yang diberi jendela.
     #[serde(default)]
     pub walls: Vec<String>,
@@ -195,9 +221,60 @@ pub struct Style {
 }
 
 impl Style {
+    /// Gaya kit di atas gaya umum zaman yang sama (`BGS-17`). Yang tidak disebut kit mengikuti gaya umum.
+    pub fn over(&self, general: &Self) -> Self {
+        let both = |own: &[String], other: &[String]| own.iter().chain(other).cloned().collect();
+        let own_walls = !self.walls.is_empty();
+        Self {
+            age: self.age,
+            paints: self.paints.iter().chain(&general.paints).cloned().collect(),
+            roofs: both(&self.roofs, &general.roofs),
+            pitch: self.pitch,
+            crown: self.crown,
+            hall: self.hall,
+            tent: self.tent.clone(),
+            stilts: self.stilts,
+            finials: self.finials.clone(),
+            walls: if own_walls { self.walls.clone() } else { general.walls.clone() },
+            window: if own_walls { self.window.clone() } else { general.window.clone() },
+            spacing: if own_walls { self.spacing } else { general.spacing },
+            band: if own_walls { self.band } else { general.band },
+            extras: self.extras.clone(),
+        }
+    }
+
     pub fn roofed(&self, paint: &str) -> bool {
         self.roofs.iter().any(|known| known == paint)
     }
+}
+
+/// Satu kit budaya (`BGS-17`), di `assets/art/kits/`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KitRecipe {
+    /// Urut zaman. Zaman sebelum yang pertama memakai bangunan umum.
+    pub styles: Vec<Style>,
+    /// Bangunan dengan bentuk sendiri. `style` dan `later` menunjuk gaya kit ini.
+    #[serde(default)]
+    pub buildings: Vec<StillRecipe>,
+    /// Hiasan di sekitar panji (`BGS-16`), diukur dari tengah panji dengan lebar panji sebagai satuan.
+    #[serde(default)]
+    pub banner: Vec<Shape>,
+    /// Bagian badan yang dipakai beberapa bangsa di kit ini.
+    #[serde(default)]
+    pub parts: Vec<Part>,
+}
+
+/// Rupa khas satu bangsa, di `assets/art/nations/`. Rangka dan susunan unitnya ada di data bangsanya.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NationRecipe {
+    pub parts: Vec<Part>,
+    /// Landmark dan bangunan pengganti. `style` dan `later` menunjuk gaya kitnya.
+    pub buildings: Vec<StillRecipe>,
+    pub goods: Vec<StillRecipe>,
+    /// Bendera resmi di bidang selebar 1 petak, tengahnya di titik nol.
+    pub flag: Vec<Shape>,
 }
 
 /// Semua resep seni.

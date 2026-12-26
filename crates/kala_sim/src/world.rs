@@ -40,6 +40,7 @@ pub enum Event {
         at: (i32, i32),
         kind: BuildingKind,
         owner: u8,
+        founder: u8,
         age: u8,
     },
     /// Isi petak ini habis.

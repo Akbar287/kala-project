@@ -1,0 +1,49 @@
+// Kit stepa dan Asia Tengah (BGS-17). Zaman 2-3 tenda bundar dari kain felt, 4-6 tenda bertepi hias dan aula bata tanah
+// beratap genteng hijau. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "felt"), ("plaster-dark", "felt-dark"), ("thatch", "felt"), ("thatch-dark", "felt-dark"), ("clay", "felt"), ("clay-dark", "felt-dark"), ("stone-dark", "wood")],
+            roofs: ["thatch", "clay"],
+            crown: Ger,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.02, 0.0), size: (0.2, 0.06, 0.2), sides: 7, paint: "wood-dark"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "felt"), ("plaster-dark", "tanah"), ("lime", "tanah"), ("brick", "tanah"), ("brick-dark", "tanah-dark"), ("thatch", "genteng-hijau"), ("thatch-dark", "genteng-hijau"), ("tile", "genteng-hijau"), ("tile-dark", "genteng-hijau"), ("slate", "genteng-hijau"), ("clay", "genteng-hijau"), ("yard", "cobble"), ("fur", "felt-dark")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark"],
+            crown: Ger, hall: Some(Tiers(2)), tent: "felt",
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "red-dark", spacing: 0.55,
+            finials: [
+                (form: Round, at: (0.0, -0.02, 0.0), size: (0.2, 0.08, 0.2), sides: 7, paint: "gold"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("slate", "genteng-biru"), ("thatch", "genteng-biru"), ("tile", "genteng-biru"), ("brick", "lime"), ("plaster", "lime")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.7,
+            finials: [
+                (form: Round, at: (0.0, -0.03, 0.0), size: (0.12, 0.14, 0.12), sides: 6, taper: 0.2, paint: "gold"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("thatch", "genteng-biru"), ("tile", "genteng-biru"), ("slate", "genteng-biru")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.03, 0.0), size: (0.12, 0.14, 0.12), sides: 6, taper: 0.2, paint: "gold"),
+            ],
+        ),
+    ],
+    // Rumbai rambut kuda di bawah panji.
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Round, at: (-0.36, -0.68, 0.0), size: (0.13, 0.36, 0.13), sides: 5, taper: 0.5, paint: "white", repeat: (3, (0.36, 0.0, 0.0)), fine: true),
+    ],
+)

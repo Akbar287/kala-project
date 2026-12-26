@@ -12,6 +12,7 @@ import { attachInput, type Controls } from './input';
 import { Match } from './match';
 import { type Choice, type KindChoice, Menu, Notice, StatsLine } from './menu';
 import { download, inspect, listSaves, type SaveFile } from './saves';
+import { readNations } from './packs';
 import { type Assets, type Beginning, GpuUnavailable, Session } from './session';
 
 const query = new URLSearchParams(location.search);
@@ -90,7 +91,7 @@ class App {
 
   constructor(
     private readonly assets: Assets,
-    icons: Icons,
+    private readonly icons: Icons,
     private readonly notice: Notice,
   ) {
     const now = (run: (match: Match) => void): void => {
@@ -234,6 +235,9 @@ class App {
     try {
       const session = await this.open(beginning, Math.max(1, setting('speed', 1, 50)));
       if (turn !== this.turn) return session.close();
+      const kit = this.assets.nations.find((nation) => nation.code === session.nations[LOCAL_PLAYER])?.kit;
+      await this.icons.use(session.art, LOCAL_PLAYER, kit);
+      if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
       const type = setup?.type ?? 'match';
       this.hud.reset(type === 'match', kind !== undefined && (this.kinds[kind]?.overseas ?? false));
@@ -334,7 +338,9 @@ async function start(): Promise<void> {
   try {
     const [data, artBytes] = await Promise.all([load(dataUrl), load(artUrl), init()]);
     const art = new Art(new Uint8Array(artBytes));
-    const app = new App({ data, art }, await Icons.create(art, LOCAL_PLAYER), notice);
+    const icons = new Icons();
+    await icons.use(art, LOCAL_PLAYER);
+    const app = new App({ data, art, nations: readNations(data) }, icons, notice);
     if (import.meta.env.DEV) Object.assign(window, { kala: app });
     const setup = setupFromQuery();
     if (setup) await app.play(setup);

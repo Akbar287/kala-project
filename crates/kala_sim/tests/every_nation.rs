@@ -4,7 +4,7 @@
 mod common;
 
 use common::Game;
-use kala_data::{BuildingKind, Command, GameData, Lineup, NationDef, Terrain, UnitClass};
+use kala_data::{BuildingKind, Command, GameData, Lineup, NationDef, Snapshot, Terrain, UnitClass};
 use kala_sim::{Map, World};
 
 /// Laga kecil: pemain 0 memakai bangsa ini, dengan semua bangunan pelatih dan sebuah danau untuk dermaga.
@@ -90,6 +90,33 @@ fn bgs_9_heirlooms_wait_beside_the_oldest_city() {
     }
 }
 
+/// Tampilan tahu siapa pendiri tiap bangunan dan di kota mana objek khas berdiri.
+#[test]
+fn bgs_9_bgs_17_the_view_shows_founders_and_heirlooms() {
+    let data = GameData { max_age: GameData::AGES, ..GameData::shipped() };
+    for nation in &data.nations {
+        let mut game = game_of(&data, nation);
+        let newer = game.place(0, BuildingKind::TownCenter, 40, 40);
+        let shown = |game: &Game| {
+            let (mut bytes, mut snapshot) = (Vec::new(), Snapshot::default());
+            game.world.write_snapshot(None, &mut bytes);
+            snapshot.read(&bytes).unwrap();
+            snapshot.buildings
+        };
+        for age in [1, 2] {
+            game.world.set_age(0, age);
+            let views = shown(&game);
+            let goods = nation.goods.iter().enumerate().filter(|(_, good)| good.age <= age);
+            let wanted = goods.fold(0, |mask, (index, _)| mask | (1 << index));
+            for view in views {
+                let oldest = view.kind == BuildingKind::TownCenter as u8 && view.owner == 0 && view.id != newer.0;
+                assert_eq!(view.heirlooms, if oldest { wanted } else { 0 });
+                assert_eq!(view.founder, view.owner, "belum ada yang direbut");
+            }
+        }
+    }
+}
+
 /// Unit penangkal kavaleri Indonesia di zaman 8 bersenjata bambu, jadi ia harus maju ke dekat lawannya.
 #[test]
 fn bgs_6_sharpened_bamboo_is_not_a_gun() {
@@ -108,4 +135,21 @@ fn bgs_6_sharpened_bamboo_is_not_a_gun() {
     let unit = game.unit(kind, 0, 24, 30);
     assert!(game.shown(0, unit).range <= 1500, "jarak tangan");
     game.order(0, Command::Stop { units: vec![unit] });
+}
+
+/// Tokoh dan unit khas menambah tombol di Balai Kota, tetapi tombol naik zaman tidak boleh tergeser ke
+/// halaman lain (`ZMN-1`).
+#[test]
+fn zmn_1_the_next_age_stays_on_the_first_page() {
+    let data = GameData { max_age: GameData::AGES, ..GameData::shipped() };
+    for nation in &data.nations {
+        let mut game = game_of(&data, nation);
+        let city = game.world.building_ids(0, Some(BuildingKind::TownCenter))[0];
+        for age in 1..GameData::AGES {
+            game.world.set_age(0, age);
+            let panel = game.world.panel(0, &[city]);
+            let next = panel.buttons.iter().find(|button| button.verb == "action-advance").expect("ada tombolnya");
+            assert_eq!(next.page, 0, "{} di zaman {age}", nation.code);
+        }
+    }
 }

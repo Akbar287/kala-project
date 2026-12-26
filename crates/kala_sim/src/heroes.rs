@@ -298,6 +298,18 @@ impl World {
         goods.filter(|good| good.age <= state.age).map(|good| good.id.clone()).collect()
     }
 
+    /// Objek khas yang berdiri di samping bangunan ini, satu bit per objek.
+    pub(crate) fn heirlooms_at(&self, row: usize) -> u8 {
+        let state = self.players.get(usize::from(self.buildings.owner[row]));
+        let Some((state, nation)) = state.and_then(|state| Some((state, state.nation?))) else { return 0 };
+        if self.buildings.kind[row] != BuildingKind::TownCenter || self.capital(self.buildings.owner[row]) != Some(row)
+        {
+            return 0;
+        }
+        let goods = self.tables.data.nations[usize::from(nation)].goods.iter().enumerate();
+        goods.filter(|(_, good)| good.age <= state.age).fold(0, |mask, (index, _)| mask | (1 << index))
+    }
+
     /// Landmark yang didirikan pemain ini, di tangan siapa pun sekarang.
     pub(crate) fn landmark_of(&self, player: u8) -> Option<usize> {
         self.buildings

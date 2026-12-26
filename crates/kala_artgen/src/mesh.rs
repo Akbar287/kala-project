@@ -149,6 +149,20 @@ impl Faces {
                 push(&[[w, -h, -d], [-w, -h, -d], back], 0);
                 push(&[[-w, -h, -d], [w, -h, -d], [w, -h, d], [-w, -h, d]], 0);
             }
+            Form::Saddle => {
+                // Bubungan paling rendah di tengah, lalu naik ke kedua ujung yang menjorok keluar.
+                let steps = if coarse { 2_u8 } else { 4 };
+                let along = |step: u8| 2.0 * f32::from(step) / f32::from(steps) - 1.0;
+                let ridge = |step: u8| [0.0, h * (1.2 * along(step).powi(2) - 0.2), d * along(step)];
+                let eave = |side: f32, step: u8| [side * w, -h, d * shape.taper * along(step)];
+                for step in 0..steps {
+                    push(&[eave(1.0, step + 1), eave(1.0, step), ridge(step), ridge(step + 1)], 0);
+                    push(&[eave(-1.0, step), eave(-1.0, step + 1), ridge(step + 1), ridge(step)], 0);
+                }
+                push(&[eave(-1.0, steps), eave(1.0, steps), ridge(steps)], 0);
+                push(&[eave(1.0, 0), eave(-1.0, 0), ridge(0)], 0);
+                push(&[eave(-1.0, 0), eave(1.0, 0), eave(1.0, steps), eave(-1.0, steps)], 0);
+            }
             Form::Ball => {
                 let rings = if sides > 5 { 4_u8 } else { 3 };
                 let at = |ring: u8, index: u8| {

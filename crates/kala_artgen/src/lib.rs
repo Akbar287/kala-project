@@ -1,6 +1,7 @@
 //! Generator seni Kala (`SENI-3`): membaca resep di `assets/art/` dan menghasilkan model, animasi,
 //! gambar datar, dan ikon. Tidak ada model buatan tangan dan tidak ada aset dari luar.
 
+mod culture;
 mod math;
 mod mesh;
 mod png;
@@ -16,8 +17,8 @@ use kala_data::{
 use math::{Mat, half};
 use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
 use raster::{Shot, draw};
-pub use recipe::Recipes;
-use recipe::{Rig, Shape, StillRecipe, Vec3};
+pub use recipe::{KitRecipe, NationRecipe, Recipes};
+use recipe::{Part, Rig, Shape, StillRecipe, Vec3};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 
@@ -81,6 +82,16 @@ pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) 
         styles: parse(FILES[8], &texts[8])?,
         goods: parse(FILES[9], &texts[9])?,
     })
+}
+
+/// Membaca resep satu kit budaya.
+pub fn load_kit(file: &str, text: &str) -> Result<KitRecipe, ArtError> {
+    parse(file, text)
+}
+
+/// Membaca resep satu bangsa.
+pub fn load_nation(file: &str, text: &str) -> Result<NationRecipe, ArtError> {
+    parse(file, text)
 }
 
 fn parse<T: DeserializeOwned>(file: &str, text: &str) -> Result<T, ArtError> {
@@ -161,6 +172,13 @@ impl Recipes {
             meshes: [meshes[0].pack(), meshes[1].pack()],
             sprite: None,
             span: 0,
+            flags: shapes
+                .filter(|shape| shape.paint == "mark")
+                .map(|shape| {
+                    let middle = shape.at[1] + shape.size[1] / 2.0;
+                    [shape.at[0], middle, shape.at[2], shape.size[0]].map(|value| (value * 1000.0).round() as i16)
+                })
+                .collect(),
         };
         Ok((art, meshes.swap_remove(0)))
     }
@@ -175,7 +193,7 @@ impl Recipes {
             };
             let rig = self.rigs.iter().find(|rig| rig.id == recipe.rig);
             let made = self
-                .layers(&recipe.id, &recipe.parts)
+                .layers(&recipe.id, &recipe.parts, &[])
                 .and_then(|shapes| self.model(unit.id.clone(), shapes.iter().copied(), rig.map(|rig| (0, rig))));
             match made {
                 Ok((_, faces)) if faces.team_share() < TEAM_SHARE => {
@@ -209,90 +227,46 @@ impl Recipes {
         for rig in &self.rigs {
             skeletons.push(rig.bake(&mut poses)?);
         }
-        let mut models = Vec::new();
-        let mut icons: Vec<(String, Vec<u8>)> = Vec::new();
-        let mut sprites = Vec::new();
+        let mut bench = Bench::new(self);
         for unit in data.units.iter().filter(|unit| data.appears(unit)) {
             let recipe = self.units.iter().find(|recipe| recipe.id == unit.id);
             let recipe = recipe.ok_or_else(|| ArtError::new(&unit.id, "unit ini belum punya resep"))?;
-            let index = self.rigs.iter().position(|rig| rig.id == recipe.rig);
-            let index = index.ok_or_else(|| ArtError::new(&unit.id, format!("rangka {} tidak ada", recipe.rig)))?;
-            let rig = &self.rigs[index];
-            let shapes = self.layers(&recipe.id, &recipe.parts)?;
             let id = format!("unit-{}", unit.id);
-            let (mut art, faces) = self.model(id.clone(), shapes.iter().copied(), Some((index as u8, rig)))?;
-            if faces.team_share() < TEAM_SHARE {
-                let share = faces.team_share();
-                return Err(ArtError::new(&id, format!("hanya {share:.0}% berwarna pemain, minimal {TEAM_SHARE:.0}%")));
-            }
-            art.sprite = Some((sprites.len() / (SPRITE_TURNS * SPRITE_POSES)) as u16);
-            // Kapal dan pesawat jauh lebih besar daripada prajurit.
-            let span = SPRITE_SPAN.max(faces.extent().1 * 2.2);
-            art.span = (span * 1000.0) as u16;
-            let center = [0.0, SPRITE_CENTER * span / SPRITE_SPAN, 0.0];
-            for (clip, time) in [(0, 0.0), (1, 0.0)] {
-                let pose = rig.pose(&rig.clips[clip], time);
-                for turn in 0..SPRITE_TURNS {
-                    let yaw = 360.0 * turn as f32 / SPRITE_TURNS as f32;
-                    let shot = Shot { yaw, pitch: GAME_PITCH, center, span };
-                    sprites.push(draw(&faces, &pose, &shot, SPRITE_SIZE.into()));
-                }
-            }
-            // Potret memakai pose siaga dari samping depan.
-            let pose = rig.pose(&rig.clips[0], 0.0);
-            let pitch = if unit.class == UnitClass::Sge { 26.0 } else { 14.0 };
-            let shot = Shot::framed(&faces, &pose, 32.0, pitch, 1.06);
-            icons.push((id, draw(&faces, &pose, &shot, ICON_SIZE.into())));
-            models.push(art);
+            bench.unit(id, &recipe.rig, &recipe.parts, &[], unit.class == UnitClass::Sge)?;
         }
         for kind in BuildingKind::ALL {
             let recipe = self.buildings.iter().find(|recipe| recipe.id == kind.id());
             let recipe = recipe.ok_or_else(|| ArtError::new(kind.id(), "bangunan ini belum punya resep"))?;
             for (style, shapes) in self.styled(recipe)? {
-                let id = kala_data::building_model(kind, style);
-                let (art, faces) = self.model(id.clone(), shapes.iter(), None)?;
-                let shot = Shot::framed(&faces, &[], 38.0, 30.0, 1.06);
-                icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
-                models.push(art);
+                bench.building(kala_data::building_model(kind, style), &shapes)?;
             }
         }
-        // Barang langka berdiri di atas alas yang sama. Ikonnya tanpa alas (`EKO-11`).
         for good in &data.goods {
             let recipe = self.goods.iter().find(|recipe| recipe.id == good.id);
             let recipe = recipe.ok_or_else(|| ArtError::new(&good.id, "barang langka ini belum punya resep"))?;
-            let id = format!("good-{}", good.id);
-            models.push(self.model(id.clone(), self.on_base(recipe).iter(), None)?.0);
-            let faces = self.faces(&id, recipe.shapes.iter(), None, false)?;
-            icons.push((id, draw(&faces, &[], &Shot::framed(&faces, &[], 30.0, 24.0, 1.08), ICON_SIZE.into())));
+            bench.good(format!("good-{}", good.id), recipe)?;
         }
         for recipe in &self.props {
-            models.push(self.model(format!("prop-{}", recipe.id), recipe.shapes.iter(), None)?.0);
+            bench.models.push(self.model(format!("prop-{}", recipe.id), recipe.shapes.iter(), None)?.0);
         }
         for recipe in &self.icons {
-            let faces = self.faces(&recipe.id, recipe.shapes.iter(), None, false)?;
-            let shot = Shot::framed(&faces, &[], 30.0, 24.0, 1.08);
-            icons.push((recipe.id.clone(), draw(&faces, &[], &shot, ICON_SIZE.into())));
+            bench.icon(recipe.id.clone(), &recipe.shapes)?;
         }
         let needed = data.techs.iter().filter(|tech| tech.offered).map(|tech| format!("tech-{}", tech.id));
         let ages = data.ages.iter().take(data.max_age.into()).map(|age| format!("age-{}", age.id));
         let goods = kala_data::Resource::ALL.map(|good| good.id().to_owned());
         if let Some(missing) =
-            needed.chain(ages).chain(goods).find(|wanted| !icons.iter().any(|(name, _)| name == wanted))
+            needed.chain(ages).chain(goods).find(|wanted| !bench.icons.iter().any(|(name, _)| name == wanted))
         {
             return Err(ArtError::new("icons.ron", format!("ikon {missing} belum ada")));
         }
-        sprites.chunks_mut(SPRITE_TURNS * SPRITE_POSES).for_each(limit_colours);
-        icons.iter_mut().for_each(|(_, cell)| limit_colours(std::slice::from_mut(cell)));
         Ok(ArtPack {
             skeletons,
             poses,
-            models,
-            sprites: sheet(SPRITE_SIZE, (SPRITE_TURNS * SPRITE_POSES * SPRITES_PER_ROW) as u16, &sprites),
-            icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons.iter().map(|(_, cell)| cell.clone()).collect::<Vec<_>>()),
-            icon_names: icons.into_iter().map(|(name, _)| name).collect(),
             players: self.players.clone(),
             neutral: self.neutral.clone(),
             styles: self.styles.iter().map(|style| style.age).collect(),
+            ..bench.pack()
         })
     }
 
@@ -312,12 +286,7 @@ impl Recipes {
         if recipe.style >= self.styles.len() {
             return Err(ArtError::new(&recipe.id, format!("gaya {} tidak ada", recipe.style)));
         }
-        // Bentuk yang ditulis sendiri untuk satu gaya tetap mendapat jendela gaya itu.
-        let glazed = |shapes: &[Shape], index: usize| {
-            let mut shapes = shapes.to_vec();
-            shapes.extend(style::windows(&shapes, &self.styles[index]));
-            shapes
-        };
+        let glazed = |shapes: &[Shape], index: usize| glazed(shapes, &self.styles[index]);
         let mut out = vec![(recipe.style, glazed(&recipe.shapes, recipe.style))];
         if recipe.timeless {
             return Ok(out);
@@ -336,7 +305,7 @@ impl Recipes {
     }
 
     /// Bentuk semua bagian unit. Satu lapisan hanya boleh diisi satu bagian (`SENI-4`).
-    fn layers(&self, unit: &str, parts: &[String]) -> Result<Vec<&Shape>, ArtError> {
+    fn layers<'a>(&'a self, unit: &str, parts: &[String], own: &[&'a Part]) -> Result<Vec<&'a Shape>, ArtError> {
         let mut shapes = Vec::new();
         let mut used: Vec<&str> = Vec::new();
         for name in parts {
@@ -345,10 +314,104 @@ impl Recipes {
                 return Err(ArtError::new(unit, format!("lapisan {layer} diisi dua kali")));
             }
             used.push(layer);
-            let part = self.parts.iter().find(|part| part.id == *name);
+            let part = own.iter().copied().chain(&self.parts).find(|part| part.id == *name);
             shapes.extend(&part.ok_or_else(|| ArtError::new(unit, format!("bagian {name} tidak ada")))?.shapes);
         }
         Ok(shapes)
+    }
+}
+
+/// Bentuk yang ditulis sendiri untuk satu gaya tetap mendapat jendela gaya itu.
+fn glazed(shapes: &[Shape], style: &recipe::Style) -> Vec<Shape> {
+    let mut shapes = shapes.to_vec();
+    shapes.extend(style::windows(&shapes, style));
+    shapes
+}
+
+/// Tempat model, gambar datar, dan ikon satu paket dikumpulkan.
+struct Bench<'a> {
+    recipes: &'a Recipes,
+    models: Vec<ModelArt>,
+    icons: Vec<(String, Vec<u8>)>,
+    sprites: Vec<Vec<u8>>,
+}
+
+impl<'a> Bench<'a> {
+    const fn new(recipes: &'a Recipes) -> Self {
+        Self { recipes, models: Vec::new(), icons: Vec::new(), sprites: Vec::new() }
+    }
+
+    /// Satu unit atau tokoh. `own` adalah bagian badan di luar resep umum.
+    fn unit(&mut self, id: String, rig: &str, parts: &[String], own: &[&Part], low: bool) -> Result<(), ArtError> {
+        let recipes = self.recipes;
+        let index = recipes.rigs.iter().position(|known| known.id == rig);
+        let index = index.ok_or_else(|| ArtError::new(&id, format!("rangka {rig} tidak ada")))?;
+        let rig = &recipes.rigs[index];
+        let shapes = recipes.layers(&id, parts, own)?;
+        let (mut art, faces) = recipes.model(id.clone(), shapes.iter().copied(), Some((index as u8, rig)))?;
+        if faces.team_share() < TEAM_SHARE {
+            let share = faces.team_share();
+            return Err(ArtError::new(&id, format!("hanya {share:.0}% berwarna pemain, minimal {TEAM_SHARE:.0}%")));
+        }
+        art.sprite = Some((self.sprites.len() / (SPRITE_TURNS * SPRITE_POSES)) as u16);
+        // Kapal dan pesawat jauh lebih besar daripada prajurit.
+        let span = SPRITE_SPAN.max(faces.extent().1 * 2.2);
+        art.span = (span * 1000.0) as u16;
+        let center = [0.0, SPRITE_CENTER * span / SPRITE_SPAN, 0.0];
+        for (clip, time) in [(0, 0.0), (1, 0.0)] {
+            let pose = rig.pose(&rig.clips[clip], time);
+            for turn in 0..SPRITE_TURNS {
+                let yaw = 360.0 * turn as f32 / SPRITE_TURNS as f32;
+                let shot = Shot { yaw, pitch: GAME_PITCH, center, span };
+                self.sprites.push(draw(&faces, &pose, &shot, SPRITE_SIZE.into()));
+            }
+        }
+        // Potret memakai pose siaga dari samping depan.
+        let pose = rig.pose(&rig.clips[0], 0.0);
+        let shot = Shot::framed(&faces, &pose, 32.0, if low { 26.0 } else { 14.0 }, 1.06);
+        self.icons.push((id, draw(&faces, &pose, &shot, ICON_SIZE.into())));
+        self.models.push(art);
+        Ok(())
+    }
+
+    fn building(&mut self, id: String, shapes: &[Shape]) -> Result<(), ArtError> {
+        let (art, faces) = self.recipes.model(id.clone(), shapes.iter(), None)?;
+        let shot = Shot::framed(&faces, &[], 38.0, 30.0, 1.06);
+        self.icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
+        self.models.push(art);
+        Ok(())
+    }
+
+    /// Barang langka atau objek khas. Di peta ia berdiri di atas alasnya; ikonnya tanpa alas (`EKO-11`).
+    fn good(&mut self, id: String, recipe: &StillRecipe) -> Result<(), ArtError> {
+        self.models.push(self.recipes.model(id.clone(), self.recipes.on_base(recipe).iter(), None)?.0);
+        self.icon(id, &recipe.shapes)
+    }
+
+    fn icon(&mut self, id: String, shapes: &[Shape]) -> Result<(), ArtError> {
+        let faces = self.recipes.faces(&id, shapes.iter(), None, false)?;
+        let shot = Shot::framed(&faces, &[], 30.0, 24.0, 1.08);
+        self.icons.push((id, draw(&faces, &[], &shot, ICON_SIZE.into())));
+        Ok(())
+    }
+
+    /// Paket tanpa rangka, pose, dan warna pemain.
+    fn pack(mut self) -> ArtPack {
+        self.sprites.chunks_mut(SPRITE_TURNS * SPRITE_POSES).for_each(limit_colours);
+        self.icons.iter_mut().for_each(|(_, cell)| limit_colours(std::slice::from_mut(cell)));
+        let (icon_names, icons): (Vec<String>, Vec<Vec<u8>>) = self.icons.into_iter().unzip();
+        ArtPack {
+            skeletons: Vec::new(),
+            poses: Vec::new(),
+            models: self.models,
+            sprites: sheet(SPRITE_SIZE, (SPRITE_TURNS * SPRITE_POSES * SPRITES_PER_ROW) as u16, &self.sprites),
+            icons: sheet(ICON_SIZE, ICON_COLUMNS, &icons),
+            icon_names,
+            players: Vec::new(),
+            neutral: PlayerLook::default(),
+            styles: Vec::new(),
+            kits: Vec::new(),
+        }
     }
 }
 
@@ -416,7 +479,7 @@ pub fn unit_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError> {
     for recipe in &recipes.units {
         let rig = recipes.rigs.iter().find(|rig| rig.id == recipe.rig);
         let rig = rig.ok_or_else(|| ArtError::new(&recipe.id, "rangkanya tidak ada"))?;
-        let shapes = recipes.layers(&recipe.id, &recipe.parts)?;
+        let shapes = recipes.layers(&recipe.id, &recipe.parts, &[])?;
         let faces = recipes.faces(&recipe.id, shapes.into_iter(), Some(rig), false)?;
         let clips = [rig.clips.first(), rig.clips.get(Clip::Shoot as usize)];
         cells.extend(clips.into_iter().flatten().map(|clip| {
@@ -458,17 +521,22 @@ pub fn good_gallery(recipes: &Recipes, cell: u16) -> Result<Image, ArtError> {
 pub fn film(recipes: &Recipes, unit: &str, columns: u16) -> Result<Image, ArtError> {
     let recipe = recipes.units.iter().find(|recipe| recipe.id == unit);
     let recipe = recipe.ok_or_else(|| ArtError::new(unit, "unit ini belum punya resep"))?;
-    let rig = recipes.rigs.iter().find(|rig| rig.id == recipe.rig);
-    let rig = rig.ok_or_else(|| ArtError::new(unit, "rangkanya tidak ada"))?;
-    let shapes = recipes.layers(unit, &recipe.parts)?;
-    let faces = recipes.faces(unit, shapes.into_iter(), Some(rig), false)?;
-    let mut cells = Vec::new();
-    for clip in &rig.clips {
-        for step in 0..columns {
-            let time = f32::from(step) / f32::from(if clip.once { columns - 1 } else { columns });
-            let shot = Shot { yaw: 55.0, pitch: 22.0, center: [0.0, 0.8, 0.0], span: 3.0 };
-            cells.push(draw(&faces, &rig.pose(clip, time), &shot, 110));
+    recipes.film_of(unit, &recipe.rig, recipes.layers(unit, &recipe.parts, &[])?, columns)
+}
+
+impl Recipes {
+    fn film_of(&self, unit: &str, rig: &str, shapes: Vec<&Shape>, columns: u16) -> Result<Image, ArtError> {
+        let rig = self.rigs.iter().find(|known| known.id == rig);
+        let rig = rig.ok_or_else(|| ArtError::new(unit, "rangkanya tidak ada"))?;
+        let faces = self.faces(unit, shapes.into_iter(), Some(rig), false)?;
+        let mut cells = Vec::new();
+        for clip in &rig.clips {
+            for step in 0..columns {
+                let time = f32::from(step) / f32::from(if clip.once { columns - 1 } else { columns });
+                let shot = Shot { yaw: 55.0, pitch: 22.0, center: [0.0, 0.8, 0.0], span: 3.0 };
+                cells.push(draw(&faces, &rig.pose(clip, time), &shot, 110));
+            }
         }
+        Ok(sheet(110, columns, &cells))
     }
-    Ok(sheet(110, columns, &cells))
 }

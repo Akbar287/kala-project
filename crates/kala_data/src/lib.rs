@@ -13,9 +13,9 @@ mod save;
 mod snapshot;
 
 pub use art::{
-    ArtPack, BONES, CLIP_FPS, ClipRows, Image, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
+    ArtPack, BONES, CLIP_FPS, ClipRows, Image, KitArt, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
     SHEET_COLOURS, SPRITE_CENTER, SPRITE_POSES, SPRITE_SPAN, SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, VERTEX_BYTES,
-    building_model,
+    building_model, styled_model,
 };
 pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{

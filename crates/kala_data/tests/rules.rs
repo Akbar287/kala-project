@@ -5,8 +5,19 @@ use kala_data::{
 
 const UNIT: UnitView =
     UnitView { id: 9, x: 1024, y: -3, kind: 4, owner: 3, face: [127, -127], clip: 2, hp: 200, rank: 1, phase: 77 };
-const BUILDING: BuildingView =
-    BuildingView { id: 1 << 19, x: 7, y: 250, kind: 3, owner: 1, built: 255, hp: 9, capture: 5, age: 2 };
+const BUILDING: BuildingView = BuildingView {
+    id: 1 << 19,
+    x: 7,
+    y: 250,
+    kind: 3,
+    owner: 1,
+    built: 255,
+    hp: 9,
+    capture: 5,
+    age: 2,
+    founder: 6,
+    heirlooms: 5,
+};
 
 fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
@@ -23,8 +34,8 @@ fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
 #[test]
 fn tek_3_snapshot_layout_has_fixed_width() {
     let bytes = sample_snapshot(&[1, 2, 3, 4]);
-    // Kepala 11 kata, unit 5, bangunan 3, kejadian 5, lalu kabut. Sama di mesin 32 dan 64 bit.
-    assert_eq!(bytes.len(), (11 + 2 * 5 + 3 + 5) * 4 + 4);
+    // Kepala 11 kata, unit 5, bangunan 4, kejadian 5, lalu kabut. Sama di mesin 32 dan 64 bit.
+    assert_eq!(bytes.len(), (11 + 2 * 5 + 4 + 5) * 4 + 4);
     assert_eq!(&bytes[..4], b"KALA");
     assert_eq!(&bytes[8..12], &7u32.to_le_bytes());
 }

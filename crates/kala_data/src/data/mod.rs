@@ -117,13 +117,13 @@ impl GameData {
         &self.ages[usize::from(age.clamp(1, Self::AGES)) - 1]
     }
 
-    /// Nomor unit dengan ID ini.
     /// Unit ini bisa muncul di laga, jadi butuh nama dan gambar: yang dilatih, dan gerobak kota.
     #[must_use]
     pub fn appears(&self, unit: &UnitDef) -> bool {
         unit.offered || unit.id == self.rules.nomads.cart
     }
 
+    /// Nomor unit dengan ID ini.
     #[must_use]
     pub fn unit_index(&self, id: &str) -> Option<u8> {
         self.units.iter().position(|unit| unit.id == id).map(|index| index as u8)

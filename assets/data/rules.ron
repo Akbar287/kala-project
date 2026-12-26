@@ -5,6 +5,7 @@
     // ZMN-5 untuk tiap zaman yang dilewati [awal].
     late_start: (stock: (food: 250, wood: 250, mineral: 150, wealth: 100, knowledge: 50), workers: 4),
     firearms_age: 5, // §3.3, lini senjata api
+    flag_age: 8, // BGS-16
     restyle_seconds: 10, // ZMN-3
     rail: (speed: 8, board_seconds: 1), // §4.5, angkanya [awal]
     worker_cost_base: 40, // EKO-2

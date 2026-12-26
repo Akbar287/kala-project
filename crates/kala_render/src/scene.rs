@@ -35,6 +35,11 @@ const HIGH: f32 = 3.4;
 /// Tinggi badan yang mengeluarkan atau menerima tembakan.
 const CHEST: f32 = 0.75;
 
+/// Objek khas di depan kota: ukurannya, jaraknya dari dinding, dan jarak antarobjek dalam petak.
+const HEIRLOOM_SCALE: f32 = 0.7;
+const HEIRLOOM_AWAY: f32 = 0.55;
+const HEIRLOOM_STEP: f32 = 1.2;
+
 /// Jenis bentuk datar, sama dengan di shader.
 mod shape {
     pub const SHADOW: f32 = 0.0;
@@ -187,6 +192,8 @@ struct Blast {
 struct Ruin {
     kind: u8,
     owner: u8,
+    /// Pemain yang mendirikannya, penentu gayanya (`BGS-17`).
+    founder: u8,
     at: [f32; 2],
     age: f32,
     /// Zaman pemiliknya saat runtuh.
@@ -413,8 +420,9 @@ impl Scene {
                     }
                 }
                 event::COLLAPSE => {
-                    let [kind, owner, ..] = c.to_le_bytes();
-                    self.ruins.push(Ruin { kind, owner, at: [position(*a), position(*b)], age: 0.0, era: *d as u8 });
+                    let [kind, owner, founder, _] = c.to_le_bytes();
+                    let at = [position(*a), position(*b)];
+                    self.ruins.push(Ruin { kind, owner, founder, at, age: 0.0, era: *d as u8 });
                 }
                 event::GROUND => ground.exhaust(*a),
                 _ => {}
@@ -446,8 +454,8 @@ impl Scene {
         for look in self.looks.units.iter().flatten() {
             frame.models[look.model].clear();
         }
-        for (model, _) in self.looks.buildings.iter().flat_map(|look| &look.styles) {
-            frame.models[*model].clear();
+        for model in self.looks.standing() {
+            frame.models[model].clear();
         }
         let props = self.looks.props;
         for model in props.missiles.into_iter().chain([props.rubble, props.parachute, props.blast]) {
@@ -589,7 +597,8 @@ impl Scene {
 
     fn build_buildings(&self, visible: &Bounds, frame: &mut Frame) {
         for building in &self.snapshot.buildings {
-            let Some((model, height)) = self.looks.building(building.kind, building.age) else { continue };
+            let dress = self.looks.building(building.founder, building.kind, building.age);
+            let Some((model, height)) = dress else { continue };
             let half = self.looks.buildings[usize::from(building.kind)].size / 2.0;
             let at = [f32::from(building.x) + half, f32::from(building.y) + half];
             let team = self.looks.team(building.owner);
@@ -625,6 +634,10 @@ impl Scene {
                     SHADE,
                 );
             }
+            if ready {
+                self.build_flags(building, model, placed, frame);
+                self.build_heirlooms(building, at, half, frame);
+            }
             let selected = self.selected.binary_search(&building.id).is_ok();
             if selected {
                 let colour = with_alpha(ring_colour(team.colour), 0.95);
@@ -648,6 +661,29 @@ impl Scene {
                 let above = [at[0], height * placed.rise + 0.5, at[1]];
                 shape_at(&mut frame.bars, above, shape::BAR, [half * 0.8, 0.09], fill, health_colour(fill[0]));
             }
+        }
+    }
+
+    /// Bendera negara pemiliknya menutupi panji pola (`BGS-16`).
+    fn build_flags(&self, building: &BuildingView, model: usize, placed: Placed, frame: &mut Frame) {
+        let Some((flag, places)) = self.looks.flags(building.owner, building.age, model) else { return };
+        for [x, y, z, wide] in places {
+            let at = [placed.at[0] + x, *y, placed.at[2] + z];
+            Placed { at, scale: *wide, ..placed }.write(&mut frame.models[flag]);
+        }
+    }
+
+    /// Objek khas berjajar di depan kota tertua (`BGS-9`).
+    fn build_heirlooms(&self, building: &BuildingView, at: [f32; 2], half: f32, frame: &mut Frame) {
+        let team = self.looks.team(building.owner);
+        let models = self.looks.heirlooms(building.owner);
+        for (index, model) in models.iter().enumerate().filter(|(index, _)| building.heirlooms >> index & 1 != 0) {
+            let along = (index as f32 - (models.len() - 1) as f32 / 2.0) * HEIRLOOM_STEP;
+            let mut placed = Placed::new([at[0] + along, at[1] + half + HEIRLOOM_AWAY]);
+            (placed.colour, placed.pattern, placed.scale) = (team.colour, team.pattern, HEIRLOOM_SCALE);
+            placed.write(&mut frame.models[*model]);
+            let shade = [placed.at[0] + 0.05, 0.01, placed.at[2] - 0.05];
+            shape_at(&mut frame.shapes, shade, shape::SHADOW, [HEIRLOOM_SCALE * 0.6; 2], [0.0; 2], SHADE);
         }
     }
 
@@ -729,7 +765,7 @@ impl Scene {
                 (placed.colour, placed.pattern) = (team.colour, team.pattern);
                 if ruin.age < SINK {
                     placed.rise = 1.0 - ruin.age / SINK * 0.9;
-                    if let Some((model, _)) = looks.building(ruin.kind, ruin.era) {
+                    if let Some((model, _)) = looks.building(ruin.founder, ruin.kind, ruin.era) {
                         placed.write(&mut frame.models[model]);
                     }
                 }
@@ -747,7 +783,7 @@ impl Scene {
         let Some(look) = self.looks.buildings.get(usize::from(ghost.kind)) else { return };
         let own = self.snapshot.buildings.iter().filter(|building| building.owner == ghost.owner);
         let age = own.map(|building| building.age).max().unwrap_or(1);
-        let Some((model, _)) = self.looks.building(ghost.kind, age) else { return };
+        let Some((model, _)) = self.looks.building(ghost.owner, ghost.kind, age) else { return };
         let half = look.size / 2.0;
         let at = [ghost.x as f32 + half, ghost.y as f32 + half];
         let mut placed = Placed::new(at);

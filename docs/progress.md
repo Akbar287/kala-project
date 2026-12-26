@@ -15,9 +15,9 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 |---|---|---|
 | 1 | Format file bangsa, pemeriksanya, dan laga yang hanya memuat bangsa yang ikut | Selesai |
 | 2 | 32 efek, syaratnya, sifat kelas `BGS-6`, dan batas `TMP-1` | Selesai |
-| 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai. Objek khas baru tertulis di panel kota, gambarnya di tahap 4 |
-| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe` | Berikutnya |
-| 5 | Pilih bangsa dan Pustaka | |
+| 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai |
+| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe`, bendera (`BGS-3`, `16`, `17`, `19`, `SENI-2`, `4`, `5`, `6`) | Selesai. Usul perbaikan sejarahnya di bawah |
+| 5 | Pilih bangsa dan Pustaka | Berikutnya |
 | 6 | Bot memakai kekhasan bangsa, lalu diukur | |
 
 ### Bukti setelah tahap 2
@@ -48,6 +48,33 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | Gencatan Senjata | Tidak ada yang bisa menyerang dari dalam atau ke dalam lingkarannya, termasuk bangunan |
 | Landmark | Bisa dihancurkan selama dibangun, tidak bisa diserang setelah jadi. Pemain yang landmark-nya direbut tidak bisa mendirikan yang kedua |
 | Bangunan dengan beberapa jalur kerja | Antreannya berjalan sebanyak itu kali lebih cepat |
+| Kota Ger | Balai Kota dan Peternakan dibongkar 20 detik, berjalan sebagai gerobak, lalu dipasang 20 detik, paling dekat 15 petak dari kota lain. Selama berjalan tidak punya wilayah. Bangunan yang ditinggal tetap bekerja, dan pemainnya kalah kalau gerobak kota terakhirnya hancur |
+| Rupa bangunan | Mengikuti bangsa yang mendirikannya, walaupun sudah direbut. Warna dan benderanya milik pemilik sekarang |
+| Bendera negara | Sejak zaman 8, dalam bingkai warna pemain supaya pemiliknya tetap terbaca. Bangsa umum tetap memakai panji pola |
+
+### Rupa bangsa
+
+| Paket | Isi | Ukuran |
+|---|---|---|
+| Kit `nusantara` dan `steppe` | 83 model bangunan masing-masing, empat gaya mulai zaman 2, 4, 7, dan 9 | 316 dan 320 KB |
+| Indonesia | 18 model: unit khas, tokoh, bangunan, objek khas, bendera | 144 KB |
+| Mongolia | 20 model | 148 KB |
+
+Paketnya hanya diunduh kalau bangsanya ikut bermain. Test seni memeriksa semua bangsa sekaligus: batas 900 dan 300 segitiga, minimal 15% warna pemain, bagian badan sendiri untuk tiap unit khas (`SENI-5`), panji di setiap kota, dan ukuran paket. Sudah dilihat di WebGPU dan WebGL2 di zaman 2, 5, dan 9; paling banyak 49 perintah gambar.
+
+### Usul perbaikan sejarah, menunggu keputusan pemilik
+
+Sumber lengkapnya di `docs/sumber/`. Belum ada nama di Lampiran yang diganti.
+
+| Item | Masalah | Usul |
+|---|---|---|
+| Borobudur (landmark) | Resmi dipakai beribadah, jadi bertabrakan dengan `BGS-13` | Ganti landmark, atau tulis pengecualian: tidak bisa diserang, direbut, atau dihancurkan |
+| Mangudai | Nama satuannya tidak terbukti, dan sama dengan unit di Age of Empires II (`BGS-12`) | "Pemanah Manglai" atau "Pemanah Mundur-Serang" |
+| Chinggis Khan | Masih dihormati secara keagamaan, dan perangnya menewaskan banyak orang (`BGS-11`) | Tetap, dengan teks yang menyebut korbannya, atau ganti Ögedei Khan |
+| Inong Balee | Tidak ada sumber sezaman, dan namanya juga dipakai di konflik Aceh modern | Beri label "menurut tradisi Aceh", atau ganti "Pengawal Istana Aceh" |
+| Malahayati | Laksamana perempuan Aceh tercatat pada 1599 tanpa nama | Beri label "kisahnya bercampur tradisi" |
+| Jong Majapahit | Majapahit runtuh sekitar 1527, janggal di zaman 5 | "Jong Jawa" |
+| Kawanan Garuda | Dekat dengan lambang negara | Gambarnya sudah dijauhkan dari lambang. Pilihan lain "Kawanan Elang Jawa" |
 
 Ditunda ke tahap 9: hadiah merampok karavan (Niger dan satu bangsa lain), karena permainan belum punya hadiah membunuh pengangkut barang.
 
