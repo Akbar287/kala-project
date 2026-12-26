@@ -70,6 +70,7 @@ impl Bot {
         {
             saved.food = saved.food.max(view.unit_cost(kind).food);
         }
+        saved.wealth += self.landmark_price(view).unwrap_or_default().wealth;
         // Lini yang tertinggal zaman dinaikkan sebelum pasukannya ditambah.
         if let Some((_, _, kind)) = self.outdated(view) {
             let price = view.upgrade_cost(kind).amounts();

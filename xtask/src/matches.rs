@@ -187,7 +187,7 @@ fn play(data: &GameData, seed: u64, kind: u8, options: &Options) -> Outcome {
                 let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
                 for id in world.ids().into_iter().filter(|id| world.owner(*id) == Some(player)) {
                     let kind = world.kind_of(id).expect("unit yang ada punya jenis");
-                    *kinds.entry(&data.units[usize::from(kind)].id).or_default() += 1;
+                    *kinds.entry(&world.data().units[usize::from(kind)].id).or_default() += 1;
                 }
                 let cities = world.building_ids(player, Some(BuildingKind::TownCenter)).len();
                 trace += &format!("   {cities} kota, {kinds:?}\n");

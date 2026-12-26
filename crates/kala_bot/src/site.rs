@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 /// Tempat yang diperiksa per tick.
 const STEPS: i32 = 20;
 /// Deposit sejauh ini dari kota baru ikut dinilai, petak.
-const CITY_REACH: i32 = 11;
+pub const CITY_REACH: i32 = 11;
 /// Kota baru dicari sejauh ini dari kota pertama, petak.
 const FRONTIER: i32 = 42;
 
@@ -16,6 +16,8 @@ pub struct Search {
     pub kind: BuildingKind,
     /// Tambang hanya mau deposit yang menghasilkan ini.
     pub wanted: Option<Resource>,
+    /// Bangunannya sudah ada di gerobak, jadi syarat tempatnya lain (`MovableCity`).
+    carted: bool,
     /// Pusat kota yang diperiksa dan radiusnya, dari yang paling diutamakan.
     around: Vec<((i32, i32), i32)>,
     next: i32,
@@ -25,7 +27,12 @@ pub struct Search {
 
 impl Search {
     pub const fn new(kind: BuildingKind, wanted: Option<Resource>, around: Vec<((i32, i32), i32)>) -> Self {
-        Self { kind, wanted, around, next: 0, best: None, finished: false }
+        Self { kind, wanted, carted: false, around, next: 0, best: None, finished: false }
+    }
+
+    /// Tempat baru untuk kota yang berpindah, di sekitar satu titik.
+    pub fn camp(from: (i32, i32)) -> Self {
+        Self { carted: true, ..Self::new(BuildingKind::TownCenter, None, vec![(from, FRONTIER)]) }
     }
 
     /// Daerah yang diperiksa untuk satu jenis bangunan. Bangunan ekonomi mengisi kota yang paling sepi
@@ -79,9 +86,9 @@ impl Search {
     }
 
     fn score(&self, view: &View<'_>, corner: (i32, i32), home: (i32, i32)) -> Option<i32> {
-        if !view.can_place(self.kind, corner.0, corner.1)
-            || !view.can_walk_to((home.0 * TILE, home.1 * TILE), self.kind, corner)
-        {
+        let open =
+            if self.carted { view.can_pitch(self.kind, corner) } else { view.can_place(self.kind, corner.0, corner.1) };
+        if !open || !view.can_walk_to((home.0 * TILE, home.1 * TILE), self.kind, corner) {
             return None;
         }
         let def = view.data().building(self.kind)?;

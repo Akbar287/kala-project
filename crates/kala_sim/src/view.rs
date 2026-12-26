@@ -6,8 +6,8 @@ use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
-    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Role, Source, TICKS_PER_SECOND, TILE,
-    Travel, UnitClass,
+    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Role, Source, Style, TICKS_PER_SECOND,
+    TILE, Travel, UnitClass,
 };
 
 #[derive(Clone, Copy)]
@@ -53,6 +53,8 @@ pub struct OwnUnit {
     /// Peran tokoh ini, dan kemampuannya siap dipakai (`BGS-8`).
     pub role: Option<Role>,
     pub ready: bool,
+    /// Bangunan yang diangkut gerobak ini (`MovableCity`).
+    pub freight: Option<BuildingKind>,
 }
 
 impl OwnUnit {
@@ -200,6 +202,32 @@ impl View<'_> {
     #[must_use]
     pub fn is_explored(&self, at: (i32, i32)) -> bool {
         self.world.map.cell_at(at.0, at.1).is_some_and(|cell| self.world.fog.explored(self.player, cell))
+    }
+
+    /// Gaya main bangsa pemain ini, atau kosong untuk bangsa umum (`BOT-4`).
+    #[must_use]
+    pub fn styles(&self) -> &[Style] {
+        let nation = self.me().nation.and_then(|nation| self.data().nations.get(usize::from(nation)));
+        nation.map_or(&[], |nation| &nation.styles)
+    }
+
+    /// Kota sendiri yang bisa dibongkar sekarang juga, dan pusatnya (`MovableCity`).
+    #[must_use]
+    pub fn movable_cities(&self) -> Vec<(EntityId, (i32, i32))> {
+        let world = self.world;
+        let free = |row: &usize| {
+            world.is_movable(*row) && world.buildings.shift[*row] == 0 && world.pack_refusal(*row).is_none()
+        };
+        let place =
+            |row: usize| (world.buildings.id(row), (world.buildings.shape_of(row).x, world.buildings.shape_of(row).y));
+        world.cities(self.player).filter(free).map(place).collect()
+    }
+
+    /// Bangunan yang diangkut gerobak boleh dipasang di sini.
+    #[must_use]
+    pub fn can_pitch(&self, kind: BuildingKind, corner: (i32, i32)) -> bool {
+        let apart = self.data().rules.nomads.apart;
+        self.world.site_problem(self.player, kind, corner, Some(apart)).is_none()
     }
 
     /// Tempat yang mungkin menjadi titik awal lawan. Bentuk peta ini diketahui semua pemain.
@@ -565,6 +593,7 @@ impl View<'_> {
                     duty,
                     role: def.role,
                     ready: def.is_hero() && units.ready[row] <= world.tick,
+                    freight: world.freight_of(row),
                 });
             } else if world.is_foe(self.player, owner)
                 && world.sees(self.player, at.0, at.1)

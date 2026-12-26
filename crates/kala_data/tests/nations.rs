@@ -267,3 +267,44 @@ fn bgs_7_landmark_costs_800_wealth() {
     assert_eq!((landmark.cost.total(), landmark.cost.wealth, landmark.territory), (800, 800, 3));
     assert_eq!(data.rules.landmark.power_percent, 25);
 }
+
+#[test]
+fn bot_4_styles_tilt_a_level_without_changing_its_strength() {
+    let data = GameData::shipped();
+    let easy = &data.bots[0];
+    assert_eq!(&easy.styled(&data.styles, &[]), easy, "bangsa umum memakai tingkatnya apa adanya");
+    let share = |level: &kala_data::BotLevel, class: UnitClass| {
+        let total: i32 = level.army.iter().map(|(_, share)| share).sum();
+        level.army.iter().find(|(own, _)| *own == class).unwrap().1 * 100 / total
+    };
+    let riders = easy.styled(&data.styles, &[Style::Cavalry]);
+    assert!(share(&riders, UnitClass::Cav) >= 2 * share(easy, UnitClass::Cav));
+    let sailors = easy.styled(&data.styles, &[Style::Maritime, Style::Trade]);
+    assert!(sailors.sea.fleet.last() > easy.sea.fleet.last());
+    assert!(sailors.focus.starts_with(&[kala_data::Focus::Farming, kala_data::Focus::Trade]));
+    assert_eq!(sailors.focus.len(), easy.focus.len(), "spesialisasinya hanya berganti urutan");
+    for style in Style::ALL {
+        let level = easy.styled(&data.styles, &[style]);
+        assert_ne!(&level, easy, "{style:?} tidak mengubah apa pun");
+        // Kecepatan berpikir dan besar pasukan milik tingkatnya, bukan gayanya.
+        let strength = |level: &kala_data::BotLevel| {
+            (
+                level.commands_per_minute,
+                level.reaction_ticks,
+                level.workers.clone(),
+                level.army_to_attack.clone(),
+                level.first_attack_minute,
+            )
+        };
+        assert_eq!(strength(&level), strength(easy));
+    }
+}
+
+#[test]
+fn data_3_every_style_needs_one_sound_plan() {
+    let broken = |change: fn(&str) -> String| Sources::shipped().with("styles.ron", change).build().unwrap_err();
+    let error = broken(|text| text.replace("style: Science", "style: Trade")).to_string();
+    assert!(error.contains("gaya bot"), "{error}");
+    let error = broken(|text| text.replace("(Cav, 400)", "(Civ, 400)")).to_string();
+    assert!(error.contains("bukan kelas tempur"), "{error}");
+}

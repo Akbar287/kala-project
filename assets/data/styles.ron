@@ -1,0 +1,43 @@
+// Gaya main bot menurut gaya bangsanya (BOT-4). Diterapkan di atas satu tingkat di bots.ron, jadi kecepatan
+// berpikir dan besar pasukannya tetap milik tingkat itu. Semuanya [awal].
+// army: persen terhadap bagian kelas itu di tingkatnya. gather: tambahan bagian pekerja, dalam persen.
+// buildings: jenis, pekerja minimal, dan jumlah yang dikejar, didahulukan dari daftar tingkatnya.
+// fleet: persen terhadap armada tingkatnya. fishers dan carriers: tambahan kapal dan karavan.
+// focus: Pertanian tetap yang pertama. Kota pertama yang langsung berdagang membuat pangannya kurang.
+[
+    (
+        style: Maritime,
+        fleet: 160, fishers: 2, carriers: 1,
+    ),
+    (
+        style: Cavalry,
+        army: [(Cav, 400), (Inf, 65), (Sge, 80)],
+        buildings: [(Stable, 14, 1), (Stable, 30, 2)],
+        focus: [Farming, Military],
+    ),
+    (
+        style: Defensive,
+        army: [(Rng, 140), (Acv, 130), (Cav, 60)],
+        buildings: [(Tower, 20, 1), (Tower, 32, 2), (Fortress, 38, 1)],
+    ),
+    (
+        style: Trade,
+        gather: (wealth: 25), carriers: 1,
+        buildings: [(Market, 16, 1)],
+        focus: [Farming, Trade],
+    ),
+    (
+        style: Science,
+        gather: (knowledge: 25),
+        focus: [Farming, Science],
+        policies: [(3, Science)],
+    ),
+    (
+        style: Industry,
+        army: [(Sge, 140)],
+        gather: (mineral: 25),
+        buildings: [(Factory, 42, 1)],
+        focus: [Farming, Industry],
+        policies: [(3, Military), (6, Industry)],
+    ),
+]

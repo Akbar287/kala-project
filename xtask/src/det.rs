@@ -2,7 +2,7 @@
 
 use crate::shell::{self, Result, root};
 use crate::{assets, matches, wasm};
-use kala_data::{Command, EntityId, GameData, Lineup, PlayerCommand, Replay, Scenario, TILE};
+use kala_data::{Code, Command, EntityId, GameData, Lineup, PlayerCommand, Replay, Scenario, TILE};
 use kala_sim::{World, run_replay};
 
 const FULL: [u8; 2] = [1, GameData::AGES];
@@ -132,6 +132,10 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         ages: FULL,
         nations: Lineup::GENERIC,
     };
+    // Dipilih karena memuat kota yang berpindah, kemampuan tokoh, landmark, dan unit khas kedua bangsa.
+    let code = |code: &str| Code::new(code).expect("kode bangsa sah");
+    let nations = Lineup::new(&[code("IDN"), code("MNG")]);
+    let national = Scenario::Match { seed: 3021, size: 0, kind: 0, players: 2, ages: FULL, nations };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 
@@ -141,6 +145,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         matches::record(data, "m2_late_ages", late, u32::MAX),
         matches::record(data, "m2_islands", sea, u32::MAX),
         matches::record(data, "m2_ten_ages", whole, u32::MAX),
+        matches::record(data, "m3_idn_mng", national, u32::MAX),
         replay("m1_battle", battle, 1200, Vec::new()),
         replay("m2_combined", combined, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),

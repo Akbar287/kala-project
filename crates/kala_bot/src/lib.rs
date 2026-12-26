@@ -9,6 +9,7 @@ mod economy;
 mod heroes;
 mod military;
 mod naval;
+mod nomad;
 mod save;
 mod site;
 
@@ -18,6 +19,7 @@ use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass}
 use kala_sim::{Duty, OwnUnit, Pcg32, Survey, View};
 use military::{Threat, War};
 use naval::Sea;
+use nomad::Nomad;
 use site::Search;
 
 pub use save::{Saved, write};
@@ -37,6 +39,8 @@ const HASTE: u32 = 5;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Bot {
     level: BotLevel,
+    /// `level` sudah disesuaikan dengan gaya bangsanya (`BOT-4`).
+    styled: bool,
     rng: Pcg32,
     seq: u32,
     allowance: i32,
@@ -59,6 +63,7 @@ pub struct Bot {
     war: War,
     sea: Sea,
     sky: Sky,
+    nomad: Nomad,
     /// Kapan paling cepat menawarkan perjanjian lagi (`EKO-13`).
     parley: u32,
     /// Kapan damai yang sekarang terlihat pertama kali.
@@ -73,6 +78,7 @@ impl Bot {
     pub fn new(levels: &[BotLevel], level: usize, seed: u64, player: u8) -> Self {
         Self {
             level: levels[level.min(levels.len() - 1)].clone(),
+            styled: false,
             rng: Pcg32::new(seed, 100 + u64::from(player)),
             seq: 0,
             allowance: COMMAND_COST,
@@ -89,6 +95,7 @@ impl Bot {
             war: War::default(),
             sea: Sea::default(),
             sky: Sky::default(),
+            nomad: Nomad::default(),
             // Tawaran para bot tidak datang bersamaan.
             parley: u32::from(player) * 30 * kala_data::TICKS_PER_SECOND,
             truce: None,
@@ -101,11 +108,17 @@ impl Bot {
         if view.me().is_defeated() || view.is_over() {
             return None;
         }
+        // Bangsanya baru diketahui dari dunianya.
+        if !self.styled {
+            self.level = self.level.styled(&view.data().styles, view.styles());
+            self.styled = true;
+        }
         self.allowance = (self.allowance + self.level.commands_per_minute).min(COMMAND_COST * SAVED_COMMANDS);
         let turns = if self.is_crowded() { HASTE } else { 1 };
         if let Some(search) = &mut self.search {
             (0..turns).for_each(|_| search.advance(view));
         }
+        self.nomad.advance(view);
         self.set_aside(view);
         if self.allowance < COMMAND_COST || view.tick() < self.rest_until {
             return None;
@@ -130,12 +143,14 @@ impl Bot {
     fn decide(&mut self, view: &View<'_>) -> Option<Command> {
         self.plan_savings(view);
         let defence = self.defend(view);
-        defence
+        self.evacuate(view)
+            .or(defence)
             .or_else(|| self.employ(view))
             .or_else(|| self.train_worker(view))
             .or_else(|| self.build(view))
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
+            .or_else(|| self.wander(view))
             .or_else(|| self.negotiate(view))
             .or_else(|| self.upgrade(view))
             .or_else(|| self.lead(view))

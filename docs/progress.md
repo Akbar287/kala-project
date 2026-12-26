@@ -5,7 +5,7 @@
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
-| **M3 Sistem bangsa** | Sedang dikerjakan di cabang `m3/bangsa` |
+| **M3 Sistem bangsa** | Bagian A selesai di cabang `m3/bangsa`. Menunggu penilaian pemilik proyek sebelum Bagian B |
 
 ## M3 Sistem bangsa
 
@@ -18,7 +18,40 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai |
 | 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe`, bendera (`BGS-3`, `16`, `17`, `19`, `SENI-2`, `4`, `5`, `6`) | Selesai. Usul perbaikan sejarahnya di bawah |
 | 5 | Pilih bangsa, Pustaka, nama asli di tooltip, garis sejarah saat naik zaman (`BGS-2`, `18`, `UI-6`, `7`) | Selesai |
-| 6 | Bot memakai kekhasan bangsa, lalu diukur | Berikutnya |
+| 6 | Bot memakai kekhasan bangsa, lalu diukur (`BOT-4`, `UJI-2`, `UJI-6`) | Selesai. **Bagian A berhenti di sini, menunggu penilaian pemilik** |
+
+### Hasil ukur setelah tahap 6
+
+Diukur 26 Desember 2026, dua pemain, peta kecil, zaman 1 sampai 10, bot Mudah. Posisi pemain ditukar, dan semua laga punya pemenang.
+
+| Laga | Indonesia | Mongolia | Lama, nilai tengah | Lewat skor |
+|---|---|---|---|---|
+| Benua, 200 laga | 128 | 72 | 42 menit | 1 |
+| Kepulauan, 100 laga | 49 | 51 | 49 menit | 12 |
+| Stepa, 100 laga | 65 | 35 | 43 menit | 0 |
+| Sungai Besar, 100 laga | 62 | 38 | 48 menit | 2 |
+| **Semua, 500 laga** | **61%** | **39%** | | |
+
+**Belum seimbang.** Target `UJI-8` adalah 45–55%. Penyetelannya di tahap 10, bersama enam bangsa lain.
+
+| Bukti lain | Hasil |
+|---|---|
+| Bot bangsa umum tidak berubah | Lima laga bot direkam ulang dengan kode sebelum dan sesudah tahap ini, semua perintahnya sama |
+| `det` | 11 replay emas, native dan Wasm sama. Yang baru `m3_idn_mng`: kota berpindah, tokoh, landmark, dan unit khas |
+| `duel` dan `tempo` | Selisih terbesar 10 poin dan 7,7%, sama dengan M2 |
+| `bench`, tick rata-rata | Paling berat 0,64 ms di native dan 2,8 ms di Wasm, target 4 ms. Laptop sedang sibuk, beban 10 |
+| `bench`, tujuh bot | 0,04 ms per tick |
+| Ukuran setelah Brotli | Klien 854 KB, worker 380 KB, HUD 75 KB, aset inti 1.038 KB, paket satu bangsa dan kitnya 328 KB |
+| Yang dipakai bot dalam 10 laga Benua | Landmark 10 dari 10 untuk kedua bangsa, sebelumnya 2 dan 1. Keshig, Mangudai, Bhayangkara, dan Inong Balee kini dilatih, sebelumnya tidak masuk 40 unit terbanyak |
+
+**Gaya bot.** `assets/data/styles.ron` berisi satu rencana untuk tiap gaya di `BGS-2`, diterapkan di atas tingkat bot. Kecepatan berpikir, jumlah pekerja, dan besar pasukan bot Mudah tidak disentuh. Semua angkanya `[awal]`.
+
+| Dicoba | Hasil |
+|---|---|
+| Kota pertama bangsa dagang langsung menjadi kota dagang | Kemenangan Indonesia turun dari 79% ke 50% karena pangannya kurang. Sekarang kota kedua yang berdagang |
+| Dermaga di peta darat untuk bangsa maritim | Dibuang. Tidak ada kapal dagang yang berlayar di empat jenis peta |
+| Kota berpindah karena lahannya habis | Jarang terjadi, karena di menit 34 satu kota masih menyimpan 11.000 bahan atau lebih |
+| Kota yang terluka dan kalah jumlah 2 banding 1 dibawa pergi | Dipakai. Sekitar satu kali per laga, dan tidak mengubah angka kemenangan |
 
 ### Bukti setelah tahap 2
 
@@ -49,6 +82,7 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | Landmark | Bisa dihancurkan selama dibangun, tidak bisa diserang setelah jadi. Pemain yang landmark-nya direbut tidak bisa mendirikan yang kedua |
 | Bangunan dengan beberapa jalur kerja | Antreannya berjalan sebanyak itu kali lebih cepat |
 | Kota Ger | Balai Kota dan Peternakan dibongkar 20 detik, berjalan sebagai gerobak, lalu dipasang 20 detik, paling dekat 15 petak dari kota lain. Selama berjalan tidak punya wilayah. Bangunan yang ditinggal tetap bekerja, dan pemainnya kalah kalau gerobak kota terakhirnya hancur |
+| Kota berpindah, untuk bot | Dibawa pergi kalau HP-nya 75% ke bawah dan penyerangnya lebih dari dua kali penjaganya, atau kalau hutan dan tambang di sekitarnya hampir habis. Kota terakhir tidak pernah dibongkar bot |
 | Rupa bangunan | Mengikuti bangsa yang mendirikannya, walaupun sudah direbut. Warna dan benderanya milik pemilik sekarang |
 | Bendera negara | Sejak zaman 8, dalam bingkai warna pemain supaya pemiliknya tetap terbaca. Bangsa umum tetap memakai panji pola |
 

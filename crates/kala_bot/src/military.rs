@@ -226,7 +226,10 @@ impl Bot {
         }
         let mut options = Vec::new();
         for school in self.survey.buildings.iter().filter(|site| site.works() && site.queue < 2) {
-            for unit in view.trainable(school.kind) {
+            // Unit khas didahulukan dari unit umum sekelasnya (`BOT-4`).
+            let mut kinds = view.trainable(school.kind);
+            kinds.sort_by_key(|unit| view.data().units[usize::from(*unit)].nation.is_none());
+            for unit in kinds {
                 let def = &view.data().units[usize::from(unit)];
                 let class = def.class;
                 // Pasukan payung jauh lebih mahal, dan bot tidak menerjunkannya.
@@ -461,7 +464,7 @@ impl Bot {
                 && !unit.armed
                 && !unit.is_support()
                 && !unit.is_ship();
-            scouts && !unit.trades && !unit.collects && unit.duty == Duty::Idle
+            scouts && !unit.trades && !unit.collects && unit.freight.is_none() && unit.duty == Duty::Idle
         });
         let (id, at) = scout.map(|unit| (unit.id, unit.at)).filter(|_| view.tick() >= self.war.last_scout + 50)?;
         self.war.last_scout = view.tick();

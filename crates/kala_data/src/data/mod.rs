@@ -5,6 +5,7 @@ mod building;
 mod map;
 mod nation;
 mod rules;
+mod style;
 mod unit;
 
 pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Order, Route, RuleId, Sort, Stat, What, When, Who};
@@ -22,6 +23,7 @@ pub use rules::{
     AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,
     PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
 };
+pub use style::BotStyle;
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 
 use serde::{Deserialize, Serialize};
@@ -45,6 +47,8 @@ pub struct GameData {
     pub map_kinds: Vec<MapKind>,
     pub rules: Rules,
     pub bots: Vec<BotLevel>,
+    /// Gaya main bot, satu per gaya bangsa (`BOT-4`).
+    pub styles: Vec<BotStyle>,
     pub kits: Vec<KitDef>,
     /// Bangsa yang dimuat, urut menurut kodenya. Di data satu laga, urut menurut pemainnya
     /// (`GameData::joined`).
@@ -151,6 +155,7 @@ impl GameData {
         unique("ukuran peta", self.map_sizes.iter().map(|size| &size.id))?;
         unique("jenis peta", self.map_kinds.iter().map(|kind| &kind.id))?;
         unique("tingkat bot", self.bots.iter().map(|bot| &bot.id))?;
+        unique("gaya bot", self.styles.iter().map(|plan| plan.style))?;
         if self.ages.len() != usize::from(Self::AGES) {
             return invalid("ages.ron", format!("berisi {} zaman, seharusnya {}", self.ages.len(), Self::AGES));
         }
@@ -160,6 +165,10 @@ impl GameData {
         self.buildings.iter().try_for_each(BuildingDef::validate)?;
         self.rules.validate()?;
         self.bots.iter().try_for_each(BotLevel::validate)?;
+        self.styles.iter().try_for_each(BotStyle::validate)?;
+        if let Some(style) = Style::ALL.into_iter().find(|style| !self.styles.iter().any(|plan| plan.style == *style)) {
+            return invalid("styles.ron", format!("gaya {style:?} belum punya rencana"));
+        }
         self.map_kinds.iter().try_for_each(MapKind::validate)?;
         self.map_sizes.iter().try_for_each(MapSize::validate)?;
         self.matrix.validate()?;
@@ -240,7 +249,7 @@ pub struct Sources {
 
 #[cfg(feature = "tooling")]
 impl Sources {
-    pub const FILES: [&'static str; 11] = [
+    pub const FILES: [&'static str; 12] = [
         "units.ron",
         "matrix.ron",
         "ages.ron",
@@ -251,6 +260,7 @@ impl Sources {
         "maps.ron",
         "rules.ron",
         "bots.ron",
+        "styles.ron",
         "kits.ron",
     ];
 
@@ -332,6 +342,7 @@ impl Sources {
             map_kinds: maps.kinds,
             rules: self.parse("rules.ron")?,
             bots: self.parse("bots.ron")?,
+            styles: self.parse("styles.ron")?,
             kits: self.parse("kits.ron")?,
             nations,
             roster,
@@ -391,6 +402,7 @@ impl Sources {
                 "maps.ron" => include_str!("../../../../assets/data/maps.ron"),
                 "rules.ron" => include_str!("../../../../assets/data/rules.ron"),
                 "kits.ron" => include_str!("../../../../assets/data/kits.ron"),
+                "styles.ron" => include_str!("../../../../assets/data/styles.ron"),
                 _ => include_str!("../../../../assets/data/bots.ron"),
             }
             .into())

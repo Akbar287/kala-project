@@ -3,7 +3,7 @@
 
 use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
-use kala_data::{Ability, BuildingKind, Command, EntityId, Role};
+use kala_data::{Ability, BuildingKind, Command, Cost, EntityId, Role};
 use kala_sim::{Duty, OwnUnit, View};
 
 /// Pasukan minimal sebelum tokoh pertama dipanggil, dalam populasi, dan tambahannya untuk yang kedua.
@@ -20,12 +20,16 @@ impl Bot {
         self.survey.units.iter().filter(|unit| unit.role.is_some())
     }
 
-    /// Landmark didirikan begitu harganya ada di stok. Bot tidak menunda bangunan lain untuk itu.
+    /// Landmark yang ditabung bot: zamannya sudah terbuka, belum berdiri, dan ekonominya sudah jalan.
+    pub(crate) fn landmark_price(&self, view: &View<'_>) -> Option<Cost> {
+        let kind = BuildingKind::Landmark;
+        let open = self.threat.is_none() && view.is_offered(kind) && view.opens_at(kind) <= view.me().age();
+        (open && view.me().workers() >= LANDMARK_HANDS).then(|| view.building_cost(kind))
+    }
+
+    /// Landmark didirikan begitu harganya ada di stok, walaupun naik zaman jadi sedikit tertunda.
     pub(crate) fn wants_landmark(&self, view: &View<'_>) -> bool {
-        self.threat.is_none()
-            && view.is_offered(BuildingKind::Landmark)
-            && view.me().workers() >= LANDMARK_HANDS
-            && self.can_spend(view, &view.building_cost(BuildingKind::Landmark))
+        self.landmark_price(view).is_some_and(|price| self.can_pay(view, &price))
     }
 
     /// Memanggil tokoh setelah ada pasukan yang bisa dibantunya.
