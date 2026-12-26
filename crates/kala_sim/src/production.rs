@@ -244,6 +244,10 @@ impl World {
 
     pub(crate) fn cancel_job(&mut self, player: u8, building: EntityId, index: u8) {
         let Some(row) = self.own_building(player, building) else { return };
+        if !self.buildings.done[row] && self.buildings.shift[row] > 0 {
+            // Kota yang batal dipasang kembali menjadi gerobak.
+            return self.pack_up(row);
+        }
         if !self.buildings.done[row] {
             // Tapak yang belum jadi dibongkar dan biayanya kembali penuh.
             let (kind, paid) = (self.buildings.kind[row], self.buildings.paid[row]);

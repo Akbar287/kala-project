@@ -16,7 +16,7 @@ pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, T
 pub use nation::{
     Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LandmarkDef, LandmarkRules,
     Level, Lineup, MAX_POWERS, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit,
-    REFERENCE_YEAR, Region, Role, RoleDef, SEATS, Status, Style,
+    NomadRules, REFERENCE_YEAR, Region, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
     AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,
@@ -118,6 +118,12 @@ impl GameData {
     }
 
     /// Nomor unit dengan ID ini.
+    /// Unit ini bisa muncul di laga, jadi butuh nama dan gambar: yang dilatih, dan gerobak kota.
+    #[must_use]
+    pub fn appears(&self, unit: &UnitDef) -> bool {
+        unit.offered || unit.id == self.rules.nomads.cart
+    }
+
     #[must_use]
     pub fn unit_index(&self, id: &str) -> Option<u8> {
         self.units.iter().position(|unit| unit.id == id).map(|index| index as u8)

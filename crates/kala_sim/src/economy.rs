@@ -36,8 +36,13 @@ impl World {
         for row in units.rows() {
             let kind = &tables.kinds[usize::from(units.kind[row])];
             let player = &mut players[usize::from(units.owner[row])];
-            // Milisi tidak memakan populasi (`TMP-11`).
-            player.population += if units.militia[row] { 0 } else { kind.population };
+            // Milisi tidak memakan populasi (`TMP-11`), begitu juga gerobak kota. Penduduk kotanya ikut
+            // berjalan, jadi daya tampungnya tidak hilang (`MovableCity`).
+            if let Some(freight) = BuildingKind::ALL.get(usize::from(units.freight[row])) {
+                player.population_cap += tables.native(player.nation, *freight, player.age).housing;
+            } else if !units.militia[row] {
+                player.population += kind.population;
+            }
             if let Some(host) = buildings.row(kala_data::EntityId(units.inside[row])) {
                 guests[host] = guests[host].saturating_add(1);
             }

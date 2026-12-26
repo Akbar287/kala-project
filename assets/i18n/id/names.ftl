@@ -181,6 +181,8 @@ unit-trade-ship = Kapal Dagang
     .about = Karavan di air. Berlayar dari Dermaga ke Dermaga lain.
 unit-cargo-truck = Truk Kargo
     .about = Pengganti karavan. Lebih cepat dan membawa lebih banyak.
+unit-city-cart = Gerobak Kota
+    .about = Mengangkut kota yang sedang berpindah.
 unit-freighter = Kapal Peti Kemas
     .about = Pengganti Kapal Dagang. Membawa jauh lebih banyak.
 

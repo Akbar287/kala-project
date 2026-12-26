@@ -179,6 +179,9 @@ impl World {
                 Event::Hired { player: who, at, unit } if who == player => {
                     Alert { item: Some(self.unit_key(unit)), at: Some([at.0, at.1]), ..alert("alert-hired") }
                 }
+                Event::Unsettled { player: who, at } if who == player => {
+                    Alert { at: Some([at.0, at.1]), ..alert("alert-unsettled") }
+                }
                 Event::HeroFell { player: who, unit } if who == player => {
                     Alert { item: Some(self.unit_key(unit)), ..alert("alert-hero-fell") }
                 }
@@ -371,6 +374,9 @@ impl World {
             PointMode::Build => {
                 let kind = *BuildingKind::ALL.get(usize::from(kind))?;
                 let (x, y) = (u16::try_from(x / TILE).ok()?, u16::try_from(y / TILE).ok()?);
+                if let Some(unit) = self.cart_among(player, &units, kind) {
+                    return Some(Command::Unpack { unit, x, y });
+                }
                 Some(Command::Build { units, kind, x, y, queued })
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
@@ -579,6 +585,16 @@ impl Buttons<'_> {
         for row in rows.iter().copied() {
             self.ability(row);
         }
+        for kind in &world.tables.data.rules.nomads.kinds {
+            if world.cart_among(self.player, &ids, *kind).is_some() {
+                let size = world.tables.building(*kind).size;
+                let key = world.tables.data.building_key(state.nation, *kind, state.age);
+                let seconds = world.tables.data.rules.nomads.pitch_seconds;
+                let button = self.push(0, key, "action-unpack");
+                (button.mode, button.build) = (Some(PointMode::Build), Some([*kind as u8, size]));
+                button.seconds = seconds;
+            }
+        }
         self.seeks_trade(rows, &ids);
         let loaded: Vec<EntityId> = ids.iter().copied().filter(|id| world.load_of(*id) > 0).collect();
         if !loaded.is_empty() {
@@ -725,6 +741,14 @@ impl Buttons<'_> {
             return;
         }
         let data = &world.tables.data;
+        let until = world.buildings.shift[row];
+        if until > 0 {
+            // Selama dibongkar tidak ada yang lain yang bisa dikerjakan di sini.
+            let button = self.push(0, "action-pack-stop", "action-order");
+            button.command = Some(Command::Pack { building: id }.to_hex());
+            button.seconds = until.saturating_sub(world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
+            return;
+        }
         let lead =
             |seconds: i32, order: &Order| world.lead_time(row, seconds, order).div_ceil(TICKS_PER_SECOND).cast_signed();
         for unit in world.trainable_at(self.player, row) {
@@ -776,6 +800,14 @@ impl Buttons<'_> {
         }
         if kind == BuildingKind::TownCenter {
             self.civics(row);
+        }
+        if world.is_movable(row) {
+            let key = data.building_key(world.player(self.player).nation, kind, world.player(self.player).age);
+            let button = self.push(0, key, "action-pack");
+            button.command = Some(Command::Pack { building: id }.to_hex());
+            button.seconds = data.rules.nomads.pack_seconds;
+            button.reason = world.pack_refusal(row);
+            button.enabled = button.reason.is_none();
         }
         if !world.trainable(self.player, kind).is_empty() {
             self.push(0, "action-rally", "action-order").mode = Some(PointMode::Rally);

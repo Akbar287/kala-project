@@ -52,6 +52,8 @@ impl World {
                 }
             }
             Command::Cast { unit, x, y } => self.cast(player, unit, (x, y)),
+            Command::Pack { building } => self.order_pack(player, building),
+            Command::Unpack { unit, x, y } => self.order_unpack(player, unit, (x.into(), y.into())),
             Command::Work { units, building, queued } => {
                 let rows = self.own_rows(player, units);
                 self.order_work(player, &rows, building, queued);
@@ -191,6 +193,7 @@ impl World {
             Task::Work | Task::Board | Task::Fish | Task::Collect => self.units.halt(row),
             Task::Trade => self.unload_goods(row),
             Task::Land => self.come_ashore(row),
+            Task::Settle => self.pitch_camp(row),
             Task::Idle => {
                 let home = (self.units.home_x[row], self.units.home_y[row]);
                 self.units.idle(row);

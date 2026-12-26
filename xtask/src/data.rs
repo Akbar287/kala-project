@@ -115,7 +115,7 @@ fn doubled(texts: &[String]) -> Vec<String> {
 fn keys(data: &GameData) -> Vec<(String, bool)> {
     let goods = Resource::ALL.into_iter().map(|good| (good.id().to_owned(), false));
     let ages = data.ages.iter().take(data.max_age.into()).map(|age| (format!("age-{}", age.id), false));
-    let units = data.units.iter().filter(|unit| unit.offered).map(|unit| (format!("unit-{}", unit.id), true));
+    let units = data.units.iter().filter(|unit| data.appears(unit)).map(|unit| (format!("unit-{}", unit.id), true));
     let renamed = data.buildings.iter().filter(|def| def.renamed.is_some());
     let renamed = renamed.map(|def| (building_key(def, data.max_age), true));
     let buildings = data.buildings.iter().map(|def| (building_key(def, def.age), true)).chain(renamed);

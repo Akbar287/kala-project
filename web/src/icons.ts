@@ -4,6 +4,7 @@ import type { Art } from './generated/pkg/kala_client/kala_client.js';
 /** Tombol yang gambarnya sama dengan benda lain. */
 const SAME: Record<string, string> = {
   'unit-any': 'population',
+  'action-pack-stop': 'action-stop',
   'menu-focus': 'building-town-center',
   'menu-policy': 'building-culture-hall',
   'focus-farming': 'food',

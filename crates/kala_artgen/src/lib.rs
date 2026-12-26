@@ -168,7 +168,7 @@ impl Recipes {
     /// Semua resep yang melewati batas, sekaligus. `build` berhenti di masalah pertama.
     pub fn problems(&self, data: &GameData) -> Vec<ArtError> {
         let mut found = Vec::new();
-        for unit in data.units.iter().filter(|unit| unit.offered) {
+        for unit in data.units.iter().filter(|unit| data.appears(unit)) {
             let Some(recipe) = self.units.iter().find(|recipe| recipe.id == unit.id) else {
                 found.push(ArtError::new(&unit.id, "unit ini belum punya resep"));
                 continue;
@@ -212,7 +212,7 @@ impl Recipes {
         let mut models = Vec::new();
         let mut icons: Vec<(String, Vec<u8>)> = Vec::new();
         let mut sprites = Vec::new();
-        for unit in data.units.iter().filter(|unit| unit.offered) {
+        for unit in data.units.iter().filter(|unit| data.appears(unit)) {
             let recipe = self.units.iter().find(|recipe| recipe.id == unit.id);
             let recipe = recipe.ok_or_else(|| ArtError::new(&unit.id, "unit ini belum punya resep"))?;
             let index = self.rigs.iter().position(|rig| rig.id == recipe.rig);

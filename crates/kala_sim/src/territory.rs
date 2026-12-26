@@ -160,7 +160,11 @@ impl World {
             .buildings
             .rows()
             .filter(|row| self.buildings.owner[*row] == owner && self.buildings.kind[*row] == BuildingKind::TownCenter);
-        own.count() as i32
+        // Yang sedang dipasang lagi sudah terhitung sebagai bangunan.
+        let town =
+            |row: &usize| self.units.owner[*row] == owner && self.units.freight[*row] == BuildingKind::TownCenter as u8;
+        let carts = if self.is_national() { self.units.rows().filter(town).count() } else { 0 };
+        (own.count() + carts) as i32
     }
 
     /// Kota yang boleh dimiliki di zaman ini, tidak termasuk yang direbut (§3.4).
@@ -250,8 +254,9 @@ impl World {
     }
 
     /// Kota baru di sini tidak berimpitan dengan kota mana pun.
-    pub(crate) fn is_apart(&self, corner: (i32, i32), size: u8) -> bool {
-        let spacing = self.tables.data.rules.city_spacing * TILE;
+    /// Tidak ada kota sedekat `spacing` petak dari tapak ini.
+    pub(crate) fn is_apart(&self, corner: (i32, i32), size: u8, spacing: i32) -> bool {
+        let spacing = spacing * TILE;
         let half = i32::from(size) * TILE / 2;
         let (x, y) = (corner.0 * TILE + half, corner.1 * TILE + half);
         let clear = |row: usize| {

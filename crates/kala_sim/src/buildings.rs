@@ -96,6 +96,8 @@ columns! {
         guild: i16 = 0,
         /// Pembangunan lebih cepat berkat tokoh di dekatnya, persen.
         aid: i16 = 0,
+        /// Tick selesainya bongkar atau pasang (`MovableCity`), atau 0.
+        shift: u32 = 0,
     }
 }
 
@@ -240,10 +242,22 @@ impl World {
     /// Mengapa bangunan ini tidak boleh berdiri di sini, atau `None` kalau boleh.
     #[must_use]
     pub fn site_refusal(&self, owner: u8, kind: BuildingKind, x: i32, y: i32) -> Option<SiteRefusal> {
+        self.site_problem(owner, kind, (x, y), None)
+    }
+
+    /// `moved` berisi jarak minimal ke kota lain untuk bangunan yang hanya berpindah tempat. Yang seperti
+    /// itu sudah pernah berdiri, jadi zaman dan batas kota tidak diperiksa lagi.
+    pub(crate) fn site_problem(
+        &self,
+        owner: u8,
+        kind: BuildingKind,
+        (x, y): (i32, i32),
+        moved: Option<i32>,
+    ) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let player = self.players.get(usize::from(owner));
         let open = |age: u8| self.is_offered(owner, kind) && self.opens_at(owner, kind) <= age;
-        if !player.is_some_and(|player| open(player.age) && !player.defeated) {
+        if !player.is_some_and(|player| (moved.is_some() || open(player.age)) && !player.defeated) {
             return Some(SiteRefusal::Unavailable);
         }
         let unseen = |(x, y)| self.map.cell(x, y).is_some_and(|cell| !self.fog.explored(owner, cell));
@@ -255,7 +269,7 @@ impl World {
         } else {
             def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
         };
-        self.obstacle(owner, kind, (x, y)).or_else(|| self.border_refusal(owner, kind, (x, y))).or_else(|| {
+        self.obstacle(owner, kind, (x, y)).or_else(|| self.border_refusal(owner, kind, (x, y), moved)).or_else(|| {
             if matches!(def.source, Source::Deposits(_)) && self.deposit_for(kind, (x, y)).is_none() {
                 Some(SiteRefusal::Deposit)
             } else if !self.is_beside(kind, (x, y)) {
@@ -267,7 +281,13 @@ impl World {
         })
     }
 
-    fn border_refusal(&self, owner: u8, kind: BuildingKind, corner: (i32, i32)) -> Option<SiteRefusal> {
+    fn border_refusal(
+        &self,
+        owner: u8,
+        kind: BuildingKind,
+        corner: (i32, i32),
+        moved: Option<i32>,
+    ) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let town = kind == BuildingKind::TownCenter;
         if !(town || def.outside) {
@@ -275,13 +295,14 @@ impl World {
             let home = self.is_home_ground(owner, corner, def.size);
             return (!home).then(|| if foreign() { SiteRefusal::Foreign } else { SiteRefusal::Outside });
         }
-        if town && self.city_count(owner) >= self.city_limit(owner) {
+        if town && moved.is_none() && self.city_count(owner) >= self.city_limit(owner) {
             return Some(SiteRefusal::CityLimit);
         }
         if !self.is_unclaimed(owner, corner, def.size) {
             return Some(SiteRefusal::Foreign);
         }
-        (town && !self.is_apart(corner, def.size)).then_some(SiteRefusal::CityClose)
+        let spacing = moved.unwrap_or(self.tables.data.rules.city_spacing);
+        (town && !self.is_apart(corner, def.size, spacing)).then_some(SiteRefusal::CityClose)
     }
 
     /// Jembatan bersambung ke daratan atau ke jembatan lain.
@@ -390,7 +411,11 @@ impl World {
     /// Bangunan selesai. Kelas unit yang baru pertama kali bisa dilatih langsung memakai lini zaman ini.
     pub(crate) fn finish_building(&mut self, row: usize) {
         self.buildings.done[row] = true;
-        self.buildings.founded[row] = self.tick;
+        // Kota yang dipasang lagi tetap kota yang lama.
+        let moved = std::mem::take(&mut self.buildings.shift[row]) > 0;
+        if !moved {
+            self.buildings.founded[row] = self.tick;
+        }
         self.refresh_gains(self.buildings.owner[row].into());
         if self.shapes_borders(row) {
             self.redraw_borders();
@@ -406,7 +431,9 @@ impl World {
                 self.players[owner].lines[class as usize] = self.tables.kinds[usize::from(kind)].age;
             }
         }
-        self.happen(owner as u8, Moment::Built(self.buildings.kind[row]), Some(row));
+        if !moved {
+            self.happen(owner as u8, Moment::Built(self.buildings.kind[row]), Some(row));
+        }
     }
 
     /// Jembatan yang jadi membuka jalan di atas air, dan yang hancur menutupnya lagi.
@@ -474,14 +501,6 @@ impl World {
     }
 
     pub(crate) fn remove_building(&mut self, row: usize) {
-        let id = self.buildings.id(row).0;
-        for (x, y) in self.buildings.footprint(row) {
-            if let Some(cell) = self.map.cell(x, y) {
-                self.map.set_building(cell, NO_BUILDING, false);
-            }
-        }
-        self.set_span(row, false);
-        self.clear_site(row);
         let shape = self.buildings.shape_of(row);
         if !self.buildings.kind[row].is_wild() {
             self.events.push(Event::Collapse {
@@ -491,6 +510,19 @@ impl World {
                 age: self.players[usize::from(self.buildings.owner[row])].age,
             });
         }
+        self.take_down(row);
+    }
+
+    /// Menghilangkan bangunan dari peta tanpa menganggapnya runtuh.
+    pub(crate) fn take_down(&mut self, row: usize) {
+        let id = self.buildings.id(row).0;
+        for (x, y) in self.buildings.footprint(row) {
+            if let Some(cell) = self.map.cell(x, y) {
+                self.map.set_building(cell, NO_BUILDING, false);
+            }
+        }
+        self.set_span(row, false);
+        self.clear_site(row);
         self.unload(EntityId(id));
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.
         self.building_queues[row].clear();

@@ -39,7 +39,9 @@ test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
 
 const read = (url) => readFileSync(url, 'utf8');
 const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map((file) => read(new URL(file, sources)));
-const panel = read(new URL('../../crates/kala_sim/src/panel.rs', import.meta.url));
+const rules = new URL('../../crates/kala_sim/src/rules/', import.meta.url);
+/** Panel, dan aturan khusus bangsa yang ikut mengisinya. */
+const panel = [new URL('../panel.rs', rules), ...readdirSync(rules).map((file) => new URL(file, rules))].map(read).join('');
 /** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
 const refusals = ['save', 'messages'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');

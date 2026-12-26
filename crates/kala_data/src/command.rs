@@ -269,6 +269,16 @@ pub enum Command {
         x: i32,
         y: i32,
     },
+    /// Membongkar bangunan yang bisa berpindah, atau membatalkannya (`MovableCity`, §7.7).
+    Pack {
+        building: EntityId,
+    },
+    /// Memasang lagi bangunan yang diangkut gerobak ini. Petak sudut kiri atasnya.
+    Unpack {
+        unit: EntityId,
+        x: u16,
+        y: u16,
+    },
 }
 
 impl Command {

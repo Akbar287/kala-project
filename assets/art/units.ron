@@ -79,6 +79,7 @@
     (id: "recon-drone", rig: "hover", parts: ["air-recon"]),
     (id: "drone-swarm", rig: "hover", parts: ["air-swarm"]),
     (id: "aircraft-carrier", rig: "flagship", parts: ["hull-carrier", "wake-large"]),
+    (id: "city-cart", rig: "oxcart", parts: ["mount-ox", "car-ger"]),
     (id: "merchant", rig: "human", parts: ["legs-trousers", "body-robe", "head-felt", "right-staff", "back-bale"]),
     (id: "caravan", rig: "chariot", parts: ["mount-horse", "car-goods"]),
     (id: "trade-ship", rig: "boat", parts: ["hull-trader", "wake-small"]),

@@ -28,6 +28,7 @@ mod production;
 mod rail;
 mod replay;
 mod rng;
+mod rules;
 mod save;
 mod snapshot;
 mod start;

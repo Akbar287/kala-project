@@ -121,6 +121,11 @@ pub enum Event {
         at: (i32, i32),
         unit: u8,
     },
+    /// Kota yang diangkut tidak bisa dipasang di tempat yang dipilih.
+    Unsettled {
+        player: u8,
+        at: (i32, i32),
+    },
     /// Tokoh gugur, kembali, dan memakai kemampuannya (`TMP-6`, `BGS-8`).
     HeroFell {
         player: u8,
@@ -433,6 +438,7 @@ impl World {
             self.refill_camps();
             self.run_economy();
         }
+        self.run_moves();
         self.run_production();
         if every_second {
             self.refit_units();

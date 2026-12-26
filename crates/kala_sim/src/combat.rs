@@ -80,9 +80,14 @@ impl World {
                 Task::Idle => self.units.stance[row] != Stance::HoldFire,
                 Task::AttackMove => true,
                 Task::Move => self.tables.data.units[usize::from(self.units.kind[row])].knack.moving_fire,
-                Task::Attack | Task::Work | Task::Board | Task::Fish | Task::Land | Task::Trade | Task::Collect => {
-                    false
-                }
+                Task::Attack
+                | Task::Work
+                | Task::Board
+                | Task::Fish
+                | Task::Land
+                | Task::Settle
+                | Task::Trade
+                | Task::Collect => false,
             };
             if !armed || !looks {
                 continue;

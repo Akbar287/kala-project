@@ -1,5 +1,6 @@
 use crate::hash::{Hasher, Word};
-use kala_data::{EntityId, Formation, Stance};
+use crate::rules::NO_FREIGHT;
+use kala_data::{EntityId, Focus, Formation, Stance};
 use serde::{Deserialize, Serialize};
 
 /// Unit tanpa tujuan.
@@ -31,6 +32,8 @@ pub(crate) enum Task {
     Trade,
     /// Mengumpulkan barang langka di `site` (`EKO-11`).
     Collect,
+    /// Membawa bangunan ke petak `site`, lalu memasangnya di sana.
+    Settle,
 }
 
 impl Word for Task {
@@ -204,6 +207,10 @@ columns! {
         hardy: bool = false,
         /// Milisi (`TMP-11`).
         militia: bool = false,
+        /// Bangunan yang diangkut (`MovableCity`), dengan spesialisasi dan umurnya.
+        freight: u8 = NO_FREIGHT,
+        freight_focus: Option<Focus> = None,
+        freight_founded: u32 = 0,
     }
 }
 
@@ -217,6 +224,11 @@ impl Units {
         (self.x[row], self.y[row]) = (x, y);
         (self.home_x[row], self.home_y[row]) = (x, y);
         Some(self.id(row))
+    }
+
+    /// Tidak ada tempat lagi untuk unit baru.
+    pub fn is_full(&self) -> bool {
+        self.free.is_empty() && self.len() as u32 >= EntityId::FIRST_BUILDING
     }
 
     pub fn despawn(&mut self, id: EntityId) -> bool {

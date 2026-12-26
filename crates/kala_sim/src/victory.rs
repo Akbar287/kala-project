@@ -99,7 +99,7 @@ impl World {
         self.refresh_gains(loser.into());
         self.refresh_gains(captor.into());
         self.happen(captor, Moment::CityTaken, Some(row));
-        if loser != self.neutral() && self.cities(loser).next().is_none() {
+        if loser != self.neutral() && self.cities(loser).next().is_none() && self.roving_cities(loser) == 0 {
             self.defeat(loser);
         }
     }
@@ -127,7 +127,7 @@ impl World {
         }
         let before = i64::from(self.building_max_hp(row));
         self.buildings.owner[row] = owner;
-        self.buildings.fits[row] = 0;
+        (self.buildings.fits[row], self.buildings.shift[row]) = (0, 0);
         self.appraise(row);
         let after = i64::from(self.building_max_hp(row));
         self.buildings.hp[row] = (i64::from(self.buildings.hp[row]) * after / before) as i32;

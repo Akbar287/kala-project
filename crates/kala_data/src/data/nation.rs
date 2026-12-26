@@ -855,6 +855,32 @@ pub struct MilitiaRules {
     pub seconds: i32,
 }
 
+/// Bangunan yang bisa berpindah (`MovableCity`, §7.7).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NomadRules {
+    pub kinds: Vec<BuildingKind>,
+    pub pack_seconds: i32,
+    pub pitch_seconds: i32,
+    /// Jarak paling dekat ke kota lain saat dipasang lagi, petak.
+    pub apart: i32,
+    /// Unit umum yang mengangkutnya.
+    pub cart: String,
+}
+
+impl NomadRules {
+    pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
+        let item = "rules.ron nomads";
+        in_range(item, "pack_seconds", self.pack_seconds, 1, 120)?;
+        in_range(item, "pitch_seconds", self.pitch_seconds, 1, 120)?;
+        in_range(item, "apart", self.apart, 5, 60)?;
+        if data.unit_index(&self.cart).is_none() {
+            return invalid(item, format!("unit {:?} tidak ada", self.cart));
+        }
+        Ok(())
+    }
+}
+
 impl NativeRules {
     pub(crate) fn validate(&self, data: &GameData) -> Result<(), DataError> {
         let item = "rules.ron natives";

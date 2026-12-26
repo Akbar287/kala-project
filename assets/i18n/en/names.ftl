@@ -181,6 +181,8 @@ unit-trade-ship = Trade Ship
     .about = A caravan on water. Sails from your Dock to another Dock.
 unit-cargo-truck = Cargo Truck
     .about = Replaces the caravan. Faster, and carries more.
+unit-city-cart = City Cart
+    .about = Carries a city that is on the move.
 unit-freighter = Container Ship
     .about = Replaces the Trade Ship. Carries far more.
 

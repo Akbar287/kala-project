@@ -38,6 +38,8 @@ const REFUSAL_MS = 2500;
 const SLOTS = 12;
 /** Papan ketik untuk kisi 4×3, mengikuti letak tombolnya. WASD tetap untuk kamera. */
 export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C', 'V'] as const;
+/** Tombol yang gambarnya bukan gambar barangnya. */
+const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
 const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability']);
 /** Kabar yang merugikan pemain. */
@@ -436,7 +438,7 @@ export class Hud {
       if (!item) return;
       const icon = element.firstElementChild;
       // Menolak memakai kunci yang sama dengan menerima, jadi gambarnya yang membedakan.
-      if (icon instanceof HTMLElement) this.icons.show(icon, item.verb === 'action-decline' ? 'action-stop' : item.key);
+      if (icon instanceof HTMLElement) this.icons.show(icon, ICONS[item.verb] ?? item.key);
       element.classList.toggle('active', item.active);
       element.classList.toggle('upgrade', item.verb === 'action-upgrade' || item.verb === 'action-advance');
       element.setAttribute('aria-disabled', String(!item.enabled));

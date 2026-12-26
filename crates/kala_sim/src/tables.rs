@@ -116,6 +116,8 @@ pub(crate) struct Tables {
     pub powers: Vec<Vec<Power>>,
     /// Kekuatan utamanya punya angka yang bisa diperbesar landmark, satu per bangsa (`BGS-7`).
     pub amplified: Vec<bool>,
+    /// Unit yang mengangkut bangunan yang berpindah.
+    pub cart: Option<u8>,
     /// Kekuatan mana yang mengenai tiap jenis unit, satu bit masing-masing, per bangsa.
     touch: Vec<Vec<u32>>,
     /// Bentuk khas bangunan tiap bangsa, dan zaman pemakainya.
@@ -192,7 +194,8 @@ impl Tables {
         });
         let grows = |powers: &Vec<Power>| powers.iter().any(|power| power.main && power.boon.effect.has_amount());
         let amplified = powers.iter().map(grows).collect();
-        Self { kinds, amplified, touch, natives: natives.collect(), powers, data }
+        let cart = data.unit_index(&data.rules.nomads.cart);
+        Self { kinds, amplified, cart, touch, natives: natives.collect(), powers, data }
     }
 
     /// Bangunan ini seperti yang didirikan bangsa ini di zaman ini.
@@ -231,9 +234,10 @@ impl Tables {
         rounded(i64::from(base) * i64::from(self.data.age(age).power), 1000)
     }
 
-    /// Zaman yang menentukan kekuatan unit ini. Tokoh ikut menguat bersama pemainnya (`BGS-8`).
+    /// Zaman yang menentukan kekuatan unit ini. Tokoh ikut menguat bersama pemainnya (`BGS-8`), begitu
+    /// juga gerobak yang mengangkut kota.
     pub fn prime(&self, unit: &UnitDef, age: u8) -> u8 {
-        if unit.is_hero() { unit.age.max(age) } else { unit.age }
+        if unit.is_hero() || unit.id == self.data.rules.nomads.cart { unit.age.max(age) } else { unit.age }
     }
 
     /// Stat semua jenis unit untuk pemain ini, dengan semua bonus yang berlaku di mana pun.

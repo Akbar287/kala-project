@@ -185,7 +185,7 @@ impl Sim {
     pub fn site_refusal(&self, kind: u8, x: i32, y: i32) -> Option<String> {
         let kind = kala_data::BuildingKind::ALL.get(usize::from(kind)).copied();
         let refusal = match kind {
-            Some(kind) => self.world.site_refusal(LOCAL_PLAYER, kind, x, y),
+            Some(kind) => self.world.ghost_refusal(LOCAL_PLAYER, &self.selected, kind, x, y),
             None => Some(kala_data::SiteRefusal::Unavailable),
         };
         refusal.map(|refusal| refusal.key().to_owned())
