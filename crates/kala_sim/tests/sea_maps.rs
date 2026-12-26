@@ -113,6 +113,31 @@ fn peta_2_great_river_floats_big_ships_and_delta_mostly_small_ones() {
     }
 }
 
+/// Isi satu jenis deposit di seluruh peta.
+fn stored(world: &World, wanted: Deposit) -> i64 {
+    let map = world.map();
+    let found = (0..map.cells() as u32).filter_map(|cell| map.deposit_at(cell));
+    found.filter(|(deposit, _)| *deposit == wanted).map(|(_, amount)| i64::from(amount)).sum()
+}
+
+/// Dengan empat pemain, Kayu dan Mineral habis sebelum ada yang menang, jadi pulaunya diisi lebih banyak.
+/// Peta tiga dan empat pemain memakai bentuk yang sama.
+#[test]
+fn peta_2_crowded_islands_hold_more_wood_and_metal() {
+    for seed in 0..6 {
+        let [three, four] = [3, 4].map(|players| start("islands", seed, 1, players));
+        for deposit in [Deposit::Forest, Deposit::Metal] {
+            let [few, many] = [&three, &four].map(|world| stored(world, deposit));
+            assert!(many * 100 >= few * 130, "seed {seed}: {deposit:?} {few} untuk tiga, {many} untuk empat pemain");
+        }
+        assert_eq!(
+            stored(&three, Deposit::Gold),
+            stored(&four, Deposit::Gold),
+            "seed {seed}: emasnya tidak ikut berubah"
+        );
+    }
+}
+
 #[test]
 fn peta_4_wet_maps_are_fair() {
     for id in WET {

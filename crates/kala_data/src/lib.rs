@@ -21,8 +21,8 @@ pub use art::{
 pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{
     Ability, AgeDef, Airdrop, AttritionRules, Beside, Boon, BotLevel, BuildingAttack, BuildingDef, BuildingKind,
-    Category, CityBoost, Cluster, Code, Cost, Cover, DataError, Deposit, DepositDef, Edge, Effect, FieldBoost, Find,
-    Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules,
+    Category, CityBoost, Cluster, Code, Cost, Cover, Crowd, DataError, Deposit, DepositDef, Edge, Effect, FieldBoost,
+    Find, Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules,
     HireRules, Hold, Item, Kin, KitDef, Knack, LakeRules, LandUse, LandmarkDef, LandmarkRules, LateStart, Level,
     Lineup, MAX_POWERS, MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard,
     NationDef, NativeBuilding, NativeRules, NativeUnit, Neutral, Order, PactRules, PolicyRules, REFERENCE_YEAR,

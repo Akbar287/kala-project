@@ -5,7 +5,7 @@
 //! ada titik awal yang lebih untung.
 
 use crate::{Map, Pcg32};
-use kala_data::{BuildingKind, Deposit, GameData, MapKind, MapSize, Neutral, Relief, Terrain, Travel};
+use kala_data::{BuildingKind, Cluster, Deposit, GameData, MapKind, MapSize, Neutral, Relief, Terrain, Travel};
 
 /// Delapan arah mata angin, per seribu. Empat yang pertama saling berputar 90 derajat, begitu juga
 /// empat yang terakhir.
@@ -147,11 +147,16 @@ impl<'a> Builder<'a> {
             self.raise_islets(rng);
         }
         self.settle_homes(rng);
-        self.place_clusters(rng);
+        self.place_clusters(&self.kind.clusters, rng);
         for neutral in &self.kind.neutral {
             if !(dry && matches!(neutral, Neutral::Ground { terrain: Terrain::Shallow | Terrain::Deep, .. })) {
                 self.scatter(neutral, rng);
             }
+        }
+        // Isi tambahan ditaruh paling akhir, jadi letak yang lain sama dengan peta untuk sedikit pemain.
+        if let Some(crowd) = self.kind.crowd.as_ref().filter(|crowd| self.players >= crowd.players.into()) {
+            self.place_clusters(&crowd.clusters, rng);
+            crowd.neutral.iter().for_each(|neutral| self.scatter(neutral, rng));
         }
         if self.kind.banks {
             self.wet_banks();
@@ -638,14 +643,14 @@ impl<'a> Builder<'a> {
     }
 
     /// Deposit di dekat titik awal, sama untuk setiap pemain (`PETA-4`).
-    fn place_clusters(&mut self, rng: &mut Pcg32) {
+    fn place_clusters(&mut self, clusters: &[Cluster], rng: &mut Pcg32) {
         let half = self.town / 2;
         let homes: Vec<(i32, i32)> = self.corners.clone();
         for group in homes.chunks(self.turns.len()) {
             let Some(home) = group.first() else { continue };
             let center = (home.0 + half, home.1 + half);
             let ahead = self.to_middle(center);
-            for cluster in &self.kind.clusters {
+            for cluster in clusters {
                 let along = |ahead: i32, right: i32| (ahead * cluster.ahead + right * cluster.right) / 1000;
                 let at = (center.0 + along(ahead.0, -ahead.1), center.1 + along(ahead.1, ahead.0));
                 // Sisakan jalan dua petak di sekeliling Balai Kota.

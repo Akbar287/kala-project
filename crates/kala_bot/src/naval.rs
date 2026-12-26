@@ -65,6 +65,61 @@ fn at_age(numbers: &[i32], age: u8) -> i32 {
     numbers[usize::from(age - 1).min(numbers.len() - 1)]
 }
 
+/// Membagi pasukan ke kapal yang masih punya tempat: tiap kapal menjemput di satu pulau, dari pulau yang
+/// pasukannya paling banyak. Kapal yang disuruh ke dua pantai sekaligus hanya menunggu.
+///
+/// Di satu pulau, setiap kelas dibagi rata ke semua kapalnya, jadi satu kapal yang tenggelam tidak
+/// menghabiskan seluruh infanteri, satu-satunya yang bisa merebut kota (`EKO-19`).
+fn seat(
+    force: Vec<OwnUnit>,
+    ferries: &[(EntityId, i32)],
+    linked: impl Fn((i32, i32), (i32, i32)) -> bool,
+) -> (Vec<(EntityId, Vec<EntityId>)>, i32) {
+    let mut islands: Vec<Vec<OwnUnit>> = Vec::new();
+    for unit in force {
+        match islands.iter_mut().find(|troops| linked(unit.at, troops[0].at)) {
+            Some(troops) => troops.push(unit),
+            None => islands.push(vec![unit]),
+        }
+    }
+    let size = |troops: &[OwnUnit]| troops.iter().map(|unit| unit.population.max(1)).sum::<i32>();
+    islands.sort_by_key(|troops| (-size(troops), troops[0].id));
+    let mut free = ferries;
+    let mut seated = Vec::with_capacity(ferries.len());
+    let mut load = 0;
+    for troops in islands {
+        let mut room = 0;
+        let enough = free.iter().take_while(|(_, seats)| {
+            let short = room < size(&troops);
+            room += seats;
+            short
+        });
+        let (ships, rest) = free.split_at(enough.count());
+        free = rest;
+        let mut rank = [0; UnitClass::COUNT];
+        let total: [i64; UnitClass::COUNT] =
+            std::array::from_fn(|class| troops.iter().filter(|unit| unit.class as usize == class).count() as i64);
+        let mut order: Vec<(i64, OwnUnit)> = Vec::with_capacity(troops.len());
+        for unit in troops {
+            let class = unit.class as usize;
+            order.push((rank[class] * 1000 / total[class].max(1), unit));
+            rank[class] += 1;
+        }
+        order.sort_by_key(|(turn, unit)| (*turn, unit.id));
+        let mut slots: Vec<(EntityId, i32, Vec<EntityId>)> =
+            ships.iter().map(|(ship, seats)| (*ship, *seats, Vec::new())).collect();
+        for (_, unit) in order {
+            let size = unit.population.max(1);
+            let Some(slot) = slots.iter_mut().filter(|slot| slot.1 >= size).max_by_key(|slot| slot.1) else { continue };
+            slot.1 -= size;
+            slot.2.push(unit.id);
+            load += size;
+        }
+        seated.extend(slots.into_iter().filter(|slot| !slot.2.is_empty()).map(|(ship, _, units)| (ship, units)));
+    }
+    (seated, load)
+}
+
 impl Bot {
     /// Dermaga berikutnya, kalau pekerjanya sudah cukup.
     pub(crate) fn wants_dock(&self, view: &View<'_>) -> bool {
@@ -275,7 +330,7 @@ impl Bot {
             return None;
         }
         let target = self.overseas_target(view)?.center;
-        let mut force = self.landing_force(view);
+        let force = self.landing_force(view);
         let ready: i32 = force.iter().filter(|unit| unit.armed).map(|unit| unit.population).sum();
         // Rombongan susulan boleh lebih kecil, supaya yang sudah mendarat tidak kehabisan tenaga.
         let needed = self.war.patience(&self.level, self.needed(view), now) / if self.sea.abroad { 2 } else { 1 };
@@ -288,29 +343,7 @@ impl Bot {
         if ready < needed.max(1) || room < needed.min(ready) {
             return None;
         }
-        // Setiap kelas dibagi rata ke semua kapal, jadi satu kapal yang tenggelam tidak menghabiskan
-        // seluruh infanteri, satu-satunya yang bisa merebut kota (`EKO-19`).
-        let mut rank = [0; UnitClass::COUNT];
-        let total: [i64; UnitClass::COUNT] =
-            std::array::from_fn(|class| force.iter().filter(|unit| unit.class as usize == class).count() as i64);
-        let mut order: Vec<(i64, OwnUnit)> = Vec::with_capacity(force.len());
-        for unit in force.drain(..) {
-            let class = unit.class as usize;
-            order.push((rank[class] * 1000 / total[class].max(1), unit));
-            rank[class] += 1;
-        }
-        order.sort_by_key(|(turn, unit)| (*turn, unit.id));
-        let mut waiting: Vec<(EntityId, Vec<EntityId>)> = ferries.iter().map(|(ship, _)| (*ship, Vec::new())).collect();
-        let mut load = 0;
-        for (_, unit) in order {
-            let size = unit.population.max(1);
-            let slot = (0..ferries.len()).filter(|slot| ferries[*slot].1 >= size).max_by_key(|slot| ferries[*slot].1);
-            let Some(slot) = slot else { continue };
-            ferries[slot].1 -= size;
-            waiting[slot].1.push(unit.id);
-            load += size;
-        }
-        waiting.retain(|(_, units)| !units.is_empty());
+        let (waiting, load) = seat(force, &ferries, |a, b| view.is_linked(a, b));
         let ships = waiting.iter().map(|(ship, _)| *ship).collect();
         let crossing = Crossing { waiting, ships, load, target, latest: now + BOARDING_TICKS, sailed: 0 };
         self.war.ordered(now);
@@ -354,5 +387,51 @@ impl Bot {
         let side = view.map_size().cast_unsigned();
         let mut pick = || (self.rng.below(side - 8) + 4).cast_signed() * TILE;
         (pick(), pick())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+    use kala_data::{GameData, Lineup, Scenario};
+    use kala_sim::World;
+
+    /// Setelah merebut pulau lain, pasukannya tersebar. Tiap kapal menjemput di satu pulau saja.
+    #[test]
+    fn bot_2_each_ferry_picks_up_on_one_island() {
+        let data = GameData::shipped();
+        let nations = Lineup::GENERIC;
+        let mut world =
+            World::new(&data, &Scenario::Match { seed: 3, size: 1, kind: 1, players: 3, ages: [5, 10], nations });
+        let sword = data.unit_in_line(UnitClass::Inf, 5).unwrap();
+        for (player, count) in [(0, 12), (1, 9)] {
+            let city = world.city_center(player).unwrap();
+            let spots = (0..100).map(|index| (city.0 + (index % 10 - 5) * TILE, city.1 + (6 + index / 10) * TILE));
+            let landed = spots.filter_map(|(x, y)| world.spawn(sword, 0, x, y)).take(count).count();
+            assert_eq!(landed, count);
+        }
+        (0..11).for_each(|_| world.step());
+        let view = world.view(0);
+        let mut survey = kala_sim::Survey::default();
+        view.survey(&mut survey);
+        let force: Vec<OwnUnit> = survey.units.iter().filter(|unit| unit.kind == sword).copied().collect();
+        let size = force.iter().map(|unit| unit.population).sum::<i32>();
+        let ferries = [10, 10, 10, 10].map(|seats| seats * force[0].population);
+        let ferries: Vec<_> =
+            ferries.iter().enumerate().map(|(index, seats)| (EntityId(900 + index as u32), *seats)).collect();
+        let at = |id: &EntityId| force.iter().find(|unit| unit.id == *id).unwrap().at;
+        let (seated, load) = seat(force.clone(), &ferries, |a, b| view.is_linked(a, b));
+        assert_eq!((seated.len(), load), (3, size));
+        for (ship, units) in &seated {
+            assert!(
+                units.iter().all(|unit| view.is_linked(at(unit), at(&units[0]))),
+                "{ship:?} menjemput di dua pulau"
+            );
+        }
+        // Kalau kapalnya kurang, pulau dengan pasukan terbanyak didahulukan.
+        let (seated, load) = seat(force.clone(), &ferries[..1], |a, b| view.is_linked(a, b));
+        assert_eq!((seated.len(), load), (1, 10 * force[0].population));
+        assert!(view.is_linked(at(&seated[0].1[0]), world.city_center(0).unwrap()));
     }
 }

@@ -63,6 +63,19 @@
                 Deposit(deposit: Forest, per_10k: 40, cells: (14, 34)),
                 Deposit(deposit: Fish, per_10k: 9, cells: (4, 8)),
             ],
+            // Laga empat pemain berlangsung lebih lama, dan tanpa ini Kayu dan Mineral habis sebelum ada yang menang.
+            crowd: Some((
+                players: 4,
+                clusters: [
+                    (deposit: Forest, ahead: -3, right: -16, cells: 40),
+                    (deposit: Metal, ahead: 15, right: 2, cells: 12),
+                    (deposit: Metal, ahead: -13, right: -5, cells: 12),
+                ],
+                neutral: [
+                    Deposit(deposit: Forest, per_10k: 30, cells: (18, 40)),
+                    Deposit(deposit: Metal, per_10k: 24, cells: (6, 10)),
+                ],
+            )),
         ),
         (
             id: "great-river",

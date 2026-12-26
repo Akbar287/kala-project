@@ -173,6 +173,20 @@ pub struct MapKind {
     pub banks: bool,
     pub clusters: Vec<Cluster>,
     pub neutral: Vec<Neutral>,
+    /// Isi tambahan kalau pemainnya banyak.
+    #[serde(default)]
+    pub crowd: Option<Crowd>,
+}
+
+/// Deposit yang ditambahkan mulai sekian pemain, karena laganya lebih panjang.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Crowd {
+    pub players: u8,
+    #[serde(default)]
+    pub clusters: Vec<Cluster>,
+    #[serde(default)]
+    pub neutral: Vec<Neutral>,
 }
 
 /// Bentuk dasar daratan dan perairan sebelum deposit dan bentang alam acak ditaruh.
@@ -240,6 +254,11 @@ impl MapKind {
         }
         in_range(&self.id, "start_distance", self.start_distance, 300, 850)?;
         in_range(&self.id, "clear_radius", self.clear_radius, 10, 40)?;
-        self.clusters.iter().try_for_each(|cluster| in_range(&self.id, "cells", cluster.cells.into(), 1, 200))
+        if let Some(crowd) = &self.crowd {
+            in_range(&self.id, "crowd.players", crowd.players.into(), 3, crate::SEATS as i32)?;
+        }
+        let extra = self.crowd.iter().flat_map(|crowd| &crowd.clusters);
+        let mut clusters = self.clusters.iter().chain(extra);
+        clusters.try_for_each(|cluster| in_range(&self.id, "cells", cluster.cells.into(), 1, 200))
     }
 }
