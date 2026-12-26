@@ -472,7 +472,7 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 - `BGS-10` Kekuatan bangsa berasal dari pencapaian, geografi, teknologi, atau lembaga, bukan sifat ras atau etnis. Tidak ada bangsa dengan sifat negatif. Batas struktural (`SGP`, `SMR`, `VAT`, `CRI`) selalu dibayar dengan kompensasi.
 - `BGS-11` Tokoh harus sudah wafat minimal 70 tahun, atau tokoh legenda yang diberi label legenda. Tidak ada nabi, sahabat nabi, dewa, atau sosok suci dari agama yang masih dianut. Tidak ada orang yang terutama dikenal karena perbudakan atau genosida.
 - `BGS-12` Nama, gambar, suara, teks, dan antarmuka game lain tidak boleh ditiru. Setiap aset mencatat asal dan lisensinya di `assets/ASSETS.md`. Aset dari generator AI hanya boleh dipakai kalau lisensinya mengizinkan penggunaan komersial. Bagian ini bukan nasihat hukum; konsultasikan sebelum rilis komersial.
-- `BGS-13` Situs ibadah utama yang masih aktif tidak dijadikan objek permainan. Tidak ada lambang rezim ekstrem dan tidak ada skenario dari konflik yang masih berlangsung.
+- `BGS-13` Situs ibadah utama yang masih aktif tidak dijadikan objek permainan. Pengecualian yang disetujui pemilik: Borobudur, sebagai landmark yang tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun. Tidak ada lambang rezim ekstrem dan tidak ada skenario dari konflik yang masih berlangsung.
 - `BGS-14` Konten masyarakat adat ditinjau perwakilan komunitasnya sebelum berstatus `Final`.
 - `BGS-15` Setiap item wajib punya minimal dua sumber di kolom `sources` sebelum status `Final`. Lampiran A dan B disusun dari pengetahuan umum dengan pengecekan sebagian, jadi semua itemnya berstatus `Draft` sampai sumbernya diisi.
 - `BGS-16` Bendera resmi dipakai mulai zaman 8. Sebelum itu, panji memakai warna pemain dan motif kit budaya.
@@ -760,7 +760,7 @@ Data ditulis dalam RON, divalidasi saat build, lalu dikemas ke biner `postcard`.
 )
 ```
 
-Nama tampilan ada di `assets/i18n/id/nations.ftl`, misalnya `idn_jong = Jong Majapahit`.
+Nama tampilan ada di `assets/i18n/id/nations.ftl`, misalnya `idn_jong = Jong Jawa`.
 
 Data umum ada di `assets/data/`: `ages.ron` (§3), `units.ron` dan `matrix.ron` (§5), `buildings.ron` (§4.5), `techs.ron` (§4.6), `terrain.ron` (§4.4), `programs.ron` (§6.2), dan `rare_goods.ron` (`EKO-11`).
 
@@ -903,25 +903,25 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 
 - **Garis sejarah:** 1 Pelukis gua Maros; 2 Pelaut Austronesia; 3 Kutai dan Tarumanagara; 4 Sriwijaya, Mataram Kuno, Majapahit; 5 Demak, Aceh, Gowa, Ternate; 6 Yogyakarta dan Surakarta; 7 Perang Jawa sampai Kebangkitan Nasional; 8 Republik Indonesia; 9–10 Indonesia.
 - **Bonus:** bangunan yang dikerjakan 5 pekerja atau lebih selesai 15% lebih cepat (gotong royong); unit yang bertempur di pulau kotanya sendiri +5% HP.
-- **Tokoh:** Gajah Mada (K4), Laksamana Malahayati (J5), Pangeran Diponegoro (K7), Kartini (C7).
-- **Bangunan:** Borobudur (landmark); Subak menggantikan Waduk, radius 8 petak dan +15%; Galangan Pinisi menggantikan Dermaga sejak zaman 7, kapal dagang 20% lebih cepat dibangun.
+- **Tokoh:** Gajah Mada (K4), Laksamana Malahayati (J5, menurut tradisi Aceh), Pangeran Diponegoro (K7), Kartini (C7).
+- **Bangunan:** Borobudur (landmark, tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun); Subak menggantikan Waduk, radius 8 petak dan +15%; Galangan Pinisi menggantikan Dermaga sejak zaman 7, kapal dagang 20% lebih cepat dibangun.
 - **Objek:** Rempah Maluku (E), Gamelan (B), Keris (M).
 - **Program AI, Jaringan Nusantara:** pusat data di pulau berbeda saling mencadangkan. Kehilangan satu tidak mematikan program selama 60 detik.
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
 | Kapal Borobudur | NAV 4 | Kapal bercadik yang cepat, pandang +3 petak |
-| Jong Majapahit | NAV 4–5 | Mengangkut 20 unit sambil tetap berdagang |
+| Jong Jawa | NAV 4–5 | Mengangkut 20 unit sambil tetap berdagang |
 | Bhayangkara | INF 4 | +20% HP dalam 8 petak dari Balai Kota atau tokoh |
-| Inong Balee | RNG 5 | Bisa menembak dari atas kapal angkut |
+| Inong Balee (menurut tradisi Aceh) | RNG 5 | Bisa menembak dari atas kapal angkut |
 | Laskar Bambu Runcing | ACV 8 | −40% biaya, dilatih 2× lebih cepat, tidak butuh suplai |
-| Kawanan Garuda (fiksi) | AIR 10 | Mengisi daya di dermaga mana pun |
+| Kawanan Elang Jawa (fiksi) | AIR 10 | Mengisi daya di dermaga mana pun |
 
 ### A.2 Mongolia (`MNG`): kavaleri, bergerak
 
 - **Garis sejarah:** 1 Pemburu Gobi; 2 Budaya batu rusa; 3 Xiongnu; 4 Kekaisaran Mongol; 5 Yuan Utara; 6 Khalkha; 7 Khalkha hingga Bogd Khanat; 8 Republik Rakyat Mongolia; 9–10 Mongolia.
 - **Bonus:** Peternakan bisa dibongkar dan ikut pindah; kavaleri pulih 10% HP setelah merebut kota.
-- **Tokoh:** Chinggis Khan (K4), Subutai (K4), Mandukhai Khatun (K5).
+- **Tokoh:** Chinggis Khan (K4, teksnya menyebut korban perangnya), Subutai (K4), Mandukhai Khatun (K5).
 - **Bangunan:** Karakorum (landmark); Kota Ger menggantikan Balai Kota dan memakai `MovableCity`; Stasiun Yam menggantikan Menara, memberi suplai dalam 12 petak.
 - **Objek:** Ger (M), Morin khuur (B).
 - **Program AI, Komando Bergerak:** pusat data ikut pindah bersama kota. Komputasinya turun separuh selama perjalanan.
@@ -930,7 +930,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 |---|---|---|
 | Pemanah Xiongnu | CAV 3 | Pemanah berkuda, jangkauan 4 petak |
 | Keshig | CAV 4 | Kavaleri dalam 6 petak +10% serangan |
-| Mangudai | CAV 4–5 | Menembak sambil mundur |
+| Pemanah Mundur-Serang | CAV 4–5 | Menembak sambil mundur |
 | Kurir Yam | SUP 4–6 | Suplai bergerak, 2,5 petak per detik |
 | Kawanan Stepa (fiksi) | AIR 10 | Diluncurkan dari kendaraan yang sedang bergerak |
 
@@ -1044,7 +1044,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 **Cara membaca notasi**
 
-- Unit: `Nama (KELAS zaman)`. `Jong Majapahit (NAV 4–5)` adalah unit laut di zaman 4 sampai 5.
+- Unit: `Nama (KELAS zaman)`. `Jong Jawa (NAV 4–5)` adalah unit laut di zaman 4 sampai 5.
 - Tokoh: `Nama (peran zaman)`. K komandan, J penjelajah, C cendekia, P pembangun, D diplomat.
 - Landmark: `Nama (zaman paling awal)`.
 - Objek khas: `Nama (kategori zaman)`. E ekonomi, P pangan, M militer, I ilmu, B budaya, T teknologi. Tanpa angka berarti sejak zaman 2.
@@ -1068,7 +1068,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| IDN | Indonesia | Kapal dagang +20% kekayaan; tiap pulau berkota +5% batas niaga (maks 30%) | Jong Majapahit (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
+| IDN | Indonesia | Kapal dagang +20% kekayaan; tiap pulau berkota +5% batas niaga (maks 30%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
 | MYS | Malaysia | Kapal dagang asing yang melintasi wilayah lautmu membayar tol 10% | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
 | SGP | Singapura | Maksimal 2 kota; semua pendapatan +30%, komputasi +20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
 | BRN | Brunei Darussalam | Rumah bisa dibangun di perairan dangkal; sumur energi +10% | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur barus Borneo (E) |

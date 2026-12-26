@@ -332,7 +332,7 @@
             (form: Box, at: (-0.22, 0.64, 0.3), size: (0.26, 0.26, 0.26), paint: "wood", bone: "hull", fine: true),
         ]),
         // Drone bersayap lebar dan berekor kipas, bukan bentuk lambang negara
-        (id: "air-garuda", shapes: [
+        (id: "air-elang-jawa", shapes: [
             (form: Box, at: (0.0, 0.42, 0.62), size: (0.163, 0.138, 0.525), taper: 0.85, paint: "panel", bone: "d1"),
             (form: Round, at: (0.0, 0.432, 0.958), size: (0.125, 0.2, 0.112), turn: (90.0, 0.0, 0.0), taper: 0.0, sides: 5, paint: "hazard", bone: "d1"),
             (form: Box, at: (-0.25, 0.532, 0.657), size: (0.425, 0.03, 0.3), turn: (0.0, -14.0, -16.0), taper: 0.9, paint: "team", bone: "d1"),

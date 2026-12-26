@@ -66,12 +66,12 @@
         ),
         (
             // Rekaan. Hanya namanya yang diperiksa.
-            id: "idn_garuda", class: Air, ages: (10, 10), fiction: true,
-            rig: "hover", parts: ["air-garuda"],
+            id: "idn_elang_jawa", class: Air, ages: (10, 10), fiction: true,
+            rig: "hover", parts: ["air-elang-jawa"],
             traits: [(effect: Heal(of: Units(()), per_10k: 300), when: Near([Dock], 10))],
             status: Draft, sources: [
-                "https://australian.museum/blog-archive/science/our-global-neighbours-garuda-pancasila/",
-                "https://en.wikipedia.org/wiki/Garuda",
+                "https://www.fws.gov/species/javan-hawk-eagle-nisaetus-bartelsi",
+                "https://en.wikipedia.org/wiki/Javan_hawk-eagle",
             ],
         ),
     ],
@@ -115,7 +115,8 @@
         ),
     ],
     landmark: (
-        id: "idn_borobudur", age: 4, recipe: "idn_borobudur",
+        // Umat Buddha masih beribadah di sini (BGS-13).
+        id: "idn_borobudur", age: 4, recipe: "idn_borobudur", sacred: true,
         status: Draft, sources: [
             "https://injourneydestination.id/en/destination/borobudur/",
             "https://countrystudies.us/indonesia/4.htm",
@@ -165,5 +166,5 @@
             ],
         ),
     ],
-    shared_heritage: Some("Keris, gamelan, dan Garuda juga dikenal di negara tetangga. UNESCO mencatat keris dan gamelan dari Indonesia, dan Garuda dipakai hanya sebagai nama."),
+    shared_heritage: Some("Keris dan gamelan juga dikenal di negara tetangga. UNESCO mencatat keduanya sebagai warisan dari Indonesia."),
 )

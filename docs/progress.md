@@ -16,9 +16,10 @@ Dikerjakan di cabang `m3/bangsa`. Bagian A (tahap 1 sampai 6) berhenti untuk din
 | 1 | Format file bangsa, pemeriksanya, dan laga yang hanya memuat bangsa yang ikut | Selesai |
 | 2 | 32 efek, syaratnya, sifat kelas `BGS-6`, dan batas `TMP-1` | Selesai |
 | 3 | Landmark, tokoh, objek khas (`BGS-7`, `8`, `9`, `EKO-20`, `TMP-6`) | Selesai |
-| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe`, bendera (`BGS-3`, `16`, `17`, `19`, `SENI-2`, `4`, `5`, `6`) | Selesai. Usul perbaikan sejarahnya di bawah |
+| 4 | Isi Indonesia dan Mongolia, `MovableCity`, kit `nusantara` dan `steppe`, bendera (`BGS-3`, `16`, `17`, `19`, `SENI-2`, `4`, `5`, `6`) | Selesai. Perbaikan sejarahnya di bawah |
 | 5 | Pilih bangsa, Pustaka, nama asli di tooltip, garis sejarah saat naik zaman (`BGS-2`, `18`, `UI-6`, `7`) | Selesai |
-| 6 | Bot memakai kekhasan bangsa, lalu diukur (`BOT-4`, `UJI-2`, `UJI-6`) | Selesai. **Bagian A berhenti di sini, menunggu penilaian pemilik** |
+| 6 | Bot memakai kekhasan bangsa, lalu diukur (`BOT-4`, `UJI-2`, `UJI-6`) | Selesai. Bagian A disetujui pemilik |
+| 7 | Enam perbaikan sejarah yang disetujui (`BGS-11`, `12`, `13`) | Selesai |
 
 ### Hasil ukur setelah tahap 6
 
@@ -42,7 +43,7 @@ Diukur 26 Desember 2026, dua pemain, peta kecil, zaman 1 sampai 10, bot Mudah. P
 | `bench`, tick rata-rata | Paling berat 0,64 ms di native dan 2,8 ms di Wasm, target 4 ms. Laptop sedang sibuk, beban 10 |
 | `bench`, tujuh bot | 0,04 ms per tick |
 | Ukuran setelah Brotli | Klien 854 KB, worker 380 KB, HUD 75 KB, aset inti 1.038 KB, paket satu bangsa dan kitnya 328 KB |
-| Yang dipakai bot dalam 10 laga Benua | Landmark 10 dari 10 untuk kedua bangsa, sebelumnya 2 dan 1. Keshig, Mangudai, Bhayangkara, dan Inong Balee kini dilatih, sebelumnya tidak masuk 40 unit terbanyak |
+| Yang dipakai bot dalam 10 laga Benua | Landmark 10 dari 10 untuk kedua bangsa, sebelumnya 2 dan 1. Keshig, Pemanah Mundur-Serang, Bhayangkara, dan Inong Balee kini dilatih, sebelumnya tidak masuk 40 unit terbanyak |
 
 Diuji lewat klik biasa di Chrome tanpa jendela, WebGPU dan `?gl`, bahasa Indonesia dan Inggris, tanpa galat: memilih bangsa, membuka Pustaka, memanggil tokoh, melatih unit khas, memakai kemampuan tokoh, dan mendirikan landmark. Membongkar dan memasang Kota Ger lewat klik diuji di `?gl`, bahasa Inggris. Stok penuhnya berasal dari simpanan yang dibuat khusus untuk uji.
 
@@ -100,19 +101,20 @@ Belum diuji: ponsel, Safari, Firefox, Edge, dan rasa bermain manusia.
 
 Paketnya hanya diunduh kalau bangsanya ikut bermain. Test seni memeriksa semua bangsa sekaligus: batas 900 dan 300 segitiga, minimal 15% warna pemain, bagian badan sendiri untuk tiap unit khas (`SENI-5`), panji di setiap kota, dan ukuran paket. Sudah dilihat di WebGPU dan WebGL2 di zaman 2, 5, dan 9; paling banyak 49 perintah gambar.
 
-### Usul perbaikan sejarah, menunggu keputusan pemilik
+### Perbaikan sejarah yang disetujui pemilik, 26 Desember 2026
 
-Sumber lengkapnya di `docs/sumber/`. Belum ada nama di Lampiran yang diganti.
+Sumber lengkapnya di `docs/sumber/`. Baris Lampiran A dan B di `specification.md` ikut diubah.
 
-| Item | Masalah | Usul |
+| Item | Masalah | Keputusan |
 |---|---|---|
-| Borobudur (landmark) | Resmi dipakai beribadah, jadi bertabrakan dengan `BGS-13` | Ganti landmark, atau tulis pengecualian: tidak bisa diserang, direbut, atau dihancurkan |
-| Mangudai | Nama satuannya tidak terbukti, dan sama dengan unit di Age of Empires II (`BGS-12`) | "Pemanah Manglai" atau "Pemanah Mundur-Serang" |
-| Chinggis Khan | Masih dihormati secara keagamaan, dan perangnya menewaskan banyak orang (`BGS-11`) | Tetap, dengan teks yang menyebut korbannya, atau ganti Ögedei Khan |
-| Inong Balee | Tidak ada sumber sezaman, dan namanya juga dipakai di konflik Aceh modern | Beri label "menurut tradisi Aceh", atau ganti "Pengawal Istana Aceh" |
-| Malahayati | Laksamana perempuan Aceh tercatat pada 1599 tanpa nama | Beri label "kisahnya bercampur tradisi" |
-| Jong Majapahit | Majapahit runtuh sekitar 1527, janggal di zaman 5 | "Jong Jawa" |
-| Kawanan Garuda | Dekat dengan lambang negara | Gambarnya sudah dijauhkan dari lambang. Pilihan lain "Kawanan Elang Jawa" |
+| Borobudur (landmark) | Masih dipakai beribadah (`BGS-13`) | Tetap, tetapi tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun |
+| Mangudai | Nama satuannya tidak terbukti, dan sama dengan unit di game lain (`BGS-12`) | Menjadi "Pemanah Mundur-Serang" |
+| Chinggis Khan | Masih dihormati secara keagamaan, dan perangnya menewaskan banyak orang (`BGS-11`) | Tetap, teksnya menyebut korban perangnya |
+| Inong Balee dan Malahayati | Namanya hanya dikenal dari tradisi | Tetap, dengan label "menurut tradisi Aceh" |
+| Jong Majapahit | Majapahit runtuh sekitar 1527, janggal di zaman 5 | Menjadi "Jong Jawa" |
+| Kawanan Garuda | Dekat dengan lambang negara | Menjadi "Kawanan Elang Jawa" |
+
+Aturan situs suci (`BGS-13`) ditulis di data bangsa dengan `sacred: true`. Kalau kotanya jatuh, situsnya tetap milik pendirinya tetapi tidak bekerja sampai kotanya kembali. Kalau pemiliknya kalah, situs yang sudah jadi tetap berdiri di peta.
 
 Ditunda ke tahap 9: hadiah merampok karavan (Niger dan satu bangsa lain), karena permainan belum punya hadiah membunuh pengangkut barang.
 

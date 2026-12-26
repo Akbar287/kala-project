@@ -129,7 +129,7 @@
             (form: Box, at: (-0.24, 0.74, -0.36), size: (0.1, 0.18, 0.2), paint: "leather", bone: "hips", mirror: true),
         ]),
         // Deel tanpa zirah, topi bulu, badan memutar ke belakang
-        (id: "rider-mangudai", shapes: [
+        (id: "rider-retreat", shapes: [
             (form: Box, at: (-0.23, 0.7, 0.04), size: (0.14, 0.44, 0.19), turn: (-28.0, 0.0, 0.0), paint: "leather", bone: "spine", mirror: true),
             (form: Box, at: (-0.24, 0.56, 0.2), size: (0.13, 0.12, 0.24), paint: "leather-dark", bone: "spine", mirror: true, fine: true),
             (form: Box, at: (0.0, 1.08, -0.05), size: (0.34, 0.42, 0.25), taper: 1.12, paint: "team", bone: "rider"),

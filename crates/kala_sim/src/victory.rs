@@ -110,6 +110,7 @@ impl World {
         let inside = |other: &usize| {
             self.buildings.owner[*other] == before
                 && !self.buildings.kind[*other].is_wild()
+                && !self.is_sacred(*other)
                 && self.city_of(*other) == Some(city)
         };
         let taken: Vec<usize> = self.buildings.rows().filter(inside).collect();
@@ -145,7 +146,7 @@ impl World {
         }
     }
 
-    /// Pemain kalah: semua miliknya hilang dari peta.
+    /// Pemain kalah: semua miliknya hilang dari peta, kecuali situs suci yang sudah berdiri (`BGS-13`).
     pub(crate) fn defeat(&mut self, player: u8) {
         if !self.contest || self.players[usize::from(player)].defeated {
             return;
@@ -157,7 +158,8 @@ impl World {
             }
         }
         for row in 0..self.buildings.len() {
-            if self.buildings.alive[row] && self.buildings.owner[row] == player {
+            let stays = self.buildings.done[row] && self.is_sacred(row);
+            if self.buildings.alive[row] && self.buildings.owner[row] == player && !stays {
                 self.remove_building(row);
             }
         }

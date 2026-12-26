@@ -122,6 +122,54 @@ fn eko_20_a_landmark_stands_but_sleeps_in_foreign_hands() {
     assert!(harvest(&mut game) > without, "berlaku lagi setelah direbut kembali");
 }
 
+/// Landmark suci: tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun (`BGS-13`).
+#[test]
+fn bgs_13_a_sacred_landmark_is_never_touched() {
+    let mut game = Game::nation_with(|text| {
+        let text = text.replace("recipe: \"hall\",", "recipe: \"hall\", sacred: true,");
+        text.replace("bonuses: [", "bonuses: [(effect: Gather(resource: Food, percent: 20)), ")
+    });
+    game.world.set_age(0, 4);
+    farm(&mut game);
+    let second = game.place(0, BuildingKind::TownCenter, 20, 60);
+    let crew = game.workers(0, 5, 13, 72);
+    game.order(0, Command::Build { units: crew.clone(), kind: HALL, x: 14, y: 66, queued: false });
+    let hall = game.world.building_ids(0, Some(HALL))[0];
+
+    // Selama dibangun.
+    let raider = game.unit(CLUBMAN, 1, 14, 72);
+    let start = game.hp(hall);
+    game.order(1, Command::Attack { units: vec![raider], target: hall, queued: false });
+    game.world.hurt_building(hall, 1_000_000);
+    assert!(game.hp(hall) >= start && start > 0, "situs yang sedang dibangun tidak bisa diserang");
+    game.world.despawn(raider);
+    game.run(200);
+    crew.into_iter().for_each(|unit| {
+        game.world.despawn(unit);
+    });
+    assert_eq!(game.shown(0, hall).built, 100, "sudah jadi");
+    let with = harvest(&mut game);
+
+    // Kotanya jatuh: landmark tetap milik pendirinya, tetapi tidak bekerja.
+    seize(&mut game, second, 1);
+    assert_eq!(game.world.owner(second), Some(1));
+    assert_eq!(game.world.owner(hall), Some(0), "tidak ikut direbut");
+    let without = harvest(&mut game);
+    assert_eq!(without, with * 120 / 125, "nonaktif selama kotanya di tangan lawan");
+    let guards: Vec<EntityId> = game.world.soldiers(1);
+    guards.into_iter().for_each(|unit| {
+        game.world.despawn(unit);
+    });
+    seize(&mut game, second, 0);
+    game.world.set_age(1, 1);
+    assert!(harvest(&mut game) > without, "berlaku lagi setelah kotanya kembali");
+
+    // Pemiliknya kalah: bangunan lain hilang, situsnya tetap berdiri.
+    game.order(0, Command::Resign);
+    assert_eq!(game.world.owner(hall), Some(0));
+    assert!(game.world.building_ids(0, Some(BuildingKind::Farm)).is_empty());
+}
+
 #[test]
 fn bgs_9_heirlooms_follow_their_category() {
     let nation = |category: &str| {

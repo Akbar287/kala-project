@@ -317,14 +317,36 @@ impl World {
             .find(|row| self.buildings.kind[*row] == BuildingKind::Landmark && self.buildings.founder[*row] == player)
     }
 
-    /// Landmark ini bekerja: sudah jadi dan ada di tangan bangsanya sendiri.
+    /// Landmark ini bekerja: sudah jadi, dan kotanya ada di tangan bangsanya sendiri.
     pub(crate) fn is_awake(&self, landmark: usize) -> bool {
-        self.buildings.done[landmark] && self.buildings.founder[landmark] == self.buildings.owner[landmark]
+        let founder = self.buildings.founder[landmark];
+        self.buildings.done[landmark]
+            && founder == self.buildings.owner[landmark]
+            && (!self.is_sacred(landmark) || self.keeper_of(landmark) == Some(founder))
     }
 
-    /// Bangunan yang sudah jadi ini tidak bisa diserang (`EKO-20`).
+    /// Situs ibadah yang masih dipakai (`BGS-13`): tidak pernah diserang, direbut, atau dihancurkan.
+    pub(crate) fn is_sacred(&self, row: usize) -> bool {
+        self.buildings.kind[row] == BuildingKind::Landmark && {
+            let nation = self.players.get(usize::from(self.buildings.founder[row])).and_then(|state| state.nation);
+            nation.is_some_and(|nation| self.tables.data.nations[usize::from(nation)].landmark.sacred)
+        }
+    }
+
+    /// Pemilik kota yang paling dekat dengan situs suci ini. Situsnya sendiri tidak ikut berpindah tangan.
+    fn keeper_of(&self, site: usize) -> Option<u8> {
+        let here = self.buildings.shape_of(site);
+        let cities = self.buildings.rows().filter(|row| self.is_city(*row));
+        let near = cities.min_by_key(|city| {
+            let shape = self.buildings.shape_of(*city);
+            (length(shape.x - here.x, shape.y - here.y), *city)
+        });
+        near.map(|city| self.buildings.owner[city])
+    }
+
+    /// Bangunan ini tidak bisa diserang: landmark yang sudah jadi (`EKO-20`), atau situs suci sejak dibangun.
     pub(crate) fn is_lasting(&self, row: usize) -> bool {
-        self.buildings.kind[row] == BuildingKind::Landmark && self.buildings.done[row]
+        self.buildings.kind[row] == BuildingKind::Landmark && (self.buildings.done[row] || self.is_sacred(row))
     }
 
     /// Bangunan ini ditawarkan kepada pemain itu. Landmark hanya sekali, dan hanya untuk yang punya bangsa.

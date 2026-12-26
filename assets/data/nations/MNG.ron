@@ -33,9 +33,9 @@
             ],
         ),
         (
-            // Namanya tidak terbukti di sumber sezaman. Taktiknya nyata.
-            id: "mng_mangudai", class: Cav, ages: (4, 5), missile: Some(Arrow),
-            rig: "horsegun", parts: ["mount-steppe", "saddle-deel", "rider-mangudai"],
+            // Namanya menjelaskan taktiknya. Tidak ada nama satuan yang terbukti di sumber sezaman.
+            id: "mng_mundur_serang", class: Cav, ages: (4, 5), missile: Some(Arrow),
+            rig: "horsegun", parts: ["mount-steppe", "saddle-deel", "rider-retreat"],
             tune: (range: 4000), edge: (hp: -10, attack: -20), knack: (moving_fire: true),
             status: Draft, sources: [
                 "https://historynet.com/genghis-khans-secrets-success/",

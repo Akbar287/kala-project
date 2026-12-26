@@ -287,6 +287,10 @@ pub struct LandmarkDef {
     pub age: u8,
     /// Resep modelnya.
     pub recipe: String,
+    /// Situs ibadah yang masih dipakai: tidak bisa diserang, direbut, atau dihancurkan, juga selama
+    /// dibangun (`BGS-13`).
+    #[serde(default)]
+    pub sacred: bool,
     pub status: Status,
     pub sources: Vec<String>,
 }
