@@ -2,8 +2,8 @@
 //! Bangsa: format §13.1, kosakata §13.3, dan pemeriksanya.
 
 use kala_data::{
-    Boon, BuildingKind, Code, Effect, GameData, HeirloomKind, Level, Lineup, NationDef, Role, RuleId, Sources, Style,
-    UnitClass, When,
+    Boon, BuildingKind, Code, Effect, GameData, HeirloomKind, Kin, Level, Lineup, NationDef, Role, RuleId, Sources,
+    Style, UnitClass, When,
 };
 use serde::Deserialize;
 
@@ -243,6 +243,23 @@ fn tek_19_only_the_nations_in_play_are_loaded() {
     let mut changed = data.nation(code).unwrap().clone();
     changed.shared_heritage = Some("lain".into());
     assert!(data.core().enlist(&changed.encode()).is_err());
+}
+
+/// Semua unit Zaman 10 kecuali Infanteri Eksoskeleton, Operator Drone, dan pekerja. Robot khas bangsa ikut,
+/// walaupun kelasnya infanteri.
+#[test]
+fn zai_4_native_robots_are_autonomous() {
+    let data = GameData::shipped();
+    for nation in &data.nations {
+        let joined = data.joined(&Lineup::new(&[nation.code]));
+        for unit in joined.units.iter().filter(|unit| unit.is_kin(Kin::Native)) {
+            assert_eq!(unit.is_kin(Kin::Autonomous), unit.age == GameData::AGES, "{}", unit.key());
+        }
+        assert!(joined.units.iter().filter(|unit| unit.is_hero()).all(|unit| !unit.is_kin(Kin::Autonomous)));
+    }
+    let plain = |id: &str| data.units.iter().find(|unit| unit.id == id).unwrap().is_kin(Kin::Autonomous);
+    assert!(!plain("exo-infantry") && !plain("drone-operator") && !plain("worker"));
+    assert!(plain("autonomous-tank") && plain("drone-swarm"));
 }
 
 #[test]

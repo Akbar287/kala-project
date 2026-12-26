@@ -368,9 +368,10 @@ impl UnitDef {
                 (matches!(self.class, UnitClass::Cav | UnitClass::Sge) && self.age >= 8)
                     || (self.vehicle && self.supply > 0)
             }
-            // `ZAI-4` mengecualikan Infanteri Eksoskeleton dan Operator Drone.
+            // `ZAI-4` hanya mengecualikan Infanteri Eksoskeleton dan Operator Drone, bukan robot khas bangsa.
             Kin::Autonomous => {
-                self.age == GameData::AGES && !matches!(self.class, UnitClass::Inf | UnitClass::Rng | UnitClass::Civ)
+                let manned = matches!(self.class, UnitClass::Inf | UnitClass::Rng | UnitClass::Civ);
+                self.age == GameData::AGES && !self.is_hero() && (self.nation.is_some() || !manned)
             }
             Kin::SmallShip => {
                 self.travel.is_water()
