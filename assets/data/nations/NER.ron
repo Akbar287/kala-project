@@ -1,0 +1,56 @@
+// Niger (Lampiran B.9): karavan gurun. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15), dan tiga itemnya
+// menunggu tinjauan komunitas Tuareg dan warga Lougou.
+(
+    code: "NER",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: LootProtect(percent: 0, caravans: true)),
+        (effect: Cost(of: Buildings([NuclearPlant]), percent: -25)),
+    ],
+    units: [
+        (
+            id: "ner_imajeghen", class: Cav, ages: (5, 7),
+            rig: "camel", parts: ["mount-camel", "saddle-ner-tarik", "rider-ner-imajeghen"],
+            traits: [(effect: AttritionImmune())],
+            status: Draft, sources: [
+                "https://www.gutenberg.org/cache/epub/74774/pg74774.txt",
+                "https://www.gutenberg.org/cache/epub/76316/pg76316.txt",
+                "https://web.prm.ox.ac.uk/weapons/index.php/tour-by-region/oceania/africa/arms-and-armour-africa-15/index.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tokoh legenda: perannya sebagai panglima berasal dari novel, dan tahun wafatnya tidak diketahui.
+            id: "ner_sarraounia", role: Commander, age: 7, died: None,
+            rig: "human", parts: ["legs-ner-kain", "body-ner-kain", "head-ner-kerudung", "right-ner-pintal", "back-ner-selendang"],
+            status: Draft, sources: [
+                "https://cdn.prod.website-files.com/62001f6f0ca3da06103fe174/694b0663b52ea5a44ef53f26_HASSIMI.pdf",
+                "https://journals.openedition.org/genrehistoire/1218",
+                "https://scielo.org.za/scielo.php?script=sci_arttext&pid=S0041-476X2022000300004",
+            ],
+        ),
+    ],
+    landmark: (
+        // Modelnya istana dan rumah tanah liat, tanpa masjidnya yang masih dipakai (BGS-13).
+        id: "ner_agadez", age: 5, recipe: "ner_agadez",
+        status: Draft, sources: [
+            "https://www.gutenberg.org/cache/epub/76316/pg76316.txt",
+            "https://archive.aramcoworld.com/issue/200301/agadez-sultanate.of.the.sahara.htm",
+            "https://iwh.icesco.org/historic-center-of-agadez/",
+        ],
+    ),
+    goods: [
+        (
+            id: "ner_perak_agadez", category: Economy, recipe: "ner_perak_agadez",
+            status: Draft, sources: [
+                "https://journals.openedition.org/encyclopedieberbere/2338?lang=en",
+                "https://web.prm.ox.ac.uk/amulets/index.php/museum-trail/15-resources/152-trail-tuareg/index.html",
+                "https://www.gutenberg.org/cache/epub/74774/pg74774.txt",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Perhiasan salib dan Imajeghen juga milik orang Tuareg di Mali, Aljazair, dan negeri tetangga"),
+)

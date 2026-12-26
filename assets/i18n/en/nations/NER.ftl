@@ -1,0 +1,26 @@
+# Contents of nation NER: unique items. .about shows during a match, .story in the Library.
+ner_imajeghen = Tuareg Imajeghen
+    .about = Camel riders who lose no HP in the desert or far from supplies.
+    .native = Imajeghen
+    .meaning = the noble class of the Tuareg; one person is an amajagh
+    .say = ee-mah-zheh-GHEN
+    .story = The Imajeghen were the noble class in Tuareg society. In the 19th century, many riders from the Aïr Mountains came to Agadez on swift camels. They carried a straight sword called a takuba, spears, and a large shield made of oryx hide.
+ner_sarraounia = Sarraounia Mangou
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Sarraounia Mangou
+    .meaning = "queen" in Hausa, and the name of the title holder
+    .say = sah-RAH-oo-nee-ah MAHN-goo
+    .story = A figure of legend. Mangou led religious and customary life in the village of Lougou when its fighters resisted a French colonial force in April 1899. The story of her as a war leader was made popular by a 1980 novel, and the years of her birth and death are unknown.
+ner_agadez = Old Town of Agadez
+    .about = Landmark. Makes Niger’s main strength 25% greater and extends your territory.
+    .native = Agadez
+    .meaning = caravan town and sultan's palace on the edge of the Sahara
+    .say = AH-guh-dez
+    .story = Agadez grew in the 15th and 16th centuries as the centre of the Sultanate of Aïr and a caravan stop on the edge of the Sahara. The sultan's palace and the houses were built of sun-dried mud. The old town became a UNESCO World Heritage Site in 2013.
+ner_perak_agadez = Agadez Silver
+    .about = Economic heirloom. Gives as much Wealth as two workers.
+    .native = tanaghilt
+    .meaning = silver jewellery cast in a mould
+    .say = tah-nah-GHEELT
+    .story = Tuareg smiths around Agadez make silver pendants by pouring melted metal into moulds shaped with wax. The most famous has a large ring at the top and a diamond shape below. The jewellery also serves as a store of wealth.
+heritage-NER = Tuareg people also live in Mali, Algeria, Libya and other countries. This jewellery and this title belong to all of them.

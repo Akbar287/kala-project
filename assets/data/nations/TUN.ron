@@ -1,0 +1,54 @@
+// Tunisia (Lampiran B.8): tentara bayaran. Sumber dibuka 26 Desember 2026. Semua masih Draft (BGS-15).
+(
+    code: "TUN",
+    kit: "north_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Cost(of: Hires, percent: -25)),
+    ],
+    units: [
+        (
+            // Kecil, dengan satu pawang. Menara di punggungnya diperdebatkan.
+            id: "tun_gajah_kartago", class: Cav, ages: (3, 3),
+            rig: "elephant", parts: ["mount-elephant", "saddle-tun-kain", "rider-tun-pawang"],
+            tune: (speed: 1500, radius: 620), edge: (hp: 40, cost: 20),
+            status: Draft, sources: [
+                "https://www.gutenberg.org/files/44125/44125-h/44125-h.htm",
+                "https://www.livius.org/sources/content/appian/appian-the-punic-wars/appian-the-punic-wars-19/",
+                "https://acoup.blog/2026/05/22/collections-raising-carthaginian-armies-part-v-how-a-carthaginian-army-fights/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Sumber kuno menyebut 183, 182, atau 181 SM.
+            id: "tun_hannibal", role: Commander, age: 3, died: Some(-183),
+            rig: "human", parts: ["legs-tun-panglima", "body-tun-panglima", "head-tun-hannibal", "right-sword", "left-tun-perisai", "back-tun-jubah"],
+            status: Draft, sources: [
+                "https://www.livius.org/articles/person/hannibal-3-barca/",
+                "https://dcc.dickinson.edu/nepos-hannibal/chapter-13",
+                "https://www.thelatinlibrary.com/imperialism/notes/hannibal.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tun_cothon", age: 3, recipe: "tun_cothon",
+        status: Draft, sources: [
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/NorthAfrica/Carthage-Hurst&Stager1978.pdf",
+            "https://www.livius.org/sources/content/appian/appian-the-punic-wars/appian-the-punic-wars-20/",
+            "https://www.gutenberg.org/files/44886/44886-h/44886-h.htm",
+        ],
+    ),
+    goods: [
+        (
+            id: "tun_chechia", category: Economy, recipe: "tun_chechia",
+            status: Draft, sources: [
+                "https://www.middleeasteye.net/features/will-tunisias-chechia-hat-survive-future-years",
+                "https://garlandmag.com/article/chechia/",
+                "https://carthagemagazine.com/tunisian-chechia/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Topi chechia juga dipakai di Libya dan Maroko, dengan warna dan bentuk lain"),
+)

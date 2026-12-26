@@ -1,0 +1,26 @@
+# Isi bangsa NER: item khas. .about tampil di laga, .story di Pustaka.
+ner_imajeghen = Imajeghen Tuareg
+    .about = Penunggang unta yang tidak kehilangan HP di gurun atau jauh dari suplai.
+    .native = Imajeghen
+    .meaning = golongan bangsawan Tuareg; satu orang disebut amajagh
+    .say = i-ma-je-ghen
+    .story = Imajeghen adalah golongan bangsawan dalam masyarakat Tuareg. Pada abad ke-19, banyak penunggang dari Pegunungan Aïr datang ke Agadez dengan unta cepat. Mereka membawa pedang lurus bernama takuba, tombak, dan perisai besar dari kulit oriks.
+ner_sarraounia = Sarraounia Mangou
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Sarraounia Mangou
+    .meaning = "ratu" dalam bahasa Hausa, dan nama pemegang gelarnya
+    .say = sa-rau-ni-ya ma-ngu
+    .story = Tokoh legenda. Mangou memimpin urusan agama dan adat di desa Lougou saat para pejuang desa itu melawan pasukan kolonial Prancis pada April 1899. Kisahnya sebagai panglima perang populer lewat novel tahun 1980, sedangkan tahun lahir dan wafatnya tidak diketahui.
+ner_agadez = Kota Tua Agadez
+    .about = Landmark. Memperbesar kekuatan utama Niger 25% dan memperluas wilayahmu.
+    .native = Agadez
+    .meaning = kota karavan dan istana sultan di tepi Sahara
+    .say = a-ga-dez
+    .story = Agadez tumbuh pada abad ke-15 dan ke-16 sebagai pusat Kesultanan Aïr dan persinggahan karavan di tepi Sahara. Istana sultan dan rumah-rumahnya dibangun dari tanah liat yang dikeringkan matahari. Kota tuanya menjadi Warisan Dunia UNESCO pada 2013.
+ner_perak_agadez = Perak Agadez
+    .about = Objek khas ekonomi. Memberi Kekayaan setara dua pekerja.
+    .native = tanaghilt
+    .meaning = perhiasan perak yang dituang dalam cetakan
+    .say = ta-na-ghilt
+    .story = Perajin Tuareg di sekitar Agadez membuat liontin perak dengan menuang logam cair ke cetakan yang dibentuk dari lilin. Yang paling terkenal punya cincin besar di atas dan bentuk ketupat di bawah. Perhiasan ini juga menjadi simpanan kekayaan.
+heritage-NER = Orang Tuareg juga tinggal di Mali, Aljazair, Libya, dan negeri lain. Perhiasan dan sebutan ini milik mereka bersama.

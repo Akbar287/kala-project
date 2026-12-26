@@ -58,4 +58,6 @@
     ("jpn-batu", 0x9C968A), ("jpn-batu-terang", 0xBDB7A9), ("jpn-lantai", 0xC79A66), ("jpn-pasir-besi", 0x3B3D42), ("jpn-merah", 0xBC002D),
     // Gajah dan unta.
     ("gajah", 0x857B70), ("gajah-dark", 0x6A6158), ("unta", 0xC9A06B), ("unta-dark", 0xA57E4E), ("unta-light", 0xDDBB88), ("ivory", 0xEFE6CF),
+    ("tun-bendera-merah", 0xE70013),
+    ("ner-kulit", 0x7A5238), ("ner-nila", 0x25304F), ("ner-pucat", 0xE4D9BC), ("ner-hijau", 0x7FA08A), ("ner-bendera-jingga", 0xE05206), ("ner-bendera-hijau", 0x0DB02B),
 ]

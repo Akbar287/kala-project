@@ -15,3 +15,7 @@ nation-MEX = Mexico
     .about = Farms can be built on shallow lakes, and lake farms produce 15% more Food.
 nation-JPN = Japan
     .about = Infantry attack 10% faster. Autonomous units cost 15% less.
+nation-TUN = Tunisia
+    .about = Mercenaries cost 25% less.
+nation-NER = Niger
+    .about = Caravans are escorted, so raiders get nothing. Nuclear Plants cost 25% less.

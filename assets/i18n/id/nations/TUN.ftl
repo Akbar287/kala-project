@@ -1,0 +1,26 @@
+# Isi bangsa TUN: item khas. .about tampil di laga, .story di Pustaka.
+tun_gajah_kartago = Gajah Perang Kartago
+    .about = Kavaleri besar dengan HP 40% lebih tebal. Jalannya lebih lambat dari kuda.
+    .native = Gajah Perang Kartago
+    .meaning = gajah Afrika Utara di pasukan Kartago
+    .say = ga-jah pe-rang kar-ta-go
+    .story = Kartago memakai gajah Afrika Utara, yang kini sudah punah. Tinggi bahunya hanya sekitar 2 sampai 2,5 meter, lebih kecil daripada gajah India. Gajah dipakai untuk mengacaukan barisan dan menakuti kuda musuh.
+tun_hannibal = Hannibal Barca
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = ḥnbʿl
+    .meaning = kira-kira "Baal bermurah hati"
+    .say = han-ni-bal bar-ka
+    .story = Hannibal (247 – sekitar 183 SM) adalah panglima Kartago dalam perang melawan Roma. Pada 218 SM ia membawa pasukan dan gajah melintasi Pegunungan Alpen, lalu menang besar di Cannae. Setelah kalah di Zama pada 202 SM, ia terpilih menjadi pejabat tinggi dan membenahi keuangan Kartago.
+tun_cothon = Cothon Kartago
+    .about = Landmark. Memperbesar kekuatan utama Tunisia 25% dan memperluas wilayahmu.
+    .native = Cothon
+    .meaning = pelabuhan buatan; asal katanya diperdebatkan
+    .say = ko-ton
+    .story = Cothon adalah pelabuhan perang Kartago yang digali manusia. Bentuknya bundar, dengan pulau bundar di tengah tempat laksamana mengawasi kapal. Penulis kuno Appianos menyebut ada tempat untuk 220 kapal, tetapi taksiran arkeologi lebih kecil, sekitar 160 sampai 170 galangan.
+tun_chechia = Topi Chechia
+    .about = Objek khas ekonomi. Memberi Kekayaan setara dua pekerja.
+    .native = شاشية
+    .meaning = topi wol merah
+    .say = sye-syi-a
+    .story = Chechia adalah topi wol merah yang lembut dari Tunisia. Rajutan wol putih direndam dan dipukul sampai menyusut, lalu disikat, dicelup merah, dan dibentuk. Sejak akhir abad ke-17, para pembuatnya punya pasar sendiri di kota tua Tunis.
+heritage-TUN = Topi serupa juga dipakai di Libya dan Maroko, dengan warna dan bentuk lain. Asal-usulnya masih diperdebatkan.

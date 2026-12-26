@@ -15,3 +15,7 @@ nation-MEX = Meksiko
     .about = Ladang bisa dibangun di atas danau dangkal, dan ladang danau menghasilkan 15% lebih banyak Pangan.
 nation-JPN = Jepang
     .about = Infanteri menyerang 10% lebih cepat. Unit otonom 15% lebih murah.
+nation-TUN = Tunisia
+    .about = Tentara bayaran 25% lebih murah.
+nation-NER = Niger
+    .about = Karavan dikawal, jadi perampoknya tidak mendapat apa-apa. Pembangkit Nuklir 25% lebih murah.

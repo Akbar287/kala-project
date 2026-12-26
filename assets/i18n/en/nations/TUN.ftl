@@ -1,0 +1,26 @@
+# Contents of nation TUN: unique items. .about shows during a match, .story in the Library.
+tun_gajah_kartago = Carthaginian War Elephant
+    .about = Big cavalry with 40% more HP. It moves more slowly than horses.
+    .native = Carthaginian War Elephant
+    .meaning = North African elephant in the army of Carthage
+    .say = kar-thuh-JIN-ee-un war elephant
+    .story = Carthage used North African elephants, which are now extinct. They stood only about 2 to 2.5 metres at the shoulder, smaller than Indian elephants. They were used to break up enemy lines and frighten horses.
+tun_hannibal = Hannibal Barca
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = ḥnbʿl
+    .meaning = roughly "Baal has been gracious"
+    .say = HAN-ih-bul BAR-kuh
+    .story = Hannibal (247 – c. 183 BCE) was a Carthaginian general who fought Rome. In 218 BCE he led an army with elephants over the Alps, and later won a great victory at Cannae. After losing at Zama in 202 BCE, he was elected a chief magistrate and reformed the finances of Carthage.
+tun_cothon = Cothon of Carthage
+    .about = Landmark. Makes Tunisia’s main strength 25% greater and extends your territory.
+    .native = Cothon
+    .meaning = artificial harbour; the origin of the word is debated
+    .say = KOH-thon
+    .story = The Cothon was the war harbour of Carthage, dug by human hands. It was round, with a round island in the middle where the admiral watched over the ships. The ancient writer Appian said it had room for 220 ships, but archaeologists estimate fewer, about 160 to 170 sheds.
+tun_chechia = Chechia Cap
+    .about = Economic heirloom. Gives as much Wealth as two workers.
+    .native = شاشية
+    .meaning = red wool cap
+    .say = SHEH-shee-ah
+    .story = The chechia is a soft red wool cap from Tunisia. A white knitted cap is soaked and beaten until it shrinks, then brushed, dyed red and shaped. Since the late 1600s, its makers have had their own market in the old city of Tunis.
+heritage-TUN = Similar caps are worn in Libya and Morocco, in other colours and shapes. Where they first came from is still debated.
