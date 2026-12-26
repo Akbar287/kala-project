@@ -566,4 +566,13 @@
         (form: Box, at: (0.52, 0.42, 0.08), size: (0.05, 0.3, 0.03), turn: (0.0, 0.0, -30.0), paint: "leaf-dark"),
         (form: Ball, at: (0.6, 0.38, 0.08), size: (0.2, 0.1, 0.06), sides: 6, paint: "leaf"),
     ]),
+    (id: "ability-sabotage", shapes: [
+        (form: Round, at: (0.0, 0.24, 0.0), size: (0.86, 0.14, 0.86), turn: (90.0, 0.0, 0.0), sides: 12, paint: "iron"),
+        (form: Round, at: (0.0, 0.24, 0.08), size: (0.42, 0.06, 0.42), turn: (90.0, 0.0, 0.0), sides: 12, paint: "black"),
+        (form: Box, at: (0.0, 0.62, 0.0), size: (0.2, 0.2, 0.12), paint: "iron"),
+        (form: Box, at: (0.0, -0.26, 0.0), size: (0.2, 0.2, 0.12), paint: "iron"),
+        (form: Box, at: (0.46, 0.18, 0.0), size: (0.2, 0.2, 0.12), paint: "iron"),
+        (form: Box, at: (-0.46, 0.18, 0.0), size: (0.2, 0.2, 0.12), paint: "iron"),
+        (form: Box, at: (0.0, -0.14, 0.22), size: (0.16, 1.24, 0.1), turn: (0.0, 0.0, -42.0), paint: "red"),
+    ]),
 ]

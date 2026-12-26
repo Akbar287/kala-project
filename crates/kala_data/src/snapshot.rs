@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 const MAGIC: [u8; 4] = *b"KALA";
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 const HEADER_WORDS: usize = 11;
 const UNIT_WORDS: usize = 5;
 const BUILDING_WORDS: usize = 4;
@@ -115,6 +115,8 @@ pub struct BuildingView {
     pub founder: u8,
     /// Objek khas pemiliknya yang berdiri di sini, satu bit per objek (`BGS-9`).
     pub heirlooms: u8,
+    /// Memakai bentuk umum, walaupun bangsa pendirinya punya bentuk khas.
+    pub plain: bool,
 }
 
 /// Menulis snapshot ke buffer yang dipakai ulang. Semua kata 4 byte little-endian.
@@ -153,7 +155,7 @@ impl<'a> SnapshotWriter<'a> {
             building.id.to_le_bytes(),
             [building.x, building.y, building.kind, building.owner],
             [building.built, building.hp, building.capture, building.age],
-            [building.founder, building.heirlooms, 0, 0],
+            [building.founder, building.heirlooms, building.plain.into(), 0],
         ]);
         self.header.buildings += 1;
     }
@@ -261,6 +263,7 @@ impl Snapshot {
                 age: state[3],
                 founder: roots[0],
                 heirlooms: roots[1],
+                plain: roots[2] != 0,
             },
         ));
         self.events.clear();

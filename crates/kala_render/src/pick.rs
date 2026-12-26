@@ -25,9 +25,8 @@ impl Scene {
     fn building_at(&self, camera: &Camera, x: f32, y: f32) -> Option<&BuildingView> {
         self.snapshot().buildings.iter().find(|building| {
             let size = self.looks().buildings[usize::from(building.kind)].size;
-            let Some((_, height)) = self.looks().building(building.founder, building.kind, building.age) else {
-                return false;
-            };
+            let dress = self.looks().building(building.founder, building.kind, building.age, building.plain);
+            let Some((_, height)) = dress else { return false };
             let (left, top) = (f32::from(building.x), f32::from(building.y));
             // Dinding menutupi petak di belakangnya, jadi beberapa ketinggian ikut diperiksa.
             [0.0, 0.35, 0.7].into_iter().any(|part| {

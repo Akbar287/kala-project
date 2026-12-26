@@ -161,6 +161,7 @@ pick-holder-none = Nobody is collecting this. Send a Merchant here.
 pick-route = Trade income: { $value } { $item } per minute
 pick-several = { $count } units
 pick-rank = Veteran { $rank }
+pick-halted = Halted by sabotage: { $seconds } seconds left
 pick-weary = Out of supply: { $count } of { $total } units are weakening. Bring a supply wagon or go home.
 pick-waiting = Waiting for room
 pick-cancel = Cancel { $item }
@@ -266,6 +267,7 @@ mode-blocked = You cannot build here. { $reason }
 mode-attack = Choose where to attack.
 mode-drop = Choose where to land. Up to 40 tiles from the base, and it must be in sight.
 mode-cast = Choose where to use { $item }.
+mode-sabotage = Choose an enemy building to halt. Your unit has to reach it first.
 mode-rally = Choose a rally point for new units.
 
 # Why a site is refused
@@ -299,6 +301,9 @@ alert-rival-joined = A neutral town joined player { $player }
 alert-found = Ruins searched: { $amount } { $item }
 alert-found-chart = Ruins searched: a map of the area
 alert-hired = Mercenary arrived: { $item }
+alert-halted = Sabotaged: { $item } has stopped for now
+alert-halted-rival = Sabotage succeeded: enemy { $item } has stopped for now
+alert-raided = Caravan goods seized: { $amount } Wealth
 alert-unsettled = It cannot be set up there. Choose another place for your cart.
 alert-hero-fell = { $item } has fallen and returns to the Town Hall in 2 minutes
 alert-hero-back = { $item } is back at the Town Hall

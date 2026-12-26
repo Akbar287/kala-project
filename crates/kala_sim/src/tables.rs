@@ -74,6 +74,8 @@ pub(crate) struct Kind {
     pub hero: bool,
     /// Punya sifat yang terasa oleh unit atau bangunan di sekitarnya.
     pub aura: bool,
+    /// Tokoh, atau unit yang mempercepat pekerjaan di sekitarnya.
+    pub helps: bool,
 }
 
 /// Satu kekuatan bangsa di laga ini.
@@ -170,6 +172,7 @@ impl Tables {
                 value: cost.total().max(data.rules.worker_cost_base),
                 hero: unit.is_hero(),
                 aura: unit.traits.iter().any(|boon| boon.reach > 0),
+                helps: unit.is_hero() || unit.traits.iter().any(|boon| matches!(boon.effect, Effect::Time { .. })),
             }
         });
         let kinds = kinds.collect();
@@ -179,7 +182,8 @@ impl Tables {
             .map(|nation| {
                 let powers = nation.powers(&data.rules.heirlooms);
                 powers
-                    .map(|(boon, main, age)| Power { boon: boon.clone(), main, age, local: !boon.when.is_national() })
+                    .into_iter()
+                    .map(|(boon, main, age)| Power { local: !boon.when.is_national(), boon, main, age })
                     .collect()
             })
             .collect();

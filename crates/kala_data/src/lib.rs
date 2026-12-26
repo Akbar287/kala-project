@@ -22,12 +22,13 @@ pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Poli
 pub use data::{
     Ability, AgeDef, Airdrop, AttritionRules, Beside, Boon, BotLevel, BuildingAttack, BuildingDef, BuildingKind,
     Category, CityBoost, Cluster, Code, Cost, Cover, DataError, Deposit, DepositDef, Edge, Effect, FieldBoost, Find,
-    FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules,
-    Hold, Item, Kin, KitDef, Knack, LandUse, LandmarkDef, LandmarkRules, LateStart, Level, Lineup, MAX_POWERS, MapKind,
-    MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard, NationDef, NativeBuilding,
-    NativeRules, NativeUnit, Neutral, Order, PactRules, PolicyRules, REFERENCE_YEAR, RailRules, Region, Relief,
-    Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite, ScoreRules, Sort, Source, Stat, Status, Style,
-    TechDef, Terrain, TerrainDef, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
+    Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules,
+    HireRules, Hold, Item, Kin, KitDef, Knack, LandUse, LandmarkDef, LandmarkRules, LateStart, Level, Lineup,
+    MAX_POWERS, MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard, NationDef,
+    NativeBuilding, NativeRules, NativeUnit, Neutral, Order, PactRules, PolicyRules, REFERENCE_YEAR, RailRules, Region,
+    Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite, ScoreRules, Sort, Source, Spring, Stat,
+    Status, Style, TechDef, Terrain, TerrainDef, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats,
+    What, When, Who,
 };
 pub use json::{JsonError, to_json};
 pub use library::{LibraryItem, NationPage};

@@ -4,7 +4,7 @@ use crate::avoid::length;
 use crate::buildings::JobKind;
 use crate::hash::Hasher;
 use crate::world::{Event, World};
-use kala_data::{Ability, BuildingKind, Effect, EntityId, RoleDef, TICKS_PER_SECOND, TILE, UnitDef, What, When};
+use kala_data::{Ability, BuildingKind, Effect, EntityId, Order, RoleDef, TICKS_PER_SECOND, TILE, UnitDef, What, When};
 use serde::{Deserialize, Serialize};
 
 /// Tokoh yang gugur dan menunggu kembali.
@@ -106,16 +106,18 @@ impl World {
         self.refresh_patrons();
     }
 
-    /// Pengaruh cendekia, pembangun, dan diplomat. Yang sejenis tidak bertumpuk.
+    /// Pengaruh cendekia, pembangun, diplomat, dan unit lain yang membantu pekerjaan di sekitarnya. Yang
+    /// sejenis tidak bertumpuk.
     fn refresh_patrons(&mut self) {
         for player in &mut self.players {
             (player.lore, player.sway_up) = (0, 0);
         }
         for row in 0..self.buildings.len() {
-            (self.buildings.aid[row], self.buildings.guild[row]) = (0, 0);
+            (self.buildings.aid[row], self.buildings.guild[row], self.buildings.hustle[row]) = (0, 0, 0);
         }
         for hero in 0..self.units.len() {
-            if !self.units.alive[hero] || self.units.hp[hero] <= 0 || self.hero_def(hero).is_none() {
+            let helps = self.tables.kinds[usize::from(self.units.kind[hero])].helps;
+            if !self.units.alive[hero] || self.units.hp[hero] <= 0 || !helps {
                 continue;
             }
             let (owner, here) = (self.units.owner[hero], (self.units.x[hero], self.units.y[hero]));
@@ -140,6 +142,16 @@ impl World {
                             if near {
                                 self.buildings.aid[site] = self.buildings.aid[site].max(percent);
                             }
+                        }
+                    }
+                    // Pekerja di dalam mempercepat yang sedang dibuat di sana.
+                    Effect::Time { of, percent } if boon.reach == 0 => {
+                        let host = self.buildings.row(EntityId(self.units.inside[hero]));
+                        let job = host.and_then(|host| self.building_queues[host].first().map(|job| (host, job.what)));
+                        if let Some((host, JobKind::Train(kind))) = job
+                            && of.covers(&Order::Unit(&self.tables.data.units[usize::from(kind)]))
+                        {
+                            self.buildings.hustle[host] = self.buildings.hustle[host].max(-*percent as i16);
                         }
                     }
                     Effect::Influence { percent } => state.sway_up = state.sway_up.max(*percent as i16),
@@ -267,9 +279,10 @@ impl World {
         self.truces.iter().any(|zone| zone.until > self.tick && zone.covers(at))
     }
 
-    /// Cendekia belajar di dalam bangunan yang disebut sifatnya, walaupun bangunan itu tidak punya garnisun.
+    /// Cendekia belajar dan pekerja pabrik bekerja di dalam bangunan yang disebut sifatnya, walaupun
+    /// bangunan itu tidak punya garnisun.
     pub(crate) fn studies_in(&self, row: usize, into: EntityId) -> bool {
-        let Some(def) = self.hero_def(row) else { return false };
+        let def = &self.tables.data.units[usize::from(self.units.kind[row])];
         let site = self.buildings.row(into).filter(|site| self.buildings.done[*site] && self.buildings.hp[*site] > 0);
         site.is_some_and(|site| {
             let kind = self.buildings.kind[site];
@@ -281,6 +294,11 @@ impl World {
     /// Tokoh yang sedang berada di dalam bangunan ini.
     pub(crate) fn hero_inside(&self, building: EntityId) -> Option<usize> {
         self.units.rows().find(|row| self.units.inside[*row] == building.0 && self.hero_def(*row).is_some())
+    }
+
+    /// Sudah ada yang bekerja di dalam. Satu cukup, karena pengaruhnya tidak bertumpuk.
+    pub(crate) fn is_occupied(&self, building: EntityId) -> bool {
+        self.units.rows().any(|row| self.units.inside[row] == building.0 && self.studies_in(row, building))
     }
 
     // Ibu kota dan landmark.

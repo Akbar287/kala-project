@@ -10,8 +10,8 @@ mod unit;
 
 pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Order, Route, RuleId, Sort, Stat, What, When, Who};
 pub use building::{
-    Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, LandUse, Menu, Satellite,
-    Source,
+    Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, Flood, LandUse, Menu,
+    Satellite, Source, Spring,
 };
 pub use map::{Cluster, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use nation::{

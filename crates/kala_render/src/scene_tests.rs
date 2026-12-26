@@ -264,7 +264,7 @@ fn zmn_3_buildings_look_like_their_owners_age() {
 fn eko_22_rails_turn_towards_their_neighbours() {
     let mut stage = Stage::new();
     let rail = |id, x, y| building(id, BuildingKind::Rail, x, y, 7);
-    let (model, _) = stage.scene.looks.building(0, BuildingKind::Rail as u8, 7).expect("ada rupanya");
+    let (model, _) = stage.scene.looks.building(0, BuildingKind::Rail as u8, 7, false).expect("ada rupanya");
     let mut yaws = |list: &[BuildingView]| {
         stage.send(0.0, &[], list, &[]);
         stage.draw(0.0, 0.016);

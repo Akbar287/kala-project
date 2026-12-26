@@ -246,7 +246,7 @@ impl World {
                 }
                 continue;
             }
-            let guest = self.studies_in(row, into) && self.hero_inside(into).is_none();
+            let guest = self.studies_in(row, into) && !self.is_occupied(into);
             if guest || self.perches(row, into) || self.has_room(into, self.room_for(row)) {
                 self.unit_queues[row].clear();
                 self.units.idle(row);

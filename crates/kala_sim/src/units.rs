@@ -34,6 +34,8 @@ pub(crate) enum Task {
     Collect,
     /// Membawa bangunan ke petak `site`, lalu memasangnya di sana.
     Settle,
+    /// Menyusup ke `site` untuk melumpuhkannya.
+    Sabotage,
 }
 
 impl Word for Task {

@@ -4,7 +4,7 @@ use crate::avoid::length;
 use crate::boons::Moment;
 use crate::buildings::{Job, JobKind};
 use crate::heroes::overtime;
-use crate::tables::{Kind, hastens};
+use crate::tables::{Kind, duration, hastens};
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{BuildingDef, BuildingKind, Cost, EntityId, Order, TICKS_PER_SECOND, TILE, UnitClass, UnitDef, When};
@@ -210,7 +210,10 @@ impl World {
             return 1;
         }
         let seconds = self.tables.kinds[usize::from(kind)].train_seconds;
-        self.drilled(row, self.lead_time(row, seconds, &Order::Unit(def)))
+        self.drilled(
+            row,
+            duration(seconds, self.site_total(row, hastens(&Order::Unit(def))) + self.head_start(row, def)),
+        )
     }
 
     pub(crate) fn order_research(&mut self, player: u8, building: EntityId, tech: u8) {
@@ -254,7 +257,8 @@ impl World {
             let state = &self.players[usize::from(player)];
             let (mut built, mut razed) = (state.built, state.razed);
             // Kesempatan yang hanya datang sekali kembali kalau tapaknya batal.
-            if self.used(row, &When::First) {
+            let nation = self.origin_of(row);
+            if self.used(row, &When::First) || self.tables.data.is_single(nation, kind, state.age) {
                 built &= !(1 << kind as u32);
             }
             if self.used(row, &When::Rebuilt) {
@@ -284,7 +288,7 @@ impl World {
             if self.crew[row] > 0 {
                 self.build_or_repair(row);
             }
-            if !self.buildings.done[row] || self.buildings.hp[row] <= 0 {
+            if !self.buildings.done[row] || self.buildings.hp[row] <= 0 || self.is_halted(row) {
                 continue;
             }
             let Some(job) = self.building_queues[row].first().copied() else { continue };
@@ -294,6 +298,9 @@ impl World {
             let lore = self.players[usize::from(self.buildings.owner[row])].lore;
             if lore > 0 && job.what.is_research() {
                 gain += overtime(self.tick, lore.into());
+            }
+            if self.buildings.hustle[row] > 0 {
+                gain += overtime(self.tick, self.buildings.hustle[row].into());
             }
             self.buildings.progress[row] = (self.buildings.progress[row] + gain).min(job.ticks);
             if self.buildings.progress[row] >= job.ticks && self.finish_job(row, job.what) {
@@ -342,7 +349,7 @@ impl World {
             if !self.units.alive[unit] || self.units.task[unit] != Task::Work || self.units.site[unit] != id {
                 continue;
             }
-            if room > 0 && self.unit_queues[unit].is_empty() {
+            if room > 0 && self.unit_queues[unit].is_empty() && self.stays(unit) {
                 room -= 1;
             } else {
                 self.next_step(unit);
@@ -594,6 +601,9 @@ impl World {
     fn treat_patients(&mut self) {
         for site in 0..self.buildings.len() {
             if !self.buildings.alive[site] || !self.buildings.done[site] || self.buildings.hp[site] <= 0 {
+                continue;
+            }
+            if self.is_halted(site) {
                 continue;
             }
             let Some(heal) = self.def_of(site).heal else { continue };

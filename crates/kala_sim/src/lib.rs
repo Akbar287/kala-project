@@ -20,6 +20,7 @@ mod heroes;
 mod lane;
 mod map;
 mod movement;
+mod natives;
 mod neutral;
 mod orders;
 mod panel;

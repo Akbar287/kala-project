@@ -101,6 +101,7 @@ impl World {
             },
             founder: buildings.founder[row],
             heirlooms: self.heirlooms_at(row),
+            plain: buildings.plain[row],
         }
     }
 
@@ -128,12 +129,12 @@ impl World {
                     u32::from_le_bytes([kind, self.shown(owner), face.0.cast_unsigned(), face.1.cast_unsigned()]);
                 [event::FELL.into(), word(at.0), word(at.1), look, 0]
             }
-            Event::Collapse { at, kind, owner, founder, age } if visible(at) => [
+            Event::Collapse { at, kind, owner, founder, age, plain } if visible(at) => [
                 event::COLLAPSE.into(),
                 word(at.0),
                 word(at.1),
                 two(kind as u8, self.shown(owner)) | (u32::from(founder) << 16),
-                age.into(),
+                two(age, plain.into()),
             ],
             Event::Dropped { unit } if self.shape(unit.0).is_some_and(|shape| visible((shape.x, shape.y))) => {
                 [event::DROPPED.into(), unit.0, 0, 0, 0]

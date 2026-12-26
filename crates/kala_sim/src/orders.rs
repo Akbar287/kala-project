@@ -104,6 +104,10 @@ impl World {
             Command::Pact { with, pact } => self.order_pact(player, with, pact),
             Command::Tribute { to, resource, amount } => self.order_tribute(player, to, resource, amount),
             Command::Hire { camp, class } => self.order_hire(player, camp, class),
+            Command::Sabotage { units, target, queued } => {
+                let rows = self.own_rows(player, units);
+                self.order_sabotage(player, &rows, target, queued);
+            }
         }
     }
 
@@ -194,6 +198,7 @@ impl World {
             Task::Trade => self.unload_goods(row),
             Task::Land => self.come_ashore(row),
             Task::Settle => self.pitch_camp(row),
+            Task::Sabotage => self.halt_site(row),
             Task::Idle => {
                 let home = (self.units.home_x[row], self.units.home_y[row]);
                 self.units.idle(row);
@@ -323,7 +328,7 @@ impl World {
 
     fn order_build(&mut self, player: u8, units: Vec<EntityId>, kind: BuildingKind, (x, y): (i32, i32), queued: bool) {
         let mut rows = self.own_rows(player, units);
-        rows.retain(|row| self.is_worker(*row));
+        rows.retain(|row| self.can_raise(*row, kind));
         let cost = self.building_cost_at(player, kind, Some((x, y)));
         let fits = self.order_fits(player, kind, Some((x, y)), false);
         if rows.is_empty() || !self.can_place(player, kind, x, y) || !self.players[usize::from(player)].can_pay(&cost) {
@@ -361,7 +366,7 @@ impl World {
         let mut staff = self.staff(building.0);
         for &row in rows {
             let already = self.units.task[row] == Task::Work && self.units.site[row] == building.0;
-            if !self.is_worker(row) || (already && !queued) || staff >= room {
+            if !self.can_serve(row, site) || (already && !queued) || staff >= room {
                 continue;
             }
             let cell = match self.nearest_spot(row, &spots) {

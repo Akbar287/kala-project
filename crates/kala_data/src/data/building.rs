@@ -68,6 +68,7 @@ building_kinds! {
     Ruins => "ruins",
     Camp => "mercenary-camp",
     Landmark => "landmark",
+    Encampment => "encampment",
 }
 
 impl BuildingKind {
@@ -75,6 +76,12 @@ impl BuildingKind {
     #[must_use]
     pub const fn is_wild(self) -> bool {
         matches!(self, Self::RareGood | Self::Ruins | Self::Camp)
+    }
+
+    /// Rupanya tidak ikut berganti zaman: tempat di alam bebas, landmark, dan kamp pasukan zaman lama.
+    #[must_use]
+    pub const fn is_timeless(self) -> bool {
+        self.is_wild() || matches!(self, Self::Landmark | Self::Encampment)
     }
 
     /// Bukan bangunan militer, menurut "Istilah di kolom kekuatan" di Lampiran B.
@@ -150,11 +157,63 @@ pub struct Satellite {
 }
 
 /// Bonus hasil untuk lahan di sekitar, misalnya Waduk.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct FieldBoost {
     pub land: LandUse,
     pub radius: i32,
     pub percent: i32,
+    #[serde(default)]
+    pub wide: Option<Spring>,
+    #[serde(default)]
+    pub flood: Option<Flood>,
+}
+
+/// Jangkauan yang lebih jauh kalau salah satu medan ini ada dalam sekian petak, misalnya akuaduk yang
+/// tersambung ke mata air gunung.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spring {
+    pub terrain: Vec<Terrain>,
+    pub tiles: i32,
+    pub radius: i32,
+}
+
+/// Luapan sungai yang datang berkala. Hanya lahan yang dekat dengan medan ini yang merasakannya.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Flood {
+    pub terrain: Vec<Terrain>,
+    pub tiles: i32,
+    /// Tambahan hasil selama luapan.
+    pub percent: i32,
+    /// Jarak antara dua luapan dan lamanya, detik.
+    pub every: i32,
+    pub lasts: i32,
+}
+
+impl FieldBoost {
+    /// Jangkauan terjauhnya, petak.
+    #[must_use]
+    pub fn farthest(&self) -> i32 {
+        self.wide.as_ref().map_or(self.radius, |wide| wide.radius.max(self.radius))
+    }
+
+    pub(crate) fn validate(&self, name: &str) -> Result<(), DataError> {
+        in_range(name, "boost", self.percent, 0, 200)?;
+        in_range(name, "boost.radius", self.radius, 1, 30)?;
+        if let Some(wide) = &self.wide {
+            in_range(name, "boost.wide.tiles", wide.tiles, 0, 20)?;
+            in_range(name, "boost.wide.radius", wide.radius, self.radius, 30)?;
+        }
+        if let Some(flood) = &self.flood {
+            in_range(name, "boost.flood.tiles", flood.tiles, 0, 20)?;
+            in_range(name, "boost.flood.percent", flood.percent, 1, 400)?;
+            in_range(name, "boost.flood.every", flood.every, 10, 1_200)?;
+            in_range(name, "boost.flood.lasts", flood.lasts, 1, flood.every)?;
+        }
+        Ok(())
+    }
 }
 
 /// Tambahan hasil untuk semua bangunan di kota yang sama, misalnya Pabrik. Tidak bertumpuk.
@@ -336,6 +395,7 @@ impl BuildingDef {
         if let Some(boost) = &self.city_boost {
             in_range(name, "city_boost", boost.percent, 1, 100)?;
         }
+        self.boost.as_ref().map_or(Ok(()), |boost| boost.validate(name))?;
         if let Some(beside) = &self.beside {
             in_range(name, "beside", beside.radius, 1, 10)?;
             in_range(name, "waters", beside.waters, 0, 10_000)?;

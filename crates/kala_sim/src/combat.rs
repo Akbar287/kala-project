@@ -86,6 +86,7 @@ impl World {
                 | Task::Fish
                 | Task::Land
                 | Task::Settle
+                | Task::Sabotage
                 | Task::Trade
                 | Task::Collect => false,
             };
@@ -354,6 +355,7 @@ impl World {
         self.dying.push(row as u32);
         if let Some(by) = by {
             self.reward(by, self.tables.kinds[kind].value);
+            self.drop_goods(row, by);
         }
     }
 
@@ -413,7 +415,8 @@ impl World {
             let kind = self.buildings.kind[row];
             let Some(attack) = self.tables.building(kind).attack else { continue };
             self.buildings.cooldown[row] = self.buildings.cooldown[row].saturating_sub(1);
-            if self.buildings.cooldown[row] > 0 || !self.buildings.done[row] || self.buildings.hp[row] <= 0 {
+            let idle = !self.buildings.done[row] || self.buildings.hp[row] <= 0 || self.is_halted(row);
+            if self.buildings.cooldown[row] > 0 || idle {
                 continue;
             }
             let Some(shape) = self.buildings.shape(self.buildings.id(row)) else { continue };

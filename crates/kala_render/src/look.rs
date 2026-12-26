@@ -48,6 +48,8 @@ pub(crate) struct BuildingLook {
 struct Culture {
     /// Bangunan yang tidak memakai rupa umum: jenis dan zaman, lalu modelnya. Terurut.
     buildings: Vec<((u8, u8), Dress)>,
+    /// Rupa kedua dan seterusnya, untuk bentuk khas yang hanya milik yang pertama didirikan.
+    plain: Vec<((u8, u8), Option<Dress>)>,
     flag: Option<usize>,
     /// Objek khas, menurut urutannya di data.
     heirlooms: Vec<usize>,
@@ -116,7 +118,7 @@ impl Culture {
         let def = data.nations.get(usize::from(nation))?;
         let kit = art.kits.iter().find(|kit| kit.id == def.kit)?;
         let find = |id: String| art.model(&id).map(|model| (model, size(art.models[model].height)));
-        let mut buildings = Vec::new();
+        let (mut buildings, mut plain) = (Vec::new(), Vec::new());
         for (kind, age) in BuildingKind::ALL.iter().flat_map(|kind| (1..=GameData::AGES).map(move |age| (*kind, age))) {
             let style = style_at(&kit.styles, age);
             let own = data.own_building(nation, kind, age).and_then(|id| {
@@ -125,11 +127,15 @@ impl Culture {
                 older.chain(0..kit.styles.len()).find_map(|style| find(styled_model(id, style)))
             });
             // Yang tidak ada di kit berarti sama dengan rupa umumnya.
-            let dress = own.or_else(|| find(format!("{}/{}", kit.id, building_model(kind, style?))));
-            buildings.extend(dress.map(|dress| ((kind as u8, age), dress)));
+            let common = style.and_then(|style| find(format!("{}/{}", kit.id, building_model(kind, style))));
+            if own.is_some() && data.is_single(Some(nation), kind, age) {
+                plain.push(((kind as u8, age), common));
+            }
+            buildings.extend(own.or(common).map(|dress| ((kind as u8, age), dress)));
         }
         Some(Self {
             buildings,
+            plain,
             flag: Some(art.model(&format!("flag-{}", def.code))?),
             heirlooms: def.goods.iter().map(|good| art.model(&good.id)).collect::<Option<_>>()?,
         })
@@ -231,13 +237,17 @@ impl Looks {
         self.units.get(usize::from(kind))?.as_ref()
     }
 
-    /// Rupa bangunan ini di zaman tertentu, menurut bangsa pemain yang mendirikannya (`BGS-17`).
-    pub(crate) fn building(&self, founder: u8, kind: u8, age: u8) -> Option<Dress> {
+    /// Rupa bangunan ini di zaman tertentu, menurut bangsa pemain yang mendirikannya (`BGS-17`). `plain`
+    /// kalau bentuk khasnya sudah dipakai bangunan lain.
+    pub(crate) fn building(&self, founder: u8, kind: u8, age: u8, plain: bool) -> Option<Dress> {
         let look = self.buildings.get(usize::from(kind))?;
         if look.by_good {
             return look.styles.get(usize::from(age)).copied();
         }
         let own = self.cultures.get(usize::from(founder)).and_then(|culture| {
+            if let Some((_, common)) = culture.plain.iter().find(|(key, _)| plain && *key == (kind, age)) {
+                return *common;
+            }
             let at = culture.buildings.binary_search_by_key(&(kind, age), |(key, _)| *key).ok()?;
             Some(culture.buildings[at].1)
         });
@@ -260,7 +270,8 @@ impl Looks {
         let general = self.buildings.iter().flat_map(|look| &look.styles).map(|(model, _)| *model);
         let own = self.cultures.iter().flat_map(|culture| {
             let buildings = culture.buildings.iter().map(|(_, (model, _))| *model);
-            buildings.chain(culture.flag).chain(culture.heirlooms.iter().copied())
+            let plain = culture.plain.iter().filter_map(|(_, dress)| dress.map(|(model, _)| model));
+            buildings.chain(plain).chain(culture.flag).chain(culture.heirlooms.iter().copied())
         });
         general.chain(own)
     }

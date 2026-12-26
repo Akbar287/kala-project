@@ -158,6 +158,7 @@ pick-holder-none = Belum ada yang mengumpulkan. Kirim Pedagang ke sini.
 pick-route = Hasil dagang: { $value } { $item } per menit
 pick-several = { $count } unit
 pick-rank = Veteran { $rank }
+pick-halted = Lumpuh karena sabotase: { $seconds } detik lagi
 pick-weary = Kehabisan suplai: { $count } dari { $total } unit melemah. Bawa Gerobak Suplai atau pulang.
 pick-waiting = Menunggu tempat
 pick-cancel = Batalkan { $item }
@@ -264,6 +265,7 @@ mode-attack = Pilih tujuan serangan.
 mode-rally = Pilih titik kumpul untuk unit baru.
 mode-drop = Pilih tempat mendarat. Paling jauh 40 petak dari pangkalan, dan harus sedang terlihat.
 mode-cast = Pilih tempat untuk { $item }.
+mode-sabotage = Pilih bangunan lawan yang mau dihentikan. Unitmu harus sampai di sana dulu.
 
 # Alasan sebuah tempat ditolak
 site-unavailable = Bangunan ini belum terbuka.
@@ -296,6 +298,9 @@ alert-rival-joined = Sebuah kota netral bergabung dengan pemain { $player }
 alert-found = Reruntuhan digeledah: { $amount } { $item }
 alert-found-chart = Reruntuhan digeledah: peta daerah sekitar
 alert-hired = Tentara bayaran datang: { $item }
+alert-halted = Disabotase: { $item } berhenti sementara
+alert-halted-rival = Sabotase berhasil: { $item } lawan berhenti sementara
+alert-raided = Muatan karavan dirampas: { $amount } Kekayaan
 alert-unsettled = Tidak bisa dipasang di sana. Pilih tempat lain untuk gerobakmu.
 alert-hero-fell = { $item } gugur, dan kembali di Balai Kota dalam 2 menit
 alert-hero-back = { $item } kembali di Balai Kota

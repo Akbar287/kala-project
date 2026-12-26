@@ -151,6 +151,8 @@ pub struct TradeRules {
     pub foreign_percent: i32,
     /// Lama bongkar muat di tiap ujung.
     pub load_seconds: i32,
+    /// Pengangkut barang yang dijatuhkan memberi penyerangnya hasil rute selama ini, detik.
+    pub spoils_seconds: i32,
 }
 
 /// Perjanjian dan upeti (`EKO-13`).
@@ -449,6 +451,7 @@ impl Rules {
             ("trade.max_tiles", self.trade.max_tiles, 1, 400),
             ("trade.foreign_percent", self.trade.foreign_percent, 0, 200),
             ("trade.load_seconds", self.trade.load_seconds, 0, 60),
+            ("trade.spoils_seconds", self.trade.spoils_seconds, 0, 600),
             ("pacts.age", self.pacts.age.into(), 1, 10),
             ("pacts.alliance_age", self.pacts.alliance_age.into(), self.pacts.age.into(), 10),
             ("pacts.offer_seconds", self.pacts.offer_seconds, 1, 600),

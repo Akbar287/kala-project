@@ -42,6 +42,20 @@ pub enum Event {
         owner: u8,
         founder: u8,
         age: u8,
+        plain: bool,
+    },
+    /// Bangunan `owner` dilumpuhkan unit `by` (`BGS-6`).
+    Halted {
+        by: u8,
+        owner: u8,
+        kind: BuildingKind,
+        at: (i32, i32),
+    },
+    /// Pemain ini merampas muatan pengangkut barang (`EKO-10`).
+    Raided {
+        player: u8,
+        amount: i32,
+        at: (i32, i32),
     },
     /// Isi petak ini habis.
     Ground {
@@ -443,6 +457,7 @@ impl World {
         self.run_production();
         if every_second {
             self.refit_units();
+            self.run_errands();
         }
         self.update_fog();
         self.grid.rebuild(&self.units, self.map.size());

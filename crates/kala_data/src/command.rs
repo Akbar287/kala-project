@@ -279,6 +279,12 @@ pub enum Command {
         x: u16,
         y: u16,
     },
+    /// Melumpuhkan satu bangunan lawan untuk sementara (`BGS-6`).
+    Sabotage {
+        units: Vec<EntityId>,
+        target: EntityId,
+        queued: bool,
+    },
 }
 
 impl Command {

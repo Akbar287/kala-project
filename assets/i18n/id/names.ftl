@@ -357,6 +357,8 @@ tech-shipping-containers = Peti Kemas
 
 building-landmark = Landmark
     .about = Bangunan terbesar sebuah bangsa. Hanya satu per pemain, dan tidak bisa dihancurkan, hanya direbut bersama kotanya.
+building-encampment = Kamp Legiun
+    .about = Didirikan legiun, juga di luar wilayah sendiri. Memberi suplai dalam 8 petak dan merawat pasukan dalam 6 petak.
 
 kit-nusantara = Asia Tenggara Kepulauan
 kit-mekong = Asia Tenggara Daratan
@@ -426,6 +428,8 @@ ability-restore = Pemulihan
     .about = Memulihkan 25% HP bangunan dalam 6 petak.
 ability-truce = Gencatan Senjata
     .about = Pertempuran dalam 8 petak berhenti selama 15 detik.
+ability-sabotage = Sabotase
+    .about = Bangunan lawan berhenti berproduksi dan menembak selama 20 detik. Pelakunya terlihat sebentar setelah beraksi.
 
 heirloom-economy = Objek khas ekonomi
     .about = Memberi Kekayaan setara hasil 2 pekerja.

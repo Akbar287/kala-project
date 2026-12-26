@@ -17,6 +17,7 @@ const BUILDING: BuildingView = BuildingView {
     age: 2,
     founder: 6,
     heirlooms: 5,
+    plain: true,
 };
 
 fn sample_snapshot(fog: &[u8]) -> Vec<u8> {

@@ -201,6 +201,14 @@ impl World {
                 Event::Lapsed { a, b, pact: what } if a == player || b == player => {
                     pact("alert-lapsed", what, if a == player { b } else { a })
                 }
+                Event::Halted { by, owner, kind, at } if by == player || owner == player => {
+                    let key = if owner == player { "alert-halted" } else { "alert-halted-rival" };
+                    let item = Some(format!("building-{}", kind.id()));
+                    Alert { item, at: Some([at.0, at.1]), ..alert(key) }
+                }
+                Event::Raided { player: who, amount, at } if who == player => {
+                    Alert { amount: Some(amount), at: Some([at.0, at.1]), ..alert("alert-raided") }
+                }
                 _ => return None,
             })
         });
@@ -262,6 +270,7 @@ impl World {
             influence: None,
             hirable: None,
             holder: None,
+            halted: None,
             queue: Vec::new(),
             heirlooms: Vec::new(),
         }
@@ -307,8 +316,7 @@ impl World {
         let key = if kind == BuildingKind::RareGood {
             format!("good-{}", self.tables.data.goods[usize::from(self.buildings.content[row])].id)
         } else {
-            let nation = self.players.get(usize::from(self.buildings.founder[row])).and_then(|founder| founder.nation);
-            self.tables.data.building_key(nation, kind, age)
+            self.tables.data.building_key(self.origin_of(row), kind, age)
         };
         let needed_influence = self.tables.data.rules.towns.joins_at;
         let neutral_town = owner == self.neutral() && self.is_city(row);
@@ -326,17 +334,16 @@ impl World {
             load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),
-            output: resource.filter(|_| staffed).map(|resource| Amount {
-                id: resource.id(),
-                value: i32::from(self.crew.get(row).copied().unwrap_or(0).min(def.workers))
-                    * self.tables.data.age(age).worker_rate,
-            }),
+            output: resource
+                .filter(|_| staffed)
+                .map(|resource| Amount { id: resource.id(), value: self.output_of(row) }),
             influence: neutral_town.then(|| {
                 let (points, rate) = self.influence(id, player);
                 [points, rate, needed_influence]
             }),
             hirable: (kind == BuildingKind::Camp).then(|| self.buildings.store[row].into()),
             holder: holder.map(|unit| self.units.owner[unit]),
+            halted: self.halted_for(row),
             queue: queue.collect(),
             heirlooms: if self.capital(owner) == Some(row) { self.heirlooms(owner) } else { Vec::new() },
         }
@@ -381,6 +388,11 @@ impl World {
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
             PointMode::Rally | PointMode::Drop => None,
+            PointMode::Sabotage => {
+                let spies = self.spies_among(&units);
+                let ready = !spies.is_empty() && self.can_halt(player, target);
+                ready.then_some(Command::Sabotage { units: spies, target, queued })
+            }
             PointMode::Cast => {
                 let mut heroes = units.into_iter().filter(|id| self.ability_wait(*id).is_some());
                 heroes.next().map(|unit| Command::Cast { unit, x, y })
@@ -390,6 +402,10 @@ impl World {
                     self.owner_of(target.0).map_or_else(|| self.building_under(player, x, y), |_| Some(target));
                 match target.map(|target| (target, self.owner_of(target.0))) {
                     Some((to, _)) if self.wants_trade(&units, to) => Some(Command::Route { units, to, queued }),
+                    // Penyusup tidak bersenjata, jadi klik di bangunan lawan berarti melumpuhkannya.
+                    Some((target, _)) if self.can_halt(player, target) && self.all_spies(&units) => {
+                        Some(Command::Sabotage { units, target, queued })
+                    }
                     Some((target, Some(owner))) if owner != player && self.wants_fight(&units, target, owner) => {
                         Some(Command::Attack { units, target, queued })
                     }
@@ -401,6 +417,19 @@ impl World {
                 }
             }
         }
+    }
+
+    /// Unit terpilih yang bisa melumpuhkan bangunan sekarang.
+    fn spies_among(&self, units: &[EntityId]) -> Vec<EntityId> {
+        let ready = |id: &&EntityId| {
+            let row = self.units.row(**id);
+            row.is_some_and(|row| self.sabotage_of(row).is_some() && self.sabotage_wait(row) == 0)
+        };
+        units.iter().filter(ready).copied().collect()
+    }
+
+    fn all_spies(&self, units: &[EntityId]) -> bool {
+        units.iter().filter_map(|id| self.units.row(*id)).all(|row| self.sabotage_of(row).is_some())
     }
 
     /// Bangunan sendiri di petak ini, misalnya ladang yang diklik di sela-sela pekerjanya.
@@ -448,11 +477,11 @@ impl World {
 
     fn wants_hands(&self, units: &[EntityId], building: EntityId) -> bool {
         let Some(row) = self.buildings.row(building) else { return false };
-        let has_worker = units.iter().filter_map(|id| self.units.row(*id)).any(|unit| self.is_worker(unit));
+        let has_hands = units.iter().filter_map(|id| self.units.row(*id)).any(|unit| self.can_serve(unit, row));
         let useful = !self.buildings.done[row]
             || self.buildings.hp[row] < self.building_max_hp(row)
             || self.def_of(row).workers > 0;
-        has_worker && useful
+        has_hands && useful
     }
 
     /// Semua tentara pemain ini, untuk tombol "pilih semua tentara".
@@ -568,14 +597,28 @@ impl Buttons<'_> {
                     Menu::Military => PAGE_MILITARY,
                     Menu::Industry => PAGE_INDUSTRY,
                 };
-                let button =
-                    self.push(page, world.tables.data.building_key(state.nation, def.kind, state.age), "action-build");
+                let button = self.push(page, world.site_key(self.player, def.kind), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
                 self.price(&world.building_cost(self.player, def.kind), def.build_seconds);
                 if def.kind == BuildingKind::TownCenter && cities >= city_limit {
                     let button = self.list.last_mut().expect("baru saja ditambah");
                     (button.enabled, button.reason) = (false, Some("reason-city-limit"));
                 }
+            }
+        }
+        if let Some(kind) = rows.iter().find_map(|row| world.raises(*row)) {
+            let def = world.tables.building(kind);
+            let button = self.push(0, world.site_key(self.player, kind), "action-build");
+            (button.mode, button.build) = (Some(PointMode::Build), Some([kind as u8, def.size]));
+            self.price(&world.building_cost(self.player, kind), def.build_seconds);
+        }
+        if let Some(wait) =
+            rows.iter().filter(|row| world.sabotage_of(**row).is_some()).map(|row| world.sabotage_wait(*row)).min()
+        {
+            let button = self.push(0, "ability-sabotage", "action-sabotage");
+            (button.mode, button.seconds) = (Some(PointMode::Sabotage), wait);
+            if wait > 0 {
+                (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
             }
         }
         if armed {

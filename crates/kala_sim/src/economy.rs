@@ -6,8 +6,8 @@ use crate::tables::{gathers, times};
 use crate::units::{Step, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, Cost, Deposit, Effect, LandUse, Policy, Resource, Source, TICKS_PER_SECOND, TILE, Terrain,
-    TerrainDef, UnitClass,
+    BuildingKind, Cost, Deposit, Effect, FieldBoost, Flood, LandUse, Policy, Resource, Source, TICKS_PER_SECOND, TILE,
+    Terrain, TerrainDef, UnitClass,
 };
 
 /// Jala menjangkau ikan sejauh ini.
@@ -48,17 +48,18 @@ impl World {
             }
             if kind.class == UnitClass::Civ {
                 player.workers += 1;
-                if units.task[row] == Task::Work
-                    && units.goal[row] == crate::units::NO_GOAL
-                    && let Some(site) = buildings.row(kala_data::EntityId(units.site[row]))
-                {
-                    crew[site] = crew[site].saturating_add(1);
-                }
+            }
+            if units.task[row] == Task::Work
+                && units.goal[row] == crate::units::NO_GOAL
+                && let Some(site) = buildings.row(kala_data::EntityId(units.site[row]))
+            {
+                crew[site] = crew[site].saturating_add(1);
             }
         }
         for row in buildings.rows().filter(|row| buildings.done[*row]) {
             let kind = buildings.kind[row];
-            let nation = players.get(usize::from(buildings.founder[row])).and_then(|founder| founder.nation);
+            let founder = players.get(usize::from(buildings.founder[row])).filter(|_| !buildings.plain[row]);
+            let nation = founder.and_then(|founder| founder.nation);
             let player = &mut players[usize::from(buildings.owner[row])];
             player.population_cap += tables.native(nation, kind, player.age).housing;
             if kind == BuildingKind::House {
@@ -93,10 +94,10 @@ impl World {
     /// Langkah 2 §12.4, sekali per detik.
     pub(crate) fn run_economy(&mut self) {
         self.connect_rails();
-        let boosters: Vec<usize> = self.buildings.rows().filter(|row| self.boosts_city(*row)).collect();
+        let boosters = self.boosters();
         let mut raw = vec![[0_i64; Resource::COUNT]; self.players.len()];
         for row in 0..self.buildings.len() {
-            if !self.buildings.alive[row] || !self.buildings.done[row] {
+            if !self.buildings.alive[row] || !self.buildings.done[row] || self.is_halted(row) {
                 continue;
             }
             if self.buildings.kind[row] == BuildingKind::TownCenter {
@@ -154,11 +155,21 @@ impl World {
         }
     }
 
-    /// Hasil satu bangunan selama satu detik, dalam satuan stok.
-    fn harvest(&mut self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
+    /// Bangunan yang menambah hasil bangunan lain di kotanya.
+    fn boosters(&self) -> Vec<usize> {
+        self.buildings.rows().filter(|row| self.boosts_city(*row)).collect()
+    }
+
+    /// Hasil satu bangunan per menit sekarang, dengan semua bonusnya.
+    pub(crate) fn output_of(&self, row: usize) -> i32 {
+        self.yield_of(row, &self.boosters()).map_or(0, |(_, amount)| (amount * 60 / STOCK_UNIT) as i32)
+    }
+
+    /// Hasil satu bangunan selama satu detik, dalam satuan stok, sebelum dikurangi isi depositnya.
+    fn yield_of(&self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
         let def = self.def_of(row);
         let player = &self.players[usize::from(self.buildings.owner[row])];
-        let crew = i64::from(self.crew[row].min(def.workers));
+        let crew = i64::from(self.crew.get(row).copied().unwrap_or(0).min(def.workers));
         let (resource, ground, boost) = match &def.source {
             Source::None => return None,
             Source::Indoor(resource) => (*resource, def.output, 0),
@@ -178,10 +189,14 @@ impl World {
         if self.is_restless(row) {
             amount = amount * i64::from(self.tables.data.rules.unrest_output) / 100;
         }
-        if let Some(deposit) = self.buildings.deposit[row] {
-            amount = self.dig(row, deposit, amount);
-        }
         Some((resource, amount))
+    }
+
+    /// Memanen satu bangunan selama satu detik.
+    fn harvest(&mut self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
+        let (resource, amount) = self.yield_of(row, boosters)?;
+        let deposit = self.buildings.deposit[row];
+        Some((resource, deposit.map_or(amount, |deposit| self.dig(row, deposit, amount))))
     }
 
     /// Bonus riset dan bangsa untuk satu bangunan penghasil, dalam persen.
@@ -246,13 +261,36 @@ impl World {
     fn field_boost(&self, row: usize, land: LandUse) -> i32 {
         let here = self.buildings.shape_of(row);
         let boosts = self.buildings.rows().filter_map(|other| {
-            let boost = self.def_of(other).boost.filter(|boost| boost.land == land)?;
+            let boost = self.def_of(other).boost.as_ref().filter(|boost| boost.land == land)?;
             let helps = self.buildings.owner[other] == self.buildings.owner[row] && self.buildings.done[other];
             let shape = self.buildings.shape_of(other);
             let gap = shape.distance((here.x, here.y)) - here.half;
-            (helps && gap <= boost.radius * TILE).then_some(boost.percent)
+            if !helps || gap > boost.farthest() * TILE || gap > self.boost_reach(other, boost) * TILE {
+                return None;
+            }
+            let flood = boost
+                .flood
+                .as_ref()
+                .filter(|flood| self.is_flooding(flood) && self.borders(row, &flood.terrain, flood.tiles));
+            Some(boost.percent + flood.map_or(0, |flood| flood.percent))
         });
         boosts.max().unwrap_or(0)
+    }
+
+    /// Jangkauan bangunan pendukung ini, petak. Yang tersambung ke sumber airnya lebih jauh.
+    fn boost_reach(&self, row: usize, boost: &FieldBoost) -> i32 {
+        let wide = boost.wide.as_ref().filter(|wide| self.borders(row, &wide.terrain, wide.tiles));
+        wide.map_or(boost.radius, |wide| wide.radius)
+    }
+
+    fn borders(&self, row: usize, terrain: &[Terrain], tiles: i32) -> bool {
+        self.has_terrain_near((self.buildings.x[row], self.buildings.y[row]), self.buildings.size[row], terrain, tiles)
+    }
+
+    /// Sungai sedang meluap. Yang pertama datang setelah satu jeda penuh.
+    pub(crate) const fn is_flooding(&self, flood: &Flood) -> bool {
+        let second = (self.tick / TICKS_PER_SECOND).cast_signed();
+        second >= flood.every && second % flood.every < flood.lasts
     }
 
     /// Kota yang baru direbut membuat bangunan di wilayahnya berproduksi separuh (`EKO-19`).

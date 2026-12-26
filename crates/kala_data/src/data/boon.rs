@@ -487,6 +487,25 @@ impl Effect {
         }
     }
 
+    /// Dibaca dari bangunan pembawanya saja. Sifat bangunan yang lain terasa di seluruh negeri selama
+    /// bangunannya berdiri.
+    #[must_use]
+    pub const fn is_sited(&self) -> bool {
+        match self {
+            Self::Gather { .. }
+            | Self::TradeIncome { .. }
+            | Self::DepositLife { .. }
+            | Self::BuildingStat { .. }
+            | Self::Garrison { .. }
+            | Self::Cost { .. }
+            | Self::Time { .. }
+            | Self::Heal { of: Healing::Buildings(_) | Healing::By(_), .. }
+            | Self::Rule(_) => true,
+            Self::DamageTaken { buildings, .. } => !buildings.is_empty(),
+            _ => false,
+        }
+    }
+
     /// Unit yang merasakannya, kalau efek ini memang tentang unit.
     #[must_use]
     pub const fn who(&self) -> Option<&Who> {
@@ -977,4 +996,12 @@ pub struct Knack {
     pub reveal: i32,
     /// Menghentikan satu bangunan selama sekian detik, lalu menunggu sekian detik.
     pub sabotage: Option<(i32, i32)>,
+    /// Bisa memperbaiki bangunan seperti pekerja.
+    pub repairs: bool,
+    /// Bisa ditempatkan untuk memanen seperti pekerja.
+    pub gathers: bool,
+    /// Mencari pekerjaan sendiri selagi menganggur.
+    pub eager: bool,
+    /// Mendirikan bangunan ini, yang tidak bisa didirikan pekerja.
+    pub raises: Option<BuildingKind>,
 }

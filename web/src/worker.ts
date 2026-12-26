@@ -12,7 +12,7 @@ interface Port {
 const MAX_CATCH_UP = 3;
 /** Simpan otomatis tiap 2 menit permainan (`TEK-17`). */
 const SAVE_EVERY = 1200;
-const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop', 'cast'];
+const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop', 'cast', 'sabotage'];
 
 const port = self as unknown as Port;
 const ready = init();

@@ -42,7 +42,7 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage']);
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
   'alert-not-saved',
@@ -424,6 +424,7 @@ export class Hud {
       const items = selection.heirlooms.map((item) => text(item)).join(', ');
       body.append(make('p', 'good', text('pick-heirlooms', { items })));
     }
+    if (selection.halted !== null) body.append(make('p', 'bad', text('pick-halted', { seconds: selection.halted })));
     if (selection.hirable !== null) body.append(make('p', '', text('pick-hirable', { count: selection.hirable })));
     if (first.key.startsWith('good-')) {
       const { holder } = selection;
@@ -522,7 +523,10 @@ export class Hud {
   /** Petunjuk singkat selama pemain memilih tempat di peta. */
   setMode(mode?: PointMode, key = ''): void {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
-    const hints = { smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch };
+    const hints: Record<PointMode, string> = {
+      smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
+      sabotage: 'mode-sabotage',
+    };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
     this.showBanner();
   }

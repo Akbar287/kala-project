@@ -4,7 +4,7 @@ export type Buffer = ArrayBuffer;
 
 export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
-export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast";
+export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage";
 
 export type SaveTo = "auto" | "kept" | "file";
 
@@ -173,7 +173,11 @@ hirable: number | null,
 /**
  * Pemain yang mengumpulkan barang langka ini (`EKO-11`).
  */
-holder: number | null, queue: Array<QueueItem>, 
+holder: number | null, 
+/**
+ * Sisa detik bangunan ini lumpuh (`BGS-6`).
+ */
+halted: number | null, queue: Array<QueueItem>, 
 /**
  * Objek khas yang ada di kota ini (`BGS-9`).
  */

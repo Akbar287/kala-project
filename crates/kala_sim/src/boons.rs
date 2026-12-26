@@ -11,7 +11,7 @@ use crate::tables::{Bonus, POWERS, duration, hastens, raises, rounded, times, un
 use crate::units::NONE;
 use kala_data::{
     Boon, BuildingKind, Cost, Deposit, Effect, EntityId, Healing, Order, Pact, Route, Sort, Stat, TICKS_PER_SECOND,
-    TILE, Travel, UnitClass, When, Who,
+    TILE, Travel, UnitClass, UnitDef, When, Who,
 };
 
 /// Unit dan bangunan dihitung ulang sekali per sekian tick.
@@ -235,7 +235,13 @@ impl World {
     }
 
     /// Salah satu medan ini ada dalam sekian petak dari tepi tapak.
-    fn has_terrain_near(&self, (x, y): (i32, i32), size: u8, wanted: &[kala_data::Terrain], tiles: i32) -> bool {
+    pub(crate) fn has_terrain_near(
+        &self,
+        (x, y): (i32, i32),
+        size: u8,
+        wanted: &[kala_data::Terrain],
+        tiles: i32,
+    ) -> bool {
         let half = i32::from(size) / 2;
         self.map.disc((x + half, y + half), tiles + half).any(|cell| wanted.contains(&self.map.terrain_at(cell)))
     }
@@ -1009,6 +1015,20 @@ impl World {
     /// Lama satu pekerjaan di bangunan ini, dalam tick.
     pub(crate) fn lead_time(&self, row: usize, seconds: i32, order: &Order) -> u32 {
         duration(seconds, self.site_total(row, hastens(order)))
+    }
+
+    /// Lama latih yang berubah karena sifat unit itu sendiri di tempat latihnya, persen.
+    pub(crate) fn head_start(&self, row: usize, unit: &UnitDef) -> i32 {
+        let owner = self.buildings.owner[row];
+        let (corner, size) = ((self.buildings.x[row], self.buildings.y[row]), self.buildings.size[row]);
+        let own = unit.traits.iter().filter(|boon| {
+            let inside = boon.when.parts().any(|part| matches!(part, When::Inside(_)));
+            boon.reach == 0
+                && !inside
+                && self.gain(owner, &boon.when) > 0
+                && boon.when.parts().all(|part| self.site_meets(owner, corner, size, None, part))
+        });
+        own.map(|boon| hastens(&Order::Unit(unit))(&boon.effect)).sum()
     }
 
     /// Tambahan jarahan pasukan pemain ini saat merebut kota, persen.

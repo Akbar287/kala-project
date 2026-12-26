@@ -44,7 +44,7 @@
     city_tax: (age: 2, percent: 50), // §4.1, setengah hasil satu pekerja [awal]
     policy: (age: 3, industry_age: 7, wait_seconds: 120, food: 10, commerce: 10, research: 10, units: 8, industry: 10), // EKO-8
     // EKO-10. Tambahan 25% dari spesifikasi, angka lainnya [awal].
-    trade: (tiles_per_worker: 40, min_tiles: 14, max_tiles: 80, foreign_percent: 25, load_seconds: 4),
+    trade: (tiles_per_worker: 40, min_tiles: 14, max_tiles: 80, foreign_percent: 25, load_seconds: 4, spoils_seconds: 60),
     // EKO-13. Potongan upeti dari spesifikasi, sisanya [awal].
     pacts: (age: 3, alliance_age: 6, offer_seconds: 60, notice_seconds: 20, tribute_fee: 20),
     // EKO-12. Angka 100 dari spesifikasi, sisanya [awal].
@@ -68,6 +68,7 @@
         rest_seconds: 10,
         grove_cells: 25,
         river_tiles: 8,
+        errand_tiles: 18,
         traits: [
             (Inf, [(effect: DamageTaken(percent: -10), when: Ranks(count: 5, tiles: 3))]),
             (Acv, [(effect: Stat(stat: Attack, percent: 15), when: Against((classes: [Cav])))]),

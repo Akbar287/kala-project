@@ -3,7 +3,7 @@
 use super::boon::{Bearer, check_ages};
 use super::{
     Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, Travel, Tune,
-    UnitClass, UnitDef, in_range, invalid,
+    UnitClass, UnitDef, When, in_range, invalid,
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -304,6 +304,9 @@ pub struct NativeBuilding {
     /// Zaman pemakainya. Di luar itu bangunannya kembali ke bentuk umum.
     #[serde(default = "every_age")]
     pub ages: (u8, u8),
+    /// Hanya yang pertama didirikan sepanjang laga. Berikutnya memakai bentuk umum.
+    #[serde(default)]
+    pub single: bool,
     pub recipe: String,
     pub status: Status,
     pub sources: Vec<String>,
@@ -315,7 +318,8 @@ pub struct NativeBuilding {
     /// Pekerjaan yang dikerjakan sekaligus. 0 berarti satu.
     #[serde(default)]
     pub lanes: u8,
-    /// Berlaku untuk bangunan ini saja.
+    /// Yang menyangkut bangunannya berlaku di bangunan ini saja. Yang lain, misalnya pangkat prajurit
+    /// atau biaya tukar, terasa di seluruh negeri selama satu bangunan ini berdiri.
     #[serde(default)]
     pub traits: Vec<Boon>,
 }
@@ -414,19 +418,25 @@ impl NationDef {
         units.chain(heroes).chain([landmark]).chain(buildings).chain(goods)
     }
 
-    /// Semua kekuatannya di laga: utama, tambahan, lalu objek khas. Disertai apakah ia kekuatan utama dan
-    /// sejak zaman berapa berlaku.
-    pub fn powers<'a>(
-        &'a self,
-        heirlooms: &'a [(HeirloomKind, Vec<Boon>)],
-    ) -> impl Iterator<Item = (&'a Boon, bool, u8)> {
-        let own =
-            self.bonuses.iter().map(|boon| (boon, true, 1)).chain(self.extras.iter().map(|boon| (boon, false, 1)));
-        let gift = move |good: &'a HeirloomDef| {
-            let boons = heirlooms.iter().filter(move |(kind, _)| *kind == good.category).flat_map(|(_, boons)| boons);
-            boons.map(move |boon| (boon, false, good.age))
-        };
-        own.chain(self.goods.iter().flat_map(gift))
+    /// Semua kekuatannya di laga: utama, tambahan, objek khas, lalu sifat bangunan yang terasa di seluruh
+    /// negeri. Disertai apakah ia kekuatan utama dan sejak zaman berapa berlaku.
+    #[must_use]
+    pub fn powers(&self, heirlooms: &[(HeirloomKind, Vec<Boon>)]) -> Vec<(Boon, bool, u8)> {
+        let main = self.bonuses.iter().map(|boon| (boon.clone(), true, 1));
+        let extra = self.extras.iter().map(|boon| (boon.clone(), false, 1));
+        let gifts = self.goods.iter().flat_map(|good| {
+            let boons = heirlooms.iter().filter(|(kind, _)| *kind == good.category).flat_map(|(_, boons)| boons);
+            boons.map(|boon| (boon.clone(), false, good.age))
+        });
+        let taught = self.buildings.iter().flat_map(|building| {
+            building.traits.iter().filter(|boon| !boon.effect.is_sited()).map(|boon| {
+                let standing = When::PerBuilding { kinds: vec![building.replaces], every: 1, max: 1 };
+                let ages = When::AgeRange(building.ages.0, building.ages.1);
+                let when = boon.when.parts().cloned().chain([standing, ages]).collect();
+                (Boon { when: When::All(when), ..boon.clone() }, false, 1)
+            })
+        });
+        main.chain(extra).chain(gifts).chain(taught).collect()
     }
 
     /// Kekuatan utamanya berupa kekebalan atau aturan khusus, jadi tidak bisa dikali (`BGS-7`).
@@ -498,6 +508,7 @@ impl NationDef {
             check_ages(&building.id, building.ages)?;
             in_range(&building.id, "supply", building.supply, 0, 30)?;
             in_range(&building.id, "lanes", building.lanes.into(), 0, 4)?;
+            building.boost.as_ref().map_or(Ok(()), |boost| boost.validate(&building.id))?;
             in_range(&building.id, "jumlah sifat", building.traits.len() as i32, 0, MAX_POWERS as i32)?;
         }
         for (index, building) in self.buildings.iter().enumerate() {
@@ -516,7 +527,7 @@ impl NationDef {
         for unit in &own.units[data.units.len()..] {
             unit.validate(&own)?;
         }
-        in_range(name, "jumlah kekuatan", self.powers(&data.rules.heirlooms).count() as i32, 1, MAX_POWERS as i32)?;
+        in_range(name, "jumlah kekuatan", self.powers(&data.rules.heirlooms).len() as i32, 1, MAX_POWERS as i32)?;
         self.bonuses.iter().chain(&self.extras).try_for_each(|boon| boon.validate(name, Bearer::Nation, &own))?;
         for building in &self.buildings {
             building.traits.iter().try_for_each(|boon| boon.validate(&building.id, Bearer::Building, &own))?;
@@ -677,6 +688,12 @@ impl GameData {
         self.native_building(Some(nation), kind, age).map(|native| native.id.as_str())
     }
 
+    /// Bangunan khas ini hanya untuk yang pertama didirikan.
+    #[must_use]
+    pub fn is_single(&self, nation: Option<u8>, kind: BuildingKind, age: u8) -> bool {
+        self.native_building(nation, kind, age).is_some_and(|native| native.single)
+    }
+
     /// Kunci teks dan rupa sebuah bangunan.
     #[must_use]
     pub fn building_key(&self, nation: Option<u8>, kind: BuildingKind, age: u8) -> String {
@@ -690,10 +707,15 @@ impl NativeBuilding {
     #[must_use]
     pub fn applied(&self, base: &BuildingDef) -> BuildingDef {
         BuildingDef {
-            boost: self.boost.or(base.boost),
+            boost: self.boost.clone().or_else(|| base.boost.clone()),
             supply: self.supply.max(base.supply),
             lanes: self.lanes.max(base.lanes),
-            traits: base.traits.iter().chain(&self.traits).cloned().collect(),
+            traits: base
+                .traits
+                .iter()
+                .chain(self.traits.iter().filter(|boon| boon.effect.is_sited()))
+                .cloned()
+                .collect(),
             ..base.clone()
         }
     }
@@ -789,6 +811,8 @@ pub struct NativeRules {
     pub rest_seconds: i32,
     /// Petak paling sedikit untuk satu hutan yang utuh.
     pub grove_cells: i32,
+    /// Unit yang bekerja tanpa diperintah mencari pekerjaan sejauh ini, petak.
+    pub errand_tiles: i32,
     /// Kota sedekat ini dari tepi sungai dihitung kota sungai, petak.
     pub river_tiles: i32,
 }
@@ -896,6 +920,7 @@ impl NativeRules {
         in_range(item, "trades", self.trades, 0, 1_000)?;
         in_range(item, "rest_seconds", self.rest_seconds, 1, 120)?;
         in_range(item, "grove_cells", self.grove_cells, 1, 1_000)?;
+        in_range(item, "errand_tiles", self.errand_tiles, 1, 60)?;
         in_range(item, "river_tiles", self.river_tiles, 0, 30)?;
         self.traits.iter().flat_map(|(_, boons)| boons).try_for_each(|boon| boon.validate(item, Bearer::Unit, data))
     }

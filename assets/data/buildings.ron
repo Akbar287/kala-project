@@ -50,4 +50,6 @@
     // Tidak bisa dihancurkan (EKO-20), jadi HP-nya hanya dipakai selama dibangun. size, hp, dan
     // build_seconds [awal].
     (kind: Landmark, age: 1, menu: Economy, cost: (wealth: 800), size: 5, hp: 4000, armor: 5, build_seconds: 150, sight: 12, territory: 3, offered: false),
+    // Didirikan legiun, bukan pekerja. Memberi suplai dan merawat pasukan [awal].
+    (kind: Encampment, age: 3, menu: Military, cost: (wood: 80), size: 3, hp: 500, armor: 1, build_seconds: 15, sight: 7, supply: 8, heal: Some((hp_per_second: 2, radius: 6)), outside: true, offered: false),
 ]

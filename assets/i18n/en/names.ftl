@@ -357,6 +357,8 @@ tech-shipping-containers = Shipping Containers
 
 building-landmark = Landmark
     .about = The greatest building of a nation. One per player, and it cannot be destroyed, only taken together with its city.
+building-encampment = Legion Camp
+    .about = Raised by legionaries, even outside your territory. Supplies units within 8 tiles and treats soldiers within 6 tiles.
 
 kit-nusantara = Maritime Southeast Asia
 kit-mekong = Mainland Southeast Asia
@@ -426,6 +428,8 @@ ability-restore = Restoration
     .about = Restores 25% of the health of buildings within 6 tiles.
 ability-truce = Truce
     .about = Fighting within 8 tiles stops for 15 seconds.
+ability-sabotage = Sabotage
+    .about = An enemy building stops producing and firing for 20 seconds. The saboteur is briefly visible afterwards.
 
 heirloom-economy = Economic treasure
     .about = Gives as much Wealth as 2 workers.

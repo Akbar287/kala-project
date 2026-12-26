@@ -560,9 +560,13 @@ impl View<'_> {
                     Task::Attack => Duty::Fighting,
                     _ if units.target[row] != crate::units::NONE => Duty::Fighting,
                     Task::Idle => Duty::Idle,
-                    Task::Move | Task::AttackMove | Task::Board | Task::Fish | Task::Land | Task::Settle => {
-                        Duty::Moving
-                    }
+                    Task::Move
+                    | Task::AttackMove
+                    | Task::Board
+                    | Task::Fish
+                    | Task::Land
+                    | Task::Settle
+                    | Task::Sabotage => Duty::Moving,
                     Task::Trade | Task::Collect => Duty::Trading,
                 };
                 if let Duty::Working(site) = duty

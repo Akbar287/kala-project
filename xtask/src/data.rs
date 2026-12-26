@@ -137,7 +137,7 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let filters = Region::ALL.map(Region::id).into_iter().chain(Style::ALL.map(Style::id));
     let filters = filters.chain(UnitClass::ALL.map(UnitClass::id));
     let filters = filters.map(|key| (key.to_owned(), false));
-    let abilities = data.rules.heroes.roles.iter().map(|role| role.ability.id());
+    let abilities = data.rules.heroes.roles.iter().map(|role| role.ability.id()).chain(["ability-sabotage"]);
     let powers = Role::ALL.map(Role::id).into_iter().chain(abilities).chain(HeirloomKind::ALL.map(HeirloomKind::id));
     let powers = powers.map(|key| (key.to_owned(), true));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);

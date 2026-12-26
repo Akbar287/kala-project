@@ -121,8 +121,7 @@ fn seni_9_everything_playable_has_a_model_and_an_icon() {
     let buildings = BuildingKind::ALL.into_iter().flat_map(|kind| {
         let opened = data.building(kind).expect("ada di data").age;
         let first = pack.styles.iter().rposition(|age| *age <= opened).expect("gaya pertama mulai zaman 1");
-        // Reruntuhan, kubu, alas barang langka, dan landmark tidak ikut berganti zaman.
-        let last = if kind.is_wild() || kind == BuildingKind::Landmark { first + 1 } else { pack.styles.len() };
+        let last = if kind.is_timeless() { first + 1 } else { pack.styles.len() };
         (first..last).map(move |style| building_model(kind, style))
     });
     let goods = data.goods.iter().map(|good| format!("good-{}", good.id));

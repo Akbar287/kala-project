@@ -44,11 +44,14 @@ pub enum PointMode {
     Drop,
     /// Tempat kemampuan tokoh berlaku (`BGS-8`).
     Cast,
+    /// Bangunan lawan yang dilumpuhkan (`BGS-6`).
+    Sabotage,
 }
 
 impl PointMode {
     /// Urutan nomornya di pesan ke worker.
-    pub const ALL: [Self; 6] = [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast];
+    pub const ALL: [Self; 7] =
+        [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast, Self::Sabotage];
 }
 
 /// Mengapa sebuah bangunan tidak boleh berdiri di satu tempat (`EKO-16`).
@@ -330,6 +333,8 @@ pub struct Selection {
     pub hirable: Option<i32>,
     /// Pemain yang mengumpulkan barang langka ini (`EKO-11`).
     pub holder: Option<u8>,
+    /// Sisa detik bangunan ini lumpuh (`BGS-6`).
+    pub halted: Option<i32>,
     pub queue: Vec<QueueItem>,
     /// Objek khas yang ada di kota ini (`BGS-9`).
     pub heirlooms: Vec<String>,

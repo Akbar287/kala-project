@@ -98,6 +98,12 @@ columns! {
         aid: i16 = 0,
         /// Tick selesainya bongkar atau pasang (`MovableCity`), atau 0.
         shift: u32 = 0,
+        /// Memakai bentuk umum, karena bentuk khasnya hanya untuk yang pertama didirikan.
+        plain: bool = false,
+        /// Produksi lebih cepat berkat pekerja di dalamnya, persen.
+        hustle: i16 = 0,
+        /// Lumpuh sampai tick ini.
+        halted: u32 = 0,
     }
 }
 
@@ -200,9 +206,27 @@ impl World {
     /// Data bangunan ini, dengan bentuk khas bangsa pendirinya. Bangunan yang direbut tetap berfungsi
     /// seperti semula (`EKO-20`).
     pub(crate) fn def_of(&self, row: usize) -> &BuildingDef {
-        let nation = self.players.get(usize::from(self.buildings.founder[row])).and_then(|founder| founder.nation);
         let age = self.players[usize::from(self.buildings.owner[row])].age;
-        self.tables.native(nation, self.buildings.kind[row], age)
+        self.tables.native(self.origin_of(row), self.buildings.kind[row], age)
+    }
+
+    /// Bangsa yang menentukan bentuk bangunan ini, atau `None` untuk bentuk umum.
+    pub(crate) fn origin_of(&self, row: usize) -> Option<u8> {
+        let founder = self.players.get(usize::from(self.buildings.founder[row])).filter(|_| !self.buildings.plain[row]);
+        founder.and_then(|founder| founder.nation)
+    }
+
+    /// Kunci teks bangunan jenis ini kalau pemain mendirikannya sekarang.
+    pub(crate) fn site_key(&self, player: u8, kind: BuildingKind) -> String {
+        let state = &self.players[usize::from(player)];
+        let nation = state.nation.filter(|_| !self.is_taken(player, kind));
+        self.tables.data.building_key(nation, kind, state.age)
+    }
+
+    /// Bentuk khas yang hanya untuk yang pertama sudah terpakai.
+    fn is_taken(&self, player: u8, kind: BuildingKind) -> bool {
+        let state = &self.players[usize::from(player)];
+        state.built & 1 << kind as u32 != 0 && self.tables.data.is_single(state.nation, kind, state.age)
     }
 
     /// Kota milik pemain ini yang sudah berdiri.
@@ -256,7 +280,8 @@ impl World {
     ) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let player = self.players.get(usize::from(owner));
-        let open = |age: u8| self.is_offered(owner, kind) && self.opens_at(owner, kind) <= age;
+        let offered = self.is_offered(owner, kind) || self.is_raised(owner, kind);
+        let open = |age: u8| offered && self.opens_at(owner, kind) <= age;
         if !player.is_some_and(|player| (moved.is_some() || open(player.age)) && !player.defeated) {
             return Some(SiteRefusal::Unavailable);
         }
@@ -372,7 +397,7 @@ impl World {
         self.building_queues[row].clear();
         let id = self.buildings.id(row);
         self.buildings.deposit[row] = deposit;
-        self.buildings.founder[row] = owner;
+        (self.buildings.founder[row], self.buildings.plain[row]) = (owner, self.is_taken(owner, kind));
         self.players[usize::from(owner)].built |= 1 << kind as u32;
         self.appraise(row);
         let full = self.building_max_hp(row);
@@ -508,6 +533,7 @@ impl World {
                 kind: self.buildings.kind[row],
                 owner: self.buildings.owner[row],
                 founder: self.buildings.founder[row],
+                plain: self.buildings.plain[row],
                 age: self.players[usize::from(self.buildings.owner[row])].age,
             });
         }
