@@ -44,6 +44,10 @@ Diukur 26 Desember 2026, dua pemain, peta kecil, zaman 1 sampai 10, bot Mudah. P
 | Ukuran setelah Brotli | Klien 854 KB, worker 380 KB, HUD 75 KB, aset inti 1.038 KB, paket satu bangsa dan kitnya 328 KB |
 | Yang dipakai bot dalam 10 laga Benua | Landmark 10 dari 10 untuk kedua bangsa, sebelumnya 2 dan 1. Keshig, Mangudai, Bhayangkara, dan Inong Balee kini dilatih, sebelumnya tidak masuk 40 unit terbanyak |
 
+Diuji lewat klik biasa di Chrome tanpa jendela, WebGPU dan `?gl`, bahasa Indonesia dan Inggris, tanpa galat: memilih bangsa, membuka Pustaka, memanggil tokoh, melatih unit khas, memakai kemampuan tokoh, dan mendirikan landmark. Membongkar dan memasang Kota Ger lewat klik diuji di `?gl`, bahasa Inggris. Stok penuhnya berasal dari simpanan yang dibuat khusus untuk uji.
+
+Belum diuji: ponsel, Safari, Firefox, Edge, dan rasa bermain manusia.
+
 **Gaya bot.** `assets/data/styles.ron` berisi satu rencana untuk tiap gaya di `BGS-2`, diterapkan di atas tingkat bot. Kecepatan berpikir, jumlah pekerja, dan besar pasukan bot Mudah tidak disentuh. Semua angkanya `[awal]`.
 
 | Dicoba | Hasil |
