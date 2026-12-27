@@ -101,6 +101,7 @@ impl World {
         let mut controls = Buttons { world: self, player, list: Vec::new() };
         if self.has_ai(player) && self.winner.is_none() {
             controls.autonomy();
+            controls.strike();
         }
         Some(Console {
             compute: [state.future.used, state.future.compute],
@@ -236,6 +237,14 @@ impl World {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert(key) }
                 }
+                Event::Stunned { player: who, by, count, at } if who == player || by == player => {
+                    let key = if who == player { "alert-stunned" } else { "alert-stunned-rival" };
+                    Alert { amount: Some(count), at: Some([at.0, at.1]), ..alert(key) }
+                }
+                Event::Warded { player: who, by, at } if who == player || by == player => {
+                    let (key, other) = if who == player { ("alert-warded", by) } else { ("alert-warded-rival", who) };
+                    Alert { player: Some(other), at: Some([at.0, at.1]), ..alert(key) }
+                }
                 Event::Dark { player: who, at } if who == player => {
                     let item = Some(format!("building-{}", BuildingKind::DataCenter.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert("alert-dark") }
@@ -321,6 +330,7 @@ impl World {
             holder: None,
             dark: false,
             down: if owner == viewer { sum(&|row| i32::from(self.units.grounded[row])) } else { 0 },
+            stunned: sum(&|row| i32::from(self.is_stunned(row))),
             halted: None,
             exposed: None,
             queue: Vec::new(),
@@ -399,6 +409,7 @@ impl World {
             holder: holder.map(|unit| self.units.owner[unit]),
             dark: own && self.buildings.dark[row],
             down: 0,
+            stunned: 0,
             halted: self.halted_for(row),
             exposed,
             queue: queue.collect(),
@@ -419,6 +430,9 @@ impl World {
         target: EntityId,
         queued: bool,
     ) -> Option<Command> {
+        if mode == PointMode::Strike {
+            return self.may_strike(player, (x, y)).map(|_| Command::CyberStrike { x, y });
+        }
         let units: Vec<EntityId> = selected
             .iter()
             .copied()
@@ -444,9 +458,9 @@ impl World {
                 Some(Command::Build { units, kind, x, y, queued })
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
-            PointMode::Rally | PointMode::Drop => None,
+            PointMode::Rally | PointMode::Drop | PointMode::Strike => None,
             PointMode::Sabotage => {
-                let spies = self.spies_among(&units);
+                let spies = self.spies_among(&units, target);
                 let ready = !spies.is_empty() && self.can_halt(player, target);
                 ready.then_some(Command::Sabotage { units: spies, target, queued })
             }
@@ -460,7 +474,7 @@ impl World {
                 match target.map(|target| (target, self.owner_of(target.0))) {
                     Some((to, _)) if self.wants_trade(&units, to) => Some(Command::Route { units, to, queued }),
                     // Penyusup tidak bersenjata, jadi klik di bangunan lawan berarti melumpuhkannya.
-                    Some((target, _)) if self.can_halt(player, target) && self.all_spies(&units) => {
+                    Some((target, _)) if self.can_halt(player, target) && self.all_spies(&units, target) => {
                         Some(Command::Sabotage { units, target, queued })
                     }
                     Some((target, Some(owner))) if owner != player && self.wants_fight(&units, target, owner) => {
@@ -476,17 +490,17 @@ impl World {
         }
     }
 
-    /// Unit terpilih yang bisa melumpuhkan bangunan sekarang.
-    fn spies_among(&self, units: &[EntityId]) -> Vec<EntityId> {
+    /// Unit terpilih yang bisa melumpuhkan bangunan ini sekarang.
+    fn spies_among(&self, units: &[EntityId], target: EntityId) -> Vec<EntityId> {
         let ready = |id: &&EntityId| {
             let row = self.units.row(**id);
-            row.is_some_and(|row| self.sabotage_of(row).is_some() && self.sabotage_wait(row) == 0)
+            row.is_some_and(|row| self.can_enter(row, target) && self.sabotage_wait(row) == 0)
         };
         units.iter().filter(ready).copied().collect()
     }
 
-    fn all_spies(&self, units: &[EntityId]) -> bool {
-        units.iter().filter_map(|id| self.units.row(*id)).all(|row| self.sabotage_of(row).is_some())
+    fn all_spies(&self, units: &[EntityId], target: EntityId) -> bool {
+        units.iter().filter_map(|id| self.units.row(*id)).all(|row| self.can_enter(row, target))
     }
 
     /// Bangunan sendiri di petak ini, misalnya ladang yang diklik di sela-sela pekerjanya.
@@ -679,10 +693,16 @@ impl Buttons<'_> {
             self.price(&world.building_cost(self.player, kind), def.build_seconds);
         }
         let agents = rows.iter().filter(|row| world.sabotage_of(**row).is_some());
-        if let Some((wait, reads)) =
-            agents.map(|row| (world.sabotage_wait(*row), world.knack_of(*row).spies.is_some())).min()
-        {
-            let key = if reads { "ability-spy" } else { "ability-sabotage" };
+        let agents = agents.map(|row| {
+            let knack = world.knack_of(*row);
+            let key = match (knack.spies, knack.remote) {
+                (Some(_), _) => "ability-spy",
+                (None, 0) => "ability-sabotage",
+                (None, _) => "ability-breach",
+            };
+            (world.sabotage_wait(*row), key)
+        });
+        if let Some((wait, key)) = agents.min() {
             let button = self.push(0, key, "action-sabotage");
             (button.mode, button.seconds) = (Some(PointMode::Sabotage), wait);
             if wait > 0 {
@@ -792,6 +812,19 @@ impl Buttons<'_> {
                 (button.enabled, button.reason) = (false, Some("reason-autonomy-wait"));
                 button.seconds = (state.autonomy_until - world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
             }
+        }
+    }
+
+    /// Serangan siber, selama programnya menyala (`ZAI-4`).
+    fn strike(&mut self) {
+        if self.world.blow(self.player).is_none() {
+            return;
+        }
+        let wait = self.world.strike_wait(self.player);
+        let button = self.push(0, "action-strike", "action-strike");
+        (button.mode, button.seconds) = (Some(PointMode::Strike), wait);
+        if wait > 0 {
+            (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
         }
     }
 

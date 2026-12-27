@@ -2,8 +2,8 @@
 //! Bot di Zaman AI (§6), diuji lewat laga sungguhan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Code, Cost, GameData, Lineup, Scenario};
-use kala_sim::World;
+use kala_data::{BuildingKind, Code, Command, Cost, GameData, Lineup, PlayerCommand, Scenario, TILE, UnitClass};
+use kala_sim::{Event, World};
 
 /// Laga dua bot sejak zaman 10, dengan modal supaya ekonominya langsung jalan.
 fn game(data: &GameData, kind: u8, nations: &[&str]) -> (World, Vec<Bot>) {
@@ -69,4 +69,62 @@ fn zai_5_the_bot_keeps_public_trust() {
     });
     assert!(lowest.iter().all(|trust| *trust >= 45), "kepercayaan terendah {lowest:?}");
     assert!(levels.iter().all(|seen| *seen > 1), "bot hanya memakai otonomi manual: {levels:?}");
+}
+
+/// Mendirikan bangunan jadi di dekat titik ini, di tempat pertama yang cocok.
+fn place(world: &mut World, player: u8, kind: BuildingKind, near: (i32, i32)) {
+    let (cx, cy) = (near.0 / TILE, near.1 / TILE);
+    let spots = (3..24).flat_map(|ring: i32| {
+        let side = move |step: i32| [(step, -ring), (step, ring), (-ring, step), (ring, step)];
+        (-ring..=ring).flat_map(side)
+    });
+    let view = world.view(player);
+    let spot = spots.map(|(dx, dy)| (cx + dx, cy + dy)).find(|(x, y)| view.can_place(kind, *x, *y)).unwrap();
+    world.place_building(player, kind, spot.0, spot.1, true).unwrap();
+}
+
+#[test]
+fn zai_4_the_bot_strikes_gathered_robots_and_hacks_networks() {
+    let data = GameData::shipped();
+    // Di Benua, supaya Tim Siber bisa berjalan ke lawan.
+    let (mut world, mut bots) = game(&data, 0, &["", ""]);
+    let home = world.view(0).home().unwrap();
+    let rival = world.view(1).home().unwrap();
+    for _ in 0..2 {
+        place(&mut world, 0, BuildingKind::DataCenter, home);
+        place(&mut world, 1, BuildingKind::DataCenter, rival);
+    }
+    place(&mut world, 0, BuildingKind::CyberCenter, home);
+    let tank = world.data().unit_in_line(UnitClass::Cav, 10).unwrap();
+    // Pusat data lawan sudah dikenal.
+    for (dx, dy) in [(-6, 0), (6, 0), (0, -6), (0, 6)] {
+        world.spawn(0, 0, rival.0 + dx * TILE, rival.1 + dy * TILE);
+    }
+    // Dua pusat data belum cukup untuk semua program, jadi serangannya dinyalakan lebih dulu.
+    let strike = Command::Program { program: 4, on: true };
+    (0..11).for_each(|_| world.step());
+    world.queue(PlayerCommand { tick: world.tick() + 1, player: 0, seq: 0, command: strike });
+    let (mut strikes, mut stunned, mut hacked) = (0, 0, 0);
+    for tick in 0..5 * 600 {
+        if tick == 250 {
+            // Rombongan robot lawan muncul di dekat kota setelah programnya siap.
+            for index in 0..8 {
+                world.spawn(tank, 1, home.0 + (8 + index % 4) * TILE, home.1 + (index / 4) * TILE);
+            }
+        }
+        if let Some(command) = bots[0].act(&world.view(0)) {
+            strikes += i32::from(matches!(command.command, Command::CyberStrike { .. }));
+            world.queue(command);
+        }
+        world.step();
+        for event in world.events() {
+            match event {
+                Event::Stunned { player: 1, count, .. } => stunned += count,
+                Event::Halted { by: 0, .. } => hacked += 1,
+                _ => {}
+            }
+        }
+    }
+    assert!(strikes > 0 && stunned >= 4, "{strikes} serangan, {stunned} robot lumpuh");
+    assert!(hacked > 0, "Tim Siber tidak pernah bekerja");
 }

@@ -186,7 +186,7 @@ unit-city-cart = Gerobak Kota
 unit-freighter = Kapal Peti Kemas
     .about = Pengganti Kapal Dagang. Membawa jauh lebih banyak.
 unit-cyber-team = Tim Siber
-    .about = Melumpuhkan bangunan lawan dari jauh. Tidak bersenjata.
+    .about = Menghentikan pembangkit, pabrik, pangkalan, atau pusat data lawan dari jauh. Tidak bersenjata.
 
 building-town-center = Balai Kota
     .about = Pusat kota. Memberi sedikit Kekayaan sejak zaman 2 dan bisa melindungi 10 infanteri. Kalau semua kotamu direbut, kamu kalah.
@@ -442,6 +442,8 @@ ability-truce = Gencatan Senjata
     .about = Pertempuran dalam 8 petak berhenti selama 15 detik.
 ability-sabotage = Sabotase
     .about = Bangunan lawan berhenti berproduksi dan menembak selama 20 detik. Pelakunya terlihat sebentar setelah beraksi.
+ability-breach = Retas
+    .about = Pembangkit, pabrik, pangkalan, atau pusat data lawan berhenti bekerja selama 15 detik. Dilakukan dari jarak 6 petak, dan bisa ditahan Pertahanan Siber.
 ability-spy = Sadap
     .about = Membaca antrean bangunan lawan dan melihat sekitarnya selama 20 detik. Pemiliknya tidak diberi tahu.
 
@@ -469,6 +471,8 @@ program-cyber-shield = Pertahanan Siber
     .about = Serangan siber terhadapmu 40% lebih singkat, dan satu serangan tiap 60 detik ditangkal sepenuhnya.
 program-cyber-strike = Serangan Siber
     .about = Membuka satu serangan tiap 90 detik: unit otonom lawan dalam 6 petak lumpuh selama 8 detik.
+action-strike = Luncurkan Serangan Siber
+    .about = Pilih tempat yang sedang terlihat. Unit otonom lawan dalam 6 petak lumpuh selama 8 detik, dan serangan berikutnya siap setelah 90 detik.
 program-swarm-command = Komando Kawanan
     .about = Kawanan drone 20% lebih murah, dan batasnya bertambah 4.
 

@@ -110,6 +110,7 @@ impl World {
             }
             Command::Program { program, on } => self.order_program(player, program, on),
             Command::Autonomy { level } => self.order_autonomy(player, level),
+            Command::CyberStrike { x, y } => self.order_strike(player, (x, y)),
         }
     }
 

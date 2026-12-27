@@ -166,6 +166,14 @@ pub struct TrustRules {
     pub after: i32,
 }
 
+/// Pertahanan siber (`ZAI-2`, `ZAI-4`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CyberRules {
+    /// Pemendekan lama lumpuh terbanyak dari semua sumber, persen.
+    pub resist_max: i32,
+}
+
 /// Satu Insiden (`ZAI-7`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Incident {
@@ -207,6 +215,7 @@ pub struct AiRules {
     pub trust: TrustRules,
     /// Bergilir dengan urutan ini (`ZAI-7`).
     pub incidents: Vec<Incident>,
+    pub cyber: CyberRules,
 }
 
 /// Program umum terbanyak. Nomor sesudahnya milik program bangsa.
@@ -237,6 +246,7 @@ impl AiRules {
         in_range(item, "trust.start", self.trust.start, 1, 100)?;
         in_range(item, "trust.incident_at", self.trust.incident_at, 0, self.trust.start)?;
         in_range(item, "trust.after", self.trust.after, self.trust.incident_at + 1, 100)?;
+        in_range(item, "cyber.resist_max", self.cyber.resist_max, 0, 100)?;
         in_range(item, "jumlah Insiden", self.incidents.len() as i32, 1, 16)?;
         for incident in &self.incidents {
             let (Incident::Blackout { seconds } | Incident::Astray { seconds, .. } | Incident::Exposed { seconds }) =

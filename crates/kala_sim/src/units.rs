@@ -230,6 +230,8 @@ columns! {
         /// Tick kelahiran kawanan drone, dan apakah ia mendarat karena komputasinya kurang (`ZAI-3`).
         born: u32 = 0,
         grounded: bool = false,
+        /// Lumpuh karena serangan siber sampai tick ini (`ZAI-4`).
+        stunned: u32 = 0,
         /// Lepas kendali sampai tick ini, dan pemilik aslinya (`ZAI-7`).
         astray: u32 = 0,
         lord: u8 = u8::MAX,

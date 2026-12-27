@@ -163,7 +163,7 @@ impl World {
         self.unit_queues[row].clear();
         self.units.idle(row);
         self.units.owner[row] = owner;
-        (self.units.grounded[row], self.units.fits[row]) = (false, 0);
+        (self.units.grounded[row], self.units.fits[row], self.units.stunned[row]) = (false, 0, 0);
         if self.is_national() {
             self.refresh_unit(row);
         }

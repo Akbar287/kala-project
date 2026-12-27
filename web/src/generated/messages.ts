@@ -4,7 +4,7 @@ export type Buffer = ArrayBuffer;
 
 export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
-export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage";
+export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike";
 
 export type SaveTo = "auto" | "kept" | "file";
 
@@ -190,6 +190,10 @@ dark: boolean,
  * Unit terpilih yang mendarat karena komputasinya kurang (`ZAI-3`).
  */
 down: number, 
+/**
+ * Unit terpilih yang lumpuh karena serangan siber (`ZAI-4`).
+ */
+stunned: number, 
 /**
  * Sisa detik bangunan ini lumpuh (`BGS-6`).
  */

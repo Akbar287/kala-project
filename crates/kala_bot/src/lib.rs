@@ -72,6 +72,8 @@ pub struct Bot {
     truce: Option<u32>,
     /// Populasi lawan yang pernah terlihat, per kelas. Perlahan dilupakan.
     seen: [i32; UnitClass::COUNT],
+    /// Unit otonom lawan yang pernah terlihat, dalam perseratus. Perlahan dilupakan.
+    robots: i32,
 }
 
 impl Bot {
@@ -102,6 +104,7 @@ impl Bot {
             parley: u32::from(player) * 30 * kala_data::TICKS_PER_SECOND,
             truce: None,
             seen: [0; UnitClass::COUNT],
+            robots: 0,
         }
     }
 
@@ -146,6 +149,7 @@ impl Bot {
         self.plan_savings(view);
         let defence = self.defend(view);
         self.evacuate(view)
+            .or_else(|| self.strike(view))
             .or(defence)
             .or_else(|| self.employ(view))
             .or_else(|| self.train_worker(view))

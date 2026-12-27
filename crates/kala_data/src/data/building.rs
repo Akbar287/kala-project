@@ -319,6 +319,9 @@ pub struct BuildingDef {
     /// Hanya melatih unit otonom dari kelas di `trains`.
     #[serde(default)]
     pub robots: bool,
+    /// Bekerja lewat jaringan, jadi bisa dilumpuhkan dari jauh (`ZAI-4`).
+    #[serde(default)]
+    pub wired: bool,
     /// Terbanyak yang boleh dimiliki satu pemain. 0 berarti tanpa batas, dan Pusat Data mengikuti kotanya.
     #[serde(default)]
     pub most: u8,

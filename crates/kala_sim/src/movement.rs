@@ -32,6 +32,11 @@ impl World {
                 next.push(here);
                 continue;
             }
+            if self.is_down(row) {
+                // Perintahnya menunggu sampai ia pulih.
+                next.push(here);
+                continue;
+            }
             let kind = usize::from(self.units.kind[row]);
             let travel = self.tables.kinds[kind].travel;
             let speed = self.pace(row, travel);

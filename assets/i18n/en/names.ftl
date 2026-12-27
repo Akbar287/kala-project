@@ -186,7 +186,7 @@ unit-city-cart = City Cart
 unit-freighter = Container Ship
     .about = Replaces the Trade Ship. Carries far more.
 unit-cyber-team = Cyber Team
-    .about = Disables enemy buildings from a distance. Unarmed.
+    .about = Halts enemy power plants, factories, bases, or data centers from a distance. Unarmed.
 
 building-town-center = Town Center
     .about = The heart of a city. Earns a little Wealth from age 2 and can shelter 10 infantry. Lose every city and you lose the match.
@@ -442,6 +442,8 @@ ability-truce = Truce
     .about = Fighting within 8 tiles stops for 15 seconds.
 ability-sabotage = Sabotage
     .about = An enemy building stops producing and firing for 20 seconds. The saboteur is briefly visible afterwards.
+ability-breach = Hack
+    .about = An enemy power plant, factory, base, or data center stops working for 15 seconds. Done from 6 tiles away, and Cyber Defense can stop it.
 ability-spy = Spy
     .about = Reads the queue of an enemy building and sees around it for 20 seconds. Its owner is not told.
 
@@ -469,6 +471,8 @@ program-cyber-shield = Cyber Defense
     .about = Cyber attacks on you last 40% less, and one attack every 60 seconds is blocked completely.
 program-cyber-strike = Cyber Strike
     .about = Unlocks one strike every 90 seconds: enemy autonomous units within 6 tiles are disabled for 8 seconds.
+action-strike = Launch Cyber Strike
+    .about = Choose a place in sight. Enemy autonomous units within 6 tiles are disabled for 8 seconds, and the next strike is ready after 90 seconds.
 program-swarm-command = Swarm Command
     .about = Drone swarms cost 20% less, and their limit rises by 4.
 

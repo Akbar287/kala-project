@@ -177,6 +177,9 @@ impl World {
             Event::Dropped { unit } if self.shape(unit.0).is_some_and(|shape| visible((shape.x, shape.y))) => {
                 [event::DROPPED.into(), unit.0, 0, 0, 0]
             }
+            Event::Struck { at, tiles, .. } if visible(at) => {
+                [event::WAVE.into(), word(at.0), word(at.1), word(tiles), 0]
+            }
             Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],
             Event::Captured { by, from } => [event::CAPTURED.into(), two(by, self.shown(from)), 0, 0, 0],

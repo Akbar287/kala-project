@@ -54,6 +54,25 @@ pub enum Event {
         player: u8,
         what: Incident,
     },
+    /// Serangan siber mengenai tempat ini (`ZAI-4`).
+    Struck {
+        by: u8,
+        at: (i32, i32),
+        tiles: i32,
+    },
+    /// Sekian unit otonom pemain ini lumpuh (`ZAI-4`).
+    Stunned {
+        player: u8,
+        by: u8,
+        count: i32,
+        at: (i32, i32),
+    },
+    /// Serangan siber ke pemain ini ditangkal (`ZAI-2`).
+    Warded {
+        player: u8,
+        by: u8,
+        at: (i32, i32),
+    },
     /// Program mati karena komputasinya kurang (`ZAI-2`).
     ProgramLost {
         player: u8,

@@ -110,6 +110,8 @@ impl Bot {
         for (seen, now) in self.seen.iter_mut().zip(now) {
             *seen = (*seen * 199 / 200).max(now);
         }
+        let robots = self.survey.enemies.iter().filter(|enemy| enemy.wired).count() as i32;
+        self.robots = (self.robots * 199 / 200).max(robots * 100);
     }
 
     /// Pasukan darat. Kapal perang dan pesawat diurus perencana laut dan udara.

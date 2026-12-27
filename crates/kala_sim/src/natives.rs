@@ -1,6 +1,7 @@
 //! Unit khas yang bekerja (`BGS-6`): memperbaiki, mencari kerja sendiri, mendirikan bangunannya sendiri,
 //! dan melumpuhkan bangunan lawan.
 
+use crate::avoid::length;
 use crate::heroes::Zone;
 use crate::players::STOCK_UNIT;
 use crate::units::{Step, Task};
@@ -147,14 +148,35 @@ impl World {
         })
     }
 
+    /// Penyusup ini cocok untuk bangunan itu. Yang bekerja dari jauh hanya bisa memasuki yang berjaringan.
+    pub(crate) fn can_enter(&self, row: usize, target: EntityId) -> bool {
+        let wired = self.buildings.row(target).is_some_and(|site| self.def_of(site).wired);
+        self.sabotage_of(row).is_some() && (self.knack_of(row).remote == 0 || wired)
+    }
+
+    /// Titik tempat penyusup ini mulai bekerja: di tepi bangunan, atau di batas jangkauannya.
+    fn doorstep(&self, row: usize, door: (i32, i32)) -> (i32, i32) {
+        let here = (self.units.x[row], self.units.y[row]);
+        let way = (here.0 - door.0, here.1 - door.1);
+        let (away, reach) = (length(way.0, way.1), (self.knack_of(row).remote - 1).max(0) * TILE);
+        if reach == 0 {
+            door
+        } else if away <= reach {
+            here
+        } else {
+            let part = |side: i32| (i64::from(side) * i64::from(reach) / i64::from(away)) as i32;
+            (door.0 + part(way.0), door.1 + part(way.1))
+        }
+    }
+
     pub(crate) fn order_sabotage(&mut self, player: u8, rows: &[usize], target: EntityId, queued: bool) {
         let Some(shape) = self.shape(target.0).filter(|_| self.can_halt(player, target)) else { return };
         for &row in rows {
-            if self.sabotage_of(row).is_none() || self.units.ready[row] > self.tick {
+            if !self.can_enter(row, target) || self.units.ready[row] > self.tick {
                 continue;
             }
             let here = (self.units.x[row], self.units.y[row]);
-            let door = shape.nearest_point(here);
+            let door = self.doorstep(row, shape.nearest_point(here));
             let cell = self.map.cell_at(door.0, door.1);
             let goal = cell.and_then(|cell| self.open_cell_near(Travel::Land, self.region_of(row), cell, here));
             let Some(goal) = goal else { continue };
@@ -170,20 +192,28 @@ impl World {
         let site = self.buildings.row(target).zip(ready);
         if let Some((site, (seconds, wait))) = site {
             let shape = self.buildings.shape_of(site);
-            if shape.distance((self.units.x[row], self.units.y[row])) <= REACH {
-                let until = |seconds: i32| self.tick + seconds.cast_unsigned() * TICKS_PER_SECOND;
-                let (until, at) = ((until(seconds), until(wait)), (shape.x, shape.y));
-                self.units.ready[row] = until.1;
+            let (remote, at) = (self.knack_of(row).remote * TILE, (shape.x, shape.y));
+            if shape.distance((self.units.x[row], self.units.y[row])) <= REACH.max(remote) {
                 let (owner, kind) = (self.buildings.owner[site], self.buildings.kind[site]);
-                if self.knack_of(row).spies.is_some() {
+                let ticks = |seconds: i32| seconds.cast_unsigned() * TICKS_PER_SECOND;
+                self.units.ready[row] = self.tick + ticks(wait);
+                // Serangan lewat jaringan melawan pertahanan siber pemiliknya (`ZAI-2`).
+                let left = if remote > 0 { self.breach(by, owner, at) } else { Some(100) };
+                let until = self.tick + ticks(seconds) * left.unwrap_or(0).cast_unsigned() / 100;
+                let spies = self.knack_of(row).spies.is_some();
+                if !spies {
+                    (self.units.fought[row], self.units.veil[row]) = (self.tick, 0);
+                }
+                if left.is_none() {
+                    // Ditangkal seluruhnya.
+                } else if spies {
                     // Penyadap tetap tersembunyi, dan pemilik bangunannya tidak diberi tahu.
-                    (self.buildings.reader[site], self.buildings.read_until[site]) = (by, until.0);
+                    (self.buildings.reader[site], self.buildings.read_until[site]) = (by, until);
                     let radius = self.def_of(site).sight;
-                    self.glimpses.push(Zone { owner: by, at, radius, until: until.0 });
+                    self.glimpses.push(Zone { owner: by, at, radius, until });
                     self.events.push(Event::Read { by, kind, at });
                 } else {
-                    self.buildings.halted[site] = until.0;
-                    (self.units.fought[row], self.units.veil[row]) = (self.tick, 0);
+                    self.buildings.halted[site] = self.buildings.halted[site].max(until);
                     self.events.push(Event::Halted { by, owner, kind, at });
                 }
             }

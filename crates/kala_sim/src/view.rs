@@ -120,6 +120,8 @@ pub struct EnemyUnit {
     pub at: (i32, i32),
     pub population: i32,
     pub armed: bool,
+    /// Bisa dilumpuhkan serangan siber (`ZAI-4`).
+    pub wired: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -380,6 +382,12 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn may_run(&self, def: &ProgramDef) -> bool {
         self.world.program_refusal(self.player, def).is_none() && self.me().can_pay(&def.price)
+    }
+
+    /// Jangkauan serangan siber dalam petak, kalau programnya menyala dan serangannya siap (`ZAI-4`).
+    #[must_use]
+    pub fn strike_reach(&self) -> Option<i32> {
+        self.world.blow(self.player).filter(|_| self.world.strike_wait(self.player) == 0).map(|blow| blow.tiles)
     }
 
     /// Kepercayaan publik, perubahannya per menit di luar otonomi, dan nomor tingkat otonomi sekarang
@@ -705,7 +713,8 @@ impl<'a> View<'a> {
                 && !world.is_hidden_from(self.player, row)
             {
                 let travel = world.tables.kinds[kind].travel;
-                out.enemies.push(EnemyUnit { class, travel, at, population, armed });
+                let wired = world.tables.kinds[kind].robot;
+                out.enemies.push(EnemyUnit { class, travel, at, population, armed, wired });
             }
         }
     }

@@ -60,6 +60,9 @@ pub(crate) struct Future {
     /// Insiden yang sudah terjadi, dan tick yang terakhir (`ZAI-7`).
     pub incidents: u8,
     pub calm: u32,
+    /// Tick saat serangan siber berikutnya siap, dan saat tangkisannya siap lagi (`ZAI-2`).
+    pub strike_at: u32,
+    pub ward_at: u32,
 }
 
 impl Future {
@@ -90,6 +93,13 @@ impl Future {
         hasher.word(u32::from(self.autonomy) | u32::from(self.open) << 8 | u32::from(self.incidents) << 16);
         for value in [self.autonomy_until, self.trust.cast_unsigned(), self.calm] {
             hasher.word(value);
+        }
+        // Yang belum pernah menyerang atau menangkal tidak mengubah hash.
+        for (mark, value) in [(1, self.strike_at), (2, self.ward_at)] {
+            if value > 0 {
+                hasher.word(mark);
+                hasher.word(value);
+            }
         }
     }
 }
@@ -310,7 +320,7 @@ impl World {
 
     /// Unit ini sedang tidak bisa berbuat apa-apa.
     pub(crate) fn is_down(&self, row: usize) -> bool {
-        self.units.grounded[row]
+        self.units.grounded[row] || self.is_stunned(row)
     }
 
     /// Program yang sudah siap mulai bekerja, dan yang waktunya habis dimatikan.

@@ -11,6 +11,7 @@ mod buildings;
 mod cargo;
 mod civics;
 mod combat;
+mod cyber;
 mod diplomacy;
 mod economy;
 mod flow;

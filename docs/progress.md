@@ -17,6 +17,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | 1 | 17 perbaikan sejarah (`BGS-10` sampai `13`, `BGS-19`) | Selesai |
 | 2 | Komputasi, enam program umum, dan delapan program bangsa (`ZAI-1`, `2`, `3`, §13.3) | Selesai |
 | 3 | Otonomi, kepercayaan publik, Lembaga Keselamatan, Audit AI, dan tiga Insiden (`ZAI-5`, `6`, `7`) | Selesai |
+| 4 | Serangan Siber, Pertahanan Siber, dan Tim Siber (`ZAI-2`, `ZAI-4`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -38,6 +39,9 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Drone lepas kendali | Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik |
 | Peta terbuka bagi lawan | Semua lawan melihat seluruh peta selama 20 detik |
 | Unit otonom di otonomi penuh | Mundur ke kota terdekat, atau ke Pangkalan Udara untuk pesawat, kalau HP-nya di bawah 35%. Menyebar kalau ada senjata berledakan di sekitar. Perintah langsung dari pemain tidak dibantah |
+| Serangan Siber | Tempatnya harus sedang terlihat dan ada unit otonom lawan yang tampak di sana, jadi klik yang meleset tidak menghabiskan jedanya. Unit yang lumpuh melanjutkan perintahnya setelah pulih. Otonomi memperpanjang lumpuhnya 10% atau 25% |
+| Pertahanan siber | Semua tahan siber dijumlahkan, paling banyak 80%. Pusat Siber memberi 20%, dan yang kedua tidak menambah lagi |
+| Tim Siber | Menghentikan pembangkit, pabrik, pangkalan udara, pusat antariksa, dan bangunan digital lawan selama 15 detik dari jarak 6 petak, jeda 60 detik. Barak dan rumah tidak bisa diretas |
 
 ### Perbaikan sejarah di tahap 1
 

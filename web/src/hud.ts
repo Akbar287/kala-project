@@ -44,12 +44,15 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike']);
 /** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
 function iconOf(item: Button): string {
   if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
   return ICONS[item.verb] ?? item.key;
 }
+
+/** Petunjuk memilih bangunan lawan, menurut kemampuan penyusupnya. */
+const SABOTAGE_HINTS: Record<string, string> = { 'ability-spy': 'mode-spy', 'ability-breach': 'mode-breach' };
 
 /** Isi kalimat tentang kepercayaan publik. */
 function trustValues(state: Console): Record<string, string | number> {
@@ -60,7 +63,7 @@ function trustValues(state: Console): Record<string, string | number> {
 
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
-  'alert-not-saved', 'alert-dark', 'alert-program-lost', 'alert-incident',
+  'alert-not-saved', 'alert-dark', 'alert-stunned', 'alert-warded-rival', 'alert-program-lost', 'alert-incident',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
 ]);
 const ALERT_MS = 9000;
@@ -525,6 +528,7 @@ export class Hud {
     }
     if (selection.dark) body.append(make('p', 'bad', text('pick-dark')));
     if (selection.down > 0) body.append(make('p', 'bad', text('pick-down', { count: selection.down })));
+    if (selection.stunned > 0) body.append(make('p', 'bad', text('pick-stunned', { count: selection.stunned })));
     if (selection.halted !== null) body.append(make('p', 'bad', text('pick-halted', { seconds: selection.halted })));
     if (selection.exposed !== null) body.append(make('p', 'good', text('pick-exposed', { seconds: selection.exposed })));
     if (selection.hirable !== null) body.append(make('p', '', text('pick-hirable', { count: selection.hirable })));
@@ -637,7 +641,7 @@ export class Hud {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
     const hints: Record<PointMode, string> = {
       smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
-      sabotage: key === 'ability-spy' ? 'mode-spy' : 'mode-sabotage',
+      sabotage: SABOTAGE_HINTS[key] ?? 'mode-sabotage', strike: 'mode-strike',
     };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
     this.showBanner();

@@ -83,6 +83,8 @@ pub mod event {
     pub const UPGRADED: u8 = 9;
     /// Penerjun sampai di tanah: ID unitnya.
     pub const DROPPED: u8 = 10;
+    /// Gelombang yang melebar di tanah: x, y, jari-jarinya dalam petak.
+    pub const WAVE: u8 = 11;
 }
 
 /// Jenis tanda di peta, lihat [`MarkView`].

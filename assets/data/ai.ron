@@ -26,4 +26,6 @@
     trust: (start: 70, incident_at: 25, after: 45), // ZAI-5, ZAI-7
     // ZAI-7, bergilir dengan urutan ini.
     incidents: [Blackout(seconds: 30), Astray(percent: 10, seconds: 60), Exposed(seconds: 20)],
+    // ZAI-2. Semua tahan siber dijumlahkan, paling banyak sekian persen [awal].
+    cyber: (resist_max: 80),
 )

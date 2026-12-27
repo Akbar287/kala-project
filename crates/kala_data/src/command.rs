@@ -294,6 +294,11 @@ pub enum Command {
     Autonomy {
         level: u8,
     },
+    /// Serangan siber ke satu tempat (`ZAI-4`).
+    CyberStrike {
+        x: i32,
+        y: i32,
+    },
 }
 
 impl Command {

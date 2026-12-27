@@ -46,12 +46,14 @@ pub enum PointMode {
     Cast,
     /// Bangunan lawan yang dilumpuhkan (`BGS-6`).
     Sabotage,
+    /// Tempat serangan siber (`ZAI-4`). Tidak memakai unit yang dipilih.
+    Strike,
 }
 
 impl PointMode {
     /// Urutan nomornya di pesan ke worker.
-    pub const ALL: [Self; 7] =
-        [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast, Self::Sabotage];
+    pub const ALL: [Self; 8] =
+        [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast, Self::Sabotage, Self::Strike];
 }
 
 /// Mengapa sebuah bangunan tidak boleh berdiri di satu tempat (`EKO-16`).
@@ -345,6 +347,8 @@ pub struct Selection {
     pub dark: bool,
     /// Unit terpilih yang mendarat karena komputasinya kurang (`ZAI-3`).
     pub down: i32,
+    /// Unit terpilih yang lumpuh karena serangan siber (`ZAI-4`).
+    pub stunned: i32,
     /// Sisa detik bangunan ini lumpuh (`BGS-6`).
     pub halted: Option<i32>,
     /// Sisa detik isi bangunan lawan ini terbaca (`BGS-6`).

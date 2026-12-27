@@ -114,6 +114,6 @@
         // Gerobak yang mengangkut kota (MovableCity). Kekuatannya mengikuti zaman pemain, dan tidak memakan populasi.
         (id: "city-cart", class: Sup, age: 1, offered: false, tune: (price: Some((wood: 200)), hp: 800, armor: 3, speed: 900, sight: 8, radius: 700)),
         // Ditulis paling belakang supaya nomor unit lain tetap. Angka selain zamannya [awal].
-        (id: "cyber-team", class: Sup, age: 9, at: [CyberCenter], tune: (price: Some((wealth: 90, knowledge: 60)), sight: 9)),
+        (id: "cyber-team", class: Sup, age: 9, at: [CyberCenter], tune: (price: Some((wealth: 90, knowledge: 60)), sight: 9), knack: (sabotage: Some((15, 60)), remote: 6)),
     ],
 )

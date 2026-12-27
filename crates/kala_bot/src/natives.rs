@@ -46,11 +46,15 @@ impl Bot {
         self.survey.buildings.iter().filter(|site| site.works() && site.queue < 3).find_map(|school| {
             let wanted = |unit: &u8| {
                 let def = &view.data().units[usize::from(*unit)];
-                if def.nation.is_none() || def.class != UnitClass::Sup || def.is_hero() {
+                // Tim Siber milik semua bangsa.
+                let special = def.nation.is_some() || def.knack.intrusion().is_some();
+                if !special || def.class != UnitClass::Sup || def.is_hero() {
                     return false;
                 }
                 // Yang sudah di dalam bangunan tidak ikut terhitung.
-                let outside = self.survey.units.iter().filter(|own| own.kind == *unit).count();
+                let outside = self.survey.units.iter().filter(|own| own.kind == *unit).count()
+                    // Pusat Siber hanya melatih satu jenis, jadi antreannya sudah pasti jenis ini.
+                    + if def.knack.remote > 0 { school.queue } else { 0 };
                 let places: Vec<BuildingKind> = posts(def).copied().collect();
                 let limit = if places.is_empty() {
                     if def.knack.eager { HELPERS } else { AGENTS }
@@ -80,16 +84,23 @@ impl Bot {
         })
     }
 
-    /// Menghentikan tempat latih atau pabrik lawan yang paling dekat dan sudah dikenal.
+    /// Menghentikan bangunan lawan yang paling dekat dan sudah dikenal: tempat latih dan pabrik, atau yang
+    /// berjaringan bagi penyusup jarak jauh. Pusat data didahulukan karena programnya ikut mati.
     fn infiltrate(&self, view: &View<'_>, spy: &OwnUnit) -> Option<Command> {
         if !spy.ready {
             return None;
         }
-        let useful = |kind: BuildingKind| view.data().building(kind).is_some_and(|def| !def.trains.is_empty());
+        let remote = view.data().units[usize::from(spy.kind)].knack.remote > 0;
+        let useful = |kind: BuildingKind| {
+            let def = view.data().building(kind);
+            def.is_some_and(|def| if remote { def.wired } else { !def.trains.is_empty() })
+        };
         let targets = self.survey.enemy_buildings.iter().filter(|site| !site.fallen && useful(site.kind));
         let targets = targets
             .filter(|site| within(site.center, spy.at, ERRAND) && view.can_walk_to(spy.at, site.kind, site.corner));
-        let target = targets.min_by_key(|site| (gap(site.center, spy.at), site.id))?.id;
+        let target = targets
+            .min_by_key(|site| (remote && site.kind != BuildingKind::DataCenter, gap(site.center, spy.at), site.id))?
+            .id;
         Some(Command::Sabotage { units: vec![spy.id], target, queued: false })
     }
 

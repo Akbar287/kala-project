@@ -195,6 +195,14 @@ struct Blast {
     age: f32,
 }
 
+/// Gelombang serangan siber yang melebar di tanah (`ZAI-4`).
+#[derive(Debug, Clone, Copy)]
+struct Wave {
+    at: [f32; 2],
+    radius: f32,
+    age: f32,
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Ruin {
     kind: u8,
@@ -221,6 +229,7 @@ pub struct Scene {
     fallen: Vec<Fallen>,
     flying: Vec<Flying>,
     blasts: Vec<Blast>,
+    waves: Vec<Wave>,
     ruins: Vec<Ruin>,
     /// Petak rel, stasiun, dan parit yang tampak, terurut.
     joints: Vec<(u8, u8, u8)>,
@@ -268,6 +277,7 @@ impl Scene {
             fallen: Vec::new(),
             flying: Vec::new(),
             blasts: Vec::new(),
+            waves: Vec::new(),
             ruins: Vec::new(),
             joints: Vec::new(),
         }
@@ -433,6 +443,10 @@ impl Scene {
                     let at = [position(*a), position(*b)];
                     let [era, plain, ..] = d.to_le_bytes();
                     self.ruins.push(Ruin { kind, owner, founder, at, age: 0.0, era, plain: plain != 0 });
+                }
+                event::WAVE => {
+                    let at = [position(*a), position(*b)];
+                    self.waves.push(Wave { at, radius: *c as f32, age: 0.0 });
                 }
                 event::GROUND => ground.exhaust(*a),
                 _ => {}
@@ -717,6 +731,7 @@ impl Scene {
 
     fn build_effects(&mut self, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
         const BURN: f32 = 0.45;
+        const SWEEP: f32 = 1.3;
         let looks = &self.looks;
         self.blasts.retain_mut(|blast| {
             blast.age += elapsed;
@@ -730,6 +745,25 @@ impl Scene {
                 placed.yaw = blast.at[0] * 5.0 + blast.at[1] * 3.0;
                 placed.mode = Mode::Clear;
                 placed.write(&mut frame.models[looks.props.blast]);
+            }
+            part < 1.0
+        });
+        self.waves.retain_mut(|wave| {
+            wave.age += elapsed;
+            let part = wave.age / SWEEP;
+            if part < 1.0 && visible.contains(wave.at[0], wave.at[1]) {
+                let ground = [wave.at[0], 0.04, wave.at[1]];
+                let fade = 1.0 - part * part;
+                // Tiga cincin yang saling menyusul, dan batas jangkauannya yang tetap terlihat.
+                for step in 0..3 {
+                    let reach = wave.radius * (part * 1.7 - step as f32 * 0.24).clamp(0.0, 1.0);
+                    if reach > 0.0 {
+                        let colour = with_alpha([SPARK[0], SPARK[1], SPARK[2]], 0.9 * fade);
+                        shape_at(&mut frame.shapes, ground, shape::RING, [reach; 2], [0.14, 0.0], colour);
+                    }
+                }
+                let edge = with_alpha([1.0, 1.0, 1.0], 0.55 * fade);
+                shape_at(&mut frame.shapes, ground, shape::RING, [wave.radius; 2], [0.05, 0.0], edge);
             }
             part < 1.0
         });

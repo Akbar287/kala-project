@@ -429,6 +429,10 @@ impl UnitDef {
         in_range(&self.id, "pierce", self.knack.pierce, 0, 100)?;
         in_range(&self.id, "reveal", self.knack.reveal, 0, 20)?;
         in_range(&self.id, "rank", self.knack.rank.into(), 0, 3)?;
+        in_range(&self.id, "remote", self.knack.remote, 0, 20)?;
+        if self.knack.remote > 0 && self.knack.intrusion().is_none() {
+            return invalid(&self.id, "remote hanya untuk penyusup");
+        }
         if self.knack.sabotage.is_some() && self.knack.spies.is_some() {
             return invalid(&self.id, "satu unit hanya bisa menyabotase atau menyadap");
         }

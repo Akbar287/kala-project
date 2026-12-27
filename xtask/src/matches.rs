@@ -5,6 +5,7 @@ use crate::shell::{self, Result, root};
 use kala_bot::Bot;
 use kala_data::{BuildingKind, Checkpoint, Code, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
@@ -59,6 +60,19 @@ struct Outcome {
     trace: String,
     /// Waktu terlama dan rata-rata semua bot berpikir, dalam milidetik per bot per tick.
     think: f64,
+    /// Berapa kali tiap peristiwa Zaman AI terjadi (§6).
+    future: BTreeMap<&'static str, u32>,
+}
+
+/// Peristiwa Zaman AI yang dihitung di laporan.
+fn milestone(event: &Event) -> Option<&'static str> {
+    Some(match event {
+        Event::Struck { .. } => "serangan siber",
+        Event::Warded { .. } => "ditangkal",
+        Event::Halted { .. } => "bangunan dihentikan",
+        Event::Incident { .. } => "Insiden",
+        _ => return None,
+    })
 }
 
 /// `cargo xtask match` selalu mengukur dan bermain dengan build rilis.
@@ -182,7 +196,7 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut ages = vec![[None; TEMPO.len()]; count.into()];
-    let (mut think, mut trace) = (0.0, String::new());
+    let (mut think, mut trace, mut future) = (0.0, String::new(), BTreeMap::new());
     while world.winner().is_none() && world.tick() < LIMIT_MINUTES * MINUTE {
         let start = Instant::now();
         let orders: Vec<_> =
@@ -199,6 +213,9 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
         for event in world.events() {
             if let Event::Advanced { player, age } = event {
                 ages[usize::from(*player)][usize::from(*age) - 2] = Some(world.tick());
+            }
+            if let Some(what) = milestone(event) {
+                *future.entry(what).or_default() += 1;
             }
             if verbose && !matches!(event, Event::Shot { .. } | Event::Ground { .. }) {
                 trace += &format!("{:>6} {event:?}\n", world.tick());
@@ -218,7 +235,7 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
                     me.income(),
                     me.compute()
                 );
-                let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
+                let mut kinds = BTreeMap::<&str, usize>::new();
                 for id in world.ids().into_iter().filter(|id| world.owner(*id) == Some(player)) {
                     let kind = world.kind_of(id).expect("unit yang ada punya jenis");
                     *kinds.entry(&world.data().units[usize::from(kind)].id).or_default() += 1;
@@ -230,7 +247,7 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
     }
     let think = think / f64::from(world.tick().max(1)) / f64::from(count);
     let by_score = world.ending() == Some(Ending::Score);
-    Outcome { seed, winner: world.winner(), by_score, ticks: world.tick(), ages, trace, think }
+    Outcome { seed, winner: world.winner(), by_score, ticks: world.tick(), ages, trace, think, future }
 }
 
 fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
@@ -266,6 +283,14 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
             ),
             None => println!("  zaman {}: tidak pernah dicapai", slot + 2),
         }
+    }
+    let mut future = BTreeMap::<&str, [u32; 2]>::new();
+    for (what, times) in outcomes.iter().flat_map(|outcome| &outcome.future) {
+        let total = future.entry(what).or_default();
+        (total[0], total[1]) = (total[0] + times, total[1] + 1);
+    }
+    for (what, [times, games]) in future {
+        println!("  {what}: {times} kali di {games} laga");
     }
     let think = outcomes.iter().map(|outcome| outcome.think).fold(0.0, f64::max);
     println!("  bot berpikir paling lama {think:.3} ms per tick (target BOT-3: 1 ms)");

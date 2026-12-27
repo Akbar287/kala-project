@@ -1,7 +1,7 @@
 //! Zaman AI untuk bot (§6): pusat data, Energinya, dan program yang dinyalakan. Bot tidak mengenal nama
 //! program, ia hanya membaca efek dan kemampuannya dari data.
 
-use crate::Bot;
+use crate::{Bot, within};
 use kala_data::{BuildingKind, Command, Effect, ProgramDef, Resource, Skill, What};
 use kala_sim::View;
 
@@ -18,6 +18,8 @@ const TRUST_MINUTES: i32 = 5;
 const SAFE_COMPUTE: i32 = 60;
 /// Pusat data baru didirikan kalau Energi yang ada cukup untuk semuanya selama sekian menit.
 const FUEL_MINUTES: i32 = 6;
+/// Serangan siber dipakai kalau sebanyak ini unit otonom lawan berkumpul.
+const FLOCK: usize = 4;
 
 impl Bot {
     /// Bangunan digital berikutnya, dari yang paling berguna (`ZAI-1`).
@@ -40,10 +42,16 @@ impl Bot {
         let [_, compute] = me.compute();
         let institute = (compute >= SAFE_COMPUTE && self.count(BuildingKind::SafetyInstitute) == 0)
             .then_some(BuildingKind::SafetyInstitute);
+        // Tim Siber baru berguna kalau lawan punya bangunan berjaringan (`ZAI-4`).
+        let wired = |kind: BuildingKind| view.data().building(kind).is_some_and(|def| def.wired);
+        let targets = self.survey.enemy_buildings.iter().any(|site| !site.fallen && wired(site.kind));
+        let hackers = (me.age() >= rules.age && centers >= 2 && targets && self.count(BuildingKind::CyberCenter) == 0)
+            .then_some(BuildingKind::CyberCenter);
         center
             .into_iter()
             .chain(institute)
             .chain(factory)
+            .chain(hackers)
             .find(|kind| view.has_room_for(*kind) && self.is_open(view, *kind))
     }
 
@@ -53,6 +61,15 @@ impl Bot {
         let best = idle.map(|(index, def, _)| (self.worth(view, def), std::cmp::Reverse(index))).max()?;
         let (worth, std::cmp::Reverse(program)) = best;
         (worth > 0).then_some(Command::Program { program, on: true })
+    }
+
+    /// Melumpuhkan kumpulan unit otonom lawan yang paling padat (`ZAI-4`).
+    pub(crate) fn strike(&self, view: &View<'_>) -> Option<Command> {
+        let reach = view.strike_reach()?;
+        let robots = self.survey.enemies.iter().filter(|enemy| enemy.wired).map(|enemy| enemy.at);
+        let around = |at| robots.clone().filter(|other| within(*other, at, reach)).count();
+        let (count, (x, y)) = robots.clone().map(|at| (around(at), at)).max()?;
+        (count >= FLOCK).then_some(Command::CyberStrike { x, y })
     }
 
     /// Memilih tingkat otonomi terbebas yang masih aman untuk kepercayaannya (`ZAI-5`).
@@ -85,6 +102,8 @@ impl Bot {
             Some(Skill::Library { percent }) if self.has_studies(view) => percent * 2,
             Some(Skill::Workshop { .. }) if self.has_studies(view) => 45,
             Some(Skill::Backup { .. }) if self.count(BuildingKind::DataCenter) >= 3 => 25,
+            // Makin banyak robot lawan yang pernah terlihat, makin berguna serangannya.
+            Some(Skill::Strike { .. }) => (self.robots / 100).min(10) * 6,
             Some(Skill::Swarms { more }) if swarms.count() >= 6 => more * 10,
             // Pandangan jauh hanya sedikit membantu bot, yang sudah punya ingatannya sendiri.
             Some(Skill::Foresight { .. }) => 1,

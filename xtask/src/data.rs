@@ -139,13 +139,19 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let filters = Region::ALL.map(Region::id).into_iter().chain(Style::ALL.map(Style::id));
     let filters = filters.chain(UnitClass::ALL.map(UnitClass::id));
     let filters = filters.map(|key| (key.to_owned(), false));
-    let abilities =
-        data.rules.heroes.roles.iter().map(|role| role.ability.id()).chain(["ability-sabotage", "ability-spy"]);
+    let abilities = data.rules.heroes.roles.iter().map(|role| role.ability.id()).chain([
+        "ability-sabotage",
+        "ability-spy",
+        "ability-breach",
+    ]);
     let powers = Role::ALL.map(Role::id).into_iter().chain(abilities).chain(HeirloomKind::ALL.map(HeirloomKind::id));
     let powers = powers.map(|key| (key.to_owned(), true));
     let programs = data.ai.programs.iter().map(|program| (format!("program-{}", program.id), true));
     let levels = data.ai.autonomy.iter().map(|level| (format!("autonomy-{}", level.id), true));
-    let programs = programs.chain(levels).chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
+    // Tombol panel Zaman AI yang bukan nama barang.
+    let orders = ["action-strike"].map(|key| (key.to_owned(), true));
+    let programs =
+        programs.chain(orders).chain(levels).chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
     content.chain(kits).chain(filters).chain(powers).chain(programs).collect()
 }

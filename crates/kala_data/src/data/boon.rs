@@ -1045,6 +1045,9 @@ pub struct Knack {
     pub reveal: i32,
     /// Menghentikan satu bangunan selama sekian detik, lalu menunggu sekian detik.
     pub sabotage: Option<(i32, i32)>,
+    /// Menyusup lewat jaringan dari jarak sekian petak, jadi hanya ke bangunan berjaringan dan bisa ditahan
+    /// pertahanan siber (`ZAI-4`). 0 berarti harus mendatanginya.
+    pub remote: i32,
     /// Membaca antrean dan pandangan satu bangunan lawan selama sekian detik, lalu menunggu sekian detik.
     pub spies: Option<(i32, i32)>,
     /// Mengatur barisan dan mundur sendiri di semua tingkat otonomi (`ZAI-5`).
