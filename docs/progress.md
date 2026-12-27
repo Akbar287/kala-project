@@ -24,7 +24,7 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 | 6 | Laga bersama di browser (`NET-1`, `NET-5`) | Selesai |
 | 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | Selesai |
 | 8 | Ping dan pesan siap pakai (`UI-8`) | Selesai |
-| 9 | Tonton ulang (`TEK-18`) | |
+| 9 | Tonton ulang (`TEK-18`) | Selesai |
 | 10 | Image, ukuran, tinjauan terpisah, dan catatan | |
 
 ### Keputusan pemilik, 28 Desember 2026
@@ -49,6 +49,8 @@ Angkanya di `assets/data/online.ron`.
 | Hash berbeda | Laga dijeda, laporan disimpan, lalu yang berbeda menyalin dari kelompok terbanyak, atau dari pembuat ruang kalau seri. Lebih dari 3 kali berarti kursinya diserahkan ke bot |
 | Ruang | Kode 10 huruf acak. Paling banyak 500 ruang, 4.000 sambungan, dan 64 sambungan per alamat. Ruang hilang begitu semua orang keluar |
 | Nama | 2 sampai 16 huruf dan disaring. Yang ditolak menjadi "Pemain 3" |
+| Rekaman | Sepuluh laga terakhir disimpan di browser, kalau lamanya paling sedikit satu menit. Isinya hanya perintah, jadi rekaman hanya terbuka di versi permainan yang sama |
+| Menonton | Kecepatan 1, 2, 4, atau 8 kali. Bisa melompat maju dan mundur, serta melihat dari kursi siapa pun atau seluruh peta tanpa kabut |
 
 ### Uji jaringan buruk, tahap 5
 

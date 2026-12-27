@@ -2,9 +2,10 @@
 #![cfg(target_arch = "wasm32")]
 
 mod online;
+mod replay;
 
 use js_sys::Uint8Array;
-use kala_bot::{Bot, Table};
+use kala_bot::{Bot, Playback, Table};
 use kala_data::{
     Code, Command, Deed, EntityId, GameData, Lineup, MatchSetup, PointMode, Replay, Scenario, fingerprint, to_json,
 };
@@ -31,6 +32,15 @@ pub struct Sim {
     content: u64,
     /// Data dan pengaturan laga bersama. Kosong untuk laga sendirian.
     shared: Option<(GameData, MatchSetup)>,
+    /// Nama para pemain laga bersama, untuk rekamannya.
+    names: Vec<String>,
+    /// Rekaman yang sedang ditonton (`TEK-18`).
+    playback: Option<Playback>,
+    /// Tick yang terakhir digambar, dan apakah ada yang terlewat sebelumnya.
+    drawn: u32,
+    skipped: bool,
+    /// Gambar ini tidak menyambung yang sebelumnya: melompat di rekaman, atau dari kursi lain.
+    jumped: bool,
     /// Perintah yang menunggu dikirim ke server.
     orders: Vec<Command>,
     /// Bot yang memainkan kursi ini lewat jaringan, untuk pengujian (`UJI-9`).
@@ -100,6 +110,7 @@ impl Sim {
     /// tidak menimpa simpanan otomatis dari pertandingan yang ditinggalkan.
     pub fn is_worth_saving(&self) -> bool {
         self.shared.is_none()
+            && self.playback.is_none()
             && self.viewer.is_some()
             && !self.is_over()
             && !self.table.world.is_lesson()
@@ -144,6 +155,7 @@ impl Sim {
     }
 
     fn wrap(table: Table, me: u8, viewer: Option<u8>, content: u64) -> Self {
+        let table_tick = table.world.tick();
         let mut sim = Self {
             table,
             me,
@@ -154,16 +166,23 @@ impl Sim {
             viewer,
             content,
             shared: None,
+            names: Vec::new(),
+            playback: None,
+            drawn: table_tick,
+            skipped: false,
+            jumped: false,
             orders: Vec::new(),
             pilot: None,
         };
-        sim.table.world.write_snapshot(sim.viewer, &mut sim.snapshot);
+        sim.table.world.write_full_snapshot(sim.viewer, &mut sim.snapshot);
         sim.refresh_panel();
         sim
     }
 
     fn give(&mut self, command: Command) {
-        if self.shared.is_some() {
+        if self.playback.is_some() {
+            // Yang ditonton tidak bisa diubah.
+        } else if self.shared.is_some() {
             // Berlaku setelah server memasukkannya ke giliran (`NET-2`).
             self.orders.push(command);
         } else {
@@ -186,8 +205,15 @@ impl Sim {
 
     /// Menyiapkan gambar dan panel dari keadaan sekarang.
     pub fn refresh(&mut self) {
-        self.table.world.write_snapshot(self.viewer, &mut self.snapshot);
-        if self.table.world.tick().is_multiple_of(PANEL_EVERY) {
+        let tick = self.table.world.tick();
+        self.skipped = self.jumped || !(self.drawn..=self.drawn + 1).contains(&tick);
+        self.drawn = tick;
+        if self.skipped {
+            self.table.world.write_full_snapshot(self.viewer, &mut self.snapshot);
+        } else {
+            self.table.world.write_snapshot(self.viewer, &mut self.snapshot);
+        }
+        if self.playback.is_some() || self.table.world.tick().is_multiple_of(PANEL_EVERY) {
             self.refresh_panel();
         }
     }
@@ -258,6 +284,16 @@ impl Sim {
     /// Menyalin snapshot terakhir ke buffer yang panjangnya tepat `snapshot_len`.
     pub fn copy_snapshot(&self, target: &Uint8Array) {
         target.copy_from(&self.snapshot);
+    }
+
+    /// Ada tick yang tidak digambar, jadi kabar kecil di dalamnya tidak sampai ke tampilan.
+    pub fn has_skipped(&self) -> bool {
+        self.skipped
+    }
+
+    /// Benar sekali saja setelah melompat di rekaman atau berganti kursi.
+    pub fn take_jump(&mut self) -> bool {
+        std::mem::take(&mut self.jumped)
     }
 
     pub fn map_size(&self) -> u16 {

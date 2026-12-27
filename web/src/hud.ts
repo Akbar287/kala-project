@@ -13,6 +13,7 @@ import { type Move, nextMove } from './pointer';
 import type { AimMode } from './match';
 import type { Status } from './session';
 import { SAYINGS, Signals } from './signals';
+import { type Playback, Theatre } from './theatre';
 import { Together } from './together';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
@@ -35,6 +36,10 @@ export interface Actions {
   skip(): void;
   /** Mengirim pesan siap pakai nomor sekian (`UI-8`). */
   tell(say: number): void;
+  /** Kendali tonton ulang (`TEK-18`). */
+  seek(tick: number): void;
+  setSpeed(speed: number): void;
+  watchAs(player: number | undefined): void;
   /** Lingkaran penunjuk pelajaran di peta: x, y, dan jari-jarinya, atau tidak ada. */
   pointAt(place: readonly [number, number, number] | undefined): void;
 }
@@ -144,6 +149,7 @@ export class Hud {
   private readonly mode = make('p', 'mode');
   private readonly together: Together;
   readonly signals: Signals;
+  private readonly theatre: Theatre;
   /** Yang kotanya sedang dijaga bot (`NET-5`). */
   private away: readonly number[] = [];
   private readonly guide = make('section', 'panel guide');
@@ -177,6 +183,7 @@ export class Hud {
   ) {
     this.minimap = new Minimap(actions);
     this.together = new Together(actions);
+    this.theatre = new Theatre(actions);
     this.signals = new Signals((say) => actions.tell(say));
     this.lesson = new LessonCard(() => {
       const at = this.move && 'at' in this.move ? this.move.at : null;
@@ -258,7 +265,7 @@ export class Hud {
     this.mode.hidden = true;
     const bottom = make('div', 'bottom', this.minimap.root, make('div', 'middle', quick, this.info), this.grid);
     const upper = make(
-      'div', 'upper', make('div', 'centre', this.together.root, this.countdowns, this.mode), make('div', 'side', this.lesson.root, this.guide, this.news),
+      'div', 'upper', make('div', 'centre', this.theatre.root, this.together.root, this.countdowns, this.mode), make('div', 'side', this.lesson.root, this.guide, this.news),
     );
     this.root.append(make('div', 'top', bar, tools), upper, bottom);
     this.touch.addEventListener('change', () => this.translate());
@@ -277,9 +284,11 @@ export class Hud {
   /** Kembali ke keadaan awal untuk pertandingan baru. */
   reset(
     guided: boolean, overseas: boolean, nations: readonly string[], levels: readonly (LevelChoice | undefined)[],
-    shared?: RecordInfo,
+    shared?: RecordInfo, replay?: RecordInfo,
   ): void {
     this.signals.reset(shared);
+    this.theatre.reset(replay);
+    this.root.classList.toggle('watching', replay !== undefined);
     this.panel = undefined;
     this.nations = nations;
     this.levels = levels;
@@ -314,6 +323,10 @@ export class Hud {
     this.guide.replaceChildren(make('h2', '', text('guide-title')), list, close);
   }
 
+  showPlayback(playback: Playback): void {
+    this.theatre.show(playback);
+  }
+
   /** Keadaan laga bersama. Yang pergi dan yang kembali dikabarkan sekali. */
   setStatus(status: Status | undefined): void {
     this.together.show(status);
@@ -336,6 +349,7 @@ export class Hud {
 
   setPaused(paused: boolean): void {
     this.root.classList.toggle('paused', paused);
+    this.theatre.setPaused(paused);
     this.pauseButton.setAttribute('aria-pressed', String(paused));
     write(this.pauseButton, text(paused ? 'pause-resume' : 'bar-pause'));
     this.showBanner();
@@ -836,7 +850,9 @@ export class Hud {
     clearTimeout(this.refusal);
     this.mode.classList.remove('refused');
     const [hint, item] = this.modeKey ?? ['pause-hint', ''];
-    this.mode.hidden = !this.modeKey && this.pauseButton.getAttribute('aria-pressed') !== 'true';
+    // Rekaman yang dijeda tidak menunggu perintah apa pun.
+    const waits = this.pauseButton.getAttribute('aria-pressed') === 'true' && !this.root.classList.contains('watching');
+    this.mode.hidden = !this.modeKey && !waits;
     write(this.mode, text(hint, { item: text(item) }));
   }
 
@@ -901,6 +917,7 @@ export class Hud {
     this.minimap.root.setAttribute('aria-label', text('minimap-label'));
     this.together.translate();
     this.signals.translate();
+    this.theatre.translate();
     this.showGuide();
     this.infoShown = '';
     delete this.rivals.dataset.shown;

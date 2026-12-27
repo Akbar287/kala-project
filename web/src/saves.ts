@@ -1,7 +1,6 @@
 // Laga tersimpan yang bisa dilanjutkan (`TEK-17`). Worker yang menulisnya.
 import type { SaveInfo } from './generated/messages';
 import { save_info } from './generated/pkg/kala_client/kala_client.js';
-import { clock } from './i18n';
 import { AUTO_SLOTS, KEPT_SLOT, LESSON_SLOT, readSlot } from './slots';
 
 export interface SaveFile {
@@ -37,10 +36,10 @@ export async function listSaves(data: ArrayBuffer): Promise<SavedMatch[]> {
   return found.filter((save) => save !== undefined);
 }
 
-export function download(bytes: ArrayBuffer, tick: number): void {
+export function download(bytes: ArrayBuffer, name: string): void {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-  link.download = `kala-${clock(tick / 10).replaceAll(':', '-')}.kala`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }

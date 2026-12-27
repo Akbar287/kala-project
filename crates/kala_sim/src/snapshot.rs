@@ -1,5 +1,6 @@
 //! Snapshot untuk tampilan (langkah 11 §12.4). Hanya memuat yang terlihat oleh satu pemain.
 
+use crate::fog::{UNSEEN, VISIBLE};
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{
@@ -13,8 +14,18 @@ fn part(value: i32, full: i32) -> u8 {
 }
 
 impl World {
-    /// Menulis keadaan yang terlihat oleh `viewer`, atau semuanya kalau `None`.
+    /// Menulis keadaan yang terlihat oleh `viewer`, atau semuanya kalau `None`. Kabutnya bergilir antar pemain.
     pub fn write_snapshot(&self, viewer: Option<u8>, out: &mut Vec<u8>) {
+        let turn = self.tick as usize % usize::from(self.player_count());
+        self.write_view(viewer, self.tick <= 1 || turn == usize::from(viewer.unwrap_or(0)), out);
+    }
+
+    /// Seperti `write_snapshot`, selalu dengan kabutnya. Untuk gambar pertama, dan setelah melompat di rekaman.
+    pub fn write_full_snapshot(&self, viewer: Option<u8>, out: &mut Vec<u8>) {
+        self.write_view(viewer, true, out);
+    }
+
+    fn write_view(&self, viewer: Option<u8>, with_fog: bool, out: &mut Vec<u8>) {
         let (hash_tick, hash) = self.last_hash;
         let ended = if self.is_over() { NOBODY } else { 0 };
         let winner = self.winner.map_or(ended, |player| u32::from(player) + 1);
@@ -40,23 +51,18 @@ impl World {
         if let Some(viewer) = viewer {
             self.marks(viewer).iter().for_each(|mark| writer.mark(mark));
         }
-        let fog_turn =
-            |viewer: u8| self.tick as usize % usize::from(self.player_count()) == usize::from(viewer) || self.tick <= 1;
-        let fog = viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[][..], |viewer| self.fog.layer(viewer));
+        // Yang boleh melihat seluruh peta menerima kabut yang sudah terbuka, supaya kabut lamanya hilang.
+        let cells = if with_fog && self.fog.is_on() { self.map.cells() as u32 } else { 0 };
+        let national = self.is_national();
         // Pemilik wilayah menumpang di empat bit atas, hanya di petak yang sudah dikenal.
         let owners = self.owners().chain(std::iter::repeat(0));
-        let roads = viewer.filter(|_| self.is_national());
-        let road = |cell: usize, level: u8| {
+        writer.finish((0..cells).zip(owners).map(|(cell, owner)| {
+            let level = viewer.map_or(VISIBLE, |viewer| self.fog.level(viewer, cell));
             // Jalan lawan hanya dikabarkan selama petaknya terlihat. Tampilan yang mengingatnya.
-            let shown = roads.is_some_and(|viewer| self.shows_road(viewer, cell as u32, level));
-            if shown { FOG_ROAD } else { 0 }
-        };
-        let cells = fog.iter().zip(owners).enumerate();
-        writer.finish(cells.map(
-            |(cell, (level, owner))| {
-                if *level == 0 { 0 } else { level | road(cell, *level) | owner << 4 }
-            },
-        ));
+            let paved = || viewer.map_or(self.map.road_at(cell) != 0, |viewer| self.shows_road(viewer, cell, level));
+            let road = if national && level != UNSEEN && paved() { FOG_ROAD } else { 0 };
+            if level == UNSEEN { 0 } else { level | road | owner << 4 }
+        }));
     }
 
     /// Tanda di peta untuk pemain ini.

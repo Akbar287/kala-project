@@ -62,11 +62,11 @@ fn tek_18_a_record_plays_back_to_the_same_state() {
     assert!(file.len() < 60_000, "{} byte untuk delapan menit", file.len());
     let read = Record::read(BUILD, &file).unwrap();
     assert_eq!(read, record);
-    let mut playback = Playback::new(&data, read);
-    while playback.step() {}
-    assert_eq!(playback.table().world.tick(), record.ticks);
-    assert_eq!(playback.table().world.state_hash(), record.hash);
-    assert!(!playback.step(), "berhenti di tick terakhir yang direkam");
+    let (mut playback, mut table) = Playback::open(&data, read);
+    while playback.step(&mut table) {}
+    assert_eq!(table.world.tick(), record.ticks);
+    assert_eq!(table.world.state_hash(), record.hash);
+    assert!(!playback.step(&mut table), "berhenti di tick terakhir yang direkam");
 }
 
 #[test]
@@ -79,15 +79,22 @@ fn tek_18_a_viewer_can_jump_back_and_forth() {
         play(&mut table, &mut people, MINUTE);
         hashes.push(table.world.state_hash());
     }
-    let mut playback = Playback::new(&data, table.record(Vec::new(), 0).unwrap());
+    let (mut playback, mut table) = Playback::open(&data, table.record(Vec::new(), 0).unwrap());
     for minute in [3, 11, 7, 2, 12, 10, 1, 40, 5] {
-        playback.seek(minute * MINUTE);
+        playback.seek(&mut table, minute * MINUTE);
         let at = minute.min(12);
-        assert_eq!(playback.table().world.tick(), at * MINUTE);
-        assert_eq!(playback.table().world.state_hash(), hashes[at as usize - 1], "menit {minute}");
+        assert_eq!(table.world.tick(), at * MINUTE);
+        assert_eq!(table.world.state_hash(), hashes[at as usize - 1], "menit {minute}");
     }
-    playback.seek(0);
-    assert_eq!(playback.table().world.tick(), 0);
+    // Yang sudah pernah dilewati tidak dihitung ulang dari awal, ke belakang maupun ke depan.
+    playback.approach(&mut table, 6 * MINUTE);
+    assert_eq!(table.world.tick(), 5 * MINUTE);
+    playback.approach(&mut table, 11 * MINUTE);
+    assert_eq!(table.world.tick(), 10 * MINUTE);
+    playback.approach(&mut table, 11 * MINUTE);
+    assert_eq!(table.world.tick(), 10 * MINUTE, "penanda yang sudah dilewati tidak dimuat lagi");
+    playback.seek(&mut table, 0);
+    assert_eq!(table.world.tick(), 0);
 }
 
 #[test]
@@ -135,9 +142,9 @@ fn net_5_a_stand_in_keeps_the_seat_warm() {
     assert!(!table.is_away(1));
     play(&mut table, &mut people, 2 * MINUTE);
     let record = table.record(Vec::new(), 1).unwrap();
-    let mut playback = Playback::new(&data, record.clone());
-    while playback.step() {}
-    assert_eq!(playback.table().world.state_hash(), record.hash, "pergi dan kembalinya ikut terekam");
+    let (mut playback, mut replayed) = Playback::open(&data, record.clone());
+    while playback.step(&mut replayed) {}
+    assert_eq!(replayed.world.state_hash(), record.hash, "pergi dan kembalinya ikut terekam");
 
     // Rekaman di perangkat yang menyalin sama lengkapnya dengan yang tidak pernah terputus.
     let copied = copy.record(Vec::new(), 1).unwrap();

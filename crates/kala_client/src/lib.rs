@@ -2,7 +2,9 @@
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::Uint8Array;
-use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, NationDef, TILE, fingerprint, read_save, to_json};
+use kala_data::{
+    ArtPack, Code, GameData, Lineup, NationCard, NationDef, Record, TILE, fingerprint, read_save, to_json,
+};
 use kala_render::{Aim, Camera, Frame, Ghost, Gpu, Ground, Guide, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
@@ -127,6 +129,11 @@ impl Client {
         })
     }
 
+    /// Melihat dari kursi pemain lain, saat menonton ulang (`TEK-18`).
+    pub fn watch_as(&mut self, player: u8) {
+        self.player = player;
+    }
+
     pub fn attach(&mut self, gpu: GpuHandle, art: &Art) {
         let mut gpu = gpu.0;
         gpu.load(&art.0, &self.ground);
@@ -165,6 +172,15 @@ impl Client {
 
     pub fn receive(&mut self, snapshot: &[u8], now: f64) -> Result<(), JsError> {
         Ok(self.scene.receive(snapshot, now, &mut self.ground)?)
+    }
+
+    /// Ada tick yang tidak digambar, jadi sumber daya di peta disamakan. `jumped` kalau gambar berikutnya dari
+    /// tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
+    pub fn restore(&mut self, deposits: &[u8], jumped: bool) {
+        self.ground.restore(deposits);
+        if jumped {
+            self.scene.forget(&mut self.ground);
+        }
     }
 
     pub fn draw(&mut self, now: f64) {
@@ -312,6 +328,14 @@ pub fn age_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
 pub fn save_info(data: &[u8], file: &[u8]) -> Result<String, JsError> {
     let (info, _) = read_save(fingerprint(data), file).map_err(|error| JsError::new(error.key()))?;
     Ok(to_json(&info)?)
+}
+
+/// Ringkasan rekaman (`TEK-18`) sebagai JSON. `build` adalah sidik versi permainan. Kalau ditolak, isi
+/// kesalahannya kunci teks untuk pemain.
+#[wasm_bindgen]
+pub fn record_info(build: &str, file: &[u8]) -> Result<String, JsError> {
+    let record = Record::read(u64::from_str_radix(build, 16)?, file).map_err(|error| JsError::new(error.key()))?;
+    Ok(to_json(&record.info())?)
 }
 
 /// Jenis peta (`PETA-2`), urut seperti di data: namanya, lalu 1 kalau lawannya di seberang laut.

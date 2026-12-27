@@ -8,6 +8,9 @@ export const LESSON_SLOT = 'lesson.kala';
 /** Laporan terakhir tentang keadaan yang berbeda dari pemain lain (`NET-4`). */
 export const REPORT_SLOT = 'split.kala';
 
+/** Rekaman sepuluh laga terakhir (`TEK-18`). */
+export const REPLAY_SLOTS: readonly string[] = Array.from({ length: 10 }, (_, slot) => `replay-${slot}.kala`);
+
 /** Cara menulis yang ada di semua browser, tetapi hanya di dalam worker. */
 interface DirectAccess {
   truncate(size: number): void;
@@ -49,6 +52,12 @@ export function oldest(ages: readonly (number | undefined)[]): number {
     if ((age ?? 0) < (ages[choice] ?? 0)) choice = index;
   });
   return choice;
+}
+
+/** Tempat untuk rekaman baru: yang masih kosong, atau yang paling lama. */
+export async function replaySlot(): Promise<string> {
+  const files = await Promise.all(REPLAY_SLOTS.map(readSlot));
+  return REPLAY_SLOTS[oldest(files.map((file) => file?.lastModified))] ?? '';
 }
 
 export async function writeAuto(bytes: Uint8Array): Promise<void> {

@@ -31,10 +31,6 @@ impl Fog {
         !self.layers.is_empty()
     }
 
-    pub fn layer(&self, player: u8) -> &[u8] {
-        self.layers.get(usize::from(player)).map_or(&[], Vec::as_slice)
-    }
-
     pub fn level(&self, player: u8, cell: u32) -> u8 {
         self.layers.get(usize::from(player)).map_or(CLOSE, |layer| layer[cell as usize])
     }

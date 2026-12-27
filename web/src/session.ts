@@ -2,6 +2,7 @@
 import type {
   Alert, FromWorker, OnlineEvent, Panel, PointMode, RecordInfo, ReplayResult, SaveTo, Setup, ToWorker,
 } from './generated/messages';
+import type { Playback } from './theatre';
 import { type Art, Client, create_gpu } from './generated/pkg/kala_client/kala_client.js';
 import { loadArt, loadPacks, type NationChoice } from './packs';
 
@@ -36,14 +37,19 @@ export interface Ticket {
   token: string;
 }
 
-/** Laga baru, simpanan yang dilanjutkan (`TEK-17`), atau laga bersama. */
-export type Beginning = { setup: Setup; skip: number } | { file: ArrayBuffer; nations: string[] } | { ticket: Ticket };
+/** Laga baru, simpanan yang dilanjutkan (`TEK-17`), laga bersama, atau rekaman (`TEK-18`). */
+export type Beginning =
+  | { setup: Setup; skip: number }
+  | { file: ArrayBuffer; nations: string[] }
+  | { ticket: Ticket }
+  | { record: ArrayBuffer; info: RecordInfo };
 
 /** Keadaan laga bersama: siapa yang ditunggu, dan apakah perangkat ini tersambung. */
 export type Status = Extract<FromWorker, { type: 'status' }>;
 
 function lineupOf(beginning: Exclude<Beginning, { ticket: Ticket }>): readonly string[] {
   if ('file' in beginning) return beginning.nations;
+  if ('record' in beginning) return beginning.info.nations;
   return 'nations' in beginning.setup ? beginning.setup.nations : [];
 }
 
@@ -66,6 +72,7 @@ export class Session {
   private onOnline: ((event: OnlineEvent) => void) | undefined;
   tickMs = 0;
   private lastStatus: Status | undefined;
+  onPlayback: ((playback: Playback) => void) | undefined;
   private canvasNow: HTMLCanvasElement | undefined;
   private readonly savers = new Map<SaveTo, ((result: SaveResult) => void)[]>();
   private replaysDone: ((results: ReplayResult[]) => void) | undefined;
@@ -84,6 +91,8 @@ export class Session {
     map: { size: number; focus: [number, number]; player: number },
     /** Para pemain laga bersama. Kosong untuk laga di perangkat ini. */
     readonly shared: RecordInfo | undefined,
+    /** Rekaman yang sedang ditonton. */
+    readonly replay: RecordInfo | undefined,
   ) {
     this.player = map.player;
     this.size = map.size;
@@ -101,6 +110,7 @@ export class Session {
       Promise.all([loadPacks(lineup), loadArt(assets.art, lineup, assets.nations)]);
     // Bangsa di laga bersama baru diketahui setelah server menerima pemain ini.
     const known = 'ticket' in beginning ? undefined : lineupOf(beginning);
+    const replay = 'record' in beginning ? beginning.info : undefined;
     let [packs, art] = known ? await load(known) : [[], undefined];
     const session = await new Promise<Session>((resolve, reject) => {
       let made: Session | undefined;
@@ -129,7 +139,7 @@ export class Session {
             new Uint8Array(deposits), player,
           );
           client.look_at(focus[0] / 1024, focus[1] / 1024);
-          made = new Session(client, art, nations, worker, world, options.forceGl, { size, focus, player }, shared);
+          made = new Session(client, art, nations, worker, world, options.forceGl, { size, focus, player }, shared, replay);
           early.forEach((waiting) => made?.handle(waiting));
         } else if (made) {
           made.handle(message);
@@ -147,6 +157,9 @@ export class Session {
       if ('file' in beginning) {
         const file = beginning.file.slice(0);
         post({ type: 'resume', data, packs: copies, file, speed }, [data, file, ...copies]);
+      } else if ('record' in beginning) {
+        const file = beginning.record.slice(0);
+        post({ type: 'replay', data, packs: copies, file }, [data, file, ...copies]);
       } else {
         post({ type: 'start', data, packs: copies, ...beginning, speed }, [data, ...copies]);
       }
@@ -187,6 +200,7 @@ export class Session {
     if (this.closed) return;
     switch (message.type) {
       case 'snapshot':
+        if (message.deposits) this.client.restore(new Uint8Array(message.deposits), message.jumped);
         this.client.receive(new Uint8Array(message.buffer), performance.now());
         this.send({ type: 'recycle', buffer: message.buffer }, [message.buffer]);
         this.tickMs += (message.tick_ms - this.tickMs) * 0.1;
@@ -205,6 +219,9 @@ export class Session {
       case 'status':
         this.lastStatus = message;
         this.onStatus?.(message);
+        break;
+      case 'playback':
+        this.onPlayback?.(message);
         break;
       case 'online':
         this.onOnline?.(message.event);
@@ -253,6 +270,21 @@ export class Session {
 
   pause(paused: boolean): void {
     this.send({ type: 'pause', paused });
+  }
+
+  /** Melompat ke tick ini di rekaman (`TEK-18`). */
+  seek(tick: number): void {
+    this.send({ type: 'seek', tick });
+  }
+
+  setSpeed(speed: number): void {
+    this.send({ type: 'speed', speed });
+  }
+
+  /** Melihat rekaman dari kursi pemain ini, atau seluruh peta. */
+  watchAs(player: number | undefined): void {
+    if (player !== undefined) this.client.watch_as(player);
+    this.send({ type: 'watch', player: player ?? null });
   }
 
   resign(): void {

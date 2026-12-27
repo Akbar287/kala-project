@@ -60,6 +60,7 @@ export class Match implements Controls, Listener {
     this.bandBox.hidden = true;
     world.append(this.bandBox);
     session.listen(this);
+    session.onPlayback = (playback) => this.hud.showPlayback(playback);
     session.watch((status) => {
       const { paused, pauses } = status.state;
       this.pauses = pauses;
@@ -131,7 +132,9 @@ export class Match implements Controls, Listener {
   // --- Kabar dari simulasi
 
   /** Panel lengkap terakhir dari worker. */
-  receivePanel(panel: Panel): void {
+  receivePanel(received: Panel): void {
+    // Rekaman hanya ditonton, jadi tidak ada yang bisa diperintah.
+    const panel = this.session.replay ? { ...received, buttons: [], idle_workers: [] } : received;
     this.panel = panel;
     this.hud.show(panel);
     // Kalah lebih dulu dari yang lain, atau semua langkah pelajarannya selesai.

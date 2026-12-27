@@ -236,6 +236,29 @@ fn peta_exhausted_deposit_disappears() {
 }
 
 #[test]
+fn tek_18_a_jump_forgets_what_the_old_view_knew() {
+    let mut stage = Stage::new();
+    let id = EntityId::new(0, 0);
+    let cells = 128 * 128;
+    stage.send_with(0.0, &[unit(id, 10, 20)], &[], &[], &vec![2 | FOG_ROAD; cells]);
+    stage.draw(0.0, 0.016);
+    let mut deposits = vec![0; cells];
+    deposits[20 * 128 + 20] = 2;
+    stage.ground.restore(&deposits);
+    stage.scene.forget(&mut stage.ground);
+    // Dilihat dari kursi lain: unitnya jauh dari tempat lamanya, dan sebagian besar peta belum dikenal.
+    let mut fog = vec![0; cells];
+    fog[20 * 128 + 20] = 1;
+    stage.send_with(100.0, &[unit(id, 30, 20)], &[], &[], &fog);
+    assert_eq!(stage.drawn_x(100.0), 30.0, "tidak meluncur dari tempat lamanya");
+    assert!(stage.frame.fog_changed, "kabut barunya dikirim ke GPU");
+    assert!(stage.ground.fog()[0] < stage.ground.fog()[20 * 128 + 20], "kabutnya langsung berganti");
+    assert!(!stage.ground.has_road(20 * 128 + 20), "jalan dari kursi lama tidak diingat");
+    let trees = stage.scene.looks.props.trees;
+    assert_eq!(trees.iter().map(|model| stage.frame.models[*model].len()).sum::<usize>(), INSTANCE_FLOATS);
+}
+
+#[test]
 fn seni_8_levels_share_one_buffer_without_a_base_vertex() {
     let mesh = |points: usize, indices: &[u16]| kala_data::MeshArt {
         vertices: vec![0; points * kala_data::VERTEX_BYTES],

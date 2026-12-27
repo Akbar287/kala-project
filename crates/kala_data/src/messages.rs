@@ -142,6 +142,8 @@ pub enum SaveTo {
     Kept,
     /// Dikirim ke main thread untuk diunduh.
     File,
+    /// Rekaman untuk ditonton ulang (`TEK-18`), menimpa rekaman yang paling lama.
+    Record,
 }
 
 /// Pesan dari main thread ke worker.
@@ -221,6 +223,23 @@ pub enum ToWorker {
         at: Option<[i32; 2]>,
         say: u8,
     },
+    /// Menonton ulang satu rekaman (`TEK-18`).
+    Replay {
+        data: Buffer,
+        packs: Vec<Buffer>,
+        file: Buffer,
+    },
+    Seek {
+        tick: u32,
+    },
+    /// Sekian kali kecepatan biasa.
+    Speed {
+        speed: u8,
+    },
+    /// Melihat dari kursi pemain ini, atau seluruh peta tanpa kabut.
+    Watch {
+        player: Option<u8>,
+    },
     /// Menjalankan replay emas di browser ini. Hanya dipakai mode ukur.
     VerifyReplays {
         data: Buffer,
@@ -245,6 +264,10 @@ pub enum FromWorker {
     Snapshot {
         buffer: Buffer,
         tick_ms: f64,
+        /// Sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
+        deposits: Option<Buffer>,
+        /// Dari tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
+        jumped: bool,
     },
     Panel {
         panel: Box<Panel>,
@@ -271,6 +294,15 @@ pub enum FromWorker {
     /// Kabar dari laga bersama (§12.7).
     Online {
         event: OnlineEvent,
+    },
+    /// Kemajuan rekaman yang ditonton (`TEK-18`).
+    Playback {
+        tick: u32,
+        ticks: u32,
+        /// Sedang melompat ke tempat lain.
+        seeking: bool,
+        /// Rekamannya habis, tetapi keadaan akhirnya tidak sama dengan yang dicatat.
+        astray: bool,
     },
     /// Keadaan laga bersama berubah. `ready` salah selama keadaannya masih disiapkan, dan `behind` adalah
     /// giliran yang masih dikejar pemain yang baru kembali.

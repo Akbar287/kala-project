@@ -7,6 +7,7 @@ import { NationPicker, nationKey } from './nations';
 import type { NationChoice } from './packs';
 import { playerName } from './players';
 import { finishedLessons } from './pointer';
+import { dateOf, type Replay, titleOf } from './replays';
 import type { SavedMatch } from './saves';
 
 export interface Choice extends Plan {
@@ -122,6 +123,11 @@ export class Menu {
   /** Alasan file simpanan yang baru dibuka ditolak. */
   private fileProblem: string | undefined;
   private canSave = false;
+  private replays: readonly Replay[] = [];
+  /** Ada laporan keadaan yang berbeda (`NET-4`). */
+  private hasReport = false;
+  /** Yang sedang berjalan adalah rekaman. */
+  private watching = false;
   /** Yang sedang berjalan adalah pelajaran ini. */
   private lesson: string | undefined;
   /** Sisa jeda di laga bersama, atau kosong di laga sendirian. */
@@ -150,6 +156,12 @@ export class Menu {
       again(): void;
       load(save: SavedMatch): void;
       openFile(file: File): void;
+      /** Menonton ulang satu rekaman (`TEK-18`), atau laga yang baru selesai. */
+      watch(replay: Replay): void;
+      watchLast(): void;
+      keep(replay: Replay): void;
+      /** Mengunduh laporan keadaan yang berbeda (`NET-4`). */
+      report(): void;
       /** Menyimpan di browser. `false` kalau browser menolak. */
       save(): Promise<boolean>;
       download(): void;
@@ -197,13 +209,18 @@ export class Menu {
     this.drawStart();
   }
 
+  showReplays(replays: readonly Replay[], hasReport: boolean): void {
+    [this.replays, this.hasReport] = [replays, hasReport];
+    this.drawStart();
+  }
+
   refuseFile(key: string): void {
     this.fileProblem = key;
     this.drawStart();
   }
 
-  openPause(canSave: boolean, lesson?: string): void {
-    this.canSave = canSave;
+  openPause(canSave: boolean, lesson?: string, watching = false): void {
+    [this.canSave, this.watching] = [canSave, watching];
     this.lesson = lesson;
     this.pauses = undefined;
     this.drawPause();
@@ -415,6 +432,28 @@ export class Menu {
     return field;
   }
 
+  /** Sepuluh laga terakhir di browser ini (`TEK-18`). */
+  private replayField(): HTMLElement {
+    const rows = this.replays.map((replay) => {
+      const { info, when } = replay;
+      const kind = this.plans.kinds[info.map_kind]?.id;
+      const facts = [clock(info.ticks / 10), kind ? text(`kind-${kind}`) : '', when === undefined ? '' : dateOf(when)];
+      const watch = button(
+        'option tall', () => this.actions.watch(replay),
+        make('strong', '', titleOf(info)), make('span', '', facts.filter((fact) => fact !== '').join(' · ')),
+      );
+      const keep = button('plain', () => this.actions.keep(replay), text('replay-download'));
+      keep.setAttribute('aria-label', `${text('replay-download')}: ${titleOf(info)}`);
+      return make('div', 'nation', watch, keep);
+    });
+    const field = make('fieldset', 'field', make('legend', '', text('menu-replays')), make('div', 'options grid', ...rows));
+    if (this.hasReport) {
+      field.append(make('p', 'status', text('replay-report-about')), button('plain', () => this.actions.report(), text('replay-report')));
+    }
+    field.hidden = rows.length === 0 && !this.hasReport;
+    return field;
+  }
+
   /** Nama tingkat para lawan, masing-masing sekali. */
   private levelNames(levels: readonly string[]): string {
     const known = this.levels.filter(({ id }) => levels.includes(id));
@@ -449,6 +488,7 @@ export class Menu {
     const learning = learned.length > 0 && learned.length < this.lessons.length;
     const stack = [{ field: this.lessonField(learned, fresh), first: fresh || learning }, { field: this.savedMatches(), first: this.saves.length > 0 }];
     for (const { field, first } of stack) fields.splice(first ? 0 : fields.length, 0, field);
+    fields.push(this.replayField());
     redraw(this.start, mark, make('p', 'tagline', text('menu-tagline')), together, ...fields, launch);
   }
 
@@ -485,9 +525,11 @@ export class Menu {
       make(
         'div', 'foot', this.languageButton(),
         button('plain', () => this.actions.read(), text('library-title')),
-        this.lesson === undefined
-          ? act('plain', 'pause-resign', () => this.actions.resign())
-          : act('plain', 'lesson-again', () => this.actions.learn(this.lesson ?? '')),
+        ...(this.watching ? [] : [
+          this.lesson === undefined
+            ? act('plain', 'pause-resign', () => this.actions.resign())
+            : act('plain', 'lesson-again', () => this.actions.learn(this.lesson ?? '')),
+        ]),
         act('plain', 'pause-leave', () => this.actions.leave()),
       ),
     );
@@ -586,6 +628,7 @@ export class Menu {
       make(
         'div', 'foot',
         act('plain', 'end-watch', () => undefined),
+        act('plain', 'end-replay', () => this.actions.watchLast()),
         ...(facts.shared ? [] : [act('plain', 'pause-leave', () => this.actions.leave())]),
       ),
     );

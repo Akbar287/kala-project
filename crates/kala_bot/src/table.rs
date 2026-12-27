@@ -125,15 +125,14 @@ impl Table {
     }
 }
 
-/// Menonton ulang satu rekaman (`TEK-18`).
+/// Menonton ulang satu rekaman (`TEK-18`). Mejanya dipegang pemanggil, sama seperti di laga biasa.
 #[derive(Debug, Clone)]
 pub struct Playback {
     data: GameData,
     record: Record,
-    table: Table,
     /// Perbuatan berikutnya di rekaman.
     next: usize,
-    /// Meja yang disimpan di jalan, supaya mundur tidak mengulang dari awal.
+    /// Meja yang disimpan di jalan, supaya melompat tidak mengulang dari awal.
     marks: Vec<(u32, Vec<u8>)>,
 }
 
@@ -142,14 +141,9 @@ impl Playback {
     const MARK_EVERY: u32 = 3000;
 
     #[must_use]
-    pub fn new(data: &GameData, record: Record) -> Self {
+    pub fn open(data: &GameData, record: Record) -> (Self, Table) {
         let table = Table::start(data, record.setup.clone());
-        Self { data: data.clone(), record, table, next: 0, marks: Vec::new() }
-    }
-
-    #[must_use]
-    pub const fn table(&self) -> &Table {
-        &self.table
+        (Self { data: data.clone(), record, next: 0, marks: Vec::new() }, table)
     }
 
     #[must_use]
@@ -158,31 +152,39 @@ impl Playback {
     }
 
     /// Maju satu tick. Salah kalau rekamannya sudah habis.
-    pub fn step(&mut self) -> bool {
-        let tick = self.table.world.tick() + 1;
+    pub fn step(&mut self, table: &mut Table) -> bool {
+        let tick = table.world.tick() + 1;
         if tick > self.record.ticks {
             return false;
         }
         while let Some(act) = self.record.acts.get(self.next).filter(|act| act.tick <= tick) {
-            self.table.give(act.player, act.deed.clone());
+            table.give(act.player, act.deed.clone());
             self.next += 1;
         }
-        self.table.step();
+        table.step();
         if tick.is_multiple_of(Self::MARK_EVERY) && self.marks.last().is_none_or(|(last, _)| *last < tick) {
-            self.marks.push((tick, self.table.write(0, 0)));
+            self.marks.push((tick, table.write(0, 0)));
         }
         true
     }
 
-    /// Lompat ke tick ini, maju atau mundur.
-    pub fn seek(&mut self, tick: u32) {
-        if tick < self.table.world.tick() {
-            let mark = self.marks.iter().rev().find(|(at, _)| *at <= tick);
-            let table = mark.and_then(|(_, file)| Table::read(&self.data, 0, file).ok());
-            self.table = table.unwrap_or_else(|| Table::start(&self.data, self.record.setup.clone()));
-            let now = self.table.world.tick();
-            self.next = self.record.acts.partition_point(|act| act.tick <= now);
+    /// Pindah ke tempat terdekat sebelum tick ini yang bisa dimuat seketika. Sisanya dijalankan pemanggil
+    /// dengan [`Playback::step`], sedikit demi sedikit kalau perlu.
+    pub fn approach(&mut self, table: &mut Table, tick: u32) {
+        let now = table.world.tick();
+        let mark = self.marks.iter().rev().find(|(at, _)| *at <= tick);
+        if tick >= now && mark.is_none_or(|(at, _)| *at <= now) {
+            return;
         }
-        while self.table.world.tick() < tick && self.step() {}
+        let saved = mark.and_then(|(_, file)| Table::read(&self.data, 0, file).ok());
+        *table = saved.unwrap_or_else(|| Table::start(&self.data, self.record.setup.clone()));
+        let now = table.world.tick();
+        self.next = self.record.acts.partition_point(|act| act.tick <= now);
+    }
+
+    /// Lompat ke tick ini, maju atau mundur.
+    pub fn seek(&mut self, table: &mut Table, tick: u32) {
+        self.approach(table, tick);
+        while table.world.tick() < tick && self.step(table) {}
     }
 }

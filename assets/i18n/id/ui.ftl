@@ -94,10 +94,10 @@ save-lesson = Lanjutkan latihan
 save-map = { $kind }, { $count } pemain
 save-level = Lawan: { $level }
 save-open = Buka file…
-save-open-about = Simpanan yang pernah kamu unduh
-save-error-other = File itu bukan simpanan Kala.
-save-error-old = Simpanan itu dibuat dengan versi permainan yang lain, jadi tidak bisa dilanjutkan.
-save-error-damaged = Simpanan itu rusak.
+save-open-about = Simpanan atau rekaman yang pernah diunduh
+save-error-other = File itu bukan dari Kala.
+save-error-old = File itu dibuat dengan versi permainan yang lain, jadi tidak bisa dibuka lagi.
+save-error-damaged = File itu rusak.
 
 # Jeda dan akhir
 pause-title = Dijeda
@@ -135,6 +135,7 @@ end-duration = Lama pertandingan
 end-age = Zaman terakhir
 end-again = Main lagi
 end-lobby = Kembali ke ruang
+end-replay = Tonton ulang
 end-watch = Lihat peta
 
 # Bilah atas
@@ -586,3 +587,19 @@ lobby-wait-host = Menunggu pembuat ruang memulai laga.
 lobby-playing = Laga di ruang ini masih berjalan, dan bot menjaga kotamu.
 lobby-return = Kembali ke laga
 lobby-leave = Keluar dari ruang
+
+## Tonton ulang (`TEK-18`)
+
+menu-replays = Tonton ulang
+replay-download = Unduh
+replay-play = Putar
+replay-place = Tempat di rekaman
+replay-speed = Kecepatan { $speed } kali
+replay-view = Sudut pandang
+replay-seat = Dari kursi { $player }
+replay-everyone = Seluruh peta, tanpa kabut
+replay-seeking = Mencari tempatnya…
+replay-over = Rekaman selesai. Geser penunjuknya untuk melihat lagi.
+replay-astray = Rekaman ini berakhir berbeda dari laga aslinya.
+replay-report = Unduh laporan
+replay-report-about = Keadaan laga di browser ini pernah berbeda dari pemain lain. Laporannya membantu mencari penyebabnya.

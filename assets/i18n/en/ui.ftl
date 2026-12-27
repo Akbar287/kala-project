@@ -97,10 +97,10 @@ save-lesson = Resume lesson
 save-map = { $kind }, { $count } players
 save-level = Against: { $level }
 save-open = Open file…
-save-open-about = A save you downloaded earlier
-save-error-other = That file is not a Kala save.
-save-error-old = That save was made with a different version of the game, so it cannot be continued.
-save-error-damaged = That save is damaged.
+save-open-about = A save or recording downloaded earlier
+save-error-other = That file is not from Kala.
+save-error-old = That file was made with a different version of the game, so it cannot be opened anymore.
+save-error-damaged = That file is damaged.
 
 # Pause and end
 pause-title = Paused
@@ -138,6 +138,7 @@ end-duration = Match length
 end-age = Final age
 end-again = Play again
 end-lobby = Back to the room
+end-replay = Watch again
 end-watch = View the map
 
 # Top bar
@@ -590,3 +591,19 @@ lobby-wait-host = Waiting for the host to start the match.
 lobby-playing = The match in this room is still running, and a bot looks after your city.
 lobby-return = Back to the match
 lobby-leave = Leave the room
+
+## Watching again (`TEK-18`)
+
+menu-replays = Watch again
+replay-download = Download
+replay-play = Play
+replay-place = Position in the recording
+replay-speed = { $speed } times speed
+replay-view = Point of view
+replay-seat = From the seat of { $player }
+replay-everyone = Whole map, without fog
+replay-seeking = Finding that moment…
+replay-over = The recording has ended. Move the slider to look again.
+replay-astray = This recording ended differently from the original match.
+replay-report = Download the report
+replay-report-about = The game state in this browser once differed from the other players. The report helps find the cause.

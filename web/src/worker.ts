@@ -1,8 +1,9 @@
 // Simulasi berjalan di sini, terpisah dari layar (`KEP-6`): 10 tick per detik di semua perangkat.
 import type { Alert, FromWorker, OnlineEvent, OnlineState, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import init, { Online, run_golden, Sim } from './generated/pkg/kala_worker/kala_worker.js';
+import { BUILD } from './generated/pkg/build';
 import { Line } from './online';
-import { clearAuto, KEPT_SLOT, LESSON_SLOT, REPORT_SLOT, writeAuto, writeSlot } from './slots';
+import { clearAuto, KEPT_SLOT, LESSON_SLOT, REPORT_SLOT, replaySlot, writeAuto, writeSlot } from './slots';
 
 interface Port {
   postMessage(message: FromWorker, transfer: Transferable[]): void;
@@ -21,6 +22,10 @@ let sim: Sim | undefined;
 let tickLength = 100;
 let nextTick = 0;
 let paused = false;
+/** Lama satu putaran saat menyusul atau melompat, supaya pesan dari halaman dan server tetap terlayani. */
+const SLICE = 40;
+/** Keadaan laga bersama atau rekaman yang terakhir dikabarkan. */
+let told = '';
 let spare: ArrayBuffer[] = [];
 /** Menulis satu per satu, supaya dua simpanan tidak berebut file yang sama. */
 let writing: Promise<void> = Promise.resolve();
@@ -36,7 +41,9 @@ function sendSnapshot(source: Sim, tickMs: number): void {
   const buffer = spare.pop();
   const target = buffer?.byteLength === length ? buffer : new ArrayBuffer(length);
   source.copy_snapshot(new Uint8Array(target));
-  send({ type: 'snapshot', buffer: target, tick_ms: tickMs }, [target]);
+  const deposits = source.has_skipped() ? source.deposits().slice().buffer : null;
+  const message = { type: 'snapshot', buffer: target, tick_ms: tickMs, deposits, jumped: source.take_jump() } as const;
+  send(message, deposits ? [target, deposits] : [target]);
 }
 
 function sendPanel(source: Sim): void {
@@ -44,7 +51,26 @@ function sendPanel(source: Sim): void {
   if (panel !== undefined) send({ type: 'panel', panel: JSON.parse(panel) as Panel });
 }
 
+/** Satu laga hanya mengisi satu tempat, sekalipun direkam lagi saat pemainnya keluar. */
+let recordSlot: Promise<string> | undefined;
+let recorded = false;
+
+/** Merekam laga yang sudah selesai bagi pemain ini. Yang masih berjalan dan pelajaran dilewati. */
+function keepRecord(source: Sim): void {
+  const bytes = recorded ? undefined : source.record(BUILD);
+  if (bytes === undefined) return;
+  recorded = source.is_over();
+  recordSlot ??= replaySlot();
+  const slot = recordSlot;
+  writing = writing.then(async () => writeSlot(await slot, bytes)).catch((error: unknown) => console.warn('gagal merekam:', error));
+}
+
 function save(source: Sim, to: SaveTo): void {
+  if (to === 'record') {
+    keepRecord(source);
+    void writing.then(() => send({ type: 'saved', to, done: true, file: null }));
+    return;
+  }
   if (to === 'file') {
     const file = source.save().slice().buffer;
     send({ type: 'saved', to, done: true, file }, [file]);
@@ -144,10 +170,54 @@ function begin(source: Sim, speed: number): void {
   loop();
 }
 
+// --- Tonton ulang (`TEK-18`)
+
+/** Tick yang sedang dituju, kalau penontonnya melompat. */
+let target: number | undefined;
+
+function watch(): void {
+  if (!sim) return;
+  const start = performance.now();
+  if (target !== undefined) {
+    // Yang dilewati tidak digambar. Tiap putaran pendek, supaya geseran berikutnya langsung didengar.
+    let more = sim.tick() < target;
+    while (more && performance.now() - start < SLICE) more = sim.advance() && sim.tick() < target;
+    if (!more) {
+      target = undefined;
+      sim.refresh();
+      sendSnapshot(sim, 0);
+      sendPanel(sim);
+    }
+    nextTick = performance.now() + tickLength;
+  } else if (paused) {
+    nextTick = start + tickLength;
+  } else {
+    for (let ran = 0; ran < MAX_CATCH_UP && start >= nextTick && sim.advance(); ran += 1) {
+      sim.refresh();
+      sendSnapshot(sim, performance.now() - start);
+      const alerts = sim.alerts();
+      if (alerts !== undefined) send({ type: 'alerts', alerts: JSON.parse(alerts) as Alert[] });
+      nextTick += tickLength;
+    }
+    sendPanel(sim);
+    if (performance.now() > nextTick) nextTick = performance.now() + tickLength;
+  }
+  tellPlayback(sim);
+  setTimeout(watch, target === undefined ? Math.max(0, nextTick - performance.now()) : 0);
+}
+
+function tellPlayback(source: Sim): void {
+  const [tick, ticks] = [source.tick(), source.replay_ticks()];
+  const astray = tick === ticks && target === undefined && !source.is_faithful();
+  const playback = { type: 'playback', tick, ticks, seeking: target !== undefined, astray } satisfies FromWorker;
+  const now = JSON.stringify(playback);
+  if (now === told) return;
+  told = now;
+  send(playback);
+}
+
 // --- Laga bersama (§12.7): jamnya milik server, dan giliran datang lewat `Line`.
 
-/** Lama satu putaran, supaya pesan dari halaman dan server tetap terlayani selama menyusul. */
-const SLICE = 40;
 /** Lebih dari ini berarti sedang menyusul: yang digambar hanya hasil tiap putaran. */
 const FAR_BEHIND = 20;
 /** Sambungan dibiarkan sebentar setelah laganya selesai, supaya kabar terakhirnya sampai. */
@@ -156,7 +226,6 @@ const FAREWELL = 3000;
 let online: Online | undefined;
 let line: Line | undefined;
 let connected = false;
-let told = '';
 let state: OnlineState | undefined;
 
 function join(url: string, build: string, token: string): void {
@@ -246,6 +315,25 @@ async function handle(message: ToWorker): Promise<void> {
       begin(Sim.resume(new Uint8Array(data), views(packs), new Uint8Array(file)), speed);
       break;
     }
+    case 'replay':
+      present(Sim.replay(BUILD, new Uint8Array(message.data), views(message.packs), new Uint8Array(message.file)));
+      nextTick = performance.now() + tickLength;
+      watch();
+      break;
+    case 'seek':
+      sim?.approach(message.tick);
+      target = message.tick;
+      break;
+    case 'speed':
+      tickLength = 100 / Math.max(1, message.speed);
+      nextTick = performance.now() + tickLength;
+      break;
+    case 'watch':
+      if (!sim) break;
+      sim.watch_as(message.player ?? undefined);
+      sendSnapshot(sim, 0);
+      sendPanel(sim);
+      break;
     case 'save':
       if (sim) save(sim, message.to);
       break;

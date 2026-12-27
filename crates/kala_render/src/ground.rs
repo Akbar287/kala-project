@@ -42,6 +42,8 @@ pub struct Ground {
     /// Daerah yang benda diamnya sudah disusun.
     covered: Option<Bounds>,
     fog: Vec<u8>,
+    /// Kabutnya diganti sekaligus, jadi harus dikirim lagi ke GPU.
+    fog_replaced: bool,
     /// Pemilik wilayah tiap petak ditambah satu, atau 0.
     owners: Vec<u8>,
     /// Petak berjalan yang pernah terlihat (`AutoRoads`).
@@ -68,6 +70,7 @@ impl Ground {
             props: looks.props,
             covered: None,
             fog: vec![255; cells],
+            fog_replaced: false,
             owners: vec![0; cells],
             roads: vec![false; cells],
             borders: Vec::new(),
@@ -88,7 +91,7 @@ impl Ground {
     /// Mendekatkan kabut yang tampil ke kabut terakhir dari simulasi. `true` kalau ada yang berubah.
     pub fn clear_fog(&mut self, levels: &[u8], elapsed: f32) -> bool {
         let step = (elapsed * 700.0).clamp(1.0, 255.0) as u8;
-        let mut changed = false;
+        let mut changed = std::mem::take(&mut self.fog_replaced);
         for (shown, level) in self.fog.iter_mut().zip(levels) {
             let target = FOG[usize::from(*level & FOG_LEVEL).min(3)];
             if *shown != target {
@@ -102,6 +105,7 @@ impl Ground {
 
     /// Langsung memakai kabut simulasi, untuk snapshot pertama.
     pub fn set_fog(&mut self, levels: &[u8]) {
+        self.fog_replaced = true;
         self.fog.iter_mut().zip(levels).for_each(|(shown, level)| *shown = FOG[usize::from(*level & FOG_LEVEL).min(3)]);
     }
 
@@ -179,6 +183,25 @@ impl Ground {
             *deposit = 0;
             self.covered = None;
         }
+    }
+
+    /// Memakai daftar deposit yang baru, setelah ada tick yang tidak digambar.
+    pub fn restore(&mut self, deposits: &[u8]) {
+        if self.deposits != deposits && self.deposits.len() == deposits.len() {
+            self.deposits.copy_from_slice(deposits);
+            self.covered = None;
+        }
+    }
+
+    /// Melupakan jalan yang pernah terlihat, saat melihat dari kursi lain (`TEK-18`).
+    pub(crate) fn forget(&mut self) {
+        self.roads.fill(false);
+        self.covered = None;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn has_road(&self, cell: usize) -> bool {
+        self.roads[cell]
     }
 
     /// Warna medan per petak, sRGB. Alfa menandai air.

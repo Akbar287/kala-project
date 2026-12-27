@@ -6,7 +6,7 @@ export type Setup = { "type": "match", seed: number, size: number, kind: number,
 
 export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike" | "launch";
 
-export type SaveTo = "auto" | "kept" | "file";
+export type SaveTo = "auto" | "kept" | "file" | "record";
 
 export type SaveInfo = { tick: number, 
 /**
@@ -460,14 +460,30 @@ export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, se
 /**
  * Entitas di bawah kursor. Nomor 0 pun sah, jadi kosong bukan 0.
  */
-target: number | null, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "join", url: string, build: string, token: string, } | { "type": "packs", data: Buffer, packs: Array<Buffer>, } | { "type": "skip" } | { "type": "leave" } | { "type": "signal", team: boolean, at: [number, number] | null, say: number, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
+target: number | null, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "join", url: string, build: string, token: string, } | { "type": "packs", data: Buffer, packs: Array<Buffer>, } | { "type": "skip" } | { "type": "leave" } | { "type": "signal", team: boolean, at: [number, number] | null, say: number, } | { "type": "replay", data: Buffer, packs: Array<Buffer>, file: Buffer, } | { "type": "seek", tick: number, } | { "type": "speed", speed: number, } | { "type": "watch", player: number | null, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 
 export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposits: Buffer, player: number, focus: [number, number], 
 /**
  * Kode bangsa tiap pemain.
  */
-nations: Array<string>, } | { "type": "snapshot", buffer: Buffer, tick_ms: number, } | { "type": "panel", panel: Panel, } | { "type": "alerts", alerts: Array<Alert>, } | { "type": "ghost", kind: number, x: number, y: number, 
+nations: Array<string>, } | { "type": "snapshot", buffer: Buffer, tick_ms: number, 
+/**
+ * Sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
+ */
+deposits: Buffer | null, 
+/**
+ * Dari tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
+ */
+jumped: boolean, } | { "type": "panel", panel: Panel, } | { "type": "alerts", alerts: Array<Alert>, } | { "type": "ghost", kind: number, x: number, y: number, 
 /**
  * Kunci teks alasannya kalau tidak boleh.
  */
-refusal: string | null, } | { "type": "replays", results: Array<ReplayResult>, } | { "type": "saved", to: SaveTo, done: boolean, file: Buffer | null, } | { "type": "online", event: OnlineEvent, } | { "type": "status", state: OnlineState, connected: boolean, ready: boolean, behind: number, } | { "type": "failed", message: string, };
+refusal: string | null, } | { "type": "replays", results: Array<ReplayResult>, } | { "type": "saved", to: SaveTo, done: boolean, file: Buffer | null, } | { "type": "online", event: OnlineEvent, } | { "type": "playback", tick: number, ticks: number, 
+/**
+ * Sedang melompat ke tempat lain.
+ */
+seeking: boolean, 
+/**
+ * Rekamannya habis, tetapi keadaan akhirnya tidak sama dengan yang dicatat.
+ */
+astray: boolean, } | { "type": "status", state: OnlineState, connected: boolean, ready: boolean, behind: number, } | { "type": "failed", message: string, };

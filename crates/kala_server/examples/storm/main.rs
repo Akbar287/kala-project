@@ -183,9 +183,9 @@ fn meet(ledger: &Ledger, wanted: usize) -> Option<u32> {
 /// Rekaman satu pemain harus menghasilkan keadaan akhir yang sama tanpa jaringan (`TEK-18`).
 fn replay(data: &GameData, record: Option<&Record>) -> Result<(), String> {
     let record = record.ok_or("tidak ada pemain native yang selesai")?;
-    let mut playback = Playback::new(data, record.clone());
-    playback.seek(record.ticks);
-    let hash = playback.table().world.state_hash();
+    let (mut playback, mut table) = Playback::open(data, record.clone());
+    playback.seek(&mut table, record.ticks);
+    let hash = table.world.state_hash();
     println!(
         "  rekaman {} tick, {} perintah, {} KB",
         record.ticks,

@@ -319,6 +319,22 @@ impl Scene {
         }
     }
 
+    /// Snapshot berikutnya dari tempat atau kursi yang lain (`TEK-18`), jadi tidak dilanjutkan dari yang
+    /// sedang tampil.
+    pub fn forget(&mut self, ground: &mut Ground) {
+        (self.snapshot, self.received_at) = (Snapshot::default(), 0.0);
+        self.motions.clear();
+        self.selected.clear();
+        self.fallen.clear();
+        self.flying.clear();
+        self.blasts.clear();
+        self.waves.clear();
+        self.scars.clear();
+        self.ruins.clear();
+        self.joints.clear();
+        ground.forget();
+    }
+
     pub(crate) const fn looks(&self) -> &Looks {
         &self.looks
     }

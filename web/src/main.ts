@@ -15,6 +15,7 @@ import { Library } from './library';
 import { Lobby } from './lobby';
 import { Match } from './match';
 import { type Choice, Menu, Notice, StatsLine } from './menu';
+import { fileName, inspectRecord, listReplays, type Replay, splitReport } from './replays';
 import { download, inspect, listSaves, type SaveFile } from './saves';
 import { loadTexts, readNations } from './packs';
 import { setNames } from './players';
@@ -127,6 +128,9 @@ class App {
       resume: () => now((match) => match.setPaused(false)),
       skip: () => now((match) => match.session.skip()),
       tell: (say) => now((match) => match.tell(say)),
+      seek: (tick) => now((match) => match.session.seek(tick)),
+      setSpeed: (speed) => now((match) => match.session.setSpeed(speed)),
+      watchAs: (player) => now((match) => match.session.watchAs(player)),
       pointAt: (place) => now((match) => match.pointAt(place)),
     });
     const maps = map_choices(new Uint8Array(assets.data)).map((line) => {
@@ -161,6 +165,10 @@ class App {
       },
       load: (save) => void this.resume(save),
       openFile: (file) => void this.openFile(file),
+      watch: (replay) => void this.watch(replay),
+      watchLast: () => void this.watchLast(),
+      keep: ({ info, bytes }) => download(bytes, fileName(info)),
+      report: () => void splitReport().then((bytes) => bytes && download(bytes, 'kala-split.kala')),
       save: async () => (await this.match?.session.save('kept'))?.done ?? false,
       download: () => void this.downloadSave(),
       translate: () => this.translate(),
@@ -227,32 +235,43 @@ class App {
       return;
     }
     if (running) match.setPaused(true);
-    this.menu.openPause(running && this.isPlaying, match.panel?.lesson?.id);
+    this.menu.openPause(running && this.isPlaying, match.panel?.lesson?.id, match.session.replay !== undefined);
   }
 
   /** Laga yang dimainkan orang, baru atau dari simpanan. Hanya ini yang disimpan (`TEK-17`). */
   private get isPlaying(): boolean {
-    return this.match !== undefined && (this.setup === undefined || this.setup.type === 'match' || this.setup.type === 'lesson');
+    return this.match !== undefined && !this.match.session.replay && (this.setup === undefined || this.setup.type === 'match' || this.setup.type === 'lesson');
   }
 
   private async leave(): Promise<void> {
     const { turn } = this;
-    // Laga bersama tidak disimpan. Kursinya tetap bisa didatangi lagi selama laganya berjalan.
-    if (this.isPlaying && !this.match?.isShared) {
+    const { match } = this;
+    if (match && this.isPlaying) {
       const patience = new Promise((resolve) => setTimeout(resolve, SAVE_PATIENCE));
-      await Promise.race([this.match?.session.save('auto'), patience]);
+      // Laga bersama tidak bisa dilanjutkan sendirian, tetapi bisa ditonton ulang.
+      const saving = [match.session.save('record'), ...(match.isShared ? [] : [match.session.save('auto')])];
+      await Promise.race([Promise.all(saving), patience]);
     }
     if (turn === this.turn) this.showMenu();
   }
 
   private async downloadSave(): Promise<void> {
     const saved = await this.match?.session.save('file');
-    if (saved?.file) download(saved.file, this.match?.panel?.tick ?? 0);
+    const time = clock((this.match?.panel?.tick ?? 0) / 10).replaceAll(':', '-');
+    if (saved?.file) download(saved.file, `kala-${time}.kala`);
   }
 
   private async openFile(file: File): Promise<void> {
+    const bytes = await file.arrayBuffer();
     try {
-      await this.resume(inspect(this.assets.data, await file.arrayBuffer()));
+      // Rekaman punya penanda sendiri. Yang bukan rekaman dicoba sebagai simpanan.
+      let replay: Replay | undefined;
+      try {
+        replay = inspectRecord(bytes);
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'save-error-other') throw error;
+      }
+      await (replay ? this.watch(replay) : this.resume(inspect(this.assets.data, bytes)));
     } catch (error) {
       this.menu.refuseFile(error instanceof Error ? error.message : 'save-error-damaged');
     }
@@ -283,6 +302,18 @@ class App {
     return this.launch({ ticket }, undefined, undefined, []);
   }
 
+  /** Menonton ulang satu rekaman (`TEK-18`). */
+  watch({ info, bytes }: Replay): Promise<void> {
+    return this.launch({ record: bytes, info }, undefined, undefined, []);
+  }
+
+  private async watchLast(): Promise<void> {
+    await this.match?.session.save('record');
+    const [last] = await listReplays();
+    if (last) await this.watch(last);
+    else this.showMenu();
+  }
+
   private resume(save: SaveFile): Promise<void> {
     return this.launch({ file: save.bytes, nations: save.info.nations }, undefined, save.info.map_kind, save.info.levels);
   }
@@ -301,17 +332,18 @@ class App {
     try {
       const session = await this.open(beginning, Math.max(1, setting('speed', 1, 50)));
       if (turn !== this.turn) return session.close();
-      const { player, shared } = session;
+      const { player, shared, replay } = session;
+      const info = shared ?? replay;
       const kit = this.assets.nations.find((nation) => nation.code === session.nations[player])?.kit;
       await this.icons.use(session.art, player, kit);
       if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
       const type = setup?.type ?? 'match';
-      const [kind, levels] = shared ? [shared.map_kind, shared.levels] : [wantedKind, wantedLevels];
-      setNames(shared?.names ?? []);
+      const [kind, levels] = info ? [info.map_kind, info.levels] : [wantedKind, wantedLevels];
+      setNames(info?.names ?? []);
       const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
       const rivals = levels.map((id) => this.levels.find((level) => level.id === id));
-      this.hud.reset(type === 'match', overseas, session.nations, rivals, shared);
+      this.hud.reset(type === 'match' && !replay, overseas, session.nations, rivals, shared, replay);
       this.hud.visible = type === 'match' || type === 'watch' || type === 'lesson';
       const match = new Match(session, this.hud, this.world);
       session.onAutosave = (done) => {
@@ -322,7 +354,8 @@ class App {
       };
       match.onMenu = () => this.openPause();
       match.onGone = (why) => this.menu.openGone(why);
-      match.onEnd = (won) => {
+      if (!replay) match.onEnd = (won) => {
+        void session.save('record');
         const { panel } = match;
         const { resigned } = match;
         if (panel?.lesson) {
@@ -370,6 +403,9 @@ class App {
     if (this.lobby.isOpen) this.lobby.show();
     else this.menu.showStart();
     void listSaves(this.assets.data).then((saves) => turn === this.turn && this.menu.showSaves(saves));
+    void Promise.all([listReplays(), splitReport()]).then(([replays, report]) => {
+      if (turn === this.turn) this.menu.showReplays(replays, report !== undefined);
+    });
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
     const nations = drawLots([RANDOM, RANDOM], this.assets.nations, Math.random);
     const setup: Setup = {

@@ -110,11 +110,12 @@ impl Online {
 impl Sim {
     /// Menyiapkan meja untuk laga bersama, setelah paket bangsanya dimuat.
     pub fn join(online: &Online, data: &[u8], packs: Vec<js_sys::Uint8Array>) -> Result<Sim, JsError> {
-        let Some((player, setup, _)) = &online.invited else { return Err(JsError::new("belum diterima di laga")) };
+        let Some((player, setup, names)) = &online.invited else { return Err(JsError::new("belum diterima di laga")) };
         let data = crate::open(data, &packs)?;
         let table = Table::start(&data, setup.clone());
         let mut sim = Self::wrap(table, *player, Some(*player), 0);
         sim.shared = Some((data, setup.clone()));
+        sim.names.clone_from(names);
         Ok(sim)
     }
 

@@ -126,3 +126,10 @@ test('ui_8 laga sendirian tidak punya teman bicara', () => {
   match.tell(6);
   assert.equal(match.ping({ x: 1, y: 1 }), false);
 });
+
+test('tek_18 rekaman tidak memberi tombol perintah', () => {
+  const session = { listen() {}, watch() {}, client: box, replay: { player: 0 } };
+  const match = new module.Match(session, box, box);
+  match.receivePanel({ ...panel('ending-score'), buttons: [{ key: 'action-attack' }], idle_workers: [7] });
+  assert.deepEqual([match.panel.buttons, match.panel.idle_workers], [[], []]);
+});
