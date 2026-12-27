@@ -19,6 +19,10 @@ const DELAY_EVERY: u64 = 1000;
 const STALL: u64 = 1000;
 /// Kabar antarpemain: sekian sekaligus, lalu sekian tiap sekian milidetik (`UI-8`).
 const SIGNALS: (u32, u64) = (4, 8000);
+/// Menyambung ulang, dengan takaran yang sama. Tiap kali, seluruh catatan laga bisa ikut terkirim.
+const HELLOS: (u32, u64) = (8, 20_000);
+/// Salinan yang terus datang pun dihentikan setelah sekian kali batas waktu satu potongnya.
+const COPY_LIMIT: u64 = 6;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Place {
@@ -27,6 +31,7 @@ enum Place {
     /// Menunggu salinan keadaan dari `giver`.
     Copying {
         giver: u8,
+        since: u64,
         heard: u64,
         parts: u16,
         bytes: usize,
@@ -57,7 +62,7 @@ struct Seat {
     since: u32,
     /// Hash yang harus dilaporkannya setelah memuat salinan.
     expect: Option<(u32, u64)>,
-    /// Pemberi salinan yang sudah dicoba, satu bit tiap kursi.
+    /// Pemberi salinan yang sudah dicoba sejak keadaannya terakhir terbukti benar, satu bit tiap kursi.
     tried: u8,
     /// Lamanya ditunggu kali ini, dan sepanjang laga.
     waited: u64,
@@ -68,6 +73,7 @@ struct Seat {
     lag: Lag,
     orders: Bucket,
     signals: Bucket,
+    hellos: Bucket,
     order_bytes: usize,
     told: Option<Status>,
 }
@@ -95,19 +101,25 @@ impl Seat {
             lag: Lag::default(),
             orders: Bucket::new(rules.orders_per_second, 1000, now),
             signals: Bucket::new(SIGNALS.0, SIGNALS.1, now),
+            hellos: Bucket::new(HELLOS.0, HELLOS.1, now),
             order_bytes: 0,
             told: None,
         }
     }
 
-    /// Jam laga berhenti karena pemain ini.
+    /// Jam laga berhenti karena pemain ini. Yang sudah melihat akhirnya boleh menutup halamannya.
     const fn blocks(&self) -> bool {
-        self.person && !self.away && !self.out && (!self.settled || self.slow)
+        self.person && !self.away && !self.out && !self.over && (!self.settled || self.slow)
     }
 
     /// Menerima giliran begitu dikirim.
     const fn is_fed(&self) -> bool {
         matches!(self.place, Place::Loading | Place::On)
+    }
+
+    /// Suaranya untuk tidak menunggu lebih lama ikut dihitung. Yang ditunggu tidak ikut memutuskan.
+    const fn has_say(&self) -> bool {
+        self.settled && !self.slow
     }
 
     /// Ikut menentukan hash yang benar di tick ini.
@@ -137,6 +149,7 @@ pub struct Relay {
     skips: Vec<u8>,
     delay: u8,
     now: u64,
+    polled: u64,
     next_turn: u64,
     next_ping: u64,
     next_delay: u64,
@@ -165,6 +178,7 @@ impl Relay {
             skips: Vec::new(),
             delay: rules.delay.0,
             now,
+            polled: now,
             next_turn: now,
             next_ping: now + PING_EVERY,
             next_delay: now + DELAY_EVERY,
@@ -214,10 +228,13 @@ impl Relay {
             return Err(Refusal::Strange);
         }
         self.set_now(now);
+        if !self.seat(seat).hellos.take(now) {
+            return Err(Refusal::Busy);
+        }
         self.lose(seat, now);
         self.empty_since = None;
         let state = self.seat(seat);
-        (state.heard, state.told, state.tried, state.over) = (now, None, 0, false);
+        (state.heard, state.told, state.over) = (now, None, false);
         let welcome = Down::Welcome { player: seat, setup: self.setup.clone(), names: self.names.clone() };
         self.outbox.push((seat, welcome));
         match have.filter(|have| *have <= self.tick) {
@@ -237,6 +254,10 @@ impl Relay {
         if state.place == Place::Off {
             return;
         }
+        if let Place::Copying { giver, .. } = state.place {
+            // Pemberinya tidak salah apa-apa.
+            state.tried &= !(1 << giver);
+        }
         (state.place, state.settled, state.slow, state.split) = (Place::Off, false, false, false);
         self.skips.retain(|voter| *voter != seat);
         for votes in self.ballots.values_mut() {
@@ -255,7 +276,11 @@ impl Relay {
 
     pub fn hear(&mut self, seat: u8, message: Up, now: u64) {
         self.set_now(now);
-        if usize::from(seat) >= self.seats.len() || self.seat(seat).place == Place::Off {
+        if usize::from(seat) >= self.seats.len() {
+            return;
+        }
+        // Yang keluar lewat ruang tunggu mungkin sudah tidak tersambung ke laganya.
+        if self.seat(seat).place == Place::Off && message != Up::Leave {
             return;
         }
         self.seat(seat).heard = now;
@@ -275,7 +300,7 @@ impl Relay {
             }
             Up::Resume => self.paused = None,
             Up::Skip => {
-                if self.seat(seat).settled && !self.skips.contains(&seat) && self.seats.iter().any(Seat::blocks) {
+                if self.seat(seat).has_say() && !self.skips.contains(&seat) && self.seats.iter().any(Seat::blocks) {
                     self.skips.push(seat);
                 }
             }
@@ -297,7 +322,9 @@ impl Relay {
 
     /// Dipanggil beberapa kali tiap tick.
     pub fn poll(&mut self, now: u64) {
-        let passed = now.saturating_sub(self.now).min(STALL);
+        // Bukan dari `self.now`: jam itu juga maju tiap kali ada pesan.
+        let passed = now.saturating_sub(self.polled).min(STALL);
+        self.polled = self.polled.max(now);
         self.set_now(now);
         self.drop_silent();
         self.retry_copies();
@@ -308,8 +335,12 @@ impl Relay {
         }
         self.wait(passed);
         self.adjust_delay();
-        let present = || self.seats.iter().filter(|seat| seat.settled);
-        self.finished |= present().count() > 0 && present().all(|seat| seat.over);
+        // Semua orangnya sudah kalah dan pergi, jadi tinggal bot yang berperang.
+        let is_gone = |seat: &Seat| !seat.person || (seat.place == Place::Off && (seat.out || seat.over));
+        self.finished |= self.seats.iter().all(is_gone);
+        // Yang masih ditunggu atau sedang menyusul berhak melihat akhirnya juga.
+        let is_done = |seat: &Seat| !seat.person || seat.over || (seat.place == Place::Off && !seat.blocks());
+        self.finished |= self.has_ended() && self.seats.iter().all(is_done);
         loop {
             self.mark_slow();
             if self.is_stopped() {
@@ -345,6 +376,11 @@ impl Relay {
             || !self.seats.iter().any(|seat| seat.settled)
     }
 
+    /// Laganya sudah selesai bagi seseorang.
+    fn has_ended(&self) -> bool {
+        self.seats.iter().any(|seat| seat.over)
+    }
+
     fn send_turn(&mut self) {
         self.tick += 1;
         let mut cues = mem::take(&mut self.queue);
@@ -358,9 +394,10 @@ impl Relay {
 
     fn order(&mut self, seat: u8, bytes: Vec<u8>) {
         let now = self.now;
+        let most = MAX_ORDERS.0 + MAX_ORDERS.1 * self.tick as usize;
         let state = self.seat(seat);
         let total = state.order_bytes + bytes.len();
-        if !state.settled || state.away || bytes.len() > MAX_ORDER || total > MAX_ORDERS || !state.orders.take(now) {
+        if !state.settled || state.away || bytes.len() > MAX_ORDER || total > most || !state.orders.take(now) {
             return;
         }
         state.order_bytes = total;
@@ -405,22 +442,28 @@ impl Relay {
         let heard = self.now;
         let state = self.seat(seat);
         state.tried |= 1 << giver;
-        state.place = Place::Copying { giver, heard, parts: 0, bytes: 0 };
+        state.place = Place::Copying { giver, since: heard, heard, parts: 0, bytes: 0 };
         self.outbox.push((giver, Down::WantCopy { to: seat }));
     }
 
     fn pass_copy(&mut self, from: u8, to: u8, part: u16, last: bool, (tick, hash): (u32, u64), content: Vec<u8>) {
-        if usize::from(to) >= self.seats.len() || content.len() > COPY_PART || tick > self.tick {
+        if usize::from(to) >= self.seats.len() || content.is_empty() || content.len() > COPY_PART || tick > self.tick {
             return;
         }
         let now = self.now;
+        let known = self.truth.get(&tick).copied();
         let state = self.seat(to);
-        let Place::Copying { giver, parts, bytes, .. } = state.place else { return };
+        let Place::Copying { giver, since, parts, bytes, .. } = state.place else { return };
         let total = bytes + content.len();
         if giver != from || parts != part || total > MAX_COPY {
             return;
         }
-        state.place = Place::Copying { giver, heard: now, parts: parts + 1, bytes: total };
+        if known.is_some_and(|right| right != hash) {
+            // Keadaan pemberinya sendiri sudah berbeda.
+            self.supply(to);
+            return;
+        }
+        state.place = Place::Copying { giver, since, heard: now, parts: parts + 1, bytes: total };
         self.outbox.push((to, Down::Copy { part, last, tick, bytes: content }));
         if last {
             self.feed(to, tick + 1, Some((tick, hash)));
@@ -431,7 +474,8 @@ impl Relay {
         let patience = u64::from(self.rules.copy_seconds) * 1000;
         let now = self.now;
         for seat in 0..self.setup.players {
-            if matches!(self.seat(seat).place, Place::Copying { heard, .. } if heard + patience <= now) {
+            let Place::Copying { since, heard, .. } = self.seat(seat).place else { continue };
+            if heard + patience <= now || since + COPY_LIMIT * patience <= now {
                 self.supply(seat);
             }
         }
@@ -445,7 +489,9 @@ impl Relay {
         }
         (state.place, state.acked, state.since) = (Place::On, tick, tick);
         if state.expect.take().is_some_and(|(at, right)| at == tick && right != hash) {
-            self.mend(&[seat], tick);
+            // Salinannya cacat, atau perangkat ini salah memuatnya. Pemberi lain dicoba dulu.
+            self.tell_split(&[seat], tick);
+            self.supply(seat);
         } else {
             self.settle(seat);
         }
@@ -471,7 +517,7 @@ impl Relay {
         if state.settled || state.acked + near < latest {
             return;
         }
-        (state.settled, state.split, state.waited, state.tried) = (true, false, 0, 0);
+        (state.settled, state.split, state.waited) = (true, false, 0);
         if mem::take(&mut state.away) {
             self.queue.push((seat, Cue::Back));
         }
@@ -481,27 +527,38 @@ impl Relay {
 
     fn compare(&mut self, seat: u8, tick: u32, hash: u64) {
         if let Some(right) = self.truth.get(&tick) {
-            if *right != hash {
+            if *right == hash {
+                self.seat(seat).tried = 0;
+            } else {
                 self.mend(&[seat], tick);
             }
             return;
         }
-        self.ballots.entry(tick).or_default().push((seat, hash));
+        let votes = self.ballots.entry(tick).or_default();
+        if votes.iter().all(|(voter, _)| *voter != seat) {
+            votes.push((seat, hash));
+        }
         self.count();
     }
 
     /// Memutuskan hash tiap tick yang laporannya sudah lengkap.
     fn count(&mut self) {
         while let Some((&tick, votes)) = self.ballots.first_key_value() {
-            let mut voters =
-                (0..).zip(&self.seats).filter(|(_, seat)| seat.votes_at(tick)).map(|(seat, _)| seat).peekable();
             let vote = |seat: u8| votes.iter().find(|(voter, _)| *voter == seat).map(|(_, hash)| *hash);
-            if voters.peek().is_none() {
-                return;
+            let mut cast = Vec::new();
+            for (seat, state) in (0..).zip(&self.seats).filter(|(_, seat)| seat.votes_at(tick)) {
+                match vote(seat) {
+                    Some(hash) => cast.push((seat, hash)),
+                    None if state.acked < tick => return,
+                    // Sudah lewat tanpa melapor, jadi tidak ikut memilih.
+                    None => {}
+                }
             }
-            let Some(cast) = voters.map(|seat| vote(seat).map(|hash| (seat, hash))).collect::<Option<Vec<_>>>() else {
-                return;
-            };
+            if cast.is_empty() {
+                // Para pelapornya sudah pergi. Tick ini tidak akan pernah bisa diputuskan.
+                self.ballots.remove(&tick);
+                continue;
+            }
             // Kelompok terbesar benar. Kalau seri, yang memuat pembuat ruang, lalu yang memuat kursi terdepan.
             let weight = |&(seat, hash): &(u8, u64)| {
                 let same = cast.iter().filter(|(_, other)| *other == hash).count();
@@ -509,30 +566,39 @@ impl Relay {
                 (same, with_host, std::cmp::Reverse(seat))
             };
             let right = cast.iter().max_by_key(|vote| weight(vote)).map_or(0, |(_, hash)| *hash);
-            let wrong = votes.iter().filter(|(_, hash)| *hash != right).map(|(seat, _)| *seat).collect::<Vec<_>>();
+            let (same, wrong): (Vec<_>, Vec<_>) = votes.iter().partition(|(_, hash)| *hash == right);
+            let wrong = wrong.into_iter().map(|(seat, _)| seat).collect::<Vec<_>>();
             self.ballots.remove(&tick);
             self.truth.insert(tick, right);
+            for (seat, _) in same {
+                self.seat(seat).tried = 0;
+            }
             if !wrong.is_empty() {
                 self.mend(&wrong, tick);
             }
         }
     }
 
-    /// Menyamakan lagi keadaan pemain yang berbeda. Semua pihak menyimpan laporan.
-    fn mend(&mut self, wrong: &[u8], tick: u32) {
-        for seat in wrong {
-            let state = self.seat(*seat);
-            state.splits += 1;
-            (state.settled, state.slow, state.split, state.tried) = (false, false, true, 0);
-            for votes in self.ballots.values_mut() {
-                votes.retain(|(voter, _)| voter != seat);
-            }
-        }
+    /// Semua pihak menyimpan laporan.
+    fn tell_split(&mut self, wrong: &[u8], tick: u32) {
         for (seat, state) in (0..).zip(&self.seats) {
             if state.place == Place::On {
                 self.outbox.push((seat, Down::Split { tick, wrong: wrong.contains(&seat) }));
             }
         }
+    }
+
+    /// Menyamakan lagi keadaan pemain yang berbeda.
+    fn mend(&mut self, wrong: &[u8], tick: u32) {
+        for seat in wrong {
+            let state = self.seat(*seat);
+            state.splits += 1;
+            (state.settled, state.slow, state.split) = (false, false, true);
+            for votes in self.ballots.values_mut() {
+                votes.retain(|(voter, _)| voter != seat);
+            }
+        }
+        self.tell_split(wrong, tick);
         for seat in wrong {
             if self.seat(*seat).splits > self.rules.resyncs {
                 self.outbox.push((*seat, Down::Refused(Refusal::Unstable)));
@@ -548,9 +614,12 @@ impl Relay {
     // --- Menunggu ---
 
     fn drop_silent(&mut self) {
-        let patience = u64::from(self.rules.silent_seconds) * 1000;
+        // Jawaban yang sedang mengunduh atau memuat keadaan tertahan di belakang unduhannya.
+        let [usual, busy] =
+            [self.rules.silent_seconds, self.rules.wait_seconds].map(|seconds| u64::from(seconds) * 1000);
         for seat in 0..self.setup.players {
             let state = self.seat(seat);
+            let patience = if matches!(state.place, Place::Copying { .. } | Place::Loading) { busy } else { usual };
             if state.place != Place::Off && state.heard + patience <= self.now {
                 self.lose(seat, self.now);
                 self.dropped.push(seat);
@@ -560,15 +629,16 @@ impl Relay {
 
     /// Menjalankan waktu tunggu, lalu memasukkan bot untuk yang terlalu lama atau yang ditinggal.
     fn wait(&mut self, passed: u64) {
-        let present = self.seats.iter().filter(|seat| seat.settled).count();
-        if present == 0 || self.paused.is_some() {
+        let has_company = self.has_ended() || self.seats.iter().any(|seat| seat.settled);
+        if !has_company || self.paused.is_some() {
             return;
         }
         if !self.seats.iter().any(Seat::blocks) {
             self.skips.clear();
             return;
         }
-        let enough = self.skips.len() > present / 2;
+        let [votes, needed] = self.skip_votes();
+        let enough = votes >= needed;
         let limits = [self.rules.wait_seconds, self.rules.wait_budget_seconds].map(|seconds| u64::from(seconds) * 1000);
         for seat in 0..self.setup.players {
             let started = self.tick > 0;
@@ -585,6 +655,16 @@ impl Relay {
                 self.guard(seat);
             }
         }
+    }
+
+    /// Suara untuk tidak menunggu lagi, dan berapa yang dibutuhkan: lebih dari separuh.
+    fn skip_votes(&self) -> [u8; 2] {
+        let mut count = [0, 0];
+        for (number, _) in (0..).zip(&self.seats).filter(|(_, seat)| seat.has_say()) {
+            count[0] += u8::from(self.skips.contains(&number));
+            count[1] += 1;
+        }
+        [count[0], count[1] / 2 + 1]
     }
 
     /// Bot menjaga kota pemain ini sampai ia kembali dan menyusul.
@@ -634,11 +714,10 @@ impl Relay {
             u16::try_from(turn.min(total).div_ceil(1000)).unwrap_or(u16::MAX)
         };
         let waiting = numbered().filter(|(_, seat)| seat.blocks() && !seat.slow && !seat.split);
-        let present = self.seats.iter().filter(|seat| seat.settled).count();
         let blocked = self.seats.iter().any(Seat::blocks);
         let status = Status {
             waiting: waiting.map(|(number, seat)| (number, left(seat))).collect(),
-            skips: if blocked { [self.skips.len() as u8, (present / 2 + 1) as u8] } else { [0; 2] },
+            skips: if blocked { self.skip_votes() } else { [0; 2] },
             slow: numbered().find(|(_, seat)| seat.blocks() && seat.slow).map(|(number, _)| number),
             paused: self.paused,
             mending: self.seats.iter().any(|seat| seat.blocks() && seat.split),

@@ -13,6 +13,8 @@ use std::time::{Duration, Instant};
 const DELAY: (u64, u64) = (100, 250);
 /// Satu dari sekian paket hilang dan dikirim ulang, jadi terlambat sebanyak ini.
 const LOSS: (u64, (u64, u64)) = (150, (300, 1200));
+/// Satu dari sekian pemain memakai sambungan sesempit ini, dalam byte tiap milidetik (1 Mbit per detik).
+const NARROW: (u64, u64) = (3, 125);
 /// Umur satu sambungan, detik.
 const LIFE: (u64, u64) = (60, 600);
 
@@ -26,6 +28,7 @@ pub struct Proxy {
 struct Weather {
     dice: Mutex<Dice>,
     speed: u32,
+    narrow: bool,
     /// Sambungan ini sudah diputus, atau tidak lagi mengantar apa pun walau masih terbuka.
     cut: AtomicBool,
     mute: AtomicBool,
@@ -42,6 +45,7 @@ impl Proxy {
         let (calm, offline) = (Arc::clone(&healed), Arc::clone(&offline_until));
         std::thread::spawn(move || {
             let mut dice = Dice(seed);
+            let narrow = dice.roll(1, NARROW.0) == 1;
             for page in listener.incoming().flatten() {
                 if Instant::now() < *offline.lock().unwrap_or_else(PoisonError::into_inner) {
                     continue;
@@ -50,6 +54,7 @@ impl Proxy {
                 let weather = Arc::new(Weather {
                     dice: Mutex::new(dice.clone()),
                     speed,
+                    narrow,
                     cut: AtomicBool::new(false),
                     mute: AtomicBool::new(false),
                     moved: AtomicU64::new(0),
@@ -133,6 +138,9 @@ fn deliver(receiver: &Receiver<(Instant, Vec<u8>)>, mut to: TcpStream, weather: 
             break;
         }
         weather.moved.fetch_add(bytes.len() as u64, Relaxed);
+        if weather.narrow {
+            std::thread::sleep(Duration::from_micros(1000 * bytes.len() as u64 / NARROW.1) / weather.speed);
+        }
     }
     weather.cut.store(true, Relaxed);
     let _ = to.shutdown(Shutdown::Both);

@@ -8,8 +8,9 @@ use thiserror::Error;
 pub const PROTOCOL: u16 = 1;
 /// Perintah yang lebih besar dari ini pasti bukan dari permainan. Memilih seribu unit pun masih muat.
 pub const MAX_ORDER: usize = 8 * 1024;
-/// Perintah satu pemain sepanjang laga. Laga sejam yang sibuk memakai kurang dari sepersepuluhnya.
-pub const MAX_ORDERS: usize = 4 * 1024 * 1024;
+/// Jatah byte perintah satu pemain: sekian di awal, ditambah sekian tiap tick. Seratus perintah semenit untuk
+/// seratus unit sekaligus masih muat, selama apa pun laganya.
+pub const MAX_ORDERS: (usize, usize) = (512 * 1024, 64);
 /// Salinan keadaan dikirim sepotong-sepotong, supaya klik pemiliknya tidak tertahan di belakangnya.
 pub const COPY_PART: usize = 32 * 1024;
 /// Salinan terbesar yang diteruskan server.

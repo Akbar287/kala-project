@@ -133,15 +133,32 @@ fn m6_seats_survive_a_reload_and_the_host_is_replaced() {
     assert_eq!((room.seat_of(ANA), view(&mut room, ANA).host), (Some(0), 0));
 
     room.part(ANA, 61_000);
-    room.poll(90_000);
+    room.poll(125_000);
     let view = view(&mut room, CICI);
     assert_eq!((room.seat_of(ANA), view.host, view.seats[0].name.as_str()), (None, 0, "Bima"));
-    assert!(!room.rejoin(ANA, 91_000));
-    room.ask(BIMA, Ask::Leave, 0, 92_000);
-    assert!(!room.is_dead(95_000));
-    room.ask(CICI, Ask::AddBot { level: "easy".into() }, 0, 92_000);
-    room.ask(CICI, Ask::Leave, 0, 93_000);
-    assert!(room.is_dead(95_000), "bot saja tidak menahan ruangnya");
+    assert!(!room.rejoin(ANA, 126_000));
+    room.ask(BIMA, Ask::Leave, 0, 127_000);
+    assert!(!room.is_dead(130_000));
+    room.ask(CICI, Ask::AddBot { level: "easy".into() }, 0, 127_000);
+    room.ask(CICI, Ask::Leave, 0, 128_000);
+    assert!(room.is_dead(130_000), "bot saja tidak menahan ruangnya");
+}
+
+/// Ponsel menidurkan halaman yang ditinggal, misalnya saat tautannya dikirim lewat aplikasi pesan.
+#[test]
+fn m6_the_room_waits_while_its_host_shares_the_link() {
+    let minute = 60_000;
+    let mut room = full(&[(ANA, "Ana")]);
+    room.part(ANA, 1000);
+    room.poll(5 * minute);
+    assert!(!room.is_dead(5 * minute));
+    room.join(BIMA, "Bima", RANDOM, 5 * minute).unwrap();
+    room.poll(5 * minute + 30_000);
+    assert_eq!(view(&mut room, BIMA).host, 0, "pembuat ruang masih sempat kembali");
+    assert!(room.rejoin(ANA, 5 * minute + 40_000));
+    [ANA, BIMA].iter().for_each(|token| room.part(*token, 6 * minute));
+    room.poll(17 * minute);
+    assert!(room.is_dead(17 * minute), "tetapi tidak selamanya");
 }
 
 #[test]
@@ -176,4 +193,42 @@ fn m6_the_same_people_can_play_again() {
     room.ask(BIMA, Ask::Leave, 0, 50);
     assert_eq!(room.seat_of(BIMA), Some(1));
     assert!(room.rejoin(BIMA, 60));
+}
+
+/// Dua bot yang masih berperang tidak menahan orang yang sudah kalah dan kembali ke ruang tunggu.
+#[test]
+fn m6_bots_do_not_hold_the_room() {
+    let start = |outs: &[u8]| {
+        let mut room = full(&[(ANA, "Ana"), (BIMA, "Bima")]);
+        (0..2).for_each(|_| room.ask(ANA, Ask::AddBot { level: "easy".into() }, 0, 0));
+        ready(&mut room, BIMA);
+        room.ask(ANA, Ask::Start, 5, 1);
+        for seat in 0..2 {
+            let relay = room.relay.as_mut().unwrap();
+            relay.hello(seat, PROTOCOL, BUILD, None, 10).unwrap();
+            relay.hear(seat, Up::Loaded { tick: 0, hash: 1 }, 10);
+            if outs.contains(&seat) {
+                relay.hear(seat, Up::Out, 10);
+            }
+        }
+        room.poll(20);
+        assert!(room.relay.is_some());
+        for seat in 0..2 {
+            room.relay.as_mut().unwrap().hear(seat, Up::Leave, 30);
+        }
+        room.poll(40);
+        room
+    };
+    let mut room = start(&[0, 1]);
+    assert!(room.relay.is_none(), "semua orangnya sudah kalah dan pergi");
+    ready(&mut room, BIMA);
+    assert_eq!(view(&mut room, ANA).problem, None);
+
+    // Yang belum kalah masih bisa kembali. Kalau tidak ada yang kembali, laganya berakhir dan ruangnya tetap ada.
+    let mut room = start(&[0]);
+    assert!(room.relay.is_some());
+    room.poll(700_000);
+    assert!(room.relay.is_none() && !room.is_dead(700_000));
+    [ANA, BIMA].iter().for_each(|token| room.part(*token, 710_000));
+    assert!(!room.is_dead(720_000) && room.is_dead(1_400_000));
 }

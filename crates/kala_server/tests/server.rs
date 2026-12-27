@@ -270,6 +270,60 @@ fn tek_21_strangers_are_turned_away() {
     assert_eq!(Down::decode(&answer.into_data()), Some(Down::Refused(Refusal::NoRoom)));
 }
 
+/// Satu orang tidak bisa menghabiskan ruang untuk semua orang.
+#[test]
+fn tek_21_one_address_opens_sixteen_rooms_at_most() {
+    let at = server();
+    let mut pages = (0..16).map(|_| Page::create(at)).collect::<Vec<_>>();
+    pages.iter_mut().for_each(|page| drop(page.until("ruang", |_| true)));
+    assert_eq!(Page::create(at).refusal(), Refusal::Busy);
+    pages[0].ask(&Ask::Leave);
+    wait("ruang dihapus", || health(at).contains("\"rooms\":15").then_some(()));
+    Page::create(at).until("ruang", |_| true);
+}
+
+/// Pesan laga yang membanjir memutus pengirimnya saja, dan menyambung berulang-ulang ditutup tanpa jawaban
+/// supaya halaman yang jujur mencoba lagi.
+#[test]
+fn tek_21_a_flood_only_ends_its_own_connection() {
+    let at = server();
+    let mut ana = Page::create(at);
+    let code = ana.until("ruang", |_| true).code;
+    let mut bima = Page::join(at, &code, BUILD, None);
+    bima.ask(&Ask::Ready { ready: true });
+    ana.until("siap", |room| room.seats.len() == 2 && room.problem.is_none());
+    ana.ask(&Ask::Start);
+    let [token, other] = [&mut ana, &mut bima].map(|page| page.until("laga", |room| room.playing).token);
+    let (start, mut calm) = (Instant::now(), Player::sit(at, &other));
+    let hello = Up::Hello { protocol: kala_net::PROTOCOL, build: BUILD, token: 0, have: None };
+    let Up::Hello { protocol, build, have, .. } = hello else { unreachable!() };
+    let hello = Up::Hello { protocol, build, token: u128::from_str_radix(&token, 16).unwrap(), have }.encode();
+
+    let mut noisy = connect(at, "/ws/match");
+    noisy.send(Message::binary(hello.clone())).unwrap();
+    let pong = Up::Pong { stamp: 0 }.encode();
+    let sent = (0..30_000).take_while(|_| noisy.send(Message::binary(pong.clone())).is_ok()).count();
+    wait("diputus", || {
+        calm.run(start);
+        poll(&mut noisy).is_err().then_some(())
+    });
+    assert!(sent > 5000, "{sent}");
+
+    let answers = (0..20).map(|_| {
+        let mut again = connect(at, "/ws/match");
+        again.send(Message::binary(hello.clone())).unwrap();
+        wait("jawaban", || match poll(&mut again) {
+            Ok(None) => None,
+            Ok(Some(message)) => Some(Down::decode(&message.into_data())),
+            Err(()) => Some(None),
+        })
+    });
+    let answers = answers.collect::<Vec<_>>();
+    assert!(matches!(answers[0], Some(Down::Welcome { .. })) && answers[19].is_none(), "{answers:?}");
+    calm.run(start);
+    assert!(!calm.closed);
+}
+
 #[test]
 fn tek_21_refusals_have_one_name_everywhere() {
     use Refusal::{Busy, Elsewhere, Full, Kicked, NoRoom, OtherVersion, Playing, Strange, Unstable};

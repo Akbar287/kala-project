@@ -32,6 +32,8 @@ struct Den {
     room: Room,
     lobby: HashMap<Token, Line>,
     seated: HashMap<Token, Line>,
+    /// Sedang dihapus, jadi tidak boleh dimasuki lagi.
+    closed: bool,
 }
 
 type Shared = Arc<Mutex<Den>>;
@@ -48,7 +50,7 @@ pub struct Entered {
 #[derive(Debug)]
 pub struct Pass {
     hall: Arc<Hall>,
-    address: IpAddr,
+    pub address: IpAddr,
 }
 
 impl Pass {
@@ -144,51 +146,49 @@ impl Hall {
     }
 
     /// Membuat ruang, memasukinya, atau kembali ke kursi lama.
-    pub fn enter(self: &Arc<Self>, ask: Ask, out: Sender<Message>) -> Result<Entered, Refusal> {
+    pub fn enter(self: &Arc<Self>, ask: Ask, out: Sender<Message>, address: IpAddr) -> Result<Entered, Refusal> {
         let line = self.line(out);
-        let (den, token) = match ask {
+        let read = |build: &str| u64::from_str_radix(build, 16).map_err(|_| Refusal::Strange);
+        let (den, build, name, nation, known) = match ask {
             Ask::Create { build, name, nation } => {
-                let build = u64::from_str_radix(&build, 16).map_err(|_| Refusal::Strange)?;
-                let den = self.open_den(build)?;
-                let token = u128::from_le_bytes(random());
-                lock(&den).room.join(token, &name, &nation, self.now())?;
-                (den, token)
+                let build = read(&build)?;
+                (self.open_den(build, address)?, build, name, nation, None)
             }
             Ask::Join { build, room, name, nation, token } => {
-                let build = u64::from_str_radix(&build, 16).map_err(|_| Refusal::Strange)?;
                 let den = lock(&self.dens).get(&room.trim().to_uppercase()).cloned().ok_or(Refusal::NoRoom)?;
-                let mut state = lock(&den);
-                if state.room.build() != build {
-                    return Err(Refusal::OtherVersion);
-                }
-                let known = token.and_then(|token| u128::from_str_radix(&token, 16).ok());
-                let token = match known.filter(|token| state.room.rejoin(*token, self.now())) {
-                    Some(token) => token,
-                    None => {
-                        let token = u128::from_le_bytes(random());
-                        state.room.join(token, &name, &nation, self.now())?;
-                        token
-                    }
-                };
-                drop(state);
-                (den, token)
+                (den, read(&build)?, name, nation, token.and_then(|token| u128::from_str_radix(&token, 16).ok()))
             }
             _ => return Err(Refusal::Strange),
         };
+        let mut state = lock(&den);
+        if state.closed {
+            return Err(Refusal::NoRoom);
+        }
+        if state.room.build() != build {
+            return Err(Refusal::OtherVersion);
+        }
+        let token = match known.filter(|token| state.room.rejoin(*token, self.now())) {
+            Some(token) => token,
+            None => {
+                let token = u128::from_le_bytes(random());
+                state.room.join(token, &name, &nation, self.now())?;
+                token
+            }
+        };
+        // Selagi ruangnya masih dipegang, supaya kuncinya ikut terhapus bersama ruangnya.
         lock(&self.keys).insert(token, Arc::clone(&den));
-        let entered = Entered { den, token, line: line.id };
-        let mut den = lock(&entered.den);
-        if let Some(old) = den.lobby.insert(token, line) {
+        let id = line.id;
+        if let Some(old) = state.lobby.insert(token, line) {
             let _ = old.out.try_send(text(&Tell::Refused { why: Refusal::Elsewhere }));
         }
-        den.flush(self.now());
-        drop(den);
-        Ok(entered)
+        state.flush(self.now());
+        drop(state);
+        Ok(Entered { den, token, line: id })
     }
 
-    fn open_den(self: &Arc<Self>, build: u64) -> Result<Shared, Refusal> {
+    fn open_den(self: &Arc<Self>, build: u64, owner: IpAddr) -> Result<Shared, Refusal> {
         let mut dens = lock(&self.dens);
-        if dens.len() >= MOST_ROOMS {
+        if dens.len() >= MOST_ROOMS || !lock(&self.gate).open_room(owner) {
             return Err(Refusal::Busy);
         }
         let mut code = room_code();
@@ -196,16 +196,16 @@ impl Hall {
             code = room_code();
         }
         let room = Room::new(code.clone(), build, self.rules.clone(), self.catalog.clone(), self.now());
-        let den = Arc::new(Mutex::new(Den { room, lobby: HashMap::new(), seated: HashMap::new() }));
+        let den = Arc::new(Mutex::new(Den { room, lobby: HashMap::new(), seated: HashMap::new(), closed: false }));
         dens.insert(code.clone(), Arc::clone(&den));
         drop(dens);
-        tokio::spawn(Arc::clone(self).tend(code, Arc::clone(&den)));
+        tokio::spawn(Arc::clone(self).tend(code, Arc::clone(&den), owner));
         Ok(den)
     }
 
     /// Menjalankan jam satu ruang sampai ditinggalkan.
-    async fn tend(self: Arc<Self>, code: String, den: Shared) {
-        let _keeper = Keeper { hall: Arc::clone(&self), code, den: Arc::clone(&den) };
+    async fn tend(self: Arc<Self>, code: String, den: Shared, owner: IpAddr) {
+        let _keeper = Keeper { hall: Arc::clone(&self), code, den: Arc::clone(&den), owner };
         let mut beat = tokio::time::interval(HEARTBEAT / self.speed);
         beat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
@@ -216,6 +216,7 @@ impl Hall {
             state.flush(now);
             // Ruang yang baru dibuat belum berisi siapa pun, jadi ditunggu sebentar.
             if state.room.is_dead(now) {
+                state.closed = true;
                 break;
             }
         }
@@ -248,6 +249,9 @@ impl Hall {
         let Up::Hello { protocol, build, token, have } = *hello else { return Err(Refusal::Strange) };
         let den = lock(&self.keys).get(&token).cloned().ok_or(Refusal::NoRoom)?;
         let mut state = lock(&den);
+        if state.closed {
+            return Err(Refusal::NoRoom);
+        }
         let seat = state.room.seat_of(token).ok_or(Refusal::NoRoom)?;
         let relay = state.room.relay.as_mut().ok_or(Refusal::NoRoom)?;
         relay.hello(seat, protocol, build, have, self.now())?;
@@ -289,15 +293,19 @@ struct Keeper {
     hall: Arc<Hall>,
     code: String,
     den: Shared,
+    owner: IpAddr,
 }
 
 impl Drop for Keeper {
     fn drop(&mut self) {
-        lock(&self.hall.dens).remove(&self.code);
-        lock(&self.hall.keys).retain(|_, other| !Arc::ptr_eq(other, &self.den));
         let mut den = lock(&self.den);
+        den.closed = true;
         den.lobby.clear();
         den.seated.clear();
+        drop(den);
+        lock(&self.hall.dens).remove(&self.code);
+        lock(&self.hall.keys).retain(|_, other| !Arc::ptr_eq(other, &self.den));
+        lock(&self.hall.gate).close_room(self.owner);
     }
 }
 
@@ -353,19 +361,48 @@ impl Den {
 mod tests {
     use super::*;
     use kala_data::GameData;
+    use std::net::Ipv4Addr;
+
+    const HOME: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+
+    fn hall() -> Arc<Hall> {
+        let hall = crate::hall(&GameData::shipped(), 1);
+        assert!(lock(&hall.gate).open(HOME, 0));
+        hall
+    }
+
+    /// Tautannya bisa saja dibuka tepat saat ruangnya dihapus.
+    #[tokio::test]
+    async fn tek_21_nobody_enters_a_room_that_is_closing() {
+        let hall = hall();
+        let (line, _out) = tokio::sync::mpsc::channel(QUEUE);
+        let ask = Ask::Create { build: "abc".into(), name: "Ana".into(), nation: String::new() };
+        let ana = hall.enter(ask, line, HOME).expect("ruangnya masih kosong");
+        let room = lock(&hall.dens).keys().next().cloned().expect("ruang Ana terdaftar");
+        lock(&ana.den).closed = true;
+        let (line, _out) = tokio::sync::mpsc::channel(QUEUE);
+        let ask = Ask::Join { build: "abc".into(), room, name: "Bima".into(), nation: String::new(), token: None };
+        assert_eq!(hall.enter(ask, line, HOME).map(|_| ()), Err(Refusal::NoRoom));
+        assert_eq!(lock(&hall.keys).len(), 1);
+    }
 
     #[tokio::test]
     async fn tek_21_a_broken_room_ends_alone() {
-        let hall = crate::hall(&GameData::shipped(), 1);
+        let hall = hall();
         let meet = |name: &str| {
             let (line, out) = tokio::sync::mpsc::channel(QUEUE);
             let ask = Ask::Create { build: "abc".into(), name: name.into(), nation: String::new() };
-            (hall.enter(ask, line).expect("ruangnya masih kosong"), out)
+            (hall.enter(ask, line, HOME).expect("ruangnya masih kosong"), out)
         };
         let ((ana, mut to_ana), (bima, mut to_bima)) = (meet("Ana"), meet("Bima"));
         assert_eq!(hall.count()[0], 2);
         let code = lock(&hall.dens).iter().find(|(_, den)| Arc::ptr_eq(den, &ana.den)).map(|(code, _)| code.clone());
-        let keeper = Keeper { hall: Arc::clone(&hall), code: code.expect("ruang Ana terdaftar"), den: ana.den.clone() };
+        let keeper = Keeper {
+            hall: Arc::clone(&hall),
+            code: code.expect("ruang Ana terdaftar"),
+            den: ana.den.clone(),
+            owner: HOME,
+        };
         let broken = tokio::spawn(async move {
             let _keeper = keeper;
             let _held = lock(&ana.den);

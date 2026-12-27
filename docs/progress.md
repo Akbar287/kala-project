@@ -45,9 +45,12 @@ Angkanya di `assets/data/online.ron`.
 | Bot pengganti | Tingkat Sedang tanpa tambahan pemasukan. Pemiliknya mengambil alih begitu kembali |
 | Kembali | Halaman yang masih terbuka menerima giliran yang terlewat. Halaman baru menerima salinan keadaan dari pemain tercepat, atau mengulang dari awal kalau laganya belum satu menit |
 | Jeda | 3 kali per pemain. Siapa pun boleh melanjutkan, dan pindah tab tidak menjeda |
-| Komputer lambat | Yang lain menunggu kalau ada yang tertinggal lebih dari 3 detik |
+| Komputer lambat | Yang lain menunggu kalau ada yang tertinggal lebih dari 3 detik, dan bisa memilih lanjut. Yang ditunggu tidak ikut memilih |
+| Salinan keadaan | Kalau cacat atau tidak kunjung selesai, diminta ke pemain lain. Yang sedang mengunduhnya dianggap putus setelah 60 detik diam, bukan 8 detik |
+| Akhir laga | Laga berakhir setelah semua yang masih ditunggu melihat akhirnya, atau setelah semua orangnya kalah dan pergi. Yang kalah lebih dulu melihat hasilnya lagi saat laganya selesai |
 | Hash berbeda | Laga dijeda, laporan disimpan, lalu yang berbeda menyalin dari kelompok terbanyak, atau dari pembuat ruang kalau seri. Lebih dari 3 kali berarti kursinya diserahkan ke bot |
-| Ruang | Kode 10 huruf acak. Paling banyak 500 ruang, 4.000 sambungan, dan 64 sambungan per alamat. Ruang hilang begitu semua orang keluar |
+| Ruang | Kode 10 huruf acak. Hilang begitu semua orang keluar, atau setelah semua halamannya tertutup 10 menit. Kursi yang halamannya tertutup disimpan 60 detik selama masih ada orang lain di ruang itu |
+| Batas server | 500 ruang dan 4.000 sambungan. Per alamat: 16 ruang dan 64 sambungan. Per sambungan laga: 30 perintah dan 1.000 pesan tiap detik, 8 kali menyambung ulang tiap 20 detik, dan jatah byte perintah yang tumbuh bersama lamanya laga. Memori kontainernya dibatasi 512 MB |
 | Nama | 2 sampai 16 huruf dan disaring. Yang ditolak menjadi "Pemain 3" |
 | Rekaman | Sepuluh laga terakhir disimpan di browser, kalau lamanya paling sedikit satu menit. Isinya hanya perintah, jadi rekaman hanya terbuka di versi permainan yang sama |
 | Menonton | Kecepatan 1, 2, 4, atau 8 kali. Bisa melompat maju dan mundur, serta melihat dari kursi siapa pun atau seluruh peta tanpa kabut |

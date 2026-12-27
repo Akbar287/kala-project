@@ -12,8 +12,8 @@
     copy_seconds: 20, // batas waktu salinan keadaan dari satu pemain
     fresh_ticks: 600, // laga semuda ini cukup diulang dari awal, tanpa salinan
     resyncs: 3, // keadaan yang berbeda lebih dari ini berarti perangkatnya bermasalah
-    lobby_grace_seconds: 20, // kursi di lobi disimpan selama ini setelah halamannya ditutup
-    empty_minutes: 10, // ruang kosong dihapus setelah ini
+    lobby_grace_seconds: 60, // kursi di lobi disimpan selama ini setelah halamannya ditutup
+    empty_minutes: 10, // ruang yang semua halamannya tertutup dihapus setelah ini
     teams: 4,
     name: (2, 16), // panjang nama, huruf
     // Nama yang memuat ini di mana pun, atau sebagai satu kata utuh, diganti (TEK-21). Kata pendek dan kata

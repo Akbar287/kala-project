@@ -90,6 +90,11 @@ export class Line {
     this.retry = setTimeout(() => this.open(), wait);
   }
 
+  /** Tidak perlu disambung lagi kalau putus. */
+  retire(): void {
+    this.closed = true;
+  }
+
   /** Selesai. Pesan yang sudah mengantre masih dikirim browser. */
   close(): void {
     this.closed = true;

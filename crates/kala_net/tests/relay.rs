@@ -26,6 +26,8 @@ struct Toy {
     over_at: Option<u32>,
     out_at: Option<u32>,
     padding: usize,
+    /// Salinan yang diberikannya keliru, tetapi hash-nya ia laporkan seolah-olah benar.
+    lies: bool,
 }
 
 const fn mix(state: u64, value: u64) -> u64 {
@@ -67,6 +69,7 @@ impl Board for Toy {
 
     fn copy(&self) -> Vec<u8> {
         let mut copy = [self.ticks.to_le_bytes().as_slice(), &self.state.to_le_bytes()].concat();
+        copy[4] ^= u8::from(self.lies);
         copy.resize(12 + self.padding, 0);
         copy
     }
@@ -81,13 +84,15 @@ impl Board for Toy {
     }
 }
 
-/// Satu arah sambungan. Seperti TCP, urutannya tetap walau jedanya berubah-ubah.
+/// Satu arah sambungan. Seperti TCP, urutannya tetap walau jedanya berubah-ubah. Angka keduanya lebar pita dalam
+/// byte tiap milidetik. Nol berarti tidak dibatasi.
 #[derive(Default)]
-struct Wire(VecDeque<(u64, Vec<u8>)>);
+struct Wire(VecDeque<(u64, Vec<u8>)>, u64);
 
 impl Wire {
     fn put(&mut self, at: u64, bytes: Vec<u8>) {
         let at = self.0.back().map_or(at, |(last, _)| at.max(*last));
+        let at = at + (bytes.len() as u64).checked_div(self.1).unwrap_or(0);
         self.0.push_back((at, bytes));
     }
 
@@ -365,6 +370,30 @@ fn net_2_thirty_orders_per_second_at_most() {
     rig.run(2 * SECOND);
     assert_eq!(rig.peers[1].board.seen.iter().filter(|(_, player, _)| *player == 0).count(), 1, "yang rusak diabaikan");
     rig.assert_same();
+}
+
+/// Catatan laga ada di memori server, jadi perintah sebesar mungkin tidak boleh menumpuk tanpa batas.
+#[test]
+fn tek_21_orders_have_a_budget_that_grows_with_the_match() {
+    let mut rig = Rig::new(2, (5, 15));
+    rig.run(5 * SECOND);
+    let mut stuff = |minutes: u32| {
+        let mut bytes = 0;
+        for _ in 0..minutes * 600 {
+            rig.relay.hear(0, Up::Order(vec![255; MAX_ORDER]), rig.now);
+            let tick = rig.relay.tick();
+            (0..2).for_each(|seat| rig.relay.hear(seat, Up::Progress { tick, hash: None }, rig.now));
+            rig.now += 100;
+            rig.relay.poll(rig.now);
+            let turns = rig.relay.take_outbox().into_iter().filter(|(seat, _)| *seat == 1);
+            let size = |message: Down| if let Down::Turn { .. } = message { message.encode().len() } else { 0 };
+            bytes += turns.map(|(_, message)| size(message)).sum::<usize>();
+        }
+        bytes
+    };
+    let (first, later) = (stuff(1), stuff(10));
+    assert!((500_000..600_000).contains(&first), "{first} byte di menit pertama");
+    assert!((350_000..450_000).contains(&later), "{later} byte di sepuluh menit berikutnya");
 }
 
 #[test]
@@ -781,6 +810,218 @@ fn ui_8_signals_reach_the_right_people() {
     assert_eq!([0, 2, 3].map(|seat| heard(seat, 1)), [1; 3]);
     assert_eq!(heard(0, 2), 4, "yang membanjiri dibatasi");
     assert!(rig.peers.iter().all(|peer| peer.board.seen.is_empty()), "tidak pernah masuk ke simulasi");
+}
+
+/// Waktu menunggu dihitung dari jam, bukan dari jarak antarpesan.
+#[test]
+fn net_5_chatter_does_not_stop_the_waiting() {
+    let mut rig = Rig::new(3, (10, 20));
+    rig.run(20 * SECOND);
+    rig.cut(1);
+    for _ in 0..7000 {
+        rig.relay.hear(0, Up::Pong { stamp: rig.now }, rig.now + STEP);
+        rig.run(STEP);
+    }
+    assert_eq!(rig.status(0).away, [1], "setelah semenit bot menjaga kotanya");
+}
+
+/// Yang tertinggal bukan yang memutuskan apakah ia ditunggu.
+#[test]
+fn net_5_a_slow_computer_can_be_skipped() {
+    let mut rig = Rig::new(2, (10, 20));
+    rig.run(20 * SECOND);
+    rig.peers[1].effort = 3000;
+    rig.run(20 * SECOND);
+    assert_eq!((rig.status(0).slow, rig.status(0).skips), (Some(1), [0, 1]));
+    rig.peers[1].link.send(&Up::Skip);
+    rig.run(SECOND);
+    assert!(rig.status(0).away.is_empty());
+    rig.peers[0].link.send(&Up::Skip);
+    rig.run(SECOND);
+    assert_eq!(rig.status(0).away, [1]);
+}
+
+/// Unduhan 1 Mbit per detik cukup untuk kembali ke laga delapan orang, walau salinannya hampir 2 MB.
+#[test]
+fn net_5_a_narrow_connection_still_gets_its_copy() {
+    let mut rig = Rig::new(3, (30, 60));
+    rig.peers.iter_mut().for_each(|peer| peer.board.padding = 1_900_000);
+    rig.run(90 * SECOND);
+    rig.reload(2);
+    rig.peers[2].down.1 = 125;
+    rig.run(40 * SECOND);
+    assert!(rig.peers[2].connected && rig.status(0).away.is_empty(), "{:?}", rig.status(0));
+    assert!(rig.relay.tick() > 850 + 150);
+    rig.assert_same();
+}
+
+/// Pemberi salinan yang curang atau rusak diganti, dan kesalahannya bukan tanggungan penerimanya.
+#[test]
+fn net_5_a_lying_giver_is_not_asked_again() {
+    let mut rig = Rig::new(3, (60, 90));
+    // Yang paling cepat diminta lebih dulu.
+    rig.peers[0].lag = (5, 10);
+    rig.peers[0].board.lies = true;
+    rig.run(90 * SECOND);
+    rig.reload(2);
+    rig.run(30 * SECOND);
+    assert!(rig.peers[2].connected && rig.status(1).away.is_empty() && !rig.status(1).is_stopped());
+    assert!(!rig.peers[2].events.contains(&Event::Refused(Refusal::Unstable)));
+    rig.assert_same();
+}
+
+/// Potongan kosong bukan kemajuan, dan salinan yang tidak kunjung selesai diminta ke pemain lain.
+#[test]
+fn net_5_an_endless_copy_is_given_up() {
+    let mut rig = Rig::new(3, (60, 90));
+    (rig.peers[0].lag, rig.peers[0].gives) = ((5, 10), 0);
+    rig.run(90 * SECOND);
+    rig.reload(2);
+    rig.run(SECOND);
+    for part in 0..600 {
+        let empty = Up::Copy { to: 2, part, last: false, tick: 1, hash: 1, bytes: Vec::new() };
+        rig.relay.hear(0, empty, rig.now);
+        rig.run(50);
+    }
+    assert!(rig.status(1).away.is_empty() && !rig.status(1).is_stopped(), "{:?}", rig.status(1));
+    rig.assert_same();
+}
+
+/// Laporan yang tertinggal saat semuanya putus tidak boleh menghentikan pemeriksaan berikutnya.
+#[test]
+fn net_4_checks_go_on_after_everyone_dropped() {
+    let mut rig = Rig::new(2, (5, 15));
+    rig.peers[1].lag = (400, 420);
+    rig.run(90 * SECOND);
+    while !rig.peers[1].board.ticks.is_multiple_of(HASH_EVERY) {
+        rig.run(STEP);
+    }
+    (0..2).for_each(|seat| rig.cut(seat));
+    rig.run(2 * SECOND);
+    (0..2).for_each(|seat| rig.connect(seat));
+    rig.run(20 * SECOND);
+    rig.peers[1].board.glitch = Some(rig.peers[1].board.ticks + 23);
+    rig.run(20 * SECOND);
+    assert_eq!(rig.wrong_at(1).len(), 1);
+    rig.assert_same();
+}
+
+/// Yang tidak pernah melapor kehilangan suaranya, bukan mematikan pemeriksaan untuk semua orang.
+#[test]
+fn net_4_a_missing_report_counts_as_abstaining() {
+    let mut rig = Rig::new(3, (5, 15));
+    rig.run(20 * SECOND);
+    let at = (rig.relay.tick() + 30).next_multiple_of(HASH_EVERY);
+    while rig.relay.tick() < at + 5 {
+        rig.run(STEP);
+        // Pesan ini mendahului laporan aslinya, jadi laporan aslinya menjadi laporan lama.
+        rig.relay.hear(2, Up::Progress { tick: rig.relay.tick(), hash: None }, rig.now);
+    }
+    rig.peers[1].board.glitch = Some(at + 12);
+    rig.run(20 * SECOND);
+    assert_eq!(rig.wrong_at(1), [at + 20]);
+}
+
+/// Yang sedang ditunggu masih boleh kembali, jadi laganya belum boleh diakhiri tanpa dia.
+#[test]
+fn net_2_nobody_ends_the_match_for_the_absent() {
+    let mut rig = Rig::new(3, (10, 20));
+    rig.run(20 * SECOND);
+    rig.cut(1);
+    rig.run(SECOND);
+    [0, 2].iter().for_each(|seat| rig.relay.hear(*seat, Up::Over, rig.now));
+    rig.run(SECOND);
+    assert!(!rig.relay.is_finished());
+    rig.connect(1);
+    rig.run(SECOND);
+    assert!(!rig.relay.is_finished(), "yang kembali belum melihat akhirnya");
+    rig.relay.hear(1, Up::Over, rig.now);
+    rig.run(SECOND);
+    assert!(rig.relay.is_finished());
+}
+
+/// Halaman yang sudah menampilkan layar akhir menutup sambungannya. Yang tertinggal masih bisa menyusul, tetapi
+/// ruangnya tidak tertahan selamanya.
+#[test]
+fn net_2_the_match_ends_even_after_the_winners_close_their_pages() {
+    for returns in [false, true] {
+        let mut rig = Rig::new(3, (10, 20));
+        rig.peers.iter_mut().for_each(|peer| peer.board.over_at = Some(150));
+        while rig.peers[0].board.ticks < 145 {
+            rig.run(STEP);
+        }
+        rig.cut(1);
+        // Laganya berhenti sebentar, lalu yang lain memilih lanjut tanpa dia.
+        [0, 2].iter().for_each(|seat| rig.peers[*seat].link.send(&Up::Skip));
+        rig.run(3 * SECOND);
+        assert!(rig.relay.is_finished(), "yang sudah digantikan bot tidak ditunggu lagi");
+
+        let mut rig = Rig::new(3, (10, 20));
+        rig.peers.iter_mut().for_each(|peer| peer.board.over_at = Some(150));
+        while rig.peers[0].board.ticks < 150 || rig.peers[2].board.ticks < 150 {
+            if rig.relay.tick() == 151 && rig.peers[1].connected {
+                rig.cut(1);
+            }
+            rig.run(STEP);
+        }
+        rig.run(SECOND);
+        [0, 2].iter().for_each(|seat| rig.cut(*seat));
+        rig.run(5 * SECOND);
+        assert!(!rig.relay.is_finished());
+        if returns {
+            rig.connect(1);
+            rig.run(5 * SECOND);
+            assert_eq!(rig.peers[1].link.done(), Some(rig.relay.tick()));
+        } else {
+            rig.run(60 * SECOND);
+        }
+        assert!(rig.relay.is_finished(), "{returns}");
+    }
+}
+
+/// Yang kotanya sedang dijaga bot dan baru kembali juga berhak melihat akhirnya.
+#[test]
+fn net_2_whoever_is_returning_still_sees_the_end() {
+    let mut rig = Rig::new(3, (10, 20));
+    rig.run(10 * SECOND);
+    rig.cut(1);
+    rig.relay.hear(1, Up::Leave, rig.now);
+    rig.run(5 * SECOND);
+    rig.connect(1);
+    rig.run(30);
+    [0, 2].iter().for_each(|seat| rig.relay.hear(*seat, Up::Over, rig.now));
+    rig.relay.poll(rig.now);
+    assert!(!rig.relay.is_finished());
+    rig.run(3 * SECOND);
+    assert!(rig.status(1).away.is_empty() && !rig.relay.is_finished());
+    rig.relay.hear(1, Up::Over, rig.now);
+    rig.run(SECOND);
+    assert!(rig.relay.is_finished());
+}
+
+/// Yang keluar lewat ruang tunggu saat sambungan laganya putus juga langsung diganti bot.
+#[test]
+fn net_5_leaving_while_offline_lets_the_bot_in_too() {
+    let mut rig = Rig::new(3, (10, 20));
+    rig.run(20 * SECOND);
+    rig.cut(1);
+    rig.run(SECOND);
+    rig.relay.hear(1, Up::Leave, rig.now);
+    rig.run(SECOND);
+    assert_eq!((rig.status(0).away.as_slice(), rig.status(0).is_stopped()), ([1].as_slice(), false));
+    assert_eq!(rig.peers[0].board.seen.iter().filter(|(.., deed)| *deed == Deed::Away).count(), 1);
+}
+
+/// Menyambung berulang-ulang meminta seluruh catatan laga tiap kali, jadi dibatasi.
+#[test]
+fn tek_21_endless_reconnecting_is_refused() {
+    let mut rig = Rig::new(2, (10, 20));
+    rig.run(20 * SECOND);
+    let now = rig.now;
+    let mut knock = |at: u64| rig.relay.hello(1, PROTOCOL, BUILD, None, at);
+    assert!((0..100).filter(|_| knock(now).is_ok()).count() < 10);
+    assert_eq!(knock(now), Err(Refusal::Busy));
+    assert_eq!(knock(now + 10 * SECOND), Ok(()));
 }
 
 #[test]

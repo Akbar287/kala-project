@@ -24,6 +24,8 @@ services:
     restart: unless-stopped
     user: nobody
     read_only: true
+    # Kalau ada yang membanjirinya, yang berhenti hanya server ini, bukan seluruh VPS.
+    mem_limit: 512m
     cap_drop:
       - ALL
     security_opt:

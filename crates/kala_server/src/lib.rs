@@ -36,6 +36,8 @@ const LOBBY_MESSAGE: usize = 2 * 1024;
 const LOBBY_RATE: u32 = 20;
 /// Potongan salinan keadaan beserta kepalanya.
 const MATCH_MESSAGE: usize = COPY_PART + 1024;
+/// Pesan laga dari satu pemain, dan milidetiknya. Yang menyusul satu jam sekaligus pun jauh di bawah ini.
+const MATCH_RATE: (u32, u64) = (10_000, 10_000);
 
 /// Aturan laga bersama yang ikut dikompilasi, jadi selalu cocok dengan kode ini.
 #[must_use]
@@ -77,12 +79,12 @@ async fn lobby(
     let Some(pass) = hall.admit(gate::address(&headers, peer.ip()), &headers) else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
-    upgrade.max_message_size(LOBBY_MESSAGE).on_upgrade(move |mut socket| async move {
+    upgrade.max_message_size(LOBBY_MESSAGE).max_frame_size(LOBBY_MESSAGE).on_upgrade(move |mut socket| async move {
         let Some(Message::Text(text)) = first(&mut socket).await else { return };
         let (line, out) = mpsc::channel(hall::QUEUE);
         let entered = match serde_json::from_str::<Ask>(&text) {
             Ok(_) if !pass.may_enter(&hall) => Err(Refusal::Busy),
-            Ok(ask) => hall.enter(ask, line),
+            Ok(ask) => hall.enter(ask, line, pass.address),
             Err(_) => Err(Refusal::Strange),
         };
         let entered = match entered {
@@ -109,17 +111,21 @@ async fn play(
     let Some(pass) = hall.admit(gate::address(&headers, peer.ip()), &headers) else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
-    upgrade.max_message_size(MATCH_MESSAGE).on_upgrade(move |mut socket| async move {
+    upgrade.max_message_size(MATCH_MESSAGE).max_frame_size(MATCH_MESSAGE).on_upgrade(move |mut socket| async move {
         let _pass = pass;
         let Some(Message::Binary(bytes)) = first(&mut socket).await else { return };
         let (line, out) = mpsc::channel(hall::QUEUE);
         let seated = Up::decode(&bytes).ok_or(Refusal::Strange).and_then(|hello| hall.sit(&hello, line));
         let seated = match seated {
             Ok(seated) => seated,
+            // Terlalu sering menyambung ulang. Halamannya mencoba lagi sendiri, jadi pemainnya tidak perlu tahu.
+            Err(Refusal::Busy) => return,
             Err(why) => return farewell(socket, Message::Binary(Down::Refused(why).encode().into())).await,
         };
+        let mut rate = Bucket::new(MATCH_RATE.0, MATCH_RATE.1, hall.now());
         // Yang diam terlalu lama sudah diurus ruangnya sendiri.
         pump(socket, out, 10 * LOBBY_IDLE, |message| match message {
+            _ if !rate.take(hall.now()) => false,
             Message::Binary(bytes) => decode(&bytes).is_some_and(|up| hall.hear(&seated, up)),
             Message::Ping(_) | Message::Pong(_) => true,
             Message::Text(_) | Message::Close(_) => false,

@@ -98,6 +98,7 @@ pub struct Room {
     pub relay: Option<Relay>,
     changed: bool,
     expelled: Vec<Token>,
+    /// Tidak ada yang tersambung sejak saat ini.
     empty_since: Option<u64>,
     now: u64,
 }
@@ -141,12 +142,33 @@ impl Room {
         self.seats.iter().position(|sitter| sitter.token() == Some(token)).map(|seat| seat as u8)
     }
 
-    /// Tidak ada lagi yang akan kembali ke sini. Ruang yang baru dibuat diberi waktu untuk diisi.
+    /// Tidak ada lagi yang akan kembali ke sini. Ruang yang baru dibuat diberi waktu untuk diisi, dan ruang yang
+    /// semua halamannya tertutup ditunggu lama: ponsel memutusnya begitu orang membuka aplikasi lain.
     #[must_use]
     pub fn is_dead(&self, now: u64) -> bool {
+        let has_people = self.seats.iter().any(|sitter| sitter.token().is_some());
+        let patience = if has_people { u64::from(self.rules.empty_minutes) * 60_000 } else { 1000 };
         match &self.relay {
             Some(relay) => relay.is_abandoned(),
-            None => self.empty_since.is_some_and(|since| since + 1000 <= now),
+            None => self.empty_since.is_some_and(|since| since + patience <= now),
+        }
+    }
+
+    /// Mencatat sejak kapan tidak ada yang tersambung. Yang baru datang ke ruang kosong memulai lagi waktu tunggu
+    /// kursi yang lain, supaya pembuat ruangnya tidak langsung kehilangan tempat.
+    fn note_presence(&mut self) {
+        if !self.seats.iter().any(Sitter::is_online) {
+            self.empty_since = self.empty_since.or(Some(self.now));
+        } else if self.empty_since.take().is_some() {
+            self.restart_grace();
+        }
+    }
+
+    fn restart_grace(&mut self) {
+        for sitter in &mut self.seats {
+            if let Who::Person { gone: Some(since), .. } = &mut sitter.who {
+                *since = self.now;
+            }
         }
     }
 
@@ -165,7 +187,7 @@ impl Room {
         let name = clean_name(&self.rules, name).unwrap_or_default();
         let who = Who::Person { token, name, ready: false, gone: None };
         self.seats.push(Sitter { who, nation: self.catalog.pick(nation), team: 0 });
-        self.empty_since = None;
+        self.note_presence();
         self.fit_map();
         self.changed = true;
         Ok(())
@@ -178,7 +200,8 @@ impl Room {
         if let Who::Person { gone, .. } = &mut self.seats[usize::from(seat)].who {
             *gone = None;
         }
-        (self.empty_since, self.changed) = (None, true);
+        self.note_presence();
+        self.changed = true;
         true
     }
 
@@ -189,6 +212,7 @@ impl Room {
         if let Who::Person { gone, ready, .. } = &mut self.seats[usize::from(seat)].who {
             (*gone, *ready) = (Some(at), false);
         }
+        self.note_presence();
         self.changed = true;
     }
 
@@ -261,9 +285,13 @@ impl Room {
         self.now = now;
         if let Some(relay) = &mut self.relay {
             relay.poll(now);
-            if relay.is_finished() {
+            if relay.is_finished() || (relay.is_abandoned() && self.seats.iter().any(Sitter::is_online)) {
                 self.end();
             }
+            return;
+        }
+        if self.empty_since.is_some() {
+            // Tidak ada yang dirugikan kursi kosong.
             return;
         }
         let grace = u64::from(self.rules.lobby_grace_seconds) * 1000;
@@ -397,12 +425,14 @@ impl Room {
     fn end(&mut self) {
         self.relay = None;
         for sitter in &mut self.seats {
-            if let Who::Person { ready, gone, .. } = &mut sitter.who {
+            if let Who::Person { ready, .. } = &mut sitter.who {
                 *ready = false;
-                // Yang sudah pergi diberi waktu lagi untuk kembali.
-                *gone = gone.map(|_| self.now);
             }
         }
+        // Yang sudah pergi diberi waktu lagi untuk kembali.
+        self.restart_grace();
+        self.empty_since = None;
+        self.note_presence();
         self.changed = true;
     }
 
@@ -424,8 +454,6 @@ impl Room {
                 .or_else(|| self.seats.iter().find(|sitter| sitter.token().is_some()));
             self.host = next.and_then(Sitter::token).unwrap_or(self.host);
         }
-        if self.seats.iter().all(|sitter| sitter.token().is_none()) {
-            self.empty_since = Some(self.now);
-        }
+        self.note_presence();
     }
 }

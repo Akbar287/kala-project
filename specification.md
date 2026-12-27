@@ -716,6 +716,22 @@ disallowed-methods = [
 - `NET-6` Koneksi memakai WebSocket. WebTransport boleh ditambahkan nanti sebagai pilihan.
 - `NET-7` Dalam lockstep, setiap klien memegang seluruh keadaan, jadi kecurangan membuka peta tidak bisa dicegah penuh. Karena itu versi 1.0 tidak punya peringkat kompetitif.
 
+Aturan laga bersama `[awal]`, angkanya di `assets/data/online.ron`:
+
+| Hal | Aturan |
+|---|---|
+| Masuk | Hanya lewat tautan undangan. Tidak ada akun dan tidak ada daftar ruang. Nama 2–16 huruf dan disaring |
+| Kursi kosong | Bisa diisi bot. Tingkat, bangsa, dan timnya dipilih pembuat ruang |
+| Putus | Laga berhenti paling lama 60 detik, dengan jatah 3 menit per orang sepanjang laga. Lebih dari separuh pemain yang tersisa bisa memilih lanjut |
+| Bot pengganti | Tingkat Sedang, tanpa tambahan pemasukan. Pemiliknya mengambil alih begitu kembali |
+| Jeda | 3 kali per pemain. Siapa pun boleh melanjutkan, dan pindah tab tidak menjeda laga |
+| Komputer lambat | Yang lain menunggu kalau ada yang tertinggal lebih dari 3 detik, dan bisa memilih lanjut seperti di atas |
+| Ruang tunggu | Kursi disimpan 60 detik setelah halamannya tertutup. Ruang yang semua halamannya tertutup bertahan 10 menit |
+| Tim | Sampai 4 tim, dan sekutunya terkunci. Rekan satu tim mengepung kota bersama. Yang kotanya jatuh tetap menang kalau timnya menang |
+| Hash berbeda | Setelah laporannya disimpan, yang berbeda menyalin keadaan dari kelompok terbanyak, atau dari pembuat ruang kalau seri |
+| Ping dan pesan | Sembilan pesan siap pakai dan ping di peta, ke tim atau semua. Tanpa chat bebas (`UI-8`) |
+| Rekaman | Sepuluh laga terakhir disimpan di browser sebagai daftar perintah, dan hanya terbuka di versi permainan yang sama (`TEK-18`). Laga bersama tidak bisa disimpan untuk dilanjutkan |
+
 Bacaan latar: [1500 Archers on a 28.8](https://www.gamedeveloper.com/programming/1500-archers-on-a-28-8-network-programming-in-age-of-empires-and-beyond), tulisan pembuat Age of Empires tentang lockstep.
 
 ### 12.8 Penyimpanan, pemuatan, dan hosting

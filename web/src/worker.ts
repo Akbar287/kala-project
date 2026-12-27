@@ -54,25 +54,33 @@ function sendPanel(source: Sim): void {
 /** Satu laga hanya mengisi satu tempat, sekalipun direkam lagi saat pemainnya keluar. */
 let recordSlot: Promise<string> | undefined;
 let recorded = false;
+/** Rekaman laga ini sudah benar-benar tersimpan. */
+let kept = false;
 
-/** Merekam laga yang sudah selesai bagi pemain ini. Yang masih berjalan dan pelajaran dilewati. */
+/** Merekam laga yang sudah selesai bagi pemain ini. Yang masih berjalan, terlalu pendek, dan pelajaran dilewati. */
 function keepRecord(source: Sim): void {
   const bytes = recorded ? undefined : source.record(BUILD);
   if (bytes === undefined) return;
   recorded = source.is_over();
   recordSlot ??= replaySlot();
   const slot = recordSlot;
-  writing = writing.then(async () => writeSlot(await slot, bytes)).catch((error: unknown) => console.warn('gagal merekam:', error));
+  writing = writing.then(async () => {
+    await writeSlot(await slot, bytes);
+    kept = true;
+  }).catch((error: unknown) => {
+    recorded = false;
+    console.warn('gagal merekam:', error);
+  });
 }
 
 function save(source: Sim, to: SaveTo): void {
   if (to === 'record') {
     keepRecord(source);
-    void writing.then(() => send({ type: 'saved', to, done: true, file: null }));
+    void writing.then(() => send({ type: 'saved', to, done: kept, file: null }));
     return;
   }
   if (to === 'file') {
-    const file = source.save().slice().buffer;
+    const file = source.save(BUILD).slice().buffer;
     send({ type: 'saved', to, done: true, file }, [file]);
     return;
   }
@@ -80,7 +88,7 @@ function save(source: Sim, to: SaveTo): void {
     send({ type: 'saved', to, done: true, file: null });
     return;
   }
-  const bytes = source.save();
+  const bytes = source.save(BUILD);
   const slot = source.is_lesson() ? LESSON_SLOT : KEPT_SLOT;
   autosaved ||= to === 'auto';
   writing = writing
@@ -249,7 +257,7 @@ function hear(event: OnlineEvent): void {
   if (event.type === 'gone') line?.close();
   if (event.type === 'split' && sim) {
     // Kedua sisi menyimpan laporan untuk dibandingkan (`NET-4`).
-    const report = sim.save();
+    const report = sim.save(BUILD);
     writing = writing.then(() => writeSlot(REPORT_SLOT, report)).catch((error: unknown) => console.warn(error));
   }
   send({ type: 'online', event });
@@ -288,11 +296,10 @@ function follow(): void {
     sim.refresh();
     sendSnapshot(sim, (performance.now() - start) / ran);
     sendPanel(sim);
-    if (sim.is_over() && line) {
-      const finished = line;
-      line = undefined;
-      finished.flush();
-      setTimeout(() => finished.close(), FAREWELL);
+    // Kalau sedang putus, disambung dulu: yang lain menunggu kabar bahwa laganya juga selesai di sini.
+    if (sim.is_over() && connected) {
+      line?.retire();
+      setTimeout(() => line?.close(), FAREWELL);
     }
   }
   tellStatus();
@@ -312,7 +319,7 @@ async function handle(message: ToWorker): Promise<void> {
     case 'resume': {
       const { data, packs, file, speed } = message;
       autosaved = true;
-      begin(Sim.resume(new Uint8Array(data), views(packs), new Uint8Array(file)), speed);
+      begin(Sim.resume(BUILD, new Uint8Array(data), views(packs), new Uint8Array(file)), speed);
       break;
     }
     case 'replay':

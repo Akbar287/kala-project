@@ -51,16 +51,16 @@ export class Together {
     if (state.paused !== null) {
       return [text('together-paused', { player: playerName(state.paused) }), text('together-paused-about'), text('pause-resume')];
     }
+    const [votes, needed] = state.skips;
+    const skip = text('together-skip', { votes, needed });
     if (state.waiting.length > 0) {
       const names = state.waiting.map(([player = 0]) => playerName(player)).join(', ');
       const seconds = Math.min(...state.waiting.map(([, left = 0]) => left));
-      const [votes, needed] = state.skips;
-      return [
-        text('together-waiting', { player: names }), text('together-waiting-about', { seconds }),
-        text('together-skip', { votes, needed }),
-      ];
+      return [text('together-waiting', { player: names }), text('together-waiting-about', { seconds }), skip];
     }
-    if (state.slow !== null) return [text('together-slow', { player: playerName(state.slow) }), text('together-slow-about')];
+    if (state.slow !== null) {
+      return [text('together-slow', { player: playerName(state.slow) }), text('together-slow-about'), skip];
+    }
     return undefined;
   }
 
