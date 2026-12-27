@@ -28,10 +28,15 @@ fn native(data: &GameData, replays: &[Replay]) -> Result<String> {
         running.into_iter().map(|run| run.join().expect("simulasi tidak boleh panic")).collect()
     });
     let mut summary = String::new();
+    // Semua yang berbeda disebut sekaligus, supaya jelas laga mana yang terkena sebuah perubahan.
+    let changed = replays.iter().zip(&results).filter_map(|(replay, result)| {
+        replay.first_difference(result).map(|tick| format!("{}: hash berbeda mulai tick {tick}", replay.name))
+    });
+    let changed: Vec<String> = changed.collect();
+    if !changed.is_empty() {
+        return Err(changed.join("\n").into());
+    }
     for (replay, result) in replays.iter().zip(&results) {
-        if let Some(tick) = replay.first_difference(result) {
-            return Err(format!("{}: hash berbeda mulai tick {tick}", replay.name).into());
-        }
         let last = result.last().ok_or("replay tanpa hasil")?;
         summary += &format!("\n           {} tick {} {:016x}", replay.name, last.tick, last.hash);
     }

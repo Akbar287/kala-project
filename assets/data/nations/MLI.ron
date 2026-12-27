@@ -145,5 +145,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "mli_perpustakaan_hidup", compute: 20, skill: Some(Library(percent: 15)))),
     shared_heritage: Some("Kekaisaran Songhai juga warisan Niger. Kisah Sundiata juga milik Guinea, Gambia, dan negara tetangga."),
 )

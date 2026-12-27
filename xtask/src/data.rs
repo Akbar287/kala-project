@@ -96,7 +96,9 @@ fn nation_keys(nation: &NationDef) -> Vec<(String, bool)> {
     let ages = if nation.level == Level::C { 0 } else { GameData::AGES };
     let extras = (nation.level != Level::C).then(|| (format!("extras-{}", nation.code), false));
     let shared = nation.shared_heritage.is_some().then(|| (format!("heritage-{}", nation.code), false));
+    let program = nation.program.as_ref().map(|program| (program.id.clone(), true));
     items
+        .chain(program)
         .chain(extras)
         .chain(shared)
         .chain((1..=ages).map(|age| (format!("history-{}-{age}", nation.code), false)))
@@ -141,8 +143,9 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
         data.rules.heroes.roles.iter().map(|role| role.ability.id()).chain(["ability-sabotage", "ability-spy"]);
     let powers = Role::ALL.map(Role::id).into_iter().chain(abilities).chain(HeirloomKind::ALL.map(HeirloomKind::id));
     let powers = powers.map(|key| (key.to_owned(), true));
+    let programs = data.ai.programs.iter().map(|program| (format!("program-{}", program.id), true));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
-    content.chain(kits).chain(filters).chain(powers).collect()
+    content.chain(kits).chain(filters).chain(powers).chain(programs).collect()
 }
 
 /// Nama di berkas Fluent, dan apakah punya `.about`.

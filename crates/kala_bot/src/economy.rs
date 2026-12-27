@@ -163,7 +163,7 @@ impl Bot {
     }
 
     /// Boleh didirikan di zaman ini, dan belum lama ini gagal mendapat tempat.
-    fn is_open(&self, view: &View<'_>, kind: BuildingKind) -> bool {
+    pub(crate) fn is_open(&self, view: &View<'_>, kind: BuildingKind) -> bool {
         let known = view.is_offered(kind) && view.opens_at(kind) <= view.me().age();
         known && self.no_room[kind as usize] <= view.tick()
     }
@@ -313,6 +313,9 @@ impl Bot {
         }
         if self.wants_landmark(view) && allowed(BuildingKind::Landmark) {
             return Some((BuildingKind::Landmark, None));
+        }
+        if let Some(kind) = self.next_digital(view) {
+            return Some((kind, None));
         }
         // Bangunan militer menyusul setelah ekonominya jalan.
         let due = self.level.buildings.iter().find(|(kind, hands, count)| {

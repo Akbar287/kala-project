@@ -7,7 +7,10 @@ use crate::heroes::overtime;
 use crate::tables::{Kind, duration, hastens};
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingDef, BuildingKind, Cost, EntityId, Order, TICKS_PER_SECOND, TILE, UnitClass, UnitDef, When};
+use kala_data::{
+    BuildingDef, BuildingKind, Cost, EntityId, GameData, Kin, Order, TICKS_PER_SECOND, TILE, UnitClass, UnitDef, What,
+    When,
+};
 
 /// Pembangunan paling banyak dipercepat sebanyak ini, persen.
 const FASTEST: i32 = -60;
@@ -89,6 +92,7 @@ impl World {
                     unit.at.contains(&def.kind)
                 }
                 && (!def.machines || unit.is_machine() || unit.class == UnitClass::Sup)
+                && (!def.robots || unit.is_kin(Kin::Autonomous))
                 && if unit.nation.is_some() {
                     // Unit khas hanya ditawarkan di zamannya, dan selalu versi zaman itu.
                     let own = unit.nation == state.nation;
@@ -101,7 +105,9 @@ impl World {
                     // Pilihan samping tetap ada setelah lini utamanya naik (`ZMN-2`).
                     unit.age <= state.lines[unit.class as usize]
                 } else if unit.class.has_line() && !unit.unarmed {
-                    state.lines[unit.class as usize] == unit.age
+                    // Pesawat berawak tetap ditawarkan di samping kawanan, yang butuh komputasi (`ZAI-3`).
+                    let line = state.lines[unit.class as usize];
+                    line == unit.age || (unit.class == UnitClass::Air && line == GameData::AGES && unit.age + 1 == line)
                 } else {
                     unit.age <= state.age && !retired(&unit.id)
                 }
@@ -195,7 +201,7 @@ impl World {
 
     pub(crate) fn order_train(&mut self, player: u8, building: EntityId, kind: u8) {
         let Some(row) = self.workshop(player, building) else { return };
-        if !self.trainable_at(player, row).contains(&kind) {
+        if !self.trainable_at(player, row).contains(&kind) || self.swarm_refusal(player, kind).is_some() {
             return;
         }
         let ticks = self.training_time(row, kind);
@@ -299,6 +305,11 @@ impl World {
             if lore > 0 && job.what.is_research() {
                 gain += overtime(self.tick, lore.into());
             }
+            let work = if job.what.is_research() { What::Research } else { What::Training };
+            let hurry = self.hurried(self.buildings.owner[row], &work);
+            if hurry > 0 {
+                gain += overtime(self.tick, hurry);
+            }
             if self.buildings.hustle[row] > 0 {
                 gain += overtime(self.tick, self.buildings.hustle[row].into());
             }
@@ -334,7 +345,9 @@ impl World {
         let needed = self.def_of(row).build_seconds * 100 * TICKS_PER_SECOND as i32;
         let before = self.buildings.work[row];
         let haste = self.site_total(row, hastens(&Order::Building(self.def_of(row))));
-        let haste = haste - i32::from(self.buildings.aid[row]);
+        let haste = haste
+            - i32::from(self.buildings.aid[row])
+            - self.hurried(self.buildings.owner[row], &What::Buildings(Vec::new()));
         let effort = if haste == 0 { effort } else { effort * 100 / (100 + haste.max(FASTEST)) };
         self.buildings.work[row] = (before + effort).min(needed);
         // HP tumbuh dari sepersepuluh sampai penuh mengikuti kemajuan pembangunan.
@@ -389,6 +402,7 @@ impl World {
                 self.players[player].techs |= 1 << tech;
                 self.refresh_fighters(player);
                 self.events.push(Event::Researched { player: owner, tech });
+                self.count_study(owner, row);
             }
             JobKind::AdvanceAge => self.advance_age(owner),
             JobKind::Upgrade(class, kind) => {
@@ -492,6 +506,10 @@ impl World {
             let Some(new) = self.newer_line(owner, kind) else { continue };
             let here = (self.units.x[row], self.units.y[row]);
             // Kapal besar hanya muat di laut dalam, jadi kapal kecil menunggu sampai ada di sana.
+            // Pesawat tidak berubah menjadi kawanan yang tidak punya komputasi (`ZAI-3`).
+            if self.swarm_refusal(owner, new).is_some() {
+                continue;
+            }
             let floats = self.map.lane(self.tables.kinds[usize::from(new)].travel).is_free_at(here.0, here.1);
             if !floats || !self.in_territory(owner, here) {
                 continue;
@@ -507,6 +525,9 @@ impl World {
             self.units.hp[row] = (i64::from(self.units.hp[row]) * i64::from(now) / i64::from(old)).max(1) as i32;
             // Sifat unit yang lama tidak terbawa.
             self.units.fits[row] = 0;
+            if self.tables.kinds[usize::from(new)].swarm {
+                self.units.born[row] = self.tick;
+            }
         }
     }
 

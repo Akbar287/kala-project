@@ -166,5 +166,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "idn_jaringan_nusantara", compute: 20, skill: Some(Backup(seconds: 60)))),
     shared_heritage: Some("Keris dan gamelan juga dikenal di negara tetangga. UNESCO mencatat keduanya sebagai warisan dari Indonesia."),
 )

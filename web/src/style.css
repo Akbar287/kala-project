@@ -204,6 +204,19 @@ button:disabled {
   background: linear-gradient(90deg, var(--ochre) var(--part), var(--indigo-line) 0);
 }
 
+.mind {
+  min-height: 2.25rem;
+  border-radius: 0.2rem;
+}
+
+.mind:hover {
+  background: var(--indigo-soft);
+}
+
+.mind[aria-pressed="true"] {
+  background: var(--indigo-line);
+}
+
 .rivals {
   display: flex;
   gap: 0.1rem;

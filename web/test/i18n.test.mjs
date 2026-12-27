@@ -39,9 +39,9 @@ test('kep_10 setiap teks ada dalam bahasa Indonesia dan Inggris', () => {
 
 const read = (url) => readFileSync(url, 'utf8');
 const scripts = readdirSync(sources).filter((file) => file.endsWith('.ts')).map((file) => read(new URL(file, sources)));
-const rules = new URL('../../crates/kala_sim/src/rules/', import.meta.url);
-/** Panel, dan aturan khusus bangsa yang ikut mengisinya. */
-const panel = [new URL('../panel.rs', rules), ...readdirSync(rules).map((file) => new URL(file, rules))].map(read).join('');
+const sim = new URL('../../crates/kala_sim/src/', import.meta.url);
+/** Panel, dan semua aturan simulasi yang ikut mengisinya. */
+const panel = readdirSync(sim, { recursive: true }).filter((file) => file.endsWith('.rs')).map((file) => read(new URL(file, sim))).join('');
 /** Pilihan yang kuncinya ditulis di samping perintahnya, misalnya spesialisasi kota. */
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
 /** Kunci lain yang ditulis di data: alasan penolakan simpanan, dan kelompok di Pustaka. */
@@ -51,7 +51,7 @@ const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {
   const { keys } = messages('id', 'ui.ftl');
   const groups = [...new Set(keys.map((key) => key.split('-')[0]))].join('|');
-  const key = `((?:${groups})(?:-[a-z]+)+|loading)`;
+  const key = `((?:${groups})(?:-[a-z]+)+|loading|compute)`;
   const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
   const inPanel = found(panel + choices + refusals, new RegExp(`"${key}"`, 'g'));
   const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
@@ -87,12 +87,17 @@ test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa',
   const about = [
     ...rows('buildings', /^    \(kind: (\w+),.*$/gm).map(([row, kind]) => [kinds.get(kind), row]),
     ...rows('techs', /^    \(id: "([a-z-]+)",.*$/gm).map(([row, name]) => [`tech-${name}`, row]),
+    ...rows('ai', /^        \(id: "([a-z-]+)",.*$/gm).map(([row, name]) => [`program-${name}`, row]),
   ].filter(([, row]) => !row.includes('offered: false'));
   assert.ok(about.length >= 60);
   for (const [key, row] of about) {
     // Persen di data kadang ditulis dari 100, dan jarak dalam seperseribu petak.
-    // Bonus Rel ditulis di bangunan yang disambungnya.
-    const source = key === 'building-rail' ? rows('buildings', /rail_boost: \d+/g).join() : row;
+    // Bonus Rel ditulis di bangunan yang disambungnya, dan aturan pusat data di ai.ron.
+    const elsewhere = {
+      'building-rail': () => rows('buildings', /rail_boost: \d+/g).join(),
+      'building-data-center': () => rows('ai', /centers: .*/g).join(),
+    };
+    const source = elsewhere[key]?.() ?? row;
     const known = found(source, /(\d+)/g).map(Number).flatMap((value) => [value, value - 100, 100 - value, value / 100, value / 1000]);
     const stale = figures(id, key).filter((value) => !known.includes(value));
     assert.deepEqual(stale, [], `${key}: angka ini tidak ada di datanya`);
@@ -112,6 +117,7 @@ test('ui_1 setiap tombol HUD punya ikon', () => {
     ...found(panel, /push\(\w+, "([a-z-]+)"/g),
     ...found(panel, /\("((?:stance|formation)-[a-z-]+)", /g),
     ...found(choices, /"((?:focus|policy)-[a-z-]+)"/g),
+    ...found(read(new URL('../../assets/data/ai.ron', import.meta.url)), /^        \(id: "([a-z-]+)"/gm).map((id) => `program-${id}`),
   ];
   assert.ok(buttons.length >= 12);
   assert.deepEqual(buttons.filter((button) => !icons.includes(same.get(button) ?? button)), []);

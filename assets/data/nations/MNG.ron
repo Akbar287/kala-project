@@ -131,5 +131,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "mng_komando_bergerak", compute: 20, skill: Some(Convoy(percent: 50)))),
     shared_heritage: Some("Tenda bundar dipakai banyak bangsa stepa, dan di negeri lain disebut yurt. Ger Mongolia dicatat UNESCO atas nama Mongolia."),
 )

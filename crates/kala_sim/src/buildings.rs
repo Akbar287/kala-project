@@ -113,6 +113,8 @@ columns! {
         /// Isinya terbaca pemain ini sampai tick ini.
         reader: u8 = u8::MAX,
         read_until: u32 = 0,
+        /// Pusat data yang mati karena Energinya kurang (`ZAI-1`).
+        dark: bool = false,
     }
 }
 
@@ -238,6 +240,23 @@ impl World {
         state.built & 1 << kind as u32 != 0 && self.tables.data.is_single(state.nation, kind, state.age)
     }
 
+    /// Bangunan jenis ini sudah sebanyak yang dibolehkan (`ZAI-1`, `ZAI-6`). Kota punya batasnya sendiri.
+    pub(crate) fn has_enough(&self, owner: u8, kind: BuildingKind) -> bool {
+        let limit = if kind == BuildingKind::DataCenter {
+            self.cities(owner).count() as i32 + self.tables.data.ai.centers.beyond_cities
+        } else {
+            match self.tables.building(kind).most {
+                0 => return false,
+                most => most.into(),
+            }
+        };
+        let own = self
+            .buildings
+            .rows()
+            .filter(|row| self.buildings.owner[*row] == owner && self.buildings.kind[*row] == kind);
+        own.count() as i32 >= limit
+    }
+
     /// Kota milik pemain ini yang sudah berdiri.
     pub(crate) fn cities(&self, owner: u8) -> impl Iterator<Item = usize> + '_ {
         self.buildings.rows().filter(move |row| self.buildings.owner[*row] == owner && self.is_city(*row))
@@ -293,6 +312,9 @@ impl World {
         let open = |age: u8| offered && self.opens_at(owner, kind) <= age;
         if !player.is_some_and(|player| (moved.is_some() || open(player.age)) && !player.defeated) {
             return Some(SiteRefusal::Unavailable);
+        }
+        if moved.is_none() && self.has_enough(owner, kind) {
+            return Some(SiteRefusal::Limit);
         }
         let unseen = |(x, y)| self.map.cell(x, y).is_some_and(|cell| !self.fog.explored(owner, cell));
         if footprint((x, y), def.size).any(unseen) {

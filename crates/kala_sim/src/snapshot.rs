@@ -3,8 +3,8 @@
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, BuildingView, Clip, FOG_ROAD, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND, TILE,
-    UnitView, event,
+    BuildingKind, BuildingView, Clip, FOG_ROAD, MarkView, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND,
+    TILE, UnitView, building_state, event, mark, unit_state,
 };
 
 /// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
@@ -36,6 +36,9 @@ impl World {
                 writer.event(words);
             }
         }
+        if let Some(viewer) = viewer {
+            self.marks(viewer).iter().for_each(|mark| writer.mark(mark));
+        }
         let fog_turn =
             |viewer: u8| self.tick as usize % usize::from(self.player_count()) == usize::from(viewer) || self.tick <= 1;
         let fog = viewer.filter(|viewer| fog_turn(*viewer)).map_or(&[][..], |viewer| self.fog.layer(viewer));
@@ -53,6 +56,21 @@ impl World {
                 if *level == 0 { 0 } else { level | road(cell, *level) | owner << 4 }
             },
         ));
+    }
+
+    /// Tanda di peta untuk pemain ini.
+    fn marks(&self, viewer: u8) -> Vec<MarkView> {
+        let traces = self.traces(viewer).into_iter().map(|trace| MarkView {
+            x: trace.at.0,
+            y: trace.at.1,
+            what: mark::TRACE,
+            kind: trace.kind,
+            owner: self.shown(trace.owner),
+            radius: 0,
+            face: [trace.face.0, trace.face.1],
+            part: self.trace_strength(viewer, &trace),
+        });
+        traces.collect()
     }
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.
@@ -87,6 +105,7 @@ impl World {
             hp: part(units.hp[row], self.unit_max_hp(row)),
             rank: units.rank[row],
             phase: part(swing - i32::from(units.cooldown[row]), swing),
+            state: if self.is_down(row) { unit_state::DOWN } else { 0 },
         }
     }
 
@@ -114,6 +133,7 @@ impl World {
             founder: buildings.founder[row],
             heirlooms: self.heirlooms_at(row),
             plain: buildings.plain[row],
+            state: if buildings.dark[row] || self.is_halted(row) { building_state::OFF } else { 0 },
         }
     }
 

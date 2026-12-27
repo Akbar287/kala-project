@@ -152,5 +152,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "mex_milpa_cerdas", compute: 20, skill: Some(Byproduct(building: Farm, resource: Wealth, percent: 20)))),
     shared_heritage: Some("Atlatl, permainan bola karet, dan ladang milpa adalah warisan bersama banyak bangsa Mesoamerika."),
 )

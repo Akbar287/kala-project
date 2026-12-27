@@ -3,7 +3,8 @@
 use crate::look::{TRACKS, UnitLook, pose, sprite_column};
 use crate::{Bounds, Camera, Ground, Looks};
 use kala_data::{
-    BuildingView, Clip, EntityId, Missile, NEUTRAL, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView, event,
+    BuildingView, Clip, EntityId, Missile, NEUTRAL, Snapshot, SnapshotError, TICKS_PER_SECOND, TILE, UnitView,
+    building_state, event, mark, unit_state,
 };
 
 /// Jumlah angka per benda: posisi dan ukuran 4, arah, tinggi dan terang 4, pose dan mode 4, warna 4.
@@ -39,6 +40,10 @@ const CHEST: f32 = 0.75;
 const HEIRLOOM_SCALE: f32 = 0.7;
 const HEIRLOOM_AWAY: f32 = 0.55;
 const HEIRLOOM_STEP: f32 = 1.2;
+/// Titik di depan jejak musuh.
+const TRACE_DOTS: i32 = 5;
+/// Kilat pada yang lumpuh atau mati lampu: kali per detik.
+const BLINKS: f64 = 1.6;
 
 /// Jenis bentuk datar, sama dengan di shader.
 mod shape {
@@ -49,6 +54,8 @@ mod shape {
     pub const PROGRESS: f32 = 4.0;
     pub const DOT: f32 = 5.0;
     pub const BAR: f32 = 10.0;
+    /// Titik yang menghadap kamera.
+    pub const SPARK: f32 = 11.0;
 }
 
 /// Cara shader mewarnai satu benda.
@@ -471,8 +478,9 @@ impl Scene {
         frame.fog_changed = ground.clear_fog(&self.snapshot.fog, elapsed);
 
         self.build_borders(&visible, ground, frame);
-        self.build_buildings(&visible, frame);
+        self.build_buildings(now, &visible, frame);
         self.build_units(now, elapsed, &visible, flat, frame);
+        self.build_marks(&visible, frame);
         self.build_effects(elapsed, &visible, flat, frame);
         self.build_ghost(frame);
     }
@@ -480,6 +488,7 @@ impl Scene {
     fn build_units(&mut self, now: f64, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
         let progress = ((now - self.received_at) / TICK_MS).clamp(0.0, 1.0) as f32;
         let turn = (elapsed * 10.0).min(1.0);
+        let blink = (now / 1000.0 * BLINKS).fract() < 0.5;
         for unit in &self.snapshot.units {
             let Some(look) = self.looks.unit(unit.kind) else { continue };
             let skeleton = &self.looks.skeletons[look.skeleton];
@@ -502,14 +511,17 @@ impl Scene {
             }
             let at = motion.drawn;
             let team = self.looks.team(unit.owner);
-            let light = 0.95 + (unit.id % 7) as f32 * 0.016;
+            let down = unit.state & unit_state::DOWN != 0;
+            let light = (0.95 + (unit.id % 7) as f32 * 0.016) * if down { 0.6 } else { 1.0 };
+            // Yang mendarat tergeletak di tanah, dan yang lumpuh berkedip.
+            let altitude = if down { 0.12 } else { look.altitude };
             let striding = motion.clip == Clip::Walk as u8 || running;
             if flat {
                 let stepping = striding && motion.cycle < 0.5;
                 let [red, green, blue] = team.colour;
                 let [column, row, span] = look.sprite;
                 let column = column + sprite_column(motion.yaw, stepping);
-                frame.sprites.extend([at[0], at[1], column, row, red, green, blue, light, span, look.altitude]);
+                frame.sprites.extend([at[0], at[1], column, row, red, green, blue, light, span, altitude]);
             } else {
                 let attacking = motion.clip == Clip::Melee as u8 || motion.clip == Clip::Shoot as u8;
                 let hurt = skeleton.clips[Clip::Hurt as usize];
@@ -531,7 +543,7 @@ impl Scene {
                 let mut placed = Placed::new(at);
                 (placed.yaw, placed.light, placed.pose, placed.mode) = (motion.yaw, light, rows, Mode::Clear);
                 (placed.colour, placed.pattern) = (team.colour, team.pattern);
-                placed.at[1] = look.altitude;
+                placed.at[1] = altitude;
                 if motion.descent < DESCENT {
                     placed.at[1] = JUMP * (1.0 - motion.descent / DESCENT);
                     Placed { pose: [0.0; 3], ..placed }.write(&mut frame.models[self.looks.props.parachute]);
@@ -549,17 +561,21 @@ impl Scene {
                     SHADE,
                 );
             }
+            if down && blink {
+                let above = [at[0], altitude + look.height + 0.12, at[1]];
+                shape_at(&mut frame.bars, above, shape::SPARK, [0.16; 2], [0.0; 2], SPARK);
+            }
             let selected = self.selected.binary_search(&unit.id).is_ok();
             if selected {
                 let radius = look.radius + 0.16;
                 let colour = with_alpha(ring_colour(team.colour), 0.95);
-                let around = [at[0], look.altitude + 0.03, at[1]];
+                let around = [at[0], altitude + 0.03, at[1]];
                 shape_at(&mut frame.shapes, around, shape::RING, [radius; 2], [0.09, 0.0], colour);
             }
             if selected || unit.hp < 255 {
                 let width = (look.radius * 1.3).max(0.36);
                 let fill = [f32::from(unit.hp) / 255.0, f32::from(unit.rank)];
-                let above = [at[0], look.altitude + look.height + 0.32, at[1]];
+                let above = [at[0], altitude + look.height + 0.32, at[1]];
                 shape_at(&mut frame.bars, above, shape::BAR, [width, 0.06], fill, health_colour(fill[0]));
             }
         }
@@ -598,7 +614,8 @@ impl Scene {
         [known(x, y - 1) || known(x, y + 1), known(x - 1, y) || known(x + 1, y)]
     }
 
-    fn build_buildings(&self, visible: &Bounds, frame: &mut Frame) {
+    fn build_buildings(&self, now: f64, visible: &Bounds, frame: &mut Frame) {
+        let blink = (now / 1000.0 * BLINKS).fract() < 0.5;
         for building in &self.snapshot.buildings {
             let dress = self.looks.building(building.founder, building.kind, building.age, building.plain);
             let Some((model, height)) = dress else { continue };
@@ -611,6 +628,14 @@ impl Scene {
             }
             let mut placed = Placed::new(at);
             (placed.colour, placed.pattern) = (team.colour, team.pattern);
+            let off = building.state & building_state::OFF != 0;
+            if off {
+                placed.light = 0.55;
+                if blink {
+                    let above = [at[0], height + 0.35, at[1]];
+                    shape_at(&mut frame.bars, above, shape::SPARK, [0.22; 2], [0.0; 2], SPARK);
+                }
+            }
             if !ready {
                 placed.rise = 0.12 + 0.88 * f32::from(building.built) / 255.0;
             }
@@ -781,6 +806,38 @@ impl Scene {
         });
     }
 
+    /// Tanda di peta: jejak musuh yang baru saja hilang, dengan titik-titik ke arah jalannya (`ZAI-2`).
+    fn build_marks(&self, visible: &Bounds, frame: &mut Frame) {
+        for mark in &self.snapshot.marks {
+            let at = [mark.x, mark.y].map(|value| value as f32 / TILE as f32);
+            if !visible.contains(at[0], at[1]) {
+                continue;
+            }
+            let team = self.looks.team(mark.owner);
+            let fresh = f32::from(mark.part) / 255.0;
+            if mark.what == mark::TRACE
+                && let Some(look) = self.looks.unit(mark.kind)
+            {
+                let mut placed = Placed::new(at);
+                (placed.colour, placed.pattern, placed.mode) = (team.colour, team.pattern, Mode::Clear);
+                (placed.yaw, placed.fade) = (heading(mark.face[0], mark.face[1]), 0.45 + 0.4 * (1.0 - fresh));
+                placed.at[1] = look.altitude;
+                let still = mark.face == [0, 0];
+                placed.write(&mut frame.models[look.model]);
+                let colour = with_alpha(ring_colour(team.colour), 0.35 + 0.6 * fresh);
+                let ring = [at[0], 0.03, at[1]];
+                shape_at(&mut frame.shapes, ring, shape::RING, [look.radius + 0.3; 2], [0.06, 0.0], colour);
+                for step in 1..=if still { 0 } else { TRACE_DOTS } {
+                    let away = look.radius + 0.3 + step as f32 * 0.55;
+                    let ahead = [mark.face[0], mark.face[1]].map(|way| f32::from(way) / 127.0 * away);
+                    let size = 0.2 - 0.02 * step as f32;
+                    let dot = [at[0] + ahead[0], 0.03, at[1] + ahead[1]];
+                    shape_at(&mut frame.shapes, dot, shape::DOT, [size; 2], [0.0; 2], colour);
+                }
+            }
+        }
+    }
+
     fn build_ghost(&self, frame: &mut Frame) {
         let Some(ghost) = self.ghost else { return };
         let Some(look) = self.looks.buildings.get(usize::from(ghost.kind)) else { return };
@@ -819,6 +876,8 @@ const fn blast_size(missile: Missile) -> f32 {
     }
 }
 
+/// Kedip pada yang lumpuh.
+const SPARK: [f32; 4] = [0.35, 0.9, 1.0, 1.0];
 const SHADE: [f32; 4] = [0.02, 0.03, 0.05, 0.62];
 
 fn shape_at(list: &mut Vec<f32>, at: [f32; 3], kind: f32, size: [f32; 2], fill: [f32; 2], colour: [f32; 4]) {

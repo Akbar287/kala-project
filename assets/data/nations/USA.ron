@@ -140,5 +140,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A). Tanpa komputasi sendiri, supaya sewanya ada gunanya [awal].
+    program: Some((id: "usa_modal_ventura", compute: 0, lasts: 120, price: (wealth: 1000), skill: Some(Lease(compute: 20)))),
     shared_heritage: Some("Zaman 1-4 menampilkan masyarakat adat yang keturunannya masih ada. Pada 2026 pemerintah federal mengakui 575 bangsa suku."),
 )

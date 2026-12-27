@@ -44,6 +44,16 @@ pub enum Event {
         age: u8,
         plain: bool,
     },
+    /// Pusat data mati karena Energi pemiliknya habis (`ZAI-1`).
+    Dark {
+        player: u8,
+        at: (i32, i32),
+    },
+    /// Program mati karena komputasinya kurang (`ZAI-2`).
+    ProgramLost {
+        player: u8,
+        program: u8,
+    },
     /// Isi satu bangunan lawan mulai terbaca (`BGS-6`).
     Read {
         by: u8,
@@ -411,6 +421,9 @@ impl World {
             self.unit_queues.resize(row + 1, Vec::new());
         }
         self.unit_queues[row].clear();
+        if self.tables.kinds[usize::from(kind)].swarm {
+            self.units.born[row] = self.tick;
+        }
         let rank = self.tables.data.units[usize::from(kind)].knack.rank;
         if rank > 0 {
             self.promote(row, rank);
@@ -488,6 +501,9 @@ impl World {
         self.board_units();
         self.capture_cities();
         self.bury();
+        if every_second {
+            self.run_ai();
+        }
         self.check_victory();
         if self.tick.is_multiple_of(HASH_EVERY) {
             self.last_hash = (self.tick, self.state_hash());

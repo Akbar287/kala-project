@@ -2,8 +2,8 @@
 
 use super::boon::{Bearer, check_ages};
 use super::{
-    Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, Terrain,
-    Travel, Tune, UnitClass, UnitDef, When, in_range, invalid,
+    Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, ProgramDef,
+    Terrain, Travel, Tune, UnitClass, UnitDef, When, in_range, invalid,
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -395,6 +395,9 @@ pub struct NationDef {
     #[serde(default)]
     pub buildings: Vec<NativeBuilding>,
     pub goods: Vec<HeirloomDef>,
+    /// Program AI-nya sendiri, hanya di tingkat A (§7.2).
+    #[serde(default)]
+    pub program: Option<ProgramDef>,
     /// Alasan pemilihan kalau sebuah warisan diklaim beberapa bangsa (`BGS-5`).
     pub shared_heritage: Option<String>,
 }
@@ -494,6 +497,12 @@ impl NationDef {
             }
         }
         super::unique(&format!("item {name}"), self.items().map(|item| item.id))?;
+        if let Some(program) = &self.program {
+            if !program.id.starts_with(&prefix) || self.items().any(|item| item.id == program.id) {
+                return invalid(&program.id, format!("ID program {name} harus diawali {prefix:?} dan tidak kembar"));
+            }
+            program.validate(data)?;
+        }
         for hero in &self.heroes {
             in_range(&hero.id, "zaman", hero.age.into(), 1, GameData::AGES.into())?;
             if let Some(year) = hero.died.filter(|year| REFERENCE_YEAR - year < AT_REST) {
@@ -552,6 +561,9 @@ impl NationDef {
             if have < need {
                 return invalid(name, format!("tingkat {:?} butuh {need} {what}, baru ada {have}", self.level));
             }
+        }
+        if (self.level == Level::A) != self.program.is_some() {
+            return invalid(name, "program AI sendiri hanya untuk tingkat A, dan wajib di sana (§7.2)");
         }
         if self.level == Level::C && !self.extras.is_empty() {
             return invalid(name, "tingkat C tidak punya bonus tambahan (§7.2)");

@@ -5,15 +5,16 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Ability, Alert, Amount, BuildingKind, Button, Command, Cost, EntityId, Find, Focus, Formation, Group, Menu,
-    NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection, Source,
-    Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Ability, Alert, Amount, BuildingKind, Button, Command, Console, Cost, EntityId, Find, Focus, Formation, Group,
+    Menu, NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection,
+    Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
 const PAGE_ECONOMY: u8 = 1;
 const PAGE_MILITARY: u8 = 2;
 const PAGE_INDUSTRY: u8 = 5;
+const PAGE_DIGITAL: u8 = 6;
 /// Halaman spesialisasi dan kebijakan di Balai Kota.
 const PAGE_FOCUS: u8 = 3;
 const PAGE_POLICY: u8 = 4;
@@ -82,7 +83,28 @@ impl World {
             won: self.is_victor(player),
             by_score: self.ending == Some(Ending::Score),
             time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && self.winner.is_none()),
+            console: self.console(player),
         }
+    }
+
+    /// Panel Zaman AI, sejak pemain bisa punya pusat data (§6).
+    fn console(&self, player: u8) -> Option<Console> {
+        let (state, rules) = (self.player(player), &self.tables.data.ai);
+        let known = rules.centers.compute.first().is_some_and(|(age, _)| state.age >= *age);
+        if !known || state.defeated {
+            return None;
+        }
+        let mut programs = Buttons { world: self, player, list: Vec::new() };
+        if self.has_ai(player) && self.winner.is_none() {
+            programs.programs();
+        }
+        Some(Console {
+            compute: [state.future.used, state.future.compute],
+            energy: state.future.energy,
+            dark: self.dark_centers(player),
+            swarms: self.swarm_room(player),
+            programs: programs.list,
+        })
     }
 
     /// Satu pemain di bilah atas, dan yang bisa dilakukan terhadapnya (`EKO-13`).
@@ -206,6 +228,17 @@ impl World {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert(key) }
                 }
+                Event::Dark { player: who, at } if who == player => {
+                    let item = Some(format!("building-{}", BuildingKind::DataCenter.id()));
+                    Alert { item, at: Some([at.0, at.1]), ..alert("alert-dark") }
+                }
+                Event::ProgramLost { player: who, program } if who == player => {
+                    let general = self.tables.data.ai.programs.len();
+                    let id = &self.program(player, program)?.id;
+                    let own = usize::from(program) >= general;
+                    let item = Some(if own { id.clone() } else { format!("program-{id}") });
+                    Alert { item, ..alert("alert-program-lost") }
+                }
                 Event::Read { by, kind, at } if by == player => {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert("alert-spied") }
@@ -274,6 +307,8 @@ impl World {
             influence: None,
             hirable: None,
             holder: None,
+            dark: false,
+            down: if owner == viewer { sum(&|row| i32::from(self.units.grounded[row])) } else { 0 },
             halted: None,
             exposed: None,
             queue: Vec::new(),
@@ -350,6 +385,8 @@ impl World {
             }),
             hirable: (kind == BuildingKind::Camp).then(|| self.buildings.store[row].into()),
             holder: holder.map(|unit| self.units.owner[unit]),
+            dark: own && self.buildings.dark[row],
+            down: 0,
             halted: self.halted_for(row),
             exposed,
             queue: queue.collect(),
@@ -530,6 +567,7 @@ impl Buttons<'_> {
             mode: None,
             build: None,
             open: None,
+            later: None,
         });
         self.list.last_mut().expect("baru saja ditambah")
     }
@@ -596,14 +634,19 @@ impl Buttons<'_> {
                 let known = def.kind != BuildingKind::TownCenter || city_limit > 1;
                 world.is_offered(player, def.kind) && world.opens_at(player, def.kind) <= state.age && known
             };
-            if world.tables.data.buildings.iter().any(|def| open(&def) && def.menu == Menu::Industry) {
-                self.push(0, "menu-industry", "action-open").open = Some(PAGE_INDUSTRY);
+            for (menu, key, page) in
+                [(Menu::Industry, "menu-industry", PAGE_INDUSTRY), (Menu::Digital, "menu-digital", PAGE_DIGITAL)]
+            {
+                if world.tables.data.buildings.iter().any(|def| open(&def) && def.menu == menu) {
+                    self.push(0, key, "action-open").open = Some(page);
+                }
             }
             for def in world.tables.data.buildings.iter().filter(open) {
                 let page = match def.menu {
                     Menu::Economy => PAGE_ECONOMY,
                     Menu::Military => PAGE_MILITARY,
                     Menu::Industry => PAGE_INDUSTRY,
+                    Menu::Digital => PAGE_DIGITAL,
                 };
                 let button = self.push(page, world.site_key(self.player, def.kind), "action-build");
                 (button.mode, button.build) = (Some(PointMode::Build), Some([def.kind as u8, def.size]));
@@ -611,6 +654,9 @@ impl Buttons<'_> {
                 if def.kind == BuildingKind::TownCenter && cities >= city_limit {
                     let button = self.list.last_mut().expect("baru saja ditambah");
                     (button.enabled, button.reason) = (false, Some("reason-city-limit"));
+                } else if world.has_enough(self.player, def.kind) {
+                    let button = self.list.last_mut().expect("baru saja ditambah");
+                    (button.enabled, button.reason) = (false, Some("reason-limit"));
                 }
             }
         }
@@ -694,6 +740,31 @@ impl Buttons<'_> {
             (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
         } else if idle {
             (button.enabled, button.reason) = (false, Some("reason-ability-research"));
+        }
+    }
+
+    /// Semua program AI yang bisa dipakai bangsa ini (`ZAI-2`).
+    fn programs(&mut self) {
+        let world = self.world;
+        let state = world.player(self.player);
+        for (index, def) in world.tables.programs(state.nation) {
+            let own = index >= world.tables.data.ai.programs.len();
+            let running = state.future.programs.iter().find(|running| usize::from(running.program) == index);
+            let key = if own { def.id.clone() } else { format!("program-{}", def.id) };
+            self.push(0, key, if running.is_some() { "action-program-stop" } else { "action-program" });
+            self.price(&def.price, world.tables.data.ai.boot_seconds);
+            let button = self.list.last_mut().expect("baru saja ditambah");
+            button.command = Some(Command::Program { program: index as u8, on: running.is_none() }.to_hex());
+            if def.compute > 0 {
+                button.cost.insert(0, Amount { id: "compute", value: def.compute });
+            }
+            if let Some(running) = running {
+                (button.enabled, button.reason) = (true, None);
+                button.active = running.ready <= world.tick;
+                button.seconds = running.ready.saturating_sub(world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
+            } else if let Some(reason) = world.program_refusal(self.player, def) {
+                (button.enabled, button.reason) = (false, Some(reason));
+            }
         }
     }
 
@@ -816,6 +887,9 @@ impl Buttons<'_> {
                 // Tetap bisa diantrekan; unitnya menunggu tempat.
                 button.reason = Some("reason-population");
             }
+            if let Some(reason) = world.swarm_refusal(self.player, unit) {
+                (button.enabled, button.reason) = (false, Some(reason));
+            }
         }
         for class in data.building(kind).map_or(&[][..], |def| &def.trains) {
             if let Some(unit) = world.upgrade_for(self.player, *class) {
@@ -905,14 +979,18 @@ impl Buttons<'_> {
         let age = self.world.player(self.player).age;
         let open = Resource::ALL.into_iter().filter(|good| World::is_traded(*good) && World::is_open(*good, age));
         let open: Vec<Resource> = open.collect();
+        let foresight = self.world.foresees_prices(self.player);
         for sell in &open {
             for buy in open.iter().filter(|buy| *buy != sell) {
                 let bought = self.world.quote(self.player, *sell, *buy, TRADE_AMOUNT);
+                let later =
+                    foresight.map(|seconds| self.world.quote_later(self.player, *sell, *buy, TRADE_AMOUNT, seconds));
                 let price = Cost::from_amounts(std::array::from_fn(|i| {
                     if i == *sell as usize { i32::from(TRADE_AMOUNT) } else { 0 }
                 }));
                 let button = self.push(0, format!("trade-{}-{bought}", buy.id()), "action-trade");
                 button.command = Some(Command::Trade { sell: *sell, buy: *buy, amount: TRADE_AMOUNT }.to_hex());
+                button.later = later;
                 self.price(&price, 0);
             }
         }

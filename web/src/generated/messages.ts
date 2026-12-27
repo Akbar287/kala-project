@@ -126,7 +126,11 @@ build: [number, number] | null,
 /**
  * Membuka halaman lain.
  */
-open: number | null, };
+open: number | null, 
+/**
+ * Yang akan didapat dari penukaran ini kalau ditunggu sebentar (`ZAI-2`).
+ */
+later: number | null, };
 
 export type QueueItem = { key: string, percent: number, 
 /**
@@ -179,6 +183,14 @@ hirable: number | null,
  */
 holder: number | null, 
 /**
+ * Pusat data ini mati karena Energinya kurang (`ZAI-1`).
+ */
+dark: boolean, 
+/**
+ * Unit terpilih yang mendarat karena komputasinya kurang (`ZAI-3`).
+ */
+down: number, 
+/**
  * Sisa detik bangunan ini lumpuh (`BGS-6`).
  */
 halted: number | null, 
@@ -210,6 +222,28 @@ ending: number | null,
  */
 deals: Array<Button>, };
 
+export type Console = { 
+/**
+ * Komputasi yang terpakai dan yang tersedia (`ZAI-1`).
+ */
+compute: [number, number], 
+/**
+ * Energi yang dipakai semua pusat data per menit.
+ */
+energy: number, 
+/**
+ * Pusat data yang mati karena Energinya kurang.
+ */
+dark: number, 
+/**
+ * Kawanan drone dan batasnya (`ZAI-3`).
+ */
+swarms: [number, number], 
+/**
+ * Program AI. Kosong sebelum terbuka.
+ */
+programs: Array<Button>, };
+
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**
  * Kunci teks zaman, misalnya `age-stone`.
@@ -234,7 +268,11 @@ won: boolean,
 /**
  * Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
  */
-time_left: number | null, };
+time_left: number | null, 
+/**
+ * Isi panel Zaman AI, sejak zaman pusat data.
+ */
+console: Console | null, };
 
 export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, packs: Array<Buffer>, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, target: number, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 

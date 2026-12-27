@@ -4,7 +4,7 @@
     // B.1 nusantara
     ("IDN", [(effect: TradeIncome(route: Sea, percent: 20)), (effect: CommerceCap(resource: All, percent: 5), when: PerIslandCity(max: 6))], waits: ""),
     ("MYS", [(effect: Rule(SeaToll))], waits: ""),
-    ("SGP", [(effect: CityLimit(max: 2)), (effect: Gather(percent: 30))], waits: "Compute"),
+    ("SGP", [(effect: CityLimit(max: 2)), (effect: Gather(percent: 30)), (effect: Compute(percent: 20))], waits: ""),
     ("BRN", [(effect: Rule(BuildOnWater)), (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 10))], waits: ""),
     ("PHL", [(effect: Cost(of: Units((classes: [Nav])), percent: -15)), (effect: Stealth(tiles: 1), when: Terrain([Forest]))], waits: ""),
     ("TLS", [(effect: BuildingStat(stat: Hp, percent: 20), when: Terrain([Mountain])), (effect: Sell(resource: Wood, percent: 25))], waits: ""),
@@ -32,7 +32,7 @@
     ("BGD", [(effect: PopCap(flat: 8), when: PerRiverCity(max: 5)), (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 10))], waits: ""),
     ("LKA", [(effect: BuildingStat(stat: Range, buildings: [Reservoir], percent: 100))], waits: ""),
     ("NPL", [(effect: Stat(stat: Attack, who: (classes: [Inf]), percent: 15), when: Terrain([Mountain]))], waits: ""),
-    ("BTN", [(effect: InfluenceImmune)], waits: "Trust"),
+    ("BTN", [(effect: InfluenceImmune), (effect: Trust(once: 10))], waits: ""),
     ("MDV", [(effect: Rule(AtollCity)), (effect: Gather(resource: Food, building: Some(Dock), percent: 15))], waits: ""),
     // B.6 persia_caucasus
     ("IRN", [(effect: Supply(percent: 50)), (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 15))], waits: ""),
@@ -129,7 +129,7 @@
     ("MCO", [(effect: TradeIncome(route: Guests, percent: 30))], waits: ""),
     ("FRA", [(effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 20)), (effect: Cost(of: Buildings([Fortress]), percent: -15))], waits: ""),
     ("GBR", [(effect: Unlock(building: Factory, age: 6)), (effect: Time(of: Units((classes: [Nav])), percent: -15))], waits: ""),
-    ("IRL", [(effect: Gather(resource: Food, building: Some(Ranch), percent: 15))], waits: "Pusat Data"),
+    ("IRL", [(effect: Gather(resource: Food, building: Some(Ranch), percent: 15)), (effect: Cost(of: Buildings([DataCenter]), percent: -15))], waits: ""),
     ("NLD", [(effect: Rule(Polder))], waits: ""),
     ("BEL", [(effect: Gather(resource: Wealth, percent: 4), when: PerCityNear(tiles: 30, max: 5))], waits: ""),
     ("LUX", [(effect: Interest(resource: Wealth, percent: 2, max: 60))], waits: ""),
@@ -142,8 +142,8 @@
     ("NOR", [(effect: Rule(SovereignFund))], waits: ""),
     ("DNK", [(effect: Unlock(building: WindFarm, age: 7)), (effect: Gather(resource: Energy, building: Some(WindFarm), percent: 25))], waits: ""),
     ("FIN", [(effect: AttritionImmune(), when: Terrain([Snow])), (effect: Stealth(tiles: 1), when: All([Terrain([Forest]), NearTerrain([Snow], 3)]))], waits: ""),
-    ("ISL", [(effect: Cost(of: Buildings([GeothermalPlant]), percent: -100), when: First)], waits: "EnergyUse"),
-    ("EST", [(effect: Cost(of: Civil, percent: -20), when: AgeRange(9, 10))], waits: "CyberResist"),
+    ("ISL", [(effect: Cost(of: Buildings([GeothermalPlant]), percent: -100), when: First), (effect: EnergyUse(buildings: [DataCenter], percent: -30))], waits: ""),
+    ("EST", [(effect: Cost(of: Civil, percent: -20), when: AgeRange(9, 10)), (effect: CyberResist(percent: 30))], waits: ""),
     ("LVA", [(effect: Stat(stat: Attack, who: (classes: [Rng]), percent: 15), when: Near([Trench], 0))], waits: ""),
     ("LTU", [(effect: Border(percent: 15))], waits: ""),
     // B.17 eastern_europe

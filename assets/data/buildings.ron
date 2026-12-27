@@ -42,6 +42,11 @@
     // Udara. Pasukan payung TMP-10: laju terbangnya [awal]. Satelit §4.5 lewat berkala, angkanya [awal].
     (kind: AirBase, age: 8, menu: Military, cost: (mineral: 400, wealth: 200), size: 4, hp: 1400, armor: 3, build_seconds: 45, sight: 9, trains: [Air], hold: Some((capacity: 10, classes: [Inf])), airdrop: Some((classes: [Inf], cost_percent: 150, radius: 40, speed: 8, board_seconds: 2)), heal: Some((hp_per_second: 4, radius: 6, machines: true, planes: true))),
     (kind: SpaceCenter, age: 9, menu: Industry, cost: (mineral: 800, wealth: 600), size: 4, hp: 1300, armor: 2, build_seconds: 60, sight: 8, satellite: Some((every_seconds: 90, seconds: 10))),
+    // Zaman AI §4.5 dan §6. Dua jalur kerja Pabrik Robot [awal], supaya ada gunanya di samping pabrik lama.
+    (kind: DataCenter, age: 9, menu: Digital, cost: (mineral: 500, wealth: 500), size: 3, hp: 900, armor: 1, build_seconds: 45, sight: 6),
+    (kind: CyberCenter, age: 9, menu: Digital, cost: (mineral: 400, wealth: 400), size: 3, hp: 900, armor: 1, build_seconds: 40, sight: 8, traits: [(effect: CyberResist(percent: 20))]),
+    (kind: RobotFactory, age: 10, menu: Digital, cost: (mineral: 600, wealth: 500), size: 4, hp: 1300, armor: 2, build_seconds: 50, sight: 6, trains: [Acv, Cav, Sge, Air], robots: true, lanes: 2),
+    (kind: SafetyInstitute, age: 10, menu: Digital, cost: (mineral: 300, wealth: 500), size: 3, hp: 800, build_seconds: 40, sight: 6, most: 2, compute: 15, trust: 2),
     // Tempat di alam bebas EKO-11, EKO-15, dan EKO-21. Dilewati pertempuran, jadi HP-nya tidak berarti.
     (kind: RareGood, age: 1, cost: (), size: 2, hp: 100, build_seconds: 1, sight: 1, offered: false),
     (kind: Ruins, age: 1, cost: (), size: 2, hp: 100, build_seconds: 1, sight: 1, offered: false),

@@ -15,6 +15,23 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | 17 perbaikan sejarah (`BGS-10` sampai `13`, `BGS-19`) | Selesai |
+| 2 | Komputasi, enam program umum, dan delapan program bangsa (`ZAI-1`, `2`, `3`, §13.3) | Selesai |
+
+### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Pusat Data zaman 9 | Memberi 10 komputasi tanpa memakai Energi, karena program baru terbuka di zaman 10 |
+| Pusat data yang mati | Menyala lagi kalau Energinya cukup untuk 10 detik, supaya tidak berkedip |
+| Komputasi kurang | Program yang paling baru mati dulu, lalu kawanan drone paling baru mendarat. Lembaga Keselamatan selalu didahulukan |
+| Program yang mati sendiri | Tidak menyala lagi tanpa ditekan pemain, dan butuh 20 detik lagi |
+| Batas kawanan drone | 8, menjadi 12 dengan Komando Kawanan. Kawanan khas bangsa ikut dihitung |
+| Pesawat berawak | Jet tetap bisa dilatih setelah lini udara naik ke zaman 10, karena kawanan drone butuh komputasi. Jet yang sudah ada hanya menjadi kawanan kalau komputasinya cukup |
+| Pabrik Robot | Melatih semua unit otonom darat dan kawanan drone, dua sekaligus |
+| Riset, melatih, dan membangun lebih cepat | Berlaku selagi programnya menyala, bukan saat memesan |
+| Modal Ventura | Tidak memakai komputasi sendiri, supaya 20 komputasi sewaannya ada gunanya |
+| Jaringan Nusantara | Berlaku selama masih ada satu pusat data, di kota mana pun |
+| Bengkel Renaisans | Hadiahnya Tank Otonom |
 
 ### Perbaikan sejarah di tahap 1
 

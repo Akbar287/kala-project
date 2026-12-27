@@ -1,7 +1,7 @@
 // HUD pertandingan (`UI-1`). Hanya menampilkan isi `Panel` dan meneruskan tombol, tidak menghitung
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
-import type { Alert, Amount, Button, Panel, PlayerLine, PointMode } from './generated/messages';
+import type { Alert, Amount, Button, Console, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
 import { Minimap } from './minimap';
@@ -43,9 +43,15 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
 const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage']);
+/** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
+function iconOf(item: Button): string {
+  if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
+  return ICONS[item.verb] ?? item.key;
+}
+
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
-  'alert-not-saved',
+  'alert-not-saved', 'alert-dark', 'alert-program-lost',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
 ]);
 const ALERT_MS = 9000;
@@ -84,6 +90,8 @@ export class Hud {
   private readonly crew: HTMLElement;
   private readonly age: HTMLElement;
   private readonly rivals = make('div', 'rivals');
+  private readonly mind: HTMLButtonElement;
+  private readonly compute = make('b');
   private readonly groups = make('div', 'groups');
   private readonly info = make('section', 'panel info');
   private readonly grid = make('section', 'panel commands');
@@ -102,6 +110,8 @@ export class Hud {
   private lastAttack = 0;
   /** Pemain yang diplomasinya sedang dibuka (`EKO-13`). */
   private rival: number | undefined;
+  /** Panel Zaman AI sedang dibuka (§6). */
+  private consoleOpen = false;
   /** Kode bangsa tiap pemain, kosong untuk bangsa umum. */
   private nations: readonly string[] = [];
 
@@ -154,7 +164,16 @@ export class Hud {
     this.pauseButton = button('small', () => actions.togglePause());
     this.menuButton = button('small', () => actions.openMenu());
 
-    const bar = make('header', 'panel bar', this.resources, this.troops, this.crew, this.age, this.rivals);
+    this.mind = button('cell mind', () => this.openConsole(!this.consoleOpen), icons.create('compute', 'icon-m'), this.compute);
+    describe(this.mind, () => {
+      const state = this.panel?.console;
+      if (!state) return [];
+      const [used = 0, total = 0] = state.compute;
+      const about = text('bar-compute-about', { used, total, energy: state.energy });
+      return [make('strong', '', text('bar-compute')), make('p', '', about), make('p', '', text('bar-compute-open'))];
+    });
+    this.mind.hidden = true;
+    const bar = make('header', 'panel bar', this.resources, this.troops, this.crew, this.age, this.mind, this.rivals);
     const tools = make('div', 'panel tools', this.clockText, this.pauseButton, this.menuButton);
     const quick = make('div', 'quick', this.idleButton, this.armyButton, this.queueButton, this.groups);
     for (let slot = 0; slot < SLOTS; slot += 1) this.grid.append(this.makeSlot(slot));
@@ -189,6 +208,7 @@ export class Hud {
     this.nations = nations;
     this.page = 0;
     this.rival = undefined;
+    this.consoleOpen = false;
     this.infoShown = '';
     this.resources.replaceChildren();
     this.cells.clear();
@@ -225,13 +245,25 @@ export class Hud {
     this.openRival(undefined);
   }
 
-  get rivalOpen(): boolean {
-    return this.rival !== undefined;
+  /** Diplomasi atau panel Zaman AI sedang menutupi pilihan di peta. */
+  get topicOpen(): boolean {
+    return this.rival !== undefined || this.consoleOpen;
+  }
+
+  /** Membuka panel Zaman AI, atau kembali ke pilihan di peta. */
+  openConsole(open: boolean): void {
+    this.openRival(undefined);
+    this.consoleOpen = open && Boolean(this.panel?.console);
+    if (this.panel) this.showInfo(this.panel);
+    this.mind.setAttribute('aria-pressed', String(this.consoleOpen));
+    this.showButtons();
   }
 
   /** Membuka diplomasi dengan satu pemain, atau kembali ke pilihan di peta. */
   openRival(rival: number | undefined): void {
     this.rival = rival;
+    this.consoleOpen = false;
+    this.mind.setAttribute('aria-pressed', 'false');
     hideTooltip();
     if (this.panel) {
       this.showRivals(this.panel);
@@ -266,6 +298,12 @@ export class Hud {
     this.clockText.classList.toggle('last-call', panel.time_left !== null);
     write(this.idleButton, text('bar-idle', { count: panel.idle_workers.length }));
     this.idleButton.classList.toggle('alarm', panel.idle_workers.length > 0);
+    this.mind.hidden = panel.console === null;
+    if (panel.console) {
+      const [used = 0, total = 0] = panel.console.compute;
+      write(this.compute, `${number(used)}/${number(total)}`);
+      this.mind.classList.toggle('capped', used > total);
+    } else this.consoleOpen = false;
     this.showRivals(panel);
     this.showInfo(panel);
     this.showButtons();
@@ -332,12 +370,45 @@ export class Hud {
     this.info.replaceChildren(flag(this.teams[index], 'flag banner'), body);
   }
 
+  /** Semua tombol panel Zaman AI. */
+  private consoleButtons(): Button[] {
+    return this.consoleOpen ? (this.panel?.console?.programs ?? []) : [];
+  }
+
+  /** Ringkasan Zaman AI: komputasi, Energi, dan program yang menyala. */
+  private describeConsole(state: Console): void {
+    const body = make('div', 'details', make('h2', '', text('console-title')));
+    const add = (className: string, key: string, values: Record<string, string | number> = {}): void => {
+      body.append(make('p', className, text(key, values)));
+    };
+    const [used = 0, total = 0] = state.compute;
+    const [count = 0, cap = 0] = state.swarms;
+    if (state.dark > 0) add('bad', 'console-dark', { count: state.dark });
+    if (total === 0 && used === 0 && state.dark === 0) add('bad', 'console-none');
+    else add(used > total ? 'bad' : '', 'console-compute', { used, total });
+    if (state.energy > 0) add('', 'console-energy', { value: number(state.energy) });
+    if (state.programs.length === 0) add('', 'console-early');
+    else add('', 'console-swarms', { count, cap });
+    const running = state.programs.filter((item) => item.active).map((item) => text(item.key));
+    if (running.length > 0) add('good', 'console-running', { items: running.join(', ') });
+    for (const item of state.programs) {
+      const booting = item.verb === 'action-program-stop' && !item.active;
+      if (booting) add('', 'console-booting', { item: text(item.key), seconds: item.seconds });
+    }
+    this.info.replaceChildren(this.icons.create('compute', 'portrait'), body);
+  }
+
   private showInfo(panel: Panel): void {
     const { selection } = panel;
     const line = this.rival === undefined ? undefined : panel.players[this.rival];
-    const key = JSON.stringify(line ? [this.rival, { ...line, deals: [] }] : selection);
+    const state = this.consoleOpen ? panel.console : null;
+    const key = JSON.stringify(line ? [this.rival, { ...line, deals: [] }] : (state ?? selection));
     if (this.infoShown === key) return;
     this.infoShown = key;
+    if (state) {
+      this.describeConsole(state);
+      return;
+    }
     if (line && this.rival !== undefined) {
       this.describeRival(this.rival, line);
       return;
@@ -424,6 +495,8 @@ export class Hud {
       const items = selection.heirlooms.map((item) => text(item)).join(', ');
       body.append(make('p', 'good', text('pick-heirlooms', { items })));
     }
+    if (selection.dark) body.append(make('p', 'bad', text('pick-dark')));
+    if (selection.down > 0) body.append(make('p', 'bad', text('pick-down', { count: selection.down })));
     if (selection.halted !== null) body.append(make('p', 'bad', text('pick-halted', { seconds: selection.halted })));
     if (selection.exposed !== null) body.append(make('p', 'good', text('pick-exposed', { seconds: selection.exposed })));
     if (selection.hirable !== null) body.append(make('p', '', text('pick-hirable', { count: selection.hirable })));
@@ -460,6 +533,7 @@ export class Hud {
 
   private buttonAt(slot: number): Button | undefined {
     if (this.rival !== undefined) return this.panel?.players[this.rival]?.deals[slot];
+    if (this.consoleOpen) return this.consoleButtons()[slot];
     return this.panel?.buttons.find((item) => item.page === this.page && item.slot === slot);
   }
 
@@ -473,7 +547,7 @@ export class Hud {
       if (!item) return;
       const icon = element.firstElementChild;
       // Menolak memakai kunci yang sama dengan menerima, jadi gambarnya yang membedakan.
-      if (icon instanceof HTMLElement) this.icons.show(icon, ICONS[item.verb] ?? item.key);
+      if (icon instanceof HTMLElement) this.icons.show(icon, iconOf(item));
       element.classList.toggle('active', item.active);
       element.classList.toggle('upgrade', item.verb === 'action-upgrade' || item.verb === 'action-advance');
       element.setAttribute('aria-disabled', String(!item.enabled));
@@ -499,6 +573,10 @@ export class Hud {
     const description = about(item.verb) || about(item.key);
     if (description) lines.push(make('p', '', description));
     if ((item.cost.length > 0 || item.seconds > 0) && item.verb !== 'action-trade') lines.push(this.price(item.cost, item.seconds));
+    if (item.later !== null) {
+      const [, buy = ''] = item.key.split('-');
+      lines.push(make('p', '', text('trade-later', { value: number(item.later), item: text(buy) })));
+    }
     if (item.reason) lines.push(make('p', item.enabled ? 'warn' : 'bad', text(item.reason)));
     return lines;
   }
@@ -506,7 +584,9 @@ export class Hud {
   private price(cost: Amount[], seconds: number): HTMLElement {
     const line = make('p', 'price');
     for (const { id, value } of cost) {
-      const stock = this.panel?.resources.find((resource) => resource.id === id)?.stock ?? 0;
+      const [used = 0, total = 0] = this.panel?.console?.compute ?? [];
+      const own = this.panel?.resources.find((resource) => resource.id === id)?.stock ?? 0;
+      const stock = id === 'compute' ? total - used : own;
       const item = make('span', stock < value ? 'bad' : '', this.icons.create(id, 'icon-s'), number(value));
       item.title = text(id);
       line.append(item);

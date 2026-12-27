@@ -1,5 +1,6 @@
 //! Semua angka permainan. Ditulis dalam RON, divalidasi, lalu dikemas ke biner (§13).
 
+mod ai;
 mod boon;
 mod building;
 mod map;
@@ -8,6 +9,7 @@ mod rules;
 mod style;
 mod unit;
 
+pub use ai::{AiRules, CenterRules, MAX_PROGRAMS, ProgramDef, Skill, SwarmRules};
 pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Order, Route, RuleId, Sort, Stat, What, When, Who};
 pub use building::{
     Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, Flood, LandUse, Menu,
@@ -46,6 +48,7 @@ pub struct GameData {
     pub map_sizes: Vec<MapSize>,
     pub map_kinds: Vec<MapKind>,
     pub rules: Rules,
+    pub ai: AiRules,
     pub bots: Vec<BotLevel>,
     /// Gaya main bot, satu per gaya bangsa (`BOT-4`).
     pub styles: Vec<BotStyle>,
@@ -192,6 +195,7 @@ impl GameData {
             tech.validate(self)?;
         }
         self.rules.validate_boons(self)?;
+        self.ai.validate(self)?;
         unique("kit", self.kits.iter().map(|kit| &kit.id))?;
         in_range("rare_goods.ron", "jumlah barang langka", self.goods.len() as i32, 1, 16)?;
         self.goods.iter().try_for_each(|good| good.validate(self))?;
@@ -249,7 +253,7 @@ pub struct Sources {
 
 #[cfg(feature = "tooling")]
 impl Sources {
-    pub const FILES: [&'static str; 12] = [
+    pub const FILES: [&'static str; 13] = [
         "units.ron",
         "matrix.ron",
         "ages.ron",
@@ -259,6 +263,7 @@ impl Sources {
         "terrain.ron",
         "maps.ron",
         "rules.ron",
+        "ai.ron",
         "bots.ron",
         "styles.ron",
         "kits.ron",
@@ -341,6 +346,7 @@ impl Sources {
             map_sizes: maps.sizes,
             map_kinds: maps.kinds,
             rules: self.parse("rules.ron")?,
+            ai: self.parse("ai.ron")?,
             bots: self.parse("bots.ron")?,
             styles: self.parse("styles.ron")?,
             kits: self.parse("kits.ron")?,
@@ -401,6 +407,7 @@ impl Sources {
                 "terrain.ron" => include_str!("../../../../assets/data/terrain.ron"),
                 "maps.ron" => include_str!("../../../../assets/data/maps.ron"),
                 "rules.ron" => include_str!("../../../../assets/data/rules.ron"),
+                "ai.ron" => include_str!("../../../../assets/data/ai.ron"),
                 "kits.ron" => include_str!("../../../../assets/data/kits.ron"),
                 "styles.ron" => include_str!("../../../../assets/data/styles.ron"),
                 _ => include_str!("../../../../assets/data/bots.ron"),

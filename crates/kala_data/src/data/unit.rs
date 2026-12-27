@@ -385,6 +385,7 @@ impl UnitDef {
             Kin::Trader => self.trades > 0,
             Kin::Healer => self.heal.is_some_and(|heal| !heal.machines),
             Kin::Ferry => self.is_ferry(),
+            Kin::Swarm => self.is_swarm(),
         }
     }
 
@@ -392,6 +393,12 @@ impl UnitDef {
     #[must_use]
     pub const fn fits_line(&self) -> bool {
         !self.side && !self.unarmed && self.nation.is_none() && self.role.is_none()
+    }
+
+    /// Kawanan drone, umum atau khas bangsa (`ZAI-3`).
+    #[must_use]
+    pub const fn is_swarm(&self) -> bool {
+        matches!(self.class, UnitClass::Air) && self.age == GameData::AGES && !self.unarmed
     }
 
     /// Badannya mesin: diperbaiki insinyur, bukan disembuhkan tabib.

@@ -76,7 +76,7 @@ fn tek_3_hash_and_snapshot_do_not_depend_on_usize() {
     let mut snapshot = Snapshot::default();
     snapshot.read(&bytes).unwrap();
     assert_eq!(snapshot.units.len(), 30);
-    assert_eq!(bytes.len(), 11 * 4 + 30 * 20);
+    assert_eq!(bytes.len(), 12 * 4 + 30 * 20);
 }
 
 #[test]

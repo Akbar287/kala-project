@@ -988,7 +988,7 @@ impl World {
 
     /// Satu unit gratis di tepi bangunan ini. Kapal muncul di dermaga. Kalau tidak ada tempat yang cocok,
     /// pemain mendapat harganya.
-    fn bestow(&mut self, player: u8, site: Option<usize>, kind: u8) -> Option<usize> {
+    pub(crate) fn bestow(&mut self, player: u8, site: Option<usize>, kind: u8) -> Option<usize> {
         let mut hosts: Vec<usize> = site.into_iter().chain(self.finished(player)).collect();
         if self.tables.kinds[usize::from(kind)].travel.is_water() {
             hosts.sort_by_key(|host| self.buildings.kind[*host] != BuildingKind::Dock);
@@ -1135,7 +1135,7 @@ impl World {
     /// yang memang gratis.
     pub(crate) fn bargain(&self, player: u8, order: &Order, full: Cost, cut: Cost, fits: u32) -> Cost {
         let perks = self.players[usize::from(player)].perks();
-        if perks.nation.is_none() {
+        if perks.nation.is_none() && perks.programs == 0 {
             return cut;
         }
         self.tables.floored(full, self.tables.discounted(cut, order, perks, fits))

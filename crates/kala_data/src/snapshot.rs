@@ -1,11 +1,12 @@
 use thiserror::Error;
 
 const MAGIC: [u8; 4] = *b"KALA";
-const VERSION: u32 = 5;
-const HEADER_WORDS: usize = 11;
+const VERSION: u32 = 6;
+const HEADER_WORDS: usize = 12;
 const UNIT_WORDS: usize = 5;
 const BUILDING_WORDS: usize = 4;
 const EVENT_WORDS: usize = 5;
+const MARK_WORDS: usize = 4;
 
 /// Nomor pemilik untuk pihak netral, misalnya kota netral (`EKO-12`). Muat di empat bit wilayah.
 pub const NEUTRAL: u8 = 14;
@@ -29,6 +30,7 @@ pub struct SnapshotHeader {
     pub fog: u32,
     /// Pemenang ditambah satu, atau 0.
     pub winner: u32,
+    pub marks: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -81,6 +83,40 @@ pub mod event {
     pub const DROPPED: u8 = 10;
 }
 
+/// Jenis tanda di peta, lihat [`MarkView`].
+pub mod mark {
+    /// Musuh yang baru saja hilang dari pandangan: `kind` jenis unitnya, `face` arah jalannya.
+    pub const TRACE: u8 = 1;
+}
+
+/// Keadaan unit yang terlihat, satu bit masing-masing.
+pub mod unit_state {
+    /// Tidak bisa berbuat apa-apa: mendarat atau lumpuh.
+    pub const DOWN: u8 = 1;
+}
+
+/// Keadaan bangunan yang terlihat, satu bit masing-masing.
+pub mod building_state {
+    /// Berhenti bekerja: disabotase, atau pusat data tanpa Energi.
+    pub const OFF: u8 = 1;
+}
+
+/// Tanda di peta yang bukan unit atau bangunan.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MarkView {
+    pub x: i32,
+    pub y: i32,
+    /// Salah satu isi [`mark`].
+    pub what: u8,
+    pub kind: u8,
+    pub owner: u8,
+    /// Petak.
+    pub radius: u8,
+    pub face: [i8; 2],
+    /// Sisa waktunya, atau kemajuannya, dari 255.
+    pub part: u8,
+}
+
 /// Satu unit di snapshot.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct UnitView {
@@ -97,6 +133,8 @@ pub struct UnitView {
     pub rank: u8,
     /// Kemajuan ayunan serangan, 0 sampai 255.
     pub phase: u8,
+    /// Gabungan bit [`unit_state`], paling banyak empat.
+    pub state: u8,
 }
 
 /// Satu bangunan di snapshot.
@@ -121,6 +159,8 @@ pub struct BuildingView {
     pub heirlooms: u8,
     /// Memakai bentuk umum, walaupun bangsa pendirinya punya bentuk khas.
     pub plain: bool,
+    /// Gabungan bit [`building_state`].
+    pub state: u8,
 }
 
 /// Menulis snapshot ke buffer yang dipakai ulang. Semua kata 4 byte little-endian.
@@ -133,7 +173,7 @@ impl<'a> SnapshotWriter<'a> {
     pub fn begin(out: &'a mut Vec<u8>, header: SnapshotHeader) -> Self {
         out.clear();
         out.resize(HEADER_WORDS * 4, 0);
-        Self { out, header: SnapshotHeader { units: 0, buildings: 0, events: 0, fog: 0, ..header } }
+        Self { out, header: SnapshotHeader { units: 0, buildings: 0, events: 0, fog: 0, marks: 0, ..header } }
     }
 
     fn words(&mut self, words: impl IntoIterator<Item = [u8; 4]>) {
@@ -148,7 +188,7 @@ impl<'a> SnapshotWriter<'a> {
             unit.x.to_le_bytes(),
             unit.y.to_le_bytes(),
             [unit.kind, unit.owner, face_x, face_y],
-            [unit.clip, unit.hp, unit.rank, unit.phase],
+            [unit.clip, unit.hp, unit.rank | unit.state << 4, unit.phase],
         ]);
         self.header.units += 1;
     }
@@ -159,11 +199,24 @@ impl<'a> SnapshotWriter<'a> {
             building.id.to_le_bytes(),
             [building.x, building.y, building.kind, building.owner],
             [building.built, building.hp, building.capture, building.age],
-            [building.founder, building.heirlooms, building.plain.into(), 0],
+            [building.founder, building.heirlooms, building.plain.into(), building.state],
         ]);
         self.header.buildings += 1;
     }
 
+    /// Semua tanda, sesudah kejadian.
+    pub fn mark(&mut self, mark: &MarkView) {
+        let [face_x, face_y] = mark.face.map(i8::cast_unsigned);
+        self.words([
+            mark.x.to_le_bytes(),
+            mark.y.to_le_bytes(),
+            [mark.what, mark.kind, mark.owner, mark.radius],
+            [face_x, face_y, mark.part, 0],
+        ]);
+        self.header.marks += 1;
+    }
+
+    /// Semua kejadian, sesudah bangunan.
     pub fn event(&mut self, words: [u32; EVENT_WORDS]) {
         self.words(words.map(u32::to_le_bytes));
         self.header.events += 1;
@@ -187,6 +240,7 @@ impl<'a> SnapshotWriter<'a> {
             header.events,
             header.fog,
             header.winner,
+            header.marks,
         ];
         for (index, word) in words.into_iter().enumerate() {
             self.out[index * 4..][..4].copy_from_slice(&word.to_le_bytes());
@@ -202,6 +256,7 @@ pub struct Snapshot {
     pub buildings: Vec<BuildingView>,
     /// Kata pertama berisi jenisnya, lihat [`event`].
     pub events: Vec<[u32; EVENT_WORDS]>,
+    pub marks: Vec<MarkView>,
     /// Kabut terakhir yang diterima. Tidak dikosongkan kalau snapshot tidak membawanya.
     pub fog: Vec<u8>,
 }
@@ -219,11 +274,13 @@ impl Snapshot {
             return Err(SnapshotError::BadVersion(word(1)));
         }
         let (units, buildings, events, fog) = (word(6) as usize, word(7) as usize, word(8) as usize, word(9) as usize);
+        let marks = word(11) as usize;
         let body = |count: usize, size: usize| count.saturating_mul(size * 4);
         let need = (HEADER_WORDS * 4)
             .saturating_add(body(units, UNIT_WORDS))
             .saturating_add(body(buildings, BUILDING_WORDS))
             .saturating_add(body(events, EVENT_WORDS))
+            .saturating_add(body(marks, MARK_WORDS))
             .saturating_add(fog);
         if bytes.len() < need {
             return Err(truncated(need));
@@ -237,6 +294,7 @@ impl Snapshot {
             events: word(8),
             fog: word(9),
             winner: word(10),
+            marks: word(11),
         };
         let (unit_words, rest) = words[HEADER_WORDS..].split_at(units * UNIT_WORDS);
         let (building_words, rest) = rest.split_at(buildings * BUILDING_WORDS);
@@ -250,7 +308,8 @@ impl Snapshot {
             face: [look[2].cast_signed(), look[3].cast_signed()],
             clip: state[0],
             hp: state[1],
-            rank: state[2],
+            rank: state[2] & 15,
+            state: state[2] >> 4,
             phase: state[3],
         }));
         self.buildings.clear();
@@ -268,12 +327,25 @@ impl Snapshot {
                 founder: roots[0],
                 heirlooms: roots[1],
                 plain: roots[2] != 0,
+                state: roots[3],
             },
         ));
+        let (event_words, rest) = rest.split_at(events * EVENT_WORDS);
         self.events.clear();
-        self.events.extend(
-            rest[..events * EVENT_WORDS].as_chunks::<EVENT_WORDS>().0.iter().map(|words| words.map(u32::from_le_bytes)),
-        );
+        self.events.extend(event_words.as_chunks::<EVENT_WORDS>().0.iter().map(|words| words.map(u32::from_le_bytes)));
+        self.marks.clear();
+        self.marks.extend(rest[..marks * MARK_WORDS].as_chunks::<MARK_WORDS>().0.iter().map(|[x, y, look, state]| {
+            MarkView {
+                x: i32::from_le_bytes(*x),
+                y: i32::from_le_bytes(*y),
+                what: look[0],
+                kind: look[1],
+                owner: look[2],
+                radius: look[3],
+                face: [state[0].cast_signed(), state[1].cast_signed()],
+                part: state[2],
+            }
+        }));
         if fog > 0 {
             self.fog.clear();
             self.fog.extend_from_slice(&bytes[need - fog..need]);

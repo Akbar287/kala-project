@@ -20,27 +20,27 @@ pub use art::{
 };
 pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{
-    Ability, AgeDef, Airdrop, AttritionRules, Beside, Boon, BotLevel, BuildingAttack, BuildingDef, BuildingKind,
-    Category, CityBoost, Cluster, Code, Cost, Cover, Crowd, DataError, Deposit, DepositDef, Edge, Effect, FieldBoost,
-    Find, Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules,
-    HireRules, Hold, Item, Kin, KitDef, Knack, LakeRules, LandUse, LandmarkDef, LandmarkRules, LateStart, Level,
-    Lineup, MAX_POWERS, MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard,
-    NationDef, NativeBuilding, NativeRules, NativeUnit, Neutral, Order, PactRules, PolicyRules, REFERENCE_YEAR,
-    RailRules, Region, Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite, ScoreRules, Sort,
-    Source, Spring, Stat, Status, Style, TechDef, Terrain, TerrainDef, TownRules, TradeRules, Travel, Tune, UnitClass,
-    UnitDef, UnitStats, What, When, Who,
+    Ability, AgeDef, AiRules, Airdrop, AttritionRules, Beside, Boon, BotLevel, BuildingAttack, BuildingDef,
+    BuildingKind, Category, CenterRules, CityBoost, Cluster, Code, Cost, Cover, Crowd, DataError, Deposit, DepositDef,
+    Edge, Effect, FieldBoost, Find, Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing, HeirloomDef,
+    HeirloomKind, HeroDef, HeroRules, HireRules, Hold, Item, Kin, KitDef, Knack, LakeRules, LandUse, LandmarkDef,
+    LandmarkRules, LateStart, Level, Lineup, MAX_POWERS, MAX_PROGRAMS, MapKind, MapSize, MarketRules, Matrix, Menu,
+    MilitiaRules, Missile, Multipliers, NationCard, NationDef, NativeBuilding, NativeRules, NativeUnit, Neutral, Order,
+    PactRules, PolicyRules, ProgramDef, REFERENCE_YEAR, RailRules, Region, Relief, Resource, Role, RoleDef, Route,
+    RuleId, Rules, SEATS, Satellite, ScoreRules, Skill, Sort, Source, Spring, Stat, Status, Style, SwarmRules, TechDef,
+    Terrain, TerrainDef, TownRules, TradeRules, Travel, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
 };
 pub use json::{JsonError, to_json};
 pub use library::{LibraryItem, NationPage};
 pub use messages::{
-    Alert, Amount, Button, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine,
-    SaveTo, Selection, Setup, SiteRefusal, ToWorker,
+    Alert, Amount, Button, Console, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult,
+    ResourceLine, SaveTo, Selection, Setup, SiteRefusal, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};
 pub use save::{SAVE_VERSION, SaveError, SaveInfo, fingerprint, read_save, write_save};
 pub use snapshot::{
-    BuildingView, Clip, FOG_LEVEL, FOG_ROAD, NEUTRAL, Snapshot, SnapshotError, SnapshotHeader, SnapshotWriter,
-    UnitView, event,
+    BuildingView, Clip, FOG_LEVEL, FOG_ROAD, MarkView, NEUTRAL, Snapshot, SnapshotError, SnapshotHeader,
+    SnapshotWriter, UnitView, building_state, event, mark, unit_state,
 };
 
 #[cfg(feature = "tooling")]

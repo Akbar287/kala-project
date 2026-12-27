@@ -735,6 +735,27 @@
         (form: Box, at: (-0.16, 0.42, 0.06), size: (0.34, 0.05, 0.24), paint: "graphite", bone: "prop.R"),
         (form: Box, at: (-0.16, 0.47, 0.06), size: (0.28, 0.02, 0.18), paint: "glow", bone: "prop.R"),
     ]),
+    // Tim Siber: tudung kepala, laptop, dan antena lipat di punggung
+    (id: "head-hoodie", shapes: [
+        (form: Box, at: (0.0, 0.93, 0.02), size: (0.2, 0.2, 0.2), paint: "skin", bone: "head"),
+        (form: Box, at: (-0.05, 1.0, 0.122), size: (0.035, 0.035, 0.01), paint: "eye", bone: "head", mirror: true, fine: true),
+        (form: Box, at: (0.0, 0.92, -0.05), size: (0.29, 0.3, 0.22), taper: 0.86, paint: "team-dark", bone: "head"),
+        (form: Box, at: (0.0, 1.13, 0.03), size: (0.28, 0.08, 0.26), taper: 0.8, paint: "team-dark", bone: "head"),
+        (form: Box, at: (0.0, 1.005, 0.13), size: (0.2, 0.06, 0.03), paint: "glow", bone: "head"),
+        (form: Box, at: (0.0, 0.86, -0.02), size: (0.32, 0.07, 0.28), paint: "team", bone: "head"),
+    ]),
+    (id: "right-laptop", shapes: [
+        (form: Box, at: (-0.12, 0.42, 0.08), size: (0.4, 0.04, 0.28), paint: "graphite", bone: "prop.R"),
+        (form: Box, at: (-0.12, 0.45, 0.22), size: (0.4, 0.28, 0.03), turn: (18.0, 0.0, 0.0), paint: "graphite", bone: "prop.R"),
+        (form: Box, at: (-0.12, 0.48, 0.2), size: (0.34, 0.2, 0.02), turn: (18.0, 0.0, 0.0), paint: "glow", bone: "prop.R"),
+    ]),
+    (id: "back-antenna", shapes: [
+        (form: Box, at: (0.0, 0.58, -0.21), size: (0.3, 0.32, 0.17), paint: "steel-dark", bone: "chest"),
+        (form: Box, at: (0.0, 0.64, -0.3), size: (0.2, 0.05, 0.02), paint: "glow", bone: "chest"),
+        (form: Round, at: (-0.1, 0.88, -0.22), size: (0.035, 0.62, 0.035), sides: 4, paint: "steel-light", bone: "chest"),
+        (form: Round, at: (0.1, 0.9, -0.24), size: (0.09, 0.14, 0.09), taper: 3.0, turn: (-30.0, 0.0, 0.0), sides: 7, paint: "team", bone: "chest"),
+        (form: Ball, at: (-0.1, 1.47, -0.22), size: (0.09, 0.09, 0.09), sides: 5, paint: "glow", bone: "chest"),
+    ]),
     (id: "left-kite", shapes: [
         (form: Box, at: (0.17, 0.38, 0.0), size: (0.4, 0.06, 0.5), paint: "team", bone: "prop.L"),
         (form: Round, at: (0.17, 0.25, -0.38), size: (0.4, 0.32, 0.06), turn: (-90.0, 0.0, 0.0), taper: 0.0, sides: 4, paint: "team", bone: "prop.L"),

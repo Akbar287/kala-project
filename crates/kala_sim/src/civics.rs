@@ -139,7 +139,8 @@ impl World {
     #[must_use]
     pub fn research_cost(&self, player: u8, tech: u8) -> Cost {
         let def = &self.tables.data.techs[usize::from(tech)];
-        self.bargain(player, &Order::Tech(def), def.cost, self.scholarly(player, def.cost), 0)
+        let cost = self.bargain(player, &Order::Tech(def), def.cost, self.scholarly(player, def.cost), 0);
+        cost.scaled(i64::from(100 - self.borrowed_wisdom(player, tech)), 100)
     }
 
     /// Potongan kebijakan Ilmu, juga untuk riset zaman (`ZMN-1`).

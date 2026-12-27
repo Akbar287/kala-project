@@ -1,10 +1,23 @@
 use kala_data::{
-    BuildingView, Checkpoint, Command, EntityId, Replay, Scenario, Snapshot, SnapshotError, SnapshotHeader,
-    SnapshotWriter, UnitView, event,
+    BuildingView, Checkpoint, Command, EntityId, MarkView, Replay, Scenario, Snapshot, SnapshotError, SnapshotHeader,
+    SnapshotWriter, UnitView, building_state, event, mark, unit_state,
 };
 
-const UNIT: UnitView =
-    UnitView { id: 9, x: 1024, y: -3, kind: 4, owner: 3, face: [127, -127], clip: 2, hp: 200, rank: 1, phase: 77 };
+const UNIT: UnitView = UnitView {
+    id: 9,
+    x: 1024,
+    y: -3,
+    kind: 4,
+    owner: 3,
+    face: [127, -127],
+    clip: 2,
+    hp: 200,
+    rank: 3,
+    phase: 77,
+    state: unit_state::DOWN,
+};
+const MARK: MarkView =
+    MarkView { x: -5, y: 2048, what: mark::TRACE, kind: 8, owner: 2, radius: 6, face: [-127, 3], part: 99 };
 const BUILDING: BuildingView = BuildingView {
     id: 1 << 19,
     x: 7,
@@ -18,6 +31,7 @@ const BUILDING: BuildingView = BuildingView {
     founder: 6,
     heirlooms: 5,
     plain: true,
+    state: building_state::OFF,
 };
 
 fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
@@ -28,6 +42,7 @@ fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
     writer.unit(&UnitView { id: 5, ..UNIT });
     writer.building(&BUILDING);
     writer.event([event::SHOT.into(), 1, 2, 3, 4]);
+    writer.mark(&MARK);
     writer.finish(fog.iter().copied());
     out
 }
@@ -35,8 +50,8 @@ fn sample_snapshot(fog: &[u8]) -> Vec<u8> {
 #[test]
 fn tek_3_snapshot_layout_has_fixed_width() {
     let bytes = sample_snapshot(&[1, 2, 3, 4]);
-    // Kepala 11 kata, unit 5, bangunan 4, kejadian 5, lalu kabut. Sama di mesin 32 dan 64 bit.
-    assert_eq!(bytes.len(), (11 + 2 * 5 + 4 + 5) * 4 + 4);
+    // Kepala 12 kata, unit 5, bangunan 4, kejadian 5, tanda 4, lalu kabut. Sama di mesin 32 dan 64 bit.
+    assert_eq!(bytes.len(), (12 + 2 * 5 + 4 + 5 + 4) * 4 + 4);
     assert_eq!(&bytes[..4], b"KALA");
     assert_eq!(&bytes[8..12], &7u32.to_le_bytes());
 }
@@ -49,6 +64,7 @@ fn tek_3_snapshot_round_trip() {
     assert_eq!(snapshot.units, [UNIT, UnitView { id: 5, ..UNIT }]);
     assert_eq!(snapshot.buildings, [BUILDING]);
     assert_eq!(snapshot.events, [[1, 1, 2, 3, 4]]);
+    assert_eq!(snapshot.marks, [MARK]);
     // Kabut dikirim bergiliran, jadi yang lama dipakai sampai ada yang baru.
     snapshot.read(&sample_snapshot(&[])).unwrap();
     assert_eq!(snapshot.fog, [1, 2, 0, 1]);

@@ -19,7 +19,9 @@ impl World {
         let common = &self.tables.data.rules.nomads.kinds;
         let rules = self.tables.powers_of(self.players[usize::from(player)].nation).iter();
         let rules = rules.filter(|power| matches!(power.boon.effect, Effect::Rule(RuleId::MovableCity)));
-        rules.flat_map(move |power| if let When::Near(kinds, _) = &power.boon.when { kinds } else { common }).copied()
+        let own = rules.flat_map(move |power| if let When::Near(kinds, _) = &power.boon.when { kinds } else { common });
+        // Pusat data ikut pindah selama programnya menyala (`ZAI-2`).
+        own.copied().chain(self.has_convoy(player).then_some(BuildingKind::DataCenter))
     }
 
     /// Bangunan ini bisa dibongkar oleh pemiliknya: jenisnya cocok, dan ia sendiri yang mendirikannya.

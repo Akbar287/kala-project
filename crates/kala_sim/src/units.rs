@@ -227,6 +227,9 @@ columns! {
     rare {
         /// Tick terakhir berjalan, hanya dicatat untuk unit yang sifatnya butuh diam.
         moved: u32 = 0,
+        /// Tick kelahiran kawanan drone, dan apakah ia mendarat karena komputasinya kurang (`ZAI-3`).
+        born: u32 = 0,
+        grounded: bool = false,
     }
 }
 

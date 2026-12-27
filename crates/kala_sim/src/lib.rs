@@ -3,6 +3,7 @@
 //! Dua perangkat dengan seed dan perintah yang sama harus sampai pada keadaan yang sama persis.
 //! Karena itu crate ini hanya memakai bilangan bulat dan urutan iterasi yang tetap (§12.3).
 
+mod ai;
 mod air;
 mod avoid;
 mod boons;

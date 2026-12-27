@@ -151,5 +151,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "ita_bengkel_renaisans", compute: 20, skill: Some(Workshop(every: 3)))),
     shared_heritage: None,
 )

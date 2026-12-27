@@ -85,4 +85,5 @@
     (id: "trade-ship", rig: "boat", parts: ["hull-trader", "wake-small"]),
     (id: "cargo-truck", rig: "vehicle", parts: ["chassis-cargo"]),
     (id: "freighter", rig: "ship", parts: ["hull-freighter", "wake-medium"]),
+    (id: "cyber-team", rig: "human", parts: ["legs-grey", "body-vest", "head-hoodie", "right-laptop", "back-antenna"]),
 ]

@@ -107,7 +107,11 @@ impl World {
                 continue;
             }
             if let Some((resource, amount)) = self.harvest(row, &boosters) {
-                raw[usize::from(self.buildings.owner[row])][resource as usize] += amount;
+                let raw = &mut raw[usize::from(self.buildings.owner[row])];
+                raw[resource as usize] += amount;
+                if let Some((resource, amount)) = self.byproduct(row, amount) {
+                    raw[resource as usize] += amount;
+                }
             }
         }
         self.run_fishing(&mut raw);
@@ -505,6 +509,19 @@ impl World {
     /// Hasil penukaran setelah potongan, dan harga kedua barang sesudahnya. Harganya bergeser tiap 100
     /// unit, jadi satu penukaran besar tidak lebih murah daripada banyak penukaran kecil.
     fn exchange(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> (i32, (i32, i32)) {
+        let prices = self.players[usize::from(player)].prices;
+        self.exchange_at(player, sell, buy, amount, prices)
+    }
+
+    /// Penukaran seandainya harga di Pasar sebesar ini.
+    fn exchange_at(
+        &self,
+        player: u8,
+        sell: Resource,
+        buy: Resource,
+        amount: u16,
+        prices: [i32; Resource::COUNT],
+    ) -> (i32, (i32, i32)) {
         let rules = &self.tables.data.rules.market;
         let (low, high) = (rules.min_price * 100, rules.max_price * 100);
         let better = self.player_total(player, |effect| match effect {
@@ -513,8 +530,7 @@ impl World {
             _ => 0,
         });
         let kept = i64::from((100 - self.market_fee(player)) * (100 + better));
-        let state = &self.players[usize::from(player)];
-        let (mut selling, mut buying) = (state.prices[sell as usize], state.prices[buy as usize]);
+        let (mut selling, mut buying) = (prices[sell as usize], prices[buy as usize]);
         let (mut left, mut bought) = (i32::from(amount), 0);
         while left > 0 {
             let part = left.min(100);
@@ -542,6 +558,14 @@ impl World {
     #[must_use]
     pub fn quote(&self, player: u8, sell: Resource, buy: Resource, amount: u16) -> i32 {
         self.exchange(player, sell, buy, amount).0
+    }
+
+    /// Jumlah yang didapat kalau penukarannya ditunda sekian detik dan tidak ada penukaran lain (`ZAI-2`).
+    pub(crate) fn quote_later(&self, player: u8, sell: Resource, buy: Resource, amount: u16, seconds: i32) -> i32 {
+        let recover = self.tables.data.rules.market.recover_per_minute * 100 * seconds / 60;
+        let settle = |price: i32| price + (BASE_PRICE - price).clamp(-recover, recover);
+        let prices = self.players[usize::from(player)].prices.map(settle);
+        self.exchange_at(player, sell, buy, amount, prices).0
     }
 
     /// Penyerang menjarah stok yang terkait dengan bangunan ekonomi (`EKO-14`).

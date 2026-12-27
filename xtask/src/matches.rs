@@ -208,14 +208,15 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
             for player in 0..count {
                 let me = world.player(player);
                 trace += &format!(
-                    "== menit {} p{player}: zaman {} pekerja {} (menganggur {}) populasi {:?} stok {:?} masuk {:?}\n",
+                    "== menit {} p{player}: zaman {} pekerja {} (menganggur {}) populasi {:?} stok {:?} masuk {:?} komputasi {:?}\n",
                     world.tick() / MINUTE,
                     me.age(),
                     me.workers(),
                     world.idle_workers(player).len(),
                     me.population(),
                     me.stock(),
-                    me.income()
+                    me.income(),
+                    me.compute()
                 );
                 let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
                 for id in world.ids().into_iter().filter(|id| world.owner(*id) == Some(player)) {

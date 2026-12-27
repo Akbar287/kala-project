@@ -141,5 +141,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "egy_prakiraan_nil", compute: 20, effects: [Gather(resource: Food, building: Some(Farm), percent: 10)], skill: Some(Forecast(seconds: 60)))),
     shared_heritage: None,
 )

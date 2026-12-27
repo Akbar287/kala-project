@@ -566,6 +566,71 @@
         (form: Box, at: (0.52, 0.42, 0.08), size: (0.05, 0.3, 0.03), turn: (0.0, 0.0, -30.0), paint: "leaf-dark"),
         (form: Ball, at: (0.6, 0.38, 0.08), size: (0.2, 0.1, 0.06), sides: 6, paint: "leaf"),
     ]),
+    // Zaman AI
+    (id: "compute", shapes: [
+        (form: Box, at: (0.0, 0.0, 0.0), size: (1.0, 0.12, 0.42), paint: "graphite"),
+        (form: Box, at: (-0.33, 0.12, 0.0), size: (0.24, 0.34, 0.24), paint: "glow"),
+        (form: Box, at: (0.0, 0.12, 0.0), size: (0.24, 0.6, 0.24), paint: "glow"),
+        (form: Box, at: (0.33, 0.12, 0.0), size: (0.24, 0.86, 0.24), paint: "glow"),
+    ]),
+    (id: "menu-digital", shapes: [
+        (form: Box, at: (0.0, 0.0, 0.0), size: (0.95, 0.26, 0.6), paint: "graphite", repeat: (3, (0.0, 0.31, 0.0))),
+        (form: Box, at: (-0.2, 0.09, 0.31), size: (0.4, 0.08, 0.03), paint: "glow", repeat: (3, (0.0, 0.31, 0.0))),
+        (form: Box, at: (0.32, 0.09, 0.31), size: (0.1, 0.08, 0.03), paint: "gold", repeat: (3, (0.0, 0.31, 0.0))),
+    ]),
+    (id: "program-logistics", shapes: [
+        (form: Box, at: (-0.3, 0.0, 0.0), size: (0.42, 0.42, 0.42), paint: "wood-light"),
+        (form: Box, at: (0.26, 0.0, 0.0), size: (0.42, 0.42, 0.42), paint: "wood-light"),
+        (form: Box, at: (-0.02, 0.43, 0.0), size: (0.42, 0.42, 0.42), paint: "wood"),
+        (form: Box, at: (-0.02, 0.6, 0.22), size: (0.26, 0.08, 0.03), paint: "glow"),
+        (form: Box, at: (-0.3, 0.17, 0.22), size: (0.26, 0.08, 0.03), paint: "glow"),
+        (form: Box, at: (0.26, 0.17, 0.22), size: (0.26, 0.08, 0.03), paint: "glow"),
+    ]),
+    (id: "program-foresight", shapes: [
+        (form: Ball, at: (0.0, 0.0, 0.0), size: (1.1, 0.66, 0.3), sides: 12, paint: "white"),
+        (form: Round, at: (0.0, 0.33, 0.12), size: (0.52, 0.12, 0.52), turn: (90.0, 0.0, 0.0), sides: 12, paint: "team"),
+        (form: Round, at: (0.0, 0.33, 0.2), size: (0.26, 0.12, 0.26), turn: (90.0, 0.0, 0.0), sides: 10, paint: "graphite"),
+        (form: Box, at: (-0.36, 0.72, 0.0), size: (0.08, 0.22, 0.08), turn: (0.0, 0.0, 28.0), paint: "glow"),
+        (form: Box, at: (0.0, 0.8, 0.0), size: (0.08, 0.22, 0.08), paint: "glow"),
+        (form: Box, at: (0.36, 0.72, 0.0), size: (0.08, 0.22, 0.08), turn: (0.0, 0.0, -28.0), paint: "glow"),
+    ]),
+    (id: "program-auto-research", shapes: [
+        (form: Round, at: (0.0, 0.0, 0.0), size: (0.74, 0.46, 0.74), taper: 0.42, sides: 9, paint: "glass"),
+        (form: Round, at: (0.0, 0.44, 0.0), size: (0.24, 0.34, 0.24), sides: 8, paint: "glass"),
+        (form: Round, at: (0.0, 0.76, 0.0), size: (0.32, 0.08, 0.32), sides: 8, paint: "panel"),
+        (form: Round, at: (0.0, 0.02, 0.0), size: (0.66, 0.2, 0.66), taper: 0.76, sides: 9, paint: "leaf-light"),
+        (form: Ball, at: (0.12, 0.92, 0.0), size: (0.16, 0.16, 0.16), sides: 6, paint: "glow"),
+        (form: Ball, at: (-0.12, 1.06, 0.0), size: (0.11, 0.11, 0.11), sides: 6, paint: "glow"),
+    ]),
+    (id: "program-cyber-shield", shapes: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (0.84, 0.56, 0.16), paint: "team"),
+        (form: Round, at: (0.0, 0.36, 0.0), size: (0.92, 0.46, 0.17), turn: (180.0, 0.0, 0.0), taper: 0.0, sides: 4, paint: "team"),
+        (form: Box, at: (0.0, 0.38, 0.1), size: (0.34, 0.28, 0.06), paint: "glow"),
+        (form: Box, at: (0.0, 0.66, 0.1), size: (0.22, 0.14, 0.05), paint: "white"),
+        (form: Box, at: (0.0, 0.46, 0.14), size: (0.08, 0.12, 0.04), paint: "graphite"),
+    ]),
+    (id: "program-cyber-strike", shapes: [
+        (form: Box, at: (0.08, 0.44, 0.0), size: (0.3, 0.6, 0.12), turn: (0.0, 0.0, -24.0), paint: "glow"),
+        (form: Box, at: (0.0, 0.34, 0.02), size: (0.56, 0.16, 0.13), paint: "glow"),
+        (form: Box, at: (-0.1, -0.12, 0.0), size: (0.22, 0.56, 0.12), turn: (0.0, 0.0, -24.0), taper: 1.6, paint: "glow"),
+        (form: Round, at: (0.0, 0.4, -0.16), size: (1.1, 0.08, 1.1), turn: (90.0, 0.0, 0.0), sides: 14, paint: "graphite"),
+    ]),
+    (id: "program-swarm-command", shapes: [
+        (form: Box, at: (0.0, 0.62, 0.0), size: (0.34, 0.14, 0.3), paint: "team"),
+        (form: Round, at: (-0.24, 0.74, 0.0), size: (0.3, 0.04, 0.3), sides: 8, paint: "steel-light", mirror: true),
+        (form: Box, at: (-0.36, 0.2, 0.1), size: (0.34, 0.14, 0.3), paint: "team", mirror: true),
+        (form: Round, at: (-0.58, 0.32, 0.1), size: (0.28, 0.04, 0.28), sides: 8, paint: "steel-light", mirror: true),
+        (form: Round, at: (-0.14, 0.32, 0.1), size: (0.26, 0.04, 0.26), sides: 8, paint: "steel-light", mirror: true),
+        (form: Ball, at: (0.0, 0.62, 0.18), size: (0.1, 0.1, 0.06), sides: 6, paint: "glow"),
+    ]),
+    // Program khas satu bangsa
+    (id: "program-native", shapes: [
+        (form: Round, at: (0.0, 0.1, 0.0), size: (0.86, 0.12, 0.86), turn: (90.0, 0.0, 0.0), sides: 6, paint: "gold"),
+        (form: Round, at: (0.0, 0.1, 0.08), size: (0.66, 0.1, 0.66), turn: (90.0, 0.0, 0.0), sides: 6, paint: "team"),
+        (form: Box, at: (0.0, -0.04, 0.16), size: (0.28, 0.28, 0.08), paint: "glow"),
+        (form: Box, at: (0.0, 0.36, 0.14), size: (0.06, 0.24, 0.05), paint: "gold"),
+        (form: Box, at: (-0.27, 0.07, 0.14), size: (0.2, 0.06, 0.05), paint: "gold", mirror: true),
+    ]),
     // Catatan dan kaca pembesar
     (id: "ability-spy", shapes: [
         (form: Box, at: (0.0, 0.1, -0.1), size: (0.95, 0.72, 0.12), paint: "paper"),

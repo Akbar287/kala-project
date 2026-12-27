@@ -1,5 +1,6 @@
 //! Keadaan tiap pemain.
 
+use crate::ai::Future;
 use crate::hash::Hasher;
 use crate::heroes::Fallen;
 use crate::tables::{Fighter, POWERS, Perks, Tables};
@@ -51,6 +52,8 @@ pub struct Player {
     pub(crate) lore: i16,
     /// Tokoh yang menunggu kembali.
     pub(crate) fallen: Vec<Fallen>,
+    /// Komputasi dan program (§6).
+    pub(crate) future: Future,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
     pub(crate) fighters: Vec<Fighter>,
     pub(crate) workers: i32,
@@ -84,6 +87,7 @@ impl Player {
             sway_up: 0,
             lore: 0,
             fallen: Vec::new(),
+            future: Future::default(),
             fighters: tables.fighters(Perks::default()),
             workers: 0,
             population: 0,
@@ -153,7 +157,15 @@ impl Player {
             age: self.age,
             gains: self.gains,
             landmark: self.landmark,
+            programs: self.future.active,
+            growth: self.future.growth,
         }
+    }
+
+    /// Komputasi yang terpakai dan yang tersedia (`ZAI-1`).
+    #[must_use]
+    pub const fn compute(&self) -> [i32; 2] {
+        [self.future.used, self.future.compute]
     }
 
     #[must_use]
@@ -203,5 +215,6 @@ impl Player {
             hasher.word(i32::from(self.sway_up).cast_unsigned());
             self.gains.iter().for_each(|gain| hasher.word((*gain).into()));
         }
+        self.future.hash_into(hasher);
     }
 }

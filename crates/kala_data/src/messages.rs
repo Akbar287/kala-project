@@ -64,6 +64,8 @@ pub enum SiteRefusal {
     Outside,
     Foreign,
     CityLimit,
+    /// Sudah sebanyak yang dibolehkan.
+    Limit,
     CityClose,
     Deposit,
     Beside,
@@ -84,6 +86,7 @@ impl SiteRefusal {
             Self::Outside => "site-outside",
             Self::Foreign => "site-foreign",
             Self::CityLimit => "reason-city-limit",
+            Self::Limit => "reason-limit",
             Self::CityClose => "site-city-close",
             Self::Deposit => "site-deposit",
             Self::Beside => "site-beside",
@@ -284,6 +287,8 @@ pub struct Button {
     pub build: Option<[u8; 2]>,
     /// Membuka halaman lain.
     pub open: Option<u8>,
+    /// Yang akan didapat dari penukaran ini kalau ditunggu sebentar (`ZAI-2`).
+    pub later: Option<i32>,
 }
 
 /// Satu pekerjaan di antrean bangunan.
@@ -336,6 +341,10 @@ pub struct Selection {
     pub hirable: Option<i32>,
     /// Pemain yang mengumpulkan barang langka ini (`EKO-11`).
     pub holder: Option<u8>,
+    /// Pusat data ini mati karena Energinya kurang (`ZAI-1`).
+    pub dark: bool,
+    /// Unit terpilih yang mendarat karena komputasinya kurang (`ZAI-3`).
+    pub down: i32,
     /// Sisa detik bangunan ini lumpuh (`BGS-6`).
     pub halted: Option<i32>,
     /// Sisa detik isi bangunan lawan ini terbaca (`BGS-6`).
@@ -361,6 +370,22 @@ pub struct PlayerLine {
     pub ending: Option<i32>,
     /// Yang bisa dilakukan terhadapnya: perjanjian dan upeti.
     pub deals: Vec<Button>,
+}
+
+/// Panel Zaman AI (§6): komputasi, program, dan semua yang dipilih pemain di sana.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Console {
+    /// Komputasi yang terpakai dan yang tersedia (`ZAI-1`).
+    pub compute: [i32; 2],
+    /// Energi yang dipakai semua pusat data per menit.
+    pub energy: i32,
+    /// Pusat data yang mati karena Energinya kurang.
+    pub dark: i32,
+    /// Kawanan drone dan batasnya (`ZAI-3`).
+    pub swarms: [i32; 2],
+    /// Program AI. Kosong sebelum terbuka.
+    pub programs: Vec<Button>,
 }
 
 /// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.
@@ -390,6 +415,8 @@ pub struct Panel {
     pub won: bool,
     /// Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
     pub time_left: Option<i32>,
+    /// Isi panel Zaman AI, sejak zaman pusat data.
+    pub console: Option<Console>,
 }
 
 /// Isi file TypeScript yang memuat semua pesan.
@@ -416,6 +443,7 @@ pub fn typescript() -> String {
         Group::decl(&cfg),
         Selection::decl(&cfg),
         PlayerLine::decl(&cfg),
+        Console::decl(&cfg),
         Panel::decl(&cfg),
         ToWorker::decl(&cfg),
         FromWorker::decl(&cfg),

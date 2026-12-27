@@ -66,12 +66,18 @@ impl World {
     /// Unit yang bekerja tanpa diperintah, sekali per detik. Bangunan yang rusak didahulukan, lalu tempat
     /// kerja terdekat yang masih kosong.
     pub(crate) fn run_errands(&mut self) {
-        if !self.is_national() {
+        // Program Logistik membuat semua pekerja pemiliknya mencari kerja sendiri (`ZAI-2`).
+        let assigned: Vec<bool> =
+            (0..=self.player_count()).map(|p| p < self.player_count() && self.assigns_work(p)).collect();
+        if !self.is_national() && !assigned.contains(&true) {
             return;
         }
         for row in 0..self.units.len() {
-            let knack = self.knack_of(row);
-            if !knack.eager || !self.units.is_out(row) || !self.unit_queues[row].is_empty() {
+            if !self.units.alive[row] {
+                continue;
+            }
+            let helper = self.is_worker(row) && assigned[usize::from(self.units.owner[row])];
+            if !(self.knack_of(row).eager || helper) || !self.units.is_out(row) || !self.unit_queues[row].is_empty() {
                 continue;
             }
             let idle = self.units.task[row] == Task::Idle;

@@ -7,8 +7,8 @@ use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
-    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, Resource, Role, Source, Style, TICKS_PER_SECOND,
-    TILE, Travel, UnitClass, When,
+    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, ProgramDef, Resource, Role, Source, Style,
+    TICKS_PER_SECOND, TILE, Travel, UnitClass, When,
 };
 
 #[derive(Clone, Copy)]
@@ -150,7 +150,7 @@ impl World {
     }
 }
 
-impl View<'_> {
+impl<'a> View<'a> {
     #[must_use]
     pub const fn player(&self) -> u8 {
         self.player
@@ -359,6 +359,36 @@ impl View<'_> {
 
     #[must_use]
     pub fn trainable(&self, building: BuildingKind) -> Vec<u8> {
+        let mut kinds = self.offered(building);
+        kinds.retain(|kind| self.world.swarm_refusal(self.player, *kind).is_none());
+        kinds
+    }
+
+    /// Semua program AI yang dikenal, dan apakah sedang menyala atau dinyalakan (`ZAI-2`). Kosong sebelum
+    /// zamannya.
+    pub fn programs(&self) -> impl Iterator<Item = (u8, &'a ProgramDef, bool)> + use<'a> {
+        let (world, player) = (self.world, self.player);
+        let state = world.player(player);
+        let open = world.has_ai(player);
+        world.tables.programs(state.nation).filter(move |_| open).map(|(index, def)| {
+            let on = state.future.programs.iter().any(|running| usize::from(running.program) == index);
+            (index as u8, def, on)
+        })
+    }
+
+    /// Program ini bisa dinyalakan sekarang.
+    #[must_use]
+    pub fn may_run(&self, def: &ProgramDef) -> bool {
+        self.world.program_refusal(self.player, def).is_none() && self.me().can_pay(&def.price)
+    }
+
+    /// Bangunan jenis ini masih boleh ditambah (`ZAI-1`, `ZAI-6`).
+    #[must_use]
+    pub fn has_room_for(&self, kind: BuildingKind) -> bool {
+        !self.world.has_enough(self.player, kind)
+    }
+
+    fn offered(&self, building: BuildingKind) -> Vec<u8> {
         self.world.trainable(self.player, building)
     }
 

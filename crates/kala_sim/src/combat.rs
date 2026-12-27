@@ -69,7 +69,7 @@ impl World {
         for row in (self.tick as usize % TARGET_TURNS..self.units.len()).step_by(TARGET_TURNS) {
             // Sebagian penumpang kapal menembak dari geladaknya.
             let aboard = self.units.alive[row] && !self.units.is_out(row) && self.ship_of(row).is_some();
-            if !self.units.is_out(row) && !aboard {
+            if (!self.units.is_out(row) && !aboard) || self.is_down(row) {
                 continue;
             }
             let owner = self.units.owner[row];
@@ -252,7 +252,7 @@ impl World {
             }
             self.units.cooldown[row] = self.units.cooldown[row].saturating_sub(1);
             let target = self.units.target[row];
-            if target == NONE {
+            if target == NONE || self.is_down(row) {
                 continue;
             }
             let Some(shape) = self.shape(target) else {

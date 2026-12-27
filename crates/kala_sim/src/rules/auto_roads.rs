@@ -101,6 +101,9 @@ impl World {
 
     /// Kecepatan unit ini di petaknya, menurut medan dan jalan.
     pub(crate) fn pace(&self, row: usize, travel: Travel) -> i32 {
+        if self.is_down(row) {
+            return 0;
+        }
         let full = self.speed_of(row);
         let here = (self.units.x[row], self.units.y[row]);
         let straight = crate::flow::STRAIGHT;

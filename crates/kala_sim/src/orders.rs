@@ -108,6 +108,7 @@ impl World {
                 let rows = self.own_rows(player, units);
                 self.order_sabotage(player, &rows, target, queued);
             }
+            Command::Program { program, on } => self.order_program(player, program, on),
         }
     }
 

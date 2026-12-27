@@ -57,6 +57,8 @@ pub enum Kin {
     Healer,
     /// Kapal yang mengangkut pasukan.
     Ferry,
+    /// Kawanan drone (`ZAI-3`).
+    Swarm,
 }
 
 /// Unit yang dimaksud sebuah efek: gabungan kelas, golongan, dan unit bernama. Kosong berarti semua.
@@ -196,8 +198,7 @@ pub enum Route {
     Guests,
 }
 
-/// Efek §13.3. Yang belum ada: `Compute`, `EnergyUse`, `CyberResist`, dan `Trust` menunggu Zaman AI di
-/// M4, dan `Storage` menunggu keputusan tentang batas tampungan.
+/// Efek §13.3. Yang belum ada hanya `Storage`, yang menunggu keputusan tentang batas tampungan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Effect {
     /// Hasil kumpul. `building` membatasinya ke satu jenis bangunan: Dermaga berarti ikan, dan
@@ -450,6 +451,29 @@ pub enum Effect {
         islands: bool,
     },
     Rule(RuleId),
+    /// Komputasi pusat data (`ZAI-1`): tambahan tetap, dan persennya.
+    Compute {
+        #[serde(default)]
+        flat: i32,
+        #[serde(default)]
+        percent: i32,
+    },
+    /// Energi yang dipakai bangunan ini selama bekerja.
+    EnergyUse {
+        buildings: Vec<BuildingKind>,
+        percent: i32,
+    },
+    /// Memendekkan waktu lumpuh karena serangan siber.
+    CyberResist {
+        percent: i32,
+    },
+    /// Kepercayaan publik (`ZAI-5`): tambahan sekali saat terbuka, dan tambahan per menit.
+    Trust {
+        #[serde(default)]
+        once: i32,
+        #[serde(default)]
+        per_minute: i32,
+    },
 }
 
 impl Effect {
@@ -536,7 +560,7 @@ impl Effect {
 
     /// Syarat jenis ini dibaca simulasi untuk efek ini. Yang tidak dibaca ditolak, supaya tidak ada
     /// kekuatan yang diam-diam tidak berlaku.
-    fn reads(&self, bearer: Bearer, sort: Sort) -> bool {
+    pub(super) fn reads(&self, bearer: Bearer, sort: Sort) -> bool {
         let strike = matches!(
             self,
             Self::Stat { stat: Stat::Attack, .. }
@@ -666,6 +690,15 @@ impl Effect {
             | Self::InfluenceImmune
             | Self::Reveal { .. }
             | Self::Rule(_) => Ok(()),
+            Self::Compute { flat, percent: value } => {
+                in_range(item, "flat", *flat, 0, 100)?;
+                percent(*value)
+            }
+            Self::EnergyUse { percent: value, .. } | Self::CyberResist { percent: value } => percent(*value),
+            Self::Trust { once, per_minute } => {
+                in_range(item, "once", *once, -100, 100)?;
+                in_range(item, "per_minute", *per_minute, -20, 20)
+            }
         }
     }
 }
@@ -1014,6 +1047,8 @@ pub struct Knack {
     pub sabotage: Option<(i32, i32)>,
     /// Membaca antrean dan pandangan satu bangunan lawan selama sekian detik, lalu menunggu sekian detik.
     pub spies: Option<(i32, i32)>,
+    /// Kawanan yang terbang tanpa memakai komputasi (`ZAI-3`).
+    pub frugal: bool,
     /// Tingkat veteran saat selesai dilatih (`TMP-5`).
     pub rank: u8,
     /// Bisa memperbaiki bangunan seperti pekerja.

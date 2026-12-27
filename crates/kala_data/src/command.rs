@@ -285,6 +285,11 @@ pub enum Command {
         target: EntityId,
         queued: bool,
     },
+    /// Menyalakan atau mematikan satu program AI menurut nomornya (`ZAI-2`).
+    Program {
+        program: u8,
+        on: bool,
+    },
 }
 
 impl Command {

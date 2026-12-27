@@ -140,5 +140,7 @@
             ],
         ),
     ],
+    // Program AI-nya (§6, Lampiran A).
+    program: Some((id: "jpn_kaizen", compute: 20, grows: 15, effects: [Gather(percent: 1), Time(of: Training, percent: -1), Time(of: Buildings([]), percent: -1)])),
     shared_heritage: None,
 )

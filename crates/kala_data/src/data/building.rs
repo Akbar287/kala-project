@@ -69,6 +69,10 @@ building_kinds! {
     Camp => "mercenary-camp",
     Landmark => "landmark",
     Encampment => "encampment",
+    DataCenter => "data-center",
+    CyberCenter => "cyber-center",
+    RobotFactory => "robot-factory",
+    SafetyInstitute => "safety-institute",
 }
 
 impl BuildingKind {
@@ -241,6 +245,8 @@ pub enum Menu {
     Economy,
     Military,
     Industry,
+    /// Bangunan digital zaman 9 dan 10.
+    Digital,
 }
 
 /// Perlindungan untuk unit pemiliknya yang berdiri di atas bangunan ini.
@@ -310,6 +316,17 @@ pub struct BuildingDef {
     /// Hanya melatih kendaraan dan mesin perang dari kelas di `trains`.
     #[serde(default)]
     pub machines: bool,
+    /// Hanya melatih unit otonom dari kelas di `trains`.
+    #[serde(default)]
+    pub robots: bool,
+    /// Terbanyak yang boleh dimiliki satu pemain. 0 berarti tanpa batas, dan Pusat Data mengikuti kotanya.
+    #[serde(default)]
+    pub most: u8,
+    /// Komputasi yang dipakai selama berdiri, dan kepercayaan yang ditambahnya per menit (`ZAI-6`).
+    #[serde(default)]
+    pub compute: i32,
+    #[serde(default)]
+    pub trust: i32,
     #[serde(default)]
     pub cover: Option<Cover>,
     /// Nama baru sejak zaman tertentu, misalnya Kandang menjadi Garasi (§4.5).

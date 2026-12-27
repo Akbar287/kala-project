@@ -1,8 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
 use kala_data::{
-    Boon, BuildingAttack, BuildingDef, BuildingKind, Cost, Effect, GameData, Healing, MAX_POWERS, Order, Resource,
-    Route, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, When,
+    Boon, BuildingAttack, BuildingDef, BuildingKind, Cost, Effect, GameData, Healing, MAX_POWERS, Order, ProgramDef,
+    Resource, Route, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, What, When,
 };
 use serde::{Deserialize, Serialize};
 
@@ -76,6 +76,8 @@ pub(crate) struct Kind {
     pub aura: bool,
     /// Tokoh, atau unit yang mempercepat pekerjaan di sekitarnya.
     pub helps: bool,
+    /// Kawanan drone (`ZAI-3`).
+    pub swarm: bool,
     /// Punya sifat yang butuh diam di tempat.
     pub braces: bool,
 }
@@ -103,6 +105,9 @@ pub(crate) struct Perks {
     /// Faktor tiap kekuatan bangsa sekarang. 0 berarti sedang tidak berlaku.
     pub gains: [u8; POWERS],
     pub landmark: bool,
+    /// Program AI yang sedang bekerja, satu bit per nomor, dan kelipatan yang tumbuh (`ZAI-2`).
+    pub programs: u16,
+    pub growth: u8,
 }
 
 /// Bonus satu stat.
@@ -174,6 +179,7 @@ impl Tables {
                 value: cost.total().max(data.rules.worker_cost_base),
                 hero: unit.is_hero(),
                 aura: unit.traits.iter().any(|boon| boon.reach > 0),
+                swarm: unit.is_swarm(),
                 braces: unit.traits.iter().any(|boon| boon.when.parts().any(|part| matches!(part, When::Still(_)))),
                 helps: unit.is_hero() || unit.traits.iter().any(|boon| matches!(boon.effect, Effect::Time { .. })),
             }
@@ -342,7 +348,31 @@ impl Tables {
             let scale = self.scale(perks, index);
             (applies && scale > 0).then_some((&power.boon.effect, scale))
         });
-        common.map(|effect| (effect, 100)).chain(own)
+        let minds = self.running(perks).flat_map(move |(def, scale)| {
+            // Potongan waktu program dihitung selagi pekerjaannya berjalan, lihat `hurry`.
+            let lasting = def.effects.iter().filter(|effect| !matches!(effect, Effect::Time { .. }));
+            lasting.map(move |effect| (effect, scale))
+        });
+        common.map(|effect| (effect, 100)).chain(own).chain(minds)
+    }
+
+    /// Program yang bisa dipakai bangsa ini beserta nomornya: yang umum, lalu miliknya sendiri.
+    pub fn programs(&self, nation: Option<u8>) -> impl Iterator<Item = (usize, &ProgramDef)> {
+        let general = &self.data.ai.programs;
+        let own = nation.and_then(|nation| self.data.nations[usize::from(nation)].program.as_ref());
+        general.iter().chain(own).enumerate()
+    }
+
+    /// Program yang sedang bekerja, dan pengali efeknya dalam persen.
+    fn running(&self, perks: Perks) -> impl Iterator<Item = (&ProgramDef, i32)> {
+        let nation = if perks.programs == 0 { None } else { perks.nation };
+        let active = self.programs(nation).filter(move |(index, _)| perks.programs >> index & 1 == 1);
+        active.map(move |(_, def)| (def, if def.grows > 0 { 100 * i32::from(perks.growth) } else { 100 }))
+    }
+
+    /// Pekerjaan jenis ini lebih cepat sekian persen berkat program yang sedang bekerja.
+    pub fn hurry(&self, perks: Perks, work: &What) -> i32 {
+        self.running(perks).map(|(def, scale)| times(def.haste(work), scale)).sum()
     }
 
     /// Pengali satu kekuatan bangsa sekarang, dalam persen. Landmark memperbesar kekuatan utama (`BGS-7`).
@@ -391,7 +421,7 @@ impl Tables {
 
     /// Harga ini setelah potongan bangsa. Potongan 100% berarti gratis; yang lain dibatasi (`TMP-1`).
     pub fn discounted(&self, cost: Cost, order: &Order, perks: Perks, fits: u32) -> Cost {
-        if perks.nation.is_none() {
+        if perks.nation.is_none() && perks.programs == 0 {
             return cost;
         }
         let amounts = cost.amounts();

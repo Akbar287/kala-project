@@ -40,7 +40,7 @@ fn bgs_1_the_roster_has_195_nations_and_each_power_fits_the_vocabulary() {
     );
     // Hanya yang memang menunggu milestone lain yang belum lengkap (§13.3).
     let waiting: Vec<&str> = powers.iter().filter(|power| !power.2.is_empty()).map(|power| power.0.as_str()).collect();
-    assert_eq!(waiting, ["SGP", "BTN", "QAT", "IRL", "ISL", "EST"]);
+    assert_eq!(waiting, ["QAT"]);
     // Semua bangsa di tabel §7.7 memakai aturannya, dan tidak ada bangsa lain.
     let table = SPECIFICATION.split("| RuleId | Bangsa | Detail |").nth(1).unwrap().split("\n\n").next().unwrap();
     let mut expected: Vec<(String, String)> = Vec::new();

@@ -6,6 +6,7 @@
 mod aerial;
 mod commerce;
 mod economy;
+mod future;
 mod heroes;
 mod military;
 mod natives;
@@ -151,6 +152,7 @@ impl Bot {
             .or_else(|| self.build(view))
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
+            .or_else(|| self.tune_programs(view))
             .or_else(|| self.wander(view))
             .or_else(|| self.negotiate(view))
             .or_else(|| self.upgrade(view))

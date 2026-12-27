@@ -1,0 +1,18 @@
+// Zaman AI (§6). Yang tidak disebut spesifikasi bertanda [awal].
+(
+    age: 10, // §6.2. Sebelumnya pusat data belum memakai Energi, karena belum ada yang dijalankan [awal].
+    // ZAI-1. Pusat Data zaman 9 dari §4.5.
+    centers: (compute: [(9, 10), (10, 20)], energy: 60, beyond_cities: 1),
+    swarms: (compute: 5, limit: 8), // ZAI-3, batasnya [awal]
+    slots: 3, // ZAI-2
+    boot_seconds: 20, // ZAI-2
+    // Urutannya menjadi nomor program di perintah pemain. Potongan 25% berarti waktunya tinggal 75%.
+    programs: [
+        (id: "logistics", compute: 20, effects: [Gather(percent: 12)], skill: Some(Assign)),
+        (id: "foresight", compute: 20, skill: Some(Foresight(seconds: 15))),
+        (id: "auto-research", compute: 30, effects: [Time(of: Research, percent: -25)]),
+        (id: "cyber-shield", compute: 15, effects: [CyberResist(percent: 40)], skill: Some(Ward(every: 60))),
+        (id: "cyber-strike", compute: 25, skill: Some(Strike(tiles: 6, seconds: 8, wait: 90))),
+        (id: "swarm-command", compute: 30, effects: [Cost(of: Units((kin: [Swarm])), percent: -20)], skill: Some(Swarms(more: 4))),
+    ],
+)
