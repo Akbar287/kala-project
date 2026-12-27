@@ -49,7 +49,8 @@ impl Bot {
         let wanted = self.level.trade.hire_above;
         let spare = view.me().stock()[kala_data::Resource::Wealth as usize];
         let (population, room) = view.me().population();
-        let home = view.home().filter(|_| spare >= wanted && wanted > 0 && population < room)?;
+        let open = population < room && !self.is_large_enough(view);
+        let home = view.home().filter(|_| spare >= wanted && wanted > 0 && open)?;
         let camps = view.camps(home).into_iter();
         let (camp, _) = camps.min_by_key(|(id, at)| (gap(*at, home), *id))?;
         let classes: Vec<UnitClass> =

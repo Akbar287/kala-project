@@ -544,6 +544,9 @@ pub struct BotLevel {
     pub workers: Vec<i32>,
     /// Pasukan yang dikumpulkan sebelum menyerang, dalam populasi, per zaman.
     pub army_to_attack: Vec<i32>,
+    /// Pasukan darat paling banyak, dalam populasi, per zaman. Kosong berarti sampai batas penduduknya.
+    #[serde(default)]
+    pub army_limit: Vec<i32>,
     /// Menit paling awal menyerang.
     pub first_attack_minute: i32,
     /// Zaman paling awal menyerang (§9).
@@ -646,6 +649,13 @@ impl BotLevel {
         in_range(&self.id, "reaction_ticks", self.reaction_ticks, 0, 600)?;
         if self.workers.is_empty() || self.army_to_attack.is_empty() {
             return invalid(&self.id, "workers dan army_to_attack tidak boleh kosong");
+        }
+        self.army_limit.iter().try_for_each(|limit| in_range(&self.id, "army_limit", *limit, 1, 500))?;
+        // Pasukan yang tidak pernah cukup besar untuk berangkat hanya akan diam di kotanya.
+        let of_age = |list: &[i32], age: usize| list.get(age).or(list.last()).copied();
+        let out_of_reach = |age| of_age(&self.army_limit, age) < of_age(&self.army_to_attack, age);
+        if !self.army_limit.is_empty() && (0..usize::from(GameData::AGES)).any(out_of_reach) {
+            return invalid(&self.id, "army_limit lebih kecil dari army_to_attack");
         }
         if self.gather.iter().any(|share| share.total() <= 0) || self.gather.is_empty() {
             return invalid(&self.id, "gather harus berisi pembagian pekerja tiap zaman");

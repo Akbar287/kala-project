@@ -24,9 +24,10 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | `cargo xtask det` | Menjalankan replay emas di native dan Wasm, lalu membandingkan hash |
 | `cargo xtask data` | Memvalidasi `assets/data/` dan `assets/i18n/` |
 | `cargo xtask bench` | Mengukur waktu tick dan ukuran file terhadap anggaran §14.1 |
-| `cargo xtask match --games 100 --players 2` | Laga bot tanpa layar. Opsi lain: `--size 0..2`, `--kind islands`, `--seed`, `--ages 1-10`, `--verbose`, `--p1 IDN --p2 MNG` |
+| `cargo xtask match --games 100 --players 2` | Laga bot tanpa layar. Opsi lain: `--size 0..2`, `--kind islands`, `--seed`, `--ages 1-10`, `--levels hard,normal`, `--verbose`, `--p1 IDN --p2 MNG` |
 | `cargo xtask duel` | Sepuluh duel `UJI-3` dibandingkan dengan tabel §5.3 |
-| `cargo xtask balance` | Kemenangan tiap bangsa lawan semua bangsa lain di tiga jenis peta (`UJI-8`). Opsi: `--maps N`, `--seed`, `--nations JPN,EGY`. `--maps 15` berarti 600 laga lebih per bangsa |
+| `cargo xtask balance` | Kemenangan tiap bangsa lawan semua bangsa lain di tiga jenis peta (`UJI-8`). Opsi: `--maps N`, `--seed`, `--nations JPN,EGY`, `--among IDN,MNG,JPN`, `--level hard`. `--maps 15` berarti 600 laga lebih per bangsa |
+| `cargo xtask ladder` | Tiap tingkat bot lawan tingkat di bawahnya di tiga jenis peta, minimal 70% (§16). Opsi: `--maps N`, `--seed`, `--pair hard,normal` |
 | `cargo xtask tempo` | Menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (`UJI-4`) |
 | `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep. Gambar pratinjaunya di `target/art/`. `cargo xtask art IDN` atau `cargo xtask art nusantara` untuk satu bangsa atau kit saja |
 | `cargo xtask types` | Menulis ulang tipe pesan, data, dan paket seni untuk `web/` |

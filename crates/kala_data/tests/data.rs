@@ -54,6 +54,19 @@ fn s8_2_validator_rejects_lessons_that_cannot_be_finished() {
     assert!(rejected("lessons.ron", "(id: \"work\"", "(id: \"hunt\"").contains("lebih dari sekali"));
 }
 
+/// Santai harus bisa dikalahkan pemain baru (§9): pasukannya terbatas, tetapi tetap cukup untuk berangkat.
+#[test]
+fn s9_only_the_easiest_bot_has_a_limited_army() {
+    let data = GameData::shipped();
+    let limited: Vec<_> =
+        data.bots.iter().filter(|bot| !bot.army_limit.is_empty()).map(|bot| bot.id.as_str()).collect();
+    assert_eq!(limited, ["relaxed"]);
+    let limit = "army_limit: [4, 6, 8, 10, 12, 15, 18, 22, 26, 30]";
+    assert!(rejected("bots.ron", limit, "army_limit: [4, 5]").contains("army_limit"));
+    let steady = Sources::shipped().with("bots.ron", |text| text.replacen(limit, "army_limit: [40]", 1)).build();
+    assert!(steady.is_ok(), "daftar yang lebih pendek memakai isi terakhirnya");
+}
+
 #[test]
 fn tmp_1_class_stats_follow_table_5_2() {
     let data = GameData::shipped();

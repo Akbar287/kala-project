@@ -62,12 +62,12 @@ Tiap perubahan diadu 60 laga atau lebih melawan tingkat di bawahnya, di Benua, K
 |---|---|
 | Pemasukan +15% | Dihitung setelah batas niaga, dan tidak berlaku untuk jarahan, pasar, dan upeti |
 | Pilihan awal menu | Santai bagi yang belum pernah bermain, Mudah bagi yang pernah bermain sebelum ada pilihan tingkat |
-| Santai | Pasukannya kecil, dan ia tidak memakai senjata strategis atau proyek Superinteligensi |
+| Santai | Pasukannya dibatasi tiap zaman (`army_limit` di `bots.ron`), tanpa menara, benteng, dan bunker. Serangan pertamanya paling cepat menit 12 di zaman 3. Ia tidak memakai senjata strategis atau proyek Superinteligensi |
 | Senjata strategis | Mudah dan Sedang hanya membalas. Sulit dan Sangat Sulit juga menembak lawan yang sedang menghitung mundur, tetapi tidak pernah kalau itu memenuhi Jam Krisis |
 
 ### Latihan, tahap 7 dan 8
 
-Empat pelajaran bisa dibuka dari menu. Lamanya diukur dari murid buatan di `crates/kala_sim/tests/lessons.rs`, yang hanya mengerjakan apa yang ditunjuk, satu tindakan tiap detik.
+Empat pelajaran bisa dibuka dari menu. Lamanya diukur dari murid buatan di `crates/kala_bot/tests/lessons.rs`, yang hanya mengerjakan apa yang ditunjuk, satu tindakan tiap detik.
 
 | Pelajaran | Langkah | Lama |
 |---|---|---|
@@ -76,7 +76,9 @@ Empat pelajaran bisa dibuka dari menu. Lamanya diukur dari murid buatan di `crat
 | Tempur, zaman 4 | 4 | 3 menit 4 detik |
 | Zaman AI | 5 | 1 menit 19 detik |
 
-**Uji di browser.** Skrip yang hanya menekan yang disorot, lewat klik atau ketukan sungguhan, menyelesaikan 14 percobaan tanpa galat: keempat pelajaran dalam ID dan EN, dengan mouse, layar sentuh, dan layar ukuran ponsel, normal dan `?gl`. Semuanya di Chrome di Mac ini, bukan di ponsel sungguhan. Menyimpan lalu melanjutkan di tengah pelajaran juga berjalan.
+**Uji di browser.** Skrip yang hanya menekan yang disorot, lewat klik atau ketukan sungguhan, menyelesaikan 16 percobaan: keempat pelajaran dalam ID dan EN, dengan mouse, layar sentuh, dan layar ukuran ponsel, normal dan `?gl`. Satu di antaranya baru selesai setelah menu jeda di ponsel mendatar diperbaiki, karena tautan Keluar tadinya berada di bawah layar. Semuanya di Chrome di Mac ini, bukan di ponsel sungguhan. Menyimpan lalu melanjutkan di tengah pelajaran juga berjalan.
+
+**Tata letak** diperiksa di 16 kombinasi ukuran jendela dan ukuran teks 80% sampai 150%. Tidak ada tombol yang terpotong atau tertutup.
 
 **Yang ditemukan murid buatan itu dan sudah diperbaiki, berlaku juga di laga biasa:**
 
@@ -91,7 +93,7 @@ Aturan yang tidak ada di spesifikasi `[awal]`:
 | Kalah | Tidak ada. Kalau Balai Kota jatuh, pelajarannya ditawarkan untuk diulang |
 | Stok | Kalau kurang untuk langkah sekarang, stoknya dilengkapi tiap 30 detik supaya tidak macet |
 | Proyek Superinteligensi | Pelajarannya selesai begitu proyeknya dimulai, jadi tidak perlu menunggu 6 menit |
-| Simpanan | Pelajaran tidak disimpan otomatis, supaya simpanan laga biasa tidak tertimpa. Tombol Simpan tetap berlaku |
+| Simpanan | Pelajaran tidak disimpan otomatis. Tombol Simpan memakai tempat sendiri, jadi simpanan laga biasa tidak tertimpa |
 
 **Belum terbukti:** petunjuknya jelas bagi skrip, tetapi belum dicoba oleh orang yang baru pertama kali bermain. Uji itu dilewati atas keputusan pemilik.
 

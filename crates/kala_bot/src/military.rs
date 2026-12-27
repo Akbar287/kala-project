@@ -228,11 +228,22 @@ impl Bot {
             .map(|(class, _)| class)
     }
 
+    /// Pasukan daratnya sudah sebanyak yang dibolehkan tingkat ini (§9).
+    pub(crate) fn is_large_enough(&self, view: &View<'_>) -> bool {
+        let drills = |kind| {
+            view.data().building(kind).is_some_and(|def| def.trains.iter().any(|class| UnitClass::LAND.contains(class)))
+        };
+        let schools = self.survey.buildings.iter().filter(|site| site.queue > 0 && drills(site.kind));
+        let coming: usize = schools.map(|site| site.queue).sum();
+        let army = self.soldiers().map(|unit| unit.population).sum::<i32>() + coming as i32;
+        !self.level.army_limit.is_empty() && army >= Self::by_age(&self.level.army_limit, view)
+    }
+
     /// Melatih kelas yang paling dibutuhkan. Kalau belum terbeli, kelas lain hanya dilatih selama tidak
     /// memakai bahan yang sedang kurang itu, supaya gayanya tidak ditentukan harga.
     pub(crate) fn train_soldier(&self, view: &View<'_>) -> Option<Command> {
         let (population, room) = view.me().population();
-        if population + self.berths(view) + self.hangars(view) >= room {
+        if population + self.berths(view) + self.hangars(view) >= room || self.is_large_enough(view) {
             return None;
         }
         let mut options = Vec::new();
@@ -356,6 +367,9 @@ impl Bot {
     pub(crate) fn needed(&self, view: &View<'_>) -> i32 {
         let usual = Self::by_age(&self.level.army_to_attack, view);
         let usual = (usual + 8 * self.war.failed).min(view.me().population().1 * 8 / 10);
+        // Menunggu pasukan yang lebih besar dari batasnya percuma.
+        let limit = if self.level.army_limit.is_empty() { usual } else { Self::by_age(&self.level.army_limit, view) };
+        let usual = usual.min(limit);
         // Lawan yang hampir menang tidak menunggu pasukan yang lengkap.
         let usual = if self.prey.is_some() { usual * 6 / 10 } else { usual };
         let known = UnitClass::LAND.into_iter().map(|class| self.seen[class as usize]).sum::<i32>() / 100;
@@ -581,6 +595,34 @@ mod tests {
             bot.attack(&world.view(0)).is_some()
         };
         assert_eq!([2, 3].map(marches), [false, true]);
+    }
+
+    /// Tingkat yang dibatasi pasukannya berhenti melatih di batasnya, walaupun stoknya berlimpah.
+    #[test]
+    fn s9_a_limited_army_stops_growing() {
+        let data = GameData::shipped();
+        let (nations, crisis, income) = (Lineup::GENERIC, false, Scenario::EVEN);
+        let ages = [3, 3];
+        let army = |limit: Vec<i32>| {
+            let scenario = Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages, nations, crisis, income };
+            let mut world = World::new(&data, &scenario);
+            let level = BotLevel { army_limit: limit, first_attack_minute: 60, ..data.bot("easy").clone() };
+            let mut bot = Bot::new(&level, 5, 0);
+            for tick in 0..10 * 60 * TICKS_PER_SECOND {
+                if tick % 600 == 0 {
+                    world.grant(0, &Cost::from_amounts([2000; 6]));
+                }
+                if let Some(order) = bot.act(&world.view(0)) {
+                    world.queue(order);
+                }
+                world.step();
+            }
+            world.view(0).survey(&mut bot.survey);
+            bot.soldiers().map(|unit| unit.population).sum::<i32>()
+        };
+        let (free, small) = (army(Vec::new()), army(vec![12]));
+        assert!(free > 24, "tanpa batas hanya {free}");
+        assert!((10..=14).contains(&small), "batasnya 12, jadinya {small}");
     }
 
     /// Santai tidak menyerang sebelum zaman 3 (§9), lewat darat maupun laut, juga kalau lawannya hampir menang.
