@@ -15,7 +15,7 @@ fn start(seed: u64, players: u8, bots: impl IntoIterator<Item = u8>) -> Match {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: 0, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC },
+        &Scenario::Match { seed, size: 0, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
     );
     let bots = bots.into_iter().map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     Match { world, bots, log: Vec::new() }
@@ -179,7 +179,15 @@ fn bot_2_uses_energy_and_factories_in_late_ages() {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed: 8, size: 0, kind: 0, players: 2, ages: [7, 10], nations: Lineup::GENERIC },
+        &Scenario::Match {
+            seed: 8,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [7, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+        },
     );
     let bots = vec![Bot::new(&data.bots, 0, 8, 0)];
     let mut game = Match { world, bots, log: Vec::new() };
@@ -223,7 +231,15 @@ fn bot_2_late_start_never_runs_out_of_food_income() {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, 10], nations: Lineup::GENERIC },
+        &Scenario::Match {
+            seed: 3,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [7, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+        },
     );
     let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, 3, 0)], log: Vec::new() };
     let mut hungry = 0;
@@ -242,7 +258,15 @@ fn bot_2_late_start_puts_its_workers_to_work() {
     for (seed, age) in [(1, 8), (2, 8), (3, 10), (4, 10), (5, 6)] {
         let world = World::new(
             &data,
-            &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [age, 10], nations: Lineup::GENERIC },
+            &Scenario::Match {
+                seed,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages: [age, 10],
+                nations: Lineup::GENERIC,
+                crisis: false,
+            },
         );
         let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, seed, 0)], log: Vec::new() };
         game.run(0, 75 * 10);

@@ -23,6 +23,7 @@ fn start(seed: u64, players: u8, age: u8, seats: &[u8]) -> Match {
             players,
             ages: [age, 10],
             nations: Lineup::GENERIC,
+            crisis: false,
         },
     );
     let bots = seats.iter().map(|seat| (*seat, Bot::new(&data.bots, 0, seed, *seat))).collect();
@@ -198,7 +199,15 @@ fn eko_11_unreachable_goods_do_not_eat_the_command_allowance() {
     for seed in [5, 121] {
         let world = World::new(
             &data,
-            &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+            &Scenario::Match {
+                seed,
+                size: 0,
+                kind,
+                players: 2,
+                ages: [1, 10],
+                nations: Lineup::GENERIC,
+                crisis: false,
+            },
         );
         let bots = (0..2).map(|seat| (seat, Bot::new(&data.bots, 0, seed, seat))).collect();
         let mut game = Match { world, bots, log: Vec::new() };

@@ -12,6 +12,8 @@ const MARK_WORDS: usize = 4;
 pub const NEUTRAL: u8 = 14;
 /// Nomor pemilik untuk pihak liar (`ZAI-7`, `ZAI-9`).
 pub const ROGUE: u8 = 13;
+/// Isi `winner` kalau pertandingan selesai tanpa pemenang (`ZAI-9`).
+pub const NOBODY: u32 = 255;
 
 /// Bit byte kabut yang berisi tingkatnya, dan bit yang menandai jalan di petak itu (`AutoRoads`).
 pub const FOG_LEVEL: u8 = 3;
@@ -31,6 +33,7 @@ pub struct SnapshotHeader {
     /// bawah berisi [`FOG_LEVEL`] dan [`FOG_ROAD`], empat bit atas pemilik wilayah ditambah satu.
     pub fog: u32,
     /// Pemenang ditambah satu, atau 0.
+    /// Nomor pemenang ditambah satu, 0 selama masih berjalan, atau [`NOBODY`].
     pub winner: u32,
     pub marks: u32,
 }
@@ -85,12 +88,18 @@ pub mod event {
     pub const DROPPED: u8 = 10;
     /// Gelombang yang melebar di tanah: x, y, jari-jarinya dalam petak.
     pub const WAVE: u8 = 11;
+    /// Senjata strategis jatuh: x, y, jari-jarinya dalam petak.
+    pub const BLAST: u8 = 12;
 }
 
 /// Jenis tanda di peta, lihat [`MarkView`].
 pub mod mark {
     /// Musuh yang baru saja hilang dari pandangan: `kind` jenis unitnya, `face` arah jalannya.
     pub const TRACE: u8 = 1;
+    /// Senjata strategis akan jatuh di sini (`TMP-8`). Semua pemain melihatnya. `kind` sisa waktunya dalam
+    /// persepuluh detik, paling banyak 255, `part` sisa waktunya terhadap seluruh peringatannya, dan
+    /// `radius` jari-jarinya dalam petak.
+    pub const WARHEAD: u8 = 2;
 }
 
 /// Keadaan unit yang terlihat, satu bit masing-masing.

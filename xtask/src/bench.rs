@@ -15,7 +15,7 @@ const COMBINED: Scenario = Scenario::Combined { seed: 7, map_size: 256, units: 2
 const TICKS: u32 = 1500;
 /// Laga delapan pemain untuk mengukur bot: 20 menit permainan.
 const MATCH: Scenario =
-    Scenario::Match { seed: 7, size: 2, kind: 0, players: 8, ages: [1, 10], nations: Lineup::GENERIC };
+    Scenario::Match { seed: 7, size: 2, kind: 0, players: 8, ages: [1, 10], nations: Lineup::GENERIC, crisis: false };
 const MATCH_TICKS: u32 = 12_000;
 /// Batas rencana M1 untuk semua bot dalam satu tick.
 const BOT_LIMIT_MS: f64 = 1.0;

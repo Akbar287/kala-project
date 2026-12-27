@@ -286,7 +286,15 @@ mod field {
         let data = GameData::shipped();
         let mut world = World::new(
             &data,
-            &Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+            &Scenario::Match {
+                seed: 1,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages: [1, 10],
+                nations: Lineup::GENERIC,
+                crisis: false,
+            },
         );
         world.queue(PlayerCommand { tick: 5, player: 0, seq: 0, command: Command::Resign });
         (0..5).for_each(|_| world.step());
@@ -305,7 +313,15 @@ mod field {
         let data = GameData::shipped();
         let mut world = World::new(
             &data,
-            &Scenario::Match { seed: 4, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+            &Scenario::Match {
+                seed: 4,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages: [1, 10],
+                nations: Lineup::GENERIC,
+                crisis: false,
+            },
         );
         (0..4).for_each(|_| world.step());
         let read = |world: &World, viewer| {

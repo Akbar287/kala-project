@@ -1,5 +1,6 @@
 use crate::avoid::Grid;
 use crate::buildings::{Buildings, Job};
+use crate::crisis::Crisis;
 use crate::diplomacy::Bond;
 use crate::fog::Fog;
 use crate::hash::Hasher;
@@ -73,6 +74,29 @@ pub enum Event {
         by: u8,
         at: (i32, i32),
     },
+    /// Senjata strategis meluncur ke tempat ini (`TMP-8`).
+    Launched {
+        by: u8,
+        at: (i32, i32),
+    },
+    /// Senjata strategis jatuh di sini.
+    Blast {
+        at: (i32, i32),
+        tiles: i32,
+    },
+    /// Jam Krisis naik (`ZAI-9`).
+    Clock {
+        value: i32,
+    },
+    /// Rombongan AI Liar datang dari sini (`ZAI-9`).
+    Invaded {
+        at: (i32, i32),
+    },
+    /// Kota pemain ini dihancurkan AI Liar.
+    Razed {
+        player: u8,
+        at: (i32, i32),
+    },
     /// Program mati karena komputasinya kurang (`ZAI-2`).
     ProgramLost {
         player: u8,
@@ -124,8 +148,9 @@ pub enum Event {
     Dropped {
         unit: EntityId,
     },
-    Won {
-        player: u8,
+    /// Pertandingan selesai, dan pemenangnya kalau ada.
+    Over {
+        player: Option<u8>,
     },
     /// Perjanjian ditawarkan, ditolak, disepakati, mulai diakhiri, dan berakhir (`EKO-13`).
     Offered {
@@ -204,6 +229,22 @@ pub enum Ending {
     Conquest,
     /// Waktu habis dan skornya tertinggi (`PETA-9`).
     Score,
+    /// Jam Krisis penuh. Tidak ada yang menang (`ZAI-9`).
+    Crisis,
+}
+
+impl Ending {
+    pub const ALL: [Self; 3] = [Self::Conquest, Self::Score, Self::Crisis];
+
+    /// Kunci teks.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Conquest => "ending-conquest",
+            Self::Score => "ending-score",
+            Self::Crisis => "ending-crisis",
+        }
+    }
 }
 
 /// Seluruh keadaan satu pertandingan.
@@ -256,6 +297,8 @@ pub struct World {
     /// Tempat yang sedang dibuka penjelajah, dan gencatan senjata lokal (`BGS-8`).
     pub(crate) glimpses: Vec<Zone>,
     pub(crate) truces: Vec<Zone>,
+    /// Jam Krisis dan senjata strategis yang sedang meluncur (`ZAI-9`, `TMP-8`).
+    pub(crate) crisis: Crisis,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -276,8 +319,10 @@ impl World {
             Scenario::Combined { seed, map_size, units, players } => {
                 Self::battle(data, seed, map_size, units, players, true)
             }
-            Scenario::Match { seed, size, kind, players, ages, nations } => {
-                Self::start_match(data, seed, size, kind, players, ages, &nations)
+            Scenario::Match { seed, size, kind, players, ages, nations, crisis } => {
+                let mut world = Self::start_match(data, seed, size, kind, players, ages, &nations);
+                world.crisis.on = crisis;
+                world
             }
         };
         world.census();
@@ -415,6 +460,7 @@ impl World {
             carriers: Vec::new(),
             glimpses: Vec::new(),
             truces: Vec::new(),
+            crisis: Crisis::default(),
             rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
@@ -524,9 +570,11 @@ impl World {
         self.move_units();
         self.board_units();
         self.capture_cities();
+        self.land_warheads();
         self.bury();
         if every_second {
             self.run_ai();
+            self.run_crisis();
         }
         self.check_victory();
         if self.tick.is_multiple_of(HASH_EVERY) {
@@ -585,6 +633,12 @@ impl World {
     #[must_use]
     pub const fn winner(&self) -> Option<u8> {
         self.winner
+    }
+
+    /// Pertandingan sudah selesai, ada pemenangnya atau tidak.
+    #[must_use]
+    pub const fn is_over(&self) -> bool {
+        self.ending.is_some()
     }
 
     #[must_use]
@@ -761,6 +815,7 @@ impl World {
         self.players.iter().for_each(|player| player.hash_into(&mut hasher));
         self.hash_pacts(&mut hasher);
         self.hash_towns(&mut hasher);
+        self.crisis.hash_into(&mut hasher);
         let national = self.is_national();
         self.units.hash_into(&mut hasher, national);
         for queue in &self.unit_queues {

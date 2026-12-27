@@ -10,7 +10,17 @@ pub enum Scenario {
     Battle { seed: u64, map_size: u16, units: u32, players: u8 },
     /// Pertandingan sungguhan. `size` dan `kind` adalah nomor di `maps.ron`, `ages` zaman awal dan
     /// zaman akhirnya (`ZMN-5`). `nations` adalah bangsa tiap pemain (`TEK-19`).
-    Match { seed: u64, size: u8, kind: u8, players: u8, ages: [u8; 2], nations: Lineup },
+    /// `crisis` menyalakan Jam Krisis (`ZAI-9`).
+    Match {
+        seed: u64,
+        size: u8,
+        kind: u8,
+        players: u8,
+        ages: [u8; 2],
+        nations: Lineup,
+        #[serde(default)]
+        crisis: bool,
+    },
     /// Seperti `Battle`, ditambah armada di danau tengah dan pesawat. Tujuh dari sepuluh unit di darat.
     Combined { seed: u64, map_size: u16, units: u32, players: u8 },
 }

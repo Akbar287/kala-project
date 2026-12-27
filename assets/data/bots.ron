@@ -45,6 +45,7 @@
         sea: (docks: [16, 44], fishers: [0, 2, 3, 4, 5], fleet: [0, 3, 6, 9, 12, 15, 18, 21, 24]),
         air: [0, 0, 0, 0, 0, 0, 0, 9, 15, 18],
         trade: (carriers: [0, 1, 1, 2, 2, 3, 3, 4], least_route: 12, merchants: [0, 1, 1, 2], hire_above: 500, parley_minutes: 4, parley_age: 5, truce_minutes: 8),
+        retaliates: true,
     ),
     // Bot ekonomi untuk mengukur tempo zaman (UJI-4). Tidak pernah menyerang dan tidak ada di menu.
     // savings: persen pemasukan yang ditabung untuk naik zaman, menurut catatan di bawah tabel §3.2.

@@ -9,7 +9,7 @@ const INF: u8 = 6;
 fn start(seed: u64, size: u8, players: u8) -> World {
     World::new(
         &GameData::shipped(),
-        &Scenario::Match { seed, size, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC },
+        &Scenario::Match { seed, size, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
     )
 }
 

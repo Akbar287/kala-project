@@ -299,6 +299,11 @@ pub enum Command {
         x: i32,
         y: i32,
     },
+    /// Meluncurkan senjata strategis ke satu tempat (`TMP-8`).
+    Launch {
+        x: i32,
+        y: i32,
+    },
 }
 
 impl Command {

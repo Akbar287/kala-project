@@ -69,6 +69,7 @@ state! {
         rails: Vec<u16>,
         glimpses: Vec<crate::heroes::Zone>,
         truces: Vec<crate::heroes::Zone>,
+        crisis: crate::crisis::Crisis,
     }
     rebuilt {
         tables,

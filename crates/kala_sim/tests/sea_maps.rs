@@ -7,7 +7,10 @@ use kala_sim::World;
 fn start(id: &str, seed: u64, size: u8, players: u8) -> World {
     let data = GameData::shipped();
     let kind = data.map_kinds.iter().position(|kind| kind.id == id).unwrap() as u8;
-    World::new(&data, &Scenario::Match { seed, size, kind, players, ages: [1, 10], nations: Lineup::GENERIC })
+    World::new(
+        &data,
+        &Scenario::Match { seed, size, kind, players, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
+    )
 }
 
 const WET: [&str; 3] = ["islands", "great-river", "delta"];

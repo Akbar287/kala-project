@@ -3,7 +3,7 @@
 
 use js_sys::Uint8Array;
 use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, NationDef, TILE, fingerprint, read_save, to_json};
-use kala_render::{Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
+use kala_render::{Aim, Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 
@@ -240,8 +240,15 @@ impl Client {
         self.scene.set_ghost(Some(Ghost { kind, owner: self.player, x, y, allowed }));
     }
 
+    /// Lingkaran sasaran di sekitar satu titik, dalam satuan simulasi, dengan jari-jari dalam petak.
+    pub fn show_aim(&mut self, x: i32, y: i32, radius: f32) {
+        self.scene.set_aim(Some(Aim { at: [x, y].map(|value| value as f32 / TILE as f32), radius }));
+    }
+
+    /// Menghilangkan bayangan bangunan dan lingkaran sasaran.
     pub fn hide_ghost(&mut self) {
         self.scene.set_ghost(None);
+        self.scene.set_aim(None);
     }
 
     /// Menandai titik perintah di tanah, dalam satuan simulasi.

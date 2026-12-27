@@ -1,7 +1,7 @@
 //! Aturan Zaman AI (§6): komputasi, program, otonomi, kepercayaan, siber, dan krisis.
 
 use super::boon::Bearer;
-use super::{BuildingKind, Cost, DataError, Effect, GameData, Resource, What, When, in_range, invalid};
+use super::{BuildingKind, Cost, DataError, Effect, GameData, Kin, Resource, What, When, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Kerja khusus sebuah program yang bukan soal angka tetap.
@@ -174,6 +174,52 @@ pub struct CyberRules {
     pub resist_max: i32,
 }
 
+/// Senjata strategis (`TMP-8`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeaponRules {
+    /// Zaman pertama yang mengenalnya.
+    pub age: u8,
+    pub cost: Cost,
+    /// Jari-jari ledakannya, dan bagian tengah yang terkena penuh, petak.
+    pub tiles: i32,
+    pub core: i32,
+    /// Detik peringatan sebelum jatuh, dan jeda sebelum yang berikutnya.
+    pub warning: i32,
+    pub wait: i32,
+    /// HP yang hilang di pusat dan di tepinya, persen.
+    pub units: (i32, i32),
+    pub buildings: (i32, i32),
+}
+
+/// Rombongan AI Liar (`ZAI-9`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RogueRules {
+    /// Mulai muncul di angka ini, lalu datang tiap sekian detik.
+    pub from: i32,
+    pub every: i32,
+    /// Besar rombongan pertama, tambahannya tiap angka berikutnya, dan yang terbanyak di peta.
+    pub count: i32,
+    pub more: i32,
+    pub most: i32,
+    /// Jenis unitnya, bergantian. Yang di udara dipakai kalau sasarannya tidak bisa didatangi lewat darat.
+    pub land: Vec<String>,
+    pub air: Vec<String>,
+}
+
+/// Jam Krisis (`ZAI-9`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CrisisRules {
+    /// Pertandingan berakhir tanpa pemenang di angka ini.
+    pub limit: i32,
+    /// Tambahan dari satu Insiden dan dari satu senjata strategis.
+    pub incident: i32,
+    pub weapon: i32,
+    pub rogues: RogueRules,
+}
+
 /// Satu Insiden (`ZAI-7`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Incident {
@@ -216,6 +262,8 @@ pub struct AiRules {
     /// Bergilir dengan urutan ini (`ZAI-7`).
     pub incidents: Vec<Incident>,
     pub cyber: CyberRules,
+    pub weapon: WeaponRules,
+    pub crisis: CrisisRules,
 }
 
 /// Program umum terbanyak. Nomor sesudahnya milik program bangsa.
@@ -247,6 +295,7 @@ impl AiRules {
         in_range(item, "trust.incident_at", self.trust.incident_at, 0, self.trust.start)?;
         in_range(item, "trust.after", self.trust.after, self.trust.incident_at + 1, 100)?;
         in_range(item, "cyber.resist_max", self.cyber.resist_max, 0, 100)?;
+        self.validate_crisis(data)?;
         in_range(item, "jumlah Insiden", self.incidents.len() as i32, 1, 16)?;
         for incident in &self.incidents {
             let (Incident::Blackout { seconds } | Incident::Astray { seconds, .. } | Incident::Exposed { seconds }) =
@@ -258,6 +307,43 @@ impl AiRules {
         }
         super::unique("program", self.programs.iter().map(|program| &program.id))?;
         self.programs.iter().try_for_each(|program| program.validate(data))
+    }
+
+    fn validate_crisis(&self, data: &GameData) -> Result<(), DataError> {
+        let (weapon, crisis, rogues) = (&self.weapon, &self.crisis, &self.crisis.rogues);
+        let item = "ai.ron weapon";
+        in_range(item, "age", weapon.age.into(), 1, GameData::AGES.into())?;
+        weapon.cost.validate(item)?;
+        in_range(item, "tiles", weapon.tiles, 1, 20)?;
+        in_range(item, "core", weapon.core, 0, weapon.tiles)?;
+        in_range(item, "warning", weapon.warning, 1, 120)?;
+        in_range(item, "wait", weapon.wait, weapon.warning, 3_600)?;
+        for (full, edge) in [weapon.units, weapon.buildings] {
+            in_range(item, "kerusakan di pusat", full, 1, 100)?;
+            in_range(item, "kerusakan di tepi", edge, 0, full)?;
+        }
+        let item = "ai.ron crisis";
+        in_range(item, "limit", crisis.limit, 1, 100)?;
+        in_range(item, "incident", crisis.incident, 0, crisis.limit)?;
+        in_range(item, "weapon", crisis.weapon, 0, crisis.limit)?;
+        in_range(item, "from", rogues.from, 1, crisis.limit)?;
+        in_range(item, "every", rogues.every, 1, 600)?;
+        in_range(item, "count", rogues.count, 1, 100)?;
+        in_range(item, "more", rogues.more, 0, 100)?;
+        in_range(item, "most", rogues.most, rogues.count, 200)?;
+        if rogues.land.is_empty() || rogues.air.is_empty() {
+            return invalid(item, "AI Liar butuh unit darat dan udara");
+        }
+        for (names, flies) in [(&rogues.land, false), (&rogues.air, true)] {
+            let fits = |id: &&String| {
+                let unit = data.unit_index(id).map(|kind| &data.units[usize::from(kind)]);
+                unit.is_none_or(|unit| unit.travel.is_air() != flies || !unit.is_kin(Kin::Autonomous))
+            };
+            if let Some(id) = names.iter().find(fits) {
+                return invalid(item, format!("{id} bukan unit otonom di lajur itu"));
+            }
+        }
+        Ok(())
     }
 
     /// Komputasi satu pusat data di zaman ini.

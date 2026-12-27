@@ -20,7 +20,7 @@ impl World {
         let mut due: Vec<_> = self.pending.extract_if(.., |command| command.tick == self.tick).collect();
         due.sort_by_key(PlayerCommand::order_key);
         for PlayerCommand { player, command, .. } in due {
-            if self.players.get(usize::from(player)).is_some_and(|player| !player.defeated) && self.winner.is_none() {
+            if self.players.get(usize::from(player)).is_some_and(|player| !player.defeated) && !self.is_over() {
                 self.apply(player, command);
             }
         }
@@ -111,6 +111,7 @@ impl World {
             Command::Program { program, on } => self.order_program(player, program, on),
             Command::Autonomy { level } => self.order_autonomy(player, level),
             Command::CyberStrike { x, y } => self.order_strike(player, (x, y)),
+            Command::Launch { x, y } => self.order_launch(player, (x, y)),
         }
     }
 

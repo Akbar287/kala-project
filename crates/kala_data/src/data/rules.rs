@@ -537,6 +537,9 @@ pub struct BotLevel {
     /// Dagang, tentara bayaran, dan perundingan.
     #[serde(default)]
     pub trade: TradePlan,
+    /// Membalas senjata strategis dengan senjata strategis (`TMP-8`). Tidak pernah menembak lebih dulu.
+    #[serde(default)]
+    pub retaliates: bool,
 }
 
 /// Rencana dagang satu tingkat bot. Kosong berarti tidak pernah berdagang lewat rute.

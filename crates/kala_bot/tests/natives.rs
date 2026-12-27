@@ -34,8 +34,10 @@ fn start(age: u8, text: &str, fed: bool) -> Table {
     let data = Sources::shipped().with_nation("ZZZ", text).build().unwrap();
     let data = GameData { max_age: GameData::AGES, ..data };
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
-    let mut world =
-        World::new(&data, &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [age, age], nations });
+    let mut world = World::new(
+        &data,
+        &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [age, age], nations, crisis: false },
+    );
     let food = if fed { 5000 } else { 0 };
     let gift = Cost { food, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 1000, energy: 1000 };
     world.grant(0, &gift);

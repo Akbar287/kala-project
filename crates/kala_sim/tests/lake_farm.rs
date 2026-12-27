@@ -102,8 +102,15 @@ fn bgs_19_every_map_kind_knows_its_lakes_from_its_sea() {
     for (kind, id) in kinds.iter().enumerate() {
         for size in 0..3 {
             let players = [2, 4, 8][usize::from(size)];
-            let scenario =
-                kala_data::Scenario::Match { seed: 5, size, kind: kind as u8, players, ages: [1, 10], nations: lineup };
+            let scenario = kala_data::Scenario::Match {
+                seed: 5,
+                size,
+                kind: kind as u8,
+                players,
+                ages: [1, 10],
+                nations: lineup,
+                crisis: false,
+            };
             let world = World::new(&data, &scenario);
             let (mut shallow, mut fresh) = (0, 0);
             for cell in (0..world.map().cells() as u32).filter(|cell| world.map().terrain_at(*cell) == Terrain::Shallow)

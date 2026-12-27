@@ -426,7 +426,15 @@ fn eko_5_real_match_opening_is_playable() {
         let mut game = Game {
             world: World::new(
                 &GameData::shipped(),
-                &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+                &Scenario::Match {
+                    seed,
+                    size: 0,
+                    kind: 0,
+                    players: 2,
+                    ages: [1, 10],
+                    nations: Lineup::GENERIC,
+                    crisis: false,
+                },
             ),
             seq: 0,
         };

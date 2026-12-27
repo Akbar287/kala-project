@@ -34,13 +34,13 @@ pub use data::{
 pub use json::{JsonError, to_json};
 pub use library::{LibraryItem, NationPage};
 pub use messages::{
-    Alert, Amount, Button, Console, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem, ReplayResult,
-    ResourceLine, SaveTo, Selection, Setup, SiteRefusal, ToWorker,
+    Alert, Amount, Button, Console, Countdown, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem,
+    ReplayResult, ResourceLine, SaveTo, Selection, Setup, SiteRefusal, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};
 pub use save::{SAVE_VERSION, SaveError, SaveInfo, fingerprint, read_save, write_save};
 pub use snapshot::{
-    BuildingView, Clip, FOG_LEVEL, FOG_ROAD, MarkView, NEUTRAL, ROGUE, Snapshot, SnapshotError, SnapshotHeader,
+    BuildingView, Clip, FOG_LEVEL, FOG_ROAD, MarkView, NEUTRAL, NOBODY, ROGUE, Snapshot, SnapshotError, SnapshotHeader,
     SnapshotWriter, UnitView, building_state, event, mark, unit_state,
 };
 

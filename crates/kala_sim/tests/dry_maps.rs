@@ -10,7 +10,10 @@ const SIZES: [(u8, u8); 4] = [(0, 2), (1, 3), (1, 4), (2, 8)];
 fn start(id: &str, seed: u64, size: u8, players: u8) -> World {
     let data = GameData::shipped();
     let kind = data.map_kinds.iter().position(|kind| kind.id == id).unwrap() as u8;
-    World::new(&data, &Scenario::Match { seed, size, kind, players, ages: [2, 10], nations: Lineup::GENERIC })
+    World::new(
+        &data,
+        &Scenario::Match { seed, size, kind, players, ages: [2, 10], nations: Lineup::GENERIC, crisis: false },
+    )
 }
 
 fn towns(world: &World) -> Vec<(i32, i32)> {

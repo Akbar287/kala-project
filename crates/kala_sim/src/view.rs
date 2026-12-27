@@ -2,6 +2,7 @@
 //! mengintip apa yang belum terlihat (`BOT-1`).
 
 use crate::avoid::length;
+use crate::crisis::Warhead;
 use crate::generate::direction;
 use crate::lane::NO_REGION;
 use crate::units::Task;
@@ -175,7 +176,7 @@ impl<'a> View<'a> {
 
     #[must_use]
     pub const fn is_over(&self) -> bool {
-        self.world.winner.is_some()
+        self.world.is_over()
     }
 
     #[must_use]
@@ -403,6 +404,38 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn may_change_autonomy(&self) -> bool {
         self.me().future.autonomy_until <= self.tick()
+    }
+
+    /// Senjata strategis yang sedang meluncur. Semua pemain mengetahuinya (`TMP-8`).
+    #[must_use]
+    pub fn warheads(&self) -> &[Warhead] {
+        self.world.warheads()
+    }
+
+    /// Senjata strategis pemain ini sudah siap, kalau harganya terbayar.
+    #[must_use]
+    pub fn may_launch(&self) -> bool {
+        self.world.knows_weapon(self.player)
+            && self.world.launch_wait(self.player) == 0
+            && self.world.has_launch_base(self.player)
+    }
+
+    /// Senjata berikutnya tidak akan memenuhi Jam Krisis (`ZAI-9`).
+    #[must_use]
+    pub fn dares_launch(&self) -> bool {
+        let rules = &self.data().ai.crisis;
+        self.world.crisis_clock().is_some_and(|clock| clock + rules.weapon < rules.limit)
+    }
+
+    /// Tempat ini boleh dijadikan sasaran senjata strategis.
+    #[must_use]
+    pub fn may_aim(&self, at: (i32, i32)) -> bool {
+        self.world.may_aim(self.player, at)
+    }
+
+    #[must_use]
+    pub fn is_beaten(&self, player: u8) -> bool {
+        self.world.player(player).is_defeated()
     }
 
     /// Bangunan jenis ini masih boleh ditambah (`ZAI-1`, `ZAI-6`).

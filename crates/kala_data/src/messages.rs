@@ -18,9 +18,10 @@ pub struct Buffer;
 pub enum Setup {
     /// Lawan bot. `size` dan `kind` adalah nomor di `maps.ron`, `level` di `bots.ron`, dan `ages` zaman
     /// awal dan akhirnya (`ZMN-5`). `nations` kode bangsa tiap pemain, dan yang kosong berarti bangsa umum.
-    Match { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String> },
+    /// `crisis` menyalakan Jam Krisis (`ZAI-9`).
+    Match { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String>, crisis: bool },
     /// Bot memainkan semua pihak, termasuk pemain ini.
-    Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String> },
+    Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String>, crisis: bool },
     /// Kerumunan untuk mengukur laju gambar.
     Crowd { seed: u32, map_size: u16, units: u32 },
     /// Pertempuran besar untuk mengukur laju gambar. `combined` menambah kapal dan pesawat.
@@ -48,12 +49,23 @@ pub enum PointMode {
     Sabotage,
     /// Tempat serangan siber (`ZAI-4`). Tidak memakai unit yang dipilih.
     Strike,
+    /// Sasaran senjata strategis (`TMP-8`).
+    Launch,
 }
 
 impl PointMode {
     /// Urutan nomornya di pesan ke worker.
-    pub const ALL: [Self; 8] =
-        [Self::Smart, Self::Attack, Self::Build, Self::Rally, Self::Drop, Self::Cast, Self::Sabotage, Self::Strike];
+    pub const ALL: [Self; 9] = [
+        Self::Smart,
+        Self::Attack,
+        Self::Build,
+        Self::Rally,
+        Self::Drop,
+        Self::Cast,
+        Self::Sabotage,
+        Self::Strike,
+        Self::Launch,
+    ];
 }
 
 /// Mengapa sebuah bangunan tidak boleh berdiri di satu tempat (`EKO-16`).
@@ -291,6 +303,8 @@ pub struct Button {
     pub open: Option<u8>,
     /// Yang akan didapat dari penukaran ini kalau ditunggu sebentar (`ZAI-2`).
     pub later: Option<i32>,
+    /// Jari-jari yang terkena di sekitar titik yang dipilih, petak.
+    pub radius: Option<i32>,
 }
 
 /// Satu pekerjaan di antrean bangunan.
@@ -376,6 +390,21 @@ pub struct PlayerLine {
     pub deals: Vec<Button>,
 }
 
+/// Satu hitung mundur di atas layar.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Countdown {
+    /// Kunci teksnya, misalnya `count-weapon`.
+    pub key: &'static str,
+    /// Pemain yang bersangkutan.
+    pub player: Option<u8>,
+    pub seconds: i32,
+    /// Sedang berhenti menghitung.
+    pub paused: bool,
+    /// Tempat yang bisa dilihat dengan sekali klik, dalam satuan simulasi.
+    pub at: Option<[i32; 2]>,
+}
+
 /// Panel Zaman AI (§6): komputasi, program, dan semua yang dipilih pemain di sana.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "tooling", derive(TS))]
@@ -420,12 +449,18 @@ pub struct Panel {
     pub buttons: Vec<Button>,
     /// Pemenang kalau pertandingan sudah selesai.
     pub winner: Option<u8>,
-    /// Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
-    pub by_score: bool,
+    /// Kunci teks cara pertandingan berakhir (§8.3), atau tidak ada selama masih berjalan. Ada tanpa
+    /// pemenang kalau Jam Krisis penuh (`ZAI-9`).
+    pub ending: Option<&'static str>,
     /// Pemain ini menang, sendiri atau bersama sekutunya.
     pub won: bool,
     /// Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
     pub time_left: Option<i32>,
+    /// Hitung mundur yang diketahui semua pemain, misalnya senjata yang akan jatuh.
+    pub countdowns: Vec<Countdown>,
+    /// Jam Krisis, angka datangnya AI Liar, dan batasnya. Ada kalau dimainkan dan sudah ada yang bisa
+    /// menaikkannya (`ZAI-9`).
+    pub crisis: Option<[i32; 3]>,
     /// Isi panel Zaman AI, sejak zaman pusat data.
     pub console: Option<Console>,
 }
@@ -454,6 +489,7 @@ pub fn typescript() -> String {
         Group::decl(&cfg),
         Selection::decl(&cfg),
         PlayerLine::decl(&cfg),
+        Countdown::decl(&cfg),
         Console::decl(&cfg),
         Panel::decl(&cfg),
         ToWorker::decl(&cfg),

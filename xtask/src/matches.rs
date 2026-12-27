@@ -191,13 +191,13 @@ fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
 
 fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
     let Setup { seed, size, kind, players, ages, nations } = *setup;
-    let scenario = Scenario::Match { seed, size, kind, players, ages, nations };
+    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: false };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut ages = vec![[None; TEMPO.len()]; count.into()];
     let (mut think, mut trace, mut future) = (0.0, String::new(), BTreeMap::new());
-    while world.winner().is_none() && world.tick() < LIMIT_MINUTES * MINUTE {
+    while !world.is_over() && world.tick() < LIMIT_MINUTES * MINUTE {
         let start = Instant::now();
         let orders: Vec<_> =
             bots.iter_mut().enumerate().filter_map(|(player, bot)| bot.act(&world.view(player as u8))).collect();
@@ -313,7 +313,7 @@ pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Re
     };
     let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();
-    while world.winner().is_none() && world.tick() < limit {
+    while !world.is_over() && world.tick() < limit {
         for (player, bot) in bots.iter_mut().enumerate() {
             if let Some(command) = bot.act(&world.view(player as u8)) {
                 commands.push(command.clone());

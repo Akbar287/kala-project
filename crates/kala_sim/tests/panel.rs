@@ -9,7 +9,15 @@ use kala_sim::World;
 fn start() -> World {
     let mut world = World::new(
         &GameData::shipped(),
-        &Scenario::Match { seed: 6, size: 0, kind: 0, players: 2, ages: [1, 10], nations: Lineup::GENERIC },
+        &Scenario::Match {
+            seed: 6,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [1, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+        },
     );
     world.step();
     world
@@ -108,7 +116,7 @@ fn ui_1_buttons_carry_ready_made_commands() {
     assert!(Command::from_hex("zz").is_none() && Command::from_hex("0").is_none());
     let json = to_json(&world.panel(0, &[town])).unwrap();
     assert!(json.starts_with("{\"tick\":2,\"player\":0,\"resources\":[{\"id\":\"food\",\"stock\":98,"), "{json}");
-    assert!(json.contains("\"winner\":null,\"by_score\":false"));
+    assert!(json.contains("\"winner\":null,\"ending\":null"));
 }
 
 #[test]

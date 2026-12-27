@@ -17,6 +17,8 @@ interface Mode {
   mode: PointMode;
   key: string;
   build: [number, number] | null;
+  /** Jari-jari yang terkena di sekitar kursor, petak. */
+  radius: number | null;
   /** Sudah pernah dipakai, jadi klik berikutnya masuk antrean. */
   used: boolean;
 }
@@ -64,7 +66,7 @@ export class Match implements Controls, Listener {
     this.panel = panel;
     this.hud.show(panel);
     const lost = panel.players[panel.player]?.defeated === true;
-    if (!this.ended && (panel.winner !== null || lost)) {
+    if (!this.ended && (panel.ending !== null || lost)) {
       this.ended = true;
       this.cancel();
       this.onEnd?.(panel.won);
@@ -162,9 +164,10 @@ export class Match implements Controls, Listener {
     this.session.press(command);
   }
 
-  begin(mode: PointMode, key: string, build: [number, number] | null): void {
-    this.mode = { mode, key, build, used: false };
+  begin(mode: PointMode, key: string, build: [number, number] | null, radius: number | null = null): void {
+    this.mode = { mode, key, build, radius, used: false };
     this.ghost = undefined;
+    this.session.client.hide_ghost();
     this.hud.setMode(mode, key);
   }
 
@@ -254,6 +257,11 @@ export class Match implements Controls, Listener {
   }
 
   hover(at: Point, pressed: boolean): void {
+    if (this.mode?.radius) {
+      const [x, y] = this.session.client.ground(at.x, at.y) ?? [];
+      if (x !== undefined && y !== undefined) this.session.client.show_aim(x, y, this.mode.radius);
+      return;
+    }
     if (!this.mode?.build) return;
     const [kind] = this.mode.build;
     const [x, y] = this.session.client.footprint(kind, at.x, at.y) ?? [];

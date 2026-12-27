@@ -473,6 +473,8 @@ program-cyber-strike = Serangan Siber
     .about = Membuka satu serangan tiap 90 detik: unit otonom lawan dalam 6 petak lumpuh selama 8 detik.
 action-strike = Luncurkan Serangan Siber
     .about = Pilih tempat yang sedang terlihat. Unit otonom lawan dalam 6 petak lumpuh selama 8 detik, dan serangan berikutnya siap setelah 90 detik.
+action-launch = Luncurkan senjata strategis
+    .about = Pilih tempat yang pernah kamu lihat. Semua pemain diberi tahu, lalu 15 detik kemudian semua yang ada dalam 5 petak terkena: pasukan di pusatnya hancur dan bangunannya kehilangan 60% HP. Jam Krisis naik 2, dan senjata berikutnya siap setelah 180 detik.
 program-swarm-command = Komando Kawanan
     .about = Kawanan drone 20% lebih murah, dan batasnya bertambah 4.
 
@@ -489,3 +491,8 @@ incident-astray = Drone lepas kendali
     .about = Sebanyak 10% kawanan drone menyerang siapa saja selama 60 detik.
 incident-exposed = Data bocor
     .about = Semua lawan melihat seluruh peta selama 20 detik.
+
+# Cara pertandingan berakhir
+ending-conquest = Penaklukan
+ending-score = Skor
+ending-crisis = Jam Krisis penuh

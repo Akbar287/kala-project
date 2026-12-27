@@ -57,8 +57,15 @@ fn zmn_2_support_units_are_replaced_by_their_successor() {
 }
 
 fn span(first: u8, last: u8) -> World {
-    let scenario =
-        Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [first, last], nations: Lineup::GENERIC };
+    let scenario = Scenario::Match {
+        seed: 3,
+        size: 0,
+        kind: 0,
+        players: 2,
+        ages: [first, last],
+        nations: Lineup::GENERIC,
+        crisis: false,
+    };
     World::new(&GameData::shipped(), &scenario)
 }
 

@@ -305,6 +305,43 @@ button:disabled {
   font-weight: 700;
 }
 
+.crisis {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.35rem;
+}
+
+.crisis.alarmed {
+  color: var(--bad);
+}
+
+.countdowns {
+  display: grid;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-left: 0.25rem solid #ff4a2c;
+  background: rgb(22 28 46 / 92%);
+  font-weight: 650;
+}
+
+.countdown.own {
+  border-color: var(--ochre);
+}
+
+.countdown b {
+  color: var(--ochre);
+  font-size: 1.15rem;
+}
+
 .small {
   min-height: 2.25rem;
   padding: 0.35rem 0.75rem;

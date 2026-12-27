@@ -13,7 +13,7 @@ fn modern(seed: u64, bots: &[u8]) -> (World, Vec<(u8, Bot)>) {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [8, 10], nations: Lineup::GENERIC },
+        &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages: [8, 10], nations: Lineup::GENERIC, crisis: false },
     );
     let bots = bots.iter().map(|player| (*player, Bot::new(&data.bots, 0, seed, *player))).collect();
     (world, bots)

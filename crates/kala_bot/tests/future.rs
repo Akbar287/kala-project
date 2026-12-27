@@ -8,7 +8,7 @@ use kala_sim::{Event, World};
 /// Laga dua bot sejak zaman 10, dengan modal supaya ekonominya langsung jalan.
 fn game(data: &GameData, kind: u8, nations: &[&str]) -> (World, Vec<Bot>) {
     let nations = Lineup::new(&nations.iter().map(|code| Code::new(code).unwrap()).collect::<Vec<_>>());
-    let scenario = Scenario::Match { seed: 11, size: 0, kind, players: 2, ages: [10, 10], nations };
+    let scenario = Scenario::Match { seed: 11, size: 0, kind, players: 2, ages: [10, 10], nations, crisis: false };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 3000, wood: 3000, mineral: 3000, wealth: 3000, knowledge: 3000, energy: 1500 };
     (0..2).for_each(|player| world.grant(player, &plenty));

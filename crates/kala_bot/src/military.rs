@@ -491,7 +491,15 @@ mod tests {
         let data = GameData::shipped();
         let mut world = World::new(
             &data,
-            &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [3, 10], nations: Lineup::GENERIC },
+            &Scenario::Match {
+                seed: 5,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages: [3, 10],
+                nations: Lineup::GENERIC,
+                crisis: false,
+            },
         );
         let sword = data.unit_in_line(UnitClass::Inf, 3).unwrap();
         let city = world.city_center(1).unwrap();

@@ -10,7 +10,7 @@ const SIZES: [(u8, u8); 3] = [(0, 2), (1, 4), (2, 8)];
 fn start(kind: u8, seed: u64, size: u8, players: u8) -> World {
     World::new(
         &GameData::shipped(),
-        &Scenario::Match { seed, size, kind, players, ages: [1, 10], nations: Lineup::GENERIC },
+        &Scenario::Match { seed, size, kind, players, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
     )
 }
 

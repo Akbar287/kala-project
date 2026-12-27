@@ -28,6 +28,8 @@ export interface Choice {
   ages: [number, number];
   /** Bangsa tiap kursi, mulai dari pemain sendiri (`BGS-2`). */
   nations: string[];
+  /** Jam Krisis dan senjata strategis dimainkan (`ZAI-9`, `TMP-8`). */
+  crisis: boolean;
 }
 
 export interface EndFacts {
@@ -35,13 +37,20 @@ export interface EndFacts {
   resigned: boolean;
   duration: string;
   age: string;
-  byScore: boolean;
+  /** Kunci teks cara pertandingan berakhir, atau tidak ada kalau hanya pemain ini yang kalah. */
+  ending: string | null;
+  /** Pertandingan selesai tanpa pemenang (`ZAI-9`). */
+  nobody: boolean;
   /** Menang karena sekutunya yang menjatuhkan lawan terakhir (`EKO-13`). */
   allied: boolean;
   /** Skor semua pemain (`PETA-9`). */
   scores: number[];
 }
 
+/** Penjelasan bagi yang menang dan yang kalah, menurut cara pertandingannya berakhir (§8.3). */
+const REASONS: Record<string, readonly [string, string]> = {
+  'ending-score': ['end-won-score', 'end-lost-score'],
+};
 const MAX_RIVALS = 7;
 const TEXT_SIZES = [80, 100, 125, 150] as const;
 const TEXT_KEY = 'kala.text-size';
@@ -92,6 +101,7 @@ function savedChoice(maps: number, kinds: number, lastAge: number, nations: read
     ages: [from, pick(3, from, lastAge, lastAge)],
     kind: pick(4, 0, kinds - 1, 0),
     nations: savedNations(nations),
+    crisis: pick(5, 0, 1, 1) === 1,
   };
 }
 
@@ -202,7 +212,8 @@ export class Menu {
     this.choice = { ...this.choice, ...choice };
     this.fitMap();
     remember(NATIONS_KEY, this.choice.nations.join(','));
-    remember(CHOICE_KEY, [this.choice.rivals, this.choice.map, ...this.choice.ages, this.choice.kind].join(':'));
+    const { rivals, map, ages, kind, crisis } = this.choice;
+    remember(CHOICE_KEY, [rivals, map, ...ages, kind, Number(crisis)].join(':'));
     this.drawStart();
   }
 
@@ -350,6 +361,18 @@ export class Menu {
     const mapField = make(
       'fieldset', 'field', make('legend', '', text('menu-map')), make('div', 'options', ...sizes),
     );
+    const crises = [true, false].map((on) => {
+      const element = button(
+        'option tall', () => this.change({ crisis: on }),
+        make('strong', '', text(on ? 'menu-crisis-on' : 'menu-crisis-off')),
+        make('span', '', text(on ? 'menu-crisis-on-about' : 'menu-crisis-off-about')),
+      );
+      element.setAttribute('aria-pressed', String(on === this.choice.crisis));
+      return element;
+    });
+    const crisisField = make(
+      'fieldset', 'field', make('legend', '', text('menu-crisis')), make('div', 'options grid', ...crises),
+    );
     const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
     // Tetap terlihat walaupun pilihannya lebih panjang dari layar.
     const read = button('plain', () => this.actions.read(), text('library-title'));
@@ -358,7 +381,7 @@ export class Menu {
       item?.getAttribute('aria-label') ?? item?.textContent;
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
     // Yang punya simpanan biasanya datang untuk melanjutkan, jadi simpanannya di atas.
-    const fields: HTMLElement[] = [this.nationField(), rivalField, ageField, kindField, mapField];
+    const fields: HTMLElement[] = [this.nationField(), rivalField, ageField, kindField, mapField, crisisField];
     if (this.saves.length > 0) fields.unshift(this.savedMatches());
     else fields.push(this.savedMatches());
     this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), ...fields, launch);
@@ -403,11 +426,13 @@ export class Menu {
     );
   }
 
-  private endReason({ won, resigned, byScore, allied }: EndFacts): string {
+  private endReason({ won, resigned, ending, nobody, allied }: EndFacts): string {
+    if (nobody) return 'end-nobody-about';
     if (resigned) return 'end-resigned-about';
-    if (byScore) return won ? 'end-won-score' : 'end-lost-score';
     if (won && allied) return 'end-won-allied';
-    return won ? 'end-won-about' : 'end-lost-about';
+    // Yang kalah sebelum pertandingannya selesai kehilangan kota terakhirnya.
+    const [winning, losing] = REASONS[ending ?? ''] ?? ['end-won-conquest', 'end-lost-conquest'];
+    return won ? winning : losing;
   }
 
   private drawEnd(): void {
@@ -424,9 +449,9 @@ export class Menu {
     const scores = facts.scores.map((score, player) => line2(text('end-score', { player: player + 1 }), number(score)));
     this.end.classList.toggle('won', facts.won);
     this.end.replaceChildren(
-      make('h2', '', text(facts.won ? 'end-won' : 'end-lost')),
+      make('h2', '', text(facts.nobody ? 'end-nobody' : facts.won ? 'end-won' : 'end-lost')),
       make('p', '', text(this.endReason(facts))),
-      make('dl', 'facts', line('end-duration', facts.duration), line('end-age', text(facts.age)), ...scores),
+      make('dl', 'facts', ...(facts.ending ? [line('end-way', text(facts.ending))] : []), line('end-duration', facts.duration), line('end-age', text(facts.age)), ...scores),
       act('primary', 'end-again', () => this.actions.again()),
       make(
         'div', 'foot',

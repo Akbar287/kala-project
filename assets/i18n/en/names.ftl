@@ -473,6 +473,8 @@ program-cyber-strike = Cyber Strike
     .about = Unlocks one strike every 90 seconds: enemy autonomous units within 6 tiles are disabled for 8 seconds.
 action-strike = Launch Cyber Strike
     .about = Choose a place in sight. Enemy autonomous units within 6 tiles are disabled for 8 seconds, and the next strike is ready after 90 seconds.
+action-launch = Launch a strategic weapon
+    .about = Choose a place you have seen before. Every player is warned, and 15 seconds later everything within 5 tiles is hit: troops at the center are destroyed and buildings there lose 60% of their HP. The Crisis Clock rises by 2, and the next weapon is ready after 180 seconds.
 program-swarm-command = Swarm Command
     .about = Drone swarms cost 20% less, and their limit rises by 4.
 
@@ -489,3 +491,8 @@ incident-astray = Drones break loose
     .about = 10% of your drone swarms attack anyone for 60 seconds.
 incident-exposed = Data leak
     .about = Every rival sees the whole map for 20 seconds.
+
+# Ways a match can end
+ending-conquest = Conquest
+ending-score = Score
+ending-crisis = Crisis Clock full

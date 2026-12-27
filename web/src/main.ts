@@ -34,13 +34,13 @@ function setting(name: string, fallback: number, max: number): number {
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
 /** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `&nations=IDN,MNG`, `?watch`, `?crowd=1000`, `?battle=1600`,
- * dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
+ * `&calm` untuk mematikan Jam Krisis, dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
 function setupFromQuery(): Setup | undefined {
   const seed = setting('seed', 2026, 2 ** 31);
   const players = setting('players', 2, 8);
   const ages: [number, number] = [setting('from', 1, LAST_AGE), setting('to', LAST_AGE, LAST_AGE)];
   const nations = (query.get('nations') ?? '').split(',');
-  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, level: 0, ages, nations };
+  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, level: 0, ages, nations, crisis: !query.has('calm') };
   if (query.has('play')) return { type: 'match', ...match };
   if (query.has('watch')) return { type: 'watch', ...match };
   const map_size = setting('map', 256, 256);
@@ -104,7 +104,7 @@ class App {
     this.library = new Library(assets, ages);
     this.hud = new Hud(icons, teamsOf(assets.art), ages, {
       press: (command) => now((match) => match.press(command)),
-      begin: (mode, key, build) => now((match) => match.begin(mode, key, build)),
+      begin: (mode, key, build, radius) => now((match) => match.begin(mode, key, build, radius)),
       lookAt: (x, y) => now((match) => match.lookAt(x, y)),
       orderAt: (x, y) => now((match) => match.orderAt(x, y)),
       selectIdle: () => now((match) => match.selectIdle()),
@@ -180,7 +180,7 @@ class App {
 
   private openPause(): void {
     if (!this.match) return;
-    const running = this.match.panel?.winner == null;
+    const running = this.match.panel?.ending == null;
     if (running) this.match.setPaused(true);
     this.menu.openPause(running && this.isPlaying);
   }
@@ -212,9 +212,9 @@ class App {
     }
   }
 
-  private playChoice({ rivals, map, kind, ages, nations: wanted }: Choice): void {
+  private playChoice({ rivals, map, kind, ages, nations: wanted, crisis }: Choice): void {
     const nations = drawLots(wanted.slice(0, rivals + 1), this.assets.nations, Math.random);
-    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages, nations });
+    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages, nations, crisis });
   }
 
   private clear(): void {
@@ -267,7 +267,8 @@ class App {
         this.menu.openEnd({
           won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
           allied: panel !== undefined && panel.winner !== panel.player,
-          byScore: panel?.by_score ?? false, scores: panel?.players.map((player) => player.score) ?? [],
+          ending: panel?.ending ?? null, nobody: panel !== undefined && panel.ending !== null && panel.winner === null,
+          scores: panel?.players.map((player) => player.score) ?? [],
         });
       };
       this.match = match;
@@ -298,7 +299,7 @@ class App {
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
     const nations = drawLots([RANDOM, RANDOM], this.assets.nations, Math.random);
     const setup: Setup = {
-      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations,
+      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations, crisis: false,
     };
     this.open({ setup, skip: BACKDROP_START }, 1)
       .then((session) => {

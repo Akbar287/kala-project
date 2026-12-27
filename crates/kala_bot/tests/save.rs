@@ -15,7 +15,15 @@ fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: u8::from(players > 2), kind, players, ages, nations: Lineup::GENERIC },
+        &Scenario::Match {
+            seed,
+            size: u8::from(players > 2),
+            kind,
+            players,
+            ages,
+            nations: Lineup::GENERIC,
+            crisis: false,
+        },
     );
     let bots = (0..players).map(|player| (player, Bot::new(&data.bots, 0, seed, player))).collect();
     Table { saved: Saved { world, bots, next_seq: 7 }, content: fingerprint(&data.encode()), data }

@@ -402,8 +402,10 @@ mod tests {
     fn bot_2_each_ferry_picks_up_on_one_island() {
         let data = GameData::shipped();
         let nations = Lineup::GENERIC;
-        let mut world =
-            World::new(&data, &Scenario::Match { seed: 3, size: 1, kind: 1, players: 3, ages: [5, 10], nations });
+        let mut world = World::new(
+            &data,
+            &Scenario::Match { seed: 3, size: 1, kind: 1, players: 3, ages: [5, 10], nations, crisis: false },
+        );
         let sword = data.unit_in_line(UnitClass::Inf, 5).unwrap();
         for (player, count) in [(0, 12), (1, 9)] {
             let city = world.city_center(player).unwrap();

@@ -28,7 +28,8 @@ fn start(style: &str, bonus: &str, ages: [u8; 2], kind: u8) -> Match {
     );
     let data = Sources::shipped().with_nation("ZZZ", nation).build().unwrap();
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
-    let world = World::new(&data, &Scenario::Match { seed: 5, size: 0, kind, players: 2, ages, nations });
+    let world =
+        World::new(&data, &Scenario::Match { seed: 5, size: 0, kind, players: 2, ages, nations, crisis: false });
     Match { world, bot: Bot::new(&data.bots, 0, 5, 0), log: Vec::new() }
 }
 

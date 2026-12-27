@@ -18,6 +18,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | 2 | Komputasi, enam program umum, dan delapan program bangsa (`ZAI-1`, `2`, `3`, §13.3) | Selesai |
 | 3 | Otonomi, kepercayaan publik, Lembaga Keselamatan, Audit AI, dan tiga Insiden (`ZAI-5`, `6`, `7`) | Selesai |
 | 4 | Serangan Siber, Pertahanan Siber, dan Tim Siber (`ZAI-2`, `ZAI-4`) | Selesai |
+| 5 | Senjata strategis, Jam Krisis, AI Liar, dan akhir tanpa pemenang (`TMP-8`, `ZAI-9`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -42,6 +43,11 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Serangan Siber | Tempatnya harus sedang terlihat dan ada unit otonom lawan yang tampak di sana, jadi klik yang meleset tidak menghabiskan jedanya. Unit yang lumpuh melanjutkan perintahnya setelah pulih. Otonomi memperpanjang lumpuhnya 10% atau 25% |
 | Pertahanan siber | Semua tahan siber dijumlahkan, paling banyak 80%. Pusat Siber memberi 20%, dan yang kedua tidak menambah lagi |
 | Tim Siber | Menghentikan pembangkit, pabrik, pangkalan udara, pusat antariksa, dan bangunan digital lawan selama 15 detik dari jarak 6 petak, jeda 60 detik. Barak dan rumah tidak bisa diretas |
+| Senjata strategis | Diluncurkan dari Pangkalan Udara ke tempat yang pernah dilihat, jeda 3 menit. Sampai 2 petak dari pusatnya unit hancur dan bangunan kehilangan 60% HP, lalu melemah menjadi 30% dan 20% di tepinya. Milik sendiri ikut terkena. Tidak bisa dibidikkan ke dekat bangunan pemain yang sedang berdamai. Situs suci dan Gencatan Senjata kebal |
+| Peringatan 15 detik | Lingkaran merah di peta, hitung mundur di atas layar, dan kabar, untuk semua pemain |
+| Jam Krisis dimatikan | Senjata strategis ikut mati. Pilihannya di menu, awalnya menyala |
+| AI Liar | Mulai angka 6, sekali per 60 detik: 6 robot, bertambah 3 tiap angka berikutnya, paling banyak 40 di peta. Datang dari tepi peta lewat darat, atau sebagai kawanan drone kalau kotanya tidak bisa didatangi lewat darat. Sasarannya pemain zaman 10 yang kepercayaannya paling rendah. Kota yang jatuh hancur |
+| Balasan bot | Satu senjata untuk tiap senjata yang jatuh di dekat bangunannya, dan tidak pernah kalau itu akan memenuhi Jam Krisis. Diatur `retaliates` di `bots.ron`. Pasukannya menjauh dari lingkaran merah, pekerjanya tidak |
 
 ### Perbaikan sejarah di tahap 1
 

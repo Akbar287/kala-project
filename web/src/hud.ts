@@ -10,7 +10,7 @@ import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
 export interface Actions {
   press(command: string): void;
-  begin(mode: PointMode, key: string, build: [number, number] | null): void;
+  begin(mode: PointMode, key: string, build: [number, number] | null, radius: number | null): void;
   lookAt(x: number, y: number): void;
   orderAt(x: number, y: number): void;
   selectIdle(): void;
@@ -44,7 +44,7 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch']);
 /** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
 function iconOf(item: Button): string {
   if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
@@ -65,6 +65,7 @@ function trustValues(state: Console): Record<string, string | number> {
 const BAD_NEWS = new Set([
   'alert-not-saved', 'alert-dark', 'alert-stunned', 'alert-warded-rival', 'alert-program-lost', 'alert-incident',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
+  'alert-launched-rival', 'alert-clock', 'alert-invaded', 'alert-razed',
 ]);
 const ALERT_MS = 9000;
 const MAX_ALERTS = 4;
@@ -93,6 +94,9 @@ export class Hud {
   private readonly ageIcon = make('span', 'icon-m');
   private readonly ageMeter = make('i', 'meter');
   private readonly clockText = make('span', 'clock');
+  private readonly crisis = make('span', 'crisis');
+  private readonly crisisText = make('b');
+  private readonly countdowns = make('div', 'countdowns');
   private readonly pauseButton: HTMLButtonElement;
   private readonly idleButton: HTMLButtonElement;
   private readonly armyButton: HTMLButtonElement;
@@ -191,7 +195,14 @@ export class Hud {
     });
     this.mind.hidden = true;
     const bar = make('header', 'panel bar', this.resources, this.troops, this.crew, this.age, this.mind, this.rivals);
-    const tools = make('div', 'panel tools', this.clockText, this.pauseButton, this.menuButton);
+    this.crisis.append(icons.create('crisis', 'icon-m'), this.crisisText);
+    this.crisis.tabIndex = 0;
+    describe(this.crisis, () => {
+      const [value = 0, from = 0, limit = 0] = this.panel?.crisis ?? [];
+      return [make('strong', '', text('bar-crisis')), make('p', '', text('bar-crisis-about', { value, from, limit }))];
+    });
+    this.crisis.hidden = true;
+    const tools = make('div', 'panel tools', this.crisis, this.clockText, this.pauseButton, this.menuButton);
     const quick = make('div', 'quick', this.idleButton, this.armyButton, this.queueButton, this.groups);
     for (let slot = 0; slot < SLOTS; slot += 1) this.grid.append(this.makeSlot(slot));
     // Nama asli dan artinya untuk satu item khas yang sedang dipilih (`UI-6`).
@@ -205,7 +216,7 @@ export class Hud {
     this.news.setAttribute('role', 'log');
     this.mode.hidden = true;
     const bottom = make('div', 'bottom', this.minimap.root, make('div', 'middle', quick, this.info), this.grid);
-    this.root.append(make('div', 'top', bar, tools), this.news, this.mode, this.guide, bottom);
+    this.root.append(make('div', 'top', bar, tools), this.countdowns, this.news, this.mode, this.guide, bottom);
     this.touch.addEventListener('change', () => this.translate());
     this.translate();
   }
@@ -230,6 +241,7 @@ export class Hud {
     this.resources.replaceChildren();
     this.cells.clear();
     this.news.replaceChildren();
+    this.countdowns.replaceChildren();
     this.setMode();
     this.setGroups([]);
     this.overseas = overseas;
@@ -313,6 +325,14 @@ export class Hud {
     // Menjelang skor menentukan pemenang, jamnya berganti menjadi hitung mundur (`PETA-9`).
     write(this.clockText, panel.time_left === null ? clock(panel.tick / 10) : `−${clock(panel.time_left)}`);
     this.clockText.classList.toggle('last-call', panel.time_left !== null);
+    this.crisis.hidden = panel.crisis === null;
+    if (panel.crisis) {
+      const [value = 0, from = 0, limit = 0] = panel.crisis;
+      write(this.crisisText, `${number(value)}/${number(limit)}`);
+      this.crisis.classList.toggle('alarmed', value >= from);
+      this.crisis.setAttribute('aria-label', `${text('bar-crisis')} ${value}/${limit}`);
+    }
+    this.showCountdowns(panel);
     write(this.idleButton, text('bar-idle', { count: panel.idle_workers.length }));
     this.idleButton.classList.toggle('alarm', panel.idle_workers.length > 0);
     this.mind.hidden = panel.console === null;
@@ -331,6 +351,27 @@ export class Hud {
     this.showInfo(panel);
     this.showButtons();
     refreshTooltip();
+  }
+
+  /** Hitung mundur yang menentukan nasib semua pemain. Menekannya menggeser layar ke tempatnya. */
+  private showCountdowns(panel: Panel): void {
+    const { children } = this.countdowns;
+    panel.countdowns.forEach((item, index) => {
+      let line = children[index];
+      if (!(line instanceof HTMLButtonElement)) {
+        line = button('countdown', () => {
+          const at = this.panel?.countdowns[index]?.at;
+          if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
+        }, make('span', 'icon-m'), make('span'), make('b'));
+        this.countdowns.append(line);
+      }
+      const [icon, title, time] = line.children;
+      if (icon instanceof HTMLElement) this.icons.show(icon, item.key);
+      if (title instanceof HTMLElement) write(title, text(item.key, { player: (item.player ?? 0) + 1 }));
+      if (time instanceof HTMLElement) write(time, item.paused ? text('count-paused') : clock(item.seconds));
+      line.classList.toggle('own', item.player === panel.player);
+    });
+    while (children.length > panel.countdowns.length) children[children.length - 1]?.remove();
   }
 
   /** Nama bangsa pemain ini pada satu zaman, atau kosong kalau bangsanya tidak punya garis sejarah. */
@@ -632,7 +673,7 @@ export class Hud {
     const item = this.buttonAt(slot);
     if (!item?.enabled) return;
     if (item.open !== null) this.openPage(item.open);
-    else if (item.mode !== null) this.actions.begin(item.mode, item.key, item.build);
+    else if (item.mode !== null) this.actions.begin(item.mode, item.key, item.build, item.radius);
     else if (item.command !== null) this.actions.press(item.command);
   }
 
@@ -641,7 +682,7 @@ export class Hud {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
     const hints: Record<PointMode, string> = {
       smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
-      sabotage: SABOTAGE_HINTS[key] ?? 'mode-sabotage', strike: 'mode-strike',
+      sabotage: SABOTAGE_HINTS[key] ?? 'mode-sabotage', strike: 'mode-strike', launch: 'mode-launch',
     };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
     this.showBanner();

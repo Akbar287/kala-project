@@ -3,7 +3,7 @@
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, BuildingView, Clip, FOG_ROAD, MarkView, NEUTRAL, ROGUE, SnapshotHeader, SnapshotWriter,
+    BuildingKind, BuildingView, Clip, FOG_ROAD, MarkView, NEUTRAL, NOBODY, ROGUE, SnapshotHeader, SnapshotWriter,
     TICKS_PER_SECOND, TILE, UnitView, building_state, event, mark, unit_state,
 };
 
@@ -16,9 +16,10 @@ impl World {
     /// Menulis keadaan yang terlihat oleh `viewer`, atau semuanya kalau `None`.
     pub fn write_snapshot(&self, viewer: Option<u8>, out: &mut Vec<u8>) {
         let (hash_tick, hash) = self.last_hash;
-        let winner = self.winner.map_or(0, |player| u32::from(player) + 1);
+        let ended = if self.is_over() { NOBODY } else { 0 };
+        let winner = self.winner.map_or(ended, |player| u32::from(player) + 1);
         // Penonton dan pemain yang sudah kalah boleh melihat seluruh peta.
-        let viewer = viewer.filter(|player| !self.players[usize::from(*player)].defeated && self.winner.is_none());
+        let viewer = viewer.filter(|player| !self.players[usize::from(*player)].defeated && !self.is_over());
         let header = SnapshotHeader { tick: self.tick, hash_tick, hash, winner, ..SnapshotHeader::default() };
         let mut writer = SnapshotWriter::begin(out, header);
         for row in self.units.rows_out() {
@@ -70,7 +71,21 @@ impl World {
             face: [trace.face.0, trace.face.1],
             part: self.trace_strength(viewer, &trace),
         });
-        traces.collect()
+        let seconds = self.tables.data.ai.weapon.warning;
+        let warheads = self.warheads().iter().map(|warhead| {
+            let left = warhead.lands.saturating_sub(self.tick);
+            MarkView {
+                x: warhead.at.0,
+                y: warhead.at.1,
+                what: mark::WARHEAD,
+                kind: (left * 10 / TICKS_PER_SECOND).min(255) as u8,
+                owner: warhead.by,
+                radius: self.tables.data.ai.weapon.tiles as u8,
+                face: [0, 0],
+                part: part(left.cast_signed(), seconds * TICKS_PER_SECOND.cast_signed()),
+            }
+        });
+        traces.chain(warheads).collect()
     }
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.
@@ -180,6 +195,7 @@ impl World {
             Event::Struck { at, tiles, .. } if visible(at) => {
                 [event::WAVE.into(), word(at.0), word(at.1), word(tiles), 0]
             }
+            Event::Blast { at, tiles } if visible(at) => [event::BLAST.into(), word(at.0), word(at.1), word(tiles), 0],
             Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],
             Event::Captured { by, from } => [event::CAPTURED.into(), two(by, self.shown(from)), 0, 0, 0],

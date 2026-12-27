@@ -2,9 +2,9 @@
 
 export type Buffer = ArrayBuffer;
 
-export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
+export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
-export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike";
+export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike" | "launch";
 
 export type SaveTo = "auto" | "kept" | "file";
 
@@ -130,7 +130,11 @@ open: number | null,
 /**
  * Yang akan didapat dari penukaran ini kalau ditunggu sebentar (`ZAI-2`).
  */
-later: number | null, };
+later: number | null, 
+/**
+ * Jari-jari yang terkena di sekitar titik yang dipilih, petak.
+ */
+radius: number | null, };
 
 export type QueueItem = { key: string, percent: number, 
 /**
@@ -226,6 +230,24 @@ ending: number | null,
  */
 deals: Array<Button>, };
 
+export type Countdown = { 
+/**
+ * Kunci teksnya, misalnya `count-weapon`.
+ */
+key: string, 
+/**
+ * Pemain yang bersangkutan.
+ */
+player: number | null, seconds: number, 
+/**
+ * Sedang berhenti menghitung.
+ */
+paused: boolean, 
+/**
+ * Tempat yang bisa dilihat dengan sekali klik, dalam satuan simulasi.
+ */
+at: [number, number] | null, };
+
 export type Console = { 
 /**
  * Komputasi yang terpakai dan yang tersedia (`ZAI-1`).
@@ -274,9 +296,10 @@ advancing: number | null, players: Array<PlayerLine>, selection: Selection | nul
  */
 winner: number | null, 
 /**
- * Pertandingan diputuskan skor, bukan penaklukan (`PETA-9`).
+ * Kunci teks cara pertandingan berakhir (§8.3), atau tidak ada selama masih berjalan. Ada tanpa
+ * pemenang kalau Jam Krisis penuh (`ZAI-9`).
  */
-by_score: boolean, 
+ending: string | null, 
 /**
  * Pemain ini menang, sendiri atau bersama sekutunya.
  */
@@ -285,6 +308,15 @@ won: boolean,
  * Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
  */
 time_left: number | null, 
+/**
+ * Hitung mundur yang diketahui semua pemain, misalnya senjata yang akan jatuh.
+ */
+countdowns: Array<Countdown>, 
+/**
+ * Jam Krisis, angka datangnya AI Liar, dan batasnya. Ada kalau dimainkan dan sudah ada yang bisa
+ * menaikkannya (`ZAI-9`).
+ */
+crisis: [number, number, number] | null, 
 /**
  * Isi panel Zaman AI, sejak zaman pusat data.
  */

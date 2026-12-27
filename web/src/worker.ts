@@ -12,7 +12,7 @@ interface Port {
 const MAX_CATCH_UP = 3;
 /** Simpan otomatis tiap 2 menit permainan (`TEK-17`). */
 const SAVE_EVERY = 1200;
-const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop', 'cast', 'sabotage', 'strike'];
+const MODES: readonly PointMode[] = ['smart', 'attack', 'build', 'rally', 'drop', 'cast', 'sabotage', 'strike', 'launch'];
 
 const port = self as unknown as Port;
 const ready = init();
@@ -101,7 +101,7 @@ function create(data: Uint8Array, packs: Uint8Array[], setup: Setup): Sim {
     case 'watch':
       return Sim.start_match(
         data, packs, setup.seed, setup.size, setup.kind, setup.players, setup.level, new Uint8Array(setup.ages),
-        setup.nations, setup.type === 'watch',
+        setup.nations, setup.crisis, setup.type === 'watch',
       );
     case 'crowd':
       return Sim.crowd(data, setup.seed, setup.map_size, setup.units);

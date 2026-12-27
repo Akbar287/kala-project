@@ -5,9 +5,9 @@ use crate::buildings::{Job, JobKind};
 use crate::units::Task;
 use crate::world::{Ending, Event, World};
 use kala_data::{
-    Ability, Alert, Amount, BuildingKind, Button, Command, Console, Cost, EntityId, Find, Focus, Formation, Group,
-    Menu, NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine, Selection,
-    Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Ability, Alert, Amount, BuildingKind, Button, Command, Console, Cost, Countdown, EntityId, Find, Focus, Formation,
+    Group, Menu, NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine,
+    Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
 };
 
 /// Halaman kisi perintah pekerja.
@@ -43,7 +43,7 @@ impl World {
         let building = selected.first().and_then(|id| self.buildings.row(*id));
         let own_units: Vec<usize> = units.iter().copied().filter(|row| self.units.owner[*row] == player).collect();
         let mut buttons = Buttons { world: self, player, list: Vec::new() };
-        if !state.defeated && self.winner.is_none() {
+        if !state.defeated && !self.is_over() {
             if !own_units.is_empty() {
                 buttons.for_units(&own_units);
             } else if let Some(row) = building.filter(|row| self.buildings.owner[*row] == player) {
@@ -81,10 +81,28 @@ impl World {
             buttons: buttons.paged(),
             winner: self.winner,
             won: self.is_victor(player),
-            by_score: self.ending == Some(Ending::Score),
-            time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && self.winner.is_none()),
+            ending: self.ending.map(Ending::id),
+            time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && !self.is_over()),
+            countdowns: self.countdowns(),
+            crisis: self
+                .crisis_clock()
+                .filter(|clock| *clock > 0 || self.knows_weapon(player))
+                .map(|clock| [clock, self.tables.data.ai.crisis.rogues.from, self.tables.data.ai.crisis.limit]),
             console: self.console(player),
         }
+    }
+
+    /// Hitung mundur yang diketahui semua pemain.
+    fn countdowns(&self) -> Vec<Countdown> {
+        let left = |until: u32| until.saturating_sub(self.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
+        let weapons = self.warheads().iter().map(|warhead| Countdown {
+            key: "count-weapon",
+            player: Some(warhead.by),
+            seconds: left(warhead.lands),
+            paused: false,
+            at: Some([warhead.at.0, warhead.at.1]),
+        });
+        weapons.collect()
     }
 
     /// Panel Zaman AI, sejak pemain bisa punya pusat data (§6).
@@ -95,11 +113,11 @@ impl World {
             return None;
         }
         let mut programs = Buttons { world: self, player, list: Vec::new() };
-        if self.has_ai(player) && self.winner.is_none() {
+        if self.has_ai(player) && !self.is_over() {
             programs.programs();
         }
         let mut controls = Buttons { world: self, player, list: Vec::new() };
-        if self.has_ai(player) && self.winner.is_none() {
+        if self.has_ai(player) && !self.is_over() {
             controls.autonomy();
             controls.strike();
         }
@@ -138,7 +156,7 @@ impl World {
         line.offered = mine.offer.map(Pact::id);
         line.ending =
             (mine.lapse > self.tick).then(|| ((mine.lapse - self.tick).div_ceil(TICKS_PER_SECOND)).cast_signed());
-        if !self.player(viewer).defeated && self.winner.is_none() {
+        if !self.player(viewer).defeated && !self.is_over() {
             let mut buttons = Buttons { world: self, player: viewer, list: Vec::new() };
             buttons.for_rival(other);
             line.deals = buttons.list;
@@ -237,6 +255,16 @@ impl World {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert(key) }
                 }
+                Event::Launched { by, at } => {
+                    let key = if by == player { "alert-launched" } else { "alert-launched-rival" };
+                    Alert { player: Some(by), at: Some([at.0, at.1]), ..alert(key) }
+                }
+                Event::Clock { value } => Alert { amount: Some(value), ..alert("alert-clock") },
+                Event::Invaded { at } => Alert { at: Some([at.0, at.1]), ..alert("alert-invaded") },
+                Event::Razed { player: who, at } => {
+                    let key = if who == player { "alert-razed" } else { "alert-razed-rival" };
+                    Alert { player: Some(who), at: Some([at.0, at.1]), ..alert(key) }
+                }
                 Event::Stunned { player: who, by, count, at } if who == player || by == player => {
                     let key = if who == player { "alert-stunned" } else { "alert-stunned-rival" };
                     Alert { amount: Some(count), at: Some([at.0, at.1]), ..alert(key) }
@@ -271,7 +299,7 @@ impl World {
             })
         });
         let last_call = self.tick.is_multiple_of(TICKS_PER_SECOND)
-            && self.winner.is_none()
+            && !self.is_over()
             && self.seconds_left().is_some_and(|left| left == LAST_CALL || left == 60);
         let passes = self.tick.is_multiple_of(TICKS_PER_SECOND)
             && self.satellite_phase(player).is_some_and(|(second, _)| second == 0);
@@ -433,6 +461,9 @@ impl World {
         if mode == PointMode::Strike {
             return self.may_strike(player, (x, y)).map(|_| Command::CyberStrike { x, y });
         }
+        if mode == PointMode::Launch {
+            return self.may_aim(player, (x, y)).then_some(Command::Launch { x, y });
+        }
         let units: Vec<EntityId> = selected
             .iter()
             .copied()
@@ -458,7 +489,7 @@ impl World {
                 Some(Command::Build { units, kind, x, y, queued })
             }
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
-            PointMode::Rally | PointMode::Drop | PointMode::Strike => None,
+            PointMode::Rally | PointMode::Drop | PointMode::Strike | PointMode::Launch => None,
             PointMode::Sabotage => {
                 let spies = self.spies_among(&units, target);
                 let ready = !spies.is_empty() && self.can_halt(player, target);
@@ -594,6 +625,7 @@ impl Buttons<'_> {
             build: None,
             open: None,
             later: None,
+            radius: None,
         });
         self.list.last_mut().expect("baru saja ditambah")
     }
@@ -817,12 +849,11 @@ impl Buttons<'_> {
 
     /// Serangan siber, selama programnya menyala (`ZAI-4`).
     fn strike(&mut self) {
-        if self.world.blow(self.player).is_none() {
-            return;
-        }
+        let Some(blow) = self.world.blow(self.player) else { return };
         let wait = self.world.strike_wait(self.player);
         let button = self.push(0, "action-strike", "action-strike");
         (button.mode, button.seconds) = (Some(PointMode::Strike), wait);
+        button.radius = Some(blow.tiles);
         if wait > 0 {
             (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
         }
@@ -974,6 +1005,16 @@ impl Buttons<'_> {
         }
         if let Some(hero) = world.hero_inside(id) {
             self.ability(hero);
+        }
+        if world.is_launch_base(self.player, id) && world.knows_weapon(self.player) {
+            let (rules, wait) = (&data.ai.weapon, world.launch_wait(self.player));
+            self.push(0, "action-launch", "action-launch");
+            self.price(&rules.cost, wait);
+            let button = self.list.last_mut().expect("baru saja ditambah");
+            (button.mode, button.radius) = (Some(PointMode::Launch), Some(rules.tiles));
+            if wait > 0 {
+                (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
+            }
         }
         if world.is_ready_to_drop(id) {
             self.push(0, "action-drop", "action-order").mode = Some(PointMode::Drop);

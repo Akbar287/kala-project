@@ -192,14 +192,33 @@ struct Blast {
     height: f32,
     /// Garis tengahnya dalam petak.
     size: f32,
+    /// Lamanya menyala, detik.
+    burn: f32,
+    /// Umurnya. Yang belum waktunya meledak umurnya masih negatif.
     age: f32,
 }
 
-/// Gelombang serangan siber yang melebar di tanah (`ZAI-4`).
+/// Tanah yang hangus oleh senjata strategis, perlahan memudar.
+#[derive(Debug, Clone, Copy)]
+struct Scar {
+    at: [f32; 2],
+    radius: f32,
+    age: f32,
+}
+
+/// Lingkaran di sekitar kursor selama pemain memilih sasaran.
+#[derive(Debug, Clone, Copy)]
+pub struct Aim {
+    pub at: [f32; 2],
+    pub radius: f32,
+}
+
+/// Gelombang yang melebar di tanah: serangan siber (`ZAI-4`) atau hempasan ledakan (`TMP-8`).
 #[derive(Debug, Clone, Copy)]
 struct Wave {
     at: [f32; 2],
     radius: f32,
+    colour: [f32; 3],
     age: f32,
 }
 
@@ -230,6 +249,8 @@ pub struct Scene {
     flying: Vec<Flying>,
     blasts: Vec<Blast>,
     waves: Vec<Wave>,
+    scars: Vec<Scar>,
+    aim: Option<Aim>,
     ruins: Vec<Ruin>,
     /// Petak rel, stasiun, dan parit yang tampak, terurut.
     joints: Vec<(u8, u8, u8)>,
@@ -278,6 +299,8 @@ impl Scene {
             flying: Vec::new(),
             blasts: Vec::new(),
             waves: Vec::new(),
+            scars: Vec::new(),
+            aim: None,
             ruins: Vec::new(),
             joints: Vec::new(),
         }
@@ -296,6 +319,10 @@ impl Scene {
         self.selected.clear();
         self.selected.extend_from_slice(ids);
         self.selected.sort_unstable();
+    }
+
+    pub const fn set_aim(&mut self, aim: Option<Aim>) {
+        self.aim = aim;
     }
 
     pub const fn set_ghost(&mut self, ghost: Option<Ghost>) {
@@ -411,6 +438,7 @@ impl Scene {
             motion.hp = unit.hp;
         }
         self.trace_joints();
+        let mut explosions = Vec::new();
         for [kind, a, b, c, d] in &self.snapshot.events {
             match *kind as u8 {
                 event::SHOT => {
@@ -446,13 +474,44 @@ impl Scene {
                 }
                 event::WAVE => {
                     let at = [position(*a), position(*b)];
-                    self.waves.push(Wave { at, radius: *c as f32, age: 0.0 });
+                    self.waves.push(Wave { at, radius: *c as f32, colour: SPARK, age: 0.0 });
                 }
+                event::BLAST => explosions.push(([position(*a), position(*b)], *c as f32)),
                 event::GROUND => ground.exhaust(*a),
                 _ => {}
             }
         }
+        explosions.into_iter().for_each(|(at, radius)| self.explode(at, radius));
+        self.drop_warheads();
         Ok(())
+    }
+
+    /// Senjata strategis terlihat jatuh dari langit di detik terakhirnya.
+    fn drop_warheads(&mut self) {
+        for mark in &self.snapshot.marks {
+            let to = [mark.x, mark.y].map(|value| value as f32 / TILE as f32);
+            let falling = |shot: &Flying| shot.to == to && shot.heights[0] >= SKY;
+            if mark.what == mark::WARHEAD && mark.kind <= FALL_TENTHS && !self.flying.iter().any(falling) {
+                let seconds = (f32::from(mark.kind) / 10.0).max(0.08);
+                let from = [to[0] - 2.5, to[1] - 2.5];
+                self.flying.push(Flying { from, to, heights: [SKY, 0.0], missile: Missile::Rocket, age: 0.0, seconds });
+            }
+        }
+    }
+
+    /// Ledakan senjata strategis: satu bola api besar, ledakan kecil di sekelilingnya, hempasan, dan tanah
+    /// yang hangus (`SENI-9`).
+    fn explode(&mut self, at: [f32; 2], radius: f32) {
+        self.blasts.push(Blast { at, height: 0.0, size: radius * 1.5, burn: 1.6, age: 0.0 });
+        for step in 0..8 {
+            let angle = step as f32 * std::f32::consts::TAU / 8.0;
+            let away = radius * if step % 2 == 0 { 0.75 } else { 0.5 };
+            let at = [at[0] + angle.cos() * away, at[1] + angle.sin() * away];
+            let age = -0.12 - 0.07 * step as f32;
+            self.blasts.push(Blast { at, height: 0.0, size: radius * 0.55, burn: 1.1, age });
+        }
+        self.waves.push(Wave { at, radius, colour: FIRE, age: 0.0 });
+        self.scars.push(Scar { at, radius: radius * 0.8, age: 0.0 });
     }
 
     /// Letak dan tinggi ujung satu tembakan. Pesawat digambar di jalur putarannya, bukan di tempatnya
@@ -497,6 +556,7 @@ impl Scene {
         self.build_marks(&visible, frame);
         self.build_effects(elapsed, &visible, flat, frame);
         self.build_ghost(frame);
+        self.build_aim(frame);
     }
 
     fn build_units(&mut self, now: f64, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
@@ -577,7 +637,7 @@ impl Scene {
             }
             if down && blink {
                 let above = [at[0], altitude + look.height + 0.12, at[1]];
-                shape_at(&mut frame.bars, above, shape::SPARK, [0.16; 2], [0.0; 2], SPARK);
+                shape_at(&mut frame.bars, above, shape::SPARK, [0.16; 2], [0.0; 2], with_alpha(SPARK, 1.0));
             }
             let selected = self.selected.binary_search(&unit.id).is_ok();
             if selected {
@@ -647,7 +707,7 @@ impl Scene {
                 placed.light = 0.55;
                 if blink {
                     let above = [at[0], height + 0.35, at[1]];
-                    shape_at(&mut frame.bars, above, shape::SPARK, [0.22; 2], [0.0; 2], SPARK);
+                    shape_at(&mut frame.bars, above, shape::SPARK, [0.22; 2], [0.0; 2], with_alpha(SPARK, 1.0));
                 }
             }
             if !ready {
@@ -730,13 +790,13 @@ impl Scene {
     }
 
     fn build_effects(&mut self, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
-        const BURN: f32 = 0.45;
+        const SCAR: f32 = 40.0;
         const SWEEP: f32 = 1.3;
         let looks = &self.looks;
         self.blasts.retain_mut(|blast| {
             blast.age += elapsed;
-            let part = blast.age / BURN;
-            if part < 1.0 && visible.contains(blast.at[0], blast.at[1]) {
+            let part = blast.age / blast.burn;
+            if (0.0..1.0).contains(&part) && visible.contains(blast.at[0], blast.at[1]) {
                 let mut placed = Placed::new(blast.at);
                 placed.at[1] = blast.height;
                 // Cepat membesar, lalu menipis.
@@ -745,6 +805,22 @@ impl Scene {
                 placed.yaw = blast.at[0] * 5.0 + blast.at[1] * 3.0;
                 placed.mode = Mode::Clear;
                 placed.write(&mut frame.models[looks.props.blast]);
+            }
+            part < 1.0
+        });
+        self.scars.retain_mut(|scar| {
+            scar.age += elapsed;
+            let part = scar.age / SCAR;
+            if part < 1.0 && visible.contains(scar.at[0], scar.at[1]) {
+                let colour = with_alpha([0.05, 0.035, 0.03], 0.75 * (1.0 - part * part));
+                shape_at(
+                    &mut frame.shapes,
+                    [scar.at[0], 0.02, scar.at[1]],
+                    shape::SHADOW,
+                    [scar.radius; 2],
+                    [0.0; 2],
+                    colour,
+                );
             }
             part < 1.0
         });
@@ -758,7 +834,7 @@ impl Scene {
                 for step in 0..3 {
                     let reach = wave.radius * (part * 1.7 - step as f32 * 0.24).clamp(0.0, 1.0);
                     if reach > 0.0 {
-                        let colour = with_alpha([SPARK[0], SPARK[1], SPARK[2]], 0.9 * fade);
+                        let colour = with_alpha(wave.colour, 0.9 * fade);
                         shape_at(&mut frame.shapes, ground, shape::RING, [reach; 2], [0.14, 0.0], colour);
                     }
                 }
@@ -775,7 +851,7 @@ impl Scene {
                 let size = blast_size(shot.missile);
                 if size > 0.0 {
                     let height = if shot.heights[1] > CHEST { shot.heights[1] } else { 0.0 };
-                    blasts.push(Blast { at: shot.to, height, size, age: 0.0 });
+                    blasts.push(Blast { at: shot.to, height, size, burn: BURN, age: 0.0 });
                 }
                 return false;
             }
@@ -849,6 +925,15 @@ impl Scene {
             }
             let team = self.looks.team(mark.owner);
             let fresh = f32::from(mark.part) / 255.0;
+            if mark.what == mark::WARHEAD {
+                // Batasnya tetap, dan cincin di dalamnya mengecil sampai senjatanya jatuh.
+                let (ground, radius) = ([at[0], 0.05, at[1]], f32::from(mark.radius));
+                let blink = if mark.kind / 5 % 2 == 0 { 1.0 } else { 0.55 };
+                shape_at(&mut frame.shapes, ground, shape::DOT, [radius; 2], [0.0; 2], with_alpha(ALARM, 0.16));
+                shape_at(&mut frame.shapes, ground, shape::RING, [radius; 2], [0.16, 0.0], with_alpha(ALARM, blink));
+                let left = (radius * fresh).max(0.2);
+                shape_at(&mut frame.shapes, ground, shape::RING, [left; 2], [0.1, 0.0], with_alpha([1.0; 3], 0.9));
+            }
             if mark.what == mark::TRACE
                 && let Some(look) = self.looks.unit(mark.kind)
             {
@@ -870,6 +955,14 @@ impl Scene {
                 }
             }
         }
+    }
+
+    /// Yang akan terkena kalau pemain mengeklik di sini.
+    fn build_aim(&self, frame: &mut Frame) {
+        let Some(aim) = self.aim else { return };
+        let ground = [aim.at[0], 0.05, aim.at[1]];
+        shape_at(&mut frame.shapes, ground, shape::DOT, [aim.radius; 2], [0.0; 2], [1.0, 0.85, 0.3, 0.14]);
+        shape_at(&mut frame.shapes, ground, shape::RING, [aim.radius; 2], [0.12, 0.0], [1.0, 0.85, 0.3, 0.95]);
     }
 
     fn build_ghost(&self, frame: &mut Frame) {
@@ -911,7 +1004,15 @@ const fn blast_size(missile: Missile) -> f32 {
 }
 
 /// Kedip pada yang lumpuh.
-const SPARK: [f32; 4] = [0.35, 0.9, 1.0, 1.0];
+const SPARK: [f32; 3] = [0.35, 0.9, 1.0];
+/// Hempasan ledakan, dan lingkaran peringatan sebelum senjatanya jatuh.
+const FIRE: [f32; 3] = [1.0, 0.55, 0.18];
+const ALARM: [f32; 3] = [1.0, 0.16, 0.1];
+/// Lama ledakan peluru biasa, detik.
+const BURN: f32 = 0.45;
+/// Senjata strategis mulai terlihat di ketinggian ini, sekian persepuluh detik sebelum jatuh.
+const SKY: f32 = 16.0;
+const FALL_TENTHS: u8 = 11;
 const SHADE: [f32; 4] = [0.02, 0.03, 0.05, 0.62];
 
 fn shape_at(list: &mut Vec<f32>, at: [f32; 3], kind: f32, size: [f32; 2], fill: [f32; 2], colour: [f32; 4]) {

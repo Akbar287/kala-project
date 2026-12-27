@@ -65,7 +65,9 @@ impl World {
                 if who == owner {
                     let armed = self.players[usize::from(who)].fighters[kind].attack[0] > 0;
                     contested |= armed && self.tables.kinds[kind].travel == Travel::Land;
-                } else if self.tables.kinds[kind].class == UnitClass::Inf && self.is_foe(who, owner) {
+                } else if (self.tables.kinds[kind].class == UnitClass::Inf || self.is_wild_ai(unit))
+                    && self.is_foe(who, owner)
+                {
                     contested |= captor != NOBODY && captor != who;
                     captor = captor.min(who);
                 }
@@ -80,6 +82,9 @@ impl World {
     }
 
     fn capture(&mut self, row: usize, captor: u8) {
+        if captor == self.rogue() {
+            return self.raze(row);
+        }
         let rules = &self.tables.data.rules;
         let calmer = self.player_total(captor, |effect| match effect {
             Effect::Unrest { percent } => *percent,
@@ -192,15 +197,20 @@ impl World {
         self.tables.data.rules.score.minutes.cast_unsigned() * 60 * TICKS_PER_SECOND
     }
 
-    fn win(&mut self, player: u8, ending: Ending) {
-        (self.winner, self.ending) = (Some(player), Some(ending));
-        self.events.push(Event::Won { player });
+    /// Pertandingan selesai. Tanpa pemain berarti tidak ada yang menang.
+    pub(crate) fn finish(&mut self, player: Option<u8>, ending: Ending) {
+        (self.winner, self.ending) = (player, Some(ending));
+        self.events.push(Event::Over { player });
     }
 
     /// Langkah 10 §12.4: yang terakhir bertahan menang (`PETA-5`), atau yang skornya tertinggi saat
     /// waktu habis (`PETA-9`). Seri dimenangkan nomor pemain terkecil (`TEK-4`).
     pub(crate) fn check_victory(&mut self) {
-        if !self.contest || self.winner.is_some() {
+        if !self.contest || self.is_over() {
+            return;
+        }
+        if self.is_doomed() {
+            self.finish(None, Ending::Crisis);
             return;
         }
         let standing = |player: &u8| !self.players[usize::from(*player)].defeated;
@@ -212,11 +222,11 @@ impl World {
             others.into_iter().all(|b| self.pact(a, b) == Pact::Alliance)
         });
         if let Some(first) = first.filter(|_| united) {
-            self.win(first, Ending::Conquest);
+            self.finish(Some(first), Ending::Conquest);
         } else if self.tick >= self.deadline() {
             let best = (0..self.player_count()).max_by_key(|player| (self.score(*player), std::cmp::Reverse(*player)));
             if let Some(best) = best {
-                self.win(best, Ending::Score);
+                self.finish(Some(best), Ending::Score);
             }
         }
     }

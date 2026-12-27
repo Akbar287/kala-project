@@ -63,6 +63,8 @@ pub(crate) struct Future {
     /// Tick saat serangan siber berikutnya siap, dan saat tangkisannya siap lagi (`ZAI-2`).
     pub strike_at: u32,
     pub ward_at: u32,
+    /// Tick saat senjata strategis berikutnya boleh diluncurkan (`TMP-8`).
+    pub launch_at: u32,
 }
 
 impl Future {
@@ -95,7 +97,7 @@ impl Future {
             hasher.word(value);
         }
         // Yang belum pernah menyerang atau menangkal tidak mengubah hash.
-        for (mark, value) in [(1, self.strike_at), (2, self.ward_at)] {
+        for (mark, value) in [(1, self.strike_at), (2, self.ward_at), (3, self.launch_at)] {
             if value > 0 {
                 hasher.word(mark);
                 hasher.word(value);

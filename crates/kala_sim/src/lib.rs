@@ -11,6 +11,7 @@ mod buildings;
 mod cargo;
 mod civics;
 mod combat;
+mod crisis;
 mod cyber;
 mod diplomacy;
 mod economy;
@@ -45,6 +46,7 @@ mod victory;
 mod view;
 mod world;
 
+pub use crisis::Warhead;
 pub use flow::FlowCache;
 pub use lane::Lane;
 pub use map::Map;

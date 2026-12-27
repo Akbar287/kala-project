@@ -45,6 +45,7 @@ impl Sim {
         level: u8,
         ages: &[u8],
         nations: Vec<String>,
+        crisis: bool,
         watch: bool,
     ) -> Result<Sim, JsError> {
         let content = fingerprint(data);
@@ -53,7 +54,7 @@ impl Sim {
         let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
         let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
         let nations = Lineup::new(&nations);
-        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations };
+        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations, crisis };
         let world = World::new(&data, &scenario);
         let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
         let bots = (first..world.player_count())
@@ -203,7 +204,7 @@ impl Sim {
     }
 
     pub fn is_over(&self) -> bool {
-        self.world.winner().is_some()
+        self.world.is_over()
     }
 
     pub fn snapshot_len(&self) -> u32 {

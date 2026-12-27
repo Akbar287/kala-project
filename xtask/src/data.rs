@@ -5,6 +5,7 @@ use crate::shell::{self, Result};
 use kala_data::{
     BuildingDef, GameData, HeirloomKind, Level, NationDef, Region, Resource, Role, Style, UnitClass, building_model,
 };
+use kala_sim::Ending;
 use std::collections::BTreeMap;
 
 const LANGUAGES: [&str; 2] = ["id", "en"];
@@ -31,9 +32,9 @@ pub fn check() -> Result<String> {
         missing.extend(untold(&keys(&data), &names(&text)).into_iter().map(|problem| format!("{file}: {problem}")));
         missing.extend(nation_texts(&data, language)?);
     }
-    // Kit, wilayah, gaya main, peran, dan kemampuan hanya berupa kata.
+    // Kit, wilayah, gaya main, peran, dan cara berakhir hanya berupa kata.
     let shown = |key: &String| {
-        !["kit-", "region-", "style-", "role-", "heirloom-", "class-"].iter().any(|it| key.starts_with(it))
+        !["kit-", "region-", "style-", "role-", "heirloom-", "class-", "ending-"].iter().any(|it| key.starts_with(it))
     };
     let wanted = keys(&data).into_iter().map(|(key, _)| key).filter(|key| shown(key) && !drawn(key));
     missing.extend(wanted.map(|key| format!("assets/art: {key} tanpa ikon")));
@@ -149,9 +150,13 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let programs = data.ai.programs.iter().map(|program| (format!("program-{}", program.id), true));
     let levels = data.ai.autonomy.iter().map(|level| (format!("autonomy-{}", level.id), true));
     // Tombol panel Zaman AI yang bukan nama barang.
-    let orders = ["action-strike"].map(|key| (key.to_owned(), true));
-    let programs =
-        programs.chain(orders).chain(levels).chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
+    let orders = ["action-strike", "action-launch"].map(|key| (key.to_owned(), true));
+    let endings = Ending::ALL.map(|ending| (ending.id().to_owned(), false));
+    let programs = programs
+        .chain(orders)
+        .chain(endings)
+        .chain(levels)
+        .chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
     content.chain(kits).chain(filters).chain(powers).chain(programs).collect()
 }

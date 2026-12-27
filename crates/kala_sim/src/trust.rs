@@ -102,6 +102,7 @@ impl World {
         (state.trust, state.calm) = (after, tick);
         state.incidents = state.incidents.wrapping_add(1);
         self.events.push(Event::Incident { player, what });
+        self.raise_clock(self.tables.data.ai.crisis.incident);
         let until = |seconds: i32| tick + seconds.cast_unsigned() * TICKS_PER_SECOND;
         match what {
             Incident::Blackout { seconds } => {
@@ -206,6 +207,7 @@ impl World {
                 self.order_go(&[row], (shape.x, shape.y), Task::AttackMove, false);
             }
         }
+        self.drive_wild_ai();
     }
 
     /// Kota pemain itu yang paling dekat dengan unit ini.

@@ -131,13 +131,29 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
 
     // Laga bot memuat ekonomi, bangunan, riset, kabut, dan pertempuran sekaligus. Perintah botnya ikut
     // direkam, jadi replay ini tetap sah walaupun botnya kelak berubah.
-    let duel = Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: FULL, nations: Lineup::GENERIC };
-    let four = Scenario::Match { seed: 2, size: 1, kind: 0, players: 4, ages: FULL, nations: Lineup::GENERIC };
-    let late =
-        Scenario::Match { seed: 3, size: 0, kind: 0, players: 2, ages: [7, GameData::AGES], nations: Lineup::GENERIC };
+    let duel =
+        Scenario::Match { seed: 1, size: 0, kind: 0, players: 2, ages: FULL, nations: Lineup::GENERIC, crisis: false };
+    let four =
+        Scenario::Match { seed: 2, size: 1, kind: 0, players: 4, ages: FULL, nations: Lineup::GENERIC, crisis: false };
+    let late = Scenario::Match {
+        seed: 3,
+        size: 0,
+        kind: 0,
+        players: 2,
+        ages: [7, GameData::AGES],
+        nations: Lineup::GENERIC,
+        crisis: false,
+    };
     let kind = |id: &str| data.map_kinds.iter().position(|kind| kind.id == id).expect("jenis peta ada") as u8;
-    let sea =
-        Scenario::Match { seed: 5, size: 0, kind: kind("islands"), players: 2, ages: FULL, nations: Lineup::GENERIC };
+    let sea = Scenario::Match {
+        seed: 5,
+        size: 0,
+        kind: kind("islands"),
+        players: 2,
+        ages: FULL,
+        nations: Lineup::GENERIC,
+        crisis: false,
+    };
     // Dipilih karena kedua pemainnya sampai zaman 10.
     let whole = Scenario::Match {
         seed: 2010,
@@ -146,14 +162,23 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         players: 2,
         ages: FULL,
         nations: Lineup::GENERIC,
+        crisis: false,
     };
     // Dipilih karena memuat kota yang berpindah, kemampuan tokoh, landmark, dan unit khas kedua bangsa.
     let code = |code: &str| Code::new(code).expect("kode bangsa sah");
     let nations = Lineup::new(&[code("IDN"), code("MNG")]);
-    let national = Scenario::Match { seed: 3021, size: 0, kind: 0, players: 2, ages: FULL, nations };
+    let national = Scenario::Match { seed: 3021, size: 0, kind: 0, players: 2, ages: FULL, nations, crisis: false };
     // Delapan bangsa acuan sekaligus, sejak zaman tokoh dan unit khas mulai banyak.
     let eight = Lineup::new(&["IDN", "MNG", "JPN", "EGY", "ITA", "MEX", "MLI", "USA"].map(code));
-    let crowded = Scenario::Match { seed: 8, size: 2, kind: 0, players: 8, ages: [4, GameData::AGES], nations: eight };
+    let crowded = Scenario::Match {
+        seed: 8,
+        size: 2,
+        kind: 0,
+        players: 8,
+        ages: [4, GameData::AGES],
+        nations: eight,
+        crisis: false,
+    };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 

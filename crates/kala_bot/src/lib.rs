@@ -5,6 +5,7 @@
 
 mod aerial;
 mod commerce;
+mod crisis;
 mod economy;
 mod future;
 mod heroes;
@@ -16,6 +17,7 @@ mod save;
 mod site;
 
 use aerial::Sky;
+use crisis::Feud;
 use economy::Reserve;
 use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
 use kala_sim::{Duty, OwnUnit, Pcg32, Survey, View};
@@ -74,6 +76,8 @@ pub struct Bot {
     seen: [i32; UnitClass::COUNT],
     /// Unit otonom lawan yang pernah terlihat, dalam perseratus. Perlahan dilupakan.
     robots: i32,
+    /// Senjata strategis yang ditujukan kepadanya (`TMP-8`).
+    feud: Feud,
 }
 
 impl Bot {
@@ -105,6 +109,7 @@ impl Bot {
             truce: None,
             seen: [0; UnitClass::COUNT],
             robots: 0,
+            feud: Feud::default(),
         }
     }
 
@@ -130,6 +135,7 @@ impl Bot {
         }
         view.survey(&mut self.survey);
         self.remember();
+        self.watch_warheads(view);
         let idle = |unit: &&OwnUnit| unit.class == UnitClass::Civ && unit.duty == Duty::Idle;
         self.idle = self.survey.units.iter().filter(idle).count() as u32;
         let Some(command) = self.decide(view) else {
@@ -148,7 +154,9 @@ impl Bot {
     fn decide(&mut self, view: &View<'_>) -> Option<Command> {
         self.plan_savings(view);
         let defence = self.defend(view);
-        self.evacuate(view)
+        self.dodge(view)
+            .or_else(|| self.evacuate(view))
+            .or_else(|| self.retaliate(view))
             .or_else(|| self.strike(view))
             .or(defence)
             .or_else(|| self.employ(view))
