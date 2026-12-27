@@ -1,9 +1,10 @@
 //! Senjata strategis (`TMP-8`): bot menghindar dari lingkarannya, dan membalas kalau tingkatnya memang
-//! membalas. Bot tidak pernah menembak lebih dulu.
+//! membalas. Yang boleh menembak lebih dulu hanya tingkat dengan `Preempt`, dan sasarannya hanya lawan
+//! yang sedang menghitung mundur menuju kemenangan.
 
 use crate::{Bot, within};
-use kala_data::{BuildingKind, Command, EntityId, Pact, TILE};
-use kala_sim::View;
+use kala_data::{BotSkill, BuildingKind, Command, EntityId, Pact, TILE};
+use kala_sim::{EnemyBuilding, View};
 use serde::{Deserialize, Serialize};
 
 /// Pasukan berhenti sejauh ini di luar lingkarannya, petak.
@@ -39,11 +40,17 @@ impl Bot {
         }
     }
 
-    /// Bot sedang menabung untuk membalas. Hanya kalau ia bisa meluncurkan dan masih berperang, karena
+    /// Yang pantas ditembak: penyerang yang belum dibalas, lalu lawan yang hampir menang.
+    fn quarry(&self, view: &View<'_>) -> Option<u8> {
+        let prey = self.prey.map(|prey| prey.player);
+        let prey = prey.filter(|_| self.level.can(BotSkill::Preempt) && view.dares_launch());
+        self.feud.debtor.filter(|_| self.level.retaliates).or(prey)
+    }
+
+    /// Bot sedang menabung untuk menembak. Hanya kalau ia bisa meluncurkan dan masih berperang, karena
     /// tabungan yang tidak terpakai melumpuhkan ekonominya sendiri.
-    pub(crate) fn wants_revenge(&self, view: &View<'_>) -> bool {
-        let hostile = self.feud.debtor.is_some_and(|debtor| view.pact_with(debtor) == Pact::War);
-        self.level.retaliates && hostile && view.has_launcher()
+    pub(crate) fn saves_for_weapon(&self, view: &View<'_>) -> bool {
+        self.quarry(view).is_some_and(|quarry| view.pact_with(quarry) == Pact::War) && view.has_launcher()
     }
 
     /// Pasukan keluar dari lingkaran yang akan terkena, ke sisi yang paling dekat bagi masing-masing.
@@ -69,23 +76,25 @@ impl Bot {
         Some(Command::Move { units: std::mem::take(&mut sides[side]), x, y, attack: false, queued: false })
     }
 
-    /// Satu balasan ke tempat lawan yang paling padat bangunannya.
-    pub(crate) fn retaliate(&mut self, view: &View<'_>) -> Option<Command> {
-        let debtor = self.feud.debtor.filter(|_| self.level.retaliates && view.may_launch())?;
+    /// Satu tembakan ke tempat lawan yang paling padat bangunannya, atau ke proyeknya yang hampir selesai.
+    pub(crate) fn launch(&mut self, view: &View<'_>) -> Option<Command> {
+        let quarry = self.quarry(view).filter(|_| view.may_launch())?;
         let rules = &view.data().ai.weapon;
         let stock = view.me().stock();
         if stock.into_iter().zip(rules.cost.amounts()).any(|(have, need)| have < need) {
             return None;
         }
-        let worth = |kind: BuildingKind| match kind {
+        let worth = |site: &EnemyBuilding| match site.kind {
+            // Tempat proyek yang harus dihentikan lebih berharga dari seluruh kotanya.
+            _ if self.urgency(site) == 0 => 100,
             BuildingKind::TownCenter | BuildingKind::DataCenter => 3,
             BuildingKind::Wall => 0,
             _ => 1,
         };
-        let sites = || self.survey.enemy_buildings.iter().filter(|site| site.owner == debtor && !site.fallen);
+        let sites = || self.survey.enemy_buildings.iter().filter(|site| site.owner == quarry && !site.fallen);
         let harm = |at| {
             let hit = sites().filter(|site| within(site.center, at, rules.tiles));
-            hit.map(|site| worth(site.kind)).sum::<i32>()
+            hit.map(worth).sum::<i32>()
         };
         let best = sites().filter(|site| view.may_aim(site.center)).map(|site| (harm(site.center), site.center)).max();
         let (harm, (x, y)) = best?;

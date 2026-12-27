@@ -3,7 +3,7 @@ import './style.css';
 import type { Setup } from './generated/messages';
 import artUrl from './generated/pkg/art.bin?url';
 import dataUrl from './generated/pkg/core.bin?url';
-import init, { Art, age_choices, kind_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
+import init, { Art, age_choices, kind_choices, level_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
 import { drawLots, RANDOM } from './choose';
 import { find } from './dom';
 import { Hud, type Team } from './hud';
@@ -12,7 +12,7 @@ import { Icons } from './icons';
 import { attachInput, type Controls } from './input';
 import { Library } from './library';
 import { Match } from './match';
-import { type Choice, type KindChoice, Menu, Notice, StatsLine } from './menu';
+import { type Choice, type KindChoice, type LevelChoice, Menu, Notice, StatsLine } from './menu';
 import { download, inspect, listSaves, type SaveFile } from './saves';
 import { loadTexts, readNations } from './packs';
 import { type Assets, type Beginning, GpuUnavailable, Session } from './session';
@@ -90,6 +90,7 @@ class App {
   private backdrop: Session | undefined;
   private setup: Setup | undefined;
   readonly kinds: readonly KindChoice[];
+  private readonly levels: readonly LevelChoice[];
   private readonly moveCamera: (elapsed: number) => void;
   onFrame: ((frameMs: number, drawMs: number) => void) | undefined;
   /** Berubah tiap kali layar berganti, supaya pemuatan yang terlambat tidak menimpa yang baru. */
@@ -125,7 +126,11 @@ class App {
       const [id = '', overseas] = line.split(':');
       return { id, overseas: overseas === '1' };
     });
-    this.menu = new Menu(maps, this.kinds, ages, assets.nations, {
+    this.levels = level_choices(new Uint8Array(assets.data)).map((line) => {
+      const [id = '', income] = line.split(':');
+      return { id, income: Number(income) };
+    });
+    this.menu = new Menu(maps, this.kinds, ages, assets.nations, this.levels, {
       play: (choice) => this.playChoice(choice),
       resume: () => now((match) => match.setPaused(false)),
       resign: () => now((match) => match.resign()),
@@ -215,9 +220,11 @@ class App {
     }
   }
 
-  private playChoice({ rivals, map, kind, ages, nations: wanted, crisis }: Choice): void {
+  private playChoice({ rivals, map, kind, ages, nations: wanted, levels: rivalLevels, crisis }: Choice): void {
     const nations = drawLots(wanted.slice(0, rivals + 1), this.assets.nations, Math.random);
-    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, levels: Array.from({ length: rivals + 1 }, () => 'easy'), ages, nations, crisis });
+    // Kursi pemain sendiri tidak punya tingkat.
+    const levels = ['', ...rivalLevels.slice(0, rivals)];
+    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, levels, ages, nations, crisis });
   }
 
   private clear(): void {
@@ -230,14 +237,16 @@ class App {
 
   play(setup: Setup): Promise<void> {
     const kind = 'kind' in setup ? setup.kind : undefined;
-    return this.launch({ setup, skip: setting('skip', 0, 60_000) }, setup, kind);
+    return this.launch({ setup, skip: setting('skip', 0, 60_000) }, setup, kind, 'levels' in setup ? setup.levels : []);
   }
 
   private resume(save: SaveFile): Promise<void> {
-    return this.launch({ file: save.bytes, nations: save.info.nations }, undefined, save.info.map_kind);
+    return this.launch({ file: save.bytes, nations: save.info.nations }, undefined, save.info.map_kind, save.info.levels);
   }
 
-  private async launch(beginning: Beginning, setup: Setup | undefined, kind: number | undefined): Promise<void> {
+  private async launch(
+    beginning: Beginning, setup: Setup | undefined, kind: number | undefined, levels: readonly string[],
+  ): Promise<void> {
     this.turn += 1;
     const { turn } = this;
     this.clear();
@@ -254,7 +263,8 @@ class App {
       this.notice.set(undefined);
       const type = setup?.type ?? 'match';
       const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
-      this.hud.reset(type === 'match', overseas, session.nations);
+      const rivals = levels.map((id) => this.levels.find((level) => level.id === id));
+      this.hud.reset(type === 'match', overseas, session.nations, rivals);
       this.hud.visible = type === 'match' || type === 'watch';
       const match = new Match(session, this.hud, this.world);
       session.onAutosave = (done) => {

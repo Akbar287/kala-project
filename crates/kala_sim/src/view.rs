@@ -123,6 +123,8 @@ pub struct EnemyUnit {
     pub armed: bool,
     /// Bisa dilumpuhkan serangan siber (`ZAI-4`).
     pub wired: bool,
+    /// Nomor jenisnya di data.
+    pub kind: u8,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -219,6 +221,12 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn is_explored(&self, at: (i32, i32)) -> bool {
         self.world.map.cell_at(at.0, at.1).is_some_and(|cell| self.world.fog.explored(self.player, cell))
+    }
+
+    /// Petak ini terlihat sekarang.
+    #[must_use]
+    pub fn is_visible(&self, at: (i32, i32)) -> bool {
+        self.world.sees(self.player, at.0, at.1)
     }
 
     /// Gaya main bangsa pemain ini, atau kosong untuk bangsa umum (`BOT-4`).
@@ -800,7 +808,7 @@ impl<'a> View<'a> {
             {
                 let travel = world.tables.kinds[kind].travel;
                 let wired = world.tables.kinds[kind].robot;
-                out.enemies.push(EnemyUnit { class, travel, at, population, armed, wired });
+                out.enemies.push(EnemyUnit { class, travel, at, population, armed, wired, kind: kind as u8 });
             }
         }
     }

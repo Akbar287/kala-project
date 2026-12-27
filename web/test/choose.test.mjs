@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawLots, GENERAL, matching, RANDOM } from '../src/choose.ts';
+import { drawLots, firstLevels, GENERAL, matching, RANDOM } from '../src/choose.ts';
 
 const nation = (code, region, ...styles) => ({ code, kit: 'x', region, level: 'A', styles });
 const NATIONS = [
@@ -32,4 +32,14 @@ test('bgs_2 bangsa yang diundi tidak kembar selama masih ada pilihan lain', () =
   const crowd = drawLots(Array(6).fill(RANDOM), NATIONS, () => 0.5);
   assert.ok(crowd.every((code) => NAMES[code]));
   assert.deepEqual(drawLots([RANDOM], [], () => 0), [GENERAL]);
+});
+
+test('ui_5 tingkat tiap lawan diingat, dan yang baru pertama kali mendapat Santai', () => {
+  const known = ['relaxed', 'easy', 'hard'];
+  assert.deepEqual(firstLevels(null, known, false, 3), ['relaxed', 'relaxed', 'relaxed']);
+  // Yang sudah pernah bermain sebelum ada pilihan tingkat selalu melawan Mudah.
+  assert.deepEqual(firstLevels(null, known, true, 2), ['easy', 'easy']);
+  assert.deepEqual(firstLevels('hard,relaxed', known, true, 3), ['hard', 'relaxed', 'easy']);
+  // Tingkat yang tidak dikenal diganti, bukan membuat menunya gagal.
+  assert.deepEqual(firstLevels('dewa,hard', known, true, 2), ['easy', 'hard']);
 });

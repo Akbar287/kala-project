@@ -591,18 +591,10 @@ pub struct BotLevel {
 /// Kecakapan bot (`BOT-2`). Tingkat yang tidak menyebutnya bermain seperti sebelum kecakapan itu ada.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BotSkill {
-    /// Menambah tempat latih dan memperpanjang antrean saat stoknya menumpuk.
-    Production,
-    /// Memilih riset menurut pasukan dan ekonominya, bukan diundi.
-    Research,
     /// Menghitung kekuatan yang terlihat per wilayah: menyerang yang lemah dan menghindari yang kuat.
     Influence,
-    /// Unit yang terluka mundur dari pertempuran.
+    /// Rombongan yang pasti kalah pulang, bukan bertempur sampai habis. Butuh `Influence`.
     Retreat,
-    /// Memusatkan tembakan ke kelas yang kalah menurut matriks §5.3.
-    FocusFire,
-    /// Pasukan kecil yang cepat menyerang pekerja dan karavan.
-    Raid,
     /// Menembakkan senjata strategis lebih dulu, hanya ke lawan yang sedang menghitung mundur.
     Preempt,
 }
@@ -647,6 +639,9 @@ impl BotLevel {
 
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         in_range(&self.id, "income", self.income.into(), 0, 100)?;
+        if self.can(BotSkill::Retreat) && !self.can(BotSkill::Influence) {
+            return invalid(&self.id, "Retreat butuh Influence");
+        }
         in_range(&self.id, "commands_per_minute", self.commands_per_minute, 1, 1_000)?;
         in_range(&self.id, "reaction_ticks", self.reaction_ticks, 0, 600)?;
         if self.workers.is_empty() || self.army_to_attack.is_empty() {

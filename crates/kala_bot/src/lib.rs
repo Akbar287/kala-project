@@ -9,6 +9,7 @@ mod crisis;
 mod economy;
 mod future;
 mod heroes;
+mod influence;
 mod military;
 mod natives;
 mod naval;
@@ -20,6 +21,7 @@ mod site;
 use aerial::Sky;
 use crisis::Feud;
 use economy::Reserve;
+use influence::Influence;
 use kala_data::{BotLevel, BuildingKind, Command, Cost, PlayerCommand, UnitClass};
 use kala_sim::{Duty, OwnUnit, Pcg32, Survey, View};
 use military::{Threat, War};
@@ -78,6 +80,9 @@ pub struct Bot {
     seen: [i32; UnitClass::COUNT],
     /// Unit otonom lawan yang pernah terlihat, dalam perseratus. Perlahan dilupakan.
     robots: i32,
+    influence: Influence,
+    #[serde(skip)]
+    sightings: Vec<i32>,
     /// Senjata strategis yang ditujukan kepadanya (`TMP-8`).
     feud: Feud,
     /// Lawan yang harus dihentikan (§8.3). Dibaca ulang setiap kali bot berpikir.
@@ -114,6 +119,8 @@ impl Bot {
             truce: None,
             seen: [0; UnitClass::COUNT],
             robots: 0,
+            influence: Influence::default(),
+            sightings: Vec::new(),
             feud: Feud::default(),
             prey: None,
         }
@@ -147,6 +154,7 @@ impl Bot {
         }
         view.survey(&mut self.survey);
         self.remember();
+        self.sense(view);
         self.watch_warheads(view);
         self.watch_races(view);
         let idle = |unit: &&OwnUnit| unit.class == UnitClass::Civ && unit.duty == Duty::Idle;
@@ -169,7 +177,7 @@ impl Bot {
         let defence = self.defend(view);
         self.dodge(view)
             .or_else(|| self.evacuate(view))
-            .or_else(|| self.retaliate(view))
+            .or_else(|| self.launch(view))
             .or_else(|| self.strike(view))
             .or(defence)
             .or_else(|| self.employ(view))

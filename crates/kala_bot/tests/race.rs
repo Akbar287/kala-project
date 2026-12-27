@@ -2,7 +2,10 @@
 //! Bot dan cara menang yang bisa dilihat mendekat (§8.3), diuji lewat laga sungguhan.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Scenario, TILE, UnitClass};
+use kala_data::{
+    BotLevel, BotSkill, BuildingKind, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Scenario, TILE,
+    UnitClass,
+};
 use kala_sim::{Ending, Event, World};
 
 /// Laga zaman 10 di Stepa. Pemain di `labs` sudah punya lima pusat data. Hanya pemain 0 yang dimainkan bot.
@@ -106,4 +109,52 @@ fn zai_8_the_bot_marches_on_a_rival_project() {
         _ => false,
     });
     assert!(goes, "bot membiarkan proyek lawannya");
+}
+
+/// Tempat senjata strategis yang ditembakkan bot selama dua menit setelah lawannya memulai proyek.
+fn strikes_on_a_project(skills: Vec<BotSkill>, incidents: u32, project: bool) -> (Vec<(i32, i32)>, (i32, i32)) {
+    let data = GameData::shipped();
+    let (mut world, _, center) = game(&data, 1);
+    let (home, rival) = (world.view(0).home().unwrap(), world.center_of(center).unwrap());
+    place(&mut world, 0, BuildingKind::AirBase, home);
+    // Pengintai di sekeliling proyeknya, supaya tempat itu pernah dilihat.
+    for (dx, dy) in [(-8, 0), (8, 0), (0, -8), (0, 8)] {
+        world.spawn(0, 0, rival.0 + dx * TILE, rival.1 + dy * TILE);
+    }
+    // Insiden milik bot sendiri, karena lawannya butuh kepercayaan publik untuk memulai proyek.
+    (0..incidents).for_each(|_| world.cause_incident(0));
+    if project {
+        world.queue(PlayerCommand {
+            tick: world.tick() + 1,
+            player: 1,
+            seq: 0,
+            command: Command::Project { building: center },
+        });
+    }
+    (0..11).for_each(|_| world.step());
+    assert_eq!(!world.projects().is_empty(), project);
+    let mut bot = Bot::new(&BotLevel { skills, ..data.bot("easy").clone() }, 11, 0);
+    let mut shots = Vec::new();
+    play(&mut world, &mut bot, 120, |world, _| {
+        shots.extend(world.events().iter().filter_map(|event| match event {
+            Event::Launched { by: 0, at } => Some(*at),
+            _ => None,
+        }));
+        false
+    });
+    (shots, rival)
+}
+
+/// Sulit dan Sangat Sulit boleh menembak lebih dulu, tetapi hanya untuk menghentikan lawan yang hampir
+/// menang, dan tidak pernah kalau tembakannya memenuhi Jam Krisis.
+#[test]
+fn tmp_8_only_a_skilled_bot_strikes_first_and_only_at_a_countdown() {
+    let preempts = || vec![BotSkill::Preempt];
+    let (shots, rival) = strikes_on_a_project(preempts(), 0, true);
+    let [at] = shots[..] else { panic!("satu tembakan ke proyek: {shots:?}") };
+    let radius = GameData::shipped().ai.weapon.tiles * TILE;
+    assert!((at.0 - rival.0).abs().max((at.1 - rival.1).abs()) <= radius, "{at:?} jauh dari {rival:?}");
+    assert_eq!(strikes_on_a_project(vec![], 0, true).0, [], "Mudah menembak lebih dulu");
+    assert_eq!(strikes_on_a_project(preempts(), 0, false).0, [], "tidak ada yang menghitung mundur");
+    assert_eq!(strikes_on_a_project(preempts(), 8, true).0, [], "tembakan ini mengakhiri laga tanpa pemenang");
 }

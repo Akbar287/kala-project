@@ -5,7 +5,7 @@
 
 use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef};
+use kala_data::{BotSkill, BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef};
 use kala_sim::{Duty, EnemyBuilding, OwnUnit, View};
 use serde::{Deserialize, Serialize};
 
@@ -209,6 +209,11 @@ impl Bot {
     /// Kota lawan terdekat yang diketahui, atau bangunan lain kalau kotanya belum terlihat.
     fn overseas_target(&self, view: &View<'_>) -> Option<&EnemyBuilding> {
         let home = view.home()?;
+        if self.level.can(BotSkill::Influence)
+            && let Some((city, _)) = self.weakest_city(view, home)
+        {
+            return Some(city);
+        }
         let sites = self.survey.enemy_buildings.iter();
         let sites = sites.map(|site| (self.urgency(site), site));
         let first = sites.min_by_key(|(urgency, site)| {
@@ -342,7 +347,15 @@ impl Bot {
         let force = self.landing_force(view);
         let ready: i32 = force.iter().filter(|unit| unit.armed).map(|unit| unit.population).sum();
         // Rombongan susulan boleh lebih kecil, supaya yang sudah mendarat tidak kehabisan tenaga.
-        let needed = self.war.patience(&self.level, self.needed(view), now) / if self.sea.abroad { 2 } else { 1 };
+        let share = if self.sea.abroad { 2 } else { 1 };
+        let needed = if self.level.can(BotSkill::Influence) {
+            // Kekuatan penjaganya diubah menjadi populasi pasukan yang ada sekarang.
+            let might = Self::might(view, force.iter().filter(|unit| unit.armed)).max(1);
+            let against = self.force_against(view, self.guard_of(view, target), self.war.waited(&self.level, now));
+            (i64::from(against) * i64::from(ready) / i64::from(might)) as i32 / share
+        } else {
+            self.war.patience(&self.level, self.needed(view), now) / share
+        };
         let mut ferries: Vec<(EntityId, i32)> =
             self.ships().filter(|ship| ship.is_ferry()).map(|ship| (ship.id, ship.capacity - ship.load)).collect();
         ferries.retain(|(_, room)| *room > 0);

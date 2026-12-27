@@ -32,9 +32,10 @@ pub fn check() -> Result<String> {
         missing.extend(untold(&keys(&data), &names(&text)).into_iter().map(|problem| format!("{file}: {problem}")));
         missing.extend(nation_texts(&data, language)?);
     }
-    // Kit, wilayah, gaya main, peran, dan cara berakhir hanya berupa kata.
+    // Kit, wilayah, gaya main, peran, cara berakhir, dan tingkat bot hanya berupa kata.
     let shown = |key: &String| {
-        !["kit-", "region-", "style-", "role-", "heirloom-", "class-", "ending-"].iter().any(|it| key.starts_with(it))
+        let words = ["kit-", "region-", "style-", "role-", "heirloom-", "class-", "ending-", "level-"];
+        !words.iter().any(|word| key.starts_with(word))
     };
     let wanted = keys(&data).into_iter().map(|(key, _)| key).filter(|key| shown(key) && !drawn(key));
     missing.extend(wanted.map(|key| format!("assets/art: {key} tanpa ikon")));
@@ -157,8 +158,10 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
         .chain(endings)
         .chain(levels)
         .chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
+    let rivals = data.bots.iter().filter(|level| !level.hidden);
+    let rivals = rivals.map(|level| (format!("level-{}", level.id), true));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
-    content.chain(kits).chain(filters).chain(powers).chain(programs).collect()
+    content.chain(kits).chain(filters).chain(powers).chain(programs).chain(rivals).collect()
 }
 
 /// Nama di berkas Fluent, dan apakah punya `.about`.

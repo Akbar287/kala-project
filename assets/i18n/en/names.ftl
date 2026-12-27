@@ -501,3 +501,15 @@ ending-crisis = Crisis Clock full
 ending-land = Territory
 ending-glory = Glory
 ending-project = Aligned Superintelligence
+
+# Bot levels (§9)
+level-relaxed = Relaxed
+    .about = Does not attack before the Classical Age and keeps a small army. Good for a first match.
+level-easy = Easy
+    .about = May attack from the sixth minute, but its economy grows slowly.
+level-normal = Normal
+    .about = Trains more workers and reacts twice as fast as Easy.
+level-hard = Hard
+    .about = Picks the weakest city and retreats before its army is lost.
+level-hardest = Very Hard
+    .about = Plays like Hard, but faster.

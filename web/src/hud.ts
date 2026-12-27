@@ -4,6 +4,7 @@ import { button, find, make, write } from './dom';
 import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
+import type { LevelChoice } from './menu';
 import { Minimap } from './minimap';
 import { nationKey, origin } from './nations';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
@@ -140,6 +141,8 @@ export class Hud {
   private consoleOpen = false;
   /** Kode bangsa tiap pemain, kosong untuk bangsa umum. */
   private nations: readonly string[] = [];
+  /** Tingkat bot di tiap kursi (§9). Kosong untuk pemain sendiri. */
+  private levels: readonly (LevelChoice | undefined)[] = [];
 
   constructor(
     private readonly icons: Icons,
@@ -239,9 +242,12 @@ export class Hud {
   }
 
   /** Kembali ke keadaan awal untuk pertandingan baru. */
-  reset(guided: boolean, overseas: boolean, nations: readonly string[]): void {
+  reset(
+    guided: boolean, overseas: boolean, nations: readonly string[], levels: readonly (LevelChoice | undefined)[],
+  ): void {
     this.panel = undefined;
     this.nations = nations;
+    this.levels = levels;
     this.page = 0;
     this.rival = undefined;
     this.consoleOpen = false;
@@ -432,6 +438,11 @@ export class Hud {
     };
     const nation = this.nations[index];
     if (nation) body.append(make('p', '', make('strong', '', text(nationKey(nation))), ` ${about(nationKey(nation))}`));
+    const level = this.levels[index];
+    if (level && index !== this.panel?.player) {
+      add('', 'rival-level', { level: text(`level-${level.id}`) });
+      if (level.income > 0) add('muted', 'menu-level-income', { percent: level.income });
+    }
     add('', 'rival-score', { score: number(line.score) });
     const [land = 0, glory = 0] = this.panel?.goals ?? [];
     if (!line.defeated) {

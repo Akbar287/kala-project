@@ -1,4 +1,4 @@
-// Memilih bangsa tanpa halaman: mencari, menyaring, dan mengundi (`BGS-2`).
+// Memilih bangsa dan tingkat lawan tanpa halaman: mencari, menyaring, dan mengundi (`BGS-2`, §9).
 import type { NationChoice } from './packs';
 
 /** Kursi yang bangsanya diundi saat laga dimulai, dan kursi tanpa bangsa. */
@@ -29,5 +29,15 @@ export function drawLots(wanted: readonly string[], nations: readonly NationChoi
     const drawn = pool[Math.floor(random() * pool.length)]?.code ?? GENERAL;
     taken.add(drawn);
     return drawn;
+  });
+}
+
+/** Tingkat tiap lawan dari pilihan terakhir (§9). Yang belum pernah bermain mendapat tingkat termudah. */
+export function firstLevels(saved: string | null, known: readonly string[], played: boolean, seats: number): string[] {
+  const chosen = saved?.split(',') ?? [];
+  const usual = (played && known.includes('easy') ? 'easy' : known[0]) ?? '';
+  return Array.from({ length: seats }, (_, seat) => {
+    const level = chosen[seat];
+    return level !== undefined && known.includes(level) ? level : usual;
   });
 }

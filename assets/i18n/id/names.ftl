@@ -501,3 +501,15 @@ ending-crisis = Jam Krisis penuh
 ending-land = Wilayah
 ending-glory = Kejayaan
 ending-project = Superinteligensi Selaras
+
+# Tingkat bot (§9)
+level-relaxed = Santai
+    .about = Tidak menyerang sebelum Zaman Klasik, dan pasukannya kecil. Cocok untuk laga pertama.
+level-easy = Mudah
+    .about = Bisa menyerang sejak menit keenam, tetapi ekonominya tumbuh pelan.
+level-normal = Sedang
+    .about = Pekerjanya lebih banyak, dan ia bereaksi dua kali lebih cepat dari Mudah.
+level-hard = Sulit
+    .about = Memilih kota yang paling lemah, dan mundur sebelum pasukannya habis.
+level-hardest = Sangat Sulit
+    .about = Bermain seperti Sulit, tetapi lebih cepat.

@@ -51,9 +51,12 @@ item-say = Say: { $value }
 
 menu-rivals = Rivals
 menu-rivals-value = { $count ->
-    [one] { $count } bot, Easy level
-   *[other] { $count } bots, Easy level
+    [one] { $count } bot
+   *[other] { $count } bots
 }
+menu-level = Rival level
+menu-level-each = You can also set each bot on its own.
+menu-level-income = Earns { $percent }% more than you do.
 menu-from = Start in
 menu-to = Play until
 menu-kind = Map type
@@ -89,6 +92,7 @@ menu-saves = Saved matches
 save-auto = Continue
 save-kept = Your save
 save-map = { $kind }, { $count } players
+save-level = Against: { $level }
 save-open = Open file…
 save-open-about = A save you downloaded earlier
 save-error-other = That file is not a Kala save.
@@ -421,6 +425,7 @@ bar-rival-about = Click to open diplomacy.
 rival-title = Player { $player }
 rival-self = This is you.
 rival-gone = Defeated
+rival-level = Bot level: { $level }
 rival-score = Score { $score }
 rival-land = Territory { $value }% of the land, wins at { $goal }%
 rival-glory = Glory { $value }, wins at { $goal }

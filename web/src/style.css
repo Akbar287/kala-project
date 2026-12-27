@@ -879,6 +879,36 @@ button:disabled {
   font-size: 0.8rem;
 }
 
+.option.tall .extra {
+  color: var(--ochre);
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.45rem;
+}
+
+.seats label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.seats select {
+  flex: 1;
+  max-width: 9rem;
+  min-height: 2.75rem;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--indigo-soft);
+  color: inherit;
+  font: inherit;
+}
+
 .option:hover:not(:disabled) {
   background: var(--indigo-line);
 }

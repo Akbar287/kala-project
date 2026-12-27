@@ -17,10 +17,10 @@ Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
 |---|---|---|
 | 1 | Tingkat dan tambahan pemasukan tiap pemain, `cargo xtask ladder` (`BOT-3`, `EKO-3`) | Selesai |
 | 2 | Data lima tingkat dan titik awal tangganya (§9) | Selesai |
-| 3 | Kecakapan ekonomi (`BOT-2`) | Belum |
-| 4 | Kecakapan militer (`BOT-1`, `BOT-2`, `TMP-8`) | Belum |
-| 5 | Kalibrasi tangga (§16) | Belum |
-| 6 | Pilihan tingkat di menu (§9, `UI-5`) | Belum |
+| 3 | Kecakapan ekonomi (`BOT-2`) | Selesai |
+| 4 | Kecakapan militer (`BOT-1`, `BOT-2`, `TMP-8`) | Selesai |
+| 5 | Kalibrasi tangga (§16) | Selesai |
+| 6 | Pilihan tingkat di menu (§9, `UI-5`) | Selesai |
 | 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Belum |
 | 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Belum |
 | 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Belum |
@@ -38,6 +38,32 @@ Semua tingkat bermain dengan otak yang sama. Bedanya hanya jatah perintah, jeda 
 | Sangat Sulit lawan Sulit | 93,3%, hampir seluruhnya dari pemasukan +15% |
 
 **Bot yang lebih cepat tidak lebih kuat.** Bot Mudah hanya memakai separuh jatah perintahnya. Yang menahannya adalah jumlah pekerja yang dituju dan pasukan yang habis menyerbu kota yang dijaga.
+
+### Yang membuat tiap tingkat lebih kuat, tahap 3 sampai 5
+
+Tiap perubahan diadu 60 laga atau lebih melawan tingkat di bawahnya, di Benua, Kepulauan, dan Stepa.
+
+| Perubahan | Hasil | Dipakai |
+|---|---|---|
+| Lebih banyak pekerja | 83% lawan Mudah | Sedang ke atas |
+| Bangunan militer ditunda, tanpa menara, benteng, dan rumah sakit | 75% lawan Sedang | Sulit ke atas |
+| Peta pengaruh ditambah mundur dari pertempuran yang pasti kalah | 60% lawan bot yang sama tanpa itu | Sulit ke atas |
+| Armada dua kali lebih besar dan pesawat lebih banyak | 57% menjadi 75% di Kepulauan | Sulit ke atas |
+| Peta pengaruh tanpa mundur | 53%, tidak berbeda nyata | Hanya bersama mundur |
+| Lebih banyak pekerja di ladang | 42–47%, memperburuk | Tidak |
+| Lebih banyak nelayan | 40% di Kepulauan, memperburuk | Tidak |
+| Bangunan militer ditunda lebih lama lagi | 0%, kotanya jatuh lebih dulu | Tidak |
+
+**Berbeda dari rencana:** produksi, riset terarah, tembakan terpusat, dan gangguan ke pekerja tidak dibuat. Tangganya sudah melewati 70% tanpa itu.
+
+### Tingkat lawan yang tidak ada di spesifikasi `[awal]`
+
+| Hal | Aturan |
+|---|---|
+| Pemasukan +15% | Dihitung setelah batas niaga, dan tidak berlaku untuk jarahan, pasar, dan upeti |
+| Pilihan awal menu | Santai bagi yang belum pernah bermain, Mudah bagi yang pernah bermain sebelum ada pilihan tingkat |
+| Santai | Pasukannya kecil, dan ia tidak memakai senjata strategis atau proyek Superinteligensi |
+| Senjata strategis | Mudah dan Sedang hanya membalas. Sulit dan Sangat Sulit juga menembak lawan yang sedang menghitung mundur, tetapi tidak pernah kalau itu memenuhi Jam Krisis |
 
 ## M4 Zaman AI
 

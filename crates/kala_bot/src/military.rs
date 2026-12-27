@@ -2,7 +2,8 @@
 
 use crate::{Bot, gap, within};
 use kala_data::{
-    BotLevel, BuildingKind, Command, Cost, EntityId, GameData, Role, TICKS_PER_SECOND, TILE, Travel, UnitClass,
+    BotLevel, BotSkill, BuildingKind, Command, Cost, EntityId, GameData, Role, TICKS_PER_SECOND, TILE, Travel,
+    UnitClass,
 };
 use kala_sim::{Duty, OwnUnit, View};
 use serde::{Deserialize, Serialize};
@@ -61,10 +62,15 @@ impl War {
             && now >= self.not_before.max(level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND)
     }
 
+    /// Lama menunggu sejak perintah terakhir, dalam tick.
+    pub fn waited(&self, level: &BotLevel, now: u32) -> u32 {
+        let early = level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        now.saturating_sub(self.last_order.max(self.not_before).max(early))
+    }
+
     /// Pasukan yang diminta setelah menunggu sejak perintah terakhir.
     pub fn patience(&self, level: &BotLevel, needed: i32, now: u32) -> i32 {
-        let early = level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
-        patient(needed, now.saturating_sub(self.last_order.max(self.not_before).max(early)))
+        patient(needed, self.waited(level, now))
     }
 
     pub const fn may_order(&self, now: u32) -> bool {
@@ -324,6 +330,11 @@ impl Bot {
 
     /// Kota lawan terdekat yang sudah diketahui, atau tempat yang mungkin menjadi titik awalnya.
     fn target(&mut self, view: &View<'_>, from: (i32, i32)) -> Option<(i32, i32)> {
+        if self.level.can(BotSkill::Influence)
+            && let Some((site, _)) = self.weakest_city(view, from)
+        {
+            return Some(site.center);
+        }
         let sites = self.survey.enemy_buildings.iter();
         let sites = sites.filter(|site| site.kind == BuildingKind::TownCenter || self.urgency(site) == 0);
         let known = sites.min_by_key(|site| (self.urgency(site), gap(site.center, from), site.center));
@@ -350,6 +361,17 @@ impl Bot {
         if self.war.last_order == 0 { usual } else { usual.min(known * 2 + 18) }
     }
 
+    /// Kekuatan yang siap berangkat dan yang dibutuhkan, dalam satuan yang sama. Dengan peta pengaruh, yang
+    /// dihitung penjaga sasarannya. Tanpa itu, atau kalau sasarannya belum dikenal, jumlah menurut zaman.
+    fn muster(&self, view: &View<'_>, reserve: &[OwnUnit], front: (i32, i32), waited: u32) -> (i32, i32) {
+        if self.level.can(BotSkill::Influence)
+            && let Some((_, guard)) = self.weakest_city(view, front)
+        {
+            return (Self::might(view, reserve), self.force_against(view, guard, waited));
+        }
+        (reserve.iter().map(|unit| unit.population).sum(), patient(self.needed(view), waited))
+    }
+
     /// Mengumpulkan pasukan, menyerang kota lawan bersama-sama, dan mundur kalau terlalu banyak yang
     /// gugur. Bala bantuan ikut setelah jumlahnya cukup, bukan satu per satu.
     pub(crate) fn attack(&mut self, view: &View<'_>) -> Option<Command> {
@@ -366,10 +388,11 @@ impl Bot {
         let early = self.level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
         let early = if self.prey.is_some() { 0 } else { early };
         let since = self.war.last_order.max(self.war.not_before).max(early);
-        let needed = patient(self.needed(view), now.saturating_sub(since));
+        let waited = now.saturating_sub(since);
         let troops: Vec<OwnUnit> = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id)).copied().collect();
         let strength: i32 = troops.iter().map(|unit| unit.population).sum();
-        if !troops.is_empty() && strength * 3 < self.war.strength {
+        let lost = strength * 3 < self.war.strength;
+        if !troops.is_empty() && (lost || self.is_hopeless(view, &troops)) {
             self.war.troops.clear();
             self.war.failed += 1;
             self.war.not_before = now + REGROUP_TICKS;
@@ -379,12 +402,13 @@ impl Bot {
         let reserve: Vec<OwnUnit> =
             self.soldiers().filter(|unit| !self.war.troops.contains(&unit.id)).copied().collect();
         let ready: i32 = reserve.iter().map(|unit| unit.population).sum();
-        if troops.is_empty() && (now < early || ready < needed || self.threat.is_some()) {
+        let front = troops.first().map_or(home, |unit| unit.at);
+        let (force, needed) = self.muster(view, &reserve, front, waited);
+        if troops.is_empty() && (now < early || force < needed || self.threat.is_some()) {
             return None;
         }
-        let front = troops.first().map_or(home, |unit| unit.at);
         let target = self.target(view, front)?;
-        if troops.is_empty() || (ready * 2 >= needed && self.threat.is_none()) {
+        if troops.is_empty() || (force * 2 >= needed && self.threat.is_none()) {
             // Berkumpul dulu 20 petak di depan sasaran.
             let away = (home.0 - target.0, home.1 - target.1);
             let far = i64::from(away.0.abs().max(away.1.abs())).max(1);
