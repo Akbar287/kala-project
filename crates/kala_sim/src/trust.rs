@@ -115,7 +115,9 @@ impl World {
                 }
             }
             Incident::Astray { percent, seconds } => {
-                let flocks = self.flocks(player, false);
+                // Yang sedang di dalam kapal atau pangkalan tidak ikut lepas.
+                let mut flocks = self.flocks(player, false);
+                flocks.retain(|row| self.units.is_out(*row));
                 let lost = (flocks.len() * percent.unsigned_abs() as usize).div_ceil(100);
                 for row in flocks.into_iter().rev().take(lost) {
                     self.lose_control(row, until(seconds));
@@ -170,11 +172,16 @@ impl World {
             self.refresh_unit(row);
         }
         self.units.hp[row] = ((i64::from(self.unit_max_hp(row)) * share / 1000) as i32).max(1);
-        // Yang sedang mengejarnya memilih sasaran lagi.
+        // Yang sedang mengejarnya memilih sasaran lagi, kecuali yang diperintah dan masih memusuhinya.
         let id = self.units.id(row).0;
         for other in 0..self.units.len() {
-            if self.units.target[other] == id {
+            if self.units.target[other] != id {
+                continue;
+            }
+            if self.units.task[other] != Task::Attack {
                 self.units.target[other] = NONE;
+            } else if !self.may_attack(self.units.owner[other], owner) {
+                self.next_step(other);
             }
         }
     }

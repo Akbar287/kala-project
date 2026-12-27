@@ -160,14 +160,18 @@ impl World {
             && self.buildings.done[row]
     }
 
+    /// Komputasinya cukup untuk proyek. Yang dipakai program ikut dihitung, karena proyek menyitanya.
+    pub(crate) fn has_project_compute(&self, player: u8) -> bool {
+        let compute = self.players[usize::from(player)].future.compute;
+        compute - self.institutes(player, compute).0 >= self.tables.data.ai.project.compute
+    }
+
     /// Mengapa proyeknya belum bisa dimulai. Harganya tidak diperiksa.
     pub(crate) fn project_refusal(&self, player: u8) -> Option<&'static str> {
         let rules = &self.tables.data.ai.project;
-        let future = &self.players[usize::from(player)].future;
-        let (institutes, _) = self.institutes(player, future.compute);
-        if future.trust < rules.trust * TRUST_UNIT {
+        if self.players[usize::from(player)].future.trust < rules.trust * TRUST_UNIT {
             Some("reason-project-trust")
-        } else if future.compute - institutes < rules.compute {
+        } else if !self.has_project_compute(player) {
             Some("reason-project-compute")
         } else {
             None

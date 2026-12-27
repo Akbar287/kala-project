@@ -304,6 +304,7 @@ impl World {
             self.buildings.owner[row] == player
                 && self.buildings.kind[row] == BuildingKind::AirBase
                 && self.buildings.done[row]
+                && self.buildings.hp[row] > 0
         })
     }
 }

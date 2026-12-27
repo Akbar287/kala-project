@@ -2,7 +2,7 @@
 //! membalas. Bot tidak pernah menembak lebih dulu.
 
 use crate::{Bot, within};
-use kala_data::{BuildingKind, Command, EntityId, TILE};
+use kala_data::{BuildingKind, Command, EntityId, Pact, TILE};
 use kala_sim::View;
 use serde::{Deserialize, Serialize};
 
@@ -39,9 +39,11 @@ impl Bot {
         }
     }
 
-    /// Bot sedang menabung untuk membalas.
-    pub(crate) const fn wants_revenge(&self) -> bool {
-        self.level.retaliates && self.feud.debtor.is_some()
+    /// Bot sedang menabung untuk membalas. Hanya kalau ia bisa meluncurkan dan masih berperang, karena
+    /// tabungan yang tidak terpakai melumpuhkan ekonominya sendiri.
+    pub(crate) fn wants_revenge(&self, view: &View<'_>) -> bool {
+        let hostile = self.feud.debtor.is_some_and(|debtor| view.pact_with(debtor) == Pact::War);
+        self.level.retaliates && hostile && view.has_launcher()
     }
 
     /// Pasukan keluar dari lingkaran yang akan terkena, ke sisi yang paling dekat bagi masing-masing.

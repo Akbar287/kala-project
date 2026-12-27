@@ -84,7 +84,7 @@ impl World {
             ending: self.ending.map(Ending::id),
             time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && !self.is_over()),
             goals: [self.tables.data.rules.land.percent, self.glory_goal()],
-            countdowns: self.countdowns(),
+            countdowns: self.countdowns(player),
             crisis: self
                 .crisis_clock()
                 .filter(|clock| *clock > 0 || self.knows_weapon(player))
@@ -93,8 +93,8 @@ impl World {
         }
     }
 
-    /// Hitung mundur yang diketahui semua pemain.
-    fn countdowns(&self) -> Vec<Countdown> {
+    /// Hitung mundur yang diketahui semua pemain. Ibu kota lawan yang belum pernah dilihat tidak ditunjukkan.
+    fn countdowns(&self, viewer: u8) -> Vec<Countdown> {
         let left = |until: u32| until.saturating_sub(self.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
         let weapons = self.warheads().iter().map(|warhead| Countdown {
             key: "count-weapon",
@@ -110,12 +110,13 @@ impl World {
             paused: project.paused,
             at: self.center_of(project.site).map(|(x, y)| [x, y]),
         });
+        let known = |(x, y): &(i32, i32)| self.map.cell_at(*x, *y).is_some_and(|at| self.fog.explored(viewer, at));
         let races = self.races().map(|(player, way, seconds)| Countdown {
             key: if way == Ending::Land { "count-land" } else { "count-glory" },
             player: Some(player),
             seconds,
             paused: false,
-            at: self.city_center(player).map(|(x, y)| [x, y]),
+            at: self.city_center(player).filter(known).map(|(x, y)| [x, y]),
         });
         weapons.chain(projects).chain(races).collect()
     }
@@ -409,7 +410,7 @@ impl World {
     fn trade_output(&self, viewer: u8, rows: &[usize]) -> Option<Amount> {
         let own = rows.iter().filter(|row| self.units.owner[**row] == viewer);
         let routes: Vec<i32> = own.filter_map(|row| self.route_income(self.units.id(*row))).collect();
-        (!routes.is_empty()).then(|| Amount { id: Resource::Wealth.id(), value: routes.iter().sum() })
+        (!routes.is_empty()).then(|| Amount { id: Resource::Wealth.id(), value: routes.iter().sum(), short: false })
     }
 
     fn unit_key(&self, kind: u8) -> String {
@@ -465,9 +466,11 @@ impl World {
             load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),
-            output: resource
-                .filter(|_| staffed)
-                .map(|resource| Amount { id: resource.id(), value: self.output_of(row) }),
+            output: resource.filter(|_| staffed).map(|resource| Amount {
+                id: resource.id(),
+                value: self.output_of(row),
+                short: false,
+            }),
             influence: neutral_town.then(|| {
                 let (points, rate) = self.influence(id, player);
                 [points, rate, needed_influence]
@@ -635,9 +638,11 @@ impl World {
     }
 }
 
-fn amounts(cost: &Cost) -> Vec<Amount> {
-    let pairs = Resource::ALL.into_iter().zip(cost.amounts());
-    pairs.filter(|(_, value)| *value > 0).map(|(resource, value)| Amount { id: resource.id(), value }).collect()
+/// Harga ini, dengan tanda pada bagian yang belum terbayar oleh stok itu.
+fn amounts(cost: &Cost, stock: [i32; Resource::COUNT]) -> Vec<Amount> {
+    let pairs = Resource::ALL.into_iter().zip(cost.amounts()).filter(|(_, value)| *value > 0);
+    let short = |resource: Resource, value: i32| stock[resource as usize] < value;
+    pairs.map(|(resource, value)| Amount { id: resource.id(), value, short: short(resource, value) }).collect()
 }
 
 struct Buttons<'a> {
@@ -709,9 +714,10 @@ impl Buttons<'_> {
 
     /// Mengisi biaya, dan mematikan tombol kalau stoknya kurang.
     fn price(&mut self, cost: &Cost, seconds: i32) {
-        let affordable = self.world.player(self.player).can_pay(cost);
+        let state = self.world.player(self.player);
+        let affordable = state.can_pay(cost);
         let button = self.list.last_mut().expect("dipanggil setelah push");
-        (button.cost, button.seconds) = (amounts(cost), seconds);
+        (button.cost, button.seconds) = (amounts(cost, state.stock()), seconds);
         if !affordable {
             (button.enabled, button.reason) = (false, Some("reason-cost"));
         }
@@ -860,7 +866,8 @@ impl Buttons<'_> {
             let button = self.list.last_mut().expect("baru saja ditambah");
             button.command = Some(Command::Program { program: index as u8, on: running.is_none() }.to_hex());
             if def.compute > 0 {
-                button.cost.insert(0, Amount { id: "compute", value: def.compute });
+                let short = running.is_none() && def.compute > state.future.compute - state.future.used;
+                button.cost.insert(0, Amount { id: "compute", value: def.compute, short });
             }
             if let Some(running) = running {
                 (button.enabled, button.reason) = (true, None);
@@ -1054,14 +1061,18 @@ impl Buttons<'_> {
             (button.mode, button.radius) = (Some(PointMode::Launch), Some(rules.tiles));
             if wait > 0 {
                 (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
+            } else if !world.has_launch_base(self.player) {
+                (button.enabled, button.reason) = (false, Some("reason-halted"));
+                button.seconds = world.halted_for(row).unwrap_or(0);
             }
         }
         if world.hosts_project(self.player, row) {
             let rules = &data.ai.project;
             self.push(0, "action-project", "action-project").command = Some(Command::Project { building: id }.to_hex());
             self.price(&rules.cost, world.project_seconds());
+            let short = !world.has_project_compute(self.player);
             let button = self.list.last_mut().expect("baru saja ditambah");
-            button.cost.push(Amount { id: "compute", value: rules.compute });
+            button.cost.push(Amount { id: "compute", value: rules.compute, short });
             button.forecast = Some(world.project_forecast(self.player));
             if let Some(reason) = world.project_refusal(self.player) {
                 (button.enabled, button.reason) = (false, Some(reason));

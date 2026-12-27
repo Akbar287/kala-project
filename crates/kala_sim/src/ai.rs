@@ -271,9 +271,15 @@ impl World {
         let flocks = self.flocks(player, true);
         let wanted = |world: &Self| fixed + world.program_use(player) + flocks.len() as i32 * each;
         if wanted(self) > supply && !self.is_backed_up(player) {
+            // Mematikan yang tidak memakai komputasi tidak menolong.
+            let hungry = |world: &Self| {
+                let running = &world.players[usize::from(player)].future.programs;
+                running.iter().rposition(|it| world.program(player, it.program).is_some_and(|def| def.compute > 0))
+            };
             while wanted(self) > supply
-                && let Some(lost) = self.players[usize::from(player)].future.programs.pop()
+                && let Some(last) = hungry(self)
             {
+                let lost = self.players[usize::from(player)].future.programs.remove(last);
                 self.events.push(Event::ProgramLost { player, program: lost.program });
             }
         } else if wanted(self) <= supply {
@@ -317,7 +323,7 @@ impl World {
         if self.units.grounded[row] != down {
             self.units.grounded[row] = down;
             if down {
-                self.units.target[row] = NONE;
+                self.lower_weapon(row);
             }
         }
     }
@@ -525,8 +531,10 @@ impl World {
         let mut traces = std::mem::take(&mut self.players[usize::from(player)].future.traces);
         let Some(seconds) = seconds else { return };
         let oldest = self.tick.saturating_sub(seconds.cast_unsigned() * TICKS_PER_SECOND);
-        // Yang gugur di depan mata tidak perlu diingat.
-        traces.retain(|trace| trace.seen > oldest && self.units.row(trace.unit).is_some());
+        // Yang gugur di depan mata tidak perlu diingat. Yang gugur jauh dari pandangan tetap diingat, karena
+        // pemain belum tahu.
+        let witnessed = |trace: &Trace| trace.seen + TICKS_PER_SECOND >= self.tick;
+        traces.retain(|trace| trace.seen > oldest && (self.units.row(trace.unit).is_some() || !witnessed(trace)));
         let mut seen = Vec::new();
         for row in 0..self.units.len() {
             if !self.units.is_out(row) || !self.is_foe(player, self.units.owner[row]) || !self.sees_unit(player, row) {

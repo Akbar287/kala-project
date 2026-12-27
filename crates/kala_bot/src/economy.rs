@@ -87,7 +87,7 @@ impl Bot {
             saved.mineral = saved.mineral.max(def.cost.mineral);
         }
         saved.wood = saved.wood.max(self.ferry_price(view).wood);
-        if self.wants_revenge() {
+        if self.wants_revenge(view) {
             let price = view.data().ai.weapon.cost;
             saved.mineral = saved.mineral.max(price.mineral);
             saved.energy = saved.energy.max(price.energy);

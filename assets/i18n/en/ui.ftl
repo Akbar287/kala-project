@@ -313,6 +313,7 @@ reason-hire-empty = Every soldier in this camp has been hired. Wait a moment.
 reason-pack-queue = Finish or cancel everything in progress here first.
 reason-pack-unrest = Wait until this building is safe.
 reason-ability-wait = This ability is ready again after this time.
+reason-halted = A rival has halted this building. Wait until it works again.
 reason-ability-research = No research is under way.
 reason-pact-age = You can agree on this once you have both reached the Classical Age.
 reason-pact-alliance = You can form an alliance once you have both reached the Enlightenment Age.

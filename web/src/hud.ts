@@ -676,11 +676,8 @@ export class Hud {
 
   private price(cost: Amount[], seconds: number): HTMLElement {
     const line = make('p', 'price');
-    for (const { id, value } of cost) {
-      const [used = 0, total = 0] = this.panel?.console?.compute ?? [];
-      const own = this.panel?.resources.find((resource) => resource.id === id)?.stock ?? 0;
-      const stock = id === 'compute' ? total - used : own;
-      const item = make('span', stock < value ? 'bad' : '', this.icons.create(id, 'icon-s'), number(value));
+    for (const { id, value, short } of cost) {
+      const item = make('span', short ? 'bad' : '', this.icons.create(id, 'icon-s'), number(value));
       item.title = text(id);
       line.append(item);
     }

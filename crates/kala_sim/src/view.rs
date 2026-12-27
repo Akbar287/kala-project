@@ -421,12 +421,16 @@ impl<'a> View<'a> {
         self.world.warheads()
     }
 
+    /// Pemain ini mengenal senjata strategis dan punya pangkalan yang bisa meluncurkannya.
+    #[must_use]
+    pub fn has_launcher(&self) -> bool {
+        self.world.knows_weapon(self.player) && self.world.has_launch_base(self.player)
+    }
+
     /// Senjata strategis pemain ini sudah siap, kalau harganya terbayar.
     #[must_use]
     pub fn may_launch(&self) -> bool {
-        self.world.knows_weapon(self.player)
-            && self.world.launch_wait(self.player) == 0
-            && self.world.has_launch_base(self.player)
+        self.has_launcher() && self.world.launch_wait(self.player) == 0
     }
 
     /// Senjata berikutnya tidak akan memenuhi Jam Krisis (`ZAI-9`).

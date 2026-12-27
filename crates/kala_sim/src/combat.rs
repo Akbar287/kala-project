@@ -64,6 +64,14 @@ impl World {
         }
     }
 
+    /// Berhenti membidik untuk sementara. Perintah menyerang dari pemain tetap diingat, jadi dilanjutkan
+    /// begitu unitnya bisa bertempur lagi.
+    pub(crate) fn lower_weapon(&mut self, row: usize) {
+        if self.units.task[row] != Task::Attack {
+            self.units.target[row] = NONE;
+        }
+    }
+
     /// Langkah 5 §12.4: seperempat unit memilih musuh terdekat yang terlihat.
     pub(crate) fn find_targets(&mut self) {
         for row in (self.tick as usize % TARGET_TURNS..self.units.len()).step_by(TARGET_TURNS) {

@@ -29,6 +29,8 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Pusat Data zaman 9 | Memberi 10 komputasi tanpa memakai Energi, karena program baru terbuka di zaman 10 |
 | Pusat data yang mati | Menyala lagi kalau Energinya cukup untuk 10 detik, supaya tidak berkedip |
 | Komputasi kurang | Program yang paling baru mati dulu, lalu kawanan drone paling baru mendarat. Lembaga Keselamatan selalu didahulukan |
+| Program yang tidak memakai komputasi | Tidak ikut dimatikan saat komputasi kurang, karena tidak menolong |
+| Logistik | Hanya mengatur pekerja yang menganggur. Yang sedang bekerja tidak dipindahkan |
 | Program yang mati sendiri | Tidak menyala lagi tanpa ditekan pemain, dan butuh 20 detik lagi |
 | Batas kawanan drone | 8, menjadi 12 dengan Komando Kawanan. Kawanan khas bangsa ikut dihitung |
 | Pesawat berawak | Jet tetap bisa dilatih setelah lini udara naik ke zaman 10, karena kawanan drone butuh komputasi. Jet yang sudah ada hanya menjadi kawanan kalau komputasinya cukup |
@@ -39,7 +41,8 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Bengkel Renaisans | Hadiahnya Tank Otonom |
 | Kepercayaan | Mulai dihitung begitu masuk zaman 10, dan tidak pernah lebih dari 100 |
 | Lembaga Keselamatan tanpa komputasi | Tidak menambah kepercayaan |
-| Drone lepas kendali | Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik |
+| Batas pusat data | Yang sedang diangkut gerobak Mongolia ikut dihitung |
+| Drone lepas kendali | Yang sedang di dalam kapal tidak ikut lepas. Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik |
 | Peta terbuka bagi lawan | Semua lawan melihat seluruh peta selama 20 detik |
 | Unit otonom di otonomi penuh | Mundur ke kota terdekat, atau ke Pangkalan Udara untuk pesawat, kalau HP-nya di bawah 35%. Menyebar kalau ada senjata berledakan di sekitar. Perintah langsung dari pemain tidak dibantah |
 | Serangan Siber | Tempatnya harus sedang terlihat dan ada unit otonom lawan yang tampak di sana, jadi klik yang meleset tidak menghabiskan jedanya. Unit yang lumpuh melanjutkan perintahnya setelah pulih. Otonomi memperpanjang lumpuhnya 10% atau 25% |
@@ -51,7 +54,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | AI Liar | Mulai angka 6, sekali per 60 detik: 6 robot, bertambah 3 tiap angka berikutnya, paling banyak 40 di peta. Datang dari tepi peta lewat darat, atau sebagai kawanan drone kalau kotanya tidak bisa didatangi lewat darat. Sasarannya pemain zaman 10 yang kepercayaannya paling rendah. Kota yang jatuh hancur |
 | Balasan bot | Satu senjata untuk tiap senjata yang jatuh di dekat bangunannya, dan tidak pernah kalau itu akan memenuhi Jam Krisis. Diatur `retaliates` di `bots.ron`. Pasukannya menjauh dari lingkaran merah, pekerjanya tidak |
 | Daratan untuk Wilayah | Semua petak yang bisa dipijak, termasuk milik kota netral. Air, gunung, dan deposit tidak dihitung |
-| Hitung mundur Wilayah dan Kejayaan | Diumumkan ke semua pemain. Kalau syaratnya hilang, hitungannya mulai lagi dari awal |
+| Hitung mundur Wilayah dan Kejayaan | Diumumkan ke semua pemain. Kalau syaratnya hilang, hitungannya mulai lagi dari awal. Ibu kotanya hanya ditunjukkan kepada yang pernah melihatnya |
 | Kota netral untuk Kejayaan | Hanya yang bergabung lewat pengaruh, dan hanya selama masih dikuasai pemain itu. Yang direbut paksa tidak dihitung |
 | Landmark lawan untuk Kejayaan | Situs suci dihitung bagi pemilik kota tempatnya berdiri |
 | Proyek Selaras | Ditempatkan di satu Pusat Data. Tempatnya terlihat oleh semua pemain selama 15 detik, dan hitung mundurnya terus tampil. Pusat data itu hancur atau direbut berarti gagal tanpa Insiden. Kepercayaan di bawah 50 berarti gagal dengan Insiden |

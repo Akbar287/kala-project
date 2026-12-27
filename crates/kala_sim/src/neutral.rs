@@ -255,7 +255,9 @@ impl World {
                 shape.half * 3 / 2 + EXPLORE_RANGE,
                 |unit| {
                     let key = (shape.distance((self.units.x[unit], self.units.y[unit])), unit as u32);
-                    if self.units.hp[unit] > 0 && key < first {
+                    // Pihak liar tidak punya simpanan atau peta untuk menerima hadiahnya.
+                    let digs = self.units.owner[unit] < self.player_count();
+                    if digs && self.units.hp[unit] > 0 && key < first {
                         first = key;
                     }
                 },

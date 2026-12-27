@@ -477,3 +477,98 @@ fn zai_3_some_native_swarms_fly_without_compute() {
     assert_eq!(game.shown(0, flock).down, 0);
     assert!(game.world.panel(0, &[]).console.unwrap().compute[0] == 0);
 }
+
+#[test]
+fn zai_3_landed_swarms_resume_their_attack() {
+    let mut game = future(Game::rich(), 9000);
+    let sites = centers(&mut game, 1);
+    let wall = game.place(1, BuildingKind::Barracks, 50, 50);
+    let swarm = game.unit(game.world.data().unit_in_line(UnitClass::Air, 10).unwrap(), 0, 48, 48);
+    game.order(0, Command::Attack { units: vec![swarm], target: wall, queued: false });
+    game.run(5);
+    assert!(game.world.building_health(wall).unwrap() > 0);
+    // Pusat datanya berhenti sebentar, lalu ada yang menggantikan.
+    game.world.hurt_building(sites[0], 100_000);
+    game.run(2);
+    assert_eq!(game.shown(0, swarm).down, 1);
+    let landed = game.world.building_health(wall).unwrap();
+    game.run(3);
+    assert_eq!(game.world.building_health(wall).unwrap(), landed);
+    centers(&mut game, 1);
+    game.run(5);
+    assert_eq!(game.shown(0, swarm).down, 0);
+    assert!(game.world.building_health(wall).unwrap() < landed, "serangannya dilanjutkan");
+}
+
+#[test]
+fn zai_2_logistics_leaves_busy_workers_alone() {
+    let mut game = future(Game::rich(), 9000);
+    centers(&mut game, 1);
+    let farm = game.place(0, BuildingKind::Farm, 26, 20);
+    let hands = game.workers(0, 5, 26, 24);
+    game.work(0, &hands, farm);
+    boot(&mut game, "program-logistics");
+    let barracks = game.place(0, BuildingKind::Barracks, 30, 26);
+    game.world.hurt_building(barracks, 200);
+    let hurt = game.world.building_health(barracks).unwrap();
+    game.run(10);
+    assert_eq!(game.shown(0, farm).staff.unwrap()[0], 5, "yang sedang bekerja tidak dipindahkan");
+    assert_eq!(game.world.building_health(barracks).unwrap(), hurt);
+    // Yang menganggur tetap memperbaiki.
+    game.workers(0, 1, 33, 30);
+    game.run(10);
+    assert!(game.world.building_health(barracks).unwrap() > hurt);
+}
+
+#[test]
+fn zai_1_a_data_center_on_the_road_still_counts() {
+    let mut game = native("compute: 20, skill: Some(Convoy(percent: 50))");
+    let sites = centers(&mut game, 2);
+    boot(&mut game, "zzz_mind");
+    let spot = (30, 30);
+    assert_eq!(game.world.site_refusal(0, BuildingKind::DataCenter, spot.0, spot.1), Some(SiteRefusal::Limit));
+    let pack = game.world.panel(0, &[sites[1]]).buttons.into_iter().find(|it| it.verb == "action-pack").unwrap();
+    game.order(0, Command::from_hex(&pack.command.unwrap()).unwrap());
+    game.run(22);
+    assert_eq!(game.world.building_ids(0, Some(BuildingKind::DataCenter)).len(), 1);
+    assert_eq!(game.world.site_refusal(0, BuildingKind::DataCenter, spot.0, spot.1), Some(SiteRefusal::Limit));
+}
+
+#[test]
+fn zai_2_a_rented_program_is_not_the_first_to_go() {
+    let mut game = native("compute: 0, lasts: 600, price: (wealth: 1000), skill: Some(Lease(compute: 20))");
+    let sites = centers(&mut game, 2);
+    boot(&mut game, "program-logistics");
+    press(&mut game, "zzz_mind");
+    game.run(21);
+    boot(&mut game, "program-auto-research");
+    assert_eq!(compute(&game), [50, 60]);
+    // Mematikan yang tidak memakai komputasi tidak menolong. Riset Otomatis yang mati.
+    press(&mut game, "zzz_mind");
+    press(&mut game, "zzz_mind");
+    game.run(21);
+    game.world.hurt_building(sites[1], 100_000);
+    game.run(3);
+    let on = ["program-logistics", "program-auto-research", "zzz_mind"].map(|key| program(&game, key).active);
+    assert_eq!((on, compute(&game)), ([true, false, true], [20, 40]));
+}
+
+#[test]
+fn zai_2_foresight_does_not_reveal_deaths_out_of_sight() {
+    let mut game = future(Game::rich(), 9000);
+    game.world.enable_fog();
+    centers(&mut game, 1);
+    game.unit(game.kind("scout"), 0, 40, 40);
+    let tank = game.unit(game.world.data().unit_in_line(UnitClass::Cav, 10).unwrap(), 1, 46, 40);
+    game.order(1, Command::Stance { units: vec![tank], stance: kala_data::Stance::HoldFire });
+    boot(&mut game, "program-foresight");
+    game.order(1, Command::Move { units: vec![tank], x: 80 * 1024, y: 40 * 1024, attack: false, queued: false });
+    while game.world.traces(0).is_empty() {
+        game.run(1);
+    }
+    game.run(2);
+    let guns = game.kind("drone-operator");
+    game.world.shoot(tank, 100_000, guns);
+    game.run(2);
+    assert_eq!((game.world.position(tank), game.world.traces(0).len()), (None, 1), "pemain jadi tahu tank itu gugur");
+}

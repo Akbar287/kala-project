@@ -263,6 +263,16 @@ fn zai_8_starting_needs_trust_compute_and_money() {
     let ready = button(&game, site).unwrap();
     assert_eq!(price(&ready), [("wealth", 4000), ("knowledge", 3000), ("energy", 2000), ("compute", 60)]);
     assert_eq!(ready.seconds, 360);
+    assert!(ready.cost.iter().all(|cost| !cost.short));
+    // Komputasi yang sedang dipakai program akan disita proyek, jadi harganya tetap terbayar.
+    for program in 0..3 {
+        game.order(0, Command::Program { program, on: true });
+    }
+    game.run(1);
+    let [used, total] = game.world.panel(0, &[]).console.unwrap().compute;
+    assert!(total - used < 60 && total >= 60, "{used} dari {total}");
+    let ready = button(&game, site).unwrap();
+    assert!(ready.enabled && ready.cost.iter().all(|cost| !cost.short), "{:?}", ready.cost);
     game.world.set_trust(0, 59);
     let refused = button(&game, site).unwrap();
     assert_eq!((refused.enabled, refused.reason), (false, Some("reason-project-trust")));
@@ -277,7 +287,10 @@ fn zai_8_starting_needs_trust_compute_and_money() {
     assert!(button(&game, site).unwrap().enabled);
     game.world.hurt_building(centers[4], 1_000_000);
     game.run(1);
-    assert_eq!(button(&game, site).unwrap().reason, Some("reason-project-compute"));
+    let refused = button(&game, site).unwrap();
+    assert_eq!(refused.reason, Some("reason-project-compute"));
+    let short: Vec<&str> = refused.cost.iter().filter(|cost| cost.short).map(|cost| cost.id).collect();
+    assert_eq!(short, ["compute"]);
     // Zaman 9 belum mengenalnya, dan bangunan lain tidak punya tombolnya.
     let mut early = Game::rich();
     early.world.set_age(0, 9);
@@ -351,4 +364,17 @@ fn zai_8_losing_the_data_center_ends_the_project() {
     // Proyek baru bisa dimulai lagi di pusat data lain.
     let other = game.world.building_ids(0, Some(BuildingKind::DataCenter))[0];
     assert!(button(&game, other).unwrap().enabled);
+}
+
+#[test]
+fn peta_6_a_countdown_does_not_reveal_an_unseen_capital() {
+    let mut game = wide();
+    game.world.enable_fog();
+    game.run(2);
+    let place = |player: u8| {
+        let list = game.world.panel(player, &[]).countdowns;
+        list.into_iter().find(|item| item.key == "count-land").unwrap().at
+    };
+    assert_eq!(place(0), game.world.city_center(0).map(|(x, y)| [x, y]));
+    assert_eq!(place(1), None, "kota yang belum pernah dilihat tidak ditunjukkan");
 }

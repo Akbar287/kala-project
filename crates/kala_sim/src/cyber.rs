@@ -4,7 +4,6 @@
 use crate::avoid::length;
 use crate::fog::VISIBLE;
 use crate::tables::times;
-use crate::units::NONE;
 use crate::world::{Event, World};
 use kala_data::{Effect, ProgramDef, Skill, TICKS_PER_SECOND, TILE};
 
@@ -117,7 +116,7 @@ impl World {
             let until = self.tick + ticks(blow.seconds) * left.cast_unsigned() / 100;
             for row in &own {
                 self.units.stunned[*row] = self.units.stunned[*row].max(until);
-                self.units.target[*row] = NONE;
+                self.lower_weapon(*row);
             }
             self.events.push(Event::Stunned { player: victim, by: player, count: own.len() as i32, at });
         }

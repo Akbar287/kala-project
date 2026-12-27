@@ -255,3 +255,41 @@ fn zai_9_the_clock_can_be_turned_off() {
     assert!(button(&game).is_none() && game.world.panel(0, &[]).crisis.is_none());
     assert!(game.world.ending().is_none() && wild(&game).is_empty());
 }
+
+#[test]
+fn zai_9_rogue_ai_does_not_dig_up_ruins() {
+    // Isi ketiga adalah peta sekitar, dan pihak liar tidak punya peta sendiri.
+    let mut game = crisis(10);
+    game.world.enable_fog();
+    incidents(&mut game, 6);
+    let (x, y) = game.world.position(wild(&game)[0]).unwrap();
+    let ruins = game.world.place_site(BuildingKind::Ruins, x / TILE, y / TILE, 2).unwrap();
+    game.run(2);
+    assert!(game.world.building_health(ruins).is_some() || game.world.is_finished(ruins), "digali pihak liar");
+}
+
+#[test]
+fn zmn_4_rogue_ai_is_not_a_player_ahead() {
+    let mut game = crisis(9);
+    game.world.set_age(2, 10);
+    game.run(1);
+    let price = game.world.advance_cost(0).unwrap().total();
+    incidents(&mut game, 6);
+    assert!(!wild(&game).is_empty());
+    assert_eq!(game.world.advance_cost(0).unwrap().total(), price);
+}
+
+#[test]
+fn tmp_8_a_halted_base_cannot_launch_and_says_so() {
+    let mut game = crisis(10);
+    let ready = button(&game).unwrap();
+    assert!(ready.enabled);
+    let team = game.unit(game.kind("cyber-team"), 1, 33, 30);
+    game.order(1, Command::Sabotage { units: vec![team], target: base(&game), queued: false });
+    game.run(3);
+    let blocked = button(&game).unwrap();
+    assert_eq!((blocked.enabled, blocked.reason), (false, Some("reason-halted")));
+    assert!((1..=15).contains(&blocked.seconds), "{} detik lagi", blocked.seconds);
+    launch(&mut game, 0, 50, 50);
+    assert_eq!(clock(&game), 0);
+}

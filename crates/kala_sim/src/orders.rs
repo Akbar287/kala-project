@@ -67,8 +67,8 @@ impl World {
             Command::Stance { units, stance } => {
                 for row in self.own_rows(player, units) {
                     self.units.stance[row] = stance;
-                    if stance == Stance::HoldFire && self.units.task[row] != Task::Attack {
-                        self.units.target[row] = NONE;
+                    if stance == Stance::HoldFire {
+                        self.lower_weapon(row);
                     }
                 }
             }

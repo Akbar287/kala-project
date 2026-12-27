@@ -171,7 +171,9 @@ impl World {
             return None;
         }
         let rules = &self.tables.data.rules;
-        let ahead = self.players.iter().filter(|other| !other.defeated && other.age > age).count() as i32;
+        // Pihak liar bukan pemain, walaupun robotnya zaman terakhir.
+        let rivals = self.players.iter().take(self.player_count().into());
+        let ahead = rivals.filter(|other| !other.defeated && other.age > age).count() as i32;
         let discount = (rules.catch_up_percent * ahead).min(rules.catch_up_max);
         let cost = self.tables.data.age(age + 1).cost.scaled(i64::from(100 - discount), 100);
         Some(self.bargain(player, &Order::Progress, cost, self.scholarly(player, cost), 0))

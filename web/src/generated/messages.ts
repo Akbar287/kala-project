@@ -78,7 +78,11 @@ amount: number | null,
  */
 at: [number, number] | null, };
 
-export type Amount = { id: string, value: number, };
+export type Amount = { id: string, value: number, 
+/**
+ * Untuk harga: yang dimiliki pemain belum cukup.
+ */
+short: boolean, };
 
 export type ResourceLine = { id: string, stock: number, 
 /**

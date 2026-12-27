@@ -3,7 +3,9 @@
 use crate::assets;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Checkpoint, Code, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND};
+use kala_data::{
+    BuildingKind, Checkpoint, Code, Command, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND,
+};
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -337,6 +339,59 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
 
 /// Merekam satu laga bot sebagai replay emas, sampai ada pemenang atau sampai `limit` tick.
 pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Replay {
+    record_with(data, name, scenario, limit, |_, _| None).0
+}
+
+/// Seperti `record`, tetapi pemain pertama ceroboh. Bot sendiri tidak pernah memicu Insiden atau menembak
+/// lebih dulu, jadi tanpa ini Jam Krisis dan AI Liar tidak ikut terekam (`ZAI-7`, `ZAI-9`, `TMP-8`).
+pub fn record_reckless(data: &GameData, name: &str, scenario: Scenario) -> Replay {
+    let (replay, seen) = record_with(data, name, scenario, u32::MAX, reckless);
+    println!("{name}: {seen:?}");
+    // Kalau aturannya berubah dan laganya direkam ulang, cakupannya tidak boleh menyusut diam-diam.
+    let wanted = [
+        "Insiden",
+        "senjata strategis",
+        "rombongan AI Liar",
+        "serangan siber",
+        "bangunan dihentikan",
+        "proyek dimulai",
+    ];
+    let missing: Vec<_> = wanted.into_iter().filter(|what| !seen.contains_key(what)).collect();
+    assert!(missing.is_empty(), "{name} tidak lagi memuat {missing:?}, pilih seed lain di det.rs");
+    replay
+}
+
+/// Otonomi selalu penuh, dan menembak lawan selama Jam Krisisnya masih di bawah separuh.
+fn reckless(world: &World, order: &Command) -> Option<Command> {
+    let view = world.view(0);
+    let (rules, stock) = (&view.data().ai, view.me().stock());
+    let full = Command::Autonomy { level: (rules.autonomy.len() - 1) as u8 };
+    if view.trust().is_some_and(|(.., level)| Command::Autonomy { level } != full) && view.may_change_autonomy() {
+        return Some(full);
+    }
+    if view.may_launch() && world.crisis_clock().is_some_and(|clock| clock * 2 < rules.crisis.limit) {
+        if stock.into_iter().zip(rules.weapon.cost.amounts()).all(|(have, need)| have >= need) {
+            let targets = (1..world.player_count()).flat_map(|rival| world.building_ids(rival, None));
+            if let Some((x, y)) = targets.filter_map(|id| world.center_of(id)).find(|at| view.may_aim(*at)) {
+                return Some(Command::Launch { x, y });
+            }
+        } else if matches!(order, Command::Train { .. } | Command::Build { .. } | Command::Research { .. }) {
+            // Menabung. Memilih otonomi yang sama tidak mengubah apa pun.
+            return Some(full);
+        }
+    }
+    // Botnya sendiri akan menurunkan otonominya lagi.
+    matches!(order, Command::Autonomy { .. }).then_some(full)
+}
+
+/// `instead` boleh mengganti perintah pemain pertama.
+fn record_with(
+    data: &GameData,
+    name: &str,
+    scenario: Scenario,
+    limit: u32,
+    instead: impl Fn(&World, &Command) -> Option<Command>,
+) -> (Replay, BTreeMap<&'static str, u32>) {
     let mut world = World::new(data, &scenario);
     let seed = match scenario {
         Scenario::Match { seed, .. }
@@ -346,15 +401,24 @@ pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Re
     };
     let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();
+    let mut seen = BTreeMap::new();
     while !world.is_over() && world.tick() < limit {
         for (player, bot) in bots.iter_mut().enumerate() {
-            if let Some(command) = bot.act(&world.view(player as u8)) {
-                commands.push(command.clone());
-                world.queue(command);
+            if let Some(mut order) = bot.act(&world.view(player as u8)) {
+                if player == 0
+                    && let Some(other) = instead(&world, &order.command)
+                {
+                    order.command = other;
+                }
+                commands.push(order.clone());
+                world.queue(order);
             }
         }
         world.step();
+        for what in world.events().iter().filter_map(milestone) {
+            *seen.entry(what).or_default() += 1;
+        }
     }
     let ticks = world.tick().next_multiple_of(CHECKPOINT_EVERY);
-    Replay { name: name.into(), scenario, ticks, commands, checkpoints: Vec::<Checkpoint>::new() }
+    (Replay { name: name.into(), scenario, ticks, commands, checkpoints: Vec::<Checkpoint>::new() }, seen)
 }

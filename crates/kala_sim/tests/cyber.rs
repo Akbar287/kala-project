@@ -189,3 +189,23 @@ fn zai_4_a_cyber_team_shuts_down_powered_buildings_from_afar() {
     assert!(game.world.trainable(0, BuildingKind::CyberCenter).contains(&kind));
     assert!(!game.world.trainable(0, BuildingKind::TownCenter).contains(&kind));
 }
+
+#[test]
+fn zai_4_an_attack_order_continues_after_recovering() {
+    let mut game = future(Game::rich(), &[(0, STRIKE)]);
+    let wall = game.place(0, BuildingKind::Barracks, 50, 50);
+    let tank = game.unit(line(&game, UnitClass::Cav, 10), 1, 57, 51);
+    game.order(1, Command::Attack { units: vec![tank], target: wall, queued: false });
+    game.run(6);
+    let hurt = game.world.building_health(wall).unwrap();
+    let (x, y) = game.world.position(tank).unwrap();
+    game.order(0, Command::CyberStrike { x, y });
+    assert!(is_down(&game, 1, tank));
+    game.run(1);
+    let paused = game.world.building_health(wall).unwrap();
+    assert!(paused < game.world.building_health(game.town(0)).unwrap() && hurt >= paused);
+    game.run(7);
+    assert_eq!(game.world.building_health(wall).unwrap(), paused, "yang lumpuh tidak menyerang");
+    game.run(6);
+    assert!(game.world.building_health(wall).unwrap() < paused, "serangannya dilanjutkan setelah pulih");
+}

@@ -310,6 +310,7 @@ reason-hire-empty = Tentara di kubu ini habis disewa. Tunggu sebentar.
 reason-pack-queue = Selesaikan atau batalkan dulu semua yang sedang dikerjakan di sini.
 reason-pack-unrest = Tunggu sampai bangunan ini aman.
 reason-ability-wait = Kemampuan ini siap lagi setelah waktu ini.
+reason-halted = Bangunan ini sedang dihentikan lawan. Tunggu sampai bekerja lagi.
 reason-ability-research = Belum ada riset yang sedang berjalan.
 reason-pact-age = Perjanjian baru bisa dibuat setelah kalian berdua mencapai Zaman Klasik.
 reason-pact-alliance = Aliansi baru bisa dibuat setelah kalian berdua mencapai Zaman Pencerahan.

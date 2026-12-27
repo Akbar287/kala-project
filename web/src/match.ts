@@ -231,6 +231,8 @@ export class Match implements Controls, Listener {
   orderAt(x: number, y: number): void {
     const [px, py] = [Math.floor(x * TILE), Math.floor(y * TILE)];
     const attack = this.mode?.mode === 'attack';
+    // Seperti klik kanan di peta: bidikan lain dibatalkan, dan pasukan yang terpilih tetap di tempat.
+    if (!attack && this.cancel()) return;
     if (!this.commandsUnits) return;
     this.session.point(attack ? 'attack' : 'smart', px, py, 0, this.queueNext);
     this.session.client.mark(px, py, attack, performance.now());

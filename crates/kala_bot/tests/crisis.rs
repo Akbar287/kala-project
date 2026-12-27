@@ -101,3 +101,37 @@ fn tmp_8_troops_leave_the_circle() {
     let alive = troops.iter().filter(|id| world.owner(**id) == Some(0)).count();
     assert!(alive + 2 >= troops.len(), "{alive} dari {} yang selamat", troops.len());
 }
+
+/// Mineral paling sedikit yang pernah disisakan bot selama dua menit setelah ditembak.
+fn least_mineral_after_a_strike(age: u8) -> i32 {
+    let data = GameData::shipped();
+    let nations = Lineup::default();
+    let scenario = Scenario::Match { seed: 11, size: 0, kind: 0, players: 2, ages: [age, 10], nations, crisis: true };
+    let mut world = World::new(&data, &scenario);
+    let plenty = Cost { food: 4000, wood: 4000, mineral: 1600, wealth: 4000, knowledge: 4000, energy: 1600 };
+    world.grant(0, &plenty);
+    world.grant(1, &Cost { mineral: 4000, energy: 4000, ..Cost::default() });
+    world.set_age(1, 9);
+    let homes = [0, 1].map(|player| world.view(player).home().unwrap());
+    place(&mut world, 1, BuildingKind::AirBase, homes[1]);
+    world.spawn(0, 1, homes[0].0 + 6 * TILE, homes[0].1);
+    (0..11).for_each(|_| world.step());
+    let mut bot = Bot::new(&data.bots, 0, 11, 0);
+    launch(&mut world, (homes[0].0 + 7 * TILE, homes[0].1));
+    let mut least = i32::MAX;
+    for _ in 0..1200 {
+        if let Some(order) = bot.act(&world.view(0)) {
+            world.queue(order);
+        }
+        world.step();
+        least = least.min(world.player(0).stock()[2]);
+    }
+    assert_eq!(world.crisis_clock(), Some(2), "senjatanya tidak jatuh");
+    least
+}
+
+#[test]
+fn tmp_8_the_bot_saves_for_revenge_only_when_it_can_launch() {
+    let least = least_mineral_after_a_strike(7);
+    assert!(least < 1000, "bot zaman 7 menahan {least} Mineral untuk senjata yang belum dikenalnya");
+}

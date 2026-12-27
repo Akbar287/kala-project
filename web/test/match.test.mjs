@@ -33,3 +33,19 @@ test('tek_17 laga yang masih berjalan tidak menampilkan layar akhir', () => {
   match.onEnd = () => assert.fail('laga belum berakhir');
   match.receivePanel(match.panel);
 });
+
+test('zai_4 klik kanan di peta mini saat membidik hanya membatalkan bidikannya', () => {
+  const orders = [];
+  const client = new Proxy({ army: () => [7], is_own: () => true }, { get: (own, key) => own[key] ?? box });
+  const session = { listen() {}, select() {}, client, point: (mode) => orders.push(mode) };
+  const match = new module.Match(session, box, box);
+  match.selectArmy();
+  match.begin('strike', 'action-strike', null, 6);
+  match.orderAt(10, 10);
+  assert.deepEqual(orders, [], 'pasukan yang masih terpilih ikut berjalan');
+  match.orderAt(10, 10);
+  assert.deepEqual(orders, ['smart'], 'klik berikutnya perintah biasa lagi');
+  match.begin('attack', 'action-attack', null, null);
+  match.orderAt(10, 10);
+  assert.deepEqual(orders, ['smart', 'attack']);
+});

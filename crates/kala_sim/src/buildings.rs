@@ -256,7 +256,10 @@ impl World {
             .buildings
             .rows()
             .filter(|row| self.buildings.owner[*row] == owner && self.buildings.kind[*row] == kind);
-        own.count() as i32 >= limit
+        // Yang sedang diangkut gerobak tetap dihitung (`MovableCity`).
+        let carts = self.units.rows().filter(|row| self.units.owner[*row] == owner);
+        let moving = carts.filter(|row| self.freight_of(*row) == Some(kind));
+        (own.count() + moving.count()) as i32 >= limit
     }
 
     /// Kota milik pemain ini yang sudah berdiri.

@@ -179,6 +179,17 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         nations: eight,
         crisis: false,
     };
+    // Zaman AI dengan satu pemain ceroboh. Seed-nya dipilih karena memuat semua peristiwa §6 dan proyek yang gagal.
+    let wired = Lineup::new(&["JPN", "USA", "IDN", "MLI"].map(code));
+    let ai_age = Scenario::Match {
+        seed: 4050,
+        size: 1,
+        kind: 0,
+        players: 4,
+        ages: [9, GameData::AGES],
+        nations: wired,
+        crisis: true,
+    };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 
@@ -190,6 +201,7 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         matches::record(data, "m2_ten_ages", whole, u32::MAX),
         matches::record(data, "m3_idn_mng", national, u32::MAX),
         matches::record(data, "m3_eight_nations", crowded, 9000),
+        matches::record_reckless(data, "m4_ai_age", ai_age),
         replay("m1_battle", battle, 1200, Vec::new()),
         replay("m2_combined", combined, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),

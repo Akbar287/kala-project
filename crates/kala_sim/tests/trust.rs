@@ -4,7 +4,7 @@
 mod common;
 
 use common::Game;
-use kala_data::{BuildingKind, Button, Command, Console, Cost, EntityId, UnitClass};
+use kala_data::{BuildingKind, Button, Command, Console, Cost, EntityId, Stance, Terrain, UnitClass};
 use kala_sim::Event;
 
 const MANUAL: u8 = 0;
@@ -265,4 +265,42 @@ fn zai_5_some_native_robots_look_after_themselves_at_any_level() {
     let before = game.world.position(robot).unwrap().0;
     game.run(5);
     assert!(before - game.world.position(robot).unwrap().0 > 2 * 1024);
+}
+
+#[test]
+fn zai_7_drones_inside_a_carrier_do_not_go_astray() {
+    let mut game = future(Game::rich(), 3, 0);
+    for (x, y) in (0..96).flat_map(|y| (40..64).map(move |x| (x, y))) {
+        let cell = game.world.map().cell(x, y).unwrap();
+        game.world.set_terrain(cell, Terrain::Deep);
+    }
+    game.world.step();
+    let swarm = game.world.data().unit_in_line(UnitClass::Air, 10).unwrap();
+    let carrier = game.unit(game.kind("aircraft-carrier"), 0, 52, 50);
+    let outside = game.unit(swarm, 0, 30, 34);
+    let inside = game.unit(swarm, 0, 46, 48);
+    game.order(0, Command::Board { units: vec![inside], into: carrier, queued: false });
+    game.run(14);
+    assert_eq!(game.world.guests_of(carrier), [inside]);
+    // Insiden kedua membuat drone lepas kendali. Yang paling baru dipilih dulu, tetapi yang ini sedang di kapal.
+    (0..2).for_each(|_| game.world.cause_incident(0));
+    assert_eq!(game.world.owner(inside), Some(0));
+    assert_ne!(game.world.owner(outside), Some(0));
+}
+
+#[test]
+fn zai_7_hunters_of_a_lost_drone_get_new_orders() {
+    // Yang dikejar menjadi milik pihak liar, yang tetap musuh, jadi serangannya dilanjutkan.
+    let mut game = future(Game::rich(), 3, 0);
+    let swarm = game.world.data().unit_in_line(UnitClass::Air, 10).unwrap();
+    let prey = game.unit(swarm, 0, 40, 40);
+    game.order(0, Command::Stance { units: vec![prey], stance: Stance::HoldFire });
+    let hunter = game.unit(game.kind("drone-operator"), 1, 44, 40);
+    game.order(1, Command::Attack { units: vec![hunter], target: prey, queued: false });
+    game.run(1);
+    (0..2).for_each(|_| game.world.cause_incident(0));
+    let before = game.hp(prey);
+    assert!(before > 0);
+    game.run(8);
+    assert!(game.hp(prey) < before, "pengejarnya diam saja");
 }

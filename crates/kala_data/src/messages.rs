@@ -260,6 +260,8 @@ pub struct ReplayResult {
 pub struct Amount {
     pub id: &'static str,
     pub value: i32,
+    /// Untuk harga: yang dimiliki pemain belum cukup.
+    pub short: bool,
 }
 
 /// Satu sumber daya di bilah atas (`UI-1`).

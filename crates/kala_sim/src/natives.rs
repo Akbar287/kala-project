@@ -78,11 +78,13 @@ impl World {
                 continue;
             }
             let helper = self.is_worker(row) && assigned[usize::from(self.units.owner[row])];
-            if !(self.knack_of(row).eager || helper) || !self.units.is_out(row) || !self.unit_queues[row].is_empty() {
+            let eager = self.knack_of(row).eager;
+            if !(eager || helper) || !self.units.is_out(row) || !self.unit_queues[row].is_empty() {
                 continue;
             }
             let idle = self.units.task[row] == Task::Idle;
-            let gathering = self.units.task[row] == Task::Work && self.is_gathering(row);
+            // Logistik hanya mengatur yang menganggur. Unit yang memang rajin juga meninggalkan panennya.
+            let gathering = eager && self.units.task[row] == Task::Work && self.is_gathering(row);
             if !idle && !gathering {
                 continue;
             }
