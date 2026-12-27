@@ -15,9 +15,9 @@ mod natives;
 mod naval;
 mod nomad;
 mod race;
-mod save;
 mod site;
 mod student;
+mod table;
 
 use aerial::Sky;
 use crisis::Feud;
@@ -31,9 +31,9 @@ use nomad::Nomad;
 use race::Prey;
 use site::Search;
 
-pub use save::{Saved, write};
 use serde::{Deserialize, Serialize};
 pub use student::Student;
+pub use table::{Playback, Table};
 
 /// Satu perintah menghabiskan sekian jatah: 60 detik × 10 tick.
 const COMMAND_COST: i32 = 600;

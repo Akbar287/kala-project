@@ -1,17 +1,17 @@
 #![allow(clippy::unwrap_used)]
 //! Simpan dan muat (`TEK-17`).
 
-use kala_bot::{Bot, Saved};
+use kala_bot::{Bot, Table};
 use kala_data::{BuildingKind, Command, Cost, GameData, Lineup, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
 use kala_sim::World;
 
-struct Table {
-    saved: Saved,
+struct Game {
+    saved: Table,
     data: GameData,
     content: u64,
 }
 
-fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
+fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Game {
     let data = GameData::shipped();
     let world = World::new(
         &data,
@@ -28,11 +28,11 @@ fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
         },
     );
     let bots = (0..players).map(|player| (player, Bot::new(data.bot("easy"), seed, player))).collect();
-    Table { saved: Saved { world, bots, next_seq: 7 }, content: fingerprint(&data.encode()), data }
+    Game { saved: Table::of(world, bots), content: fingerprint(&data.encode()), data }
 }
 
 /// Menjalankan laga dan mencatat hash tiap tick beserta semua perintah bot.
-fn run(saved: &mut Saved, ticks: u32) -> Vec<(u64, String)> {
+fn run(saved: &mut Table, ticks: u32) -> Vec<(u64, String)> {
     let mut log = Vec::new();
     for _ in 0..ticks {
         let mut orders = String::new();
@@ -48,13 +48,12 @@ fn run(saved: &mut Saved, ticks: u32) -> Vec<(u64, String)> {
     log
 }
 
-fn continues_exactly(mut table: Table, stops: &[u32]) {
+fn continues_exactly(mut table: Game, stops: &[u32]) {
     for stop in stops {
         let ticks = stop - table.saved.world.tick();
         run(&mut table.saved, ticks);
-        let file = table.saved.write(table.content);
-        let mut loaded = Saved::read(&table.data, table.content, &file).unwrap();
-        assert_eq!(loaded.next_seq, 7);
+        let file = table.saved.write(table.content, 0);
+        let mut loaded = Table::read(&table.data, table.content, &file).unwrap();
         assert_eq!(loaded.world.state_hash(), table.saved.world.state_hash(), "tick {stop}");
         let mut kept = table.saved.clone();
         let (ours, theirs) = (run(&mut kept, 900), run(&mut loaded, 900));
@@ -97,16 +96,16 @@ fn tek_17_a_match_of_mixed_levels_continues_exactly() {
         teams: Scenario::FREE,
     };
     let bots = (0..).zip(levels).map(|(player, level)| (player, Bot::new(level, 11, player))).collect();
-    let saved = Saved { world: World::new(&data, &scenario), bots, next_seq: 7 };
+    let saved = Table::of(World::new(&data, &scenario), bots);
     let content = fingerprint(&data.encode());
-    continues_exactly(Table { saved, content, data }, &[5003, 12_007]);
+    continues_exactly(Game { saved, content, data }, &[5003, 12_007]);
 }
 
 #[test]
 fn tek_17_the_file_says_what_is_inside() {
     let mut table = start(0, 5, 2, [3, 10]);
     run(&mut table.saved, 1200);
-    let file = table.saved.write(table.content);
+    let file = table.saved.write(table.content, 0);
     let (info, _) = kala_data::read_save(table.content, &file).unwrap();
     assert_eq!((info.tick, info.age, info.map_kind, info.players), (1200, 3, 0, 2));
     assert!(file.len() < 1_000_000, "{} byte", file.len());
@@ -115,8 +114,8 @@ fn tek_17_the_file_says_what_is_inside() {
 #[test]
 fn tek_17_foreign_and_damaged_files_are_refused() {
     let table = start(0, 5, 2, [1, 10]);
-    let file = table.saved.write(table.content);
-    let read = |content: u64, file: &[u8]| Saved::read(&table.data, content, file).map(|_| ()).unwrap_err();
+    let file = table.saved.write(table.content, 0);
+    let read = |content: u64, file: &[u8]| Table::read(&table.data, content, file).map(|_| ()).unwrap_err();
     assert_eq!(read(table.content, b""), SaveError::NotASave);
     assert_eq!(read(table.content, b"bukan simpanan sama sekali"), SaveError::NotASave);
     assert_eq!(read(table.content ^ 1, &file), SaveError::OtherContent, "data permainannya sudah berubah");
@@ -138,8 +137,8 @@ fn tek_17_orders_still_waiting_are_kept() {
     run(&mut table.saved, 100);
     let quit = PlayerCommand { tick: 103, player: 1, seq: 9000, command: Command::Resign };
     table.saved.world.queue(quit);
-    let file = table.saved.write(table.content);
-    let mut loaded = Saved::read(&table.data, table.content, &file).unwrap();
+    let file = table.saved.write(table.content, 0);
+    let mut loaded = Table::read(&table.data, table.content, &file).unwrap();
     run(&mut loaded, 5);
     assert_eq!(loaded.world.winner(), Some(0));
 }
@@ -159,7 +158,7 @@ fn tek_17_chained_orders_of_a_unit_are_kept() {
         table.saved.world.queue(PlayerCommand { tick: 1, player: 0, seq, command });
     }
     run(&mut table.saved, 3);
-    let mut loaded = Saved::read(&table.data, table.content, &table.saved.write(table.content)).unwrap();
+    let mut loaded = Table::read(&table.data, table.content, &table.saved.write(table.content, 0)).unwrap();
     assert_eq!(run(&mut table.saved, 300), run(&mut loaded, 300));
     assert!(loaded.world.position(unit).unwrap().0 < x, "langkah keduanya dijalankan");
 }
@@ -214,5 +213,5 @@ fn tek_17_the_ai_age_continues_exactly() {
     let bots = (0..2).map(|player| (player, Bot::new(data.bot("easy"), 5, player))).collect();
     let content = fingerprint(&data.encode());
     // Berhenti sebelum senjatanya jatuh, sesudahnya, dan setelah kedua pihak beberapa kali memutuskan.
-    continues_exactly(Table { saved: Saved { world, bots, next_seq: 7 }, content, data }, &[100, 400, 1500]);
+    continues_exactly(Game { saved: Table::of(world, bots), content, data }, &[100, 400, 1500]);
 }

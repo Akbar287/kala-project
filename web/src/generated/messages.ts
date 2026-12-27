@@ -30,6 +30,16 @@ levels: Array<string>,
  */
 lesson: string | null, };
 
+export type RecordInfo = { ticks: number, player: number, players: number, 
+/**
+ * Nomor jenis peta di `maps.ron`.
+ */
+map_kind: number, 
+/**
+ * Bangsa tiap pemain, supaya paketnya bisa dimuat dulu (`TEK-19`).
+ */
+nations: Array<string>, names: Array<string>, levels: Array<string>, teams: Array<number>, };
+
 export type LibraryItem = { 
 /**
  * Kunci teks, sekaligus nama gambarnya.

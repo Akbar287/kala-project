@@ -2,24 +2,24 @@
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::Uint8Array;
-use kala_bot::{Bot, Saved, write as write_saved};
+use kala_bot::Table;
 use kala_data::{
-    Code, Command, EntityId, GameData, Lineup, PlayerCommand, PointMode, Replay, Scenario, fingerprint, to_json,
+    Code, Command, Deed, EntityId, GameData, Lineup, MatchSetup, PointMode, Replay, Scenario, fingerprint, to_json,
 };
 use kala_sim::{World, run_replay_resumed};
 use wasm_bindgen::prelude::*;
 
-/// Pemain di perangkat ini. Multiplayer (M6) akan mengaturnya dari lobi.
-const LOCAL_PLAYER: u8 = 0;
+/// Pemain di laga yang dimainkan sendirian.
+const SOLO: u8 = 0;
 /// Panel dihitung ulang tiap sekian tick, cukup untuk mata manusia.
 const PANEL_EVERY: u32 = 2;
 
 #[wasm_bindgen]
 pub struct Sim {
-    world: World,
-    bots: Vec<(u8, Bot)>,
+    table: Table,
+    /// Pemain di perangkat ini.
+    me: u8,
     selected: Vec<EntityId>,
-    next_seq: u32,
     snapshot: Vec<u8>,
     panel: String,
     panel_is_new: bool,
@@ -53,70 +53,59 @@ impl Sim {
         // Kode yang tidak dikenal menjadi bangsa umum, bukan kesalahan.
         let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
         let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
-        let nations = Lineup::new(&nations);
-        let level = |player: u8| levels.get(usize::from(player)).map_or("", String::as_str);
-        let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
-        let seats = (0..players).map(|player| if player < first { "" } else { level(player) });
-        let income = data.extra_income(seats);
-        let scenario = Scenario::Match {
+        let watched = levels.first().cloned().unwrap_or_default();
+        let levels = std::iter::once(if watch { watched } else { String::new() }).chain(levels.into_iter().skip(1));
+        let setup = MatchSetup {
             seed: seed.into(),
             size,
             kind,
             players,
             ages,
-            nations,
+            nations: Lineup::new(&nations),
             crisis,
-            income,
             teams: Scenario::FREE,
+            levels: levels.take(players.into()).collect(),
+            stand_in: String::new(),
         };
-        let world = World::new(&data, &scenario);
-        let bots = (first..world.player_count())
-            .map(|player| (player, Bot::new(data.bot(level(player)), seed.into(), player)))
-            .collect();
-        Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER), content))
+        Ok(Self::wrap(Table::start(&data, setup), SOLO, Some(SOLO), content))
     }
 
     /// Pelajaran bernomor ini (§8.2). Lawannya hanya isi yang ditempatkan, tanpa bot.
     pub fn start_lesson(data: &[u8], index: u8) -> Result<Sim, JsError> {
         let content = fingerprint(data);
         let world = World::new(&GameData::decode(data)?, &Scenario::Lesson { index });
-        Ok(Self::wrap(world, Vec::new(), Some(LOCAL_PLAYER), content))
+        Ok(Self::wrap(Table::of(world, Vec::new()), SOLO, Some(SOLO), content))
     }
 
     /// Melanjutkan simpanan (`TEK-17`). Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
     pub fn resume(data: &[u8], packs: Vec<Uint8Array>, file: &[u8]) -> Result<Sim, JsError> {
         let content = fingerprint(data);
-        let saved = Saved::read(&open(data, &packs)?, content, file).map_err(|error| JsError::new(error.key()))?;
-        let mut sim = Self::wrap(saved.world, saved.bots, Some(LOCAL_PLAYER), content);
-        sim.next_seq = saved.next_seq;
-        Ok(sim)
+        let table = Table::read(&open(data, &packs)?, content, file).map_err(|error| JsError::new(error.key()))?;
+        Ok(Self::wrap(table, SOLO, Some(SOLO), content))
     }
 
     pub fn save(&self) -> Vec<u8> {
-        write_saved(self.content, &self.world, &self.bots, self.next_seq)
+        self.table.write(self.content, self.me)
     }
 
     /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan. Pelajaran tidak, supaya
     /// tidak menimpa simpanan otomatis dari pertandingan yang ditinggalkan.
     pub fn is_worth_saving(&self) -> bool {
-        self.viewer.is_some()
-            && !self.is_over()
-            && !self.world.is_lesson()
-            && self.bots.iter().all(|(player, _)| *player != LOCAL_PLAYER)
+        self.viewer.is_some() && !self.is_over() && !self.table.world.is_lesson() && !self.table.has_own_bot(self.me)
     }
 
     pub fn is_lesson(&self) -> bool {
-        self.world.is_lesson()
+        self.table.world.is_lesson()
     }
 
     pub fn tick(&self) -> u32 {
-        self.world.tick()
+        self.table.world.tick()
     }
 
     #[wasm_bindgen]
     pub fn crowd(data: &[u8], seed: u32, map_size: u16, units: u32) -> Result<Sim, JsError> {
         let scenario = Scenario::Crowd { seed: seed.into(), map_size, units };
-        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None, 0))
+        Ok(Self::scene(World::new(&GameData::decode(data)?, &scenario)))
     }
 
     #[wasm_bindgen]
@@ -134,49 +123,46 @@ impl Sim {
         } else {
             Scenario::Battle { seed, map_size, units, players }
         };
-        Ok(Self::wrap(World::new(&GameData::decode(data)?, &scenario), Vec::new(), None, 0))
+        Ok(Self::scene(World::new(&GameData::decode(data)?, &scenario)))
     }
 
-    fn wrap(world: World, bots: Vec<(u8, Bot)>, viewer: Option<u8>, content: u64) -> Self {
+    /// Adegan uji tanpa kabut dan tanpa bot.
+    fn scene(world: World) -> Self {
+        Self::wrap(Table::of(world, Vec::new()), SOLO, None, 0)
+    }
+
+    fn wrap(table: Table, me: u8, viewer: Option<u8>, content: u64) -> Self {
         let mut sim = Self {
-            world,
-            bots,
+            table,
+            me,
             selected: Vec::new(),
-            next_seq: 0,
             snapshot: Vec::new(),
             panel: String::new(),
             panel_is_new: false,
             viewer,
             content,
         };
-        sim.world.write_snapshot(sim.viewer, &mut sim.snapshot);
+        sim.table.world.write_snapshot(sim.viewer, &mut sim.snapshot);
         sim.refresh_panel();
         sim
     }
 
     fn give(&mut self, command: Command) {
-        let tick = self.world.tick() + 1;
-        self.world.queue(PlayerCommand { tick, player: LOCAL_PLAYER, seq: self.next_seq, command });
-        self.next_seq = self.next_seq.wrapping_add(1);
+        self.table.give(self.me, Deed::Order(command));
     }
 
     fn refresh_panel(&mut self) {
         // Yang sudah gugur atau hancur tidak lagi terpilih.
-        self.selected.retain(|id| self.world.hit_points(*id).is_some());
-        let panel = to_json(&self.world.panel(LOCAL_PLAYER, &self.selected)).unwrap_or_default();
+        self.selected.retain(|id| self.table.world.hit_points(*id).is_some());
+        let panel = to_json(&self.table.world.panel(self.me, &self.selected)).unwrap_or_default();
         self.panel_is_new |= panel != self.panel;
         self.panel = panel;
     }
 
     pub fn step(&mut self) {
-        for (player, bot) in &mut self.bots {
-            if let Some(command) = bot.act(&self.world.view(*player)) {
-                self.world.queue(command);
-            }
-        }
-        self.world.step();
-        self.world.write_snapshot(self.viewer, &mut self.snapshot);
-        if self.world.tick().is_multiple_of(PANEL_EVERY) {
+        self.table.step();
+        self.table.world.write_snapshot(self.viewer, &mut self.snapshot);
+        if self.table.world.tick().is_multiple_of(PANEL_EVERY) {
             self.refresh_panel();
         }
     }
@@ -191,7 +177,7 @@ impl Sim {
     pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: Option<u32>, queued: bool) -> bool {
         let Some(mode) = PointMode::ALL.get(usize::from(mode)) else { return false };
         let target = target.map(EntityId);
-        let command = self.world.point(LOCAL_PLAYER, &self.selected, *mode, kind, (x, y), target, queued);
+        let command = self.table.world.point(self.me, &self.selected, *mode, kind, (x, y), target, queued);
         let known = command.is_some();
         if let Some(command) = command {
             self.give(command);
@@ -214,7 +200,7 @@ impl Sim {
     pub fn site_refusal(&self, kind: u8, x: i32, y: i32) -> Option<String> {
         let kind = kala_data::BuildingKind::ALL.get(usize::from(kind)).copied();
         let refusal = match kind {
-            Some(kind) => self.world.ghost_refusal(LOCAL_PLAYER, &self.selected, kind, x, y),
+            Some(kind) => self.table.world.ghost_refusal(self.me, &self.selected, kind, x, y),
             None => Some(kala_data::SiteRefusal::Unavailable),
         };
         refusal.map(|refusal| refusal.key().to_owned())
@@ -227,12 +213,12 @@ impl Sim {
 
     /// Kabar dari tick terakhir sebagai JSON, kalau ada.
     pub fn alerts(&self) -> Option<String> {
-        let alerts = self.world.alerts(LOCAL_PLAYER);
+        let alerts = self.table.world.alerts(self.me);
         if alerts.is_empty() { None } else { to_json(&alerts).ok() }
     }
 
     pub fn is_over(&self) -> bool {
-        self.world.is_over()
+        self.table.world.is_over()
     }
 
     pub fn snapshot_len(&self) -> u32 {
@@ -245,38 +231,37 @@ impl Sim {
     }
 
     pub fn map_size(&self) -> u16 {
-        self.world.map().size()
+        self.table.world.map().size()
     }
 
     pub fn terrain(&self) -> Vec<u8> {
-        self.world.map().terrain().iter().map(|terrain| *terrain as u8).collect()
+        self.table.world.map().terrain().iter().map(|terrain| *terrain as u8).collect()
     }
 
     /// Satu byte per petak: 0 kosong, selain itu nomor deposit ditambah satu.
     pub fn deposits(&self) -> Vec<u8> {
-        let map = self.world.map();
+        let map = self.table.world.map();
         (0..map.cells() as u32).map(|cell| map.deposit_at(cell).map_or(0, |(deposit, _)| deposit as u8 + 1)).collect()
     }
 
     /// Kode bangsa tiap pemain.
     pub fn nations(&self) -> Vec<String> {
-        self.world.nations().iter().map(Code::to_string).collect()
+        self.table.world.nations().iter().map(Code::to_string).collect()
     }
 
     /// Tingkat bot tiap pemain, kosong untuk yang dimainkan orang (§9).
     pub fn levels(&self) -> Vec<String> {
-        let level = |player: u8| self.bots.iter().find(|(seat, _)| *seat == player).map(|(_, bot)| bot.level().into());
-        (0..self.world.player_count()).map(|player| level(player).unwrap_or_default()).collect()
+        self.table.levels()
     }
 
     pub fn player(&self) -> u8 {
-        LOCAL_PLAYER
+        self.me
     }
 
     /// Tempat kamera mulai: kota sendiri, atau tengah peta.
     pub fn focus(&self) -> Vec<i32> {
-        let middle = i32::from(self.world.map().size()) * kala_data::TILE / 2;
-        let (x, y) = self.world.city_center(LOCAL_PLAYER).unwrap_or((middle, middle));
+        let middle = i32::from(self.table.world.map().size()) * kala_data::TILE / 2;
+        let (x, y) = self.table.world.city_center(self.me).unwrap_or((middle, middle));
         vec![x, y]
     }
 }

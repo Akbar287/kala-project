@@ -17,7 +17,7 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Tim tetap (§8.2, `EKO-13`, `PETA-5`), `LICENSE` | Selesai |
-| 2 | Meja laga: dunia, bot, bot pengganti, dan catatan perintah (`TEK-18`, `BOT-3`) | |
+| 2 | Meja laga: dunia, bot, bot pengganti, dan catatan perintah (`TEK-18`, `BOT-3`) | Selesai |
 | 3 | Protokol dan ruang sebagai logika murni (`NET-1` sampai `NET-5`) | |
 | 4 | `kala_server` (`NET-2`, `NET-6`, `TEK-21`) | |
 | 5 | `cargo xtask net` dan uji malam (`UJI-9`) | |

@@ -2,7 +2,7 @@
 //! Bot memakai tokoh dan landmark bangsanya (`BOT-4`), dan simpanan laga berbangsa berlanjut persis sama
 //! (`TEK-17`).
 
-use kala_bot::{Bot, Saved};
+use kala_bot::{Bot, Table};
 use kala_data::{
     BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Role, Scenario, Sources, TILE,
     fingerprint,
@@ -24,13 +24,13 @@ const NATION: &str = r#"(
     shared_heritage: None,
 )"#;
 
-struct Table {
-    saved: Saved,
+struct Game {
+    saved: Table,
     data: GameData,
     seq: u32,
 }
 
-fn start(seed: u64, ages: [u8; 2], bots: &[u8]) -> Table {
+fn start(seed: u64, ages: [u8; 2], bots: &[u8]) -> Game {
     let data = Sources::shipped().with_nation("ZZZ", NATION).build().unwrap();
     let data = GameData { max_age: GameData::AGES, ..data };
     let own = Code::new("ZZZ").unwrap();
@@ -50,10 +50,10 @@ fn start(seed: u64, ages: [u8; 2], bots: &[u8]) -> Table {
         },
     );
     let bots = bots.iter().map(|player| (*player, Bot::new(data.bot("easy"), seed, *player))).collect();
-    Table { saved: Saved { world, bots, next_seq: 1 }, data, seq: 9000 }
+    Game { saved: Table::of(world, bots), data, seq: 9000 }
 }
 
-impl Table {
+impl Game {
     fn order(&mut self, player: u8, command: Command) {
         self.seq += 1;
         let tick = self.saved.world.tick() + 1;
@@ -76,7 +76,7 @@ impl Table {
 }
 
 /// Menjalankan laga dan mencatat hash tiap tick beserta semua perintah bot.
-fn run(saved: &mut Saved, ticks: u32) -> Vec<(u64, String)> {
+fn run(saved: &mut Table, ticks: u32) -> Vec<(u64, String)> {
     let step = |_| {
         let mut orders = String::new();
         for (player, bot) in &mut saved.bots {
@@ -106,7 +106,7 @@ fn tek_17_heroes_waiting_to_return_and_truces_survive_a_save() {
     assert!(table.saved.world.ability_wait(finder).unwrap() > 0 && table.saved.world.ability_wait(envoy).unwrap() > 0);
     assert_eq!(table.saved.world.position(leader), None);
     let content = fingerprint(&table.data.encode());
-    let mut loaded = Saved::read(&table.data, content, &table.saved.write(content)).unwrap();
+    let mut loaded = Table::read(&table.data, content, &table.saved.write(content, 0)).unwrap();
     assert_eq!(loaded.world.state_hash(), table.saved.world.state_hash());
     let (ours, theirs) = (run(&mut table.saved, 1500), run(&mut loaded, 1500));
     assert_eq!(ours.iter().zip(&theirs).position(|(a, b)| a != b), None, "berpisah setelah dimuat");

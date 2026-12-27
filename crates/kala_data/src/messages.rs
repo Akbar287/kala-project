@@ -555,6 +555,7 @@ pub fn typescript() -> String {
         PointMode::decl(&cfg),
         SaveTo::decl(&cfg),
         crate::SaveInfo::decl(&cfg),
+        crate::RecordInfo::decl(&cfg),
         crate::LibraryItem::decl(&cfg),
         crate::NationPage::decl(&cfg),
         ReplayResult::decl(&cfg),

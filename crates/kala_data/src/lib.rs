@@ -9,6 +9,7 @@ mod data;
 mod json;
 mod library;
 mod messages;
+mod record;
 mod replay;
 mod save;
 mod snapshot;
@@ -37,8 +38,9 @@ pub use messages::{
     Alert, Amount, Button, Console, Countdown, Forecast, FromWorker, Group, LessonPanel, Panel, PlayerLine, PointMode,
     QueueItem, ReplayResult, ResourceLine, SaveTo, Selection, Setup, SiteRefusal, ToWorker,
 };
+pub use record::{Act, Deed, MatchSetup, Record, RecordInfo};
 pub use replay::{Checkpoint, Replay, Scenario};
-pub use save::{SAVE_VERSION, SaveError, SaveInfo, fingerprint, read_save, write_save};
+pub use save::{RECORD_VERSION, SAVE_VERSION, SaveError, SaveInfo, fingerprint, read_save, write_save};
 pub use snapshot::{
     BuildingView, Clip, FOG_LEVEL, FOG_ROAD, MarkView, NEUTRAL, NOBODY, ROGUE, Snapshot, SnapshotError, SnapshotHeader,
     SnapshotWriter, UnitView, building_state, event, mark, unit_state,
