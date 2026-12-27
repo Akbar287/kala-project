@@ -18,6 +18,7 @@ fn game(data: &GameData) -> (World, Bot) {
         nations,
         crisis: true,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 5000, wood: 5000, mineral: 9000, wealth: 5000, knowledge: 5000, energy: 9000 };
@@ -124,6 +125,7 @@ fn least_mineral_after_a_strike(age: u8) -> i32 {
         nations,
         crisis: true,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(&data, &scenario);
     let plenty = Cost { food: 4000, wood: 4000, mineral: 1600, wealth: 4000, knowledge: 4000, energy: 1600 };

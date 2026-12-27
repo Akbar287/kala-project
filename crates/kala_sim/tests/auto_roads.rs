@@ -145,6 +145,7 @@ fn bgs_19_roads_are_shown_only_to_those_who_see_them() {
             nations,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     (0..320).for_each(|_| world.step());

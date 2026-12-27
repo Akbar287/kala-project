@@ -58,7 +58,17 @@ impl Sim {
         let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
         let seats = (0..players).map(|player| if player < first { "" } else { level(player) });
         let income = data.extra_income(seats);
-        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations, crisis, income };
+        let scenario = Scenario::Match {
+            seed: seed.into(),
+            size,
+            kind,
+            players,
+            ages,
+            nations,
+            crisis,
+            income,
+            teams: Scenario::FREE,
+        };
         let world = World::new(&data, &scenario);
         let bots = (first..world.player_count())
             .map(|player| (player, Bot::new(data.bot(level(player)), seed.into(), player)))

@@ -918,7 +918,12 @@ impl Buttons<'_> {
             self.push(0, offer.id(), "action-accept").command = deal(offer);
             self.push(0, offer.id(), "action-decline").command = deal(mine.pact);
         }
-        let closer = Pact::ALL.into_iter().filter(|pact| *pact > mine.pact && theirs.offer != Some(*pact));
+        // Perjanjian di laga tim tidak bisa berubah, dan upeti hanya untuk rekan (§8.2).
+        if world.has_teams() && !world.is_teammate(me, other) {
+            return;
+        }
+        let open = |pact: &Pact| !world.has_teams() && *pact > mine.pact && theirs.offer != Some(*pact);
+        let closer = Pact::ALL.into_iter().filter(open);
         for pact in closer {
             let allowed = world.may_agree(me, other, pact);
             let button = self.push(0, pact.id(), "action-offer");
@@ -936,7 +941,7 @@ impl Buttons<'_> {
                 });
             }
         }
-        if mine.pact > Pact::War && mine.lapse == 0 {
+        if mine.pact > Pact::War && mine.lapse == 0 && !world.has_teams() {
             self.push(0, Pact::War.id(), "action-break").command = deal(Pact::War);
         }
         let ages = [me, other].map(|player| world.player(player).age);

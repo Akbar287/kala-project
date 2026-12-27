@@ -21,6 +21,7 @@ fn islands(seed: u64) -> (World, Vec<Bot>) {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = (0..2).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();

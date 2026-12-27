@@ -30,7 +30,17 @@ fn start(style: &str, bonus: &str, ages: [u8; 2], kind: u8) -> Match {
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
     let world = World::new(
         &data,
-        &Scenario::Match { seed: 5, size: 0, kind, players: 2, ages, nations, crisis: false, income: Scenario::EVEN },
+        &Scenario::Match {
+            seed: 5,
+            size: 0,
+            kind,
+            players: 2,
+            ages,
+            nations,
+            crisis: false,
+            income: Scenario::EVEN,
+            teams: Scenario::FREE,
+        },
     );
     Match { world, bot: Bot::new(data.bot("easy"), 5, 0), log: Vec::new() }
 }

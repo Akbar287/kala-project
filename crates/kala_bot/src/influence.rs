@@ -160,8 +160,17 @@ mod tests {
     fn game(ours: i32, theirs: i32, seen: bool) -> (World, Bot, (i32, i32)) {
         let data = GameData::shipped();
         let (nations, crisis, income) = (Lineup::GENERIC, false, Scenario::EVEN);
-        let scenario =
-            Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [3, 10], nations, crisis, income };
+        let scenario = Scenario::Match {
+            seed: 5,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [3, 10],
+            nations,
+            crisis,
+            income,
+            teams: Scenario::FREE,
+        };
         let mut world = World::new(&data, &scenario);
         let homes = [0, 1].map(|player| world.city_center(player).unwrap());
         for (player, count) in [(0, ours), (1, theirs)] {

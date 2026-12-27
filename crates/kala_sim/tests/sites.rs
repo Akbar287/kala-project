@@ -19,6 +19,7 @@ fn start(kind: u8, seed: u64, size: u8, players: u8) -> World {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     )
 }

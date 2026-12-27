@@ -20,6 +20,7 @@ fn game(data: &GameData, labs: u8) -> (World, Bot, EntityId) {
         nations,
         crisis: true,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 6000, wood: 6000, mineral: 6000, wealth: 9000, knowledge: 9000, energy: 20_000 };

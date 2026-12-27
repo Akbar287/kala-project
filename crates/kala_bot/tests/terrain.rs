@@ -23,6 +23,7 @@ fn farm_yield(id: &str, seed: u64, minutes: u32) -> i32 {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let mut bots: Vec<_> = (0..2).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();

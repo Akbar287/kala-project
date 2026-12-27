@@ -4,7 +4,7 @@ use crate::hash::Hasher;
 use crate::players::STOCK_UNIT;
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{Pact, Resource, TICKS_PER_SECOND};
+use kala_data::{Pact, Resource, SEATS, Scenario, TICKS_PER_SECOND};
 use serde::{Deserialize, Serialize};
 
 /// Hubungan satu pemain dengan satu pemain lain. `pact`, `next`, dan `lapse` selalu sama di kedua arah.
@@ -82,6 +82,37 @@ impl World {
         self.foes = foes;
     }
 
+    /// Menetapkan tim dari lobi (§8.2).
+    ///
+    /// Rekan satu tim bersekutu sejak awal. Susunan tanpa lawan dianggap laga bebas.
+    pub fn form_teams(&mut self, teams: [u8; SEATS]) {
+        let count = self.player_count();
+        self.teams = std::array::from_fn(|seat| if seat < usize::from(count) { teams[seat] } else { 0 });
+        let pairs = || (0..count).flat_map(|a| (a + 1..count).map(move |b| (a, b)));
+        if !self.has_teams() || pairs().all(|(a, b)| self.is_teammate(a, b)) {
+            self.teams = Scenario::FREE;
+            return;
+        }
+        for (a, b) in pairs() {
+            if self.is_teammate(a, b) {
+                self.settle_pact(a, b, Pact::Alliance);
+            }
+        }
+        if self.fog.is_on() {
+            (0..count).for_each(|player| self.reveal(player.into()));
+        }
+    }
+
+    /// Laga ini dimainkan dengan tim, jadi perjanjiannya tidak bisa berubah.
+    pub(crate) fn has_teams(&self) -> bool {
+        self.teams != Scenario::FREE
+    }
+
+    /// Dua pemain di tim yang sama. Pemain juga rekan bagi dirinya sendiri.
+    pub(crate) fn is_teammate(&self, a: u8, b: u8) -> bool {
+        a == b || (self.teams[usize::from(a)] > 0 && self.teams[usize::from(a)] == self.teams[usize::from(b)])
+    }
+
     fn stands(&self, player: u8) -> bool {
         player < self.player_count() && !self.players[usize::from(player)].defeated
     }
@@ -90,7 +121,7 @@ impl World {
     #[must_use]
     pub fn may_agree(&self, a: u8, b: u8, pact: Pact) -> bool {
         let rules = &self.tables.data.rules.pacts;
-        if a == b || !self.stands(a) || !self.stands(b) {
+        if a == b || self.has_teams() || !self.stands(a) || !self.stands(b) {
             return false;
         }
         let age = if pact == Pact::Alliance { rules.alliance_age } else { rules.age };
@@ -103,7 +134,7 @@ impl World {
     }
 
     pub(crate) fn order_pact(&mut self, player: u8, with: u8, wanted: Pact) {
-        if player == with || !self.stands(with) {
+        if player == with || self.has_teams() || !self.stands(with) {
             return;
         }
         let rules = &self.tables.data.rules.pacts;
@@ -192,7 +223,8 @@ impl World {
             .iter()
             .all(|side| self.stands(*side) && Self::is_open(resource, self.players[usize::from(*side)].age));
         let slot = resource as usize;
-        if player == to || amount == 0 || !open || self.players[usize::from(player)].stock[slot] < stock {
+        let hostile = self.has_teams() && !self.is_teammate(player, to);
+        if player == to || hostile || amount == 0 || !open || self.players[usize::from(player)].stock[slot] < stock {
             return;
         }
         let kept = 100 - i64::from(self.tables.data.rules.pacts.tribute_fee);
@@ -202,11 +234,11 @@ impl World {
         self.events.push(Event::Tribute { from: player, to, resource, amount });
     }
 
-    /// Menang sendiri, atau sekutu pemenang yang masih bertahan.
+    /// Menang sendiri, satu tim dengan pemenang, atau sekutunya yang masih bertahan.
     #[must_use]
     pub fn is_victor(&self, player: u8) -> bool {
         self.winner.is_some_and(|winner| {
-            player == winner || (self.stands(player) && self.pact(winner, player) == Pact::Alliance)
+            self.is_teammate(player, winner) || (self.stands(player) && self.pact(winner, player) == Pact::Alliance)
         })
     }
 
@@ -218,5 +250,8 @@ impl World {
             hasher.word(bond.lapse);
         }
         self.anger.iter().for_each(|until| hasher.word(*until));
+        if self.has_teams() {
+            self.teams.iter().for_each(|team| hasher.word((*team).into()));
+        }
     }
 }

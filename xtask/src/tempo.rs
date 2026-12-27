@@ -77,6 +77,7 @@ fn play(data: &GameData, level: &BotLevel, seed: u64, verbose: bool) -> Vec<Ente
         nations: Lineup::GENERIC,
         crisis: false,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(data, &scenario);
     let mut bots: Vec<Bot> = (0..PLAYERS).map(|player| Bot::new(level, seed, player)).collect();

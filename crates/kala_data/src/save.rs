@@ -12,7 +12,7 @@ use xxhash_rust::xxh3::xxh3_64;
 
 const MAGIC: [u8; 4] = *b"KALA";
 /// Dinaikkan setiap kali bentuk keadaan yang disimpan berubah.
-pub const SAVE_VERSION: u16 = 5;
+pub const SAVE_VERSION: u16 = 6;
 const HEAD: usize = MAGIC.len() + 2 + 8;
 
 /// Ringkasan simpanan untuk ditampilkan di menu.

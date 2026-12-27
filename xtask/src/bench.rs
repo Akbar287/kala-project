@@ -23,6 +23,7 @@ const MATCH: Scenario = Scenario::Match {
     nations: Lineup::GENERIC,
     crisis: false,
     income: Scenario::EVEN,
+    teams: Scenario::FREE,
 };
 const MATCH_TICKS: u32 = 12_000;
 /// Batas rencana M1 untuk semua bot dalam satu tick.

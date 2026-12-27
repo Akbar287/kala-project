@@ -37,7 +37,17 @@ fn start(seed: u64, ages: [u8; 2], bots: &[u8]) -> Table {
     let nations = Lineup::new(&[own, own]);
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: 0, kind: 0, players: 2, ages, nations, crisis: false, income: Scenario::EVEN },
+        &Scenario::Match {
+            seed,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages,
+            nations,
+            crisis: false,
+            income: Scenario::EVEN,
+            teams: Scenario::FREE,
+        },
     );
     let bots = bots.iter().map(|player| (*player, Bot::new(data.bot("easy"), seed, *player))).collect();
     Table { saved: Saved { world, bots, next_seq: 1 }, data, seq: 9000 }

@@ -4,8 +4,8 @@
 mod common;
 
 use common::Game;
-use kala_data::{Command, EntityId, Pact, Resource, TILE};
-use kala_sim::{Ending, Event};
+use kala_data::{Command, EntityId, GameData, Lineup, Pact, Resource, Scenario, TILE};
+use kala_sim::{Ending, Event, World};
 
 const CLUBMAN: u8 = 4;
 
@@ -151,6 +151,91 @@ fn eko_13_an_alliance_needs_a_common_rival() {
     );
     agree(&mut game, 0, 1, Pact::Peace);
     assert_eq!(game.world.pact(0, 1), Pact::Peace);
+}
+
+/// Laga tim dari lobi (§8.2). Pemain 0 dan 1 satu tim, pemain 2 sendirian.
+fn teamed() -> Game {
+    let mut game = Game::rich();
+    game.world.form_teams([1, 1, 2, 0, 0, 0, 0, 0]);
+    game
+}
+
+#[test]
+fn eko_13_teammates_are_allied_from_the_first_age() {
+    let mut game = teamed();
+    game.world.enable_fog();
+    game.run(1);
+    assert_eq!([(0, 1), (1, 0)].map(|(a, b)| game.world.pact(a, b)), [Pact::Alliance; 2]);
+    assert_eq!([(0, 2), (2, 1)].map(|(a, b)| game.world.pact(a, b)), [Pact::War; 2]);
+    let town = (72 * TILE, 72 * TILE);
+    assert!(game.world.sees(0, town.0, town.1), "rekan satu tim berbagi pandangan");
+    assert_eq!(game.world.winner(), None);
+}
+
+#[test]
+fn eko_13_teams_never_change() {
+    let mut game = teamed();
+    (0..3).for_each(|player| game.world.set_age(player, 6));
+    game.order(0, Command::Pact { with: 1, pact: Pact::War });
+    agree(&mut game, 0, 2, Pact::Peace);
+    game.run(30);
+    assert_eq!(game.world.pact(0, 1), Pact::Alliance, "tidak bisa berkhianat");
+    assert_eq!(game.world.pact(0, 2), Pact::War, "lawan tetap lawan");
+    assert!(!game.world.may_agree(0, 2, Pact::Peace));
+    let verbs = |other: usize| -> Vec<&'static str> {
+        game.world.panel(0, &[]).players[other].deals.iter().map(|button| button.verb).collect()
+    };
+    assert!(!verbs(1).is_empty() && verbs(1).iter().all(|verb| *verb == "action-tribute"), "upeti tetap ada");
+    assert!(verbs(2).is_empty(), "tidak ada yang bisa ditawarkan ke lawan");
+}
+
+#[test]
+fn peta_5_a_team_wins_together_even_the_fallen() {
+    let mut game = teamed();
+    game.order(1, Command::Resign);
+    assert_eq!(game.world.winner(), None);
+    game.order(2, Command::Resign);
+    assert_eq!(game.world.ending(), Some(Ending::Conquest));
+    assert_eq!([0, 1, 2].map(|player| game.world.is_victor(player)), [true, true, false]);
+}
+
+#[test]
+fn peta_9_the_scores_of_a_team_add_up() {
+    let mut data = GameData::shipped();
+    data.rules.score.minutes = 1;
+    let mut game = Game::with(&data);
+    game.world.form_teams([1, 1, 2, 0, 0, 0, 0, 0]);
+    game.world.set_age(2, 3);
+    let [a, b, c] = [0, 1, 2].map(|player| game.world.score(player));
+    assert!(c > a && c > b && a + b > c, "{a} {b} {c}");
+    game.run(60);
+    assert_eq!(game.world.ending(), Some(Ending::Score));
+    assert_eq!([0, 1, 2].map(|player| game.world.is_victor(player)), [true, true, false]);
+}
+
+#[test]
+fn eko_13_a_match_starts_with_the_teams_from_the_lobby() {
+    let data = GameData::shipped();
+    let start = |teams| {
+        let (nations, income) = (Lineup::GENERIC, Scenario::EVEN);
+        let ages = [1, 10];
+        World::new(
+            &data,
+            &Scenario::Match { seed: 3, size: 1, kind: 0, players: 4, ages, nations, crisis: false, income, teams },
+        )
+    };
+    let pacts = |world: &World| [(0, 1), (2, 3), (0, 2), (1, 3)].map(|(a, b)| world.pact(a, b));
+    let split = start([1, 1, 2, 2, 0, 0, 0, 0]);
+    assert_eq!(pacts(&split), [Pact::Alliance, Pact::Alliance, Pact::War, Pact::War]);
+    let (x, y) = split.city_center(1).unwrap();
+    assert!(split.sees(0, x, y), "kota rekan terlihat sejak gambar pertama");
+    let free = start(Scenario::FREE);
+    assert_ne!(split.state_hash(), free.state_hash());
+    // Tanpa lawan tidak ada pertandingan, jadi susunan seperti itu dianggap laga bebas.
+    assert_eq!(start([1, 1, 1, 1, 0, 0, 0, 0]).state_hash(), free.state_hash());
+    let loaded = World::load(&data, &split.save()).unwrap();
+    assert_eq!(pacts(&loaded), pacts(&split));
+    assert!(!loaded.may_agree(0, 2, Pact::Peace), "timnya ikut tersimpan");
 }
 
 #[test]

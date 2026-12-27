@@ -22,6 +22,7 @@ fn modern(seed: u64, bots: &[u8]) -> (World, Vec<(u8, Bot)>) {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = bots.iter().map(|player| (*player, Bot::new(data.bot("easy"), seed, *player))).collect();

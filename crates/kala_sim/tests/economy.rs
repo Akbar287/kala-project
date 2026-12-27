@@ -70,8 +70,17 @@ fn eko_3_income_above_the_commerce_cap_is_lost() {
 fn eko_3_extra_income_comes_on_top_of_the_commerce_cap() {
     let earned = |farms: i32, income: [u8; 8]| {
         let (nations, crisis) = (Lineup::GENERIC, false);
-        let scenario =
-            Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [1, 10], nations, crisis, income };
+        let scenario = Scenario::Match {
+            seed: 5,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [1, 10],
+            nations,
+            crisis,
+            income,
+            teams: Scenario::FREE,
+        };
         let mut game = Game { world: World::new(&GameData::shipped(), &scenario), seq: 0 };
         let (x, y) = game.world.city_center(0).map(|(x, y)| (x / TILE, y / TILE)).unwrap();
         let spots = (-12..12).flat_map(|dy| (-12..12).map(move |dx| (x + dx, y + dy)));
@@ -473,6 +482,7 @@ fn eko_5_real_match_opening_is_playable() {
                     nations: Lineup::GENERIC,
                     crisis: false,
                     income: Scenario::EVEN,
+                    teams: Scenario::FREE,
                 },
             ),
             seq: 0,

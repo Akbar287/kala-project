@@ -25,6 +25,7 @@ fn start(seed: u64, players: u8, age: u8, seats: &[u8]) -> Match {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = seats.iter().map(|seat| (*seat, Bot::new(data.bot("easy"), seed, *seat))).collect();
@@ -209,6 +210,7 @@ fn eko_11_unreachable_goods_do_not_eat_the_command_allowance() {
                 nations: Lineup::GENERIC,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         let bots = (0..2).map(|seat| (seat, Bot::new(data.bot("easy"), seed, seat))).collect();
@@ -216,5 +218,48 @@ fn eko_11_unreachable_goods_do_not_eat_the_command_allowance() {
         game.run(45 * 60);
         let routes = game.log.iter().filter(|order| matches!(order.command, Command::Route { .. })).count();
         assert!(routes < 60, "seed {seed}: {routes} perintah dagang dari {}", game.log.len());
+    }
+}
+
+/// Bot satu tim tidak saling menyerang dan tidak membuang jatah perintahnya untuk berunding (§8.2).
+#[test]
+fn eko_13_bots_of_one_team_fight_only_the_other_team() {
+    let data = GameData::shipped();
+    let teams = [1, 1, 2, 2, 0, 0, 0, 0];
+    let (nations, income) = (Lineup::GENERIC, Scenario::EVEN);
+    let scenario = Scenario::Match {
+        seed: 11,
+        size: 1,
+        kind: 0,
+        players: 4,
+        ages: [6, 10],
+        nations,
+        crisis: false,
+        income,
+        teams,
+    };
+    let world = World::new(&data, &scenario);
+    let bots = (0..4).map(|seat| (seat, Bot::new(data.bot("normal"), 11, seat))).collect();
+    let mut game = Match { world, bots, log: Vec::new() };
+    let mut fights = 0;
+    for _ in 0..40 * 60 {
+        game.run(1);
+        for order in game.log.drain(..) {
+            assert!(!matches!(order.command, Command::Pact { .. }), "berunding di laga tim: {order:?}");
+            if let Command::Attack { target, .. } = order.command
+                && let Some(owner) = game.world.owner(target).filter(|owner| *owner < 4)
+            {
+                assert_ne!(teams[usize::from(owner)], teams[usize::from(order.player)], "{order:?}");
+                fights += 1;
+            }
+        }
+        if game.world.is_over() {
+            break;
+        }
+    }
+    assert!(fights > 0, "tidak ada yang berperang");
+    if let Some(winner) = game.world.winner() {
+        let won: Vec<bool> = (0..4).map(|seat| game.world.is_victor(seat)).collect();
+        assert_eq!(won, teams[..4].iter().map(|team| *team == teams[usize::from(winner)]).collect::<Vec<_>>());
     }
 }

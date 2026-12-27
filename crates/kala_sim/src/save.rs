@@ -48,6 +48,7 @@ state! {
         map: Map,
         players: Vec<crate::players::Player>,
         bonds: Vec<crate::diplomacy::Bond>,
+        teams: [u8; kala_data::SEATS],
         foes: Vec<u16>,
         anger: Vec<u32>,
         sway: Vec<crate::neutral::Sway>,

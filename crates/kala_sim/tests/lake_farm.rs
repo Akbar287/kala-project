@@ -111,6 +111,7 @@ fn bgs_19_every_map_kind_knows_its_lakes_from_its_sea() {
                 nations: lineup,
                 crisis: false,
                 income: kala_data::Scenario::EVEN,
+                teams: kala_data::Scenario::FREE,
             };
             let world = World::new(&data, &scenario);
             let (mut shallow, mut fresh) = (0, 0);

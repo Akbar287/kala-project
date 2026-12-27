@@ -66,6 +66,7 @@ fn span(first: u8, last: u8) -> World {
         nations: Lineup::GENERIC,
         crisis: false,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     World::new(&GameData::shipped(), &scenario)
 }

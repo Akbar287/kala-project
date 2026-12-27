@@ -24,6 +24,7 @@ fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = (0..players).map(|player| (player, Bot::new(data.bot("easy"), seed, player))).collect();
@@ -84,7 +85,17 @@ fn tek_17_a_match_of_mixed_levels_continues_exactly() {
     let levels = ["relaxed", "normal", "hard", "hardest"].map(|id| data.bot(id));
     let income = std::array::from_fn(|player| levels.get(player).map_or(0, |level| level.income));
     let (nations, crisis) = (Lineup::GENERIC, true);
-    let scenario = Scenario::Match { seed: 11, size: 1, kind: 0, players: 4, ages: [4, 10], nations, crisis, income };
+    let scenario = Scenario::Match {
+        seed: 11,
+        size: 1,
+        kind: 0,
+        players: 4,
+        ages: [4, 10],
+        nations,
+        crisis,
+        income,
+        teams: Scenario::FREE,
+    };
     let bots = (0..).zip(levels).map(|(player, level)| (player, Bot::new(level, 11, player))).collect();
     let saved = Saved { world: World::new(&data, &scenario), bots, next_seq: 7 };
     let content = fingerprint(&data.encode());
@@ -167,6 +178,7 @@ fn tek_17_the_ai_age_continues_exactly() {
         nations,
         crisis: true,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(&data, &scenario);
     let plenty = Cost { food: 9000, wood: 9000, mineral: 9000, wealth: 9000, knowledge: 9000, energy: 20_000 };

@@ -256,6 +256,7 @@ fn uji_2_the_progress_of_a_lesson_is_part_of_the_hash() {
             nations: kala_data::Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     assert!(plain.panel(0, &[]).lesson.is_none(), "pertandingan biasa tidak punya pelajaran");

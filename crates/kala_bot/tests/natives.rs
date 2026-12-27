@@ -45,6 +45,7 @@ fn start(age: u8, text: &str, fed: bool) -> Table {
             nations,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let food = if fed { 5000 } else { 0 };

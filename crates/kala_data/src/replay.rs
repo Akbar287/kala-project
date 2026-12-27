@@ -22,6 +22,9 @@ pub enum Scenario {
         crisis: bool,
         #[serde(default)]
         income: [u8; SEATS],
+        /// Tim tiap pemain, mulai dari 1. Nol berarti sendirian (§8.2).
+        #[serde(default)]
+        teams: [u8; SEATS],
     },
     /// Seperti `Battle`, ditambah armada di danau tengah dan pesawat. Tujuh dari sepuluh unit di darat.
     Combined { seed: u64, map_size: u16, units: u32, players: u8 },
@@ -32,6 +35,8 @@ pub enum Scenario {
 impl Scenario {
     /// Tidak ada pemain yang pemasukannya ditambah.
     pub const EVEN: [u8; SEATS] = [0; SEATS];
+    /// Laga bebas: semua pemain sendirian.
+    pub const FREE: [u8; SEATS] = [0; SEATS];
 }
 
 /// Hash keadaan pada satu tick.

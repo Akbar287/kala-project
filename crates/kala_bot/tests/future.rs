@@ -17,6 +17,7 @@ fn game(data: &GameData, kind: u8, nations: &[&str]) -> (World, Vec<Bot>) {
         nations,
         crisis: false,
         income: Scenario::EVEN,
+        teams: Scenario::FREE,
     };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 3000, wood: 3000, mineral: 3000, wealth: 3000, knowledge: 3000, energy: 1500 };

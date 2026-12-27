@@ -24,6 +24,7 @@ fn start(seed: u64, players: u8, bots: impl IntoIterator<Item = u8>) -> Match {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = bots.into_iter().map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
@@ -196,6 +197,7 @@ fn bot_2_uses_energy_and_factories_in_late_ages() {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let bots = vec![Bot::new(data.bot("easy"), 8, 0)];
@@ -249,6 +251,7 @@ fn bot_2_late_start_never_runs_out_of_food_income() {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     let mut game = Match { world, bots: vec![Bot::new(data.bot("easy"), 3, 0)], log: Vec::new() };
@@ -277,6 +280,7 @@ fn bot_2_late_start_puts_its_workers_to_work() {
                 nations: Lineup::GENERIC,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         let mut game = Match { world, bots: vec![Bot::new(data.bot("easy"), seed, 0)], log: Vec::new() };

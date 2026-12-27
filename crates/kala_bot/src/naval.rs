@@ -435,6 +435,7 @@ mod tests {
                 nations,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         let sword = data.unit_in_line(UnitClass::Inf, 5).unwrap();

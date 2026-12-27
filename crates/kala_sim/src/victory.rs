@@ -225,7 +225,14 @@ impl World {
         if let Some(first) = first.filter(|_| united) {
             self.finish(Some(first), Ending::Conquest);
         } else if self.tick >= self.deadline() {
-            let best = (0..self.player_count()).max_by_key(|player| (self.score(*player), std::cmp::Reverse(*player)));
+            // Skor satu tim dijumlahkan (§8.2).
+            let score = |player: u8| {
+                (0..self.player_count())
+                    .filter(|other| self.is_teammate(player, *other))
+                    .map(|ally| self.score(ally))
+                    .sum::<i32>()
+            };
+            let best = (0..self.player_count()).max_by_key(|player| (score(*player), std::cmp::Reverse(*player)));
             if let Some(best) = best {
                 self.finish(Some(best), Ending::Score);
             }

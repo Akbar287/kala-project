@@ -295,6 +295,7 @@ mod field {
                 nations: Lineup::GENERIC,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         world.queue(PlayerCommand { tick: 5, player: 0, seq: 0, command: Command::Resign });
@@ -323,6 +324,7 @@ mod field {
                 nations: Lineup::GENERIC,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         (0..4).for_each(|_| world.step());

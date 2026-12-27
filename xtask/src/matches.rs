@@ -238,7 +238,8 @@ fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
 fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
     let Setup { seed, size, kind, players, ages, nations, levels } = *setup;
     let (mut bots, income) = seat_bots(data, &levels, seed);
-    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: true, income };
+    let scenario =
+        Scenario::Match { seed, size, kind, players, ages, nations, crisis: true, income, teams: Scenario::FREE };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     bots.truncate(count.into());

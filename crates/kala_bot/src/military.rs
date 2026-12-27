@@ -544,6 +544,7 @@ mod tests {
                 nations: Lineup::GENERIC,
                 crisis: false,
                 income: Scenario::EVEN,
+                teams: Scenario::FREE,
             },
         );
         let sword = data.unit_in_line(UnitClass::Inf, 3).unwrap();
@@ -578,7 +579,17 @@ mod tests {
         let marches = |age: u8| {
             let (nations, crisis, income) = (Lineup::GENERIC, false, Scenario::EVEN);
             let ages = [age, 10];
-            let scenario = Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages, nations, crisis, income };
+            let scenario = Scenario::Match {
+                seed: 5,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages,
+                nations,
+                crisis,
+                income,
+                teams: Scenario::FREE,
+            };
             let mut world = World::new(&data, &scenario);
             let home = world.city_center(0).unwrap();
             let sword = data.unit_in_line(UnitClass::Inf, age).unwrap();
@@ -604,7 +615,17 @@ mod tests {
         let (nations, crisis, income) = (Lineup::GENERIC, false, Scenario::EVEN);
         let ages = [3, 3];
         let army = |limit: Vec<i32>| {
-            let scenario = Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages, nations, crisis, income };
+            let scenario = Scenario::Match {
+                seed: 5,
+                size: 0,
+                kind: 0,
+                players: 2,
+                ages,
+                nations,
+                crisis,
+                income,
+                teams: Scenario::FREE,
+            };
             let mut world = World::new(&data, &scenario);
             let level = BotLevel { army_limit: limit, first_attack_minute: 60, ..data.bot("easy").clone() };
             let mut bot = Bot::new(&level, 5, 0);

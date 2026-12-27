@@ -14,7 +14,7 @@ use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, Code, EntityId, GameData, Incident, Lineup, Missile, Pact, PlayerCommand, Resource, Scenario,
+    BuildingKind, Code, EntityId, GameData, Incident, Lineup, Missile, Pact, PlayerCommand, Resource, SEATS, Scenario,
     TICKS_PER_SECOND, TILE, Terrain, Travel, UnitClass, UnitDef,
 };
 use serde::{Deserialize, Serialize};
@@ -285,6 +285,8 @@ pub struct World {
     pub(crate) players: Vec<Player>,
     /// Hubungan tiap pasangan pemain (`EKO-13`).
     pub(crate) bonds: Vec<Bond>,
+    /// Tim tiap pemain dari lobi, atau semuanya nol di laga bebas (§8.2).
+    pub(crate) teams: [u8; SEATS],
     /// Musuh tiap pihak, satu bit per pihak. Diturunkan dari `bonds` dan `anger`.
     pub(crate) foes: Vec<u16>,
     /// Kota netral bermusuhan dengan tiap pemain sampai tick ini (`EKO-12`).
@@ -348,7 +350,7 @@ impl World {
             Scenario::Combined { seed, map_size, units, players } => {
                 Self::battle(data, seed, map_size, units, players, true)
             }
-            Scenario::Match { seed, size, kind, players, ages, nations, crisis, income } => {
+            Scenario::Match { seed, size, kind, players, ages, nations, crisis, income, teams } => {
                 let mut world = Self::start_match(data, seed, size, kind, players, ages, &nations);
                 world.crisis.on = crisis;
                 world
@@ -357,6 +359,7 @@ impl World {
                     .take(players.into())
                     .zip(income)
                     .for_each(|(player, extra)| player.extra = extra);
+                world.form_teams(teams);
                 world
             }
             Scenario::Lesson { index } => Self::start_lesson(data, index),
@@ -471,6 +474,7 @@ impl World {
                 .collect(),
             lineup: *lineup,
             bonds: vec![Bond::default(); seats * seats],
+            teams: Scenario::FREE,
             foes: Vec::new(),
             anger: vec![0; seats],
             sway: Vec::new(),

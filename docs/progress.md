@@ -7,7 +7,31 @@
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
 | **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
-| **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Menunggu penilaian pemilik |
+| **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Diterima pemilik dengan catatan, 28 Desember 2026 |
+| **M6 Multiplayer** | Dikerjakan di cabang `m6/bermain-bersama` |
+
+## M6 Multiplayer
+
+Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinilai. Cabang digabung ke `main` dan di-push di akhir tahap kalau semua pemeriksaan lolos.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Tim tetap (§8.2, `EKO-13`, `PETA-5`), `LICENSE` | Selesai |
+| 2 | Meja laga: dunia, bot, bot pengganti, dan catatan perintah (`TEK-18`, `BOT-3`) | |
+| 3 | Protokol dan ruang sebagai logika murni (`NET-1` sampai `NET-5`) | |
+| 4 | `kala_server` (`NET-2`, `NET-6`, `TEK-21`) | |
+| 5 | `cargo xtask net` dan uji malam (`UJI-9`) | |
+| 6 | Laga bersama di browser (`NET-1`, `NET-5`) | |
+| 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | |
+| 8 | Ping dan pesan siap pakai (`UI-8`) | |
+| 9 | Tonton ulang (`TEK-18`) | |
+| 10 | Image, ukuran, tinjauan terpisah, dan catatan | |
+
+### Keputusan pemilik, 28 Desember 2026
+
+- Pemain yang putus ditunggu paling lama 60 detik, lalu bot menjaga kotanya sampai ia kembali.
+- Repo tetap publik dengan semua hak dilindungi. "Kala" menjadi nama rilis.
+- Dependensi baru hanya untuk server dan alat uji: `axum`, `tokio`, `tokio-tungstenite`, `serde_json`, `getrandom`.
 
 ## Image untuk VPS
 

@@ -18,6 +18,7 @@ fn start() -> World {
             nations: Lineup::GENERIC,
             crisis: false,
             income: Scenario::EVEN,
+            teams: Scenario::FREE,
         },
     );
     world.step();

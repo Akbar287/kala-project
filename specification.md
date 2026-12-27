@@ -542,6 +542,8 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | Latihan | M5 | Empat pelajaran pendek: ekonomi, wilayah, tempur, Zaman AI |
 | Multiplayer | M6 | 2–8 pemain, tim atau bebas, lewat tautan undangan |
 
+Di laga tim, rekan bersekutu sejak awal, berbagi pandangan, dan menang bersama, juga yang kotanya sudah jatuh. Perjanjiannya tidak bisa berubah sampai laga selesai, upeti hanya untuk rekan, dan skor `PETA-9` dijumlahkan per tim [awal].
+
 ### 8.3 Kemenangan
 
 | Kode | Cara | Syarat [awal] |
@@ -888,11 +890,11 @@ Pekerjaan tetap jalan dengan pilihan bawaan sampai pemilik proyek memutuskan lai
 
 | Pertanyaan | Pilihan bawaan | Paling lambat diputuskan |
 |---|---|---|
-| Nama rilis game | Belum ada. "Kala" hanya nama kode; cek merek dagang untuk calon nama | Sebelum M6, karena tautan undangan dan domain memakainya |
+| Nama rilis game | Diputuskan 28 Desember 2026: Kala, di `kala.seni.asia`. Merek dagangnya masih perlu dicek | Pemeriksaan merek sebelum M9 |
 | Model bisnis | Gratis, tanpa iklan dan tanpa keuntungan berbayar | Sebelum M8 |
 | Bangsa di luar daftar PBB, misalnya Taiwan, Kosovo, atau bangsa tanpa negara | Belum dimasukkan, sistemnya sudah mendukung | Sebelum M7 |
 | Delapan bangsa pertama | Lampiran A | Sebelum M3 |
-| Lisensi kode | Tertutup | Sebelum repo dibuka |
+| Lisensi kode | Diputuskan 28 Desember 2026: repo publik, semua hak dilindungi (`LICENSE`) | Selesai |
 | Usia target | 13 tahun ke atas | Sebelum M9 |
 
 ## Lampiran A. Delapan bangsa acuan, tingkat A
