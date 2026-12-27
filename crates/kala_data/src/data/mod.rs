@@ -22,8 +22,8 @@ pub use nation::{
     NativeUnit, NomadRules, REFERENCE_YEAR, Region, RoadRules, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
-    AgeDef, AttritionRules, BotLevel, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart, MarketRules,
-    PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
+    AgeDef, AttritionRules, BotLevel, BotSkill, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart,
+    MarketRules, PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
 };
 pub use style::BotStyle;
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
@@ -124,6 +124,22 @@ impl GameData {
         &self.ages[usize::from(age.clamp(1, Self::AGES)) - 1]
     }
 
+    /// Tingkat bot dengan nama ini. Yang tidak dikenal menjadi tingkat pertama, yang paling mudah.
+    #[must_use]
+    pub fn bot(&self, id: &str) -> &BotLevel {
+        self.bots.iter().find(|level| level.id == id).unwrap_or(&self.bots[0])
+    }
+
+    /// Tambahan pemasukan tiap pemain menurut tingkat botnya (§9). Kursi yang kosong dimainkan orang.
+    #[must_use]
+    pub fn extra_income<'a>(&self, levels: impl IntoIterator<Item = &'a str>) -> [u8; SEATS] {
+        let mut income = [0; SEATS];
+        for (seat, level) in income.iter_mut().zip(levels).filter(|(_, level)| !level.is_empty()) {
+            *seat = self.bot(level).income;
+        }
+        income
+    }
+
     /// Unit ini bisa muncul di laga, jadi butuh nama dan gambar: yang dilatih, dan gerobak kota.
     #[must_use]
     pub fn appears(&self, unit: &UnitDef) -> bool {
@@ -168,6 +184,9 @@ impl GameData {
         self.buildings.iter().try_for_each(BuildingDef::validate)?;
         self.rules.validate()?;
         self.bots.iter().try_for_each(BotLevel::validate)?;
+        if self.bots.first().is_none_or(|level| level.hidden) {
+            return invalid("bots.ron", "tingkat pertama harus bisa dipilih di menu");
+        }
         self.styles.iter().try_for_each(BotStyle::validate)?;
         if let Some(style) = Style::ALL.into_iter().find(|style| !self.styles.iter().any(|plan| plan.style == *style)) {
             return invalid("styles.ron", format!("gaya {style:?} belum punya rencana"));

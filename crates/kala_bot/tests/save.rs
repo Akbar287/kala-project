@@ -23,9 +23,10 @@ fn start(kind: u8, seed: u64, players: u8, ages: [u8; 2]) -> Table {
             ages,
             nations: Lineup::GENERIC,
             crisis: false,
+            income: Scenario::EVEN,
         },
     );
-    let bots = (0..players).map(|player| (player, Bot::new(&data.bots, 0, seed, player))).collect();
+    let bots = (0..players).map(|player| (player, Bot::new(data.bot("easy"), seed, player))).collect();
     Table { saved: Saved { world, bots, next_seq: 7 }, content: fingerprint(&data.encode()), data }
 }
 
@@ -143,7 +144,16 @@ fn tek_17_chained_orders_of_a_unit_are_kept() {
 fn tek_17_the_ai_age_continues_exactly() {
     let data = GameData::shipped();
     let nations = Lineup::GENERIC;
-    let scenario = Scenario::Match { seed: 5, size: 0, kind: 2, players: 2, ages: [10, 10], nations, crisis: true };
+    let scenario = Scenario::Match {
+        seed: 5,
+        size: 0,
+        kind: 2,
+        players: 2,
+        ages: [10, 10],
+        nations,
+        crisis: true,
+        income: Scenario::EVEN,
+    };
     let mut world = World::new(&data, &scenario);
     let plenty = Cost { food: 9000, wood: 9000, mineral: 9000, wealth: 9000, knowledge: 9000, energy: 20_000 };
     (0..2).for_each(|player| world.grant(player, &plenty));
@@ -175,7 +185,7 @@ fn tek_17_the_ai_age_continues_exactly() {
     }
     (0..60).for_each(|_| world.step());
     assert_eq!((world.projects().len(), world.warheads().len()), (1, 1));
-    let bots = (0..2).map(|player| (player, Bot::new(&data.bots, 0, 5, player))).collect();
+    let bots = (0..2).map(|player| (player, Bot::new(data.bot("easy"), 5, player))).collect();
     let content = fingerprint(&data.encode());
     // Berhenti sebelum senjatanya jatuh, sesudahnya, dan setelah kedua pihak beberapa kali memutuskan.
     continues_exactly(Table { saved: Saved { world, bots, next_seq: 7 }, content, data }, &[100, 400, 1500]);

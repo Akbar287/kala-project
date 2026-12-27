@@ -306,6 +306,14 @@ pub fn kind_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     Ok(data.map_kinds.iter().map(|kind| format!("{}:{}", kind.id, u8::from(kind.is_overseas()))).collect())
 }
 
+/// Tingkat bot yang ditawarkan (§9), dari yang paling mudah: namanya, lalu tambahan pemasukannya dalam persen.
+#[wasm_bindgen]
+pub fn level_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
+    let data = GameData::decode(data)?;
+    let offered = data.bots.iter().filter(|level| !level.hidden);
+    Ok(offered.map(|level| format!("{}:{}", level.id, level.income)).collect())
+}
+
 /// Bangsa yang bisa dipilih (`BGS-2`): kode, kit, wilayah, tingkat, lalu gaya mainnya, dipisah titik dua.
 #[wasm_bindgen]
 pub fn nation_choices(data: &[u8]) -> Result<Vec<String>, JsError> {

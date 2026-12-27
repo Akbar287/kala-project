@@ -12,7 +12,7 @@ use xxhash_rust::xxh3::xxh3_64;
 
 const MAGIC: [u8; 4] = *b"KALA";
 /// Dinaikkan setiap kali bentuk keadaan yang disimpan berubah.
-pub const SAVE_VERSION: u16 = 3;
+pub const SAVE_VERSION: u16 = 4;
 const HEAD: usize = MAGIC.len() + 2 + 8;
 
 /// Ringkasan simpanan untuk ditampilkan di menu.
@@ -27,6 +27,8 @@ pub struct SaveInfo {
     pub players: u8,
     /// Bangsa tiap pemain, supaya paketnya bisa dimuat dulu (`TEK-19`).
     pub nations: Vec<Code>,
+    /// Tingkat bot tiap pemain, kosong untuk yang dimainkan orang (§9).
+    pub levels: Vec<String>,
 }
 
 /// Alasan simpanan ditolak.

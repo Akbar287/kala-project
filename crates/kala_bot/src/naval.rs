@@ -334,7 +334,7 @@ impl Bot {
         let now = view.tick();
         if now < self.sea.not_before
             || self.threat.is_some()
-            || !(self.war.is_time(&self.level, now) || self.prey.is_some())
+            || !(self.war.is_time(&self.level, view.me().age(), now) || self.prey.is_some())
         {
             return None;
         }
@@ -413,7 +413,16 @@ mod tests {
         let nations = Lineup::GENERIC;
         let mut world = World::new(
             &data,
-            &Scenario::Match { seed: 3, size: 1, kind: 1, players: 3, ages: [5, 10], nations, crisis: false },
+            &Scenario::Match {
+                seed: 3,
+                size: 1,
+                kind: 1,
+                players: 3,
+                ages: [5, 10],
+                nations,
+                crisis: false,
+                income: Scenario::EVEN,
+            },
         );
         let sword = data.unit_in_line(UnitClass::Inf, 5).unwrap();
         for (player, count) in [(0, 12), (1, 9)] {

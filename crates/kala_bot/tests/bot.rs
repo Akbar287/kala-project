@@ -2,7 +2,7 @@
 //! Test aturan bot §9.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Command, GameData, Lineup, PlayerCommand, Resource, Scenario, UnitClass};
+use kala_data::{BotLevel, BuildingKind, Command, GameData, Lineup, PlayerCommand, Resource, Scenario, UnitClass};
 use kala_sim::{Survey, World};
 
 struct Match {
@@ -15,9 +15,18 @@ fn start(seed: u64, players: u8, bots: impl IntoIterator<Item = u8>) -> Match {
     let data = GameData::shipped();
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: 0, kind: 0, players, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
+        &Scenario::Match {
+            seed,
+            size: 0,
+            kind: 0,
+            players,
+            ages: [1, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+            income: Scenario::EVEN,
+        },
     );
-    let bots = bots.into_iter().map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    let bots = bots.into_iter().map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
     Match { world, bots, log: Vec::new() }
 }
 
@@ -130,10 +139,9 @@ fn bot_2_answers_cavalry_with_spears() {
 #[test]
 fn bot_4_style_comes_from_data() {
     let spears = |army: [(UnitClass, i32); 2]| {
-        let mut data = GameData::shipped();
-        data.bots[0].army = army.to_vec();
+        let level = BotLevel { army: army.to_vec(), ..GameData::shipped().bot("easy").clone() };
         let mut game = start(8, 2, []);
-        game.bots.push(Bot::new(&data.bots, 0, 8, 0));
+        game.bots.push(Bot::new(&level, 8, 0));
         // Di menit awal hampir semuanya masuk ke ekonomi, jadi dilihat sampai pasukannya terbentuk.
         game.run(0, 14 * 600);
         let trained = game.log.iter().filter(|order| match order.command {
@@ -187,9 +195,10 @@ fn bot_2_uses_energy_and_factories_in_late_ages() {
             ages: [7, 10],
             nations: Lineup::GENERIC,
             crisis: false,
+            income: Scenario::EVEN,
         },
     );
-    let bots = vec![Bot::new(&data.bots, 0, 8, 0)];
+    let bots = vec![Bot::new(data.bot("easy"), 8, 0)];
     let mut game = Match { world, bots, log: Vec::new() };
     game.run(0, 14 * 600);
     let built = |wanted: &[BuildingKind]| {
@@ -211,10 +220,10 @@ fn bot_2_uses_energy_and_factories_in_late_ages() {
 #[test]
 fn uji_4_saving_bot_keeps_the_pace_of_table_3_1() {
     let data = GameData::shipped();
-    let level = data.bots.iter().position(|bot| !bot.savings.is_empty()).expect("ada bot ekonomi");
-    assert_ne!(level, 0, "bot pertama dipakai menu");
+    let level = data.bots.iter().find(|bot| !bot.savings.is_empty()).expect("ada bot ekonomi");
+    assert!(level.hidden, "bot ekonomi tidak ditawarkan di menu");
     let mut game = start(3, 2, []);
-    game.bots.push(Bot::new(&data.bots, level, 3, 0));
+    game.bots.push(Bot::new(level, 3, 0));
     for (age, minute) in [(2_u8, 3_u32), (3, 7), (4, 11)] {
         while game.world.player(0).age() < age {
             game.run(0, 10);
@@ -239,9 +248,10 @@ fn bot_2_late_start_never_runs_out_of_food_income() {
             ages: [7, 10],
             nations: Lineup::GENERIC,
             crisis: false,
+            income: Scenario::EVEN,
         },
     );
-    let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, 3, 0)], log: Vec::new() };
+    let mut game = Match { world, bots: vec![Bot::new(data.bot("easy"), 3, 0)], log: Vec::new() };
     let mut hungry = 0;
     for second in 0..10 * 60 {
         game.run(0, 10);
@@ -266,9 +276,10 @@ fn bot_2_late_start_puts_its_workers_to_work() {
                 ages: [age, 10],
                 nations: Lineup::GENERIC,
                 crisis: false,
+                income: Scenario::EVEN,
             },
         );
-        let mut game = Match { world, bots: vec![Bot::new(&data.bots, 0, seed, 0)], log: Vec::new() };
+        let mut game = Match { world, bots: vec![Bot::new(data.bot("easy"), seed, 0)], log: Vec::new() };
         game.run(0, 75 * 10);
         let (idle, all) = (game.world.idle_workers(0).len(), game.world.player(0).workers() as usize);
         assert!(idle * 4 <= all, "seed {seed} zaman {age}: {idle} dari {all} pekerja menganggur setelah 75 detik");

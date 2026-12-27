@@ -8,14 +8,23 @@ use kala_sim::{Ending, Event, World};
 /// Laga zaman 10 di Stepa. Pemain di `labs` sudah punya lima pusat data. Hanya pemain 0 yang dimainkan bot.
 fn game(data: &GameData, labs: u8) -> (World, Bot, EntityId) {
     let nations = Lineup::default();
-    let scenario = Scenario::Match { seed: 11, size: 0, kind: 2, players: 2, ages: [10, 10], nations, crisis: true };
+    let scenario = Scenario::Match {
+        seed: 11,
+        size: 0,
+        kind: 2,
+        players: 2,
+        ages: [10, 10],
+        nations,
+        crisis: true,
+        income: Scenario::EVEN,
+    };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 6000, wood: 6000, mineral: 6000, wealth: 9000, knowledge: 9000, energy: 20_000 };
     (0..2).for_each(|player| world.grant(player, &plenty));
     let home = world.view(labs).home().unwrap();
     let centers: Vec<EntityId> = (0..5).map(|_| place(&mut world, labs, BuildingKind::DataCenter, home)).collect();
     (0..11).for_each(|_| world.step());
-    (world, Bot::new(&data.bots, 0, 11, 0), centers[0])
+    (world, Bot::new(data.bot("easy"), 11, 0), centers[0])
 }
 
 /// Mendirikan bangunan jadi di dekat titik ini, di tempat pertama yang cocok.

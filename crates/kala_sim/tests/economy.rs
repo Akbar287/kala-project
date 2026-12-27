@@ -64,6 +64,44 @@ fn eko_3_income_above_the_commerce_cap_is_lost() {
     assert_eq!(game.stock(0, Resource::Food) - before, 180);
 }
 
+/// Pemasukan Sangat Sulit (§9) tepat 15% lebih banyak, juga saat batas niaganya sudah tercapai. Modal awal
+/// tidak ikut bertambah.
+#[test]
+fn eko_3_extra_income_comes_on_top_of_the_commerce_cap() {
+    let earned = |farms: i32, income: [u8; 8]| {
+        let (nations, crisis) = (Lineup::GENERIC, false);
+        let scenario =
+            Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [1, 10], nations, crisis, income };
+        let mut game = Game { world: World::new(&GameData::shipped(), &scenario), seq: 0 };
+        let (x, y) = game.world.city_center(0).map(|(x, y)| (x / TILE, y / TILE)).unwrap();
+        let spots = (-12..12).flat_map(|dy| (-12..12).map(move |dx| (x + dx, y + dy)));
+        for (x, y) in spots.step_by(5).collect::<Vec<_>>() {
+            let built = game.world.building_ids(0, Some(BuildingKind::Farm)).len() as i32;
+            if built < farms && game.world.can_place(0, BuildingKind::Farm, x, y) {
+                let farm = game.place(0, BuildingKind::Farm, x, y);
+                let crew = game.workers(0, 5, x, y);
+                game.work(0, &crew, farm);
+            }
+        }
+        game.run(12);
+        let before = game.stock(0, Resource::Food);
+        // Dua menit, karena 15% dari 150 tidak bulat.
+        game.run(120);
+        let raw = game.world.player(0).raw_income()[0];
+        (raw, game.income(0, Resource::Food), game.stock(0, Resource::Food) - before)
+    };
+    let mut extra = Scenario::EVEN;
+    extra[0] = 15;
+    let (raw, plain, stored) = earned(1, Scenario::EVEN);
+    assert!(raw == plain && stored == 2 * plain && plain < 180, "{raw} {plain} {stored}");
+    assert_eq!(earned(1, extra), (raw, plain * 115 / 100, stored * 115 / 100));
+    let (raw, plain, stored) = earned(3, Scenario::EVEN);
+    assert!(raw > 180 && plain == 180 && stored == 360, "{raw} {plain} {stored}");
+    assert_eq!(earned(3, extra), (raw, 207, 414));
+    // Lawannya tidak kebagian.
+    assert_eq!(earned(3, [0, 15, 0, 0, 0, 0, 0, 0]), (raw, 180, 360));
+}
+
 #[test]
 fn eko_4_population_is_limited_by_housing_and_age() {
     let mut game = Game::rich();
@@ -434,6 +472,7 @@ fn eko_5_real_match_opening_is_playable() {
                     ages: [1, 10],
                     nations: Lineup::GENERIC,
                     crisis: false,
+                    income: Scenario::EVEN,
                 },
             ),
             seq: 0,

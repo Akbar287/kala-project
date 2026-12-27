@@ -4,7 +4,7 @@ use crate::assets;
 use crate::matches::TEMPO;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
-use kala_data::{GameData, Lineup, Resource, Scenario, TICKS_PER_SECOND};
+use kala_data::{BotLevel, GameData, Lineup, Resource, Scenario, TICKS_PER_SECOND};
 use kala_sim::{Event, World};
 
 const MINUTE: u32 = 60 * TICKS_PER_SECOND;
@@ -33,7 +33,7 @@ pub fn measure(args: &[&str]) -> Result {
         _ => return Err("pakai: cargo xtask tempo [--games N | --verbose]".into()),
     };
     let data = assets::game_data()?;
-    let level = data.bots.iter().position(|bot| bot.id == LEVEL).ok_or("bots.ron tidak punya bot ekonomi")?;
+    let level = data.bots.iter().find(|bot| bot.id == LEVEL).ok_or("bots.ron tidak punya bot ekonomi")?;
     let seeds: Vec<u64> = (1..=games).collect();
     let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
     let results: Vec<Entered> = std::thread::scope(|scope| {
@@ -67,7 +67,7 @@ pub fn measure(args: &[&str]) -> Result {
     if late.is_empty() { Ok(()) } else { Err(late.join(", ").into()) }
 }
 
-fn play(data: &GameData, level: usize, seed: u64, verbose: bool) -> Vec<Entered> {
+fn play(data: &GameData, level: &BotLevel, seed: u64, verbose: bool) -> Vec<Entered> {
     let scenario = Scenario::Match {
         seed,
         size: 0,
@@ -76,9 +76,10 @@ fn play(data: &GameData, level: usize, seed: u64, verbose: bool) -> Vec<Entered>
         ages: [1, GameData::AGES],
         nations: Lineup::GENERIC,
         crisis: false,
+        income: Scenario::EVEN,
     };
     let mut world = World::new(data, &scenario);
-    let mut bots: Vec<Bot> = (0..PLAYERS).map(|player| Bot::new(&data.bots, level, seed, player)).collect();
+    let mut bots: Vec<Bot> = (0..PLAYERS).map(|player| Bot::new(level, seed, player)).collect();
     let mut entered = vec![[None; TEMPO.len()]; PLAYERS.into()];
     while world.tick() < LIMIT && entered.iter().any(|ages: &Entered| ages[TEMPO.len() - 1].is_none()) {
         for (player, bot) in bots.iter_mut().enumerate() {

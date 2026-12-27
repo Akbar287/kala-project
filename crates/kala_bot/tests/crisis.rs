@@ -9,7 +9,16 @@ use kala_sim::{Event, World};
 /// sudah mengenal kota lawannya. Hanya pemain 0 yang dimainkan bot.
 fn game(data: &GameData) -> (World, Bot) {
     let nations = Lineup::default();
-    let scenario = Scenario::Match { seed: 11, size: 0, kind: 0, players: 2, ages: [9, 9], nations, crisis: true };
+    let scenario = Scenario::Match {
+        seed: 11,
+        size: 0,
+        kind: 0,
+        players: 2,
+        ages: [9, 9],
+        nations,
+        crisis: true,
+        income: Scenario::EVEN,
+    };
     let mut world = World::new(data, &scenario);
     let plenty = Cost { food: 5000, wood: 5000, mineral: 9000, wealth: 5000, knowledge: 5000, energy: 9000 };
     (0..2).for_each(|player| world.grant(player, &plenty));
@@ -24,7 +33,7 @@ fn game(data: &GameData) -> (World, Bot) {
         }
     }
     (0..11).for_each(|_| world.step());
-    (world, Bot::new(&data.bots, 0, 11, 0))
+    (world, Bot::new(data.bot("easy"), 11, 0))
 }
 
 fn place(world: &mut World, player: u8, kind: BuildingKind, near: (i32, i32)) {
@@ -106,7 +115,16 @@ fn tmp_8_troops_leave_the_circle() {
 fn least_mineral_after_a_strike(age: u8) -> i32 {
     let data = GameData::shipped();
     let nations = Lineup::default();
-    let scenario = Scenario::Match { seed: 11, size: 0, kind: 0, players: 2, ages: [age, 10], nations, crisis: true };
+    let scenario = Scenario::Match {
+        seed: 11,
+        size: 0,
+        kind: 0,
+        players: 2,
+        ages: [age, 10],
+        nations,
+        crisis: true,
+        income: Scenario::EVEN,
+    };
     let mut world = World::new(&data, &scenario);
     let plenty = Cost { food: 4000, wood: 4000, mineral: 1600, wealth: 4000, knowledge: 4000, energy: 1600 };
     world.grant(0, &plenty);
@@ -116,7 +134,7 @@ fn least_mineral_after_a_strike(age: u8) -> i32 {
     place(&mut world, 1, BuildingKind::AirBase, homes[1]);
     world.spawn(0, 1, homes[0].0 + 6 * TILE, homes[0].1);
     (0..11).for_each(|_| world.step());
-    let mut bot = Bot::new(&data.bots, 0, 11, 0);
+    let mut bot = Bot::new(data.bot("easy"), 11, 0);
     launch(&mut world, (homes[0].0 + 7 * TILE, homes[0].1));
     let mut least = i32::MAX;
     for _ in 0..1200 {

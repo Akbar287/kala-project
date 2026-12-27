@@ -128,7 +128,8 @@ impl World {
             let player = &mut self.players[index];
             for resource in 0..Resource::COUNT {
                 let cap = caps[resource] * STOCK_UNIT / 60;
-                let kept = raw[resource].min(cap);
+                // Tambahan bot Sangat Sulit (§9) dihitung sesudah batas niaga, jadi selalu tepat sebesar itu.
+                let kept = raw[resource].min(cap) * i64::from(100 + i32::from(player.extra)) / 100;
                 player.stock[resource] += kept;
                 player.raw_income[resource] = (raw[resource] * 60 / STOCK_UNIT) as i32;
                 player.income[resource] = (kept * 60 / STOCK_UNIT) as i32;

@@ -16,12 +16,31 @@ pub struct Buffer;
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
 pub enum Setup {
-    /// Lawan bot. `size` dan `kind` adalah nomor di `maps.ron`, `level` di `bots.ron`, dan `ages` zaman
-    /// awal dan akhirnya (`ZMN-5`). `nations` kode bangsa tiap pemain, dan yang kosong berarti bangsa umum.
+    /// Lawan bot. `size` dan `kind` adalah nomor di `maps.ron`, dan `ages` zaman awal dan akhirnya
+    /// (`ZMN-5`). `levels` tingkat bot tiap pemain di `bots.ron`, kosong untuk kursi yang dimainkan orang.
+    /// `nations` kode bangsa tiap pemain, dan yang kosong berarti bangsa umum.
     /// `crisis` menyalakan Jam Krisis (`ZAI-9`).
-    Match { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String>, crisis: bool },
+    Match {
+        seed: u32,
+        size: u8,
+        kind: u8,
+        players: u8,
+        levels: Vec<String>,
+        ages: [u8; 2],
+        nations: Vec<String>,
+        crisis: bool,
+    },
     /// Bot memainkan semua pihak, termasuk pemain ini.
-    Watch { seed: u32, size: u8, kind: u8, players: u8, level: u8, ages: [u8; 2], nations: Vec<String>, crisis: bool },
+    Watch {
+        seed: u32,
+        size: u8,
+        kind: u8,
+        players: u8,
+        levels: Vec<String>,
+        ages: [u8; 2],
+        nations: Vec<String>,
+        crisis: bool,
+    },
     /// Kerumunan untuk mengukur laju gambar.
     Crowd { seed: u32, map_size: u16, units: u32 },
     /// Pertempuran besar untuk mengukur laju gambar. `combined` menambah kapal dan pesawat.

@@ -86,11 +86,11 @@ pub struct Bot {
 }
 
 impl Bot {
-    /// `level` adalah nomor di `bots.ron`. Seed yang sama selalu menghasilkan bot yang sama.
+    /// `level` dari `bots.ron`. Seed yang sama selalu menghasilkan bot yang sama.
     #[must_use]
-    pub fn new(levels: &[BotLevel], level: usize, seed: u64, player: u8) -> Self {
+    pub fn new(level: &BotLevel, seed: u64, player: u8) -> Self {
         Self {
-            level: levels[level.min(levels.len() - 1)].clone(),
+            level: level.clone(),
             styled: false,
             rng: Pcg32::new(seed, 100 + u64::from(player)),
             seq: 0,
@@ -117,6 +117,12 @@ impl Bot {
             feud: Feud::default(),
             prey: None,
         }
+    }
+
+    /// Nama tingkatnya di `bots.ron`.
+    #[must_use]
+    pub fn level(&self) -> &str {
+        &self.level.id
     }
 
     /// Satu langkah berpikir. Paling banyak satu perintah per tick.

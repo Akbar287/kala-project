@@ -4,7 +4,7 @@ use crate::assets;
 use crate::shell::{self, Result, root};
 use kala_bot::Bot;
 use kala_data::{
-    BuildingKind, Checkpoint, Code, Command, GameData, Lineup, PlayerCommand, Replay, Scenario, TICKS_PER_SECOND,
+    BuildingKind, Checkpoint, Code, Command, GameData, Lineup, PlayerCommand, Replay, SEATS, Scenario, TICKS_PER_SECOND,
 };
 use kala_sim::{CHECKPOINT_EVERY, Ending, Event, World};
 use std::collections::BTreeMap;
@@ -27,6 +27,8 @@ struct Options {
     kind: String,
     /// Bangsa tiap pemain, menurut kode ISO.
     nations: Vec<String>,
+    /// Tingkat bot tiap pemain (§9). Yang terakhir berlaku untuk sisanya.
+    levels: Vec<String>,
     verbose: bool,
 }
 
@@ -43,13 +45,30 @@ pub struct Setup {
     players: u8,
     ages: [u8; 2],
     nations: Lineup,
+    levels: Levels,
 }
+
+/// Nomor tingkat bot tiap pemain di `bots.ron`.
+pub type Levels = [usize; SEATS];
 
 impl Setup {
     /// Dua pemain di peta terkecil, dari zaman pertama sampai terakhir.
-    pub const fn duel(seed: u64, kind: u8, nations: Lineup) -> Self {
-        Self { seed, size: 0, kind, players: 2, ages: [1, GameData::AGES], nations }
+    pub const fn duel(seed: u64, kind: u8, nations: Lineup, levels: Levels) -> Self {
+        Self { seed, size: 0, kind, players: 2, ages: [1, GameData::AGES], nations, levels }
     }
+}
+
+/// Nomor satu tingkat bot menurut namanya.
+pub fn level_index(data: &GameData, name: &str) -> Result<usize> {
+    let known = || data.bots.iter().map(|level| level.id.as_str()).collect::<Vec<_>>();
+    let found = data.bots.iter().position(|level| level.id == name);
+    found.ok_or_else(|| format!("tingkat bot {name:?} tidak ada, pilih dari {:?}", known()).into())
+}
+
+/// Bot semua pemain, dan tambahan pemasukannya (§9).
+fn seat_bots(data: &GameData, levels: &Levels, seed: u64) -> (Vec<Bot>, [u8; SEATS]) {
+    let bots = levels.iter().enumerate().map(|(seat, level)| Bot::new(&data.bots[*level], seed, seat as u8));
+    (bots.collect(), levels.map(|level| data.bots[level].income))
 }
 
 /// Satu laga: pemenang, lamanya, dan kapan tiap pemain masuk tiap zaman.
@@ -103,6 +122,7 @@ fn parse(args: &[&str]) -> Result<Options> {
         ages: [1, GameData::AGES],
         kind: "continent".into(),
         nations: Vec::new(),
+        levels: Vec::new(),
         verbose: false,
     };
     let mut rest = args.iter();
@@ -118,6 +138,7 @@ fn parse(args: &[&str]) -> Result<Options> {
             "--size" => options.size = value.parse()?,
             "--seed" => options.seed = value.parse()?,
             "--kind" => options.kind = (*value).into(),
+            "--levels" => options.levels = value.split(',').map(String::from).collect(),
             "--ages" => {
                 let (first, last) = value.split_once('-').ok_or("--ages ditulis seperti 4-8")?;
                 options.ages = [first.parse()?, last.parse()?];
@@ -140,7 +161,7 @@ fn seat(flag: &str) -> Option<usize> {
 }
 
 /// Susunan bangsa satu laga. `random` memilih bangsa lain menurut seed-nya.
-fn lineup(data: &GameData, wanted: &[String], seed: u64) -> Result<Lineup> {
+pub fn lineup(data: &GameData, wanted: &[String], seed: u64) -> Result<Lineup> {
     let named: Vec<&str> = wanted.iter().map(String::as_str).collect();
     let free: Vec<Code> =
         data.nations.iter().map(|it| it.code).filter(|code| !named.contains(&code.as_str())).collect();
@@ -159,20 +180,34 @@ fn lineup(data: &GameData, wanted: &[String], seed: u64) -> Result<Lineup> {
 pub fn play_all(args: &[&str]) -> Result {
     let options = parse(args)?;
     let data = assets::game_data()?;
-    let known: Vec<&str> = data.map_kinds.iter().map(|kind| kind.id.as_str()).collect();
-    let kind = known.iter().position(|kind| *kind == options.kind);
-    let kind = kind.ok_or_else(|| format!("jenis peta {:?} tidak ada, pilih dari {known:?}", options.kind))? as u8;
+    let kind = kind_index(&data, &options.kind)?;
     lineup(&data, &options.nations, 0)?;
     let started = Instant::now();
     let Options { size, players, ages, .. } = options;
+    let named = if options.levels.is_empty() { &["easy".to_owned()][..] } else { &options.levels };
+    let named = named.iter().map(|name| level_index(&data, name)).collect::<Result<Vec<_>>>()?;
+    let levels = std::array::from_fn(|seat| named[seat.min(named.len() - 1)]);
     let setup = |index| {
         let seed = options.seed + index;
         let nations = lineup(&data, &options.nations, seed).expect("susunannya sudah diperiksa");
-        Setup { seed, size, kind, players, ages, nations }
+        Setup { seed, size, kind, players, ages, nations, levels }
     };
     let setups: Vec<Setup> = (0..options.games).map(setup).collect();
     let outcomes = play_each(&data, &setups, options.verbose);
     report(&outcomes, &options, started.elapsed().as_secs_f64())
+}
+
+/// Nomor satu jenis peta (`PETA-2`) menurut namanya di `maps.ron`.
+pub fn kind_index(data: &GameData, name: &str) -> Result<u8> {
+    let known: Vec<&str> = data.map_kinds.iter().map(|kind| kind.id.as_str()).collect();
+    let found = known.iter().position(|kind| *kind == name).map(|kind| kind as u8);
+    found.ok_or_else(|| format!("jenis peta {name:?} tidak ada, pilih dari {known:?}").into())
+}
+
+/// Pemenang dan lama tiap laga dalam menit, menurut urutan yang diminta.
+pub fn results(data: &GameData, setups: &[Setup]) -> Vec<(Option<u8>, f64)> {
+    let outcomes = play_each(data, setups, false).into_iter();
+    outcomes.map(|outcome| (outcome.winner, f64::from(outcome.ticks) / f64::from(MINUTE))).collect()
 }
 
 /// Pemenang tiap laga, menurut urutan yang diminta.
@@ -201,11 +236,12 @@ fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
 }
 
 fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
-    let Setup { seed, size, kind, players, ages, nations } = *setup;
-    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: true };
+    let Setup { seed, size, kind, players, ages, nations, levels } = *setup;
+    let (mut bots, income) = seat_bots(data, &levels, seed);
+    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: true, income };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
-    let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    bots.truncate(count.into());
     let mut ages = vec![[None; TEMPO.len()]; count.into()];
     let (mut think, mut trace, mut future) = (0.0, String::new(), BTreeMap::new());
     let mut peak = [0; 2];
@@ -297,7 +333,9 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
     for player in 0..options.players {
         let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();
         let nation = options.nations.get(usize::from(player)).map_or("umum", String::as_str);
-        println!("  pemain {} ({nation}) menang {wins} kali", player + 1);
+        let level = options.levels.get(usize::from(player)).or(options.levels.last());
+        let level = level.map(|level| format!(", {level}")).unwrap_or_default();
+        println!("  pemain {} ({nation}{level}) menang {wins} kali", player + 1);
     }
     let mut lengths: Vec<u32> = finished.iter().map(|outcome| outcome.ticks).collect();
     lengths.sort_unstable();
@@ -399,7 +437,7 @@ fn record_with(
         | Scenario::Combined { seed, .. }
         | Scenario::Crowd { seed, .. } => seed,
     };
-    let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();
     let mut seen = BTreeMap::new();
     while !world.is_over() && world.tick() < limit {

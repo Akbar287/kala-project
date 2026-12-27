@@ -93,7 +93,14 @@ impl World {
     pub fn save_info(&self, player: u8) -> SaveInfo {
         let age = self.players[usize::from(player)].age;
         let nations = self.nations().to_vec();
-        SaveInfo { tick: self.tick, age, map_kind: self.map_kind, players: self.player_count(), nations }
+        SaveInfo {
+            tick: self.tick,
+            age,
+            map_kind: self.map_kind,
+            players: self.player_count(),
+            nations,
+            levels: Vec::new(),
+        }
     }
 
     /// Peta jalan tiap lajur. Pesawat terbang lurus, jadi lajurnya tidak butuh.

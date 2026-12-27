@@ -20,7 +20,7 @@ pub use art::{
 };
 pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Policy, Stance};
 pub use data::{
-    Ability, AgeDef, AiRules, Airdrop, AttritionRules, AutonomyDef, Beside, Boon, BotLevel, BuildingAttack,
+    Ability, AgeDef, AiRules, Airdrop, AttritionRules, AutonomyDef, Beside, Boon, BotLevel, BotSkill, BuildingAttack,
     BuildingDef, BuildingKind, Category, CenterRules, CityBoost, Cluster, Code, Cost, Cover, Crowd, DataError, Deposit,
     DepositDef, Edge, Effect, FieldBoost, Find, Flood, FocusRules, GameData, GoodDef, Goods, Heal, Healing,
     HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules, Hold, Incident, Item, Kin, KitDef, Knack, LakeRules,

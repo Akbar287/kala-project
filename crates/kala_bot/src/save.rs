@@ -2,7 +2,7 @@
 //! berlanjut persis seperti tidak pernah berhenti.
 
 use crate::Bot;
-use kala_data::{GameData, SaveError, read_save, write_save};
+use kala_data::{GameData, SaveError, SaveInfo, read_save, write_save};
 use kala_sim::World;
 
 #[derive(Debug, Clone)]
@@ -31,5 +31,7 @@ impl Saved {
 #[must_use]
 pub fn write(content: u64, world: &World, bots: &[(u8, Bot)], next_seq: u32) -> Vec<u8> {
     let state = postcard::to_stdvec(&(world.save(), bots, next_seq)).expect("menulis ke Vec tidak bisa gagal");
-    write_save(content, world.save_info(0), &state)
+    let level = |player: u8| bots.iter().find(|(seat, _)| *seat == player).map_or("", |(_, bot)| bot.level());
+    let levels = (0..world.player_count()).map(|player| level(player).to_owned()).collect();
+    write_save(content, SaveInfo { levels, ..world.save_info(0) }, &state)
 }

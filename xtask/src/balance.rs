@@ -6,7 +6,7 @@
 use crate::assets;
 use crate::matches::{self, Setup};
 use crate::shell::{self, Result, root};
-use kala_data::{Code, GameData, Lineup};
+use kala_data::{Code, GameData, Lineup, SEATS};
 use std::time::Instant;
 
 const MAPS: [&str; 3] = ["continent", "islands", "steppe"];
@@ -27,6 +27,8 @@ struct Options {
     seed: u64,
     /// Kosong berarti semua bangsa. Kalau diisi, hanya laga yang melibatkan salah satunya.
     nations: Vec<String>,
+    /// Tingkat kedua bot. Sulit, karena ia memakai kekuatan bangsanya lebih lengkap.
+    level: String,
 }
 
 pub fn run(args: &[&str]) -> Result {
@@ -37,13 +39,14 @@ pub fn run(args: &[&str]) -> Result {
 }
 
 fn parse(args: &[&str]) -> Result<Options> {
-    let mut options = Options { maps: 15, seed: 1, nations: Vec::new() };
+    let mut options = Options { maps: 15, seed: 1, nations: Vec::new(), level: "hard".into() };
     let mut rest = args.iter();
     while let Some(flag) = rest.next() {
         let value = rest.next().ok_or(format!("{flag} butuh nilai"))?;
         match *flag {
             "--maps" => options.maps = value.parse()?,
             "--seed" => options.seed = value.parse()?,
+            "--level" => options.level = (*value).into(),
             "--nations" => options.nations = value.split(',').map(String::from).collect(),
             _ => return Err(format!("opsi tidak dikenal: {flag}").into()),
         }
@@ -67,14 +70,14 @@ pub fn measure(args: &[&str]) -> Result {
     let started = Instant::now();
     let duels = play(&data, &pairs, &options)?;
     let games = duels.iter().map(|duel| duel.wins[0] + duel.wins[1]).sum::<u32>();
-    println!("{games} laga, {:.0} detik. Persen menang tiap bangsa:", started.elapsed().as_secs_f64());
+    let seconds = started.elapsed().as_secs_f64();
+    println!("{games} laga bot {:?}, {seconds:.0} detik. Persen menang tiap bangsa:", options.level);
     report(&codes.into_iter().filter(asked).collect::<Vec<_>>(), &duels)
 }
 
 fn play(data: &GameData, pairs: &[[Code; 2]], options: &Options) -> Result<Vec<Duel>> {
-    let kind =
-        |name: &str| data.map_kinds.iter().position(|kind| kind.id == name).ok_or(format!("peta {name} tidak ada"));
-    let kinds = MAPS.map(kind).into_iter().collect::<std::result::Result<Vec<_>, _>>()?;
+    let kinds = MAPS.map(|name| matches::kind_index(data, name)).into_iter().collect::<Result<Vec<_>>>()?;
+    let levels = [matches::level_index(data, &options.level)?; SEATS];
     let mut setups = Vec::new();
     for (index, pair) in pairs.iter().enumerate() {
         for (map, kind) in kinds.iter().enumerate() {
@@ -82,7 +85,7 @@ fn play(data: &GameData, pairs: &[[Code; 2]], options: &Options) -> Result<Vec<D
                 let [first, second] = if turn % 2 == 0 { *pair } else { [pair[1], pair[0]] };
                 let seed = options.seed + turn / 2;
                 let nations = Lineup::new(&[first, second]);
-                setups.push(((index, map, turn % 2 == 1), Setup::duel(seed, *kind as u8, nations)));
+                setups.push(((index, map, turn % 2 == 1), Setup::duel(seed, *kind, nations, levels)));
             }
         }
     }

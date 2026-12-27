@@ -54,6 +54,8 @@ pub struct Player {
     pub(crate) fallen: Vec<Fallen>,
     /// Komputasi dan program (§6).
     pub(crate) future: Future,
+    /// Tambahan pemasukan dalam persen, untuk bot Sangat Sulit (§9).
+    pub(crate) extra: u8,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
     pub(crate) fighters: Vec<Fighter>,
     pub(crate) workers: i32,
@@ -88,6 +90,7 @@ impl Player {
             lore: 0,
             fallen: Vec::new(),
             future: Future::default(),
+            extra: 0,
             fighters: tables.fighters(Perks::default()),
             workers: 0,
             population: 0,
@@ -217,5 +220,8 @@ impl Player {
             self.gains.iter().for_each(|gain| hasher.word((*gain).into()));
         }
         self.future.hash_into(hasher);
+        if self.extra > 0 {
+            hasher.word(self.extra.into());
+        }
     }
 }

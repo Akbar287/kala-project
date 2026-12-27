@@ -12,9 +12,18 @@ fn islands(seed: u64) -> (World, Vec<Bot>) {
     let kind = data.map_kinds.iter().position(|kind| kind.id == "islands").unwrap() as u8;
     let world = World::new(
         &data,
-        &Scenario::Match { seed, size: 0, kind, players: 2, ages: [1, 10], nations: Lineup::GENERIC, crisis: false },
+        &Scenario::Match {
+            seed,
+            size: 0,
+            kind,
+            players: 2,
+            ages: [1, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+            income: Scenario::EVEN,
+        },
     );
-    let bots = (0..2).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
+    let bots = (0..2).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
     (world, bots)
 }
 

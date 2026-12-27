@@ -42,7 +42,7 @@ impl Sim {
         size: u8,
         kind: u8,
         players: u8,
-        level: u8,
+        levels: Vec<String>,
         ages: &[u8],
         nations: Vec<String>,
         crisis: bool,
@@ -54,11 +54,14 @@ impl Sim {
         let nations: Vec<Code> = nations.iter().map(|code| Code::new(code).unwrap_or_default()).collect();
         let ages = [ages.first().copied().unwrap_or(1), ages.get(1).copied().unwrap_or(GameData::AGES)];
         let nations = Lineup::new(&nations);
-        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations, crisis };
-        let world = World::new(&data, &scenario);
+        let level = |player: u8| levels.get(usize::from(player)).map_or("", String::as_str);
         let first = if watch { 0 } else { LOCAL_PLAYER + 1 };
+        let seats = (0..players).map(|player| if player < first { "" } else { level(player) });
+        let income = data.extra_income(seats);
+        let scenario = Scenario::Match { seed: seed.into(), size, kind, players, ages, nations, crisis, income };
+        let world = World::new(&data, &scenario);
         let bots = (first..world.player_count())
-            .map(|player| (player, Bot::new(&data.bots, level.into(), seed.into(), player)))
+            .map(|player| (player, Bot::new(data.bot(level(player)), seed.into(), player)))
             .collect();
         Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER), content))
     }
@@ -233,6 +236,12 @@ impl Sim {
     /// Kode bangsa tiap pemain.
     pub fn nations(&self) -> Vec<String> {
         self.world.nations().iter().map(Code::to_string).collect()
+    }
+
+    /// Tingkat bot tiap pemain, kosong untuk yang dimainkan orang (§9).
+    pub fn levels(&self) -> Vec<String> {
+        let level = |player: u8| self.bots.iter().find(|(seat, _)| *seat == player).map(|(_, bot)| bot.level().into());
+        (0..self.world.player_count()).map(|player| level(player).unwrap_or_default()).collect()
     }
 
     pub fn player(&self) -> u8 {

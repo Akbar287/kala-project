@@ -294,6 +294,7 @@ mod field {
                 ages: [1, 10],
                 nations: Lineup::GENERIC,
                 crisis: false,
+                income: Scenario::EVEN,
             },
         );
         world.queue(PlayerCommand { tick: 5, player: 0, seq: 0, command: Command::Resign });
@@ -321,6 +322,7 @@ mod field {
                 ages: [1, 10],
                 nations: Lineup::GENERIC,
                 crisis: false,
+                income: Scenario::EVEN,
             },
         );
         (0..4).for_each(|_| world.step());

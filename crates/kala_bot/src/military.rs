@@ -55,9 +55,10 @@ pub struct War {
 }
 
 impl War {
-    /// Menit paling awal menyerang sudah lewat, dan pasukan sudah pulih dari kegagalan terakhir.
-    pub fn is_time(&self, level: &BotLevel, now: u32) -> bool {
-        now >= self.not_before.max(level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND)
+    /// Menit dan zaman paling awal menyerang sudah lewat, dan pasukan sudah pulih dari kegagalan terakhir.
+    pub fn is_time(&self, level: &BotLevel, age: u8, now: u32) -> bool {
+        age >= level.first_attack_age
+            && now >= self.not_before.max(level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND)
     }
 
     /// Pasukan yang diminta setelah menunggu sejak perintah terakhir.
@@ -357,7 +358,8 @@ impl Bot {
         }
         let home = view.home()?;
         let now = view.tick();
-        if now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
+        let young = view.me().age() < self.level.first_attack_age;
+        if young || now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
             return None;
         }
         // Lawan yang menghitung mundur tidak menunggu menit serangan pertama (§8.3).
@@ -502,6 +504,7 @@ mod tests {
                 ages: [3, 10],
                 nations: Lineup::GENERIC,
                 crisis: false,
+                income: Scenario::EVEN,
             },
         );
         let sword = data.unit_in_line(UnitClass::Inf, 3).unwrap();
@@ -512,7 +515,7 @@ mod tests {
         assert!(far.len() >= 10);
         // Kabut dibuka sekali per detik.
         (0..11).for_each(|_| world.step());
-        let mut bot = Bot::new(&data.bots, 0, 5, 0);
+        let mut bot = Bot::new(data.bot("easy"), 5, 0);
         let mut order = |world: &World| {
             world.view(0).survey(&mut bot.survey);
             bot.survey.enemies.clear();
@@ -527,6 +530,32 @@ mod tests {
         (0..5).for_each(|_| world.step());
         let siege = order(&world);
         assert!(matches!(&siege, Command::Attack { units, .. } if units.contains(&near)), "{siege:?}");
+    }
+
+    /// Santai tidak menyerang sebelum zaman 3 (§9), sebesar apa pun pasukannya.
+    #[test]
+    fn bot_2_relaxed_level_stays_home_until_age_3() {
+        let data = GameData::shipped();
+        let marches = |age: u8| {
+            let (nations, crisis, income) = (Lineup::GENERIC, false, Scenario::EVEN);
+            let ages = [age, 10];
+            let scenario = Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages, nations, crisis, income };
+            let mut world = World::new(&data, &scenario);
+            let home = world.city_center(0).unwrap();
+            let sword = data.unit_in_line(UnitClass::Inf, age).unwrap();
+            let spots = (0..100).map(|index| (home.0 + (index % 10 - 5) * TILE, home.1 + (6 + index / 10) * TILE));
+            for (x, y) in spots {
+                world.spawn(sword, 0, x, y);
+            }
+            // Lebih lama dari jeda mengulang perintah.
+            (0..100).for_each(|_| world.step());
+            let mut level = data.bot("relaxed").clone();
+            level.first_attack_minute = 0;
+            let mut bot = Bot::new(&level, 5, 0);
+            world.view(0).survey(&mut bot.survey);
+            bot.attack(&world.view(0)).is_some()
+        };
+        assert_eq!([2, 3].map(marches), [false, true]);
     }
 
     #[test]

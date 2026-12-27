@@ -100,7 +100,7 @@ function create(data: Uint8Array, packs: Uint8Array[], setup: Setup): Sim {
     case 'match':
     case 'watch':
       return Sim.start_match(
-        data, packs, setup.seed, setup.size, setup.kind, setup.players, setup.level, new Uint8Array(setup.ages),
+        data, packs, setup.seed, setup.size, setup.kind, setup.players, setup.levels, new Uint8Array(setup.ages),
         setup.nations, setup.crisis, setup.type === 'watch',
       );
     case 'crowd':

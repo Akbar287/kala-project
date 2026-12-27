@@ -345,9 +345,10 @@ impl World {
             Scenario::Combined { seed, map_size, units, players } => {
                 Self::battle(data, seed, map_size, units, players, true)
             }
-            Scenario::Match { seed, size, kind, players, ages, nations, crisis } => {
+            Scenario::Match { seed, size, kind, players, ages, nations, crisis, income } => {
                 let mut world = Self::start_match(data, seed, size, kind, players, ages, &nations);
                 world.crisis.on = crisis;
+                world.players.iter_mut().zip(income).for_each(|(player, extra)| player.extra = extra);
                 world
             }
         };

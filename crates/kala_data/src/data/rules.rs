@@ -546,6 +546,9 @@ pub struct BotLevel {
     pub army_to_attack: Vec<i32>,
     /// Menit paling awal menyerang.
     pub first_attack_minute: i32,
+    /// Zaman paling awal menyerang (§9).
+    #[serde(default)]
+    pub first_attack_age: u8,
     /// Pembagian pekerja per sumber daya, per zaman. Hanya perbandingannya yang dipakai.
     pub gather: Vec<Cost>,
     /// Pembagian pasukan per kelas sebelum disesuaikan dengan pasukan lawan.
@@ -571,6 +574,37 @@ pub struct BotLevel {
     /// Membalas senjata strategis dengan senjata strategis (`TMP-8`). Tidak pernah menembak lebih dulu.
     #[serde(default)]
     pub retaliates: bool,
+    /// Memulai proyek Superinteligensi Selaras kalau perkiraannya aman (`ZAI-8`).
+    #[serde(default)]
+    pub projects: bool,
+    /// Tambahan pemasukan dalam persen (§9). Selalu ditulis di layar pemilihan.
+    #[serde(default)]
+    pub income: u8,
+    /// Yang bisa dilakukan tingkat ini di luar permainan dasarnya.
+    #[serde(default)]
+    pub skills: Vec<BotSkill>,
+    /// Hanya untuk pengukuran, tidak ditawarkan di menu.
+    #[serde(default)]
+    pub hidden: bool,
+}
+
+/// Kecakapan bot (`BOT-2`). Tingkat yang tidak menyebutnya bermain seperti sebelum kecakapan itu ada.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BotSkill {
+    /// Menambah tempat latih dan memperpanjang antrean saat stoknya menumpuk.
+    Production,
+    /// Memilih riset menurut pasukan dan ekonominya, bukan diundi.
+    Research,
+    /// Menghitung kekuatan yang terlihat per wilayah: menyerang yang lemah dan menghindari yang kuat.
+    Influence,
+    /// Unit yang terluka mundur dari pertempuran.
+    Retreat,
+    /// Memusatkan tembakan ke kelas yang kalah menurut matriks §5.3.
+    FocusFire,
+    /// Pasukan kecil yang cepat menyerang pekerja dan karavan.
+    Raid,
+    /// Menembakkan senjata strategis lebih dulu, hanya ke lawan yang sedang menghitung mundur.
+    Preempt,
 }
 
 /// Rencana dagang satu tingkat bot. Kosong berarti tidak pernah berdagang lewat rute.
@@ -606,7 +640,13 @@ pub struct SeaPlan {
 }
 
 impl BotLevel {
+    #[must_use]
+    pub fn can(&self, skill: BotSkill) -> bool {
+        self.skills.contains(&skill)
+    }
+
     pub(crate) fn validate(&self) -> Result<(), DataError> {
+        in_range(&self.id, "income", self.income.into(), 0, 100)?;
         in_range(&self.id, "commands_per_minute", self.commands_per_minute, 1, 1_000)?;
         in_range(&self.id, "reaction_ticks", self.reaction_ticks, 0, 600)?;
         if self.workers.is_empty() || self.army_to_attack.is_empty() {

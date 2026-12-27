@@ -288,7 +288,7 @@ fn bgs_7_landmark_costs_800_wealth() {
 #[test]
 fn bot_4_styles_tilt_a_level_without_changing_its_strength() {
     let data = GameData::shipped();
-    let easy = &data.bots[0];
+    let easy = data.bot("easy");
     assert_eq!(&easy.styled(&data.styles, &[]), easy, "bangsa umum memakai tingkatnya apa adanya");
     let share = |level: &kala_data::BotLevel, class: UnitClass| {
         let total: i32 = level.army.iter().map(|(_, share)| share).sum();

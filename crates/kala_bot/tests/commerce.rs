@@ -24,9 +24,10 @@ fn start(seed: u64, players: u8, age: u8, seats: &[u8]) -> Match {
             ages: [age, 10],
             nations: Lineup::GENERIC,
             crisis: false,
+            income: Scenario::EVEN,
         },
     );
-    let bots = seats.iter().map(|seat| (*seat, Bot::new(&data.bots, 0, seed, *seat))).collect();
+    let bots = seats.iter().map(|seat| (*seat, Bot::new(data.bot("easy"), seed, *seat))).collect();
     Match { world, bots, log: Vec::new() }
 }
 
@@ -136,7 +137,7 @@ fn eko_13_bot_makes_peace_only_while_another_rival_stands() {
 #[test]
 fn eko_13_truce_with_a_bot_runs_out() {
     let mut game = start(4, 3, 3, &[1]);
-    let minutes = GameData::shipped().bots[0].trade.truce_minutes.cast_unsigned();
+    let minutes = GameData::shipped().bot("easy").trade.truce_minutes.cast_unsigned();
     assert!(minutes > 0);
     game.order(0, Command::Pact { with: 1, pact: Pact::Peace });
     game.run(20);
@@ -153,7 +154,7 @@ fn eko_13_truce_with_a_bot_runs_out() {
 /// Di zaman akhir bot tidak lagi menawarkan damai, tetapi masih menerimanya dari pemain.
 #[test]
 fn eko_13_bots_stop_offering_peace_in_late_ages() {
-    let last = GameData::shipped().bots[0].trade.parley_age;
+    let last = GameData::shipped().bot("easy").trade.parley_age;
     for (age, offers) in [(last, true), (last + 1, false)] {
         let mut game = start(6, 4, age, &[1, 2, 3]);
         game.run(5 * 60);
@@ -207,9 +208,10 @@ fn eko_11_unreachable_goods_do_not_eat_the_command_allowance() {
                 ages: [1, 10],
                 nations: Lineup::GENERIC,
                 crisis: false,
+                income: Scenario::EVEN,
             },
         );
-        let bots = (0..2).map(|seat| (seat, Bot::new(&data.bots, 0, seed, seat))).collect();
+        let bots = (0..2).map(|seat| (seat, Bot::new(data.bot("easy"), seed, seat))).collect();
         let mut game = Match { world, bots, log: Vec::new() };
         game.run(45 * 60);
         let routes = game.log.iter().filter(|order| matches!(order.command, Command::Route { .. })).count();

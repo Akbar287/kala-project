@@ -2,7 +2,7 @@
 
 export type Buffer = ArrayBuffer;
 
-export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "watch", seed: number, size: number, kind: number, players: number, level: number, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
+export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "watch", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
 
 export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike" | "launch";
 
@@ -20,7 +20,11 @@ map_kind: number, players: number,
 /**
  * Bangsa tiap pemain, supaya paketnya bisa dimuat dulu (`TEK-19`).
  */
-nations: Array<string>, };
+nations: Array<string>, 
+/**
+ * Tingkat bot tiap pemain, kosong untuk yang dimainkan orang (§9).
+ */
+levels: Array<string>, };
 
 export type LibraryItem = { 
 /**

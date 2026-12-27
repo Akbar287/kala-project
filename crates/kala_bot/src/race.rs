@@ -37,7 +37,7 @@ impl Bot {
     /// Bisa memulai proyek sekarang dan hasilnya aman, jadi harganya ditabung (`ZAI-8`).
     pub(crate) fn plans_project(&self, view: &View<'_>) -> bool {
         let floor = view.data().ai.project.fails_below + SPARE_TRUST;
-        let offer = view.project_offer().filter(|_| self.threat.is_none());
+        let offer = view.project_offer().filter(|_| self.level.projects && self.threat.is_none());
         offer.is_some_and(|(_, forecast)| forecast.fails_after.is_none() && forecast.trust >= floor)
     }
 

@@ -6,7 +6,38 @@
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
-| **M4 Zaman AI** | Kriteria §16 lolos di cabang `m4/zaman-ai`. Menunggu penilaian pemilik proyek setelah bermain |
+| **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
+| **M5 Bot dan latihan** | Sedang dikerjakan di cabang `m5/bot-latihan` |
+
+## M5 Bot dan latihan
+
+Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Tingkat dan tambahan pemasukan tiap pemain, `cargo xtask ladder` (`BOT-3`, `EKO-3`) | Selesai |
+| 2 | Data lima tingkat dan titik awal tangganya (§9) | Selesai |
+| 3 | Kecakapan ekonomi (`BOT-2`) | Belum |
+| 4 | Kecakapan militer (`BOT-1`, `BOT-2`, `TMP-8`) | Belum |
+| 5 | Kalibrasi tangga (§16) | Belum |
+| 6 | Pilihan tingkat di menu (§9, `UI-5`) | Belum |
+| 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Belum |
+| 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Belum |
+| 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Belum |
+| 10 | Laga ukur, replay baru, tinjauan terpisah, dan catatan ini | Belum |
+
+### Titik awal tangga, tahap 2
+
+Semua tingkat bermain dengan otak yang sama. Bedanya hanya jatah perintah, jeda reaksi, dan pemasukan. 60 laga tiap pasangan.
+
+| Pasangan | Menang tingkat atas |
+|---|---|
+| Mudah lawan Santai | 98,3% |
+| Sedang lawan Mudah | 35,0% |
+| Sulit lawan Sedang | 45,0% |
+| Sangat Sulit lawan Sulit | 93,3%, hampir seluruhnya dari pemasukan +15% |
+
+**Bot yang lebih cepat tidak lebih kuat.** Bot Mudah hanya memakai separuh jatah perintahnya. Yang menahannya adalah jumlah pekerja yang dituju dan pasukan yang habis menyerbu kota yang dijaga.
 
 ## M4 Zaman AI
 
@@ -896,3 +927,7 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 27 Desember 2026 | M4 dikerjakan terus sampai selesai. Semua usul sejarah M3 diterapkan |
 | 27 Desember 2026 | Bot Mudah menembakkan senjata strategis hanya sebagai balasan |
 | 27 Desember 2026 | Format M4: `ai.ron`, empat bangunan, Tim Siber, perintah baru, dan pilihan Jam Krisis. Simpanan M3 tidak bisa dibuka lagi |
+| 27 Desember 2026 | Angka proyek Superinteligensi Selaras (`ZAI-8`) dibiarkan dulu. Diukur lagi di M5 dengan bot yang lebih pandai |
+| 27 Desember 2026 | M4 diterima dengan catatan. M5 dikerjakan terus sampai selesai, dan tingkat tiap lawan boleh berbeda |
+| 27 Desember 2026 | Uji latihan oleh pemain baru dilewati atas keputusan pemilik. Latihannya tetap dibuat dan diuji otomatis |
+| 27 Desember 2026 | Format M5: tingkat dan kecakapan bot, `lessons.ron`, serta tingkat dan tambahan pemasukan tiap pemain. Simpanan M4 tidak bisa dibuka lagi |

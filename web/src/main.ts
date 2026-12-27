@@ -40,7 +40,10 @@ function setupFromQuery(): Setup | undefined {
   const players = setting('players', 2, 8);
   const ages: [number, number] = [setting('from', 1, LAST_AGE), setting('to', LAST_AGE, LAST_AGE)];
   const nations = (query.get('nations') ?? '').split(',');
-  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, level: 0, ages, nations, crisis: !query.has('calm') };
+  // `&levels=hard,relaxed` untuk pemain kedua dan seterusnya. Yang terakhir berlaku untuk sisanya.
+  const named = (query.get('levels') ?? 'easy').split(',');
+  const levels = Array.from({ length: players }, (_, seat) => named[Math.max(0, seat - 1)] ?? named.at(-1) ?? 'easy');
+  const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, levels, ages, nations, crisis: !query.has('calm') };
   if (query.has('play')) return { type: 'match', ...match };
   if (query.has('watch')) return { type: 'watch', ...match };
   const map_size = setting('map', 256, 256);
@@ -214,7 +217,7 @@ class App {
 
   private playChoice({ rivals, map, kind, ages, nations: wanted, crisis }: Choice): void {
     const nations = drawLots(wanted.slice(0, rivals + 1), this.assets.nations, Math.random);
-    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, level: 0, ages, nations, crisis });
+    void this.play({ type: 'match', seed: randomSeed(), size: map, kind, players: rivals + 1, levels: Array.from({ length: rivals + 1 }, () => 'easy'), ages, nations, crisis });
   }
 
   private clear(): void {
@@ -301,7 +304,7 @@ class App {
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
     const nations = drawLots([RANDOM, RANDOM], this.assets.nations, Math.random);
     const setup: Setup = {
-      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, level: 0, ages: [1, LAST_AGE], nations, crisis: false,
+      type: 'watch', seed: randomSeed(), size: 0, kind: 0, players: 2, levels: ['easy', 'easy'], ages: [1, LAST_AGE], nations, crisis: false,
     };
     this.open({ setup, skip: BACKDROP_START }, 1)
       .then((session) => {

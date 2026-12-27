@@ -17,6 +17,7 @@ fn start() -> World {
             ages: [1, 10],
             nations: Lineup::GENERIC,
             crisis: false,
+            income: Scenario::EVEN,
         },
     );
     world.step();

@@ -136,7 +136,16 @@ fn bgs_19_roads_are_shown_only_to_those_who_see_them() {
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
     let mut world = World::new(
         &data,
-        &Scenario::Match { seed: 5, size: 0, kind: 0, players: 2, ages: [1, 10], nations, crisis: false },
+        &Scenario::Match {
+            seed: 5,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [1, 10],
+            nations,
+            crisis: false,
+            income: Scenario::EVEN,
+        },
     );
     (0..320).for_each(|_| world.step());
     let paved = |world: &World, viewer: Option<u8>| {
