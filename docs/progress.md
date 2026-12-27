@@ -20,6 +20,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | 4 | Serangan Siber, Pertahanan Siber, dan Tim Siber (`ZAI-2`, `ZAI-4`) | Selesai |
 | 5 | Senjata strategis, Jam Krisis, AI Liar, dan akhir tanpa pemenang (`TMP-8`, `ZAI-9`) | Selesai |
 | 6 | Wilayah, Kejayaan, dan Superinteligensi Selaras (`PETA-6`, `7`, `8`, `ZAI-8`) | Selesai |
+| 7 | Rupa bangunan digital di gaya umum dan delapan kit, Tim Siber, robot AI Liar, cahaya proyek, dan ledakan (`SENI-3`, `5`, `6`, `9`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -73,6 +74,14 @@ Bot Mudah, 27 Desember 2026. Laga dua pemain memakai Indonesia melawan Mongolia.
 | Benua besar, 8 pemain, zaman 1–10 | 5 | 0 | 0 | 1 | 4 | 65,1 menit |
 
 Kemenangan lewat Skor terjadi 1 kali di 3 laga 8 pemain zaman 1–10 sebelum bot mengenal proyek. Di laga 8 pemain proyek paling sering menang, karena satu pemain hampir mustahil menaklukkan tujuh lawan. Di zaman 8–10, 14 dari 24 proyeknya digagalkan.
+
+### Rupa Zaman AI di tahap 7
+
+- **Bangunan digital mengikuti gaya bangsa.** Pusat Data, Pusat Siber, Pabrik Robot, dan Lembaga Keselamatan punya pintu masuk atau atap yang dibentuk kit budayanya. Bentuk dasarnya sama di semua bangsa, supaya tetap dikenali sekali lihat.
+- **Piringan Pusat Siber** tadinya terlihat seperti bola putih dari kamera biasa. Sekarang cekung, abu-abu, dan bertiang.
+- **Anggaran.** Model terberat 898 dari 900 segitiga. Paket kit terbesar 374 KB dan paket bangsa terbesar 165 KB, di bawah batas 1 MB.
+- **Yang dilihat di browser,** normal dan `?gl`: keempat bangunan untuk delapan bangsa, rombongan AI Liar, Tim Siber, pusat data yang lumpuh, dan layar akhir tanpa pemenang.
+- **Kesalahan yang ditemukan:** simpanan dari laga yang sudah berakhir dibuka tanpa layar hasil. Sekarang layarnya muncul (`TEK-17`, `web/test/match.test.mjs`).
 
 ### Perbaikan sejarah di tahap 1
 

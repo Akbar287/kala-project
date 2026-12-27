@@ -66,10 +66,11 @@ export class Match implements Controls, Listener {
     this.panel = panel;
     this.hud.show(panel);
     const lost = panel.players[panel.player]?.defeated === true;
-    if (!this.ended && (panel.ending !== null || lost)) {
+    // Panel pertama bisa datang sebelum layar akhirnya siap, misalnya dari simpanan laga yang sudah selesai.
+    if (this.onEnd && !this.ended && (panel.ending !== null || lost)) {
       this.ended = true;
       this.cancel();
-      this.onEnd?.(panel.won);
+      this.onEnd(panel.won);
     }
   }
 
