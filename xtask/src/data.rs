@@ -18,6 +18,7 @@ pub fn run() -> Result {
 /// Memeriksa semuanya dan menghitung isinya. Kesalahan ditampilkan sekaligus, bukan satu per satu.
 pub fn check() -> Result<String> {
     let data = assets::game_data()?;
+    assets::online_rules(&data)?;
     let art = assets::art_pack()?;
     // Bangunan punya satu ikon per gaya, dan nama barunya memakai ikon yang sama (`ZMN-3`).
     let drawn = |key: &str| {

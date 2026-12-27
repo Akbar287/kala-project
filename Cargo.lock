@@ -331,6 +331,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kala_net"
+version = "0.1.0"
+dependencies = [
+ "kala_data",
+ "postcard",
+ "ron",
+ "serde",
+ "thiserror",
+ "ts-rs",
+]
+
+[[package]]
 name = "kala_render"
 version = "0.1.0"
 dependencies = [
@@ -1209,6 +1221,7 @@ dependencies = [
  "kala_artgen",
  "kala_bot",
  "kala_data",
+ "kala_net",
  "kala_sim",
  "ron",
 ]

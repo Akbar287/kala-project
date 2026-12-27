@@ -4,9 +4,23 @@ use crate::shell::{self, Result};
 use crate::{assets, data, wasm};
 
 /// `xtask` ikut diuji, jadi aturan pemeriksanya juga terjaga.
-const NATIVE: [&str; 12] =
-    ["-p", "kala_data", "-p", "kala_sim", "-p", "kala_bot", "-p", "kala_render", "-p", "kala_artgen", "-p", "xtask"];
-const FEATURES: [&str; 2] = ["--features", "kala_data/tooling"];
+const NATIVE: [&str; 14] = [
+    "-p",
+    "kala_data",
+    "-p",
+    "kala_sim",
+    "-p",
+    "kala_bot",
+    "-p",
+    "kala_net",
+    "-p",
+    "kala_render",
+    "-p",
+    "kala_artgen",
+    "-p",
+    "xtask",
+];
+const FEATURES: [&str; 2] = ["--features", "kala_data/tooling,kala_net/tooling"];
 const STRICT: [&str; 3] = ["--", "-D", "warnings"];
 
 pub fn run() -> Result {

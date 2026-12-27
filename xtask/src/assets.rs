@@ -5,6 +5,7 @@ use kala_data::{ArtPack, GameData, Image, NationDef, Replay, Sources};
 
 const GENERATED: &str = "web/src/generated";
 const MESSAGES: &str = "web/src/generated/messages.ts";
+const LOBBY: &str = "web/src/generated/lobby.ts";
 
 pub fn game_data() -> Result<GameData> {
     let sources = Sources::read(|file| shell::read(&format!("assets/data/{file}")))?;
@@ -120,7 +121,9 @@ pub fn golden_replays() -> Result<Vec<Replay>> {
 
 /// Tipe pesan TypeScript dan data biner yang dibaca `web/`.
 pub fn write_generated() -> Result {
-    shell::write(MESSAGES, kala_data::typescript().as_bytes())?;
+    for (file, content) in generated_types() {
+        shell::write(file, content.as_bytes())?;
+    }
     write_generated_binaries()
 }
 
@@ -143,11 +146,27 @@ pub fn write_generated_binaries() -> Result {
     Ok(())
 }
 
+fn generated_types() -> [(&'static str, String); 2] {
+    [(MESSAGES, kala_data::typescript()), (LOBBY, kala_net::typescript())]
+}
+
 /// Tipe pesan disimpan di Git, jadi perubahan di Rust harus ikut terbawa.
 pub fn check_generated() -> Result {
-    if shell::read(MESSAGES)? == kala_data::typescript() {
-        Ok(())
+    for (file, content) in generated_types() {
+        if shell::read(file)? != content {
+            return Err(format!("{file} tertinggal dari Rust. Jalankan `cargo xtask types`.").into());
+        }
+    }
+    Ok(())
+}
+
+/// Aturan laga bersama (§12.7). Dibaca server, bukan simulasi.
+pub fn online_rules(data: &GameData) -> Result<kala_net::Rules> {
+    let file = "assets/data/online.ron";
+    let rules: kala_net::Rules = ron::from_str(&shell::read(file)?).map_err(|error| format!("{file}: {error}"))?;
+    if data.bots.iter().any(|level| level.id == rules.stand_in) {
+        Ok(rules)
     } else {
-        Err(format!("{MESSAGES} tertinggal dari Rust. Jalankan `cargo xtask dev` atau `cargo xtask build`.").into())
+        Err(format!("{file}: tingkat bot {} tidak ada di bots.ron", rules.stand_in).into())
     }
 }

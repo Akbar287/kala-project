@@ -1,0 +1,30 @@
+// Aturan laga bersama (§12.7). Dibaca server, bukan simulasi.
+(
+    delay: (2, 6), // NET-1, tick
+    orders_per_second: 30, // NET-2
+    // Angka di bawah ini [awal].
+    wait_seconds: 60, // pemain yang putus ditunggu selama ini
+    wait_budget_seconds: 180, // jatah menunggu satu orang sepanjang laga
+    stand_in: "normal", // tingkat bot di bots.ron yang menjaga kotanya
+    pauses: 3, // jeda tiap pemain
+    lag_ticks: 30, // yang lain menunggu kalau ada yang tertinggal lebih dari ini
+    silent_seconds: 8, // tanpa kabar selama ini berarti putus
+    copy_seconds: 20, // batas waktu salinan keadaan dari satu pemain
+    fresh_ticks: 600, // laga semuda ini cukup diulang dari awal, tanpa salinan
+    resyncs: 3, // keadaan yang berbeda lebih dari ini berarti perangkatnya bermasalah
+    lobby_grace_seconds: 20, // kursi di lobi disimpan selama ini setelah halamannya ditutup
+    empty_minutes: 10, // ruang kosong dihapus setelah ini
+    teams: 4,
+    name: (2, 16), // panjang nama, huruf
+    // Nama yang memuat ini di mana pun, atau sebagai satu kata utuh, diganti (TEK-21). Kata pendek dan kata
+    // yang menjadi bagian nama orang (Nazim, Yoshitaka, Pornchai) hanya dicocokkan utuh.
+    blocked_anywhere: [
+        "anjing", "bajingan", "bangsat", "bencong", "jancok", "jancuk", "jembut", "kampang", "kampret", "keparat", "kontol",
+        "lonte", "memek", "ngentot", "ngewe", "pantek", "pelacur", "pukimak",
+        "bitch", "cunt", "faggot", "fuck", "hitler", "nigga", "nigger", "penis", "pussy", "vagina", "whore",
+    ],
+    blocked_words: [
+        "asu", "babi", "bugil", "coli", "itil", "kimak", "pecun", "peler", "perek", "sange", "silit", "tai", "titit",
+        "anal", "ass", "cock", "nazi", "nude", "porn", "porno", "rape", "retard", "sex", "shit", "slut", "tits",
+    ],
+)

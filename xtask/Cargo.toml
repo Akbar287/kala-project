@@ -9,6 +9,7 @@ publish.workspace = true
 kala_data = { workspace = true, features = ["tooling"] }
 kala_artgen.workspace = true
 kala_bot.workspace = true
+kala_net = { workspace = true, features = ["tooling"] }
 kala_sim.workspace = true
 ron.workspace = true
 
