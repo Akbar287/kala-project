@@ -7,7 +7,7 @@
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
 | **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
-| **M5 Bot dan latihan** | Sedang dikerjakan di cabang `m5/bot-latihan` |
+| **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Menunggu penilaian pemilik |
 
 ## M5 Bot dan latihan
 
@@ -24,7 +24,58 @@ Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
 | 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Selesai |
 | 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Selesai |
 | 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Selesai. Lima dari delapan bangsa di 45–55% |
-| 10 | Laga ukur, replay baru, tinjauan terpisah, dan catatan ini | Belum |
+| 10 | Laga ukur, replay baru, tinjauan terpisah, dan catatan ini (`UJI-2`, `4`, `6`) | Selesai |
+
+### Hasil ukur akhir
+
+**Kriteria §16 "tiap tingkat menang minimal 70% melawan tingkat di bawahnya" lolos.** Diukur 27 Desember 2026, 240 laga tiap pasangan, tempat ditukar, di peta yang tidak pernah dipakai menyetel.
+
+| Pasangan | Menang tingkat atas | Benua | Kepulauan | Stepa |
+|---|---|---|---|---|
+| Mudah lawan Santai | 100% | 100% | 100% | 100% |
+| Sedang lawan Mudah | 83,8% ± 4,7 | 88% | 81% | 83% |
+| Sulit lawan Sedang | 84,2% ± 4,6 | 93% | 76% | 84% |
+| Sangat Sulit lawan Sulit | 99,6% | 99% | 100% | 100% |
+
+**Kriteria "pemain baru menyelesaikan latihan tanpa bantuan" dilewati atas keputusan pemilik,** bukan lolos. Yang ada hanya bukti dari skrip.
+
+| Pemeriksaan | Hasil | Batas |
+|---|---|---|
+| Satu tick, 1.600 unit, native | Rata-rata 0,34 sampai 0,44 ms | 4 ms |
+| Satu tick, 1.600 unit, Wasm | Rata-rata 0,48 sampai 1,87 ms, terburuk 13,7 ms | Tidak ada batas untuk laptop |
+| Tujuh bot Sangat Sulit | Rata-rata 0,036 ms per tick, terburuk 0,20 ms | 1 ms |
+| Wasm klien, worker, dan HUD | 878 KB, 490 KB, dan 137 KB | 1.536, 512, dan 200 KB |
+| Aset inti | 1.111 KB | 5 MB |
+| `cargo xtask det` | 15 replay emas, native sama dengan Wasm. Yang baru `m5_mixed_levels` dan `m5_combat_lesson` | Harus sama |
+| `cargo xtask duel` | Selisih terbesar 10 poin, tidak berubah | 10 poin |
+| `cargo xtask tempo` | Selisih terbesar 7,7%, di zaman 5, tidak berubah | 15% |
+| `cargo xtask check` | 542 test Rust dan 25 test web | Semua lolos |
+
+**Wasm worker tinggal 22 KB dari targetnya.** M6 menambah kode jaringan, jadi ukurannya perlu diawasi sejak awal.
+
+**Replay yang direkam ulang:** `m3_idn_mng`, `m3_eight_nations`, `m4_ai_age`, dan `m5_mixed_levels`, karena memuat bangsa yang angkanya disetel. Sebelas replay lain tidak berubah sejak M4 atau sejak dibuat di M5.
+
+**Ditambahkan ke `bots.ron` di luar daftar rencana:** `army_limit` (batas pasukan, hanya dipakai Santai) dan `landmark_workers` (pekerja minimal sebelum menabung untuk landmark). Nilai untuk bot Mudah sama dengan perilaku lamanya.
+
+### Tinjauan terpisah
+
+Dua peninjau membaca perubahan M5 tanpa mengikuti pembuatannya, sebelum Santai dan bangsa disetel di tahap 9. Temuan yang terbukti sudah diperbaiki (`f6c20f1`). Yang paling terasa bagi pemain:
+
+| Temuan | Akibat sebelum diperbaiki |
+|---|---|
+| Kepercayaan publik turun di pelajaran Zaman AI | Proyek terakhir bisa gagal dimulai, dan pelajarannya buntu |
+| Pasar dibangun terlalu dekat dengan semua kota | Rute dagang tidak bisa dibuka, tanpa penjelasan |
+| Simpanan pelajaran | Menimpa laga yang disimpan pemain |
+| Teks 125% sampai 150% | Tombol perintah keluar dari layar |
+| Mode membangun di layar sentuh | Tetap menyala saat pindah halaman, jadi ketukan berikutnya mendirikan bangunan |
+| Gaya bangsa di bot Sulit | Mendirikan menara dan kandang terlalu dini |
+
+Tiga dugaan peninjau tidak terbukti saat diuji, jadi kodenya tidak diubah: pondasi di pulau terpisah, kehilangan semua pekerja, dan bot Sulit yang menunggu tanpa akhir.
+
+### Yang belum diuji di M5
+
+- Orang sungguhan: apakah pelajarannya jelas, dan apakah tiap tingkat terasa pas.
+- Ponsel, Safari, Firefox, dan Edge.
 
 ### Titik awal tangga, tahap 2
 
@@ -116,6 +167,17 @@ Ketelitiannya ±4,8 poin untuk kolom ukuran akhir, dan sekitar ±8 poin untuk an
 **Yang dicoba dan tidak berpengaruh:** kecepatan jalan Italia, kekuatan Legiun dan Samurai, bonus ladang tepi sungai Mesir sampai 40%, potongan harga landmark Mesir, Nilometer, Perpustakaan Aleksandria, HP Indonesia di pulau sendiri, dan harga unit Jepang. Bonus panen hampir tidak berarti bagi bot, kemungkinan karena pemasukannya sudah menyentuh batas niaga.
 
 **168 laga terlalu sedikit untuk menyetel.** Angka yang hampir sama memberi Indonesia 57% di satu ukuran dan 67% di ukuran berikutnya. Percobaan sebaiknya memakai minimal 336 laga per bangsa, dan keputusan akhirnya diambil di peta baru.
+
+### Proyek Superinteligensi dengan bot Sulit, tahap 9
+
+Zaman 8 sampai 10, delapan bangsa, di tiga jenis peta.
+
+| Laga | Banyak | Penaklukan | Wilayah | Kejayaan | Proyek | Proyek menang, bot Mudah di M4 |
+|---|---|---|---|---|---|---|
+| 4 pemain | 60 | 51 | 1 | 0 | 8 (13%) | 73% |
+| 8 pemain | 36 | 7 | 0 | 10 | 19 (53%) | 95% |
+
+Dugaan di M4 cocok dengan hasil ini: proyek terlalu sering menang karena bot Mudah tidak sanggup menghentikannya. Bot Sulit menggagalkan 31 dari 60 proyek di laga delapan pemain. Hasilnya di bawah batas 80% yang disepakati, jadi angka `ZAI-8` tidak diubah.
 
 ### Latihan, tahap 7 dan 8
 
