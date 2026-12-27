@@ -1,0 +1,21 @@
+# SITE_ADDRESS berisi nama domain: Caddy mengurus sertifikat HTTPS sendiri.
+# Kosong: HTTP biasa di port 80, untuk dipasang di belakang proxy yang sudah punya HTTPS.
+{$SITE_ADDRESS::80} {
+	root * /srv
+
+	# Nama berkas di assets/ memuat hash isinya, jadi boleh disimpan browser selamanya.
+	@hashed {
+		path /assets/*
+		file
+	}
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	# Halamannya selalu ditanyakan ulang, supaya versi baru langsung terpakai.
+	@page path / /index.html
+	header @page Cache-Control "no-cache"
+
+	header X-Content-Type-Options nosniff
+	file_server {
+		precompressed br gzip
+	}
+}

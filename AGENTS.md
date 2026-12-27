@@ -55,6 +55,7 @@ assets/art/      resep seni
 assets/i18n/     teks per bahasa
 tests/replays/   replay emas
 docs/            progress.md dan catatan keputusan
+deploy/          image dan compose untuk server, dibuat CI di tiap push
 ```
 
 ## Aturan yang tidak boleh dilanggar

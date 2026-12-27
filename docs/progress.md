@@ -9,6 +9,26 @@
 | **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
 | **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Menunggu penilaian pemilik |
 
+## Image untuk VPS
+
+Keputusan pemilik, 27 Desember 2026: tiap `git push` diperiksa GitHub Actions, dan hasilnya image di GHCR. Dikerjakan sebelum M6, di cabang `ci/image-ghcr`.
+
+- `.github/workflows/ci.yml` berjalan di tiap push. `check`, `det`, dan `bench` bersamaan, lalu job `image` membuat dan mengirim image kalau ketiganya lolos.
+- Nama image `ghcr.io/<pemilik>/<repo>`. Cabang utama mendapat `latest`, cabang dan tag lain memakai namanya sendiri, dan semuanya punya `sha-<commit>` untuk kembali ke versi lama.
+- `deploy/Dockerfile` hanya memuat `dist/` dan Caddy, untuk `linux/amd64` dan `linux/arm64`. Berkas `.br` dan `.gz` dibuat saat image dibangun (`TEK-20`). Tidak perlu header COOP/COEP (`KEP-6`).
+- `deploy/compose.yml` untuk VPS. Dengan `SITE_ADDRESS` berisi domain, Caddy mengurus HTTPS sendiri. Tanpa HTTPS, browser menutup WebGPU dan permainan memakai WebGL2.
+
+| Bukti, 27 Desember 2026 | Hasil |
+|---|---|
+| Langkah CI di kontainer Linux arm64 dengan salinan repo yang segar | `setup`, `check` (542 test Rust, 25 test web), `det` (15 replay), `bench`, dan `build` lolos |
+| `bench` di Linux | Tick rata-rata paling berat 0,88 ms native dan 3,4 ms Wasm, target 4 ms |
+| Image dibuka di Chrome | Menu dan laga berjalan tanpa galat, normal dan `?gl` |
+| Server di image | Berkas dikirim dengan Brotli dan isinya sama, `assets/` disimpan browser setahun, `index.html` selalu ditanyakan ulang, HTTPS dan HTTP/2 jalan dengan sertifikat lokal |
+| Image dua arsitektur | Terbuat, yang dijalankan hanya arm64 |
+| `actionlint` | Tanpa temuan |
+
+**Belum diuji:** workflow di GitHub sendiri, pengiriman ke GHCR, sertifikat untuk domain sungguhan, dan image amd64 yang dijalankan. Semuanya butuh repo di GitHub dan VPS.
+
 ## M5 Bot dan latihan
 
 Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
@@ -1034,7 +1054,7 @@ Spesifikasi tidak menjawab hal-hal ini, jadi masih boleh diubah.
 | Laju gambar di satu laptop | Sebagian | Safari 59 fps, Firefox 59,7 fps. Chrome perlu diukur ulang saat laptop diisi daya |
 | Laju gambar di satu ponsel Android | Belum diukur | |
 | Laju gambar di satu iPhone | Belum diukur | |
-| CI | Ditulis, belum pernah dijalankan | Repo belum ada di GitHub |
+| CI | Langkahnya lolos di kontainer Linux, belum pernah dijalankan di GitHub | Repo belum ada di GitHub |
 
 Diperiksa di browser, belum punya test otomatis: `KEP-6`, `TEK-12`, `TEK-13` (selisih warna WebGPU dan WebGL2 0,00 dari 255 di adegan yang sama), dan `TEK-16` (GPU dimatikan lalu pulih di Chrome, Safari, dan Firefox, kedua jalur).
 

@@ -1,12 +1,17 @@
 name: CI
 
+# Tiap push ke cabang atau tag mana pun diperiksa, lalu menjadi image di GHCR. PR dari cabang repo ini
+# sudah diperiksa lewat push-nya, jadi hanya PR dari fork yang diperiksa di sini.
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
@@ -14,26 +19,80 @@ env:
 jobs:
   # Tiap pemeriksaan berdiri sendiri, jadi berjalan bersamaan di mesin terpisah.
   xtask:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     strategy:
       fail-fast: false
       matrix:
         command: [check, det, bench]
     name: ${{ matrix.command }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             target
             .tools
           key: ${{ matrix.command }}-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
       - run: cargo xtask setup
       - run: cargo xtask ${{ matrix.command }}
+
+  # Image hanya dibuat dari kode yang lolos semua pemeriksaan di atas.
+  image:
+    name: image
+    needs: xtask
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+            .tools
+          key: image-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: cargo xtask setup
+      - run: cargo xtask build
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # `latest` dari cabang utama. Cabang lain dan tag memakai namanya sendiri, dan semuanya punya sha-xxxxxxx.
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=ref,event=tag
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
