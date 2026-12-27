@@ -11,23 +11,25 @@
 
 ## Image untuk VPS
 
-Keputusan pemilik, 27 Desember 2026: tiap `git push` diperiksa GitHub Actions, dan hasilnya image di GHCR. Dikerjakan sebelum M6, di cabang `ci/image-ghcr`.
+Keputusan pemilik, 27 Desember 2026: tiap `git push` diperiksa GitHub Actions, dan hasilnya image di GHCR. Dikerjakan sebelum M6. Repo-nya sudah di GitHub, dan cabang utamanya `main`.
 
 - `.github/workflows/ci.yml` berjalan di tiap push. `check`, `det`, dan `bench` bersamaan, lalu job `image` membuat dan mengirim image kalau ketiganya lolos.
 - Nama image `ghcr.io/<pemilik>/<repo>`. Cabang utama mendapat `latest`, cabang dan tag lain memakai namanya sendiri, dan semuanya punya `sha-<commit>` untuk kembali ke versi lama.
 - `deploy/Dockerfile` hanya memuat `dist/` dan Caddy, untuk `linux/amd64` dan `linux/arm64`. Berkas `.br` dan `.gz` dibuat saat image dibangun (`TEK-20`). Tidak perlu header COOP/COEP (`KEP-6`).
-- `deploy/compose.yml` untuk VPS. Dengan `SITE_ADDRESS` berisi domain, Caddy mengurus HTTPS sendiri. Tanpa HTTPS, browser menutup WebGPU dan permainan memakai WebGL2.
+- `deploy/compose.yml` untuk VPS pemilik: kontainer `kala` di jaringan `proxy-net`, tanpa port terbuka. Nginx Proxy Manager meneruskan ke `http://kala:80`, dan HTTPS diurus di depannya. Tanpa HTTPS, browser menutup WebGPU dan permainan memakai WebGL2.
+- Di Nginx Proxy Manager, `Cache Assets` harus mati. Pilihan itu mengganti `Cache-Control`, membuang `Vary`, dan menyimpan versi Brotli untuk semua peminta.
 
 | Bukti, 27 Desember 2026 | Hasil |
 |---|---|
 | Langkah CI di kontainer Linux arm64 dengan salinan repo yang segar | `setup`, `check` (542 test Rust, 25 test web), `det` (15 replay), `bench`, dan `build` lolos |
 | `bench` di Linux | Tick rata-rata paling berat 0,88 ms native dan 3,4 ms Wasm, target 4 ms |
 | Image dibuka di Chrome | Menu dan laga berjalan tanpa galat, normal dan `?gl` |
-| Server di image | Berkas dikirim dengan Brotli dan isinya sama, `assets/` disimpan browser setahun, `index.html` selalu ditanyakan ulang, HTTPS dan HTTP/2 jalan dengan sertifikat lokal |
-| Image dua arsitektur | Terbuat, yang dijalankan hanya arm64 |
+| Server di image | Berkas dikirim dengan Brotli dan isinya sama, `assets/` disimpan browser setahun, dan `index.html` selalu ditanyakan ulang |
+| Workflow di GitHub | Lolos di percobaan pertama, 10 menit 26 detik untuk commit `77fdaa3`. Image `latest`, `main`, dan `sha-77fdaa3` terbit untuk amd64 dan arm64 |
+| Image amd64 dari GHCR di belakang Nginx Proxy Manager 2.17.1 | Laga berjalan di Chrome tanpa galat, normal dan `?gl`, dan tetap tersambung setelah kontainernya diganti. Amd64 dijalankan lewat emulasi |
 | `actionlint` | Tanpa temuan |
 
-**Belum diuji:** workflow di GitHub sendiri, pengiriman ke GHCR, sertifikat untuk domain sungguhan, dan image amd64 yang dijalankan. Semuanya butuh repo di GitHub dan VPS.
+**Belum diuji:** VPS dan domain sungguhan, termasuk Cloudflare di depannya.
 
 ## M5 Bot dan latihan
 
@@ -1054,7 +1056,7 @@ Spesifikasi tidak menjawab hal-hal ini, jadi masih boleh diubah.
 | Laju gambar di satu laptop | Sebagian | Safari 59 fps, Firefox 59,7 fps. Chrome perlu diukur ulang saat laptop diisi daya |
 | Laju gambar di satu ponsel Android | Belum diukur | |
 | Laju gambar di satu iPhone | Belum diukur | |
-| CI | Langkahnya lolos di kontainer Linux, belum pernah dijalankan di GitHub | Repo belum ada di GitHub |
+| CI | Lolos | GitHub Actions, 27 Desember 2026, commit `77fdaa3` |
 
 Diperiksa di browser, belum punya test otomatis: `KEP-6`, `TEK-12`, `TEK-13` (selisih warna WebGPU dan WebGL2 0,00 dari 255 di adegan yang sama), dan `TEK-16` (GPU dimatikan lalu pulih di Chrome, Safari, dan Firefox, kedua jalur).
 

@@ -1,23 +1,17 @@
-# Menjalankan Kala di VPS. Taruh di folder sendiri bersama berkas .env berisi:
-#   KALA_IMAGE=ghcr.io/PEMILIK/REPO:latest
-#   SITE_ADDRESS=kala.contoh.com
+# Menjalankan Kala di VPS, di belakang Nginx Proxy Manager. Taruh di folder sendiri bersama berkas .env berisi:
+#   KALA_IMAGE=ghcr.io/pemilik/repo:latest
 # lalu jalankan `docker compose pull && docker compose up -d`. Perintah yang sama dipakai untuk memperbarui.
 #
-# WebGPU hanya terbuka lewat HTTPS. Kalau VPS sudah punya proxy sendiri, hapus SITE_ADDRESS, ganti ports
-# menjadi "127.0.0.1:8080:80", dan arahkan proxy itu ke sana.
+# Tidak ada port yang dibuka ke luar. Proxy mencapainya lewat jaringan proxy-net di http://kala:80.
+# HTTPS diurus di depan, dan wajib ada: tanpa HTTPS browser menutup WebGPU.
 services:
   kala:
     image: ${KALA_IMAGE:?isi KALA_IMAGE di .env}
+    container_name: kala
     restart: unless-stopped
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      # Sertifikat. Tanpa ini Caddy memintanya lagi tiap kali image diperbarui.
-      - caddy_data:/data
+    networks:
+      - proxy-net
 
-volumes:
-  caddy_data:
+networks:
+  proxy-net:
+    external: true

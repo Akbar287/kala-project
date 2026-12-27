@@ -1,6 +1,5 @@
-# SITE_ADDRESS berisi nama domain: Caddy mengurus sertifikat HTTPS sendiri.
-# Kosong: HTTP biasa di port 80, untuk dipasang di belakang proxy yang sudah punya HTTPS.
-{$SITE_ADDRESS::80} {
+# HTTP biasa: HTTPS diurus proxy di depannya.
+:80 {
 	root * /srv
 
 	# Nama berkas di assets/ memuat hash isinya, jadi boleh disimpan browser selamanya.
