@@ -56,7 +56,7 @@ const together = () => {
   const line = {};
   const client = new Proxy({ ground: () => [2048, 3072] }, { get: (own, key) => own[key] ?? box });
   const session = {
-    shared: { names: ['Ana', 'Budi'] }, client, size: 64, listen() {}, select() {}, pause: (paused) => sent.push(paused),
+    shared: { names: ['Ana', 'Budi', 'Cita'], teams: [1, 2, 1] }, client, size: 64, listen() {}, select() {}, pause: (paused) => sent.push(paused),
     signal: (...message) => sent.push(message),
     watch: (status, event) => Object.assign(line, { status, event }),
   };
@@ -91,6 +91,41 @@ test('net_5 sambungan yang ditutup setelah laganya selesai bukan masalah', () =>
   match.receivePanel(panel('ending-conquest'));
   hear({ type: 'gone', why: 'no-room' });
   assert.deepEqual(reasons, ['elsewhere']);
+});
+
+test('peta_5 yang kotanya jatuh lebih dulu tetap melihat hasil timnya', () => {
+  const { match, hear } = together();
+  const shown = [];
+  match.onGone = (why) => shown.push(why);
+  match.onEnd = (won, fallen) => shown.push([won, fallen]);
+  const line = (defeated) => ({ defeated, deals: [] });
+  const at = (ending, won, mate) => ({ ...panel(ending), won, players: [line(true), line(false), line(mate)] });
+  match.receivePanel(at(null, false, false));
+  match.receivePanel(at(null, false, false));
+  assert.deepEqual(shown, [[false, true]], 'timnya masih bermain');
+  hear({ type: 'gone', why: 'no-room' });
+  match.receivePanel(at('ending-conquest', true, false));
+  match.receivePanel(at('ending-conquest', true, false));
+  assert.deepEqual(shown, [[false, true], 'no-room', [true, false]]);
+});
+
+test('peta_5 yang kalah lebih dulu melihat hasilnya lagi setelah laga bersamanya selesai', () => {
+  const { match } = together();
+  const shown = [];
+  match.onEnd = (won, fallen) => shown.push([won, fallen]);
+  const line = (defeated) => ({ defeated, deals: [] });
+  const at = (ending) => ({ ...panel(ending), players: [line(true), line(false), line(true)] });
+  for (const ending of [null, null, 'ending-conquest', 'ending-conquest']) match.receivePanel(at(ending));
+  assert.deepEqual(shown, [[false, false], [false, false]]);
+});
+
+test('peta_5 yang kalah dari bot melihat layar akhirnya sekali saja', () => {
+  const match = resumed(panel(null));
+  let shown = 0;
+  match.onEnd = () => { shown += 1; };
+  const line = (defeated) => ({ defeated, deals: [] });
+  for (const ending of [null, 'ending-conquest']) match.receivePanel({ ...panel(ending), players: [line(true), line(false), line(false)] });
+  assert.equal(shown, 1);
 });
 
 test('ui_8 pesan yang menunjuk tempat dikirim setelah tempatnya diklik', () => {
@@ -130,6 +165,28 @@ test('ui_8 laga sendirian tidak punya teman bicara', () => {
 test('tek_18 rekaman tidak memberi tombol perintah', () => {
   const session = { listen() {}, watch() {}, client: box, replay: { player: 0 } };
   const match = new module.Match(session, box, box);
-  match.receivePanel({ ...panel('ending-score'), buttons: [{ key: 'action-attack' }], idle_workers: [7] });
-  assert.deepEqual([match.panel.buttons, match.panel.idle_workers], [[], []]);
+  const rival = { defeated: false, deals: [{ key: 'action-tribute' }] };
+  const console = { trust: [50, 0], programs: [{ key: 'program-shield' }], controls: [{ key: 'control-free' }] };
+  const selection = { queue: [{ key: 'unit-worker', cancel: '{}' }] };
+  const shown = { buttons: [{ key: 'action-attack' }], idle_workers: [7], players: [rival], console, selection };
+  match.receivePanel({ ...panel('ending-score'), ...shown });
+  assert.deepEqual([match.panel.buttons, match.panel.idle_workers, match.panel.players[0].deals], [[], [], []]);
+  assert.deepEqual(match.panel.console, { trust: [50, 0], programs: [], controls: [] }, 'angkanya tetap terlihat');
+  assert.deepEqual(match.panel.selection.queue, [{ key: 'unit-worker', cancel: null }]);
+});
+
+test('tek_18 ketukan dan klik kanan saat menonton tidak pernah menjadi perintah', () => {
+  const picked = [];
+  const client = new Proxy(
+    { army: () => [7], pick: () => 9, is_own: (id) => id === 7, ground: () => [1024, 1024], mark: () => assert.fail('tanda perintah') },
+    { get: (own, key) => own[key] ?? box },
+  );
+  const point = () => assert.fail('perintah');
+  const session = { listen() {}, watch() {}, client, point, select: (ids) => picked.push(ids), replay: { player: 0 } };
+  const match = new module.Match(session, box, box);
+  match.selectArmy();
+  match.order({ x: 1, y: 1 }, false);
+  match.orderAt(3, 3);
+  match.tap({ x: 1, y: 1 }, false);
+  assert.deepEqual(picked, [[7], [9]], 'mengetuk unit lawan memilihnya');
 });

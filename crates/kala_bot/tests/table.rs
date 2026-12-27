@@ -131,7 +131,7 @@ fn net_5_a_stand_in_keeps_the_seat_warm() {
     assert!(table.world.player(1).workers() > before, "botnya tidak bekerja");
 
     // Disalin ke perangkat lain di tengah jalan, seperti pemain yang kembali.
-    let mut copy = Table::read(&data, 5, &table.write(5, 1)).unwrap();
+    let mut copy = Table::read(&data, 5, 9, &table.write(5, 9, 1)).unwrap();
     let mut same = People(people.0.clone());
     play(&mut table, &mut people, MINUTE);
     play(&mut copy, &mut same, MINUTE);

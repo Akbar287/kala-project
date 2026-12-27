@@ -124,9 +124,9 @@ impl Page {
         }
         if let (Some(table), Some((me, setup, _))) = (&mut self.table, &self.seat) {
             let until = Instant::now() + Duration::from_millis(40);
-            loop {
+            while Instant::now() < until {
                 let (before, was_over) = (table.world.tick(), table.world.is_over());
-                if !self.link.advance(now, &mut Chair { table, data, setup, me: *me }) || Instant::now() > until {
+                if !self.link.advance(now, &mut Chair { table, data, setup, me: *me }) {
                     break;
                 }
                 let tick = table.world.tick();
@@ -186,7 +186,7 @@ impl Page {
         let Some(table) = &self.table else { return };
         let file = task.plan.reports.join(format!("beda-{}-{tick}.kala", task.name.replace([' ', '(', ')'], "")));
         let _ = std::fs::create_dir_all(&task.plan.reports);
-        let _ = std::fs::write(file, table.write(0, 0));
+        let _ = std::fs::write(file, table.write(0, 0, 0));
     }
 }
 

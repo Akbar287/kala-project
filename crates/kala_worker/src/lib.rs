@@ -96,14 +96,17 @@ impl Sim {
     }
 
     /// Melanjutkan simpanan (`TEK-17`). Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
-    pub fn resume(data: &[u8], packs: Vec<Uint8Array>, file: &[u8]) -> Result<Sim, JsError> {
+    pub fn resume(build: &str, data: &[u8], packs: Vec<Uint8Array>, file: &[u8]) -> Result<Sim, JsError> {
         let content = fingerprint(data);
-        let table = Table::read(&open(data, &packs)?, content, file).map_err(|error| JsError::new(error.key()))?;
+        let build = u64::from_str_radix(build, 16)?;
+        let table = Table::read(&open(data, &packs)?, content, build, file);
+        let table = table.map_err(|error| JsError::new(error.key()))?;
         Ok(Self::wrap(table, SOLO, Some(SOLO), content))
     }
 
-    pub fn save(&self) -> Vec<u8> {
-        self.table.write(self.content, self.me)
+    /// `build` adalah sidik versi permainan ini.
+    pub fn save(&self, build: &str) -> Result<Vec<u8>, JsError> {
+        Ok(self.table.write(self.content, u64::from_str_radix(build, 16)?, self.me))
     }
 
     /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan. Pelajaran tidak, supaya

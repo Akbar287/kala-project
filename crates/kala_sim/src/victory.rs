@@ -23,8 +23,12 @@ impl World {
             match captor {
                 Hold::Contested => {}
                 Hold::By(player) => {
-                    if self.buildings.captor[row] != player {
-                        (self.buildings.captor[row], self.buildings.capture[row]) = (player, 0);
+                    let before = self.buildings.captor[row];
+                    if before != player {
+                        // Sekutunya meneruskan pengepungan yang sudah berjalan.
+                        let carries_on = before != NOBODY && self.pact(before, player) == Pact::Alliance;
+                        self.buildings.captor[row] = player;
+                        self.buildings.capture[row] = if carries_on { self.buildings.capture[row] } else { 0 };
                     }
                     self.buildings.capture[row] += 1;
                     let needed = self.capture_ticks(row);
@@ -45,13 +49,14 @@ impl World {
         times(self.tables.data.rules.capture_seconds * TICKS_PER_SECOND as i32, (100 + longer).max(10))
     }
 
-    /// Siapa yang menguasai sekitar kota ini. Hanya infanteri yang bisa merebut, dan pemilik kota yang
-    /// masih punya pasukan darat di sana menahannya. Kapal, pesawat, dan penumpangnya tidak menahan kota.
+    /// Siapa yang menguasai sekitar kota ini. Hanya infanteri yang bisa merebut, dan pemilik kota atau
+    /// sekutunya yang masih punya pasukan darat di sana menahannya. Kapal, pesawat, dan penumpangnya tidak
+    /// menahan kota. Para sekutu merebut bersama, dan kotanya untuk yang lebih dulu mengepung.
     fn captor_of(&self, row: usize) -> Option<Hold> {
         let shape = self.buildings.shape_of(row);
         let owner = self.buildings.owner[row];
         let radius = shape.half + self.tables.data.rules.capture_radius * TILE;
-        let (mut captor, mut contested) = (NOBODY, false);
+        let (mut besiegers, mut held) = (0_u16, false);
         self.grid.around(
             (shape.x, shape.y),
             radius,
@@ -62,23 +67,25 @@ impl World {
                 }
                 let kind = usize::from(self.units.kind[unit]);
                 let who = self.units.owner[unit];
-                if who == owner {
+                if self.pact(who, owner) == Pact::Alliance {
                     let armed = self.players[usize::from(who)].fighters[kind].attack[0] > 0;
-                    contested |= armed && self.tables.kinds[kind].travel == Travel::Land;
+                    held |= armed && self.tables.kinds[kind].travel == Travel::Land;
                 } else if (self.tables.kinds[kind].class == UnitClass::Inf || self.is_wild_ai(unit))
                     && self.is_foe(who, owner)
                 {
-                    contested |= captor != NOBODY && captor != who;
-                    captor = captor.min(who);
+                    besiegers |= 1 << who;
                 }
             },
             |_| false,
         );
-        match (captor, contested) {
-            (NOBODY, _) => None,
-            (_, true) => Some(Hold::Contested),
-            (player, false) => Some(Hold::By(player)),
+        if besiegers == 0 {
+            return None;
         }
+        let first = self.buildings.captor[row];
+        let there = first != NOBODY && besiegers >> first & 1 == 1;
+        let captor = if there { first } else { besiegers.trailing_zeros() as u8 };
+        let rival = |who: u8| besiegers >> who & 1 == 1 && self.pact(captor, who) != Pact::Alliance;
+        Some(if held || (0..u16::BITS as u8).any(rival) { Hold::Contested } else { Hold::By(captor) })
     }
 
     fn capture(&mut self, row: usize, captor: u8) {

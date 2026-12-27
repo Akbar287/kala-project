@@ -84,12 +84,14 @@ impl World {
 
     /// Menetapkan tim dari lobi (§8.2).
     ///
-    /// Rekan satu tim bersekutu sejak awal. Susunan tanpa lawan dianggap laga bebas.
+    /// Rekan satu tim bersekutu sejak awal. Susunan tanpa lawan, atau tanpa seorang rekan pun, dianggap laga
+    /// bebas.
     pub fn form_teams(&mut self, teams: [u8; SEATS]) {
         let count = self.player_count();
         self.teams = std::array::from_fn(|seat| if seat < usize::from(count) { teams[seat] } else { 0 });
         let pairs = || (0..count).flat_map(|a| (a + 1..count).map(move |b| (a, b)));
-        if !self.has_teams() || pairs().all(|(a, b)| self.is_teammate(a, b)) {
+        let mates = pairs().filter(|(a, b)| self.is_teammate(*a, *b)).count();
+        if mates == 0 || mates == pairs().count() {
             self.teams = Scenario::FREE;
             return;
         }

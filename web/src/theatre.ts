@@ -1,5 +1,5 @@
 // Kendali tonton ulang (`TEK-18`): putar, lompat, kecepatan, dan sudut pandang.
-import { button, make, write } from './dom';
+import { button, make, redraw, write } from './dom';
 import type { FromWorker, RecordInfo } from './generated/messages';
 import { clock, text } from './i18n';
 import { playerName } from './players';
@@ -12,7 +12,7 @@ export class Theatre {
   readonly root = make('section', 'panel theatre');
   private readonly play = button('primary', () => this.actions.togglePause());
   private readonly slider = make('input');
-  private readonly time = make('output');
+  private readonly time = make('span', 'theatre-time');
   private readonly speeds = make('div', 'options');
   private readonly view = make('select');
   private readonly note = make('p', 'status');
@@ -51,6 +51,8 @@ export class Theatre {
 
   reset(info: RecordInfo | undefined): void {
     this.root.hidden = info === undefined;
+    // Sudut pandang dari rekaman sebelumnya tidak ikut terbawa.
+    this.view.replaceChildren();
     [this.info, this.last, this.paused, this.speed, this.dragging] = [info, undefined, false, 1, false];
     this.translate();
   }
@@ -70,7 +72,7 @@ export class Theatre {
       this.showTime(tick);
     }
     const key = seeking ? 'replay-seeking' : astray ? 'replay-astray' : tick >= ticks ? 'replay-over' : undefined;
-    write(this.note, key ? text(key) : '');
+    write(this.note, key ? text(key, { time: clock(tick / 10) }) : '');
     this.note.hidden = key === undefined;
   }
 
@@ -83,7 +85,7 @@ export class Theatre {
     this.slider.setAttribute('aria-label', text('replay-place'));
     this.view.setAttribute('aria-label', text('replay-view'));
     this.setPaused(this.paused);
-    this.speeds.replaceChildren(...SPEEDS.map((speed) => {
+    redraw(this.speeds, ...SPEEDS.map((speed) => {
       const element = button('option', () => {
         this.speed = speed;
         this.actions.setSpeed(speed);

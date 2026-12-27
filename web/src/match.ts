@@ -17,6 +17,16 @@ const isBuilding = (id: number): boolean => id % 2 ** SLOT_BITS >= FIRST_BUILDIN
 /** `signal` menunjuk tempat untuk pesan ke pemain lain (`UI-8`), jadi tidak sampai ke simulasi. */
 export type AimMode = PointMode | 'signal';
 
+/** Seberapa jauh laga ini sudah berakhir bagi pemainnya. Layar akhir dibuka lagi tiap kali nilainya naik. */
+const enum Stage {
+  Playing,
+  /** Kotanya jatuh, tetapi rekan satu timnya masih bermain. */
+  Fallen,
+  /** Kalah lebih dulu, sedangkan laga bersamanya masih berjalan. */
+  Beaten,
+  Over,
+}
+
 interface Mode {
   mode: AimMode;
   key: string;
@@ -27,11 +37,25 @@ interface Mode {
   used: boolean;
 }
 
+/** Panel untuk penonton rekaman: semua angkanya tetap ada, tetapi tidak ada yang bisa diperintah. */
+function onlyShown(panel: Panel): Panel {
+  const { players, selection, console: ai } = panel;
+  return {
+    ...panel,
+    buttons: [],
+    idle_workers: [],
+    players: players.map((player) => ({ ...player, deals: [] })),
+    selection: selection && { ...selection, queue: selection.queue.map((item) => ({ ...item, cancel: null })) },
+    console: ai && { ...ai, programs: [], controls: [] },
+  };
+}
+
 export class Match implements Controls, Listener {
   panel: Panel | undefined;
   paused = false;
   resigned = false;
-  onEnd: ((won: boolean) => void) | undefined;
+  /** `fallen`: kotanya jatuh, tetapi rekan satu timnya masih bermain. */
+  onEnd: ((won: boolean, fallen: boolean) => void) | undefined;
   /** Server menutup laga bersama ini, dengan alasannya. */
   onGone: ((why: string) => void) | undefined;
   onMenu: (() => void) | undefined;
@@ -47,7 +71,7 @@ export class Match implements Controls, Listener {
   private readonly asked = new Map<string, { queued: boolean; keep: boolean }>();
   private queueNext = false;
   private idleTurn = 0;
-  private ended = false;
+  private stage = Stage.Playing;
   private lastPlace: [number, number] | undefined;
   private readonly bandBox = document.createElement('div');
 
@@ -64,7 +88,8 @@ export class Match implements Controls, Listener {
     session.watch((status) => {
       const { paused, pauses } = status.state;
       this.pauses = pauses;
-      this.hud.setStatus(status);
+      // Yang sudah melihat akhirnya tidak menunggu siapa pun.
+      this.hud.setStatus(this.stage === Stage.Over ? undefined : status);
       if (this.paused === (paused !== null)) return;
       this.paused = paused !== null;
       this.hud.setPaused(this.paused);
@@ -82,7 +107,7 @@ export class Match implements Controls, Listener {
     }
     if (event.type === 'signal') this.listenTo(event);
     // Yang sudah melihat akhirnya tidak perlu tahu bahwa servernya sudah tutup.
-    if (event.type === 'gone' && !this.ended) this.onGone?.(event.why);
+    if (event.type === 'gone' && this.stage !== Stage.Over) this.onGone?.(event.why);
   }
 
   // --- Pesan antarpemain (`UI-8`)
@@ -134,17 +159,26 @@ export class Match implements Controls, Listener {
   /** Panel lengkap terakhir dari worker. */
   receivePanel(received: Panel): void {
     // Rekaman hanya ditonton, jadi tidak ada yang bisa diperintah.
-    const panel = this.session.replay ? { ...received, buttons: [], idle_workers: [] } : received;
+    const panel = this.session.replay ? onlyShown(received) : received;
     this.panel = panel;
     this.hud.show(panel);
     // Kalah lebih dulu dari yang lain, atau semua langkah pelajarannya selesai.
-    const over = panel.players[panel.player]?.defeated === true || panel.lesson?.finished === true;
+    const out = panel.players[panel.player]?.defeated === true;
+    const over = panel.ending !== null || panel.lesson?.finished === true || (out && !this.isShared);
+    const stage = over ? Stage.Over : !out ? Stage.Playing : this.hasStandingMate(panel) ? Stage.Fallen : Stage.Beaten;
     // Panel pertama bisa datang sebelum layar akhirnya siap, misalnya dari simpanan laga yang sudah selesai.
-    if (this.onEnd && !this.ended && (panel.ending !== null || over)) {
-      this.ended = true;
-      this.cancel();
-      this.onEnd(panel.won);
-    }
+    if (!this.onEnd || stage <= this.stage) return;
+    this.stage = stage;
+    if (over) this.hud.setStatus(undefined);
+    this.cancel();
+    this.onEnd(panel.won, stage === Stage.Fallen);
+  }
+
+  /** Masih ada rekan satu tim yang bermain, jadi pemain ini masih bisa ikut menang (§8.2). */
+  private hasStandingMate({ player, players }: Panel): boolean {
+    const teams = this.session.shared?.teams ?? [];
+    const own = teams[player] ?? 0;
+    return own > 0 && players.some((other, seat) => seat !== player && teams[seat] === own && !other.defeated);
   }
 
   alerts(alerts: Alert[]): void {
@@ -174,6 +208,7 @@ export class Match implements Controls, Listener {
 
   private get commandsUnits(): boolean {
     const [first] = this.selection;
+    if (this.session.replay) return false;
     return first !== undefined && !isBuilding(first) && this.session.client.is_own(first);
   }
 
@@ -303,7 +338,7 @@ export class Match implements Controls, Listener {
   }
 
   order(at: Point, queued: boolean): void {
-    if (this.cancel()) return;
+    if (this.cancel() || this.session.replay) return;
     const { client } = this.session;
     const [x, y] = client.ground(at.x, at.y) ?? [];
     if (x === undefined || y === undefined || this.selection.length === 0) return;
@@ -443,7 +478,7 @@ export class Match implements Controls, Listener {
   }
 
   togglePause(): void {
-    if (!this.ended) this.setPaused(!this.paused);
+    if (this.stage < Stage.Beaten) this.setPaused(!this.paused);
   }
 
   openMenu(): void {

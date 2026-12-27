@@ -22,6 +22,8 @@ export interface EndFacts {
   /** Dimainkan bersama orang lain (§12.7). */
   shared: boolean;
   won: boolean;
+  /** Kotanya jatuh, tetapi rekan satu timnya masih bermain (§8.2). */
+  fallen: boolean;
   resigned: boolean;
   duration: string;
   age: string;
@@ -116,6 +118,7 @@ export class Menu {
   private readonly pause = make('dialog', 'sheet');
   private readonly end = make('dialog', 'sheet end');
   private choice: Choice;
+  private replayable = false;
   private endFacts: EndFacts | undefined;
   private lessonFacts: LessonFacts | undefined;
   private textSize: number;
@@ -258,10 +261,17 @@ export class Menu {
     if (!this.end.open) this.end.showModal();
   }
 
+  /** Rekaman laga ini sudah tersimpan, jadi bisa ditonton. */
+  offerReplay(): void {
+    this.replayable = true;
+    this.drawEnd();
+  }
+
   openEnd(facts: EndFacts): void {
     this.lessonFacts = undefined;
     this.gone = undefined;
     this.endFacts = facts;
+    this.replayable = false;
     this.closePause();
     this.translate();
     if (!this.end.open) this.end.showModal();
@@ -556,9 +566,10 @@ export class Menu {
     );
   }
 
-  private endReason({ won, resigned, ending, nobody, allied }: EndFacts): string {
+  private endReason({ won, fallen, resigned, ending, nobody, allied }: EndFacts): string {
     if (nobody) return 'end-nobody-about';
-    if (resigned) return 'end-resigned-about';
+    if (fallen) return 'end-fallen-about';
+    if (resigned && !won) return 'end-resigned-about';
     if (won && allied) return 'end-won-allied';
     // Yang kalah sebelum pertandingannya selesai kehilangan kota terakhirnya.
     const [winning, losing] = REASONS[ending ?? ''] ?? ['end-won-conquest', 'end-lost-conquest'];
@@ -619,16 +630,22 @@ export class Menu {
     const line = (key: string, value: string): HTMLElement => line2(text(key), value);
     const scores = facts.scores.map((score, player) => line2(text('end-score', { player: playerName(player) }), number(score)));
     this.end.classList.toggle('won', facts.won);
-    this.end.replaceChildren(
-      make('h2', '', text(facts.nobody ? 'end-nobody' : facts.won ? 'end-won' : 'end-lost')),
+    const title = facts.nobody ? 'end-nobody' : facts.won ? 'end-won' : facts.fallen ? 'end-fallen' : 'end-lost';
+    const look = act(facts.fallen ? 'primary' : 'plain', 'end-watch', () => undefined);
+    // Laga bersama diulang dari ruang tunggunya, supaya semua pemain ikut lagi.
+    const room = act(facts.fallen ? 'plain' : 'primary', 'end-lobby', () => this.actions.leave());
+    const again = act('primary', 'end-again', () => this.actions.again());
+    const main = facts.fallen ? look : facts.shared ? room : again;
+    redraw(
+      this.end,
+      make('h2', '', text(title)),
       make('p', '', text(this.endReason(facts))),
       make('dl', 'facts', ...(facts.ending ? [line('end-way', text(facts.ending))] : []), line('end-duration', facts.duration), line('end-age', text(facts.age)), ...scores),
-      // Laga bersama diulang dari ruang tunggunya, supaya semua pemain ikut lagi.
-      facts.shared ? act('primary', 'end-lobby', () => this.actions.leave()) : act('primary', 'end-again', () => this.actions.again()),
+      main,
       make(
         'div', 'foot',
-        act('plain', 'end-watch', () => undefined),
-        act('plain', 'end-replay', () => this.actions.watchLast()),
+        ...[look, room].filter((item) => item !== main && (item === look || facts.shared)),
+        ...(this.replayable ? [act('plain', 'end-replay', () => this.actions.watchLast())] : []),
         ...(facts.shared ? [] : [act('plain', 'pause-leave', () => this.actions.leave())]),
       ),
     );

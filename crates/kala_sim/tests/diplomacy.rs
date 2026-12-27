@@ -4,7 +4,7 @@
 mod common;
 
 use common::Game;
-use kala_data::{Command, EntityId, GameData, Lineup, Pact, Resource, Scenario, TILE};
+use kala_data::{Command, EntityId, GameData, Lineup, Pact, Resource, Scenario, Stance, TILE};
 use kala_sim::{Ending, Event, World};
 
 const CLUBMAN: u8 = 4;
@@ -197,6 +197,75 @@ fn peta_5_a_team_wins_together_even_the_fallen() {
     game.order(2, Command::Resign);
     assert_eq!(game.world.ending(), Some(Ending::Conquest));
     assert_eq!([0, 1, 2].map(|player| game.world.is_victor(player)), [true, true, false]);
+}
+
+/// Empat infanteri pemain ini di sekitar satu titik, tanpa menembak lebih dulu.
+fn squad(game: &mut Game, player: u8, x: i32, y: i32) -> Vec<EntityId> {
+    let units: Vec<EntityId> = (0..4).map(|index| game.unit(CLUBMAN, player, x + index, y)).collect();
+    game.order(player, Command::Stance { units: units.clone(), stance: Stance::HoldFire });
+    units
+}
+
+#[test]
+fn eko_19_teammates_take_a_city_together() {
+    let mut game = teamed();
+    let city = game.town(2);
+    game.world.hurt_building(city, 1_000_000);
+    squad(&mut game, 1, 70, 25);
+    game.run(5);
+    squad(&mut game, 0, 70, 26);
+    game.run(8);
+    assert_eq!(game.world.owner(city), Some(2), "belum 15 detik");
+    game.run(4);
+    assert_eq!(game.world.owner(city), Some(1), "jatuh ke tangan yang lebih dulu mengepung");
+}
+
+#[test]
+fn eko_19_a_teammate_carries_the_siege_on() {
+    let mut game = teamed();
+    let city = game.town(2);
+    game.world.hurt_building(city, 1_000_000);
+    squad(&mut game, 1, 70, 25);
+    squad(&mut game, 0, 70, 26);
+    game.run(10);
+    game.order(1, Command::Resign);
+    game.run(7);
+    assert_eq!(game.world.owner(city), Some(0), "hitungannya tidak mulai dari awal");
+}
+
+#[test]
+fn eko_19_a_teammate_holds_the_city() {
+    let mut game = teamed();
+    let city = game.town(1);
+    game.world.hurt_building(city, 1_000_000);
+    squad(&mut game, 0, 70, 75);
+    squad(&mut game, 2, 70, 68);
+    game.run(20);
+    assert_eq!(game.world.owner(city), Some(1), "pasukan rekan ikut menahan kota");
+    game.order(0, Command::Resign);
+    game.run(17);
+    assert_eq!(game.world.owner(city), Some(2));
+}
+
+#[test]
+fn eko_19_rivals_still_block_each_other() {
+    let mut game = Game::rich();
+    let city = game.town(2);
+    game.world.hurt_building(city, 1_000_000);
+    squad(&mut game, 0, 70, 25);
+    squad(&mut game, 1, 70, 18);
+    game.run(20);
+    assert_eq!(game.world.owner(city), Some(2));
+}
+
+#[test]
+fn eko_13_a_lone_team_choice_leaves_diplomacy_open() {
+    let mut game = Game::rich();
+    // Tidak ada dua pemain yang setim, jadi tidak ada tim yang perlu dikunci.
+    game.world.form_teams([1, 0, 2, 0, 0, 0, 0, 0]);
+    (0..3).for_each(|player| game.world.set_age(player, 3));
+    agree(&mut game, 0, 1, Pact::Peace);
+    assert_eq!(game.world.pact(0, 1), Pact::Peace);
 }
 
 #[test]

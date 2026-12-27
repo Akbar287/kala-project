@@ -380,7 +380,7 @@ button:disabled {
   accent-color: var(--ochre);
 }
 
-.theatre output {
+.theatre-time {
   min-width: 6.5rem;
   font-weight: 700;
   text-align: right;

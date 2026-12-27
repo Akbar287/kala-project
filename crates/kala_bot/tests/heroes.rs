@@ -106,7 +106,7 @@ fn tek_17_heroes_waiting_to_return_and_truces_survive_a_save() {
     assert!(table.saved.world.ability_wait(finder).unwrap() > 0 && table.saved.world.ability_wait(envoy).unwrap() > 0);
     assert_eq!(table.saved.world.position(leader), None);
     let content = fingerprint(&table.data.encode());
-    let mut loaded = Table::read(&table.data, content, &table.saved.write(content, 0)).unwrap();
+    let mut loaded = Table::read(&table.data, content, 0, &table.saved.write(content, 0, 0)).unwrap();
     assert_eq!(loaded.world.state_hash(), table.saved.world.state_hash());
     let (ours, theirs) = (run(&mut table.saved, 1500), run(&mut loaded, 1500));
     assert_eq!(ours.iter().zip(&theirs).position(|(a, b)| a != b), None, "berpisah setelah dimuat");

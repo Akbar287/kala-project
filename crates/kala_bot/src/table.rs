@@ -108,19 +108,22 @@ impl Table {
     }
 
     /// Seluruh meja dalam satu file (`TEK-17`), termasuk ingatan bot dan rekamannya. `content` adalah
-    /// sidik data permainan, dan `player` pemilik simpanannya.
+    /// sidik data permainan, `build` sidik versi permainannya, dan `player` pemilik simpanannya.
     #[must_use]
-    pub fn write(&self, content: u64, player: u8) -> Vec<u8> {
+    pub fn write(&self, content: u64, build: u64, player: u8) -> Vec<u8> {
         let Self { world, bots, away, next_seq, setup, acts } = self;
-        let state = postcard::to_stdvec(&(world.save(), bots, away, next_seq, setup, acts));
+        let state = postcard::to_stdvec(&(build, world.save(), bots, away, next_seq, setup, acts));
         let info = SaveInfo { levels: self.levels(), ..world.save_info(player) };
         write_save(content, info, &state.expect("menulis ke Vec tidak bisa gagal"))
     }
 
-    pub fn read(data: &GameData, content: u64, file: &[u8]) -> Result<Self, SaveError> {
+    /// Laga dari versi permainan lain tetap bisa dilanjutkan, tetapi tidak direkam lagi: perintah lamanya bisa
+    /// berakhir berbeda di versi ini (`TEK-18`).
+    pub fn read(data: &GameData, content: u64, build: u64, file: &[u8]) -> Result<Self, SaveError> {
         let (_, state) = read_save(content, file)?;
-        let state = postcard::from_bytes::<(Vec<u8>, _, _, _, _, _)>(state).map_err(|_| SaveError::Damaged)?;
-        let (world, bots, away, next_seq, setup, acts) = state;
+        let state = postcard::from_bytes::<(u64, Vec<u8>, _, _, _, _, _)>(state).map_err(|_| SaveError::Damaged)?;
+        let (maker, world, bots, away, next_seq, setup, acts) = state;
+        let setup = if maker == build { setup } else { None };
         Ok(Self { world: World::load(data, &world)?, bots, away, next_seq, setup, acts })
     }
 }
@@ -163,7 +166,7 @@ impl Playback {
         }
         table.step();
         if tick.is_multiple_of(Self::MARK_EVERY) && self.marks.last().is_none_or(|(last, _)| *last < tick) {
-            self.marks.push((tick, table.write(0, 0)));
+            self.marks.push((tick, table.write(0, 0, 0)));
         }
         true
     }
@@ -176,7 +179,7 @@ impl Playback {
         if tick >= now && mark.is_none_or(|(at, _)| *at <= now) {
             return;
         }
-        let saved = mark.and_then(|(_, file)| Table::read(&self.data, 0, file).ok());
+        let saved = mark.and_then(|(_, file)| Table::read(&self.data, 0, 0, file).ok());
         *table = saved.unwrap_or_else(|| Table::start(&self.data, self.record.setup.clone()));
         let now = table.world.tick();
         self.next = self.record.acts.partition_point(|act| act.tick <= now);

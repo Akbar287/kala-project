@@ -2,8 +2,13 @@
 //! Simpan dan muat (`TEK-17`).
 
 use kala_bot::{Bot, Table};
-use kala_data::{BuildingKind, Command, Cost, GameData, Lineup, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
+use kala_data::{
+    BuildingKind, Command, Cost, GameData, Lineup, MatchSetup, PlayerCommand, SaveError, Scenario, TILE, fingerprint,
+};
 use kala_sim::World;
+
+/// Sidik versi permainan yang menulis simpanannya.
+const BUILD: u64 = 0x5afe;
 
 struct Game {
     saved: Table,
@@ -52,8 +57,8 @@ fn continues_exactly(mut table: Game, stops: &[u32]) {
     for stop in stops {
         let ticks = stop - table.saved.world.tick();
         run(&mut table.saved, ticks);
-        let file = table.saved.write(table.content, 0);
-        let mut loaded = Table::read(&table.data, table.content, &file).unwrap();
+        let file = table.saved.write(table.content, BUILD, 0);
+        let mut loaded = Table::read(&table.data, table.content, BUILD, &file).unwrap();
         assert_eq!(loaded.world.state_hash(), table.saved.world.state_hash(), "tick {stop}");
         let mut kept = table.saved.clone();
         let (ours, theirs) = (run(&mut kept, 900), run(&mut loaded, 900));
@@ -105,7 +110,7 @@ fn tek_17_a_match_of_mixed_levels_continues_exactly() {
 fn tek_17_the_file_says_what_is_inside() {
     let mut table = start(0, 5, 2, [3, 10]);
     run(&mut table.saved, 1200);
-    let file = table.saved.write(table.content, 0);
+    let file = table.saved.write(table.content, BUILD, 0);
     let (info, _) = kala_data::read_save(table.content, &file).unwrap();
     assert_eq!((info.tick, info.age, info.map_kind, info.players), (1200, 3, 0, 2));
     assert!(file.len() < 1_000_000, "{} byte", file.len());
@@ -114,8 +119,8 @@ fn tek_17_the_file_says_what_is_inside() {
 #[test]
 fn tek_17_foreign_and_damaged_files_are_refused() {
     let table = start(0, 5, 2, [1, 10]);
-    let file = table.saved.write(table.content, 0);
-    let read = |content: u64, file: &[u8]| Table::read(&table.data, content, file).map(|_| ()).unwrap_err();
+    let file = table.saved.write(table.content, BUILD, 0);
+    let read = |content: u64, file: &[u8]| Table::read(&table.data, content, BUILD, file).map(|_| ()).unwrap_err();
     assert_eq!(read(table.content, b""), SaveError::NotASave);
     assert_eq!(read(table.content, b"bukan simpanan sama sekali"), SaveError::NotASave);
     assert_eq!(read(table.content ^ 1, &file), SaveError::OtherContent, "data permainannya sudah berubah");
@@ -130,6 +135,38 @@ fn tek_17_foreign_and_damaged_files_are_refused() {
     assert_eq!(read(table.content, &old), SaveError::OtherVersion(kala_data::SAVE_VERSION + 1));
 }
 
+/// Perintah lama yang dijalankan kode baru bisa berakhir berbeda, jadi laga seperti itu tidak direkam.
+#[test]
+fn tek_18_a_save_from_another_version_is_not_recorded() {
+    let data = GameData::shipped();
+    let content = fingerprint(&data.encode());
+    let mut table = Table::start(
+        &data,
+        MatchSetup {
+            seed: 5,
+            size: 0,
+            kind: 0,
+            players: 2,
+            ages: [1, 10],
+            nations: Lineup::GENERIC,
+            crisis: false,
+            teams: Scenario::FREE,
+            levels: vec![String::new(), "easy".into()],
+            stand_in: "normal".into(),
+        },
+    );
+    run(&mut table, 50);
+    let file = table.write(content, BUILD, 0);
+    let read = |build: u64| Table::read(&data, content, build, &file).unwrap();
+    assert!(read(BUILD).record(Vec::new(), 0).is_some());
+    let mut later = read(BUILD + 1);
+    assert_eq!(later.world.tick(), 50, "laganya sendiri tetap bisa dilanjutkan");
+    assert!(later.record(Vec::new(), 0).is_none());
+    run(&mut later, 5);
+    let again = Table::read(&data, content, BUILD + 1, &later.write(content, BUILD + 1, 0)).unwrap();
+    assert!(again.record(Vec::new(), 0).is_none(), "juga setelah disimpan lagi");
+}
+
 /// Klik pemain di antara dua tick menunggu di antrean. Simpanan tidak boleh menelannya.
 #[test]
 fn tek_17_orders_still_waiting_are_kept() {
@@ -137,8 +174,8 @@ fn tek_17_orders_still_waiting_are_kept() {
     run(&mut table.saved, 100);
     let quit = PlayerCommand { tick: 103, player: 1, seq: 9000, command: Command::Resign };
     table.saved.world.queue(quit);
-    let file = table.saved.write(table.content, 0);
-    let mut loaded = Table::read(&table.data, table.content, &file).unwrap();
+    let file = table.saved.write(table.content, BUILD, 0);
+    let mut loaded = Table::read(&table.data, table.content, BUILD, &file).unwrap();
     run(&mut loaded, 5);
     assert_eq!(loaded.world.winner(), Some(0));
 }
@@ -158,7 +195,8 @@ fn tek_17_chained_orders_of_a_unit_are_kept() {
         table.saved.world.queue(PlayerCommand { tick: 1, player: 0, seq, command });
     }
     run(&mut table.saved, 3);
-    let mut loaded = Table::read(&table.data, table.content, &table.saved.write(table.content, 0)).unwrap();
+    let mut loaded =
+        Table::read(&table.data, table.content, BUILD, &table.saved.write(table.content, BUILD, 0)).unwrap();
     assert_eq!(run(&mut table.saved, 300), run(&mut loaded, 300));
     assert!(loaded.world.position(unit).unwrap().0 < x, "langkah keduanya dijalankan");
 }

@@ -22,7 +22,7 @@ impl Board for Chair<'_> {
     }
 
     fn restore(&mut self, copy: &[u8]) -> bool {
-        Table::read(self.data, 0, copy).map(|table| *self.table = table).is_ok()
+        Table::read(self.data, 0, 0, copy).map(|table| *self.table = table).is_ok()
     }
 
     fn give(&mut self, player: u8, deed: Deed) {
@@ -38,8 +38,8 @@ impl Board for Chair<'_> {
     }
 
     fn copy(&self) -> Vec<u8> {
-        // Data semua pemain sudah pasti sama (`NET-3`), jadi sidiknya tidak perlu.
-        self.table.write(0, self.me)
+        // Data semua pemain sudah pasti sama (`NET-3`), jadi sidik dan versinya tidak perlu.
+        self.table.write(0, 0, self.me)
     }
 
     fn standing(&self) -> Standing {

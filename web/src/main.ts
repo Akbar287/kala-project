@@ -354,8 +354,8 @@ class App {
       };
       match.onMenu = () => this.openPause();
       match.onGone = (why) => this.menu.openGone(why);
-      if (!replay) match.onEnd = (won) => {
-        void session.save('record');
+      if (!replay) match.onEnd = (won, fallen) => {
+        const recording = session.save('record');
         const { panel } = match;
         const { resigned } = match;
         if (panel?.lesson) {
@@ -363,10 +363,15 @@ class App {
           return;
         }
         this.menu.openEnd({
-          shared: match.isShared, won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
+          shared: match.isShared, won, fallen, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
           allied: panel !== undefined && panel.winner !== panel.player,
           ending: panel?.ending ?? null, nobody: panel !== undefined && panel.ending !== null && panel.winner === null,
           scores: panel?.players.map((player) => player.score) ?? [],
+        });
+        // Laga bersama yang masih berjalan tidak ditinggalkan demi rekamannya.
+        if (match.isShared && !panel?.ending) return;
+        void recording.then(({ done }) => {
+          if (done && this.match === match) this.menu.offerReplay();
         });
       };
       this.match = match;

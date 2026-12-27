@@ -55,6 +55,15 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
+# Membaca data dan pesan tidak terjadi tiap tick, dan tujuh bot hanya butuh 0,04 ms per tick (§14.1). Jadi
+# bagian ini diutamakan kecil supaya cepat diunduh.
+[profile.release.package]
+kala_bot = { opt-level = "s" }
+kala_data = { opt-level = "s" }
+kala_net = { opt-level = "s" }
+kala_worker = { opt-level = "s" }
+postcard = { opt-level = "s" }
+
 # Satu ruang yang panic tidak boleh menghentikan server, jadi tidak memakai "abort".
 [profile.server]
 inherits = "release"
