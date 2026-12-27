@@ -2,7 +2,7 @@
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
 import type { LevelChoice } from './fields';
-import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode } from './generated/messages';
+import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode, RecordInfo } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
 import { LessonCard } from './lesson';
@@ -10,7 +10,9 @@ import { Minimap } from './minimap';
 import { nationKey, origin } from './nations';
 import { playerName } from './players';
 import { type Move, nextMove } from './pointer';
+import type { AimMode } from './match';
 import type { Status } from './session';
+import { SAYINGS, Signals } from './signals';
 import { Together } from './together';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
@@ -31,6 +33,8 @@ export interface Actions {
   resume(): void;
   /** Tidak menunggu pemain yang putus lebih lama lagi (`NET-5`). */
   skip(): void;
+  /** Mengirim pesan siap pakai nomor sekian (`UI-8`). */
+  tell(say: number): void;
   /** Lingkaran penunjuk pelajaran di peta: x, y, dan jari-jarinya, atau tidak ada. */
   pointAt(place: readonly [number, number, number] | undefined): void;
 }
@@ -139,6 +143,7 @@ export class Hud {
   private readonly news = make('div', 'news');
   private readonly mode = make('p', 'mode');
   private readonly together: Together;
+  readonly signals: Signals;
   /** Yang kotanya sedang dijaga bot (`NET-5`). */
   private away: readonly number[] = [];
   private readonly guide = make('section', 'panel guide');
@@ -172,6 +177,7 @@ export class Hud {
   ) {
     this.minimap = new Minimap(actions);
     this.together = new Together(actions);
+    this.signals = new Signals((say) => actions.tell(say));
     this.lesson = new LessonCard(() => {
       const at = this.move && 'at' in this.move ? this.move.at : null;
       if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
@@ -237,7 +243,7 @@ export class Hud {
       return [make('strong', '', text('bar-crisis')), make('p', '', text('bar-crisis-about', { value, from, limit }))];
     });
     this.crisis.hidden = true;
-    const tools = make('div', 'panel tools', this.crisis, this.clockText, this.pauseButton, this.menuButton);
+    const tools = make('div', 'panel tools', this.crisis, this.clockText, this.signals.opener, this.pauseButton, this.menuButton, this.signals.root);
     const quick = make('div', 'quick', this.idleButton, this.armyButton, this.queueButton, this.groups);
     for (let slot = 0; slot < SLOTS; slot += 1) this.grid.append(this.makeSlot(slot));
     // Nama asli dan artinya untuk satu item khas yang sedang dipilih (`UI-6`).
@@ -271,7 +277,9 @@ export class Hud {
   /** Kembali ke keadaan awal untuk pertandingan baru. */
   reset(
     guided: boolean, overseas: boolean, nations: readonly string[], levels: readonly (LevelChoice | undefined)[],
+    shared?: RecordInfo,
   ): void {
+    this.signals.reset(shared);
     this.panel = undefined;
     this.nations = nations;
     this.levels = levels;
@@ -802,10 +810,10 @@ export class Hud {
   }
 
   /** Petunjuk singkat selama pemain memilih tempat di peta. */
-  setMode(mode?: PointMode, key = ''): void {
+  setMode(mode?: AimMode, key = ''): void {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
-    const hints: Record<PointMode, string> = {
-      smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
+    const hints: Record<AimMode, string> = {
+      smart: '', signal: 'mode-signal', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
       sabotage: SABOTAGE_HINTS[key] ?? 'mode-sabotage', strike: 'mode-strike', launch: 'mode-launch',
     };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
@@ -814,11 +822,12 @@ export class Hud {
     this.showLesson();
   }
 
-  /** Tempat yang dipilih tidak bisa dipakai, beserta alasannya. */
-  refuse(reason: string): void {
+  /** Tempat yang dipilih tidak bisa dipakai, beserta alasannya. `key` untuk penolakan lain. */
+  refuse(reason: string, key = 'mode-blocked'): void {
     clearTimeout(this.refusal);
     this.mode.classList.add('refused');
-    write(this.mode, text('mode-blocked', { reason: text(reason) }));
+    write(this.mode, text(key, { reason: text(reason) }));
+    this.mode.hidden = false;
     this.refusal = setTimeout(() => this.showBanner(), REFUSAL_MS);
   }
 
@@ -843,6 +852,21 @@ export class Hud {
     );
   }
 
+  private addNews(line: HTMLElement): void {
+    this.news.append(line);
+    while (this.news.childElementCount > MAX_ALERTS) this.news.firstElementChild?.remove();
+    setTimeout(() => line.remove(), ALERT_MS);
+  }
+
+  /** Pesan dari pemain lain, atau dari pemain ini sendiri. `at` dalam petak. */
+  say(from: number, say: number, at: readonly [number, number] | null, team: boolean): void {
+    const line = button('news-item said', () => at && this.actions.lookAt(...at), flag(this.teams[from]));
+    line.append(make('strong', '', playerName(from)), text(SAYINGS[say]?.key ?? ''));
+    if (team) line.append(make('small', '', text('signals-team')));
+    if (at) this.minimap.ping(...at, this.teams[from]?.colour);
+    this.addNews(line);
+  }
+
   announce(alerts: readonly Alert[]): void {
     for (const alert of alerts) {
       if (alert.at) this.minimap.ping(alert.at[0] / 1024, alert.at[1] / 1024);
@@ -865,9 +889,7 @@ export class Hud {
         if (period) line.append(make('strong', 'period', period));
       }
       line.classList.toggle('bad', BAD_NEWS.has(alert.key));
-      this.news.append(line);
-      while (this.news.childElementCount > MAX_ALERTS) this.news.firstElementChild?.remove();
-      setTimeout(() => line.remove(), ALERT_MS);
+      this.addNews(line);
     }
   }
 
@@ -878,6 +900,7 @@ export class Hud {
     this.setPaused(this.root.classList.contains('paused'));
     this.minimap.root.setAttribute('aria-label', text('minimap-label'));
     this.together.translate();
+    this.signals.translate();
     this.showGuide();
     this.infoShown = '';
     delete this.rivals.dataset.shown;

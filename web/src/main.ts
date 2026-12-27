@@ -126,6 +126,7 @@ class App {
       openMenu: () => this.openPause(),
       resume: () => now((match) => match.setPaused(false)),
       skip: () => now((match) => match.session.skip()),
+      tell: (say) => now((match) => match.tell(say)),
       pointAt: (place) => now((match) => match.pointAt(place)),
     });
     const maps = map_choices(new Uint8Array(assets.data)).map((line) => {
@@ -180,6 +181,7 @@ class App {
       zoom: (factor, x, y) => now((match) => match.zoom(factor, x, y)),
       select: (at, add, same) => now((match) => match.select(at, add, same)),
       selectBox: (from, to, add) => now((match) => match.selectBox(from, to, add)),
+      ping: (at) => this.match?.ping(at) ?? false,
       order: (at, queued) => now((match) => match.order(at, queued)),
       tap: (at, same) => now((match) => match.tap(at, same)),
       hover: (at, pressed) => now((match) => match.hover(at, pressed)),
@@ -309,7 +311,7 @@ class App {
       setNames(shared?.names ?? []);
       const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
       const rivals = levels.map((id) => this.levels.find((level) => level.id === id));
-      this.hud.reset(type === 'match', overseas, session.nations, rivals);
+      this.hud.reset(type === 'match', overseas, session.nations, rivals, shared);
       this.hud.visible = type === 'match' || type === 'watch' || type === 'lesson';
       const match = new Match(session, this.hud, this.world);
       session.onAutosave = (done) => {

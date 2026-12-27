@@ -11,6 +11,8 @@ export interface Controls {
   /** Klik kiri. `add` menambah ke pilihan, `same` memilih semua yang sejenis. */
   select(at: Point, add: boolean, same: boolean): void;
   selectBox(from: Point, to: Point, add: boolean): void;
+  /** Alt+klik: menunjuk tempat ke pemain lain. Salah kalau tidak ada yang bisa diberi tahu. */
+  ping(at: Point): boolean;
   /** Klik kanan: perintah cerdas. */
   order(at: Point, queued: boolean): void;
   /** Ketukan jari: memilih atau memberi perintah, tergantung apa yang sedang dipilih. */
@@ -148,6 +150,8 @@ export function attachInput(world: HTMLElement, controls: Controls): (elapsed: n
       if (boxing(contact)) controls.selectBox({ x: contact.startX, y: contact.startY }, at, event.shiftKey);
     } else if (contact.touch) {
       if (!contact.held) controls.tap(at, isDouble(at.x, at.y));
+    } else if (contact.button === LEFT && event.altKey && controls.ping(at)) {
+      // Pilihannya tetap.
     } else if (contact.button === LEFT) {
       const same = event.ctrlKey || event.metaKey || isDouble(at.x, at.y);
       controls.select(at, event.shiftKey, same);

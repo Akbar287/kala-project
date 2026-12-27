@@ -301,6 +301,7 @@ button:disabled {
 }
 
 .tools {
+  position: relative;
   gap: 0.35rem;
   padding: 0.35rem;
 }
@@ -373,6 +374,51 @@ button:disabled {
 .together progress {
   width: 100%;
   accent-color: var(--ochre);
+}
+
+/* Pesan siap pakai, menggantung di bawah tombolnya. */
+.signals {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.8rem;
+  width: min(21rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.signals .field legend {
+  margin-bottom: 0.3rem;
+}
+
+.sayings {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sayings .option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.sayings kbd {
+  min-width: 1.4rem;
+  color: var(--ochre);
+  font: inherit;
+  font-weight: 700;
+}
+
+.news-item.said {
+  border-color: var(--ochre);
+}
+
+.news-item.said small {
+  color: var(--muted);
 }
 
 .countdowns {

@@ -54,14 +54,19 @@ test('zai_4 klik kanan di peta mini saat membidik hanya membatalkan bidikannya',
 const together = () => {
   const sent = [];
   const line = {};
+  const client = new Proxy({ ground: () => [2048, 3072] }, { get: (own, key) => own[key] ?? box });
   const session = {
-    shared: { names: ['Ana', 'Budi'] }, client: box, listen() {}, pause: (paused) => sent.push(paused),
+    shared: { names: ['Ana', 'Budi'] }, client, size: 64, listen() {}, select() {}, pause: (paused) => sent.push(paused),
+    signal: (...message) => sent.push(message),
     watch: (status, event) => Object.assign(line, { status, event }),
   };
-  const match = new module.Match(session, box, box);
+  const said = [];
+  const signals = { toTeam: true, isMuted: (player) => player === 3, maySend: () => true, close() {} };
+  const hud = new Proxy({ signals, say: (...line) => said.push(line) }, { get: (own, key) => own[key] ?? box });
+  const match = new module.Match(session, hud, box);
   const state = { waiting: [], skips: [0, 0], slow: null, paused: null, mending: false, away: [], pauses: 3, delay: 2 };
   const tell = (change) => line.status({ type: 'status', state: { ...state, ...change }, connected: true, ready: true, behind: 0 });
-  return { match, sent, tell, hear: line.event };
+  return { match, sent, said, tell, hear: line.event };
 };
 
 test('net_5 laga bersama baru berhenti setelah server mengabarkannya', () => {
@@ -86,4 +91,38 @@ test('net_5 sambungan yang ditutup setelah laganya selesai bukan masalah', () =>
   match.receivePanel(panel('ending-conquest'));
   hear({ type: 'gone', why: 'no-room' });
   assert.deepEqual(reasons, ['elsewhere']);
+});
+
+test('ui_8 pesan yang menunjuk tempat dikirim setelah tempatnya diklik', () => {
+  const { match, sent, said } = together();
+  match.tell(6);
+  assert.deepEqual(sent, [[true, null, 6]], 'yang tidak menunjuk tempat langsung terkirim');
+  match.tell(1);
+  assert.equal(sent.length, 1);
+  match.select({ x: 5, y: 5 }, false, false);
+  assert.deepEqual(sent[1], [true, [2048, 3072], 1]);
+  match.tell(2);
+  match.lookAt(10, 20);
+  assert.deepEqual(sent[2], [true, [10240, 20480], 2], 'peta mini juga bisa ditunjuk');
+  match.tell(2);
+  match.cancel();
+  match.select({ x: 5, y: 5 }, false, false);
+  assert.equal(sent.length, 3);
+  assert.equal(said.length, 3, 'pengirim melihat pesannya sendiri');
+});
+
+test('ui_8 pesan dari yang dibisukan, yang tidak dikenal, dan yang menunjuk ke luar peta', () => {
+  const { hear, said } = together();
+  hear({ type: 'signal', from: 3, team: false, at: null, say: 6 });
+  hear({ type: 'signal', from: 1, team: false, at: null, say: 200 });
+  assert.equal(said.length, 0);
+  hear({ type: 'signal', from: 1, team: true, at: [-5, 2 ** 30], say: 0 });
+  assert.deepEqual(said, [[1, 0, [0, 63], true]]);
+});
+
+test('ui_8 laga sendirian tidak punya teman bicara', () => {
+  const session = { listen() {}, watch() {}, client: box, signal: () => assert.fail('tidak ada yang mendengar') };
+  const match = new module.Match(session, box, box);
+  match.tell(6);
+  assert.equal(match.ping({ x: 1, y: 1 }), false);
 });

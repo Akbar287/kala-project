@@ -5,6 +5,7 @@ import { SLOT_KEYS } from './hud';
 import type { Controls, Point } from './input';
 import { lineOfCells } from './line';
 import type { Listener, Session } from './session';
+import { SAYINGS } from './signals';
 
 /** Sama dengan `EntityId::FIRST_BUILDING`: nomor sebesar ini ke atas adalah bangunan. */
 const SLOT_BITS = 20;
@@ -13,8 +14,11 @@ const TILE = 1024;
 
 const isBuilding = (id: number): boolean => id % 2 ** SLOT_BITS >= FIRST_BUILDING;
 
+/** `signal` menunjuk tempat untuk pesan ke pemain lain (`UI-8`), jadi tidak sampai ke simulasi. */
+export type AimMode = PointMode | 'signal';
+
 interface Mode {
-  mode: PointMode;
+  mode: AimMode;
   key: string;
   build: [number, number] | null;
   /** Jari-jari yang terkena di sekitar kursor, petak. */
@@ -75,8 +79,48 @@ export class Match implements Controls, Listener {
     if (event.type === 'split' && event.wrong) {
       this.alerts([{ key: 'alert-split', item: null, player: null, amount: null, at: null }]);
     }
+    if (event.type === 'signal') this.listenTo(event);
     // Yang sudah melihat akhirnya tidak perlu tahu bahwa servernya sudah tutup.
     if (event.type === 'gone' && !this.ended) this.onGone?.(event.why);
+  }
+
+  // --- Pesan antarpemain (`UI-8`)
+
+  /** Mengirim satu pesan siap pakai. Yang menunjuk tempat menunggu tempatnya diklik. */
+  tell(say: number): void {
+    const saying = SAYINGS[say];
+    if (!saying || !this.isShared) return;
+    if (saying.aims) this.begin('signal', saying.key, null);
+    else this.signal(say, null);
+  }
+
+  private signal(say: number, at: [number, number] | null): void {
+    const { signals } = this.hud;
+    if (!signals.maySend()) {
+      this.hud.refuse('signals-slow', 'signals-slow');
+      return;
+    }
+    this.session.signal(signals.toTeam, at, say);
+    this.listenTo({ from: this.session.player, team: signals.toTeam, at, say });
+  }
+
+  private listenTo({ from, team, at, say }: { from: number; team: boolean; at: [number, number] | null; say: number }): void {
+    if (!SAYINGS[say] || this.hud.signals.isMuted(from)) return;
+    // Pesan dari perangkat lain tidak dipercaya begitu saja.
+    const inside = (value: number): number => Math.min(Math.max(value / TILE, 0), this.session.size - 1);
+    const place: [number, number] | null = at && [inside(at[0]), inside(at[1])];
+    this.hud.say(from, say, place, team);
+    if (!place) return;
+    this.lastPlace = place;
+    this.session.client.mark(place[0] * TILE, place[1] * TILE, false, performance.now());
+  }
+
+  /** Alt+klik menunjuk tempat tanpa membuka panel pesan. */
+  ping(at: Point): boolean {
+    if (!this.isShared || this.hud.signals.opener.hidden) return false;
+    const [x, y] = this.session.client.ground(at.x, at.y) ?? [];
+    if (x !== undefined && y !== undefined) this.signal(0, [x, y]);
+    return true;
   }
 
   close(): void {
@@ -194,7 +238,7 @@ export class Match implements Controls, Listener {
   }
 
   /** Menunggu tempat di peta. Tombol yang sama ditekan lagi berarti batal, satu-satunya cara di layar sentuh. */
-  begin(mode: PointMode, key: string, build: [number, number] | null, radius: number | null = null): void {
+  begin(mode: AimMode, key: string, build: [number, number] | null, radius: number | null = null): void {
     if (this.mode?.key === key) {
       this.cancel();
       return;
@@ -237,6 +281,11 @@ export class Match implements Controls, Listener {
     }
     const [x, y] = client.ground(at.x, at.y) ?? [];
     if (x === undefined || y === undefined) return;
+    if (mode.mode === 'signal') {
+      this.cancel();
+      this.signal(SAYINGS.findIndex((saying) => saying.key === mode.key), [x, y]);
+      return;
+    }
     this.session.point(mode.mode, x, y, null, keep || this.queueNext || mode.used);
     client.mark(x, y, mode.mode === 'attack', performance.now());
     mode.used = true;
@@ -358,6 +407,12 @@ export class Match implements Controls, Listener {
   }
 
   lookAt(x: number, y: number): void {
+    const { mode } = this;
+    if (mode?.mode === 'signal') {
+      this.cancel();
+      this.signal(SAYINGS.findIndex((saying) => saying.key === mode.key), [Math.floor(x * TILE), Math.floor(y * TILE)]);
+      return;
+    }
     this.session.client.look_at(x, y);
   }
 
@@ -394,6 +449,10 @@ export class Match implements Controls, Listener {
 
   key(event: KeyboardEvent): boolean {
     const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code)?.[1];
+    if (digit && this.hud.signals.isOpen) {
+      this.hud.signals.choose(Number(digit) - 1);
+      return true;
+    }
     if (digit) {
       // Alt+angka tersedia untuk browser yang memakai Ctrl+angka sendiri.
       if (event.ctrlKey || event.metaKey || event.altKey) this.assign(Number(digit));
@@ -409,8 +468,13 @@ export class Match implements Controls, Listener {
     switch (event.code) {
       case 'Escape':
         if (this.cancel()) return true;
-        if (this.hud.topicOpen) this.hud.openRival(undefined);
+        if (this.hud.signals.isOpen) this.hud.signals.close();
+        else if (this.hud.topicOpen) this.hud.openRival(undefined);
         else this.openMenu();
+        return true;
+      case 'Enter':
+        if (!this.isShared) return false;
+        this.hud.signals.toggle();
         return true;
       case 'KeyP':
         this.togglePause();

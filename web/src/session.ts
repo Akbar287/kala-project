@@ -259,6 +259,11 @@ export class Session {
     this.send({ type: 'resign' });
   }
 
+  /** Ping atau pesan siap pakai (`UI-8`). `at` dalam satuan simulasi. */
+  signal(team: boolean, at: [number, number] | null, say: number): void {
+    this.send({ type: 'signal', team, at, say });
+  }
+
   /** Tidak mau menunggu pemain yang putus lebih lama lagi (`NET-5`). */
   skip(): void {
     this.send({ type: 'skip' });

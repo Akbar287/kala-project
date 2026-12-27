@@ -23,7 +23,7 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 | 5 | `cargo xtask net` dan uji malam (`UJI-9`) | Selesai. Hitungan tujuh malam dimulai setelah kode jaringan terakhir masuk |
 | 6 | Laga bersama di browser (`NET-1`, `NET-5`) | Selesai |
 | 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | Selesai |
-| 8 | Ping dan pesan siap pakai (`UI-8`) | |
+| 8 | Ping dan pesan siap pakai (`UI-8`) | Selesai |
 | 9 | Tonton ulang (`TEK-18`) | |
 | 10 | Image, ukuran, tinjauan terpisah, dan catatan | |
 

@@ -18,7 +18,7 @@ export class Minimap {
   guide: readonly [number, number] | undefined;
   private size = 1;
   private drawnAt = -REFRESH_MS;
-  private pings: { x: number; y: number; at: number }[] = [];
+  private pings: { x: number; y: number; at: number; colour: string }[] = [];
 
   constructor(actions: Actions) {
     this.root.append(this.map, this.lines);
@@ -43,8 +43,8 @@ export class Minimap {
     });
   }
 
-  ping(x: number, y: number): void {
-    this.pings.push({ x, y, at: performance.now() });
+  ping(x: number, y: number, colour = '#ff6a4d'): void {
+    this.pings.push({ x, y, at: performance.now(), colour });
   }
 
   draw(client: Client, size: number, now: number): void {
@@ -81,8 +81,8 @@ export class Minimap {
     context.closePath();
     context.stroke();
     this.pings = this.pings.filter((ping) => now - ping.at < PING_MS);
-    context.strokeStyle = '#ff6a4d';
     for (const ping of this.pings) {
+      context.strokeStyle = ping.colour;
       const part = ((now - ping.at) % 800) / 800;
       context.globalAlpha = 1 - part;
       context.beginPath();
