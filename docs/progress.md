@@ -6,7 +6,7 @@
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
-| **M4 Zaman AI** | Sedang dikerjakan di cabang `m4/zaman-ai`. Rencananya disetujui pemilik 27 Desember 2026 |
+| **M4 Zaman AI** | Kriteria §16 lolos di cabang `m4/zaman-ai`. Menunggu penilaian pemilik proyek setelah bermain |
 
 ## M4 Zaman AI
 
@@ -21,6 +21,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | 5 | Senjata strategis, Jam Krisis, AI Liar, dan akhir tanpa pemenang (`TMP-8`, `ZAI-9`) | Selesai |
 | 6 | Wilayah, Kejayaan, dan Superinteligensi Selaras (`PETA-6`, `7`, `8`, `ZAI-8`) | Selesai |
 | 7 | Rupa bangunan digital di gaya umum dan delapan kit, Tim Siber, robot AI Liar, cahaya proyek, dan ledakan (`SENI-3`, `5`, `6`, `9`) | Selesai |
+| 8 | Laga ukur, tinjauan terpisah, replay Zaman AI, dan catatan ini (`UJI-2`, `4`, `6`, `8`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -42,7 +43,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Kepercayaan | Mulai dihitung begitu masuk zaman 10, dan tidak pernah lebih dari 100 |
 | Lembaga Keselamatan tanpa komputasi | Tidak menambah kepercayaan |
 | Batas pusat data | Yang sedang diangkut gerobak Mongolia ikut dihitung |
-| Drone lepas kendali | Yang sedang di dalam kapal tidak ikut lepas. Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik |
+| Drone lepas kendali | Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik. Yang sedang di dalam kapal tidak ikut lepas |
 | Peta terbuka bagi lawan | Semua lawan melihat seluruh peta selama 20 detik |
 | Unit otonom di otonomi penuh | Mundur ke kota terdekat, atau ke Pangkalan Udara untuk pesawat, kalau HP-nya di bawah 35%. Menyebar kalau ada senjata berledakan di sekitar. Perintah langsung dari pemain tidak dibantah |
 | Serangan Siber | Tempatnya harus sedang terlihat dan ada unit otonom lawan yang tampak di sana, jadi klik yang meleset tidak menghabiskan jedanya. Unit yang lumpuh melanjutkan perintahnya setelah pulih. Otonomi memperpanjang lumpuhnya 10% atau 25% |
@@ -52,7 +53,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Peringatan 15 detik | Lingkaran merah di peta, hitung mundur di atas layar, dan kabar, untuk semua pemain |
 | Jam Krisis dimatikan | Senjata strategis ikut mati. Pilihannya di menu, awalnya menyala |
 | AI Liar | Mulai angka 6, sekali per 60 detik: 6 robot, bertambah 3 tiap angka berikutnya, paling banyak 40 di peta. Datang dari tepi peta lewat darat, atau sebagai kawanan drone kalau kotanya tidak bisa didatangi lewat darat. Sasarannya pemain zaman 10 yang kepercayaannya paling rendah. Kota yang jatuh hancur |
-| Balasan bot | Satu senjata untuk tiap senjata yang jatuh di dekat bangunannya, dan tidak pernah kalau itu akan memenuhi Jam Krisis. Diatur `retaliates` di `bots.ron`. Pasukannya menjauh dari lingkaran merah, pekerjanya tidak |
+| Balasan bot | Satu senjata untuk tiap senjata yang jatuh di dekat bangunannya, dan tidak pernah kalau itu akan memenuhi Jam Krisis. Harganya baru ditabung setelah bot punya Pangkalan Udara di zaman 8. Diatur `retaliates` di `bots.ron`. Pasukannya menjauh dari lingkaran merah, pekerjanya tidak |
 | Daratan untuk Wilayah | Semua petak yang bisa dipijak, termasuk milik kota netral. Air, gunung, dan deposit tidak dihitung |
 | Hitung mundur Wilayah dan Kejayaan | Diumumkan ke semua pemain. Kalau syaratnya hilang, hitungannya mulai lagi dari awal. Ibu kotanya hanya ditunjukkan kepada yang pernah melihatnya |
 | Kota netral untuk Kejayaan | Hanya yang bergabung lewat pengaruh, dan hanya selama masih dikuasai pemain itu. Yang direbut paksa tidak dihitung |
@@ -62,21 +63,90 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Dua pemain menang di detik yang sama | Pemain dengan nomor lebih kecil yang menang |
 | Bot dan cara menang | Memulai proyek kalau kepercayaan akhirnya diperkirakan paling sedikit 54. Menambah 4 Pedagang kalau barang langka yang tersisa cukup untuk Kejayaan. Lawan yang menghitung mundur diserang lebih dulu, dengan 60% pasukan biasa dan tanpa menunggu menit serangan pertama |
 
-### Cara menang di laga bot setelah tahap 6
+### Cara menang di laga bot, tahap 8
 
-Bot Mudah, 27 Desember 2026. Laga dua pemain memakai Indonesia melawan Mongolia. Angka ini diukur sebelum rupa tahap 7, yang tidak mengubah simulasi.
+Bot Mudah, zaman 8 sampai 10, 27 Desember 2026, dengan simulasi akhir M4. Laga dua pemain memakai bangsa umum, laga empat dan delapan pemain memakai bangsa acak.
 
-| Laga | Banyak | Penaklukan | Wilayah | Kejayaan | Proyek | Lama tengah |
-|---|---|---|---|---|---|---|
-| Benua, 2 pemain, zaman 8–10 | 20 | 20 | 0 | 0 | 0 | 22,5 menit |
-| Stepa, 2 pemain, zaman 8–10 | 20 | 19 | 0 | 0 | 1 | 24,1 menit |
-| Kepulauan, 2 pemain, zaman 8–10 | 20 | 17 | 1 | 0 | 2 | 24,8 menit |
-| Benua sedang, 4 pemain, zaman 8–10 | 20 | 12 | 0 | 1 | 7 | 34,5 menit |
-| Benua sedang, 4 pemain, zaman 1–10 | 10 | 9 | 0 | 0 | 1 | 54,3 menit |
-| Benua besar, 8 pemain, zaman 8–10 | 10 | 0 | 0 | 1 | 9 | 43,4 menit |
-| Benua besar, 8 pemain, zaman 1–10 | 5 | 0 | 0 | 1 | 4 | 65,1 menit |
+| Laga | Banyak | Penaklukan | Wilayah | Kejayaan | Proyek | Skor | Lama tengah |
+|---|---|---|---|---|---|---|---|
+| Benua, 2 pemain | 40 | 40 | 0 | 0 | 0 | 0 | 23 menit |
+| Kepulauan, 2 pemain | 80 | 60 | 6 | 0 | 14 | 0 | 28–29 menit |
+| Stepa, 2 pemain | 40 | 40 | 0 | 0 | 0 | 0 | 22 menit |
+| Benua, 4 pemain | 80 | 27 | 0 | 2 | 51 | 0 | 31–33 menit |
+| Kepulauan, 4 pemain | 120 | 7 | 0 | 0 | 111 | 2 | 32 menit |
+| Stepa, 4 pemain | 120 | 45 | 0 | 2 | 73 | 0 | 31–34 menit |
+| Benua, 8 pemain | 20 | 0 | 0 | 0 | 20 | 0 | 35–37 menit |
+| Kepulauan, 8 pemain | 20 | 0 | 0 | 0 | 20 | 0 | 31 menit |
+| Stepa, 8 pemain | 20 | 0 | 0 | 3 | 17 | 0 | 33–36 menit |
+| **Jumlah** | **540** | **219** | **6** | **7** | **306** | **2** | |
 
-Kemenangan lewat Skor terjadi 1 kali di 3 laga 8 pemain zaman 1–10 sebelum bot mengenal proyek. Di laga 8 pemain proyek paling sering menang, karena satu pemain hampir mustahil menaklukkan tujuh lawan. Di zaman 8–10, 14 dari 24 proyeknya digagalkan.
+**Kriteria §16 lolos:** kelima cara menang pernah terjadi. Akhir tanpa pemenang karena Jam Krisis tidak pernah terjadi di laga bot, karena bot Mudah hanya membalas. Itu dibuktikan lewat test dan di browser.
+
+- **Skor sangat jarang.** Di 300 laga pertama tidak ada. Dua laga Kepulauan di 240 laga tambahan habis di menit 75.
+- **Proyek terlalu sering menang di laga ramai:** 235 dari 320 laga empat pemain dan 57 dari 60 laga delapan pemain. Dari 667 proyek yang dimulai, 191 gagal (29%). Dugaannya, pasukan bot Mudah terlalu kecil untuk menembus kota pemilik proyek dalam 6 menit. Ini belum dibuktikan.
+- **Angkanya belum diubah.** Harga, 60 komputasi, dan 6 menitnya tertulis di `ZAI-8`, bukan `[awal]`. Dua pilihan dibawa ke pemilik: menunggu bot yang lebih pandai di M5, atau memperlama proyeknya sekarang.
+- **Wilayah dan Kejayaan** dihitung mundur 57 dan 46 kali, tetapi berhasil 6 dan 7 kali. Sisanya batal karena syaratnya hilang, atau laganya lebih dulu dimenangkan dengan cara lain.
+- **Dari Zaman 1,** diukur setelah tahap 6 dengan simulasi sebelum tinjauan: di 10 laga empat pemain 9 Penaklukan dan 1 proyek, tengah 54 menit. Di 5 laga delapan pemain 4 proyek dan 1 Kejayaan, tengah 65 menit.
+- **Tempat awal tidak berat sebelah.** Di 200 laga empat pemain, pemain 4 menang 65 kali, padahal wajarnya 50. Diuji lagi di 120 laga baru, ia menang 29 kali, dan wajarnya 30.
+
+### Hasil ukur setelah tahap 8
+
+Diukur 27 Desember 2026 di MacBook pengembang, dengan simulasi akhir M4.
+
+| Pemeriksaan | Hasil | Batas |
+|---|---|---|
+| Satu tick, 1.600 unit, native | Rata-rata 0,34 sampai 0,44 ms | 4 ms |
+| Satu tick, 1.600 unit, Wasm | Rata-rata 0,48 sampai 1,85 ms, terburuk 13,6 ms | Tidak ada batas untuk laptop |
+| Tujuh bot | Rata-rata 0,030 ms per tick | 1 ms |
+| Wasm klien, worker, dan HUD | 871 KB, 462 KB, dan 130 KB | 1.536, 512, dan 200 KB |
+| Aset inti | 1.111 KB | 5 MB |
+| Paket satu bangsa dan kitnya | 378 KB | 1 MB |
+| `cargo xtask det` | 13 replay emas, native sama dengan Wasm. `m4_ai_age` memuat Insiden, 5 serangan siber, 4 senjata strategis, 15 kedatangan AI Liar, dan 2 proyek | Harus sama |
+| `cargo xtask duel` | Selisih terbesar 10 poin | 10 poin |
+| `cargo xtask tempo` | Selisih terbesar 7,7%, di zaman 5 | 15% |
+| `cargo xtask check` | 510 test Rust dan 19 test web | Semua lolos |
+| Perintah gambar | Paling banyak 57, WebGPU dan WebGL2 | 300 |
+
+**Keseimbangan bangsa (`UJI-8`) belum lolos,** seperti yang sudah diterima pemilik di M3. Diukur lagi dengan bot Mudah, zaman 1 sampai 10, dua pemain, cara yang sama dengan M3. Angkanya persen menang melawan tujuh bangsa lain.
+
+| Bangsa | Akhir M3, 630 laga | Setelah perbaikan sejarah, 336 laga | Akhir M4, 336 laga |
+|---|---|---|---|
+| **Italia** | 59,7% | 58,0% | **63,4%** |
+| Mali | 54,5% | 53,3% | 53,9% |
+| Indonesia | 52,1% | 49,5% | 53,3% |
+| Mesir | 51,1% | 53,0% | 49,1% |
+| Meksiko | 44,8% | 44,0% | 48,5% |
+| Amerika Serikat | 47,6% | 46,1% | 46,7% |
+| **Mongolia** | 43,8% | 48,8% | **44,3%** |
+| **Jepang** | 46,5% | 47,3% | **40,8%** |
+
+Ketelitian dua kolom terakhir sekitar ±5 poin, jadi perubahan kecil bisa saja kebetulan. Italia jelas terlalu kuat di ketiga ukuran. Jepang baru di ukuran ini jauh di bawah batas, jadi ikut diawasi di M5 bersama Italia, Meksiko, dan Mongolia. Tidak ada angka bangsa yang disetel di M4.
+
+### Tinjauan terpisah sebelum selesai
+
+Satu peninjau membaca seluruh perubahan M4 tanpa mengikuti pembuatannya. Dua belas temuannya diberi test yang gagal dulu, lalu diperbaiki (`4d021ba`). Yang paling terasa bagi pemain:
+
+| Temuan | Akibat sebelum diperbaiki |
+|---|---|
+| Robot AI Liar melewati reruntuhan | Laga berhenti dengan galat |
+| Unit yang lumpuh karena siber, atau drone yang mendarat | Membeku setelah pulih, tidak melanjutkan serangannya |
+| Program Logistik | Memindahkan pekerja yang sedang bekerja |
+| Bot menabung untuk membalas | Menabung terus walaupun tidak punya Pangkalan Udara atau sudah berdamai |
+| Hitung mundur lawan | Membocorkan letak ibu kota yang belum pernah dilihat |
+| Komputasi kurang | Program yang tidak memakai komputasi ikut dimatikan |
+| Klik kanan di peta mini saat membidik | Sekaligus menyuruh pasukan berjalan |
+
+`m2_ten_ages` direkam ulang karena perbaikan Logistik saja. Dengan perbaikan itu dimatikan, hasilnya sama dengan rekaman lama.
+
+### Uji klik di browser, tahap 8
+
+Satu laga Zaman AI dimainkan lewat klik di Chrome, sekali di WebGPU berbahasa Indonesia dan sekali di WebGL2 berbahasa Inggris, tanpa galat: membangun Pusat Data, menyalakan program, mengganti otonomi, melumpuhkan tiga tank lewat Serangan Siber, meluncurkan senjata strategis, memulai proyek, menyimpan, membuka simpanannya, lalu menang lewat Superinteligensi Selaras.
+
+### Yang belum diuji di M4
+
+- Ponsel, Safari, Firefox, dan Edge.
+- Rasa bermain manusia: apakah panel AI mudah dipahami, dan apakah Jam Krisis terasa adil.
+- Cara baca nama perlu diperiksa penutur asli, dan `BGS-14` menunggu komunitas budaya terkait.
 
 ### Rupa Zaman AI di tahap 7
 
