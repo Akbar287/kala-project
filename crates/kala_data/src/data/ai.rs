@@ -63,13 +63,7 @@ impl ProgramDef {
         if self.effects.is_empty() && self.skill.is_none() {
             return invalid(&self.id, "program tanpa efek");
         }
-        for effect in &self.effects {
-            // Stat unit dihitung sekali untuk seluruh pemain, jadi tidak bisa menyala dan mati tiap saat.
-            if effect.is_personal() || !effect.reads(Bearer::Nation, When::Always.sort()) {
-                return invalid(&self.id, format!("efek {effect:?} tidak bisa dipakai program"));
-            }
-            effect.validate(&self.id, data)?;
-        }
+        self.effects.iter().try_for_each(|effect| check_lasting(&self.id, effect, data))?;
         match self.skill {
             Some(Skill::Foresight { seconds } | Skill::Backup { seconds } | Skill::Forecast { seconds }) => {
                 in_range(&self.id, "seconds", seconds, 1, 600)
@@ -97,6 +91,23 @@ impl ProgramDef {
     pub fn haste(&self, of: &What) -> i32 {
         hurry(&self.effects, of)
     }
+}
+
+impl AutonomyDef {
+    /// Seperti [`ProgramDef::haste`].
+    #[must_use]
+    pub fn haste(&self, of: &What) -> i32 {
+        hurry(&self.effects, of)
+    }
+}
+
+/// Efek yang menyala dan mati selama laga. Stat unit dihitung sekali untuk seluruh pemain, jadi tidak bisa
+/// dipakai di sini.
+fn check_lasting(item: &str, effect: &Effect, data: &GameData) -> Result<(), DataError> {
+    if effect.is_personal() || !effect.reads(Bearer::Nation, When::Always.sort()) {
+        return invalid(item, format!("efek {effect:?} tidak bisa menyala dan mati"));
+    }
+    effect.validate(item, data)
 }
 
 /// Jumlah potongan waktu untuk satu jenis pekerjaan, persen.
@@ -128,6 +139,56 @@ pub struct SwarmRules {
     pub limit: i32,
 }
 
+/// Satu tingkat otonomi (`ZAI-5`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AutonomyDef {
+    pub id: String,
+    /// Perubahan kepercayaan per menit.
+    pub trust: i32,
+    /// Efek program lebih besar sekian persen.
+    #[serde(default)]
+    pub boost: i32,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+    /// Unit otonom mengatur barisan dan mundur sendiri.
+    #[serde(default)]
+    pub selfguard: bool,
+}
+
+/// Kepercayaan publik (`ZAI-5`, `ZAI-7`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrustRules {
+    pub start: i32,
+    /// Insiden terjadi saat kepercayaan jatuh ke sini, lalu kepercayaannya kembali ke `after`.
+    pub incident_at: i32,
+    pub after: i32,
+}
+
+/// Satu Insiden (`ZAI-7`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Incident {
+    /// Semua pusat data mati.
+    Blackout { seconds: i32 },
+    /// Sebagian kawanan drone memusuhi semua orang.
+    Astray { percent: i32, seconds: i32 },
+    /// Semua lawan melihat seluruh peta.
+    Exposed { seconds: i32 },
+}
+
+impl Incident {
+    /// Kunci teks dan ikon.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Blackout { .. } => "incident-blackout",
+            Self::Astray { .. } => "incident-astray",
+            Self::Exposed { .. } => "incident-exposed",
+        }
+    }
+}
+
 /// Isi `ai.ron`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -140,6 +201,12 @@ pub struct AiRules {
     pub slots: u8,
     pub boot_seconds: i32,
     pub programs: Vec<ProgramDef>,
+    /// Tingkat otonomi, dari yang paling manual, dan detik sebelum boleh diganti lagi (`ZAI-5`).
+    pub autonomy: Vec<AutonomyDef>,
+    pub autonomy_seconds: i32,
+    pub trust: TrustRules,
+    /// Bergilir dengan urutan ini (`ZAI-7`).
+    pub incidents: Vec<Incident>,
 }
 
 /// Program umum terbanyak. Nomor sesudahnya milik program bangsa.
@@ -159,6 +226,26 @@ impl AiRules {
         in_range(item, "centers.beyond_cities", self.centers.beyond_cities, 0, 10)?;
         in_range(item, "swarms.compute", self.swarms.compute, 0, 100)?;
         in_range(item, "swarms.limit", self.swarms.limit, 0, 100)?;
+        in_range(item, "jumlah otonomi", self.autonomy.len() as i32, 1, 8)?;
+        in_range(item, "autonomy_seconds", self.autonomy_seconds, 0, 600)?;
+        super::unique("otonomi", self.autonomy.iter().map(|level| &level.id))?;
+        for level in &self.autonomy {
+            in_range(&level.id, "trust", level.trust, -20, 20)?;
+            in_range(&level.id, "boost", level.boost, 0, 100)?;
+            level.effects.iter().try_for_each(|effect| check_lasting(&level.id, effect, data))?;
+        }
+        in_range(item, "trust.start", self.trust.start, 1, 100)?;
+        in_range(item, "trust.incident_at", self.trust.incident_at, 0, self.trust.start)?;
+        in_range(item, "trust.after", self.trust.after, self.trust.incident_at + 1, 100)?;
+        in_range(item, "jumlah Insiden", self.incidents.len() as i32, 1, 16)?;
+        for incident in &self.incidents {
+            let (Incident::Blackout { seconds } | Incident::Astray { seconds, .. } | Incident::Exposed { seconds }) =
+                incident;
+            in_range(incident.id(), "seconds", *seconds, 1, 600)?;
+            if let Incident::Astray { percent, .. } = incident {
+                in_range(incident.id(), "percent", *percent, 1, 100)?;
+            }
+        }
         super::unique("program", self.programs.iter().map(|program| &program.id))?;
         self.programs.iter().try_for_each(|program| program.validate(data))
     }

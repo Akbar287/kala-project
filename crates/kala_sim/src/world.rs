@@ -11,8 +11,8 @@ use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
 use crate::{FlowCache, Map, Pcg32};
 use kala_data::{
-    BuildingKind, Code, EntityId, GameData, Lineup, Missile, Pact, PlayerCommand, Resource, Scenario, TICKS_PER_SECOND,
-    TILE, Terrain, Travel, UnitClass, UnitDef,
+    BuildingKind, Code, EntityId, GameData, Incident, Lineup, Missile, Pact, PlayerCommand, Resource, Scenario,
+    TICKS_PER_SECOND, TILE, Terrain, Travel, UnitClass, UnitDef,
 };
 use serde::{Deserialize, Serialize};
 
@@ -48,6 +48,11 @@ pub enum Event {
     Dark {
         player: u8,
         at: (i32, i32),
+    },
+    /// Insiden menimpa pemain ini (`ZAI-7`).
+    Incident {
+        player: u8,
+        what: Incident,
     },
     /// Program mati karena komputasinya kurang (`ZAI-2`).
     ProgramLost {
@@ -549,7 +554,7 @@ impl World {
 
     #[must_use]
     pub const fn player_count(&self) -> u8 {
-        self.players.len() as u8 - 1
+        self.anger.len() as u8
     }
 
     /// Bangsa tiap pemain.

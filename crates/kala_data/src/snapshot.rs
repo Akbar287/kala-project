@@ -10,6 +10,8 @@ const MARK_WORDS: usize = 4;
 
 /// Nomor pemilik untuk pihak netral, misalnya kota netral (`EKO-12`). Muat di empat bit wilayah.
 pub const NEUTRAL: u8 = 14;
+/// Nomor pemilik untuk pihak liar (`ZAI-7`, `ZAI-9`).
+pub const ROGUE: u8 = 13;
 
 /// Bit byte kabut yang berisi tingkatnya, dan bit yang menandai jalan di petak itu (`AutoRoads`).
 pub const FOG_LEVEL: u8 = 3;

@@ -219,7 +219,7 @@ impl World {
             let angry = lord.filter(|_| hostile).map_or(0, |lord| self.harshness(row, lord));
             let loss = if hostile { times(rules.per_10k, (100 + angry).max(0)) } else { 0 }.max(harsh);
             let supply = supplies[usize::from(owner)];
-            let safe = self.units.hardy[row] || supply.everywhere;
+            let safe = self.units.hardy[row] || supply.everywhere || owner == self.rogue();
             if loss == 0 || safe || supplied[cell as usize] & 1_u16 << owner != 0 {
                 self.units.exposed[row] = 0;
                 continue;

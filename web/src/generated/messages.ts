@@ -242,7 +242,19 @@ swarms: [number, number],
 /**
  * Program AI. Kosong sebelum terbuka.
  */
-programs: Array<Button>, };
+programs: Array<Button>, 
+/**
+ * Kepercayaan publik dan perubahannya per menit (`ZAI-5`).
+ */
+trust: [number, number] | null, 
+/**
+ * Kepercayaan yang memicu Insiden, dan kunci teks Insiden berikutnya (`ZAI-7`).
+ */
+incident_at: number, next_incident: string | null, 
+/**
+ * Pilihan otonomi. Kosong sebelum terbuka.
+ */
+controls: Array<Button>, };
 
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**

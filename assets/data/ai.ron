@@ -15,4 +15,15 @@
         (id: "cyber-strike", compute: 25, skill: Some(Strike(tiles: 6, seconds: 8, wait: 90))),
         (id: "swarm-command", compute: 30, effects: [Cost(of: Units((kin: [Swarm])), percent: -20)], skill: Some(Swarms(more: 4))),
     ],
+    // ZAI-5. Produksi +5% dan +12% berarti mengumpulkan lebih banyak, serta melatih dan membangun dalam 95% dan
+    // 89% waktunya. Jeda menggantinya [awal].
+    autonomy: [
+        (id: "manual", trust: 1),
+        (id: "assisted", trust: -1, boost: 10, effects: [Gather(percent: 5), Time(of: Training, percent: -5), Time(of: Buildings([]), percent: -5)]),
+        (id: "autonomous", trust: -4, boost: 25, effects: [Gather(percent: 12), Time(of: Training, percent: -11), Time(of: Buildings([]), percent: -11)], selfguard: true),
+    ],
+    autonomy_seconds: 30,
+    trust: (start: 70, incident_at: 25, after: 45), // ZAI-5, ZAI-7
+    // ZAI-7, bergilir dengan urutan ini.
+    incidents: [Blackout(seconds: 30), Astray(percent: 10, seconds: 60), Exposed(seconds: 20)],
 )

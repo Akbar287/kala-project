@@ -13,6 +13,7 @@
     (id: "brown", colour: 0x8A5A32, pattern: 0b111101111),
     (id: "slate", colour: 0x3B4350, pattern: 0b001001001),
     (id: "lime", colour: 0xA8D13A, pattern: 0b101000101),
-    // Terakhir, dan bukan pemain: kota netral dan tempat di alam bebas (EKO-12).
+    // Dua terakhir bukan pemain: pihak liar (ZAI-7, ZAI-9), lalu kota netral dan tempat di alam bebas (EKO-12).
+    (id: "rogue", colour: 0xD61F69, pattern: 0b000000000),
     (id: "neutral", colour: 0x9C968B, pattern: 0b000000000),
 ]

@@ -98,12 +98,20 @@ impl World {
         if self.has_ai(player) && self.winner.is_none() {
             programs.programs();
         }
+        let mut controls = Buttons { world: self, player, list: Vec::new() };
+        if self.has_ai(player) && self.winner.is_none() {
+            controls.autonomy();
+        }
         Some(Console {
             compute: [state.future.used, state.future.compute],
             energy: state.future.energy,
             dark: self.dark_centers(player),
             swarms: self.swarm_room(player),
             programs: programs.list,
+            trust: self.trust(player).map(|trust| [trust, self.trust_rate(player)]),
+            incident_at: rules.trust.incident_at,
+            next_incident: self.trust(player).map(|_| self.next_incident(player).id()),
+            controls: controls.list,
         })
     }
 
@@ -232,6 +240,10 @@ impl World {
                     let item = Some(format!("building-{}", BuildingKind::DataCenter.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert("alert-dark") }
                 }
+                Event::Incident { player: who, what } => {
+                    let key = if who == player { "alert-incident" } else { "alert-incident-rival" };
+                    Alert { item: Some(what.id().into()), player: Some(who), ..alert(key) }
+                }
                 Event::ProgramLost { player: who, program } if who == player => {
                     let general = self.tables.data.ai.programs.len();
                     let id = &self.program(player, program)?.id;
@@ -289,7 +301,7 @@ impl World {
         let sum = |pick: &dyn Fn(usize) -> i32| rows.iter().map(|row| pick(*row)).sum::<i32>();
         Selection {
             groups: groups.into_iter().map(|(kind, count)| Group { key: self.unit_key(kind), count }).collect(),
-            owner,
+            owner: self.shown(owner),
             hp: sum(&|row| tough(row, self.units.hp[row])),
             max_hp: sum(&|row| self.toughness(row).0),
             attack: self.attack_of(row, None),
@@ -764,6 +776,21 @@ impl Buttons<'_> {
                 button.seconds = running.ready.saturating_sub(world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
             } else if let Some(reason) = world.program_refusal(self.player, def) {
                 (button.enabled, button.reason) = (false, Some(reason));
+            }
+        }
+    }
+
+    /// Pilihan otonomi (`ZAI-5`).
+    fn autonomy(&mut self) {
+        let world = self.world;
+        let state = &world.player(self.player).future;
+        for (index, level) in world.tables.data.ai.autonomy.iter().enumerate() {
+            let button = self.push(0, format!("autonomy-{}", level.id), "action-autonomy");
+            button.active = usize::from(state.autonomy) == index;
+            button.command = Some(Command::Autonomy { level: index as u8 }.to_hex());
+            if !button.active && state.autonomy_until > world.tick {
+                (button.enabled, button.reason) = (false, Some("reason-autonomy-wait"));
+                button.seconds = (state.autonomy_until - world.tick).div_ceil(TICKS_PER_SECOND).cast_signed();
             }
         }
     }

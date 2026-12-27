@@ -290,6 +290,10 @@ pub enum Command {
         program: u8,
         on: bool,
     },
+    /// Memilih tingkat otonomi menurut nomornya (`ZAI-5`).
+    Autonomy {
+        level: u8,
+    },
 }
 
 impl Command {

@@ -1047,6 +1047,8 @@ pub struct Knack {
     pub sabotage: Option<(i32, i32)>,
     /// Membaca antrean dan pandangan satu bangunan lawan selama sekian detik, lalu menunggu sekian detik.
     pub spies: Option<(i32, i32)>,
+    /// Mengatur barisan dan mundur sendiri di semua tingkat otonomi (`ZAI-5`).
+    pub selfguard: bool,
     /// Kawanan yang terbang tanpa memakai komputasi (`ZAI-3`).
     pub frugal: bool,
     /// Tingkat veteran saat selesai dilatih (`TMP-5`).

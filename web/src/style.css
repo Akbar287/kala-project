@@ -209,6 +209,17 @@ button:disabled {
   border-radius: 0.2rem;
 }
 
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+}
+
+.cell .alarmed {
+  color: var(--bad);
+}
+
 .mind:hover {
   background: var(--indigo-soft);
 }

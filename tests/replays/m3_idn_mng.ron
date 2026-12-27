@@ -1912,9 +1912,9 @@
         (tick: 24400, hash: 0x23e3017ad17fdccb),
         (tick: 24500, hash: 0xefa1018b6a9000cf),
         (tick: 24600, hash: 0x50df48bf00778d24),
-        (tick: 24700, hash: 0xc362cea070524cd1),
-        (tick: 24800, hash: 0x57d2a1fe49b7c254),
-        (tick: 24900, hash: 0x3202bc9bd21b97f8),
-        (tick: 25000, hash: 0xce3e0289e281d0d2),
+        (tick: 24700, hash: 0x511ca67f037766b3),
+        (tick: 24800, hash: 0xa132386dc0165f6e),
+        (tick: 24900, hash: 0xf67f0703fea07d0a),
+        (tick: 25000, hash: 0xeb4c8072605a3397),
     ],
 )

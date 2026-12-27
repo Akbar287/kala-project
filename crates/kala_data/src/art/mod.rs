@@ -44,6 +44,8 @@ pub struct ArtPack {
     pub players: Vec<PlayerLook>,
     /// Rupa kota netral dan tempat di alam bebas (`EKO-12`).
     pub neutral: PlayerLook,
+    /// Rupa drone yang lepas kendali dan AI Liar (`ZAI-7`, `ZAI-9`).
+    pub rogue: PlayerLook,
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
     pub styles: Vec<u8>,
     /// Kit budaya di dalam paket ini (`BGS-17`).

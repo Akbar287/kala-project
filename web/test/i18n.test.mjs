@@ -64,12 +64,15 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
   const silent = [
     'action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy',
-    'action-ability', 'action-sabotage',
+    'action-ability', 'action-sabotage', 'action-autonomy',
   ];
   const words = [...used].filter((word) => !silent.includes(word));
   assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
   assert.deepEqual(keys.filter((word) => !used.has(word)), [], 'teks yang tidak dipakai');
 });
+
+/** Program AI dan tingkat otonomi di ai.ron, dibedakan dari isian pertamanya. */
+const GROUPS = { compute: 'program', trust: 'autonomy' };
 
 /** Angka di penjelasan sebuah nama, tanpa nomor zaman. */
 function figures(source, key) {
@@ -87,7 +90,7 @@ test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa',
   const about = [
     ...rows('buildings', /^    \(kind: (\w+),.*$/gm).map(([row, kind]) => [kinds.get(kind), row]),
     ...rows('techs', /^    \(id: "([a-z-]+)",.*$/gm).map(([row, name]) => [`tech-${name}`, row]),
-    ...rows('ai', /^        \(id: "([a-z-]+)",.*$/gm).map(([row, name]) => [`program-${name}`, row]),
+    ...rows('ai', /^        \(id: "([a-z-]+)", (compute|trust):.*$/gm).map(([row, name, kind]) => [`${GROUPS[kind]}-${name}`, row]),
   ].filter(([, row]) => !row.includes('offered: false'));
   assert.ok(about.length >= 60);
   for (const [key, row] of about) {
@@ -117,7 +120,8 @@ test('ui_1 setiap tombol HUD punya ikon', () => {
     ...found(panel, /push\(\w+, "([a-z-]+)"/g),
     ...found(panel, /\("((?:stance|formation)-[a-z-]+)", /g),
     ...found(choices, /"((?:focus|policy)-[a-z-]+)"/g),
-    ...found(read(new URL('../../assets/data/ai.ron', import.meta.url)), /^        \(id: "([a-z-]+)"/gm).map((id) => `program-${id}`),
+    ...[...read(new URL('../../assets/data/ai.ron', import.meta.url)).matchAll(/^        \(id: "([a-z-]+)", (compute|trust):/gm)]
+      .map(([, id, kind]) => `${GROUPS[kind]}-${id}`),
   ];
   assert.ok(buttons.length >= 12);
   assert.deepEqual(buttons.filter((button) => !icons.includes(same.get(button) ?? button)), []);

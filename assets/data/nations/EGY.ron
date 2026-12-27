@@ -57,7 +57,7 @@
         ),
         (
             // Rekaan. Pemakaian komputasinya menyusul bersama Zaman AI (M4).
-            id: "egy_elang_nil", class: Air, ages: (10, 10), fiction: true,
+            id: "egy_elang_nil", class: Air, ages: (10, 10), fiction: true, knack: (frugal: true),
             rig: "hover", parts: ["air-egy-elang"],
             traits: [(effect: Stat(stat: Sight, flat: 6), when: NearTerrain([Riverbank, Shallow], 4))],
             status: Draft, sources: [

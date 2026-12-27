@@ -69,9 +69,11 @@ pub fn load<E: From<ArtError>>(mut read: impl FnMut(&str) -> Result<String, E>) 
     }
     let mut players: Vec<PlayerLook> = parse(FILES[1], &texts[1])?;
     let neutral = players.pop().filter(|look| look.id == "neutral");
+    let rogue = players.pop().filter(|look| look.id == "rogue");
     Ok(Recipes {
         palette: parse(FILES[0], &texts[0])?,
         neutral: neutral.ok_or_else(|| ArtError::new(FILES[1], "pihak netral harus ditulis terakhir"))?,
+        rogue: rogue.ok_or_else(|| ArtError::new(FILES[1], "pihak liar harus ditulis sebelum pihak netral"))?,
         players,
         rigs: recipe::derive(parse(FILES[2], &texts[2])?)?,
         parts: parse(FILES[3], &texts[3])?,
@@ -265,6 +267,7 @@ impl Recipes {
             poses,
             players: self.players.clone(),
             neutral: self.neutral.clone(),
+            rogue: self.rogue.clone(),
             styles: self.styles.iter().map(|style| style.age).collect(),
             ..bench.pack()
         })
@@ -409,6 +412,7 @@ impl<'a> Bench<'a> {
             icon_names,
             players: Vec::new(),
             neutral: PlayerLook::default(),
+            rogue: PlayerLook::default(),
             styles: Vec::new(),
             kits: Vec::new(),
         }

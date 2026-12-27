@@ -23,7 +23,7 @@ pub(crate) struct Bond {
 impl World {
     /// Nomor pihak netral. Ia pemilik kota netral dan semua tempat di alam bebas.
     pub(crate) const fn neutral(&self) -> u8 {
-        self.players.len() as u8 - 1
+        self.player_count()
     }
 
     fn seat(&self, a: u8, b: u8) -> usize {
@@ -73,6 +73,11 @@ impl World {
                 foes[usize::from(a)] |= 1 << neutral;
                 foes[usize::from(neutral)] |= 1 << a;
             }
+        }
+        // Pihak liar memusuhi semua pemain (`ZAI-7`, `ZAI-9`).
+        if let Some(rogue) = foes.get_mut(usize::from(self.rogue())) {
+            *rogue = (1 << count) - 1;
+            foes[..usize::from(count)].iter_mut().for_each(|foes| *foes |= 1 << self.rogue());
         }
         self.foes = foes;
     }

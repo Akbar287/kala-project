@@ -52,3 +52,21 @@ fn zai_2_the_bot_builds_data_centers_and_runs_programs() {
     assert!(running[0].contains(&"logistics".to_owned()), "{:?}", running[0]);
     assert!(running[1].contains(&"mex_milpa_cerdas".to_owned()), "{:?}", running[1]);
 }
+
+#[test]
+fn zai_5_the_bot_keeps_public_trust() {
+    let data = GameData::shipped();
+    let (mut world, mut bots) = game(&data, 1, &["", ""]);
+    let (mut lowest, mut levels) = ([100; 2], [0_u16; 2]);
+    play(&mut world, &mut bots, 14 * 60, |world| {
+        for player in 0..2_u8 {
+            if let Some((trust, _, level)) = world.view(player).trust() {
+                let seat = usize::from(player);
+                lowest[seat] = lowest[seat].min(trust);
+                levels[seat] |= 1 << level;
+            }
+        }
+    });
+    assert!(lowest.iter().all(|trust| *trust >= 45), "kepercayaan terendah {lowest:?}");
+    assert!(levels.iter().all(|seen| *seen > 1), "bot hanya memakai otonomi manual: {levels:?}");
+}

@@ -31,6 +31,5 @@
     (id: "automated-warehouse", age: 10, category: Economy, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Gather(resource: Food, percent: 8), Gather(resource: Wood, percent: 8), Gather(resource: Mineral, percent: 8), Gather(resource: Wealth, percent: 8), Gather(resource: Knowledge, percent: 8), Gather(resource: Energy, percent: 8)]),
     // [awal] Benteng tidak menembak ke udara (`TMP-3`). Dengan riset ini ia menembak drone saja.
     (id: "drone-shield", age: 10, category: Military, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [BuildingStat(stat: Attack, buildings: [Tower], percent: 100, versus: ["recon-drone", "drone-swarm"]), BuildingStat(stat: Attack, buildings: [Fortress], percent: 100, versus: ["recon-drone", "drone-swarm"])]),
-    // Kepercayaan publik baru ada di M4.
-    (id: "ai-audit", age: 10, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, offered: false),
+    (id: "ai-audit", age: 10, category: Civic, at: University, cost: (wealth: 840, knowledge: 840), seconds: 45, effects: [Trust(once: 10)]),
 ]

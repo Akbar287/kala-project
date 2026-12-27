@@ -9,6 +9,13 @@ use kala_sim::View;
 const HANDS: i32 = 46;
 /// Pusat data sebanyak ini cukup untuk tiga program.
 const CENTERS: usize = 4;
+/// Bot tidak membiarkan kepercayaannya di bawah ini dalam sekian menit ke depan. Baru di atasnya sekian poin
+/// ia memilih tingkat yang lebih bebas, supaya tidak bolak-balik.
+const TRUST_FLOOR: i32 = 58;
+const TRUST_MARGIN: i32 = 6;
+const TRUST_MINUTES: i32 = 5;
+/// Lembaga Keselamatan pertama didirikan setelah komputasinya sebanyak ini.
+const SAFE_COMPUTE: i32 = 60;
 /// Pusat data baru didirikan kalau Energi yang ada cukup untuk semuanya selama sekian menit.
 const FUEL_MINUTES: i32 = 6;
 
@@ -30,7 +37,14 @@ impl Bot {
         let center = (centers < wanted && fuelled).then_some(BuildingKind::DataCenter);
         let factory = (me.age() >= rules.age && self.count(BuildingKind::RobotFactory) == 0)
             .then_some(BuildingKind::RobotFactory);
-        center.into_iter().chain(factory).find(|kind| view.has_room_for(*kind) && self.is_open(view, *kind))
+        let [_, compute] = me.compute();
+        let institute = (compute >= SAFE_COMPUTE && self.count(BuildingKind::SafetyInstitute) == 0)
+            .then_some(BuildingKind::SafetyInstitute);
+        center
+            .into_iter()
+            .chain(institute)
+            .chain(factory)
+            .find(|kind| view.has_room_for(*kind) && self.is_open(view, *kind))
     }
 
     /// Menyalakan program yang paling berguna yang masih muat (`ZAI-2`).
@@ -39,6 +53,20 @@ impl Bot {
         let best = idle.map(|(index, def, _)| (self.worth(view, def), std::cmp::Reverse(index))).max()?;
         let (worth, std::cmp::Reverse(program)) = best;
         (worth > 0).then_some(Command::Program { program, on: true })
+    }
+
+    /// Memilih tingkat otonomi terbebas yang masih aman untuk kepercayaannya (`ZAI-5`).
+    pub(crate) fn choose_autonomy(&self, view: &View<'_>) -> Option<Command> {
+        let (trust, rate, now) = view.trust().filter(|_| view.may_change_autonomy())?;
+        let levels = view.data().ai.autonomy.iter().enumerate();
+        let safe = levels.filter(|(index, level)| {
+            let margin = if *index > usize::from(now) { TRUST_MARGIN } else { 0 };
+            level.trust + rate >= 0 && trust > TRUST_FLOOR
+                || trust + (level.trust + rate) * TRUST_MINUTES >= TRUST_FLOOR + margin
+        });
+        // Kalau tidak ada yang aman, yang paling manual memulihkan kepercayaan paling cepat.
+        let best = safe.map(|(index, _)| index as u8).max().unwrap_or(0);
+        (best != now).then_some(Command::Autonomy { level: best })
     }
 
     /// Seberapa berguna satu program sekarang.

@@ -403,6 +403,7 @@ impl World {
                 self.refresh_fighters(player);
                 self.events.push(Event::Researched { player: owner, tech });
                 self.count_study(owner, row);
+                self.win_trust(owner, tech);
             }
             JobKind::AdvanceAge => self.advance_age(owner),
             JobKind::Upgrade(class, kind) => {

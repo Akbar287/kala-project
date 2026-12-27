@@ -153,6 +153,7 @@ impl Bot {
             .or_else(|| self.advance(view))
             .or_else(|| self.govern(view))
             .or_else(|| self.tune_programs(view))
+            .or_else(|| self.choose_autonomy(view))
             .or_else(|| self.wander(view))
             .or_else(|| self.negotiate(view))
             .or_else(|| self.upgrade(view))

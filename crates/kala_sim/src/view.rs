@@ -382,6 +382,21 @@ impl<'a> View<'a> {
         self.world.program_refusal(self.player, def).is_none() && self.me().can_pay(&def.price)
     }
 
+    /// Kepercayaan publik, perubahannya per menit di luar otonomi, dan nomor tingkat otonomi sekarang
+    /// (`ZAI-5`). `None` sebelum zamannya.
+    #[must_use]
+    pub fn trust(&self) -> Option<(i32, i32, u8)> {
+        let trust = self.world.trust(self.player)?;
+        let rate = self.world.trust_rate(self.player) - self.world.autonomy(self.player).trust;
+        Some((trust, rate, self.me().future.autonomy))
+    }
+
+    /// Otonomi sudah boleh diganti lagi.
+    #[must_use]
+    pub fn may_change_autonomy(&self) -> bool {
+        self.me().future.autonomy_until <= self.tick()
+    }
+
     /// Bangunan jenis ini masih boleh ditambah (`ZAI-1`, `ZAI-6`).
     #[must_use]
     pub fn has_room_for(&self, kind: BuildingKind) -> bool {

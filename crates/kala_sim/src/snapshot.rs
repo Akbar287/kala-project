@@ -3,8 +3,8 @@
 use crate::units::{NO_GOAL, NONE, Task};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingKind, BuildingView, Clip, FOG_ROAD, MarkView, NEUTRAL, SnapshotHeader, SnapshotWriter, TICKS_PER_SECOND,
-    TILE, UnitView, building_state, event, mark, unit_state,
+    BuildingKind, BuildingView, Clip, FOG_ROAD, MarkView, NEUTRAL, ROGUE, SnapshotHeader, SnapshotWriter,
+    TICKS_PER_SECOND, TILE, UnitView, building_state, event, mark, unit_state,
 };
 
 /// Pecahan dalam 255 bagian. Angka yang tidak nol tidak pernah menjadi 0.
@@ -75,7 +75,13 @@ impl World {
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.
     pub(crate) const fn shown(&self, owner: u8) -> u8 {
-        if owner == self.neutral() { NEUTRAL } else { owner }
+        if owner == self.neutral() {
+            NEUTRAL
+        } else if owner == self.rogue() {
+            ROGUE
+        } else {
+            owner
+        }
     }
 
     fn unit_view(&self, row: usize) -> UnitView {

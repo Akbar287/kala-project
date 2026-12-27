@@ -21,6 +21,12 @@ pub fn run() -> Result {
     ])
 }
 
+/// Hanya sisi native, untuk cepat melihat replay mana yang berubah selagi mengerjakan simulasi.
+pub fn run_native() -> Result {
+    println!("{}", native(&assets::game_data()?, &assets::golden_replays()?)?);
+    Ok(())
+}
+
 fn native(data: &GameData, replays: &[Replay]) -> Result<String> {
     // Satu thread per replay. Tiap simulasi berdiri sendiri, jadi hasilnya tidak berubah.
     let results: Vec<_> = std::thread::scope(|scope| {

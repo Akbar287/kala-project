@@ -283,6 +283,7 @@ pub struct Recipes {
     pub palette: Vec<(String, u32)>,
     pub players: Vec<PlayerLook>,
     pub neutral: PlayerLook,
+    pub rogue: PlayerLook,
     pub rigs: Vec<Rig>,
     pub parts: Vec<Part>,
     pub units: Vec<UnitRecipe>,

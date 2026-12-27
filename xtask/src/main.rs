@@ -51,6 +51,7 @@ fn main() -> ExitCode {
         ["check"] => check::run(),
         ["det"] => det::run(),
         ["det", "--record", ref names @ ..] => det::record(names),
+        ["det", "--native"] => det::run_native(),
         ["duel"] => duel::run(),
         ["duel", "--search", seconds] => duel::search(seconds),
         ["duel", "--tune", age] => duel::tune(age),

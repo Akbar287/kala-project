@@ -9,7 +9,7 @@ mod rules;
 mod style;
 mod unit;
 
-pub use ai::{AiRules, CenterRules, MAX_PROGRAMS, ProgramDef, Skill, SwarmRules};
+pub use ai::{AiRules, AutonomyDef, CenterRules, Incident, MAX_PROGRAMS, ProgramDef, Skill, SwarmRules, TrustRules};
 pub use boon::{Boon, Effect, Goods, Healing, Kin, Knack, Order, Route, RuleId, Sort, Stat, What, When, Who};
 pub use building::{
     Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, Flood, LandUse, Menu,

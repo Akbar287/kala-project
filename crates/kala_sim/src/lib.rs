@@ -38,6 +38,7 @@ mod tables;
 mod territory;
 mod trade;
 mod trial;
+mod trust;
 mod units;
 mod victory;
 mod view;

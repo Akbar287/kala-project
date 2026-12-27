@@ -55,8 +55,8 @@
             ],
         ),
         (
-            // Rekaan. Pengaruhnya pada kepercayaan publik menyusul bersama Zaman AI (M4).
-            id: "jpn_karakuri_otonom", class: Inf, ages: (10, 10), fiction: true,
+            // Rekaan. Menjaga dirinya di semua tingkat otonomi, jadi manfaatnya didapat tanpa mengurangi kepercayaan.
+            id: "jpn_karakuri_otonom", class: Inf, ages: (10, 10), fiction: true, knack: (selfguard: true),
             rig: "gunner", parts: ["legs-jpn-karakuri", "body-jpn-karakuri", "head-jpn-karakuri", "right-jpn-pelontar", "back-jpn-kunci"],
             status: Draft, sources: [
                 "https://homes.luddy.indiana.edu/selmas/Sabanovic-SSS2014.pdf",

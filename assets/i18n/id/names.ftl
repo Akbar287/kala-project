@@ -358,6 +358,8 @@ tech-automated-warehouse = Gudang Otomatis
     .about = Hasil semua sumber daya naik 8%.
 tech-drone-shield = Perisai Drone
     .about = Menara menyerang drone dua kali lebih kuat, dan benteng ikut menembak drone.
+tech-ai-audit = Audit AI
+    .about = Kepercayaan publik naik 10, sekali saja.
 tech-wheel = Roda
     .about = Karavan dan Truk Kargo 10% lebih cepat.
 tech-ocean-navigation = Navigasi Samudra
@@ -469,3 +471,17 @@ program-cyber-strike = Serangan Siber
     .about = Membuka satu serangan tiap 90 detik: unit otonom lawan dalam 6 petak lumpuh selama 8 detik.
 program-swarm-command = Komando Kawanan
     .about = Kawanan drone 20% lebih murah, dan batasnya bertambah 4.
+
+# Otonomi dan Insiden
+autonomy-manual = Otonomi manual
+    .about = Orang yang memutuskan segalanya. Kepercayaan publik naik 1 per menit.
+autonomy-assisted = Otonomi dibantu
+    .about = Mengumpulkan, melatih, dan membangun 5% lebih cepat, dan program AI 10% lebih kuat. Kepercayaan publik turun 1 per menit.
+autonomy-autonomous = Otonomi penuh
+    .about = Mengumpulkan, melatih, dan membangun 12% lebih cepat, dan program AI 25% lebih kuat. Unit otonom mengatur barisan dan mundur sendiri. Kepercayaan publik turun 4 per menit.
+incident-blackout = Pusat data padam
+    .about = Semua pusat data mati selama 30 detik.
+incident-astray = Drone lepas kendali
+    .about = Sebanyak 10% kawanan drone menyerang siapa saja selama 60 detik.
+incident-exposed = Data bocor
+    .about = Semua lawan melihat seluruh peta selama 20 detik.

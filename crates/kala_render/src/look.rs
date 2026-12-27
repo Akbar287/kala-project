@@ -1,7 +1,7 @@
 //! Menghubungkan nomor di snapshot dengan model di paket seni.
 
 use kala_data::{
-    ArtPack, BuildingKind, ClipRows, GameData, Lineup, MeshArt, Missile, NEUTRAL, PlayerLook, SPRITE_POSES,
+    ArtPack, BuildingKind, ClipRows, GameData, Lineup, MeshArt, Missile, NEUTRAL, PlayerLook, ROGUE, SPRITE_POSES,
     SPRITE_TURNS, SPRITES_PER_ROW, Skeleton, UnitClass, VERTEX_BYTES, building_model, styled_model,
 };
 
@@ -99,6 +99,7 @@ pub struct Looks {
     teams: Vec<Team>,
     /// Rupa pihak netral (`EKO-12`).
     neutral: Team,
+    rogue: Team,
     pub(crate) props: Props,
     pub(crate) models: usize,
     /// Zaman pertama tiap gaya bangunan (`ZMN-3`).
@@ -213,6 +214,7 @@ impl Looks {
             skeletons: art.skeletons.clone(),
             teams: art.players.iter().map(team).collect(),
             neutral: team(&art.neutral),
+            rogue: team(&art.rogue),
             props: Props {
                 trees: [prop("tree-1")?, prop("tree-2")?, prop("tree-3")?],
                 palm: prop("palm")?,
@@ -285,7 +287,11 @@ impl Looks {
     }
 
     pub(crate) fn team(&self, owner: u8) -> Team {
-        if owner == NEUTRAL { self.neutral } else { self.teams[usize::from(owner) % self.teams.len()] }
+        match owner {
+            NEUTRAL => self.neutral,
+            ROGUE => self.rogue,
+            _ => self.teams[usize::from(owner) % self.teams.len()],
+        }
     }
 }
 

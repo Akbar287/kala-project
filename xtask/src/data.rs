@@ -144,6 +144,8 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let powers = Role::ALL.map(Role::id).into_iter().chain(abilities).chain(HeirloomKind::ALL.map(HeirloomKind::id));
     let powers = powers.map(|key| (key.to_owned(), true));
     let programs = data.ai.programs.iter().map(|program| (format!("program-{}", program.id), true));
+    let levels = data.ai.autonomy.iter().map(|level| (format!("autonomy-{}", level.id), true));
+    let programs = programs.chain(levels).chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
     content.chain(kits).chain(filters).chain(powers).chain(programs).collect()
 }

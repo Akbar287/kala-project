@@ -21,6 +21,7 @@ struct Packed {
     icon_names: Vec<String>,
     players: Vec<PlayerLook>,
     neutral: PlayerLook,
+    rogue: PlayerLook,
     styles: Vec<u8>,
     kits: Vec<KitArt>,
 }
@@ -85,6 +86,7 @@ impl ArtPack {
             icon_names: self.icon_names.clone(),
             players: self.players.clone(),
             neutral: self.neutral.clone(),
+            rogue: self.rogue.clone(),
             styles: self.styles.clone(),
             kits: self.kits.clone(),
         };
@@ -116,6 +118,7 @@ impl ArtPack {
             icon_names: packed.icon_names,
             players: packed.players,
             neutral: packed.neutral,
+            rogue: packed.rogue,
             styles: packed.styles,
             kits: packed.kits,
         })

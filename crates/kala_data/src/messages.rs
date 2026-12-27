@@ -386,6 +386,13 @@ pub struct Console {
     pub swarms: [i32; 2],
     /// Program AI. Kosong sebelum terbuka.
     pub programs: Vec<Button>,
+    /// Kepercayaan publik dan perubahannya per menit (`ZAI-5`).
+    pub trust: Option<[i32; 2]>,
+    /// Kepercayaan yang memicu Insiden, dan kunci teks Insiden berikutnya (`ZAI-7`).
+    pub incident_at: i32,
+    pub next_incident: Option<&'static str>,
+    /// Pilihan otonomi. Kosong sebelum terbuka.
+    pub controls: Vec<Button>,
 }
 
 /// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.

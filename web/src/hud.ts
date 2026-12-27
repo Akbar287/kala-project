@@ -37,21 +37,30 @@ export interface Team {
 /** Lama kabar "tidak bisa dibangun di sini" terbaca. */
 const REFUSAL_MS = 2500;
 const SLOTS = 12;
+/** Nomor pemilik pihak liar di pilihan, sama dengan di snapshot. */
+const ROGUE = 13;
 /** Papan ketik untuk kisi 4×3, mengikuti letak tombolnya. WASD tetap untuk kamera. */
 export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C', 'V'] as const;
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy']);
 /** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
 function iconOf(item: Button): string {
   if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
   return ICONS[item.verb] ?? item.key;
 }
 
+/** Isi kalimat tentang kepercayaan publik. */
+function trustValues(state: Console): Record<string, string | number> {
+  const [trust = 0, rate = 0] = state.trust ?? [];
+  const change = rate > 0 ? `+${number(rate)}` : rate < 0 ? `−${number(-rate)}` : '0';
+  return { trust, rate: change, limit: state.incident_at, item: text(state.next_incident ?? '') };
+}
+
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
-  'alert-not-saved', 'alert-dark', 'alert-program-lost',
+  'alert-not-saved', 'alert-dark', 'alert-program-lost', 'alert-incident',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
 ]);
 const ALERT_MS = 9000;
@@ -92,6 +101,8 @@ export class Hud {
   private readonly rivals = make('div', 'rivals');
   private readonly mind: HTMLButtonElement;
   private readonly compute = make('b');
+  private readonly trust = make('b');
+  private readonly trustCell = make('span', 'trust');
   private readonly groups = make('div', 'groups');
   private readonly info = make('section', 'panel info');
   private readonly grid = make('section', 'panel commands');
@@ -164,13 +175,16 @@ export class Hud {
     this.pauseButton = button('small', () => actions.togglePause());
     this.menuButton = button('small', () => actions.openMenu());
 
-    this.mind = button('cell mind', () => this.openConsole(!this.consoleOpen), icons.create('compute', 'icon-m'), this.compute);
+    this.mind = button('cell mind', () => this.openConsole(!this.consoleOpen), icons.create('compute', 'icon-m'), this.compute, this.trustCell);
+    this.trustCell.append(icons.create('trust', 'icon-m'), this.trust);
     describe(this.mind, () => {
       const state = this.panel?.console;
       if (!state) return [];
       const [used = 0, total = 0] = state.compute;
       const about = text('bar-compute-about', { used, total, energy: state.energy });
-      return [make('strong', '', text('bar-compute')), make('p', '', about), make('p', '', text('bar-compute-open'))];
+      const lines = [make('strong', '', text('bar-compute')), make('p', '', about)];
+      if (state.trust) lines.push(make('strong', '', text('bar-trust')), make('p', '', text('bar-trust-about', trustValues(state))));
+      return [...lines, make('p', '', text('bar-compute-open'))];
     });
     this.mind.hidden = true;
     const bar = make('header', 'panel bar', this.resources, this.troops, this.crew, this.age, this.mind, this.rivals);
@@ -302,7 +316,13 @@ export class Hud {
     if (panel.console) {
       const [used = 0, total = 0] = panel.console.compute;
       write(this.compute, `${number(used)}/${number(total)}`);
-      this.mind.classList.toggle('capped', used > total);
+      this.compute.classList.toggle('alarmed', used > total);
+      this.trustCell.hidden = panel.console.trust === null;
+      if (panel.console.trust) {
+        const [trust = 0, rate = 0] = panel.console.trust;
+        write(this.trust, `${number(trust)}${rate > 0 ? '↑' : rate < 0 ? '↓' : ''}`);
+        this.trust.classList.toggle('alarmed', trust < panel.console.incident_at + 10 && rate < 0);
+      }
     } else this.consoleOpen = false;
     this.showRivals(panel);
     this.showInfo(panel);
@@ -372,7 +392,8 @@ export class Hud {
 
   /** Semua tombol panel Zaman AI. */
   private consoleButtons(): Button[] {
-    return this.consoleOpen ? (this.panel?.console?.programs ?? []) : [];
+    const state = this.consoleOpen ? this.panel?.console : undefined;
+    return state ? [...state.programs, ...state.controls] : [];
   }
 
   /** Ringkasan Zaman AI: komputasi, Energi, dan program yang menyala. */
@@ -389,6 +410,11 @@ export class Hud {
     if (state.energy > 0) add('', 'console-energy', { value: number(state.energy) });
     if (state.programs.length === 0) add('', 'console-early');
     else add('', 'console-swarms', { count, cap });
+    if (state.trust) {
+      const values = trustValues(state);
+      add(Number(values.trust) < state.incident_at + 10 ? 'bad' : '', 'console-trust', values);
+      add('', 'console-incident', values);
+    }
     const running = state.programs.filter((item) => item.active).map((item) => text(item.key));
     if (running.length > 0) add('good', 'console-running', { items: running.join(', ') });
     for (const item of state.programs) {
@@ -431,7 +457,9 @@ export class Hud {
     const heading = make('h2', '', title, total > 1 && !mixed ? make('small', '', ` ×${total}`) : '');
     const body = make('div', 'details', heading);
     if (free) {
-      body.append(make('p', '', text(selection.influence ? 'pick-neutral-town' : 'pick-neutral')));
+      const rogue = selection.owner === ROGUE;
+      const line = rogue ? 'pick-rogue' : selection.influence ? 'pick-neutral-town' : 'pick-neutral';
+      body.append(make('p', rogue ? 'bad' : '', text(line)));
       // Penjelasan Balai Kota dan Rumah ditulis untuk pemiliknya, jadi hanya tempat liar yang dijelaskan.
       const description = selection.max_hp === 0 ? about(first.key) : '';
       if (description) body.append(make('p', 'good', description));

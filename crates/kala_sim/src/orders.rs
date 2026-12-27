@@ -109,6 +109,7 @@ impl World {
                 self.order_sabotage(player, &rows, target, queued);
             }
             Command::Program { program, on } => self.order_program(player, program, on),
+            Command::Autonomy { level } => self.order_autonomy(player, level),
         }
     }
 

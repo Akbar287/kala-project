@@ -16,6 +16,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 |---|---|---|
 | 1 | 17 perbaikan sejarah (`BGS-10` sampai `13`, `BGS-19`) | Selesai |
 | 2 | Komputasi, enam program umum, dan delapan program bangsa (`ZAI-1`, `2`, `3`, §13.3) | Selesai |
+| 3 | Otonomi, kepercayaan publik, Lembaga Keselamatan, Audit AI, dan tiga Insiden (`ZAI-5`, `6`, `7`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -32,6 +33,11 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Modal Ventura | Tidak memakai komputasi sendiri, supaya 20 komputasi sewaannya ada gunanya |
 | Jaringan Nusantara | Berlaku selama masih ada satu pusat data, di kota mana pun |
 | Bengkel Renaisans | Hadiahnya Tank Otonom |
+| Kepercayaan | Mulai dihitung begitu masuk zaman 10, dan tidak pernah lebih dari 100 |
+| Lembaga Keselamatan tanpa komputasi | Tidak menambah kepercayaan |
+| Drone lepas kendali | Menjadi milik pihak liar yang memusuhi semua pemain, menyerang kota terdekat bekas pemiliknya, lalu kembali setelah 60 detik |
+| Peta terbuka bagi lawan | Semua lawan melihat seluruh peta selama 20 detik |
+| Unit otonom di otonomi penuh | Mundur ke kota terdekat, atau ke Pangkalan Udara untuk pesawat, kalau HP-nya di bawah 35%. Menyebar kalau ada senjata berledakan di sekitar. Perintah langsung dari pemain tidak dibantah |
 
 ### Perbaikan sejarah di tahap 1
 

@@ -51,6 +51,15 @@ pub(crate) struct Future {
     /// Riset selesai sejak hadiah terakhir.
     pub studied: u8,
     pub traces: Vec<Trace>,
+    /// Tingkat otonomi, dan tick saat boleh diganti lagi (`ZAI-5`).
+    pub autonomy: u8,
+    pub autonomy_until: u32,
+    /// Kepercayaan sudah mulai dihitung, dan nilainya dalam seperenam puluh poin.
+    pub open: bool,
+    pub trust: i32,
+    /// Insiden yang sudah terjadi, dan tick yang terakhir (`ZAI-7`).
+    pub incidents: u8,
+    pub calm: u32,
 }
 
 impl Future {
@@ -78,6 +87,10 @@ impl Future {
             hasher.word(trace.at.1.cast_unsigned());
             hasher.word(trace.seen);
         }
+        hasher.word(u32::from(self.autonomy) | u32::from(self.open) << 8 | u32::from(self.incidents) << 16);
+        for value in [self.autonomy_until, self.trust.cast_unsigned(), self.calm] {
+            hasher.word(value);
+        }
     }
 }
 
@@ -102,7 +115,10 @@ impl World {
             // Yang baru saja dimatikan langsung berhenti bekerja.
             self.settle_programs(player);
             self.watch_enemies(player);
+            self.run_trust(player);
         }
+        self.run_rogues();
+        self.run_selfguard();
     }
 
     /// Zaman pusat data pertama kali berguna.
@@ -200,12 +216,15 @@ impl World {
         times(total + flat, 100 + more)
     }
 
-    /// Komputasi yang selalu didahulukan, misalnya Lembaga Keselamatan (`ZAI-6`).
-    fn standing_use(&self, player: u8) -> i32 {
-        let own = self.buildings.rows().filter(|row| {
-            self.buildings.owner[*row] == player && self.buildings.done[*row] && self.buildings.hp[*row] > 0
-        });
-        own.map(|row| self.tables.building(self.buildings.kind[row]).compute).sum()
+    /// Lembaga yang kebagian komputasi, sebanyak yang cukup: komputasinya dan kepercayaan yang ditambahnya
+    /// per menit (`ZAI-6`). Mereka selalu didahulukan.
+    pub(crate) fn institutes(&self, player: u8, supply: i32) -> (i32, i32) {
+        let own = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player && self.buildings.done[*row]);
+        let own = own.filter(|row| self.buildings.hp[*row] > 0 && !self.is_halted(*row));
+        let defs = own.map(|row| self.tables.building(self.buildings.kind[row])).filter(|def| def.compute > 0);
+        defs.fold((0, 0), |(used, trust), def| {
+            if used + def.compute <= supply { (used + def.compute, trust + def.trust) } else { (used, trust) }
+        })
     }
 
     pub(crate) fn program(&self, player: u8, program: u8) -> Option<&ProgramDef> {
@@ -219,7 +238,7 @@ impl World {
     }
 
     /// Kawanan drone pemain ini, dari yang paling lama. Yang memakai komputasi saja kalau `hungry`.
-    fn flocks(&self, player: u8, hungry: bool) -> Vec<usize> {
+    pub(crate) fn flocks(&self, player: u8, hungry: bool) -> Vec<usize> {
         let own = self.units.rows().filter(|row| {
             let kind = usize::from(self.units.kind[*row]);
             self.units.owner[*row] == player
@@ -234,7 +253,7 @@ impl World {
     /// Komputasi yang kurang mematikan program yang paling baru, lalu mendaratkan kawanan yang paling baru.
     fn balance_compute(&mut self, player: u8) {
         let supply = self.supply_of(player);
-        let (fixed, each) = (self.standing_use(player), self.tables.data.ai.swarms.compute);
+        let ((fixed, _), each) = (self.institutes(player, supply), self.tables.data.ai.swarms.compute);
         let flocks = self.flocks(player, true);
         let wanted = |world: &Self| fixed + world.program_use(player) + flocks.len() as i32 * each;
         if wanted(self) > supply && !self.is_backed_up(player) {
@@ -317,7 +336,9 @@ impl World {
         let ready: Vec<Running> = ready.copied().collect();
         let growth = ready.iter().filter_map(|running| {
             let def = self.program(player, running.program).filter(|def| def.grows > 0)?;
-            Some(minutes(running.ready).min(def.grows.cast_unsigned()))
+            // Insiden mengulang hitungannya dari awal.
+            let calm = self.players[usize::from(player)].future.calm;
+            Some(minutes(running.ready.max(calm)).min(def.grows.cast_unsigned()))
         });
         let growth = growth.max().unwrap_or(0) as u8;
         let future = &mut self.players[usize::from(player)].future;

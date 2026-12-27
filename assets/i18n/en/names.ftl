@@ -358,6 +358,8 @@ tech-automated-warehouse = Automated Warehouse
     .about = Every resource rises by 8%.
 tech-drone-shield = Drone Shield
     .about = Towers hit drones twice as hard, and fortresses can shoot at drones too.
+tech-ai-audit = AI Audit
+    .about = Raises public trust by 10, once.
 tech-wheel = Wheel
     .about = Caravans and Cargo Trucks move 10% faster.
 tech-ocean-navigation = Ocean Navigation
@@ -469,3 +471,17 @@ program-cyber-strike = Cyber Strike
     .about = Unlocks one strike every 90 seconds: enemy autonomous units within 6 tiles are disabled for 8 seconds.
 program-swarm-command = Swarm Command
     .about = Drone swarms cost 20% less, and their limit rises by 4.
+
+# Autonomy and Incidents
+autonomy-manual = Manual control
+    .about = People decide everything. Public trust rises by 1 per minute.
+autonomy-assisted = Assisted autonomy
+    .about = Gathering, training and building are 5% faster, and AI programs 10% stronger. Public trust falls by 1 per minute.
+autonomy-autonomous = Full autonomy
+    .about = Gathering, training and building are 12% faster, and AI programs 25% stronger. Autonomous units arrange themselves and retreat on their own. Public trust falls by 4 per minute.
+incident-blackout = Data centers go dark
+    .about = All your data centers shut down for 30 seconds.
+incident-astray = Drones break loose
+    .about = 10% of your drone swarms attack anyone for 60 seconds.
+incident-exposed = Data leak
+    .about = Every rival sees the whole map for 20 seconds.

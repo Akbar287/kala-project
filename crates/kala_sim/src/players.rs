@@ -159,6 +159,7 @@ impl Player {
             landmark: self.landmark,
             programs: self.future.active,
             growth: self.future.growth,
+            autonomy: self.future.autonomy,
         }
     }
 
