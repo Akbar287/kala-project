@@ -4,6 +4,7 @@ import { button, find, make, write } from './dom';
 import { about, clock, language, number, setLanguage, text } from './i18n';
 import { NationPicker, nationKey } from './nations';
 import type { NationChoice } from './packs';
+import { finishedLessons } from './pointer';
 import type { SavedMatch } from './saves';
 
 export interface KindChoice {
@@ -55,6 +56,13 @@ export interface EndFacts {
   scores: number[];
 }
 
+/** Pelajaran yang baru berakhir (§8.2). */
+export interface LessonFacts {
+  id: string;
+  /** Semua langkahnya selesai. Kalau tidak, kota pemainnya jatuh. */
+  done: boolean;
+}
+
 /** Penjelasan bagi yang menang dan yang kalah, menurut cara pertandingannya berakhir (§8.3). */
 const REASONS: Record<string, readonly [string, string]> = {
   'ending-score': ['end-won-score', 'end-lost-score'],
@@ -68,6 +76,7 @@ const TEXT_KEY = 'kala.text-size';
 const CHOICE_KEY = 'kala.choice';
 const NATIONS_KEY = 'kala.nations';
 const LEVELS_KEY = 'kala.levels';
+const LESSONS_KEY = 'kala.lessons';
 
 /** Tanda KALA dari segitiga dan balok, meniru deret tumpal pada kain tenun. */
 const WORDMARK = `<svg viewBox="0 0 236 64" aria-hidden="true"><path d="M0 0h12v64H0z M16 32 46 0h-16L16 15z M16 32l30 32H30L16 49z"/><path class="tumpal" d="M82 0l30 64H52z"/><path d="M118 0h12v52h30v12h-42z"/><path class="tumpal" d="M202 0l30 64h-60z"/><path class="eye" d="M82 38l9 18H73z M202 38l9 18h-18z"/></svg>`;
@@ -127,11 +136,14 @@ export class Menu {
   private readonly end = make('dialog', 'sheet end');
   private choice: Choice;
   private endFacts: EndFacts | undefined;
+  private lessonFacts: LessonFacts | undefined;
   private textSize: number;
   private saves: readonly SavedMatch[] = [];
   /** Alasan file simpanan yang baru dibuka ditolak. */
   private fileProblem: string | undefined;
   private canSave = false;
+  /** Yang sedang berjalan adalah pelajaran ini. */
+  private lesson: string | undefined;
   private readonly picker: NationPicker;
 
   constructor(
@@ -142,8 +154,12 @@ export class Menu {
     private readonly ages: readonly string[],
     nations: readonly NationChoice[],
     private readonly levels: readonly LevelChoice[],
+    /** Nama semua pelajaran, urut seperti di data (§8.2). */
+    private readonly lessons: readonly string[],
     private readonly actions: {
       play(choice: Choice): void;
+      /** Memulai pelajaran bernama ini dari awal. */
+      learn(lesson: string): void;
       resume(): void;
       resign(): void;
       leave(): void;
@@ -196,8 +212,9 @@ export class Menu {
     this.drawStart();
   }
 
-  openPause(canSave: boolean): void {
+  openPause(canSave: boolean, lesson?: string): void {
     this.canSave = canSave;
+    this.lesson = lesson;
     this.drawPause();
     if (!this.pause.open) this.pause.showModal();
   }
@@ -206,7 +223,19 @@ export class Menu {
     if (this.pause.open) this.pause.close();
   }
 
+  openLessonEnd(facts: LessonFacts): void {
+    this.lessonFacts = facts;
+    if (facts.done) {
+      const done = finishedLessons([recall(LESSONS_KEY), facts.id].join(), this.lessons);
+      remember(LESSONS_KEY, done.join());
+    }
+    this.closePause();
+    this.translate();
+    if (!this.end.open) this.end.showModal();
+  }
+
   openEnd(facts: EndFacts): void {
+    this.lessonFacts = undefined;
     this.endFacts = facts;
     this.closePause();
     this.translate();
@@ -311,6 +340,24 @@ export class Menu {
     return field;
   }
 
+  /** Pelajaran singkat (§8.2). Yang sudah selesai ditandai, dan tidak ada yang wajib. */
+  private lessonField(done: readonly string[], fresh: boolean): HTMLElement {
+    const options = this.lessons.map((id) => {
+      const element = button(
+        'option tall', () => this.actions.learn(id),
+        make('strong', '', text(`lesson-${id}`)),
+        make('span', '', about(`lesson-${id}`)),
+        ...(done.includes(id) ? [make('span', 'extra', `✓ ${text('menu-lesson-done')}`)] : []),
+      );
+      return element;
+    });
+    return make(
+      'fieldset', fresh ? 'field fresh' : 'field', make('legend', '', text('menu-lessons')),
+      ...(fresh ? [make('p', 'status', text('menu-lessons-new'))] : []),
+      make('div', 'options grid', ...options),
+    );
+  }
+
   /** Laga yang bisa dilanjutkan, dan tombol untuk membuka file simpanan (`TEK-17`). */
   private savedMatches(): HTMLElement {
     const saves = this.saves.map((save) => {
@@ -322,7 +369,9 @@ export class Menu {
         make('span', '', `${text(this.ages[info.age - 1] ?? '')}, ${clock(info.tick / 10)}`),
         make('span', '', text('save-map', { kind: kind ? text(`kind-${kind}`) : '', count: info.players })),
         ...(info.nations[0] ? [make('span', '', text(nationKey(info.nations[0])))] : []),
-        make('span', '', text('save-level', { level: this.levelNames(info.levels.slice(1)) })),
+        info.lesson
+          ? make('span', '', text('lesson-title', { item: text(`lesson-${info.lesson}`) }))
+          : make('span', '', text('save-level', { level: this.levelNames(info.levels.slice(1)) })),
       );
     });
     const input = make('input');
@@ -439,8 +488,12 @@ export class Menu {
     const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
     // Yang punya simpanan biasanya datang untuk melanjutkan, jadi simpanannya di atas.
     const fields: HTMLElement[] = [this.nationField(), rivalField, this.levelField(), ageField, kindField, mapField, crisisField];
-    if (this.saves.length > 0) fields.unshift(this.savedMatches());
-    else fields.push(this.savedMatches());
+    // Yang belum pernah bermain ditawari latihan lebih dulu, dan yang sudah mulai belajar bisa langsung melanjutkan.
+    const learned = finishedLessons(recall(LESSONS_KEY), this.lessons);
+    const fresh = learned.length === 0 && this.saves.length === 0 && recall(CHOICE_KEY) === null;
+    const learning = learned.length > 0 && learned.length < this.lessons.length;
+    const stack = [{ field: this.lessonField(learned, fresh), first: fresh || learning }, { field: this.savedMatches(), first: this.saves.length > 0 }];
+    for (const { field, first } of stack) fields.splice(first ? 0 : fields.length, 0, field);
     this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), ...fields, launch);
     // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
     if (focused) {
@@ -450,7 +503,7 @@ export class Menu {
   }
 
   private saveField(): HTMLElement {
-    const status = make('p', 'status', text('pause-save-about'));
+    const status = make('p', 'status', text(this.lesson === undefined ? 'pause-save-about' : 'lesson-save-about'));
     status.setAttribute('role', 'status');
     const keep = button('option', () => {
       keep.disabled = true;
@@ -478,7 +531,9 @@ export class Menu {
       make(
         'div', 'foot', this.languageButton(),
         button('plain', () => this.actions.read(), text('library-title')),
-        act('plain', 'pause-resign', () => this.actions.resign()),
+        this.lesson === undefined
+          ? act('plain', 'pause-resign', () => this.actions.resign())
+          : act('plain', 'lesson-again', () => this.actions.learn(this.lesson ?? '')),
         act('plain', 'pause-leave', () => this.actions.leave()),
       ),
     );
@@ -493,7 +548,35 @@ export class Menu {
     return won ? winning : losing;
   }
 
+  private drawLessonEnd({ id, done }: LessonFacts): void {
+    const act = (name: string, label: string, run: () => void): HTMLButtonElement =>
+      button(name, () => {
+        this.closeEnd();
+        run();
+      }, label);
+    const learned = finishedLessons(recall(LESSONS_KEY), this.lessons);
+    const order = this.lessons.indexOf(id);
+    // Yang berikutnya di daftar dan belum selesai, lalu yang terlewat sebelumnya.
+    const next = [...this.lessons.slice(order + 1), ...this.lessons.slice(0, order)].find((other) => !learned.includes(other));
+    const again = act(done ? 'plain' : 'primary', text('lesson-again'), () => this.actions.learn(id));
+    const leave = act(done && !next ? 'primary' : 'plain', text('pause-leave'), () => this.actions.leave());
+    const words = done ? (next ? 'lesson-finished-about' : 'lesson-finished-all') : 'lesson-lost-about';
+    const onward = done && next
+      ? [act('primary', text('lesson-next', { item: text(`lesson-${next}`) }), () => this.actions.learn(next))]
+      : [];
+    const main = done ? (next ? onward : [leave]) : [again];
+    this.end.classList.toggle('won', done);
+    this.end.replaceChildren(
+      make('h2', '', text(done ? 'lesson-finished' : 'lesson-lost')), make('p', '', text(words)), ...main,
+      make('div', 'foot', ...[again, leave].filter((item) => !main.includes(item))),
+    );
+  }
+
   private drawEnd(): void {
+    if (this.lessonFacts) {
+      this.drawLessonEnd(this.lessonFacts);
+      return;
+    }
     const facts = this.endFacts;
     if (!facts) return;
     const act = (name: string, key: string, run: () => void): HTMLButtonElement =>

@@ -1,0 +1,90 @@
+// Empat pelajaran singkat (§8.2). Lawannya hanya isi yang ditempatkan di sini, tanpa bot.
+// Semua angka di file ini [awal].
+//
+// Letak `at` dihitung dari ibu kota pemain, dalam petak. `stock` di satu langkah adalah stok yang dijamin
+// selama langkah itu, supaya pemain baru tidak pernah macet karena salah belanja.
+[
+    (
+        id: "economy",
+        seed: 2026, size: "small", kind: "continent", ages: (1, 2),
+        steps: [
+            (id: "hunt", goal: Built(HuntersLodge, 1), stock: (wood: 40)),
+            (id: "work", goal: Working(4)),
+            (id: "wood", goal: Built(LumberCamp, 1), stock: (wood: 50)),
+            (id: "house", goal: Built(House, 1), stock: (wood: 60)),
+            (id: "workers", goal: Workers(9), stock: (food: 100)),
+            (id: "advance", goal: Age(2), stock: (food: 200, wood: 100)),
+        ],
+    ),
+    (
+        id: "territory",
+        seed: 2026, size: "small", kind: "continent", ages: (3, 3), charted: true,
+        // Kota netral sudah hampir yakin, jadi satu rute dagang cukup untuk menariknya dalam satu menit.
+        influence: 95,
+        props: [
+            (what: Building(Farm), at: (-8, 2), staff: 5),
+            (what: Building(LumberCamp), at: (0, -8), staff: 4),
+            (what: Building(Mine), at: (8, 6), staff: 3),
+        ],
+        steps: [
+            (id: "city", goal: Built(TownCenter, 2), stock: (wood: 400, mineral: 200)),
+            (id: "focus", goal: Focused(Trade)),
+            (id: "market", goal: Built(Market, 1), stock: (wood: 150)),
+            (id: "route", goal: Trading(1), stock: (food: 60, wood: 140)),
+            (id: "town", goal: Joined(1), stock: (food: 60, wood: 140)),
+        ],
+    ),
+    (
+        id: "combat",
+        seed: 2026, size: "small", kind: "continent", ages: (4, 4), charted: true,
+        props: [
+            (what: Building(Farm), at: (-8, 2), staff: 5),
+            (what: Building(LumberCamp), at: (0, -8), staff: 7),
+            (what: Building(Mine), at: (8, 6), staff: 6),
+            (what: Building(Barracks), at: (-2, 9)),
+            (what: Building(SiegeWorkshop), at: (5, 11)),
+            (what: Building(House), at: (-8, -4)),
+            (what: Building(House), at: (-5, -4)),
+            // Cukup banyak untuk merebut kotanya dalam satu serangan, juga oleh yang belum mahir.
+            (what: Units("man-at-arms", 16), at: (0, 13)),
+            (what: Units("crossbowman", 4), at: (0, 13)),
+            // Kavaleri yang menunggu di jalan, lalu kota yang dijaga sedikit pemanah.
+            (what: Units("knight", 4), at: (8, 24), foe: true),
+            (what: Building(TownCenter), at: (14, 38), foe: true),
+            (what: Units("crossbowman", 2), at: (12, 34), foe: true),
+        ],
+        steps: [
+            (id: "spears", goal: Trained(Acv, 4), stock: (food: 300, wood: 300, mineral: 300)),
+            (id: "fight", goal: Felled(4), stock: (food: 300, wood: 300, mineral: 300)),
+            (id: "siege", goal: Trained(Sge, 2), stock: (food: 400, wood: 500, mineral: 500)),
+            (id: "capture", goal: Captured(1), stock: (food: 400, wood: 500, mineral: 500)),
+        ],
+    ),
+    (
+        id: "ai",
+        seed: 2026, size: "small", kind: "continent", ages: (10, 10), charted: true,
+        props: [
+            (what: Building(TownCenter), at: (24, 0)),
+            (what: Building(Farm), at: (-8, 2), staff: 5),
+            (what: Building(Farm), at: (-8, 6), staff: 5),
+            (what: Building(LumberCamp), at: (0, -8), staff: 8),
+            (what: Building(Mine), at: (8, 6), staff: 8),
+            (what: Building(University), at: (-2, 9), staff: 6),
+            (what: Building(SolarFarm), at: (4, 12), staff: 3),
+            (what: Building(SolarFarm), at: (9, 13), staff: 3),
+            (what: Building(SolarFarm), at: (14, 12), staff: 3),
+            (what: Building(DataCenter), at: (-6, -5)),
+            (what: Building(DataCenter), at: (22, 7)),
+            // Tank otonom yang diam dan pengintai yang mengawasinya, untuk latihan serangan siber.
+            (what: Units("autonomous-tank", 3), at: (20, 26), foe: true, calm: true),
+            (what: Units("scout", 1), at: (18, 21)),
+        ],
+        steps: [
+            (id: "center", goal: Built(DataCenter, 3), stock: (mineral: 500, wealth: 500, energy: 300)),
+            (id: "program", goal: Running("cyber-strike"), stock: (energy: 300)),
+            (id: "autonomy", goal: Autonomy("assisted"), stock: (energy: 300)),
+            (id: "strike", goal: Strikes(1), stock: (energy: 300)),
+            (id: "project", goal: Project, stock: (wealth: 4000, knowledge: 3000, energy: 2300)),
+        ],
+    ),
+]

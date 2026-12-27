@@ -21,8 +21,8 @@ Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
 | 4 | Kecakapan militer (`BOT-1`, `BOT-2`, `TMP-8`) | Selesai |
 | 5 | Kalibrasi tangga (§16) | Selesai |
 | 6 | Pilihan tingkat di menu (§9, `UI-5`) | Selesai |
-| 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Belum |
-| 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Belum |
+| 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Selesai |
+| 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Selesai |
 | 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Belum |
 | 10 | Laga ukur, replay baru, tinjauan terpisah, dan catatan ini | Belum |
 
@@ -64,6 +64,36 @@ Tiap perubahan diadu 60 laga atau lebih melawan tingkat di bawahnya, di Benua, K
 | Pilihan awal menu | Santai bagi yang belum pernah bermain, Mudah bagi yang pernah bermain sebelum ada pilihan tingkat |
 | Santai | Pasukannya kecil, dan ia tidak memakai senjata strategis atau proyek Superinteligensi |
 | Senjata strategis | Mudah dan Sedang hanya membalas. Sulit dan Sangat Sulit juga menembak lawan yang sedang menghitung mundur, tetapi tidak pernah kalau itu memenuhi Jam Krisis |
+
+### Latihan, tahap 7 dan 8
+
+Empat pelajaran bisa dibuka dari menu. Lamanya diukur dari murid buatan di `crates/kala_sim/tests/lessons.rs`, yang hanya mengerjakan apa yang ditunjuk, satu tindakan tiap detik.
+
+| Pelajaran | Langkah | Lama |
+|---|---|---|
+| Ekonomi, zaman 1–2 | 6 | 2 menit 3 detik |
+| Wilayah, zaman 3 | 5 | 4 menit 20 detik |
+| Tempur, zaman 4 | 4 | 3 menit 4 detik |
+| Zaman AI | 5 | 1 menit 19 detik |
+
+**Uji di browser.** Skrip yang hanya menekan yang disorot, lewat klik atau ketukan sungguhan, menyelesaikan 14 percobaan tanpa galat: keempat pelajaran dalam ID dan EN, dengan mouse, layar sentuh, dan layar ukuran ponsel, normal dan `?gl`. Semuanya di Chrome di Mac ini, bukan di ponsel sungguhan. Menyimpan lalu melanjutkan di tengah pelajaran juga berjalan.
+
+**Yang ditemukan murid buatan itu dan sudah diperbaiki, berlaku juga di laga biasa:**
+
+- Pekerja pertama di setiap laga tidak bisa dipilih dengan klik, karena nomornya 0 dan peta mengartikannya "tidak ada apa-apa".
+- Di layar sentuh, bangunan sendiri tidak bisa dipilih selama ada pekerja yang terpilih. Sekarang ketukannya menyuruh pekerja hanya kalau bangunannya tempat kerja, rusak, atau belum jadi.
+- Di layar sentuh, bangunan yang menunggu tempat tidak bisa dibatalkan. Sekarang tombolnya ditekan lagi untuk batal.
+
+Aturan yang tidak ada di spesifikasi `[awal]`:
+
+| Hal | Aturan |
+|---|---|
+| Kalah | Tidak ada. Kalau Balai Kota jatuh, pelajarannya ditawarkan untuk diulang |
+| Stok | Kalau kurang untuk langkah sekarang, stoknya dilengkapi tiap 30 detik supaya tidak macet |
+| Proyek Superinteligensi | Pelajarannya selesai begitu proyeknya dimulai, jadi tidak perlu menunggu 6 menit |
+| Simpanan | Pelajaran tidak disimpan otomatis, supaya simpanan laga biasa tidak tertimpa. Tombol Simpan tetap berlaku |
+
+**Belum terbukti:** petunjuknya jelas bagi skrip, tetapi belum dicoba oleh orang yang baru pertama kali bermain. Uji itu dilewati atas keputusan pemilik.
 
 ## M4 Zaman AI
 

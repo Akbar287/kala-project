@@ -103,6 +103,8 @@ function create(data: Uint8Array, packs: Uint8Array[], setup: Setup): Sim {
         data, packs, setup.seed, setup.size, setup.kind, setup.players, setup.levels, new Uint8Array(setup.ages),
         setup.nations, setup.crisis, setup.type === 'watch',
       );
+    case 'lesson':
+      return Sim.start_lesson(data, setup.index);
     case 'crowd':
       return Sim.crowd(data, setup.seed, setup.map_size, setup.units);
     case 'battle':
@@ -159,7 +161,7 @@ async function handle(message: ToWorker): Promise<void> {
       break;
     case 'point': {
       const { mode, kind, x, y, target, queued } = message;
-      const known = sim?.point(MODES.indexOf(mode), kind, x, y, target, queued);
+      const known = sim?.point(MODES.indexOf(mode), kind, x, y, target ?? undefined, queued);
       if (!known && mode === 'drop') {
         send({ type: 'alerts', alerts: [{ key: 'alert-no-drop', item: null, player: null, amount: null, at: null }] });
       }

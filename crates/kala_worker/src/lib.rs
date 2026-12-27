@@ -66,6 +66,13 @@ impl Sim {
         Ok(Self::wrap(world, bots, Some(LOCAL_PLAYER), content))
     }
 
+    /// Pelajaran bernomor ini (§8.2). Lawannya hanya isi yang ditempatkan, tanpa bot.
+    pub fn start_lesson(data: &[u8], index: u8) -> Result<Sim, JsError> {
+        let content = fingerprint(data);
+        let world = World::new(&GameData::decode(data)?, &Scenario::Lesson { index });
+        Ok(Self::wrap(world, Vec::new(), Some(LOCAL_PLAYER), content))
+    }
+
     /// Melanjutkan simpanan (`TEK-17`). Kalau ditolak, isi kesalahannya kunci teks untuk pemain.
     pub fn resume(data: &[u8], packs: Vec<Uint8Array>, file: &[u8]) -> Result<Sim, JsError> {
         let content = fingerprint(data);
@@ -79,9 +86,13 @@ impl Sim {
         write_saved(self.content, &self.world, &self.bots, self.next_seq)
     }
 
-    /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan.
+    /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan. Pelajaran tidak, supaya
+    /// tidak menimpa simpanan otomatis dari pertandingan yang ditinggalkan.
     pub fn is_worth_saving(&self) -> bool {
-        self.viewer.is_some() && !self.is_over() && self.bots.iter().all(|(player, _)| *player != LOCAL_PLAYER)
+        self.viewer.is_some()
+            && !self.is_over()
+            && !self.world.is_lesson()
+            && self.bots.iter().all(|(player, _)| *player != LOCAL_PLAYER)
     }
 
     pub fn tick(&self) -> u32 {
@@ -163,9 +174,9 @@ impl Sim {
 
     /// Klik di peta untuk yang sedang dipilih. `mode` mengikuti urutan [`PointMode`]. Hasilnya salah
     /// kalau klik itu tidak menjadi perintah, misalnya terjun di tempat yang tidak terlihat.
-    pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: u32, queued: bool) -> bool {
+    pub fn point(&mut self, mode: u8, kind: u8, x: i32, y: i32, target: Option<u32>, queued: bool) -> bool {
         let Some(mode) = PointMode::ALL.get(usize::from(mode)) else { return false };
-        let target = EntityId(target);
+        let target = target.map(EntityId);
         let command = self.world.point(LOCAL_PLAYER, &self.selected, *mode, kind, (x, y), target, queued);
         let known = command.is_some();
         if let Some(command) = command {

@@ -7,9 +7,9 @@ use kala_data::BuildingView;
 const REACH: f32 = 14.0;
 
 impl Scene {
-    /// Entitas di bawah satu posisi layar, atau 0. Unit didahulukan dari bangunan.
+    /// Entitas di bawah satu posisi layar. Unit didahulukan dari bangunan.
     #[must_use]
-    pub fn pick(&self, camera: &Camera, x: f32, y: f32) -> u32 {
+    pub fn pick(&self, camera: &Camera, x: f32, y: f32) -> Option<u32> {
         let scale = camera.pixels_per_tile();
         let near = self.shown_units().filter_map(|(id, _, look, at)| {
             let [sx, sy] = camera.project([at[0], look.altitude + look.height * 0.5, at[1]])?;
@@ -19,7 +19,7 @@ impl Scene {
             (away <= 1.0).then_some((id, away))
         });
         let unit = near.min_by(|a, b| a.1.total_cmp(&b.1));
-        unit.map(|(id, _)| id).or_else(|| self.building_at(camera, x, y).map(|building| building.id)).unwrap_or(0)
+        unit.map(|(id, _)| id).or_else(|| self.building_at(camera, x, y).map(|building| building.id))
     }
 
     fn building_at(&self, camera: &Camera, x: f32, y: f32) -> Option<&BuildingView> {

@@ -43,6 +43,17 @@ fn data_3_validator_rejects_bad_content() {
     assert!(rejected("rules.ron", "queue_limit: 10", "queue_limit: 0").contains("queue_limit"));
 }
 
+/// Tujuan yang tidak akan tercapai membuat pemain baru terjebak di pelajaran, jadi datanya ditolak.
+#[test]
+fn s8_2_validator_rejects_lessons_that_cannot_be_finished() {
+    assert!(rejected("lessons.ron", "size: \"small\"", "size: \"tiny\"").contains("peta tiny"));
+    assert!(rejected("lessons.ron", "Age(2)", "Age(3)").contains("zaman"));
+    assert!(rejected("lessons.ron", "Built(House, 1)", "Built(DataCenter, 1)").contains("belum terbuka"));
+    assert!(rejected("lessons.ron", "Workers(9)", "Felled(1)").contains("jumlah"));
+    assert!(rejected("lessons.ron", "Workers(9)", "Running(\"logistics\")").contains("programnya tidak ada"));
+    assert!(rejected("lessons.ron", "(id: \"work\"", "(id: \"hunt\"").contains("lebih dari sekali"));
+}
+
 #[test]
 fn tmp_1_class_stats_follow_table_5_2() {
     let data = GameData::shipped();

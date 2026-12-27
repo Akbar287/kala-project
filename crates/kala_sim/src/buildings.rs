@@ -401,7 +401,7 @@ impl World {
     }
 
     /// Medan, bangunan, deposit, atau pasukan yang menghalangi tapak ini.
-    fn obstacle(&self, owner: u8, kind: BuildingKind, (x, y): (i32, i32)) -> Option<SiteRefusal> {
+    pub(crate) fn obstacle(&self, owner: u8, kind: BuildingKind, (x, y): (i32, i32)) -> Option<SiteRefusal> {
         let def = self.tables.building(kind);
         let lane = self.map.lane(if def.on.is_empty() { Travel::Land } else { Travel::Boat });
         let hurdle = |(x, y)| {

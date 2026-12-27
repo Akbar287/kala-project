@@ -13,4 +13,4 @@ pub use camera::{Bounds, Camera};
 pub use gpu::{Gpu, GpuError, Marker};
 pub use ground::Ground;
 pub use look::Looks;
-pub use scene::{Aim, Frame, Ghost, INSTANCE_FLOATS, SHAPE_FLOATS, SPRITE_FLOATS, Scene};
+pub use scene::{Aim, Frame, Ghost, Guide, INSTANCE_FLOATS, SHAPE_FLOATS, SPRITE_FLOATS, Scene};

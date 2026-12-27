@@ -39,6 +39,8 @@ pub(crate) struct BuildingLook {
     pub joined: bool,
     /// Rel menyambung ke bangunan ini.
     pub track: bool,
+    /// Tempat kerja pekerja.
+    pub workplace: bool,
     /// Rupanya dipilih oleh jenis barang langkanya, bukan zaman pemiliknya (`EKO-11`).
     pub by_good: bool,
 }
@@ -179,6 +181,7 @@ impl Looks {
                     size: f32::from(data.building(*kind)?.size),
                     joined: false,
                     track: false,
+                    workplace: false,
                     by_good: true,
                 });
             }
@@ -193,6 +196,7 @@ impl Looks {
                 size: f32::from(known.size),
                 joined: known.line && known.open,
                 track: known.track,
+                workplace: known.workers > 0,
                 by_good: false,
             })
         });

@@ -206,7 +206,8 @@ impl World {
     /// Langkah 10 §12.4: yang terakhir bertahan menang (`PETA-5`), atau yang skornya tertinggi saat
     /// waktu habis (`PETA-9`). Seri dimenangkan nomor pemain terkecil (`TEK-4`).
     pub(crate) fn check_victory(&mut self) {
-        if !self.contest || self.is_over() {
+        // Pelajaran selesai dengan caranya sendiri (§8.2).
+        if !self.contest || self.is_over() || self.lesson.is_some() {
             return;
         }
         if self.is_doomed() {

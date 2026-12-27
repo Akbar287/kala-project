@@ -69,13 +69,16 @@ impl World {
     /// Rute pemain yang sudah sampai di kota ini, lewat darat atau lewat dermaganya.
     pub(crate) fn routes_to(&self, player: u8, town: EntityId) -> i32 {
         let Some(town) = self.buildings.row(town) else { return 0 };
-        let reaches = |fair: u32| {
-            self.buildings.row(EntityId(fair)).is_some_and(|fair| fair == town || self.city_of(fair) == Some(town))
-        };
         let routes = self.units.rows().filter(|row| {
             self.units.owner[*row] == player && self.units.task[*row] == Task::Trade && self.units.traded[*row]
         });
-        routes.filter(|row| reaches(self.units.fair[*row])).count() as i32
+        routes.filter(|row| self.trades_with(*row, town)).count() as i32
+    }
+
+    /// Rute unit ini menuju kota itu, atau pasar dan dermaga miliknya.
+    pub(crate) fn trades_with(&self, unit: usize, town: usize) -> bool {
+        let fair = self.buildings.row(EntityId(self.units.fair[unit]));
+        fair.is_some_and(|fair| fair == town || self.city_of(fair) == Some(town))
     }
 
     /// Hasil satu rute per detik, dalam satuan stok.

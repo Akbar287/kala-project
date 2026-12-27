@@ -3,6 +3,7 @@
 mod ai;
 mod boon;
 mod building;
+mod lesson;
 mod map;
 mod nation;
 mod rules;
@@ -15,6 +16,7 @@ pub use building::{
     Airdrop, Beside, BuildingAttack, BuildingDef, BuildingKind, CityBoost, Cover, FieldBoost, Flood, LandUse, Menu,
     Satellite, Source, Spring,
 };
+pub use lesson::{Goal, LessonDef, LessonStep, Prop, Thing};
 pub use map::{Cluster, Crowd, Deposit, DepositDef, MapKind, MapSize, Neutral, Relief, Terrain, TerrainDef};
 pub use nation::{
     Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LakeRules, LandmarkDef,
@@ -53,6 +55,8 @@ pub struct GameData {
     /// Gaya main bot, satu per gaya bangsa (`BOT-4`).
     pub styles: Vec<BotStyle>,
     pub kits: Vec<KitDef>,
+    /// Pelajaran singkat (§8.2), urut seperti di menu.
+    pub lessons: Vec<LessonDef>,
     /// Bangsa yang dimuat, urut menurut kodenya. Di data satu laga, urut menurut pemainnya
     /// (`GameData::joined`).
     pub nations: Vec<NationDef>,
@@ -233,6 +237,8 @@ impl GameData {
         if self.unit_in_line(UnitClass::Civ, 1).is_none() || self.unit_in_line(UnitClass::Sup, 1).is_none() {
             return invalid("units.ron", "pekerja dan pengintai harus tersedia di zaman 1");
         }
+        unique("pelajaran", self.lessons.iter().map(|lesson| &lesson.id))?;
+        self.lessons.iter().try_for_each(|lesson| lesson.validate(self))?;
         self.nations.iter().try_for_each(|nation| nation.validate(self))?;
         // `BGS-4`: setiap item khas dimiliki tepat satu bangsa.
         unique("bangsa", self.nations.iter().map(|nation| nation.code))?;
@@ -272,7 +278,7 @@ pub struct Sources {
 
 #[cfg(feature = "tooling")]
 impl Sources {
-    pub const FILES: [&'static str; 13] = [
+    pub const FILES: [&'static str; 14] = [
         "units.ron",
         "matrix.ron",
         "ages.ron",
@@ -286,6 +292,7 @@ impl Sources {
         "bots.ron",
         "styles.ron",
         "kits.ron",
+        "lessons.ron",
     ];
 
     /// Membaca semua file umum lewat fungsi yang diberikan.
@@ -369,6 +376,7 @@ impl Sources {
             bots: self.parse("bots.ron")?,
             styles: self.parse("styles.ron")?,
             kits: self.parse("kits.ron")?,
+            lessons: self.parse("lessons.ron")?,
             nations,
             roster,
         };
@@ -429,6 +437,7 @@ impl Sources {
                 "ai.ron" => include_str!("../../../../assets/data/ai.ron"),
                 "kits.ron" => include_str!("../../../../assets/data/kits.ron"),
                 "styles.ron" => include_str!("../../../../assets/data/styles.ron"),
+                "lessons.ron" => include_str!("../../../../assets/data/lessons.ron"),
                 _ => include_str!("../../../../assets/data/bots.ron"),
             }
             .into())

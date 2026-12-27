@@ -179,7 +179,7 @@ impl World {
         Some(self.bargain(player, &Order::Progress, cost, self.scholarly(player, cost), 0))
     }
 
-    fn is_queued(&self, player: u8, what: JobKind) -> bool {
+    pub(crate) fn is_queued(&self, player: u8, what: JobKind) -> bool {
         let own = self.buildings.rows().filter(|row| self.buildings.owner[*row] == player);
         own.flat_map(|row| self.building_queues[row].iter()).any(|job| job.what == what)
     }

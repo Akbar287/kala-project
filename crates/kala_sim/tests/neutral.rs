@@ -283,7 +283,7 @@ fn ui_3_a_click_sends_merchants_and_spares_neutral_towns() {
         [game.kind("merchant"), game.kind("caravan"), CLUBMAN, common::WORKER].map(|kind| game.unit(kind, 0, 30, 40));
     let click = |unit: EntityId, target: EntityId| {
         let at = game.world.center_of(target).unwrap();
-        game.world.point(0, &[unit], PointMode::Smart, 0, at, target, false).unwrap()
+        game.world.point(0, &[unit], PointMode::Smart, 0, at, Some(target), false).unwrap()
     };
     assert!(matches!(click(merchant, salt), Command::Route { to, .. } if to == salt));
     assert!(matches!(click(cart, town), Command::Route { to, .. } if to == town));

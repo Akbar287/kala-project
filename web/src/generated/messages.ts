@@ -2,7 +2,7 @@
 
 export type Buffer = ArrayBuffer;
 
-export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "watch", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, };
+export type Setup = { "type": "match", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "watch", seed: number, size: number, kind: number, players: number, levels: Array<string>, ages: [number, number], nations: Array<string>, crisis: boolean, } | { "type": "crowd", seed: number, map_size: number, units: number, } | { "type": "battle", seed: number, map_size: number, units: number, players: number, combined: boolean, } | { "type": "lesson", index: number, };
 
 export type PointMode = "smart" | "attack" | "build" | "rally" | "drop" | "cast" | "sabotage" | "strike" | "launch";
 
@@ -24,7 +24,11 @@ nations: Array<string>,
 /**
  * Tingkat bot tiap pemain, kosong untuk yang dimainkan orang (§9).
  */
-levels: Array<string>, };
+levels: Array<string>, 
+/**
+ * Nama pelajarannya, kalau ini bukan pertandingan biasa (§8.2).
+ */
+lesson: string | null, };
 
 export type LibraryItem = { 
 /**
@@ -312,6 +316,56 @@ controls: Array<Button>,
  */
 forecast: Forecast | null, };
 
+export type LessonPanel = { 
+/**
+ * Nama pelajarannya, misalnya `economy`.
+ */
+id: string, 
+/**
+ * Langkah ke berapa dari berapa, mulai dari 1.
+ */
+step: number, steps: number, 
+/**
+ * Kunci teks langkahnya, misalnya `lesson-economy-hunt`.
+ */
+key: string, 
+/**
+ * Yang sudah tercapai dan yang dibutuhkan.
+ */
+progress: [number, number], 
+/**
+ * Kunci teks untuk keadaan khusus: apa yang ditunggu, atau apa yang perlu dikerjakan dulu.
+ */
+note: string | null, 
+/**
+ * Yang perlu dipilih di peta: x, y, dan jari-jarinya dalam satuan simulasi.
+ */
+pick: [number, number, number] | null, 
+/**
+ * Semua tentara perlu dipilih.
+ */
+army: boolean, 
+/**
+ * Kunci tombol yang perlu ditekan.
+ */
+press: string | null, 
+/**
+ * Tempat yang perlu diklik: x, y, dan jari-jarinya dalam satuan simulasi.
+ */
+place: [number, number, number] | null, 
+/**
+ * Yang sedang ditunggu, kalau tidak ada yang perlu dikerjakan.
+ */
+look: [number, number, number] | null, 
+/**
+ * Semua langkah selesai.
+ */
+finished: boolean, 
+/**
+ * Kota terakhir pemain jatuh.
+ */
+lost: boolean, };
+
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**
  * Kunci teks zaman, misalnya `age-stone`.
@@ -354,9 +408,17 @@ crisis: [number, number, number] | null,
 /**
  * Isi panel Zaman AI, sejak zaman pusat data.
  */
-console: Console | null, };
+console: Console | null, 
+/**
+ * Langkah pelajaran yang sedang dikerjakan, kalau ini pelajaran (§8.2).
+ */
+lesson: LessonPanel | null, };
 
-export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, packs: Array<Buffer>, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, target: number, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
+export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, packs: Array<Buffer>, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, 
+/**
+ * Entitas di bawah kursor. Nomor 0 pun sah, jadi kosong bukan 0.
+ */
+target: number | null, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 
 export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposits: Buffer, player: number, focus: [number, number], 
 /**

@@ -98,6 +98,24 @@ impl World {
         times(rate, 100 + better + i32::from(self.players[usize::from(player)].sway_up))
     }
 
+    /// Baris pengaruh satu kota netral, dibuat kalau belum ada.
+    fn sway_of(&mut self, town: u32) -> usize {
+        self.sway.iter().position(|sway| sway.town == town).unwrap_or_else(|| {
+            self.sway.push(Sway { town, by: [0; 8] });
+            self.sway.len() - 1
+        })
+    }
+
+    /// Pengaruh pemain ini di semua kota netral paling sedikit sekian poin. Untuk pelajaran (§8.2).
+    pub(crate) fn sway_at_least(&mut self, player: u8, points: i32) {
+        let towns: Vec<u32> = self.neutral_towns().map(|row| self.buildings.id(row).0).collect();
+        for town in towns {
+            let index = self.sway_of(town);
+            let own = &mut self.sway[index].by[usize::from(player)];
+            *own = (*own).max(points * SWAY_UNIT);
+        }
+    }
+
     /// Kota netral, sekali per detik: tumbuh bersama pemain, pulih, dan bergabung kalau pengaruhnya cukup.
     pub(crate) fn run_towns(&mut self) {
         let neutral = self.neutral();
@@ -120,10 +138,7 @@ impl World {
         self.sway.retain(|sway| towns.iter().any(|row| self.buildings.id(*row).0 == sway.town));
         for row in towns {
             let town = self.buildings.id(row);
-            let index = self.sway.iter().position(|sway| sway.town == town.0).unwrap_or_else(|| {
-                self.sway.push(Sway { town: town.0, by: [0; 8] });
-                self.sway.len() - 1
-            });
+            let index = self.sway_of(town.0);
             for player in 0..neutral {
                 let rate = self.influence_rate(town, player);
                 self.sway[index].by[usize::from(player)] += rate;

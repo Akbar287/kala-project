@@ -66,7 +66,7 @@ fn tmp_8_a_strategic_weapon_warns_everyone_and_then_strikes() {
     let price: Vec<(&str, i32)> = ready.cost.iter().map(|cost| (cost.id, cost.value)).collect();
     assert_eq!(price, [("mineral", PRICE), ("energy", PRICE)]);
     let at = (50 * TILE + 512, 50 * TILE + 512);
-    let click = game.world.point(0, &[base(&game)], PointMode::Launch, 0, at, EntityId(u32::MAX), false);
+    let click = game.world.point(0, &[base(&game)], PointMode::Launch, 0, at, None, false);
     assert_eq!(click, Some(Command::Launch { x: at.0, y: at.1 }));
 
     let before = [Resource::Mineral, Resource::Energy].map(|good| game.stock(0, good));

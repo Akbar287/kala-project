@@ -80,7 +80,7 @@ fn zai_4_a_cyber_strike_stops_only_autonomous_units() {
     let button = strike_button(&game).unwrap();
     assert_eq!((button.enabled, button.mode), (true, Some(PointMode::Strike)));
     // Klik di peta menjadi perintahnya, tanpa memilih unit apa pun.
-    let click = game.world.point(0, &[], PointMode::Strike, 0, (47 * TILE, 50 * TILE), EntityId(u32::MAX), false);
+    let click = game.world.point(0, &[], PointMode::Strike, 0, (47 * TILE, 50 * TILE), None, false);
     assert_eq!(click, Some(Command::CyberStrike { x: 47 * TILE, y: 50 * TILE }));
     strike(&mut game, 47, 50);
     let down: Vec<bool> = near.iter().map(|id| is_down(&game, 1, *id)).collect();
@@ -162,7 +162,7 @@ fn zai_4_a_cyber_team_shuts_down_powered_buildings_from_afar() {
     let plant = game.place(1, BuildingKind::SolarFarm, 60, 49);
     let barracks = game.place(1, BuildingKind::Barracks, 60, 56);
     let point = |game: &Game, target: EntityId| {
-        game.world.point(0, &[team], PointMode::Smart, 0, (61 * TILE, 50 * TILE), target, false)
+        game.world.point(0, &[team], PointMode::Smart, 0, (61 * TILE, 50 * TILE), Some(target), false)
     };
     assert_eq!(point(&game, plant), Some(Command::Sabotage { units: vec![team], target: plant, queued: false }));
     assert!(!matches!(point(&game, barracks), Some(Command::Sabotage { .. })), "barak tidak bergantung pada jaringan");

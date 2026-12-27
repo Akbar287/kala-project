@@ -45,6 +45,8 @@ pub enum Setup {
     Crowd { seed: u32, map_size: u16, units: u32 },
     /// Pertempuran besar untuk mengukur laju gambar. `combined` menambah kapal dan pesawat.
     Battle { seed: u32, map_size: u16, units: u32, players: u8, combined: bool },
+    /// Pelajaran bernomor ini di `lessons.ron` (§8.2).
+    Lesson { index: u8 },
 }
 
 /// Arti klik di peta. Nomornya dikirim ke Rust.
@@ -176,7 +178,8 @@ pub enum ToWorker {
         kind: u8,
         x: i32,
         y: i32,
-        target: u32,
+        /// Entitas di bawah kursor. Nomor 0 pun sah, jadi kosong bukan 0.
+        target: Option<u32>,
         queued: bool,
     },
     /// Tombol panel ditekan. Isinya disalin apa adanya dari `Button::command`.
@@ -466,6 +469,38 @@ pub struct Console {
     pub forecast: Option<Forecast>,
 }
 
+/// Langkah pelajaran dan penunjuknya (§8.2). Urutannya: pilih yang di `pick`, tekan tombol `press`, lalu
+/// klik di `place`. Yang kosong dilewati. HUD menunjukkan satu saja, yang belum dikerjakan.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct LessonPanel {
+    /// Nama pelajarannya, misalnya `economy`.
+    pub id: String,
+    /// Langkah ke berapa dari berapa, mulai dari 1.
+    pub step: u8,
+    pub steps: u8,
+    /// Kunci teks langkahnya, misalnya `lesson-economy-hunt`.
+    pub key: String,
+    /// Yang sudah tercapai dan yang dibutuhkan.
+    pub progress: [i32; 2],
+    /// Kunci teks untuk keadaan khusus: apa yang ditunggu, atau apa yang perlu dikerjakan dulu.
+    pub note: Option<&'static str>,
+    /// Yang perlu dipilih di peta: x, y, dan jari-jarinya dalam satuan simulasi.
+    pub pick: Option<[i32; 3]>,
+    /// Semua tentara perlu dipilih.
+    pub army: bool,
+    /// Kunci tombol yang perlu ditekan.
+    pub press: Option<String>,
+    /// Tempat yang perlu diklik: x, y, dan jari-jarinya dalam satuan simulasi.
+    pub place: Option<[i32; 3]>,
+    /// Yang sedang ditunggu, kalau tidak ada yang perlu dikerjakan.
+    pub look: Option<[i32; 3]>,
+    /// Semua langkah selesai.
+    pub finished: bool,
+    /// Kota terakhir pemain jatuh.
+    pub lost: bool,
+}
+
 /// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "tooling", derive(TS))]
@@ -503,6 +538,8 @@ pub struct Panel {
     pub crisis: Option<[i32; 3]>,
     /// Isi panel Zaman AI, sejak zaman pusat data.
     pub console: Option<Console>,
+    /// Langkah pelajaran yang sedang dikerjakan, kalau ini pelajaran (§8.2).
+    pub lesson: Option<LessonPanel>,
 }
 
 /// Isi file TypeScript yang memuat semua pesan.
@@ -532,6 +569,7 @@ pub fn typescript() -> String {
         Countdown::decl(&cfg),
         Forecast::decl(&cfg),
         Console::decl(&cfg),
+        LessonPanel::decl(&cfg),
         Panel::decl(&cfg),
         ToWorker::decl(&cfg),
         FromWorker::decl(&cfg),

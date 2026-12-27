@@ -21,6 +21,7 @@ mod generate;
 mod hash;
 mod heroes;
 mod lane;
+mod lesson;
 mod map;
 mod movement;
 mod natives;

@@ -44,6 +44,8 @@ const HEIRLOOM_STEP: f32 = 1.2;
 const TRACE_DOTS: i32 = 5;
 /// Kilat pada yang lumpuh atau mati lampu: kali per detik.
 const BLINKS: f64 = 1.6;
+/// Lama satu denyut lingkaran penunjuk pelajaran.
+const GUIDE_MS: f64 = 1400.0;
 
 /// Jenis bentuk datar, sama dengan di shader.
 mod shape {
@@ -222,6 +224,15 @@ struct Wave {
     age: f32,
 }
 
+/// Lingkaran penunjuk pelajaran (§8.2).
+#[derive(Debug, Clone, Copy)]
+pub struct Guide {
+    pub at: [f32; 2],
+    pub radius: f32,
+    /// Tanpa denyut, untuk pemain yang mengurangi gerakan di layarnya.
+    pub still: bool,
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Ruin {
     kind: u8,
@@ -251,6 +262,7 @@ pub struct Scene {
     waves: Vec<Wave>,
     scars: Vec<Scar>,
     aim: Option<Aim>,
+    guide: Option<Guide>,
     ruins: Vec<Ruin>,
     /// Petak rel, stasiun, dan parit yang tampak, terurut.
     joints: Vec<(u8, u8, u8)>,
@@ -301,6 +313,7 @@ impl Scene {
             waves: Vec::new(),
             scars: Vec::new(),
             aim: None,
+            guide: None,
             ruins: Vec::new(),
             joints: Vec::new(),
         }
@@ -323,6 +336,10 @@ impl Scene {
 
     pub const fn set_aim(&mut self, aim: Option<Aim>) {
         self.aim = aim;
+    }
+
+    pub const fn set_guide(&mut self, guide: Option<Guide>) {
+        self.guide = guide;
     }
 
     pub const fn set_ghost(&mut self, ghost: Option<Ghost>) {
@@ -359,6 +376,15 @@ impl Scene {
     pub fn owner_of(&self, id: u32) -> Option<u8> {
         let unit = self.snapshot.units.iter().find(|unit| unit.id == id).map(|unit| unit.owner);
         unit.or_else(|| self.snapshot.buildings.iter().find(|building| building.id == id).map(|found| found.owner))
+    }
+
+    /// Ketukan pekerja di bangunan ini berarti bekerja, memperbaiki, atau meneruskan pembangunannya (`UI-3`).
+    #[must_use]
+    pub fn takes_workers(&self, id: u32) -> bool {
+        let site = self.snapshot.buildings.iter().find(|building| building.id == id);
+        site.is_some_and(|site| {
+            site.built < u8::MAX || site.hp < u8::MAX || self.looks.buildings[usize::from(site.kind)].workplace
+        })
     }
 
     /// Warna semua pemain, untuk peta mini.
@@ -557,6 +583,7 @@ impl Scene {
         self.build_effects(elapsed, &visible, flat, frame);
         self.build_ghost(frame);
         self.build_aim(frame);
+        self.build_guide(now, frame);
     }
 
     fn build_units(&mut self, now: f64, elapsed: f32, visible: &Bounds, flat: bool, frame: &mut Frame) {
@@ -982,6 +1009,21 @@ impl Scene {
         let ground = [aim.at[0], 0.05, aim.at[1]];
         shape_at(&mut frame.shapes, ground, shape::DOT, [aim.radius; 2], [0.0; 2], [1.0, 0.85, 0.3, 0.14]);
         shape_at(&mut frame.shapes, ground, shape::RING, [aim.radius; 2], [0.12, 0.0], [1.0, 0.85, 0.3, 0.95]);
+    }
+
+    /// Tempat yang ditunjuk pelajaran. Tepi gelapnya membuatnya terbaca di salju dan di rumput.
+    fn build_guide(&self, now: f64, frame: &mut Frame) {
+        let Some(guide) = self.guide else { return };
+        let ground = [guide.at[0], 0.06, guide.at[1]];
+        let mut ring = |radius: f32, width: f32, colour: [f32; 4]| {
+            shape_at(&mut frame.shapes, ground, shape::RING, [radius; 2], [width, 0.0], colour);
+        };
+        ring(guide.radius + 0.08, 0.3, [0.05, 0.07, 0.12, 0.75]);
+        ring(guide.radius, 0.16, [1.0, 1.0, 1.0, 1.0]);
+        if !guide.still {
+            let wave = (now / GUIDE_MS).fract() as f32;
+            ring(guide.radius + wave * 1.6, 0.14, [1.0, 1.0, 1.0, 1.0 - wave]);
+        }
     }
 
     fn build_ghost(&self, frame: &mut Frame) {

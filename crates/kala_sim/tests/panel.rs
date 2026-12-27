@@ -125,10 +125,10 @@ fn ui_3_smart_click_follows_what_is_under_the_pointer() {
     let mut world = start();
     let crew = workers(&world);
     let (x, y) = world.city_center(0).unwrap();
-    let smart = |world: &World, units: &[EntityId], at, target| {
-        world.point(0, units, PointMode::Smart, 0, at, EntityId(target), false)
-    };
-    let nothing = u32::MAX;
+    let smart =
+        |world: &World, units: &[EntityId], at, target| world.point(0, units, PointMode::Smart, 0, at, target, false);
+    let nothing = None;
+    assert_eq!(crew[0], EntityId(0), "nomor unit pertama juga nomor yang sah");
     assert!(matches!(smart(&world, &crew, (x + 9 * TILE, y), nothing), Some(Command::Move { attack: false, .. })));
     let (tx, ty) = (x / TILE, y / TILE);
     let farm = world.place_building(0, BuildingKind::Farm, tx - 5, ty - 1, true).unwrap();
@@ -138,25 +138,18 @@ fn ui_3_smart_click_follows_what_is_under_the_pointer() {
     let soldier = world.spawn(6, 0, x, y + 3 * TILE).unwrap();
     assert_eq!(world.class_of(soldier), Some(UnitClass::Inf));
     assert!(
-        matches!(smart(&world, &[soldier], ((tx - 4) * TILE, ty * TILE), farm.0), Some(Command::Move { .. })),
+        matches!(smart(&world, &[soldier], ((tx - 4) * TILE, ty * TILE), Some(farm)), Some(Command::Move { .. })),
         "tentara tidak bertani"
     );
     let enemy = world.spawn(6, 1, x + 5 * TILE, y).unwrap();
     assert!(
-        matches!(smart(&world, &[soldier], (x, y), enemy.0), Some(Command::Attack { target, .. }) if target == enemy)
+        matches!(smart(&world, &[soldier], (x, y), Some(enemy)), Some(Command::Attack { target, .. }) if target == enemy)
     );
     // Bangunan yang dipilih memakai klik kanan sebagai titik kumpul.
     let town = world.building_ids(0, Some(BuildingKind::TownCenter))[0];
     assert!(matches!(smart(&world, &[town], (x, y), nothing), Some(Command::Rally { .. })));
     assert!(smart(&world, &[enemy], (x, y), nothing).is_none(), "unit lawan tidak bisa diperintah");
-    let build = world.point(
-        0,
-        &crew,
-        PointMode::Build,
-        BuildingKind::House as u8,
-        (3 * TILE + 5, 4 * TILE),
-        EntityId(nothing),
-        true,
-    );
+    let build =
+        world.point(0, &crew, PointMode::Build, BuildingKind::House as u8, (3 * TILE + 5, 4 * TILE), nothing, true);
     assert_eq!(build, Some(Command::Build { units: crew, kind: BuildingKind::House, x: 3, y: 4, queued: true }));
 }

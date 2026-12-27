@@ -65,9 +65,10 @@ export class Match implements Controls, Listener {
   receivePanel(panel: Panel): void {
     this.panel = panel;
     this.hud.show(panel);
-    const lost = panel.players[panel.player]?.defeated === true;
+    // Kalah lebih dulu dari yang lain, atau semua langkah pelajarannya selesai.
+    const over = panel.players[panel.player]?.defeated === true || panel.lesson?.finished === true;
     // Panel pertama bisa datang sebelum layar akhirnya siap, misalnya dari simpanan laga yang sudah selesai.
-    if (this.onEnd && !this.ended && (panel.ending !== null || lost)) {
+    if (this.onEnd && !this.ended && (panel.ending !== null || over)) {
       this.ended = true;
       this.cancel();
       this.onEnd(panel.won);
@@ -113,7 +114,7 @@ export class Match implements Controls, Listener {
       return;
     }
     const id = this.session.client.pick(at.x, at.y);
-    if (id === 0) {
+    if (id === undefined) {
       if (!add) this.choose([]);
     } else if (same && !isBuilding(id)) {
       this.choose([...this.session.client.pick_same(id)], add);
@@ -165,7 +166,12 @@ export class Match implements Controls, Listener {
     this.session.press(command);
   }
 
+  /** Menunggu tempat di peta. Tombol yang sama ditekan lagi berarti batal, satu-satunya cara di layar sentuh. */
   begin(mode: PointMode, key: string, build: [number, number] | null, radius: number | null = null): void {
+    if (this.mode?.key === key) {
+      this.cancel();
+      return;
+    }
     this.mode = { mode, key, build, radius, used: false };
     this.ghost = undefined;
     this.session.client.hide_ghost();
@@ -204,7 +210,7 @@ export class Match implements Controls, Listener {
     }
     const [x, y] = client.ground(at.x, at.y) ?? [];
     if (x === undefined || y === undefined) return;
-    this.session.point(mode.mode, x, y, 0, keep || this.queueNext || mode.used);
+    this.session.point(mode.mode, x, y, null, keep || this.queueNext || mode.used);
     client.mark(x, y, mode.mode === 'attack', performance.now());
     mode.used = true;
     if (!keep) this.cancel();
@@ -222,9 +228,9 @@ export class Match implements Controls, Listener {
     const { client } = this.session;
     const [x, y] = client.ground(at.x, at.y) ?? [];
     if (x === undefined || y === undefined || this.selection.length === 0) return;
-    const target = client.pick(at.x, at.y);
+    const target = client.pick(at.x, at.y) ?? null;
     this.session.point('smart', x, y, target, queued || this.queueNext);
-    client.mark(x, y, target !== 0 && !client.is_own(target), performance.now());
+    client.mark(x, y, target !== null && !client.is_own(target), performance.now());
   }
 
   /** Perintah dari peta mini, dalam petak. */
@@ -234,7 +240,7 @@ export class Match implements Controls, Listener {
     // Seperti klik kanan di peta: bidikan lain dibatalkan, dan pasukan yang terpilih tetap di tempat.
     if (!attack && this.cancel()) return;
     if (!this.commandsUnits) return;
-    this.session.point(attack ? 'attack' : 'smart', px, py, 0, this.queueNext);
+    this.session.point(attack ? 'attack' : 'smart', px, py, null, this.queueNext);
     this.session.client.mark(px, py, attack, performance.now());
     this.cancel();
   }
@@ -247,9 +253,9 @@ export class Match implements Controls, Listener {
     }
     const { client } = this.session;
     const id = client.pick(at.x, at.y);
-    const own = id !== 0 && client.is_own(id);
-    // Bangunan sendiri menerima pekerja; selain itu ketukan pada milik sendiri berarti memilih.
-    const chooses = own && !(isBuilding(id) && this.hasWorkers);
+    const own = id !== undefined && client.is_own(id);
+    // Bangunan sendiri yang butuh tenaga menerima pekerja; selain itu ketukan pada milik sendiri berarti memilih.
+    const chooses = own && !(this.hasWorkers && client.takes_workers(id));
     if (this.commandsUnits && !chooses) this.order(at, false);
     else this.select(at, false, same);
   }
@@ -299,7 +305,7 @@ export class Match implements Controls, Listener {
       if (!this.isLine) this.hud.refuse(refusal);
       return;
     }
-    this.session.point('build', x * TILE, y * TILE, 0, wish.queued || mode.used, kind);
+    this.session.point('build', x * TILE, y * TILE, null, wish.queued || mode.used, kind);
     mode.used = true;
     if (!wish.keep) this.cancel();
   }
@@ -329,6 +335,13 @@ export class Match implements Controls, Listener {
   }
 
   // --- Jeda dan papan ketik
+
+  /** Lingkaran penunjuk pelajaran di peta (§8.2). */
+  pointAt(place: readonly [number, number, number] | undefined): void {
+    const { client } = this.session;
+    if (place) client.show_guide(...place, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    else client.hide_guide();
+  }
 
   setPaused(paused: boolean): void {
     this.paused = paused;

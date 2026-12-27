@@ -127,7 +127,7 @@ fn tmp_7_clicking_an_own_city_sends_infantry_inside() {
     let town = game.town(0);
     let guard = game.unit(CLUBMAN, 0, 24, 30);
     let click =
-        |units: &[EntityId]| game.world.point(0, units, PointMode::Smart, 0, (22 * TILE, 22 * TILE), town, false);
+        |units: &[EntityId]| game.world.point(0, units, PointMode::Smart, 0, (22 * TILE, 22 * TILE), Some(town), false);
     assert!(matches!(click(&[guard]), Some(Command::Board { into, .. }) if into == town));
     let scout = game.world.clone().spawn(SCOUT, 0, 24 * TILE, 31 * TILE).unwrap();
     assert!(!matches!(click(&[scout]), Some(Command::Board { .. })));

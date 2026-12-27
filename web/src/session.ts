@@ -166,7 +166,7 @@ export class Session {
     this.send({ type: 'select', ids: list.buffer }, [list.buffer]);
   }
 
-  point(mode: PointMode, x: number, y: number, target = 0, queued = false, kind = 0): void {
+  point(mode: PointMode, x: number, y: number, target: number | null = null, queued = false, kind = 0): void {
     this.send({ type: 'point', mode, kind, x, y, target, queued });
   }
 

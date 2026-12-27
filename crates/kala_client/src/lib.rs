@@ -3,7 +3,7 @@
 
 use js_sys::Uint8Array;
 use kala_data::{ArtPack, Code, GameData, Lineup, NationCard, NationDef, TILE, fingerprint, read_save, to_json};
-use kala_render::{Aim, Camera, Frame, Ghost, Gpu, Ground, Looks, Marker, Scene};
+use kala_render::{Aim, Camera, Frame, Ghost, Gpu, Ground, Guide, Looks, Marker, Scene};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 
@@ -202,7 +202,7 @@ impl Client {
     }
 
     /// Entitas di bawah satu posisi layar, atau 0.
-    pub fn pick(&self, x: f32, y: f32) -> u32 {
+    pub fn pick(&self, x: f32, y: f32) -> Option<u32> {
         self.scene.pick(&self.camera, x, y)
     }
 
@@ -220,6 +220,11 @@ impl Client {
 
     pub fn is_own(&self, id: u32) -> bool {
         self.scene.owner_of(id) == Some(self.player)
+    }
+
+    /// Bangunan ini tempat kerja, rusak, atau belum jadi.
+    pub fn takes_workers(&self, id: u32) -> bool {
+        self.scene.takes_workers(id)
     }
 
     /// Letak satu entitas dalam petak.
@@ -243,6 +248,16 @@ impl Client {
     /// Lingkaran sasaran di sekitar satu titik, dalam satuan simulasi, dengan jari-jari dalam petak.
     pub fn show_aim(&mut self, x: i32, y: i32, radius: f32) {
         self.scene.set_aim(Some(Aim { at: [x, y].map(|value| value as f32 / TILE as f32), radius }));
+    }
+
+    /// Lingkaran penunjuk pelajaran (§8.2), dalam satuan simulasi.
+    pub fn show_guide(&mut self, x: i32, y: i32, radius: i32, still: bool) {
+        let tiles = |value: i32| value as f32 / TILE as f32;
+        self.scene.set_guide(Some(Guide { at: [tiles(x), tiles(y)], radius: tiles(radius), still }));
+    }
+
+    pub fn hide_guide(&mut self) {
+        self.scene.set_guide(None);
     }
 
     /// Menghilangkan bayangan bangunan dan lingkaran sasaran.
@@ -312,6 +327,13 @@ pub fn level_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
     let data = GameData::decode(data)?;
     let offered = data.bots.iter().filter(|level| !level.hidden);
     Ok(offered.map(|level| format!("{}:{}", level.id, level.income)).collect())
+}
+
+/// Nama semua pelajaran (§8.2), urut seperti di data.
+#[wasm_bindgen]
+pub fn lesson_choices(data: &[u8]) -> Result<Vec<String>, JsError> {
+    let data = GameData::decode(data)?;
+    Ok(data.lessons.iter().map(|lesson| lesson.id.clone()).collect())
 }
 
 /// Bangsa yang bisa dipilih (`BGS-2`): kode, kit, wilayah, tingkat, lalu gaya mainnya, dipisah titik dua.

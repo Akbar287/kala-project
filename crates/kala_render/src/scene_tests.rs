@@ -185,10 +185,12 @@ fn ui_3_picking_prefers_units_and_soldiers() {
     stage.draw(0.0, 0.016);
     let (scene, camera) = (&stage.scene, &stage.camera);
     let [x, y] = camera.project([21.0, 0.5, 20.0]).unwrap();
-    assert_eq!(scene.pick(camera, x, y), soldier.0);
+    assert_eq!(scene.pick(camera, x, y), Some(soldier.0));
+    let [x, y] = camera.project([18.0, 0.5, 20.0]).unwrap();
+    assert_eq!(scene.pick(camera, x, y), Some(0), "pekerja pertama bernomor 0, dan ia tetap bisa dipilih");
     let [x, y] = camera.project([25.0, 0.3, 20.0]).unwrap();
-    assert_eq!(scene.pick(camera, x, y), house.id);
-    assert_eq!(scene.pick(camera, 5.0, 5.0), 0);
+    assert_eq!(scene.pick(camera, x, y), Some(house.id));
+    assert_eq!(scene.pick(camera, 5.0, 5.0), None);
     assert_eq!(scene.pick_box(camera, 0, [1600.0, 900.0], [0.0, 0.0]), [soldier.0]);
     let [x, y] = camera.project([18.0, 0.5, 20.0]).unwrap();
     assert_eq!(scene.pick_box(camera, 0, [x - 20.0, y - 20.0], [x + 20.0, y + 20.0]), [worker.0]);
@@ -313,7 +315,7 @@ fn tmp_3_waiting_aircraft_circle_above_their_place() {
     // Klik mengenai pesawatnya, bukan tanah di bawahnya.
     let [x, z] = seen[79];
     let [x, y] = stage.camera.project([x, look.altitude + 0.3, z]).unwrap();
-    assert_eq!(stage.scene.pick(&stage.camera, x, y), id.0);
+    assert_eq!(stage.scene.pick(&stage.camera, x, y), Some(id.0));
     // Begitu terbang lagi, gambarnya kembali ke tempat menurut simulasi.
     for step in 0..30 {
         let now = 8000.0 + f64::from(step) * 100.0;
@@ -525,4 +527,29 @@ fn bgs_16_bgs_17_buildings_show_who_founded_and_who_owns_them() {
     let at = 20 * TILE as u32;
     let fell = [event::COLLAPSE.into(), at, at, u32::from_le_bytes([BuildingKind::House as u8, 1, 0, 0]), 5];
     assert_eq!(names(&shown(&[], &[fell])), ["nusantara/building-house-2"]);
+}
+
+#[test]
+fn ui_3_a_tap_sends_workers_only_where_hands_are_needed() {
+    let mut stage = Stage::new();
+    let site = |slot: u32, kind: BuildingKind| BuildingView {
+        id: (1 << 19) + slot,
+        x: 10 + slot as u8 * 5,
+        y: 19,
+        kind: kind as u8,
+        built: 255,
+        hp: 255,
+        ..BuildingView::default()
+    };
+    let sites = [
+        site(0, BuildingKind::TownCenter),
+        site(1, BuildingKind::Farm),
+        BuildingView { hp: 200, ..site(2, BuildingKind::Barracks) },
+        BuildingView { built: 80, ..site(3, BuildingKind::Barracks) },
+        site(4, BuildingKind::Barracks),
+    ];
+    stage.send(0.0, &[unit(EntityId::new(0, 0), 5, 5)], &sites, &[]);
+    let needy = sites.map(|site| stage.scene.takes_workers(site.id));
+    assert_eq!(needy, [false, true, true, true, false], "utuh dan bukan tempat kerja berarti dipilih");
+    assert!(!stage.scene.takes_workers(0), "unit");
 }

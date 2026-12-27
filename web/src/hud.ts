@@ -4,9 +4,11 @@ import { button, find, make, write } from './dom';
 import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
+import { LessonCard } from './lesson';
 import type { LevelChoice } from './menu';
 import { Minimap } from './minimap';
 import { nationKey, origin } from './nations';
+import { type Move, nextMove } from './pointer';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
 export interface Actions {
@@ -20,6 +22,8 @@ export interface Actions {
   toggleQueue(): boolean;
   togglePause(): void;
   openMenu(): void;
+  /** Lingkaran penunjuk pelajaran di peta: x, y, dan jari-jarinya, atau tidak ada. */
+  pointAt(place: readonly [number, number, number] | undefined): void;
 }
 
 export interface Stats {
@@ -126,6 +130,9 @@ export class Hud {
   private readonly news = make('div', 'news');
   private readonly mode = make('p', 'mode');
   private readonly guide = make('section', 'panel guide');
+  private readonly lesson: LessonCard;
+  /** Yang sedang ditunjuk pelajaran (§8.2). */
+  private move: Move | undefined;
   private readonly touch = matchMedia('(pointer: coarse)');
   private panel: Panel | undefined;
   private page = 0;
@@ -152,6 +159,10 @@ export class Hud {
     private readonly actions: Actions,
   ) {
     this.minimap = new Minimap(actions);
+    this.lesson = new LessonCard(() => {
+      const at = this.move && 'at' in this.move ? this.move.at : null;
+      if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
+    });
     const labelled = (icon: HTMLElement, value: HTMLElement, tip: () => string[]): HTMLElement => {
       const cell = make('div', 'cell', icon, value);
       cell.tabIndex = 0;
@@ -227,7 +238,10 @@ export class Hud {
     this.news.setAttribute('role', 'log');
     this.mode.hidden = true;
     const bottom = make('div', 'bottom', this.minimap.root, make('div', 'middle', quick, this.info), this.grid);
-    this.root.append(make('div', 'top', bar, tools), this.countdowns, this.news, this.mode, this.guide, bottom);
+    const upper = make(
+      'div', 'upper', make('div', 'centre', this.countdowns, this.mode), make('div', 'side', this.lesson.root, this.guide, this.news),
+    );
+    this.root.append(make('div', 'top', bar, tools), upper, bottom);
     this.touch.addEventListener('change', () => this.translate());
     this.translate();
   }
@@ -261,6 +275,7 @@ export class Hud {
     this.overseas = overseas;
     this.showGuide();
     this.guide.hidden = this.guideSeen || !guided;
+    this.showLesson();
   }
 
   private showGuide(): void {
@@ -640,6 +655,38 @@ export class Hud {
     return this.panel?.buttons.find((item) => item.page === this.page && item.slot === slot);
   }
 
+  /** Menyorot satu hal yang perlu dikerjakan sekarang, dan mengisi kartu langkahnya (§8.2). */
+  private showLesson(): void {
+    const { panel } = this;
+    const lesson = panel?.lesson ?? null;
+    const active = panel && lesson && !lesson.finished && !lesson.lost;
+    const move = active ? nextMove(lesson, {
+      buttons: panel.buttons,
+      console: panel.console ? [...panel.console.programs, ...panel.console.controls] : [],
+      page: this.page, consoleOpen: this.consoleOpen, rivalOpen: this.rival !== undefined, mode: this.modeKey?.[1],
+    }) : undefined;
+    this.move = move;
+    const pressed = move && 'key' in move ? move.key : undefined;
+    this.slots.forEach((element, slot) => {
+      element.classList.toggle('hinted', pressed !== undefined && this.buttonAt(slot)?.key === pressed);
+    });
+    this.armyButton.classList.toggle('hinted', move?.act === 'army');
+    this.mind.classList.toggle('hinted', move?.act === 'console');
+    [...this.rivals.children].forEach((element, index) => {
+      element.classList.toggle('hinted', move?.act === 'rival' && index === this.rival);
+    });
+    const place = move && 'at' in move ? (move.at ?? undefined) : undefined;
+    this.minimap.guide = place && [place[0] / 1024, place[1] / 1024];
+    this.actions.pointAt(place);
+    this.lesson.root.hidden = !active;
+    // Pelajaran punya penunjuknya sendiri, juga setelah dilanjutkan dari simpanan.
+    if (lesson) this.guide.hidden = true;
+    if (!active || !move) return;
+    const names: Partial<Record<Move['act'], string>> = { army: 'bar-army', console: 'bar-compute' };
+    const key = names[move.act] ?? pressed;
+    this.lesson.draw(lesson, move, key ? text(key) : '', panel.tick, this.touch.matches);
+  }
+
   private showButtons(): void {
     // Halaman bangunan hilang kalau pilihannya tidak lagi memuat pekerja.
     if (this.page > 0 && !this.panel?.buttons.some((item) => item.page === this.page)) this.page = 0;
@@ -647,7 +694,10 @@ export class Hud {
       const item = this.buttonAt(slot);
       element.classList.toggle('vacant', !item);
       element.disabled = !item;
-      if (!item) return;
+      if (!item) {
+        element.classList.remove('active', 'upgrade');
+        return;
+      }
       const icon = element.firstElementChild;
       // Menolak memakai kunci yang sama dengan menerima, jadi gambarnya yang membedakan.
       if (icon instanceof HTMLElement) this.icons.show(icon, iconOf(item));
@@ -656,6 +706,7 @@ export class Hud {
       element.setAttribute('aria-disabled', String(!item.enabled));
       element.setAttribute('aria-label', this.title(item));
     });
+    this.showLesson();
   }
 
   private title(item: Button): string {
@@ -713,7 +764,9 @@ export class Hud {
       sabotage: SABOTAGE_HINTS[key] ?? 'mode-sabotage', strike: 'mode-strike', launch: 'mode-launch',
     };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
+    this.root.classList.toggle('aiming', this.modeKey !== undefined);
     this.showBanner();
+    this.showLesson();
   }
 
   /** Tempat yang dipilih tidak bisa dipakai, beserta alasannya. */

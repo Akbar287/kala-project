@@ -90,6 +90,7 @@ impl World {
                 .filter(|clock| *clock > 0 || self.knows_weapon(player))
                 .map(|clock| [clock, self.tables.data.ai.crisis.rogues.from, self.tables.data.ai.crisis.limit]),
             console: self.console(player),
+            lesson: self.lesson_panel(player, selected),
         }
     }
 
@@ -497,7 +498,7 @@ impl World {
         mode: PointMode,
         kind: u8,
         (x, y): (i32, i32),
-        target: EntityId,
+        target: Option<EntityId>,
         queued: bool,
     ) -> Option<Command> {
         if mode == PointMode::Strike {
@@ -533,6 +534,7 @@ impl World {
             PointMode::Attack => Some(Command::Move { units, x, y, attack: true, queued }),
             PointMode::Rally | PointMode::Drop | PointMode::Strike | PointMode::Launch => None,
             PointMode::Sabotage => {
+                let target = target?;
                 let spies = self.spies_among(&units, target);
                 let ready = !spies.is_empty() && self.can_halt(player, target);
                 ready.then_some(Command::Sabotage { units: spies, target, queued })
@@ -542,8 +544,8 @@ impl World {
                 heroes.next().map(|unit| Command::Cast { unit, x, y })
             }
             PointMode::Smart => {
-                let target =
-                    self.owner_of(target.0).map_or_else(|| self.building_under(player, x, y), |_| Some(target));
+                let alive = target.filter(|id| self.owner_of(id.0).is_some());
+                let target = alive.or_else(|| self.building_under(player, x, y));
                 match target.map(|target| (target, self.owner_of(target.0))) {
                     Some((to, _)) if self.wants_trade(&units, to) => Some(Command::Route { units, to, queued }),
                     // Penyusup tidak bersenjata, jadi klik di bangunan lawan berarti melumpuhkannya.

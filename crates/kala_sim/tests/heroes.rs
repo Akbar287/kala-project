@@ -297,7 +297,7 @@ fn bgs_8_the_panel_offers_the_ability() {
     let survey = button(&game, scout, "ability-survey");
     assert_eq!((survey.mode, survey.command), (Some(kala_data::PointMode::Cast), None));
     let there = (60 * TILE, 50 * TILE);
-    let command = game.world.point(0, &[scout], kala_data::PointMode::Cast, 0, there, EntityId(u32::MAX), false);
+    let command = game.world.point(0, &[scout], kala_data::PointMode::Cast, 0, there, None, false);
     assert_eq!(command, Some(Command::Cast { unit: scout, x: there.0, y: there.1 }));
     let _ = Resource::Food;
 }

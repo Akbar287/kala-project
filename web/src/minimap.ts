@@ -14,6 +14,8 @@ export class Minimap {
   readonly root = make('section', 'panel minimap');
   private readonly map = make('canvas');
   private readonly lines = make('canvas');
+  /** Tempat yang ditunjuk pelajaran, dalam petak (§8.2). */
+  guide: readonly [number, number] | undefined;
   private size = 1;
   private drawnAt = -REFRESH_MS;
   private pings: { x: number; y: number; at: number }[] = [];
@@ -88,5 +90,14 @@ export class Minimap {
       context.stroke();
     }
     context.globalAlpha = 1;
+    if (!this.guide) return;
+    const [x, y] = this.guide;
+    for (const [colour, width] of [['#0d1220', 5], ['#fff', 2.5]] as const) {
+      context.strokeStyle = colour;
+      context.lineWidth = width * ratio;
+      context.beginPath();
+      context.arc(x * scale, y * scale, 6 * ratio, 0, Math.PI * 2);
+      context.stroke();
+    }
   }
 }

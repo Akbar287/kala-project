@@ -25,6 +25,8 @@ pub enum Scenario {
     },
     /// Seperti `Battle`, ditambah armada di danau tengah dan pesawat. Tujuh dari sepuluh unit di darat.
     Combined { seed: u64, map_size: u16, units: u32, players: u8 },
+    /// Pelajaran bernomor ini di `lessons.ron` (§8.2). Pemain 0 yang belajar.
+    Lesson { index: u8 },
 }
 
 impl Scenario {

@@ -3,7 +3,7 @@ import './style.css';
 import type { Setup } from './generated/messages';
 import artUrl from './generated/pkg/art.bin?url';
 import dataUrl from './generated/pkg/core.bin?url';
-import init, { Art, age_choices, kind_choices, level_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
+import init, { Art, age_choices, kind_choices, lesson_choices, level_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
 import { drawLots, RANDOM } from './choose';
 import { find } from './dom';
 import { Hud, type Team } from './hud';
@@ -34,7 +34,7 @@ function setting(name: string, fallback: number, max: number): number {
 const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
 /** Pertandingan langsung dari alamat, untuk pengujian: `?play`, `&nations=IDN,MNG`, `?watch`, `?crowd=1000`, `?battle=1600`,
- * `&calm` untuk mematikan Jam Krisis, dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
+ * `?lesson=0` untuk satu pelajaran, `&calm` untuk mematikan Jam Krisis, dan `&combined` untuk menambah kapal dan pesawat ke pertempuran itu. */
 function setupFromQuery(): Setup | undefined {
   const seed = setting('seed', 2026, 2 ** 31);
   const players = setting('players', 2, 8);
@@ -46,6 +46,7 @@ function setupFromQuery(): Setup | undefined {
   const match = { seed, size: setting('size', 0, 2), kind: setting('kind', 0, 7), players, levels, ages, nations, crisis: !query.has('calm') };
   if (query.has('play')) return { type: 'match', ...match };
   if (query.has('watch')) return { type: 'watch', ...match };
+  if (query.has('lesson')) return { type: 'lesson', index: setting('lesson', 0, 255) };
   const map_size = setting('map', 256, 256);
   if (query.has('battle')) {
     // Jumlahnya untuk semua pemain, seperti di anggaran §14.1.
@@ -91,6 +92,7 @@ class App {
   private setup: Setup | undefined;
   readonly kinds: readonly KindChoice[];
   private readonly levels: readonly LevelChoice[];
+  private readonly lessons: readonly string[];
   private readonly moveCamera: (elapsed: number) => void;
   onFrame: ((frameMs: number, drawMs: number) => void) | undefined;
   /** Berubah tiap kali layar berganti, supaya pemuatan yang terlambat tidak menimpa yang baru. */
@@ -117,6 +119,7 @@ class App {
       toggleQueue: () => this.match?.toggleQueue() ?? false,
       togglePause: () => now((match) => match.togglePause()),
       openMenu: () => this.openPause(),
+      pointAt: (place) => now((match) => match.pointAt(place)),
     });
     const maps = map_choices(new Uint8Array(assets.data)).map((line) => {
       const [id = '', size, players] = line.split(':');
@@ -130,14 +133,16 @@ class App {
       const [id = '', income] = line.split(':');
       return { id, income: Number(income) };
     });
-    this.menu = new Menu(maps, this.kinds, ages, assets.nations, this.levels, {
+    this.lessons = lesson_choices(new Uint8Array(assets.data));
+    this.menu = new Menu(maps, this.kinds, ages, assets.nations, this.levels, this.lessons, {
       play: (choice) => this.playChoice(choice),
+      learn: (lesson) => void this.play({ type: 'lesson', index: Math.max(0, this.lessons.indexOf(lesson)) }),
       resume: () => now((match) => match.setPaused(false)),
       resign: () => now((match) => match.resign()),
       leave: () => void this.leave(),
       again: () => {
         // Simpanan tidak mencatat pilihan menunya, jadi yang dipakai pilihan terakhir di menu.
-        if (this.setup) void this.play({ ...this.setup, seed: randomSeed() });
+        if (this.setup && 'seed' in this.setup) void this.play({ ...this.setup, seed: randomSeed() });
         else this.playChoice(this.menu.chosen);
       },
       load: (save) => void this.resume(save),
@@ -190,12 +195,12 @@ class App {
     if (!this.match) return;
     const running = this.match.panel?.ending == null;
     if (running) this.match.setPaused(true);
-    this.menu.openPause(running && this.isPlaying);
+    this.menu.openPause(running && this.isPlaying, this.match.panel?.lesson?.id);
   }
 
   /** Laga yang dimainkan orang, baru atau dari simpanan. Hanya ini yang disimpan (`TEK-17`). */
   private get isPlaying(): boolean {
-    return this.match !== undefined && (this.setup === undefined || this.setup.type === 'match');
+    return this.match !== undefined && (this.setup === undefined || this.setup.type === 'match' || this.setup.type === 'lesson');
   }
 
   private async leave(): Promise<void> {
@@ -265,7 +270,7 @@ class App {
       const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
       const rivals = levels.map((id) => this.levels.find((level) => level.id === id));
       this.hud.reset(type === 'match', overseas, session.nations, rivals);
-      this.hud.visible = type === 'match' || type === 'watch';
+      this.hud.visible = type === 'match' || type === 'watch' || type === 'lesson';
       const match = new Match(session, this.hud, this.world);
       session.onAutosave = (done) => {
         if (done) return;
@@ -277,6 +282,10 @@ class App {
       match.onEnd = (won) => {
         const { panel } = match;
         const { resigned } = match;
+        if (panel?.lesson) {
+          this.menu.openLessonEnd({ id: panel.lesson.id, done: panel.lesson.finished });
+          return;
+        }
         this.menu.openEnd({
           won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
           allied: panel !== undefined && panel.winner !== panel.player,

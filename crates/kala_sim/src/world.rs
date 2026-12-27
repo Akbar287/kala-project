@@ -5,6 +5,7 @@ use crate::diplomacy::Bond;
 use crate::fog::Fog;
 use crate::hash::Hasher;
 use crate::heroes::Zone;
+use crate::lesson::LessonRun;
 use crate::neutral::Sway;
 use crate::players::Player;
 use crate::race::Races;
@@ -325,6 +326,8 @@ pub struct World {
     pub(crate) crisis: Crisis,
     /// Yang sedang menuju kemenangan (§8.3).
     pub(crate) races: Races,
+    /// Pelajaran yang sedang berjalan (§8.2). Pelajaran tidak punya pemenang.
+    pub(crate) lesson: Option<LessonRun>,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -351,6 +354,7 @@ impl World {
                 world.players.iter_mut().zip(income).for_each(|(player, extra)| player.extra = extra);
                 world
             }
+            Scenario::Lesson { index } => Self::start_lesson(data, index),
         };
         world.census();
         world.last_hash = (0, world.state_hash());
@@ -489,6 +493,7 @@ impl World {
             truces: Vec::new(),
             crisis: Crisis::default(),
             races: Races::default(),
+            lesson: None,
             rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
@@ -606,6 +611,7 @@ impl World {
             self.run_races();
         }
         self.check_victory();
+        self.run_lesson();
         if self.tick.is_multiple_of(HASH_EVERY) {
             self.last_hash = (self.tick, self.state_hash());
         }
@@ -846,6 +852,9 @@ impl World {
         self.hash_towns(&mut hasher);
         self.crisis.hash_into(&mut hasher);
         self.races.hash_into(&mut hasher);
+        if let Some(lesson) = &self.lesson {
+            lesson.hash_into(&mut hasher);
+        }
         let national = self.is_national();
         self.units.hash_into(&mut hasher, national);
         for queue in &self.unit_queues {

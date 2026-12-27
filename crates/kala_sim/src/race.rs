@@ -87,6 +87,9 @@ impl World {
         if !self.contest || self.is_over() || self.is_doomed() {
             return;
         }
+        if self.lesson.is_some() {
+            return self.run_projects();
+        }
         self.races.since.resize(self.player_count().into(), [0; 2]);
         let rules = &self.tables.data.rules;
         let (land, land_minutes, glory_minutes) = (rules.land.percent, rules.land.minutes, rules.glory.minutes);
@@ -230,7 +233,7 @@ impl World {
             let (institutes, _) = self.institutes(player, future.compute);
             project.paused = future.compute - institutes < rules.compute;
             project.work += i32::from(!project.paused);
-            if project.work >= self.project_seconds() {
+            if project.work >= self.project_seconds() && self.lesson.is_none() {
                 self.finish(Some(player), Ending::Project);
                 return;
             }

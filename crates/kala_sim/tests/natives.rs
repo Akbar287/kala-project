@@ -272,7 +272,7 @@ fn bgs_6_a_repairing_unit_mends_but_never_builds() {
     let before = game.hp(house);
     // Klik cerdas pada bangunan rusak berarti memperbaiki, sedangkan pada tapak hanya berjalan.
     let click = |game: &Game, target: EntityId| {
-        game.world.point(0, &[medic], PointMode::Smart, 0, (30 * TILE, 20 * TILE), target, false).unwrap()
+        game.world.point(0, &[medic], PointMode::Smart, 0, (30 * TILE, 20 * TILE), Some(target), false).unwrap()
     };
     assert!(matches!(click(&game, house), Command::Work { .. }));
     assert!(matches!(click(&game, site), Command::Move { .. }));
@@ -356,7 +356,7 @@ fn bgs_6_a_saboteur_halts_one_building() {
     };
     assert_eq!((ability(&game).mode, ability(&game).enabled), (Some(PointMode::Sabotage), true));
     let point = |game: &Game, mode: PointMode, target: EntityId| {
-        game.world.point(0, &[spy], mode, 0, (63 * TILE, 61 * TILE), target, false)
+        game.world.point(0, &[spy], mode, 0, (63 * TILE, 61 * TILE), Some(target), false)
     };
     assert_eq!(point(&game, PointMode::Sabotage, house), None, "bukan milik lawan");
     let command = point(&game, PointMode::Smart, barracks).unwrap();

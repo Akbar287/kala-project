@@ -436,6 +436,7 @@ fn record_with(
         | Scenario::Battle { seed, .. }
         | Scenario::Combined { seed, .. }
         | Scenario::Crowd { seed, .. } => seed,
+        Scenario::Lesson { index } => data.lessons[usize::from(index)].seed,
     };
     let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();

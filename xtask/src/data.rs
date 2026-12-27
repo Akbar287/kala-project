@@ -30,11 +30,17 @@ pub fn check() -> Result<String> {
         let file = format!("assets/i18n/{language}/names.ftl");
         let text = shell::read(&file)?;
         missing.extend(untold(&keys(&data), &names(&text)).into_iter().map(|problem| format!("{file}: {problem}")));
+        // Petunjuk tambahan berbeda untuk mouse dan layar sentuh (`UI-3`).
+        for step in lesson_steps(&data) {
+            let written = details(&text, &step);
+            let lacking = [".hint", ".touch"].into_iter().filter(|name| !written.contains(name));
+            missing.extend(lacking.map(|name| format!("{file}: {step} belum punya {name}")));
+        }
         missing.extend(nation_texts(&data, language)?);
     }
-    // Kit, wilayah, gaya main, peran, cara berakhir, dan tingkat bot hanya berupa kata.
+    // Kit, wilayah, gaya main, peran, cara berakhir, tingkat bot, dan pelajaran hanya berupa kata.
     let shown = |key: &String| {
-        let words = ["kit-", "region-", "style-", "role-", "heirloom-", "class-", "ending-", "level-"];
+        let words = ["kit-", "region-", "style-", "role-", "heirloom-", "class-", "ending-", "level-", "lesson-"];
         !words.iter().any(|word| key.starts_with(word))
     };
     let wanted = keys(&data).into_iter().map(|(key, _)| key).filter(|key| shown(key) && !drawn(key));
@@ -160,8 +166,16 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
         .chain(data.ai.incidents.iter().map(|it| (it.id().to_owned(), true)));
     let rivals = data.bots.iter().filter(|level| !level.hidden);
     let rivals = rivals.map(|level| (format!("level-{}", level.id), true));
+    let lessons = data.lessons.iter().map(|lesson| format!("lesson-{}", lesson.id));
+    let lessons = lessons.chain(lesson_steps(data)).map(|key| (key, true));
     let content = goods.chain(ages).chain(units).chain(buildings).chain(techs).chain(rare);
-    content.chain(kits).chain(filters).chain(powers).chain(programs).chain(rivals).collect()
+    content.chain(kits).chain(filters).chain(powers).chain(programs).chain(rivals).chain(lessons).collect()
+}
+
+/// Kunci semua langkah pelajaran (§8.2).
+fn lesson_steps(data: &GameData) -> Vec<String> {
+    let lessons = data.lessons.iter();
+    lessons.flat_map(|lesson| lesson.steps.iter().map(|step| format!("lesson-{}-{}", lesson.id, step.id))).collect()
 }
 
 /// Nama di berkas Fluent, dan apakah punya `.about`.

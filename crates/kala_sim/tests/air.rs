@@ -459,9 +459,8 @@ fn tmp_10_drop_button_shows_only_while_troops_are_waiting() {
         panel.buttons.into_iter().find(|button| button.key == "action-drop").map(|button| button.mode)
     };
     assert_eq!(button(&game), Some(Some(PointMode::Drop)));
-    let click = |game: &Game, x: i32| {
-        game.world.point(0, &[base], PointMode::Drop, 0, (x * TILE, 40 * TILE), EntityId(0), false)
-    };
+    let click =
+        |game: &Game, x: i32| game.world.point(0, &[base], PointMode::Drop, 0, (x * TILE, 40 * TILE), None, false);
     assert!(matches!(click(&game, 58), Some(Command::Unload { .. })));
     assert_eq!(click(&game, 90), None, "terlalu jauh, jadi HUD bisa memberi tahu pemain");
     drop_at(&mut game, base, (58, 40));

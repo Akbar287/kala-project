@@ -71,6 +71,7 @@ state! {
         truces: Vec<crate::heroes::Zone>,
         crisis: crate::crisis::Crisis,
         races: crate::race::Races,
+        lesson: Option<crate::lesson::LessonRun>,
     }
     rebuilt {
         tables,
@@ -100,6 +101,7 @@ impl World {
             players: self.player_count(),
             nations,
             levels: Vec::new(),
+            lesson: self.lesson_id().map(str::to_owned),
         }
     }
 

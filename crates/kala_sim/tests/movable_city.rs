@@ -119,8 +119,7 @@ fn movable_city_keeps_fifteen_tiles_from_other_cities() {
     assert_eq!(refusal(35), None);
     assert_eq!(game.world.site_refusal(0, town, 40, 40), Some(SiteRefusal::CityLimit), "gerobaknya tetap satu kota");
     // Dari klik di peta: mode bangunan dengan gerobak yang dipilih.
-    let order =
-        game.world.point(0, &[wagon], PointMode::Build, town as u8, (40 * TILE, 40 * TILE), EntityId(u32::MAX), false);
+    let order = game.world.point(0, &[wagon], PointMode::Build, town as u8, (40 * TILE, 40 * TILE), None, false);
     assert_eq!(order, Some(Command::Unpack { unit: wagon, x: 40, y: 40 }));
     let button =
         game.world.panel(0, &[wagon]).buttons.into_iter().find(|button| button.verb == "action-unpack").unwrap();
