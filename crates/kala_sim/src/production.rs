@@ -302,6 +302,11 @@ impl World {
             if self.buildings.hustle[row] > 0 {
                 gain += overtime(self.tick, self.buildings.hustle[row].into());
             }
+            if let JobKind::Train(kind) = job.what
+                && let Some(faster) = self.echo(row, kind).filter(|faster| *faster > 0)
+            {
+                gain += overtime(self.tick, faster);
+            }
             self.buildings.progress[row] = (self.buildings.progress[row] + gain).min(job.ticks);
             if self.buildings.progress[row] >= job.ticks && self.finish_job(row, job.what) {
                 self.building_queues[row].remove(0);
@@ -371,6 +376,9 @@ impl World {
                     return false;
                 }
                 self.players[player].population += needed;
+                if self.echo(row, kind).is_some() {
+                    self.buildings.latest[row] = kind;
+                }
                 if waits {
                     self.enlist(row, kind);
                 } else if let Some(cell) = cell {

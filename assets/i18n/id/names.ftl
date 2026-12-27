@@ -430,6 +430,8 @@ ability-truce = Gencatan Senjata
     .about = Pertempuran dalam 8 petak berhenti selama 15 detik.
 ability-sabotage = Sabotase
     .about = Bangunan lawan berhenti berproduksi dan menembak selama 20 detik. Pelakunya terlihat sebentar setelah beraksi.
+ability-spy = Sadap
+    .about = Membaca antrean bangunan lawan dan melihat sekitarnya selama 20 detik. Pemiliknya tidak diberi tahu.
 
 heirloom-economy = Objek khas ekonomi
     .about = Memberi Kekayaan setara hasil 1 pekerja sejak zaman 5.

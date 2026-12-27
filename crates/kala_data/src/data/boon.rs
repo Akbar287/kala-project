@@ -705,6 +705,10 @@ pub enum When {
         tiles: i32,
     },
     InFormation(Formation),
+    /// Tidak berjalan selama sekian detik terakhir.
+    Still(i32),
+    /// Unit sendiri seperti ini ada dalam sekian petak.
+    Beside(Who, i32),
     /// Sasaran serangannya.
     Against(Who),
     AgainstBuildings,
@@ -728,6 +732,8 @@ pub enum When {
     Rebuilt,
     /// Dikerjakan pekerja sebanyak ini atau lebih.
     Builders(u8),
+    /// Bangunan ini baru saja menyelesaikan unit yang sama.
+    Repeat,
 
     // Pengali.
     PerIslandCity {
@@ -805,9 +811,11 @@ impl When {
             | Self::HomeIsland
             | Self::Any(_)
             | Self::OutOfCombat => Sort::Place,
-            Self::JustLanded(_) | Self::Ranks { .. } | Self::InFormation(_) => Sort::Body,
+            Self::JustLanded(_) | Self::Ranks { .. } | Self::InFormation(_) | Self::Still(_) | Self::Beside(..) => {
+                Sort::Body
+            }
             Self::Against(_) | Self::AgainstBuildings => Sort::Strike,
-            Self::First | Self::Rebuilt | Self::Builders(_) | Self::Inside(_) => Sort::Order,
+            Self::First | Self::Rebuilt | Self::Builders(_) | Self::Inside(_) | Self::Repeat => Sort::Order,
             Self::CityAttacked { .. } | Self::CityTaken | Self::TownJoined | Self::Built(_) | Self::OnAgeUp(0) => {
                 Sort::Event
             }
@@ -827,7 +835,7 @@ impl When {
         self.parts().all(|part| part.sort() == Sort::Nation)
     }
 
-    pub(crate) fn validate(&self, item: &str) -> Result<(), DataError> {
+    pub(crate) fn validate(&self, item: &str, data: &GameData) -> Result<(), DataError> {
         for part in self.parts() {
             match part {
                 Self::All(_) => return invalid(item, "syarat All tidak boleh bersarang"),
@@ -836,7 +844,7 @@ impl When {
                     if parts.len() < 2 || !parts.iter().all(place) {
                         return invalid(item, "syarat Any berisi minimal dua syarat tempat");
                     }
-                    parts.iter().try_for_each(|part| part.validate(item))?;
+                    parts.iter().try_for_each(|part| part.validate(item, data))?;
                 }
                 Self::AgeRange(first, last) => check_ages(item, (*first, *last))?,
                 Self::NearTerrain(_, tiles) | Self::Near(_, tiles) | Self::NearHero(tiles) => {
@@ -848,6 +856,11 @@ impl When {
                 }
                 Self::JustLanded(seconds) | Self::OnAgeUp(seconds) | Self::AfterCityLost(seconds) => {
                     in_range(item, "seconds", *seconds, 0, 600)?;
+                }
+                Self::Still(seconds) => in_range(item, "seconds", *seconds, 1, 60)?,
+                Self::Beside(who, tiles) => {
+                    in_range(item, "tiles", *tiles, 1, 10)?;
+                    who.validate(item, data)?;
                 }
                 Self::PerIslandCity { max }
                 | Self::PerRiverCity { max }
@@ -911,10 +924,13 @@ pub struct Boon {
 impl Boon {
     pub(crate) fn validate(&self, item: &str, bearer: Bearer, data: &GameData) -> Result<(), DataError> {
         in_range(item, "reach", self.reach, 0, 30)?;
-        self.when.validate(item)?;
+        self.when.validate(item, data)?;
         if let Some(part) = self.when.parts().find(|part| !self.effect.reads(bearer, part.sort())) {
             // Termasuk `Always` untuk efek yang tidak dikenal di pembawa ini.
             return invalid(item, format!("syarat {part:?} tidak dibaca untuk efek {:?}", self.effect));
+        }
+        if bearer != Bearer::Building && self.when.parts().any(|part| *part == When::Repeat) {
+            return invalid(item, "syarat Repeat hanya untuk bangunan khas");
         }
         let spreads = matches!(self.effect, Effect::Stat { .. } | Effect::Heal { .. } | Effect::Time { .. })
             || (self.effect.is_personal() && matches!(self.effect, Effect::DamageTaken { .. }));
@@ -996,6 +1012,10 @@ pub struct Knack {
     pub reveal: i32,
     /// Menghentikan satu bangunan selama sekian detik, lalu menunggu sekian detik.
     pub sabotage: Option<(i32, i32)>,
+    /// Membaca antrean dan pandangan satu bangunan lawan selama sekian detik, lalu menunggu sekian detik.
+    pub spies: Option<(i32, i32)>,
+    /// Tingkat veteran saat selesai dilatih (`TMP-5`).
+    pub rank: u8,
     /// Bisa memperbaiki bangunan seperti pekerja.
     pub repairs: bool,
     /// Bisa ditempatkan untuk memanen seperti pekerja.
@@ -1004,4 +1024,12 @@ pub struct Knack {
     pub eager: bool,
     /// Mendirikan bangunan ini, yang tidak bisa didirikan pekerja.
     pub raises: Option<BuildingKind>,
+}
+
+impl Knack {
+    /// Lama kerja dan masa tunggu penyusup, apa pun yang ia lakukan di dalam.
+    #[must_use]
+    pub fn intrusion(&self) -> Option<(i32, i32)> {
+        self.sabotage.or(self.spies)
+    }
 }

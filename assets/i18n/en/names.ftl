@@ -430,6 +430,8 @@ ability-truce = Truce
     .about = Fighting within 8 tiles stops for 15 seconds.
 ability-sabotage = Sabotage
     .about = An enemy building stops producing and firing for 20 seconds. The saboteur is briefly visible afterwards.
+ability-spy = Spy
+    .about = Reads the queue of an enemy building and sees around it for 20 seconds. Its owner is not told.
 
 heirloom-economy = Economic treasure
     .about = Gives as much Wealth as 1 worker from age 5.

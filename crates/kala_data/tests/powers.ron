@@ -16,7 +16,7 @@
     ("MMR", [(effect: Gather(resource: Wealth, percent: 4), when: PerBuilding(kinds: [Landmark, CultureHall], max: 5))], waits: ""),
     // B.3 east_asia
     ("CHN", [(effect: Rule(FreeFirstTech))], waits: ""),
-    ("JPN", [(effect: Stat(stat: Rate, who: (classes: [Inf]), percent: 10)), (effect: Cost(of: Units((kin: [Autonomous])), percent: -15))], waits: ""),
+    ("JPN", [(effect: Cost(of: Techs(category: Some(Military)), percent: -20)), (effect: Cost(of: Units((kin: [Autonomous])), percent: -15))], waits: ""),
     ("KOR", [(effect: Cost(of: Units((classes: [Sge])), percent: -15)), (effect: Time(of: Research, percent: -10))], waits: ""),
     ("PRK", [(effect: BuildingStat(stat: Hp, buildings: [Tower, Fortress], percent: 25))], waits: ""),
     // B.4 steppe

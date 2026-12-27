@@ -366,6 +366,8 @@ impl World {
             }
             When::Ranks { count, tiles } => self.count_ranks(row, *tiles) >= *count,
             When::InFormation(formation) => self.units.formation[row] == *formation,
+            When::Still(seconds) => self.tick - self.units.moved[row] >= seconds.cast_unsigned() * TICKS_PER_SECOND,
+            When::Beside(who, tiles) => self.has_companion(row, who, *tiles),
             // Hadiah sekali beri, bukan keadaan yang bertahan.
             _ => part.sort() != Sort::Event,
         }
@@ -396,6 +398,25 @@ impl World {
             |_| false,
         );
         count
+    }
+
+    /// Unit sendiri seperti ini ada dalam sekian petak.
+    fn has_companion(&self, row: usize, who: &Who, tiles: i32) -> bool {
+        let here = (self.units.x[row], self.units.y[row]);
+        let mut found = false;
+        self.grid.around(
+            here,
+            tiles * TILE,
+            |other| {
+                let away = (self.units.x[other] - here.0, self.units.y[other] - here.1);
+                found |= other != row
+                    && self.units.owner[other] == self.units.owner[row]
+                    && who.picks(&self.tables.data.units[usize::from(self.units.kind[other])])
+                    && length(away.0, away.1) <= tiles * TILE;
+            },
+            |_| false,
+        );
+        found
     }
 
     fn unit_fits(&self, row: usize) -> u32 {
@@ -689,6 +710,8 @@ impl World {
                 let island = self.island_at(corner, size);
                 island != NO_REGION && self.cities(owner).any(|city| self.island_of(city) == island)
             }
+            // Ditentukan saat antreannya berjalan, lihat `echo`.
+            When::Repeat => false,
             _ => true,
         }
     }
@@ -1032,6 +1055,17 @@ impl World {
     /// Lama satu pekerjaan di bangunan ini, dalam tick.
     pub(crate) fn lead_time(&self, row: usize, seconds: i32, order: &Order) -> u32 {
         duration(seconds, self.site_total(row, hastens(order)))
+    }
+
+    /// Pesanan yang sama dengan yang baru saja selesai dikerjakan sekian persen lebih singkat, atau `None`
+    /// kalau bangunan ini tidak punya sifat itu.
+    pub(crate) fn echo(&self, row: usize, kind: u8) -> Option<i32> {
+        let order = Order::Unit(&self.tables.data.units[usize::from(kind)]);
+        let traits = self.def_of(row).traits.iter();
+        let mut again = traits.filter(|boon| boon.when.parts().any(|part| *part == When::Repeat)).peekable();
+        again.peek()?;
+        let faster = again.map(|boon| -hastens(&order)(&boon.effect)).sum();
+        Some(if self.buildings.latest[row] == kind { faster } else { 0 })
     }
 
     /// Lama latih yang berubah karena sifat unit itu sendiri di tempat latihnya, persen.

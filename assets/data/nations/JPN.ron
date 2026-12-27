@@ -5,7 +5,7 @@
     level: A,
     styles: [Science],
     bonuses: [
-        (effect: Stat(stat: Rate, who: (classes: [Inf]), percent: 10)),
+        (effect: Cost(of: Techs(category: Some(Military)), percent: -20)),
         (effect: Cost(of: Units((kin: [Autonomous])), percent: -15)),
     ],
     extras: [
@@ -16,7 +16,7 @@
         (
             id: "jpn_samurai", class: Inf, ages: (4, 5),
             rig: "human", parts: ["legs-jpn-haidate", "body-jpn-do", "head-jpn-kabuto", "right-jpn-katana", "back-jpn-saya"],
-            traits: [(effect: Stat(stat: Attack, percent: 20), when: Against((kin: [Native, Hero])))],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: Beside((units: ["jpn_ashigaru_teppo"]), 6))],
             status: Draft, sources: [
                 "https://samuraimuseum.de/en/learn/the-heian-period-the-rise-of-the-warrior-class-794-1185/",
                 "https://budojapan.com/kenjutsu-iai/20210714kf/",
@@ -37,7 +37,7 @@
         (
             id: "jpn_shinobi", class: Sup, ages: (5, 5), like: "scout",
             rig: "human", parts: ["legs-jpn-kelana", "body-jpn-pedagang", "head-jpn-sugegasa", "right-jpn-tongkat", "back-jpn-pikulan"],
-            knack: (sabotage: Some((20, 60))), traits: [(effect: Stealth(tiles: 4))],
+            knack: (spies: Some((20, 60))), traits: [(effect: Stealth(tiles: 4))],
             status: Draft, sources: [
                 "https://www.ndl.go.jp/kaleido/e/entry/33/3.html",
                 "https://www.nippon.com/en/japan-topics/b02354/",
@@ -113,7 +113,7 @@
             ],
         ),
         (
-            id: "jpn_dojo", replaces: Barracks, ages: (4, 6), recipe: "jpn_dojo",
+            id: "jpn_dojo", replaces: Barracks, ages: (6, 6), recipe: "jpn_dojo",
             traits: [(effect: Veterancy(who: (classes: [Inf, Acv]), percent: 25))],
             status: Draft, sources: [
                 "https://kotobank.jp/word/%E9%81%93%E5%A0%B4-103713",

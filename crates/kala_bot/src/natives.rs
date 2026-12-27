@@ -32,7 +32,7 @@ impl Bot {
     /// Unit khas ini bekerja atau menyusup, jadi bukan pengintai.
     pub(crate) fn has_errand(view: &View<'_>, unit: &OwnUnit) -> bool {
         let def = &view.data().units[usize::from(unit.kind)];
-        def.knack.eager || def.knack.sabotage.is_some() || !def.is_hero() && posts(def).next().is_some()
+        def.knack.eager || def.knack.intrusion().is_some() || !def.is_hero() && posts(def).next().is_some()
     }
 
     /// Melatih unit khas pendukung sesuai gunanya.
@@ -71,7 +71,7 @@ impl Bot {
         let idle = self.survey.units.iter().filter(|unit| unit.duty == Duty::Idle && Self::has_errand(view, unit));
         idle.into_iter().find_map(|unit| {
             let def = &view.data().units[usize::from(unit.kind)];
-            if def.knack.sabotage.is_some() {
+            if def.knack.intrusion().is_some() {
                 return self.infiltrate(view, unit);
             }
             let open = self.survey.buildings.iter().filter(|site| view.may_study(unit.id, site.id));

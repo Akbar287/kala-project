@@ -26,7 +26,7 @@
         (
             id: "ita_balestrieri", class: Rng, ages: (4, 4), missile: Some(Bolt),
             rig: "gunner", parts: ["legs-ita-balestrieri", "body-ita-balestrieri", "head-ita-cervelliera", "right-ita-balestra", "back-ita-pavese"],
-            traits: [(effect: Stat(stat: Attack, percent: 20), when: Against((classes: [Cav])))],
+            traits: [(effect: Stat(stat: Rate, percent: 20), when: Still(2))],
             status: Draft, sources: [
                 "https://deremilitari.org/2024/05/the-battle-of-crecy-1346-according-to-jean-froissart/",
                 "https://www.treccani.it/enciclopedia/capitani-di-ventura_(Enciclopedia-dei-ragazzi)/",
@@ -35,7 +35,7 @@
         ),
         (
             // Dibayar dengan Kekayaan saja. Lebih mahal dari harga kelasnya karena langsung datang.
-            id: "ita_condottieri", class: Cav, ages: (5, 5),
+            id: "ita_lance_condotta", class: Cav, ages: (5, 5),
             rig: "horse", parts: ["mount-horse", "saddle-ita-barda", "rider-ita-condottiero"],
             tune: (price: Some((wealth: 240))), knack: (instant: true),
             status: Draft, sources: [
@@ -78,13 +78,14 @@
     ],
     heroes: [
         (
-            id: "ita_caesar", role: Commander, age: 3, died: Some(-44), class: Some(Cav),
-            rig: "horse", parts: ["mount-ita-merah", "saddle-ita-cesare", "rider-ita-cesare"],
+            // Menggantikan Julius Caesar, karena perang Galia menewaskan dan memperbudak sangat banyak orang (BGS-11).
+            id: "ita_agrippa", role: Commander, age: 3, died: Some(-12),
+            rig: "human", parts: ["legs-ita-agrippa", "body-ita-agrippa", "head-ita-agrippa", "right-ita-gladius", "left-ita-denah"],
             status: Draft, sources: [
-                "https://revue-etudes-anciennes.fr/sophie-hulot-cesar-genocidaire-le-massacre-des-usipetes-et-des-tencteres-55-av-j-c/",
-                "https://www.livius.org/sources/content/caesar/caesar-on-the-usipetes-and-tencteri",
-                "https://docslib.org/doc/11505079/caesar-and-genocide-confronting-the-dark-side-of-caesar-s-gallic-wars",
-                "https://en.wikipedia.org/wiki/Julius_Caesar",
+                "https://www.livius.org/articles/person/vipsanius-agrippa/vipsanius-agrippa-2",
+                "https://imperiumromanum.pl/en/biographies/marcus-vipsanius-agrippa/",
+                "https://www.forumtraiani.de/en/marcus-agrippa/",
+                "https://en.wikipedia.org/wiki/Aqua_Virgo",
             ],
         ),
         (
@@ -125,7 +126,8 @@
             ],
         ),
         (
-            id: "ita_arsenale", replaces: Dock, ages: (4, 6), lanes: 2, recipe: "ita_arsenale",
+            id: "ita_arsenale", replaces: Dock, ages: (4, 6), recipe: "ita_arsenale",
+            traits: [(effect: Time(of: Units((classes: [Nav])), percent: -25), when: Repeat)],
             status: Draft, sources: [
                 "https://visit.venice.it/things-to-do/venice-arsenale-history",
                 "https://gjh.ojs.chass.ncsu.edu/index.php/Graduate/article/download/13/pdf_7",

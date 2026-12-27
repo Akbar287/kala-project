@@ -432,3 +432,57 @@ fn eko_10_a_raided_caravan_leaves_its_goods() {
     let more = spoils(false, true, true);
     assert!((more - usual * 2).abs() <= 1, "{more} dibanding {usual}");
 }
+
+#[test]
+fn bgs_19_the_same_order_again_goes_faster() {
+    let line = "traits: [(effect: Time(of: Units((classes: [Inf])), percent: -25), when: Repeat)]";
+    let mut game = builders(&native("yard", BuildingKind::Barracks, line));
+    (0..2).for_each(|player| game.world.set_age(player, 4));
+    let kinds = [UnitClass::Inf, UnitClass::Acv].map(|class| game.world.data().unit_in_line(class, 4).unwrap());
+    let barracks = game.place(0, BuildingKind::Barracks, 30, 30);
+    game.place(0, BuildingKind::House, 30, 40);
+    let mut spent = |unit: u8| {
+        game.order(0, Command::Train { building: barracks, unit });
+        let mut ticks: i32 = 1;
+        while !game.shown(0, barracks).queue.is_empty() {
+            game.world.step();
+            ticks += 1;
+        }
+        ticks
+    };
+    let (first, second, other, again) = (spent(kinds[0]), spent(kinds[0]), spent(kinds[1]), spent(kinds[0]));
+    assert!((second * 100 / first - 75).abs() <= 1, "{second} dari {first}");
+    assert_eq!(again, first, "terputus oleh jenis lain yang memakan {other} tick");
+}
+
+#[test]
+fn bgs_6_a_spy_reads_one_building() {
+    let mut game = helper(5, "knack: (spies: Some((20, 60)), reveal: 3),");
+    game.world.enable_fog();
+    let spy = game.unit(game.kind("zzz_guard"), 0, 60, 60);
+    let barracks = game.place(1, BuildingKind::Barracks, 62, 60);
+    let kind = game.world.data().unit_in_line(UnitClass::Inf, 5).unwrap();
+    // Prajurit yang baru jadi langsung pergi, supaya mata-matanya tidak ketahuan.
+    game.order(1, Command::Rally { building: barracks, x: 85 * TILE, y: 60 * TILE });
+    game.order(1, Command::Train { building: barracks, unit: kind });
+    game.order(1, Command::Train { building: barracks, unit: kind });
+    game.run(2);
+    assert!(game.shown(0, barracks).queue.is_empty(), "antrean lawan biasanya tidak terlihat");
+    let button = |game: &Game| {
+        let mut buttons = game.world.panel(0, &[spy]).buttons.into_iter();
+        buttons.find(|button| button.verb == "action-sabotage").unwrap()
+    };
+    assert_eq!((button(&game).key.as_str(), button(&game).mode), ("ability-spy", Some(PointMode::Sabotage)));
+    game.order(0, Command::Sabotage { units: vec![spy], target: barracks, queued: false });
+    game.run(4);
+    let seen = game.shown(0, barracks);
+    assert_eq!(seen.halted, None, "bangunannya tetap bekerja");
+    assert!(seen.queue.len() == 2 && seen.queue.iter().all(|item| item.cancel.is_none()), "{:?}", seen.queue);
+    assert!(seen.exposed.is_some_and(|left| (14..=20).contains(&left)), "{:?}", seen.exposed);
+    // Pemain lain tidak ikut membaca, dan setelah 20 detik penyadapannya selesai.
+    assert_eq!((game.shown(2, barracks).exposed, game.shown(2, barracks).queue.len()), (None, 0));
+    game.run(22);
+    assert_eq!((game.shown(0, barracks).exposed, game.shown(0, barracks).queue.len()), (None, 0));
+    let wait = button(&game);
+    assert!(!wait.enabled && (20..=50).contains(&wait.seconds), "menunggu {} detik", wait.seconds);
+}

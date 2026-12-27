@@ -56,10 +56,12 @@ pub(crate) struct Step {
 
 /// Membuat tabel kolom (`TEK-6`): satu `Vec` per atribut, nomor baris sama dengan nomor slot.
 /// Semua kolom ikut di-hash, jadi kolom baru tidak bisa terlupa. Kolom di `nation` hanya terpakai di laga
-/// yang punya bangsa.
+/// yang punya bangsa. Kolom di `rare` hanya di-hash selama isinya bukan nilai awal, jadi laga yang tidak
+/// memakainya tetap punya hash yang sama.
 macro_rules! columns {
     ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $type:ty = $default:expr,)* }
-        nation { $($(#[$extra_doc:meta])* $extra:ident: $extra_type:ty = $extra_default:expr,)* }) => {
+        nation { $($(#[$extra_doc:meta])* $extra:ident: $extra_type:ty = $extra_default:expr,)* }
+        rare { $($(#[$rare_doc:meta])* $rare:ident: $rare_type:ty = $rare_default:expr,)* }) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
         pub(crate) struct $name {
@@ -67,6 +69,7 @@ macro_rules! columns {
             pub alive: Vec<bool>,
             $($(#[$doc])* pub $field: Vec<$type>,)*
             $($(#[$extra_doc])* pub $extra: Vec<$extra_type>,)*
+            $($(#[$rare_doc])* pub $rare: Vec<$rare_type>,)*
             free: Vec<u32>,
         }
 
@@ -82,6 +85,7 @@ macro_rules! columns {
                     self.alive[row] = true;
                     $(self.$field[row] = $default;)*
                     $(self.$extra[row] = $extra_default;)*
+                    $(self.$rare[row] = $rare_default;)*
                     return Some(row);
                 }
                 if self.len() as u32 >= limit {
@@ -91,6 +95,7 @@ macro_rules! columns {
                 self.alive.push(true);
                 $(self.$field.push($default);)*
                 $(self.$extra.push($extra_default);)*
+                $(self.$rare.push($rare_default);)*
                 Some(self.len() - 1)
             }
 
@@ -111,6 +116,11 @@ macro_rules! columns {
                         $(hasher.word(self.$field[row].word());)*
                         if national {
                             $(hasher.word(self.$extra[row].word());)*
+                        }
+                        let rare = [$((self.$rare[row].word(), <$rare_type>::word($rare_default)),)*];
+                        for (index, (value, _)) in (1_u32..).zip(rare).filter(|(_, (value, plain))| value != plain) {
+                            hasher.word(index);
+                            hasher.word(value);
                         }
                     }
                 }
@@ -213,6 +223,10 @@ columns! {
         freight: u8 = NO_FREIGHT,
         freight_focus: Option<Focus> = None,
         freight_founded: u32 = 0,
+    }
+    rare {
+        /// Tick terakhir berjalan, hanya dicatat untuk unit yang sifatnya butuh diam.
+        moved: u32 = 0,
     }
 }
 

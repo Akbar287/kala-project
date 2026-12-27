@@ -1,6 +1,6 @@
 # Contents of USA: unique items, extra bonuses and the timeline. .about is shown in play, .story in the Library.
 usa_milisi_siaga = Minute Company
-    .about = Marksmen who train 40% faster within 8 tiles of your Town Center.
+    .about = Marksmen who drill often, so they start with one veteran rank.
     .native = minute men
     .meaning = people ready at a minute’s notice
     .say = MIN-it KUM-puh-nee
@@ -80,7 +80,7 @@ history-USA-1 = Clovis
 history-USA-2 = Poverty Point
 history-USA-3 = Hopewell
 history-USA-4 = Cahokia
-history-USA-5 = East coast colonies
+history-USA-5 = Powhatan country and East Coast colonies
 history-USA-6 = Revolution and early republic
 history-USA-7 = Civil War and industrialisation
 history-USA-8 = World wars to Apollo

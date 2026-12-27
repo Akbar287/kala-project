@@ -44,6 +44,12 @@ pub enum Event {
         age: u8,
         plain: bool,
     },
+    /// Isi satu bangunan lawan mulai terbaca (`BGS-6`).
+    Read {
+        by: u8,
+        kind: BuildingKind,
+        at: (i32, i32),
+    },
     /// Bangunan `owner` dilumpuhkan unit `by` (`BGS-6`).
     Halted {
         by: u8,
@@ -405,6 +411,10 @@ impl World {
             self.unit_queues.resize(row + 1, Vec::new());
         }
         self.unit_queues[row].clear();
+        let rank = self.tables.data.units[usize::from(kind)].knack.rank;
+        if rank > 0 {
+            self.promote(row, rank);
+        }
         if self.is_national() {
             self.refresh_unit(row);
         }

@@ -17,7 +17,7 @@
         (
             id: "usa_milisi_siaga", class: Rng, ages: (6, 6), missile: Some(Bullet),
             rig: "gunner", parts: ["legs-usa-milisi", "body-usa-milisi", "head-usa-topi-tiga-sudut", "right-usa-lontak", "back-usa-tanduk-mesiu"],
-            traits: [(effect: Time(of: Training, percent: -40), when: Near([TownCenter], 8))],
+            knack: (rank: 1),
             status: Draft, sources: [
                 "https://www.nps.gov/mima/learn/historyculture/the-militia-and-minute-men-of-1775.htm",
                 "https://en.wikipedia.org/wiki/Minutemen",

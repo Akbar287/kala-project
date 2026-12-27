@@ -206,6 +206,10 @@ impl World {
                     let item = Some(format!("building-{}", kind.id()));
                     Alert { item, at: Some([at.0, at.1]), ..alert(key) }
                 }
+                Event::Read { by, kind, at } if by == player => {
+                    let item = Some(format!("building-{}", kind.id()));
+                    Alert { item, at: Some([at.0, at.1]), ..alert("alert-spied") }
+                }
                 Event::Raided { player: who, amount, at } if who == player => {
                     Alert { amount: Some(amount), at: Some([at.0, at.1]), ..alert("alert-raided") }
                 }
@@ -271,6 +275,7 @@ impl World {
             hirable: None,
             holder: None,
             halted: None,
+            exposed: None,
             queue: Vec::new(),
             heirlooms: Vec::new(),
         }
@@ -293,14 +298,16 @@ impl World {
         let own = owner == player;
         let age = self.players[usize::from(owner)].age;
         let id = self.buildings.id(row);
-        let queue = self.building_queues[row].iter().enumerate().filter(|_| own).map(|(index, job)| {
+        let exposed = self.exposed_to(player, row);
+        let shown = own || exposed.is_some();
+        let queue = self.building_queues[row].iter().enumerate().filter(|_| shown).map(|(index, job)| {
             let percent = if index == 0 { self.job_percent(row, job) } else { 0 };
             let key = match job.what {
                 JobKind::Train(kind) | JobKind::Upgrade(_, kind) => self.unit_key(kind),
                 JobKind::Research(tech) => format!("tech-{}", self.tables.data.techs[usize::from(tech)].id),
                 JobKind::AdvanceAge => format!("age-{}", self.tables.data.age(age + 1).id),
             };
-            let cancel = Command::Cancel { building: id, index: index as u8 }.to_hex();
+            let cancel = own.then(|| Command::Cancel { building: id, index: index as u8 }.to_hex());
             QueueItem { key, percent, waiting: percent == 100, cancel }
         });
         let needed = def.build_seconds * 100 * TICKS_PER_SECOND as i32;
@@ -344,6 +351,7 @@ impl World {
             hirable: (kind == BuildingKind::Camp).then(|| self.buildings.store[row].into()),
             holder: holder.map(|unit| self.units.owner[unit]),
             halted: self.halted_for(row),
+            exposed,
             queue: queue.collect(),
             heirlooms: if self.capital(owner) == Some(row) { self.heirlooms(owner) } else { Vec::new() },
         }
@@ -612,10 +620,12 @@ impl Buttons<'_> {
             (button.mode, button.build) = (Some(PointMode::Build), Some([kind as u8, def.size]));
             self.price(&world.building_cost(self.player, kind), def.build_seconds);
         }
-        if let Some(wait) =
-            rows.iter().filter(|row| world.sabotage_of(**row).is_some()).map(|row| world.sabotage_wait(*row)).min()
+        let agents = rows.iter().filter(|row| world.sabotage_of(**row).is_some());
+        if let Some((wait, reads)) =
+            agents.map(|row| (world.sabotage_wait(*row), world.knack_of(*row).spies.is_some())).min()
         {
-            let button = self.push(0, "ability-sabotage", "action-sabotage");
+            let key = if reads { "ability-spy" } else { "ability-sabotage" };
+            let button = self.push(0, key, "action-sabotage");
             (button.mode, button.seconds) = (Some(PointMode::Sabotage), wait);
             if wait > 0 {
                 (button.enabled, button.reason) = (false, Some("reason-ability-wait"));

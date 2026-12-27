@@ -23,8 +23,8 @@
     ],
     heroes: [
         (
-            // Tokoh legenda: perannya sebagai panglima berasal dari novel, dan tahun wafatnya tidak diketahui.
-            id: "ner_sarraounia", role: Commander, age: 7, died: None,
+            // Tokoh legenda. Kisahnya sebagai panglima berasal dari novel, dan tahun wafatnya tidak diketahui.
+            id: "ner_sarraounia", role: Diplomat, age: 7, died: None,
             rig: "human", parts: ["legs-ner-kain", "body-ner-kain", "head-ner-kerudung", "right-ner-pintal", "back-ner-selendang"],
             status: Draft, sources: [
                 "https://cdn.prod.website-files.com/62001f6f0ca3da06103fe174/694b0663b52ea5a44ef53f26_HASSIMI.pdf",

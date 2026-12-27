@@ -50,6 +50,9 @@ impl World {
             };
             if walk != (0, 0) {
                 self.face(row, walk);
+                if self.tables.kinds[kind].braces {
+                    self.units.moved[row] = self.tick;
+                }
             }
             let push = self.grid.push(&self.units, &self.tables.kinds, row);
             let mut step = (walk.0 + push.0, walk.1 + push.1);

@@ -27,7 +27,7 @@
         (
             id: "mex_ocelotl", class: Inf, ages: (5, 5),
             rig: "human", parts: ["legs-mex-ocelotl", "body-mex-ocelotl", "head-mex-ocelotl", "right-mex-macuahuitl", "left-mex-chimalli"],
-            traits: [(effect: Stat(stat: Attack, percent: 25), when: Against((classes: [Inf])))],
+            traits: [(effect: DamageTaken(from: [Rng], percent: -25))],
             status: Draft, sources: [
                 "https://nahuatl.wired-humanities.org/content/ocelotl",
                 "https://nahuatl.wired-humanities.org/content/cuauhtli-ocelotl",
@@ -87,7 +87,7 @@
             ],
         ),
         (
-            id: "mex_sor_juana", role: Scholar, age: 5, died: Some(1695),
+            id: "mex_sor_juana", role: Scholar, age: 6, died: Some(1695),
             rig: "human", parts: ["legs-mex-habit", "body-mex-habit", "head-mex-kerudung-biara", "right-mex-pena-bulu", "left-mex-buku"],
             status: Draft, sources: [
                 "https://projectvox.org/sor-juana-1648-1695/",

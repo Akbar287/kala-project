@@ -46,7 +46,7 @@
             ],
         ),
         (
-            id: "egy_nizami", class: Rng, ages: (6, 7), missile: Some(Bullet),
+            id: "egy_nizami", class: Rng, ages: (7, 7), missile: Some(Bullet),
             rig: "gunner", parts: ["legs-egy-nizam", "body-egy-nizam", "head-egy-tarbus", "right-bayonet", "back-cartridge"],
             edge: (time: -20),
             status: Draft, sources: [

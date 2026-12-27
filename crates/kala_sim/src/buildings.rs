@@ -107,6 +107,13 @@ columns! {
         /// Jalannya sudah dibangun (`AutoRoads`).
         paved: bool = false,
     }
+    rare {
+        /// Unit yang terakhir diselesaikan, hanya dicatat kalau bangunannya mempercepat pesanan yang sama.
+        latest: u8 = u8::MAX,
+        /// Isinya terbaca pemain ini sampai tick ini.
+        reader: u8 = u8::MAX,
+        read_until: u32 = 0,
+    }
 }
 
 /// Satu pekerjaan di antrean bangunan. Biayanya disimpan supaya bisa dikembalikan utuh.

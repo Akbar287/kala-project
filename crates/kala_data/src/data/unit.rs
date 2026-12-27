@@ -421,6 +421,10 @@ impl UnitDef {
         }
         in_range(&self.id, "pierce", self.knack.pierce, 0, 100)?;
         in_range(&self.id, "reveal", self.knack.reveal, 0, 20)?;
+        in_range(&self.id, "rank", self.knack.rank.into(), 0, 3)?;
+        if self.knack.sabotage.is_some() && self.knack.spies.is_some() {
+            return invalid(&self.id, "satu unit hanya bisa menyabotase atau menyadap");
+        }
         in_range(&self.id, "jumlah sifat", self.traits.len() as i32, 0, super::MAX_POWERS as i32)?;
         self.traits.iter().try_for_each(|boon| boon.validate(&self.id, Bearer::Unit, data))?;
         self.hold.as_ref().map_or(Ok(()), |hold| hold.validate(&self.id))

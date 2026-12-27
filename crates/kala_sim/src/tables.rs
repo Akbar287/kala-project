@@ -2,7 +2,7 @@
 
 use kala_data::{
     Boon, BuildingAttack, BuildingDef, BuildingKind, Cost, Effect, GameData, Healing, MAX_POWERS, Order, Resource,
-    Route, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef,
+    Route, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, When,
 };
 use serde::{Deserialize, Serialize};
 
@@ -76,6 +76,8 @@ pub(crate) struct Kind {
     pub aura: bool,
     /// Tokoh, atau unit yang mempercepat pekerjaan di sekitarnya.
     pub helps: bool,
+    /// Punya sifat yang butuh diam di tempat.
+    pub braces: bool,
 }
 
 /// Satu kekuatan bangsa di laga ini.
@@ -172,6 +174,7 @@ impl Tables {
                 value: cost.total().max(data.rules.worker_cost_base),
                 hero: unit.is_hero(),
                 aura: unit.traits.iter().any(|boon| boon.reach > 0),
+                braces: unit.traits.iter().any(|boon| boon.when.parts().any(|part| matches!(part, When::Still(_)))),
                 helps: unit.is_hero() || unit.traits.iter().any(|boon| matches!(boon.effect, Effect::Time { .. })),
             }
         });

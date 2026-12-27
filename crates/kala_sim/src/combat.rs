@@ -396,6 +396,13 @@ impl World {
         }
     }
 
+    /// Unit yang sudah terlatih mulai dari tingkat ini, seperti yang menjatuhkan lawan secukupnya.
+    pub(crate) fn promote(&mut self, row: usize, rank: u8) {
+        let own = self.tables.kinds[usize::from(self.units.kind[row])].value;
+        let needed = self.tables.data.rules.veteran_kills[usize::from(rank) - 1] * own;
+        self.reward(row, needed);
+    }
+
     /// Langkah 8 §12.4: unit yang gugur meninggalkan peta.
     pub(crate) fn bury(&mut self) {
         for row in std::mem::take(&mut self.dying) {

@@ -425,6 +425,7 @@ export class Hud {
       body.append(make('p', 'good', text('pick-heirlooms', { items })));
     }
     if (selection.halted !== null) body.append(make('p', 'bad', text('pick-halted', { seconds: selection.halted })));
+    if (selection.exposed !== null) body.append(make('p', 'good', text('pick-exposed', { seconds: selection.exposed })));
     if (selection.hirable !== null) body.append(make('p', '', text('pick-hirable', { count: selection.hirable })));
     if (first.key.startsWith('good-')) {
       const { holder } = selection;
@@ -432,11 +433,14 @@ export class Hud {
       else if (holder === panel.player) body.append(make('p', 'good', text('pick-holder-own')));
       else body.append(make('p', 'bad', text('pick-holder', { player: holder + 1 })));
     }
-    if (own && selection.queue.length > 0) {
+    if (selection.queue.length > 0) {
       const queue = selection.queue.map((item) => {
-        const cancel = button('queued', () => this.actions.press(item.cancel), this.icons.create(item.key, 'icon-m'));
+        const { cancel: undo } = item;
+        const cancel = button('queued', () => { if (undo !== null) this.actions.press(undo); }, this.icons.create(item.key, 'icon-m'));
+        cancel.disabled = undo === null;
         cancel.style.setProperty('--part', `${item.percent}%`);
-        cancel.title = item.waiting ? text('pick-waiting') : text('pick-cancel', { item: text(item.key) });
+        const title = undo === null ? text(item.key) : text('pick-cancel', { item: text(item.key) });
+        cancel.title = item.waiting ? text('pick-waiting') : title;
         cancel.setAttribute('aria-label', cancel.title);
         cancel.classList.toggle('waiting', item.waiting);
         return cancel;
@@ -525,7 +529,7 @@ export class Hud {
     const touch = this.touch.matches ? 'mode-build-touch' : 'mode-build';
     const hints: Record<PointMode, string> = {
       smart: '', attack: 'mode-attack', rally: 'mode-rally', drop: 'mode-drop', cast: 'mode-cast', build: touch,
-      sabotage: 'mode-sabotage',
+      sabotage: key === 'ability-spy' ? 'mode-spy' : 'mode-sabotage',
     };
     this.modeKey = mode && mode !== 'smart' ? [hints[mode], key] : undefined;
     this.showBanner();

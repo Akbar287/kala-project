@@ -652,7 +652,7 @@ impl View<'_> {
                     duty,
                     role: def.role,
                     kind: kind as u8,
-                    ready: (def.is_hero() || def.knack.sabotage.is_some()) && units.ready[row] <= world.tick,
+                    ready: (def.is_hero() || def.knack.intrusion().is_some()) && units.ready[row] <= world.tick,
                     freight: world.freight_of(row),
                 });
             } else if world.is_foe(self.player, owner)

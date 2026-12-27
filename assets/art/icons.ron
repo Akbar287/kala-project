@@ -566,6 +566,16 @@
         (form: Box, at: (0.52, 0.42, 0.08), size: (0.05, 0.3, 0.03), turn: (0.0, 0.0, -30.0), paint: "leaf-dark"),
         (form: Ball, at: (0.6, 0.38, 0.08), size: (0.2, 0.1, 0.06), sides: 6, paint: "leaf"),
     ]),
+    // Catatan dan kaca pembesar
+    (id: "ability-spy", shapes: [
+        (form: Box, at: (0.0, 0.1, -0.1), size: (0.95, 0.72, 0.12), paint: "paper"),
+        (form: Box, at: (-0.12, 0.62, -0.02), size: (0.5, 0.06, 0.03), paint: "ink"),
+        (form: Box, at: (-0.12, 0.46, -0.02), size: (0.5, 0.06, 0.03), paint: "ink"),
+        (form: Box, at: (-0.2, 0.3, -0.02), size: (0.34, 0.06, 0.03), paint: "ink"),
+        (form: Round, at: (0.22, 0.42, 0.12), size: (0.5, 0.08, 0.5), turn: (90.0, 0.0, 0.0), sides: 12, paint: "team"),
+        (form: Round, at: (0.22, 0.42, 0.17), size: (0.38, 0.08, 0.38), turn: (90.0, 0.0, 0.0), sides: 12, paint: "glass"),
+        (form: Box, at: (0.47, 0.02, 0.14), size: (0.12, 0.34, 0.09), turn: (0.0, 0.0, 42.0), paint: "wood-dark"),
+    ]),
     (id: "ability-sabotage", shapes: [
         (form: Round, at: (0.0, 0.24, 0.0), size: (0.86, 0.14, 0.86), turn: (90.0, 0.0, 0.0), sides: 12, paint: "iron"),
         (form: Round, at: (0.0, 0.24, 0.08), size: (0.42, 0.06, 0.42), turn: (90.0, 0.0, 0.0), sides: 12, paint: "black"),

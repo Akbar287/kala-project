@@ -939,21 +939,21 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 - **Garis sejarah:** 1 Jomon; 2 Jomon Akhir; 3 Yayoi dan Kofun; 4 Heian dan Kamakura; 5 Sengoku; 6 Edo; 7 Meiji; 8 Taisho dan Showa; 9 Heisei; 10 Reiwa.
 - **Bonus:** tiap 3 Tambang menambah 2% serangan INF, maksimal 6%; kapal nelayan +10% Pangan.
 - **Tokoh:** Tokugawa Ieyasu (K5), Tomoe Gozen (K4), Tanaka Hisashige (P7).
-- **Bangunan:** Kastel Himeji (landmark); Tatara menggantikan Tambang di tepi hutan, Mineral +10%; Dojo menggantikan Barak di zaman 4–6, veteran 25% lebih cepat.
+- **Bangunan:** Kastel Himeji (landmark); Tatara menggantikan Tambang di tepi hutan, Mineral +10%; Dojo menggantikan Barak di zaman 6, veteran 25% lebih cepat.
 - **Objek:** Boneka karakuri (T), Katana tamahagane (M).
 - **Program AI, Kaizen:** tiap menit tanpa Insiden, produksi +1%, maksimal 15%.
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Samurai | INF 4–5 | +20% serangan ke unit unik dan tokoh |
+| Samurai | INF 4–5 | +20% serangan kalau ada Ashigaru Teppo dalam 6 petak |
 | Ashigaru Teppo | RNG 5 | Tembakan bergilir: jeda serang −15% dalam formasi baris |
-| Shinobi | SUP 5 | Tak terlihat, bisa menghentikan satu bangunan 20 detik |
+| Shinobi | SUP 5 | Tak terlihat, bisa membaca antrean dan pandangan satu bangunan lawan 20 detik |
 | Atakebune | NAV 5 | Kapal benteng: +40% HP, lambat |
 | Karakuri Otonom (fiksi) | INF 10 | Robot yang tidak mengurangi kepercayaan publik |
 
 ### A.4 Mesir (`EGY`): sungai, pembangun
 
-- **Garis sejarah:** 1 Nabta Playa; 2 Kerajaan Lama hingga Kerajaan Baru; 3 Ptolemaik; 4 Fatimiyah dan Mamluk; 5 Mamluk Akhir dan Utsmaniyah; 6 Mesir Muhammad Ali; 7 Khedivat; 8 Kerajaan dan Republik Mesir; 9–10 Mesir.
+- **Garis sejarah:** 1 Nabta Playa; 2 Kerajaan Lama hingga Kerajaan Baru; 3 Ptolemaik; 4 Fatimiyah dan Mamluk; 5 Mamluk Akhir dan Utsmaniyah; 6 Mesir Utsmaniyah; 7 Mesir Muhammad Ali dan Khedivat; 8 Kerajaan dan Republik Mesir; 9–10 Mesir.
 - **Bonus:** pekerja yang membangun landmark dihitung 1,5 kali; kapal sungai 10% lebih cepat.
 - **Tokoh:** Imhotep (P2), Hatshepsut (D2), Shajar al-Durr (K4).
 - **Bangunan:** Piramida Giza (landmark); Nilometer menggantikan Waduk, ladang tepi sungai panen ganda tiap 5 menit; Perpustakaan Aleksandria menggantikan Universitas pertama di zaman 3, Pengetahuan +10%.
@@ -965,43 +965,43 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 | Kereta Perang Kerajaan Baru | CAV 2 | Menembak sambil bergerak, jangkauan 4 petak |
 | Kapal Nil | NAV 2–3 | Landmark di tepi sungai dibangun 10% lebih cepat |
 | Mamluk | CAV 4–5 | +25% serangan ke CAV |
-| Nizami | RNG 6–7 | Dilatih 20% lebih cepat |
+| Infanteri Nizam | RNG 7 | Dilatih 20% lebih cepat |
 | Elang Nil (fiksi) | AIR 10 | Mengintai sepanjang sungai tanpa memakai komputasi |
 
 ### A.5 Italia (`ITA`): jalan, teknik
 
-- **Garis sejarah:** 1 Permukiman Alpen; 2 Nuraghe; 3 Romawi; 4 Venesia dan Genoa; 5 Firenze dan Milan; 6 Napoli dan Piedmont; 7 Risorgimento; 8 Kerajaan dan Republik Italia; 9–10 Italia.
+- **Garis sejarah:** 1 Permukiman Alpen; 2 Nuraghe; 3 Romawi; 4 Venesia dan Genoa; 5 Firenze dan Milan; 6 Napoli dan Piemonte; 7 Risorgimento; 8 Kerajaan dan Republik Italia; 9–10 Italia.
 - **Bonus:** bangunan pertama dari tiap jenis −5% biaya; Universitas +5% Pengetahuan.
-- **Tokoh:** Julius Caesar (K3), Leonardo da Vinci (C5), Giuseppe Garibaldi (K7).
-- **Bangunan:** Kolosseum (landmark); Akuaduk menggantikan Waduk, radius 12 petak kalau tersambung gunung atau sungai; Arsenale menggantikan Dermaga di zaman 4–6, membangun dua kapal sekaligus.
+- **Tokoh:** Marcus Agrippa (K3), Leonardo da Vinci (C5), Giuseppe Garibaldi (K7).
+- **Bangunan:** Koloseum (landmark); Akuaduk menggantikan Waduk, radius 12 petak kalau tersambung gunung atau sungai; Arsenale menggantikan Dermaga di zaman 4–6, kapal sejenis yang dilatih berturut-turut 25% lebih cepat.
 - **Objek:** Beton Romawi (T3), Kaca Murano (E).
 - **Program AI, Bengkel Renaisans:** tiap tiga riset selesai memberi satu unit otonom gratis.
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Legiun Romawi | INF 3 | Bisa membangun jalan dan kamp |
-| Balestrieri Genoa | RNG 4 | +20% serangan ke CAV |
-| Condottieri | CAV 5 | Disewa seharga 240 Kekayaan dan langsung datang |
+| Legiun Romawi | INF 3 | Bisa mendirikan kamp |
+| Balestrieri Genoa | RNG 4 | Menembak 20% lebih cepat setelah diam 2 detik |
+| Lance Condotta | CAV 5 | Disewa seharga 240 Kekayaan dan langsung datang |
 | Galeas Venesia | NAV 5 | +30% serangan, lambat |
 | Bersaglieri | INF 7 | 20% lebih cepat |
 | Automa Leonardo (fiksi) | INF 10 | Bisa memperbaiki bangunan |
 
 ### A.6 Meksiko (`MEX`): pangan, infanteri
 
-- **Garis sejarah:** 1 Petani jagung Tehuacán; 2 Olmek; 3 Teotihuacan dan Zapotek; 4 Tolteka dan Mixtek; 5 Mexica; 6 Spanyol Baru hingga kemerdekaan; 7 Republik; 8 Revolusi Meksiko; 9–10 Meksiko.
+- **Garis sejarah:** 1 Petani jagung Tehuacán; 2 Olmek; 3 Teotihuacan dan Zapotek; 4 Toltek dan Mixtek; 5 Mexica; 6 Spanyol Baru hingga kemerdekaan; 7 Republik; 8 Revolusi Meksiko; 9–10 Meksiko.
 - **Bonus:** Rumah −15% biaya; INF +5% HP.
-- **Tokoh:** Nezahualcoyotl (P5), Sor Juana Inés de la Cruz (C5), Benito Juárez (D7).
-- **Bangunan:** Piramida Matahari Teotihuacan (landmark); Chinampa menggantikan Ladang dan memakai `LakeFarm`; Lapangan Tlachtli menggantikan Balai Budaya, pengaruh +20%.
+- **Tokoh:** Nezahualcoyotl (P5), Sor Juana Inés de la Cruz (C6), Benito Juárez (D7).
+- **Bangunan:** Piramida Matahari Teotihuacan (landmark); Chinampa menggantikan Ladang dan memakai `LakeFarm`; Lapangan Bola Karet menggantikan Balai Budaya, pengaruh +20%.
 - **Objek:** Obsidian Pachuca (M), Jagung milpa (P).
 - **Program AI, Milpa Cerdas:** tiap Ladang juga memberi Kekayaan setara 20% Pangannya.
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
 | Pelempar Atlatl | RNG 2–4 | Mengabaikan 2 armor |
-| Prajurit Jaguar | INF 5 | +25% serangan ke INF |
-| Prajurit Elang | SUP 5 | Pengintai yang bisa bertempur |
-| Insurgente | RNG 6 | Bisa dilatih dari Ladang |
-| Adelita | RNG 8 | Memulihkan rekan di sekitarnya |
+| Ocelotl | INF 5 | Kerusakan dari RNG −25% |
+| Quimichin | SUP 5 | Mata-mata yang bisa bertempur |
+| Pengumban Insurgen | RNG 6 | Bisa dilatih dari Ladang |
+| Soldadera | RNG 8 | Memulihkan rekan di sekitarnya |
 | Kawanan Kolibri (fiksi) | AIR 10 | Kecil, baru terlihat dari jarak 4 petak |
 
 ### A.7 Mali (`MLI`): dagang, ilmu
@@ -1009,21 +1009,21 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 - **Garis sejarah:** 1 Penggembala Sahara Hijau; 2 Permukiman Delta Niger; 3 Djenné-Djenno; 4 Kekaisaran Mali; 5 Songhai; 6 Bamana Ségou; 7 Kénédougou; 8 Republik Mali; 9–10 Mali.
 - **Bonus:** karavan 10% lebih cepat; tiap Universitas +2% Kekayaan, maksimal 6%.
 - **Tokoh:** Sundiata Keita (K4), Mansa Musa (D4), Askia Muhammad (P5).
-- **Bangunan:** Sankoré Timbuktu (landmark); Tata Banco menggantikan Tembok, pulih 1% HP per detik; Pasar Djenné menggantikan Pasar, biaya tukar 15%.
+- **Bangunan:** Perpustakaan Timbuktu (landmark); Tata Banco menggantikan Tembok, pulih 1% HP per detik; Pasar Djenné menggantikan Pasar, biaya tukar 15%.
 - **Objek:** Lempeng garam Taoudenni (E), Manuskrip Timbuktu (I).
 - **Program AI, Perpustakaan Hidup:** riset yang sudah dimiliki lawan mana pun −15% biaya.
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Mandekalu | CAV 4 | Kavaleri berat yang dibayar dengan Kekayaan |
-| Sofa | INF 4 | +10% serangan di dekat tokoh |
+| Kavaleri Manden | CAV 4 | Kavaleri berat yang dibayar dengan Kekayaan |
+| Prajurit Manden | INF 4 | +10% serangan di dekat tokoh |
 | Armada Sorko | NAV 5 | Kapal sungai yang membawa suplai |
 | Penjaga Tata | RNG 7 | +20% serangan dari atas tembok |
 | Kawanan Harmattan (fiksi) | AIR 10 | Badai debu: pandang musuh −30% |
 
 ### A.8 Amerika Serikat (`USA`): industri, imigrasi, riset
 
-- **Garis sejarah:** 1 Clovis; 2 Poverty Point; 3 Hopewell; 4 Cahokia; 5 Koloni pesisir timur; 6 Revolusi dan republik awal; 7 Perang Saudara dan industrialisasi; 8 Perang dunia hingga Apollo; 9 Silicon Valley; 10 Amerika Serikat. Zaman 1–4 menampilkan masyarakat adat dan tunduk pada `BGS-14`.
+- **Garis sejarah:** 1 Clovis; 2 Poverty Point; 3 Hopewell; 4 Cahokia; 5 Negeri Powhatan dan koloni pesisir timur; 6 Revolusi dan republik awal; 7 Perang Saudara dan industrialisasi; 8 Perang dunia hingga Apollo; 9 Silicon Valley; 10 Amerika Serikat. Zaman 1–4 menampilkan masyarakat adat dan tunduk pada `BGS-14`.
 - **Bonus:** Rel −20% biaya; Pabrik memproduksi kendaraan 5% lebih cepat.
 - **Tokoh:** Harriet Tubman (J7), Abraham Lincoln (D7), Thomas Edison (C7).
 - **Bangunan:** Patung Liberty (landmark); Jalur Perakitan menggantikan Pabrik, dua kendaraan sekaligus; Kampus Riset menggantikan Universitas sejak zaman 9, komputasi +5.
@@ -1032,10 +1032,10 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Minuteman | RNG 6 | Dilatih 40% lebih cepat di dekat Balai Kota |
+| Milisi Siaga | RNG 6 | Selesai dilatih dengan satu tingkat veteran |
 | Kapal Monitor | NAV 7 | Armor +3, lambat |
 | Pekerja Pabrik Perang | SUP 8 | Di dalam Pabrik, produksi kendaraan +10% |
-| Tank Sherman | CAV 8 | −15% biaya |
+| Tank M4 | CAV 8 | −15% biaya |
 | Agen Lapangan Otonom (fiksi) | SUP 10 | Memperbaiki dan mengumpulkan tanpa perintah |
 
 ## Lampiran B. Roster 195 bangsa, tingkat C
@@ -1090,7 +1090,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | CHN | Tiongkok | Riset pertama di tiap zaman gratis | Tombak Api (RNG 4) | Zheng He (J5) | Tembok Besar (3) | Porselen Jingdezhen (E) |
-| JPN | Jepang | Infanteri menyerang 10% lebih cepat; unit otonom −15% biaya | Samurai (INF 4–5) | Tokugawa Ieyasu (K5) | Kastel Himeji (5) | Boneka karakuri (T) |
+| JPN | Jepang | Riset Militer −20% biaya; unit otonom −15% biaya | Samurai (INF 4–5) | Tokugawa Ieyasu (K5) | Kastel Himeji (5) | Boneka karakuri (T) |
 | KOR | Korea Selatan | Artileri −15% biaya; riset 10% lebih cepat | Hwacha (SGE 5) | Yi Sun-sin (K5) | Istana Gyeongbokgung (4) | Tempayan onggi (P) |
 | PRK | Korea Utara | Menara dan benteng +25% HP | Gaemamusa (CAV 3–4) | Eulji Mundeok (K4) | Makam Goguryeo (3) | Ginseng Kaesong (P) |
 
@@ -1162,7 +1162,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MLI | Mali | Tambang emas +10% kekayaan; universitas −25% biaya | Sofa (INF 4) | Mansa Musa (D4) | Sankoré Timbuktu (4) | Lempeng garam Taoudenni (E) |
+| MLI | Mali | Tambang emas +10% kekayaan; universitas −25% biaya | Prajurit Manden (INF 4) | Mansa Musa (D4) | Perpustakaan Timbuktu (5) | Lempeng garam Taoudenni (E) |
 | SEN | Senegal | Perahu nelayan +25% pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
 | GMB | Gambia | Kapal di sungai 20% lebih cepat dan +10% HP | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
 | GNB | Guinea-Bissau | Unit di rawa dan bakau tidak terlihat sampai menyerang | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
@@ -1172,7 +1172,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | CIV | Pantai Gading | Perkebunan +20% kekayaan | Kavaleri Kong (CAV 6) | Abla Pokou (D6) | Kota Kong (6) | Kakao (E) |
 | GHA | Ghana | Tiap tambang emas +2 batas populasi (maks 12) | Prajurit Asante (RNG 6–7) | Yaa Asantewaa (K7) | Istana Manhyia (8) | Kain kente (B) |
 | BFA | Burkina Faso | Kavaleri +10% HP; rumah −25% biaya | Kavaleri Mossi (CAV 4–6) | Yennenga (K4) | Reruntuhan Loropéni (4) | Faso dan fani (E) |
-| NER | Niger | Karavan kebal penjarahan; pembangkit nuklir −25% biaya | Imajeghen Tuareg (CAV 5–7) | Sarraounia Mangou (K7) | Kota Tua Agadez (5) | Perak Agadez (E) |
+| NER | Niger | Karavan kebal penjarahan; pembangkit nuklir −25% biaya | Imajeghen Tuareg (CAV 5–7) | Sarraounia Mangou (D7) | Istana Sultan Agadez (5) | Perhiasan Perak Agadez (E) |
 | NGA | Nigeria | Batas populasi +10% | Lifidi Hausa (CAV 5–6) | Ratu Amina (K5) | Tembok Benin (4) | Perunggu Benin (B) |
 | BEN | Benin | Unit unik dilatih dan naik veteran 25% lebih cepat | Agojie (INF 6–7) | Béhanzin (K7) | Istana Abomey (5) | Kain aplikasi Abomey (B) |
 | TGO | Togo | Tiap bangsa mitra dagang +3% kekayaan (maks 15%) | Kavaleri Anufo (CAV 6) | Mlapa III (D7) | Menara Takienta (5) | Kain wax Lomé (E8) |
@@ -1234,7 +1234,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| ITA | Italia | Jalan otomatis antarkota: unit 10% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Kolosseum (3) | Beton Romawi (T3) |
+| ITA | Italia | Jalan otomatis antarkota: unit 10% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Koloseum (3) | Beton Romawi (T3) |
 | SMR | San Marino | Maksimal 1 kota; semua pendapatan +70%, waktu merebutnya 2× | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
 | VAT | Vatikan | Maksimal 1 kota; semua pendapatan +60%, pengaruh 2× | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
 | GRC | Yunani | Pengetahuan +15%; unit anti-kavaleri +1 armor | Hoplites (ACV 3) | Perikles (D3) | Parthenon (3) | Mekanisme Antikythera (I3) |
@@ -1304,7 +1304,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MEX | Meksiko | Ladang bisa dibangun di atas danau; ladang danau +15% pangan | Prajurit Jaguar (INF 5) | Nezahualcoyotl (P5) | Piramida Matahari Teotihuacan (3) | Obsidian Pachuca (M) |
+| MEX | Meksiko | Ladang bisa dibangun di atas danau; ladang danau +15% pangan | Ocelotl (INF 5) | Nezahualcoyotl (P5) | Piramida Matahari Teotihuacan (3) | Obsidian Pachuca (M) |
 | GTM | Guatemala | Tiap landmark dan balai budaya +5% pengetahuan (maks 20%) | Prajurit K'iche' (INF 5) | Tecun Uman (K5) | Tikal (4) | Bulu quetzal (E) |
 | BLZ | Belize | Kapal musuh terkena atrisi di perairan dangkal wilayahmu | Perahu Baymen (NAV 6) | Thomas Vincent Ramos (D8) | Caracol (4) | Kayu logwood (E5) |
 | HND | Honduras | Kota netral yang bergabung membawa 3 unit gratis | Pejuang Lenca (INF 5) | Lempira (K5) | Copán (4) | Tembikar Lenca (B) |
@@ -1352,7 +1352,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| USA | Amerika Serikat | Tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Minuteman (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
+| USA | Amerika Serikat | Tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Milisi Siaga (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
 | CAN | Kanada | Pos dagang di wilayah netral +15 kekayaan per menit (maks 5) | Voyageur (NAV 5–7) | Frederick Banting (C8) | Citadelle Québec (7) | Sirup mapel (P) |
 
 ### B.23 Oseania (`oceania`)

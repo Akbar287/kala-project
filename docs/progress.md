@@ -6,6 +6,33 @@
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
+| **M4 Zaman AI** | Sedang dikerjakan di cabang `m4/zaman-ai`. Rencananya disetujui pemilik 27 Desember 2026 |
+
+## M4 Zaman AI
+
+Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | 17 perbaikan sejarah (`BGS-10` sampai `13`, `BGS-19`) | Selesai |
+
+### Perbaikan sejarah di tahap 1
+
+Pemilik menyetujui semua usul periset di bagian M3. Lampiran A dan B di `specification.md` ikut diubah, termasuk sepuluh nama yang sudah lebih dulu berbeda. Semua item tetap `Draft`.
+
+| Bangsa | Perubahan |
+|---|---|
+| Mali | Sankoré menjadi Perpustakaan Timbuktu di zaman 5, bukan situs suci lagi. Sofa menjadi Prajurit Manden |
+| Italia | Julius Caesar menjadi Marcus Agrippa, berjalan kaki. Condottieri menjadi Lance Condotta. Balestrieri menembak 20% lebih cepat setelah diam 2 detik. Arsenale mempercepat kapal sejenis berikutnya 25%, bukan dua kapal sekaligus |
+| Jepang | Kekuatan utama riset Militer −20% biaya. Samurai lebih kuat di dekat Ashigaru Teppo. Shinobi membaca isi bangunan, tidak menghentikannya. Dojo hanya di zaman 6 |
+| Mesir | Infanteri Nizam hanya di zaman 7. Garis sejarah 6 dan 7 diperbaiki |
+| Meksiko | Sor Juana di zaman 6. Ocelotl tahan terhadap RNG, bukan kuat melawan INF |
+| Amerika Serikat | Milisi Siaga selesai dilatih dengan satu tingkat veteran. Garis sejarah 5 menyebut Powhatan |
+| Niger | Sarraounia menjadi Diplomat. Nama landmark dan objek khasnya diperjelas |
+
+Sumber tambahan yang dibaca 27 Desember 2026: dua biografi Agrippa ([Livius](https://www.livius.org/articles/person/vipsanius-agrippa/vipsanius-agrippa-2), [Imperium Romanum](https://imperiumromanum.pl/en/biographies/marcus-vipsanius-agrippa/)). Keduanya menyebut ia memadamkan pemberontakan Kantabria pada 19 SM tanpa menyebut pembantaian atau perbudakan. Halaman World History Encyclopedia tidak bisa dibuka.
+
+Kemampuan data baru: syarat `Still` (diam sekian detik), `Beside` (dekat unit tertentu), dan `Repeat` (pesanan yang sama berturut-turut, hanya untuk bangunan khas), serta sifat unit `spies` (membaca bangunan) dan `rank` (mulai berpengalaman).
 
 ## M3 Sistem bangsa
 
@@ -205,7 +232,7 @@ Merampok karavan (`EKO-10`) memberi perampoknya hasil rute itu selama 60 detik. 
 
 ### Enam bangsa baru: yang berbeda dari Lampiran
 
-Baris Lampiran A dan B di `specification.md` **belum diubah**. Semua item masih `Draft`, dan pemilik proyek yang memutuskan. Sumber dan alasan lengkapnya ada di bagian "Ringkasan masalah" tiap berkas `docs/sumber/`.
+Pemilik menyetujui semuanya pada 27 Desember 2026, dan Lampiran A dan B diubah di M4 tahap 1. Semua item masih `Draft`. Sumber dan alasan lengkapnya ada di bagian "Ringkasan masalah" tiap berkas `docs/sumber/`.
 
 Yang sudah memakai nama lain, karena nama di Lampiran sama persis dengan unit di game lain (`BGS-12`) atau ejaannya keliru:
 
@@ -726,3 +753,6 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 26 Desember 2026 | Tunisia dan Niger dipakai membuktikan bahwa bangsa tingkat C cukup berupa data |
 | 27 Desember 2026 | M3 diterima dengan catatan. Italia, Meksiko, dan Mongolia diseimbangkan lagi di M5 saat bot lebih pandai |
 | 27 Desember 2026 | Empat belas angka hasil penyetelan M3 dimasukkan ke `specification.md` |
+| 27 Desember 2026 | M4 dikerjakan terus sampai selesai. Semua usul sejarah M3 diterapkan |
+| 27 Desember 2026 | Bot Mudah menembakkan senjata strategis hanya sebagai balasan |
+| 27 Desember 2026 | Format M4: `ai.ron`, empat bangunan, Tim Siber, perintah baru, dan pilihan Jam Krisis. Simpanan M3 tidak bisa dibuka lagi |

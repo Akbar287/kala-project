@@ -339,3 +339,70 @@ fn bgs_6_a_hidden_unit_and_a_drone_that_hops() {
     game.run(2);
     assert!(game.world.position(truck).unwrap().0 > here, "kendaraannya tetap berjalan");
 }
+
+#[test]
+fn bgs_19_a_braced_unit_fires_faster() {
+    // Tick sampai sasaran yang sama gugur, setelah penembaknya berdiri diam.
+    let spent = |fields: &str| {
+        let mut game = army("Rng", "(4, 5)", fields);
+        game.world.set_age(0, 4);
+        let archer = guard(&mut game, 40, 40);
+        let target = dummy(&mut game, "long-spearman", 43, 40);
+        game.run(3);
+        game.order(0, Command::Attack { units: vec![archer], target, queued: false });
+        let mut ticks: i32 = 0;
+        while game.hp(target) > 0 {
+            game.world.step();
+            ticks += 1;
+        }
+        ticks
+    };
+    let (plain, braced) = (spent(""), spent("traits: [(effect: Stat(stat: Rate, percent: 50), when: Still(2))],"));
+    assert!((60..=75).contains(&(braced * 100 / plain)), "{braced} dibanding {plain}");
+
+    // Yang berjalan kehilangan sifatnya, lalu mendapatkannya lagi setelah diam.
+    let mut game = army("Rng", "(4, 5)", "traits: [(effect: Stat(stat: Range, flat: 1000), when: Still(2))],");
+    game.world.set_age(0, 4);
+    let archer = guard(&mut game, 40, 40);
+    game.run(3);
+    let calm = game.shown(0, archer).range;
+    let there = Command::Move { units: vec![archer], x: 50 * TILE, y: 40 * TILE, attack: false, queued: false };
+    game.order(0, there);
+    game.run(2);
+    assert_eq!(game.shown(0, archer).range, calm - 10, "sedang berjalan");
+    game.run(15);
+    assert_eq!(game.shown(0, archer).range, calm, "sudah diam lagi");
+}
+
+#[test]
+fn bgs_19_named_companions_lend_strength() {
+    let trait_ = "traits: [(effect: Stat(stat: Attack, percent: 20), when: Beside((classes: [Rng]), 5))],";
+    let mut game = army("Inf", "(4, 5)", trait_);
+    game.world.set_age(0, 4);
+    let alone = guard(&mut game, 40, 40);
+    let base = game.shown(0, alone).attack;
+    let friend = game.unit(game.kind("crossbowman"), 0, 43, 40);
+    game.run(2);
+    assert!((game.shown(0, alone).attack * 100 / base - 120).abs() <= 1, "{} dari {base}", game.shown(0, alone).attack);
+    // Kawan yang jauh, kelas lain, dan milik lawan tidak dihitung.
+    let away = Command::Move { units: vec![friend], x: 55 * TILE, y: 40 * TILE, attack: false, queued: false };
+    game.order(0, away);
+    game.unit(game.kind("knight"), 0, 42, 41);
+    dummy(&mut game, "crossbowman", 41, 43);
+    game.run(15);
+    assert_eq!(game.shown(0, alone).attack, base);
+}
+
+#[test]
+fn bgs_6_a_drilled_unit_starts_experienced() {
+    let mut game = army("Inf", "(4, 5)", "knack: (rank: 1),");
+    game.world.set_age(0, 4);
+    let kind = game.kind("zzz_guard");
+    let barracks = game.place(0, BuildingKind::Barracks, 30, 30);
+    let before = game.world.ids();
+    game.order(0, Command::Train { building: barracks, unit: kind });
+    game.run(60);
+    let fresh = game.world.ids().into_iter().find(|id| !before.contains(id)).unwrap();
+    assert_eq!(game.world.rank_of(fresh), Some(1));
+    assert_eq!(game.shown(0, fresh).hp, game.shown(0, fresh).max_hp, "HP-nya penuh menurut pangkatnya");
+}

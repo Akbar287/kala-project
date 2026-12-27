@@ -1,6 +1,6 @@
 # Isi bangsa USA: item khas, bonus tambahan, dan garis sejarah. .about tampil di laga, .story di Pustaka.
 usa_milisi_siaga = Milisi Siaga
-    .about = Penembak yang dilatih 40% lebih cepat dalam jarak 8 petak dari Balai Kota.
+    .about = Penembak yang sering berlatih, jadi selesai dilatih sudah dengan satu tingkat veteran.
     .native = minute men
     .meaning = orang yang siap dalam hitungan menit
     .say = mi-li-si si-a-ga
@@ -80,7 +80,7 @@ history-USA-1 = Clovis
 history-USA-2 = Poverty Point
 history-USA-3 = Hopewell
 history-USA-4 = Cahokia
-history-USA-5 = Koloni pesisir timur
+history-USA-5 = Negeri Powhatan dan koloni pesisir timur
 history-USA-6 = Revolusi dan republik awal
 history-USA-7 = Perang Saudara dan industrialisasi
 history-USA-8 = Perang dunia hingga Apollo

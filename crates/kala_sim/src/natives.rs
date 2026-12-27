@@ -1,6 +1,7 @@
 //! Unit khas yang bekerja (`BGS-6`): memperbaiki, mencari kerja sendiri, mendirikan bangunannya sendiri,
 //! dan melumpuhkan bangunan lawan.
 
+use crate::heroes::Zone;
 use crate::players::STOCK_UNIT;
 use crate::units::{Step, Task};
 use crate::world::{Event, World};
@@ -10,7 +11,7 @@ use kala_data::{BuildingKind, Effect, EntityId, Knack, Resource, TICKS_PER_SECON
 const REACH: i32 = 2 * TILE;
 
 impl World {
-    fn knack_of(&self, row: usize) -> Knack {
+    pub(crate) fn knack_of(&self, row: usize) -> Knack {
         self.tables.data.units[usize::from(self.units.kind[row])].knack
     }
 
@@ -102,12 +103,18 @@ impl World {
 
     // Melumpuhkan bangunan.
 
-    /// Lama lumpuh dan masa tunggunya, kalau unit ini bisa melumpuhkan bangunan.
+    /// Lama kerja dan masa tunggu penyusup ini: melumpuhkan bangunan, atau membaca isinya.
     pub(crate) fn sabotage_of(&self, row: usize) -> Option<(i32, i32)> {
-        self.knack_of(row).sabotage
+        self.knack_of(row).intrusion()
     }
 
-    /// Detik sampai unit ini bisa melumpuhkan bangunan lagi.
+    /// Bangunan ini sedang dibaca pemain itu. Sisa detiknya.
+    pub(crate) fn exposed_to(&self, player: u8, site: usize) -> Option<i32> {
+        let left = self.buildings.read_until[site].saturating_sub(self.tick).div_ceil(TICKS_PER_SECOND);
+        (self.buildings.reader[site] == player && left > 0).then_some(left.cast_signed())
+    }
+
+    /// Detik sampai unit ini bisa menyusup lagi.
     pub(crate) fn sabotage_wait(&self, row: usize) -> i32 {
         self.units.ready[row].saturating_sub(self.tick).div_ceil(TICKS_PER_SECOND).cast_signed()
     }
@@ -159,10 +166,20 @@ impl World {
             let shape = self.buildings.shape_of(site);
             if shape.distance((self.units.x[row], self.units.y[row])) <= REACH {
                 let until = |seconds: i32| self.tick + seconds.cast_unsigned() * TICKS_PER_SECOND;
-                (self.buildings.halted[site], self.units.ready[row]) = (until(seconds), until(wait));
-                (self.units.fought[row], self.units.veil[row]) = (self.tick, 0);
+                let (until, at) = ((until(seconds), until(wait)), (shape.x, shape.y));
+                self.units.ready[row] = until.1;
                 let (owner, kind) = (self.buildings.owner[site], self.buildings.kind[site]);
-                self.events.push(Event::Halted { by, owner, kind, at: (shape.x, shape.y) });
+                if self.knack_of(row).spies.is_some() {
+                    // Penyadap tetap tersembunyi, dan pemilik bangunannya tidak diberi tahu.
+                    (self.buildings.reader[site], self.buildings.read_until[site]) = (by, until.0);
+                    let radius = self.def_of(site).sight;
+                    self.glimpses.push(Zone { owner: by, at, radius, until: until.0 });
+                    self.events.push(Event::Read { by, kind, at });
+                } else {
+                    self.buildings.halted[site] = until.0;
+                    (self.units.fought[row], self.units.veil[row]) = (self.tick, 0);
+                    self.events.push(Event::Halted { by, owner, kind, at });
+                }
             }
         }
         self.next_step(row);

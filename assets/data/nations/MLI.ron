@@ -24,8 +24,8 @@
             ],
         ),
         (
-            id: "mli_sofa", class: Inf, ages: (4, 4),
-            rig: "human", parts: ["legs-mli-katun", "body-mli-sofa", "head-mli-sofa", "right-mli-tombak", "back-mli-panah"],
+            id: "mli_prajurit_manden", class: Inf, ages: (4, 4),
+            rig: "human", parts: ["legs-mli-katun", "body-mli-prajurit", "head-mli-prajurit", "right-mli-tombak", "back-mli-panah"],
             traits: [(effect: Stat(stat: Attack, percent: 10), when: NearHero(8))],
             status: Draft, sources: [
                 "https://www.gutenberg.org/cache/epub/74720/pg74720-images.html",
@@ -96,12 +96,12 @@
         ),
     ],
     landmark: (
-        // Masjidnya masih dipakai (BGS-13).
-        id: "mli_sankore", age: 4, recipe: "mli_sankore", sacred: true,
+        // Menggantikan Sankoré, masjid yang masih dipakai (BGS-13). Mewakili banyak perpustakaan keluarga.
+        id: "mli_perpustakaan", age: 5, recipe: "mli_perpustakaan",
         status: Draft, sources: [
-            "https://artsandculture.google.com/story/pwWBjgmaagX5JA",
-            "https://culturalheritageonline.com/places/timbuktu-mali-sahara-manuscripts-mosques/",
-            "https://en.wikipedia.org/wiki/Sankor%C3%A9_Madrasah",
+            "https://publication.codesria.org/index.php/pub/catalog/download/141/1237/4155?inline=1",
+            "https://understandingslavery.com/casestudy/the-lost-libraries-of-timbuktu/",
+            "https://www.architecturalrecord.com/articles/7482-ahmed-baba-institute-library",
         ],
     ),
     buildings: [

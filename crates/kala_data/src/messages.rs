@@ -294,7 +294,8 @@ pub struct QueueItem {
     pub percent: i32,
     /// Selesai tetapi menunggu tempat, misalnya karena populasi penuh.
     pub waiting: bool,
-    pub cancel: String,
+    /// Kosong untuk antrean lawan yang sedang disadap.
+    pub cancel: Option<String>,
 }
 
 /// Jenis dan jumlah unit di pilihan campuran.
@@ -337,6 +338,8 @@ pub struct Selection {
     pub holder: Option<u8>,
     /// Sisa detik bangunan ini lumpuh (`BGS-6`).
     pub halted: Option<i32>,
+    /// Sisa detik isi bangunan lawan ini terbaca (`BGS-6`).
+    pub exposed: Option<i32>,
     pub queue: Vec<QueueItem>,
     /// Objek khas yang ada di kota ini (`BGS-9`).
     pub heirlooms: Vec<String>,

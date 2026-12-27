@@ -132,7 +132,11 @@ export type QueueItem = { key: string, percent: number,
 /**
  * Selesai tetapi menunggu tempat, misalnya karena populasi penuh.
  */
-waiting: boolean, cancel: string, };
+waiting: boolean, 
+/**
+ * Kosong untuk antrean lawan yang sedang disadap.
+ */
+cancel: string | null, };
 
 export type Group = { key: string, count: number, };
 
@@ -177,7 +181,11 @@ holder: number | null,
 /**
  * Sisa detik bangunan ini lumpuh (`BGS-6`).
  */
-halted: number | null, queue: Array<QueueItem>, 
+halted: number | null, 
+/**
+ * Sisa detik isi bangunan lawan ini terbaca (`BGS-6`).
+ */
+exposed: number | null, queue: Array<QueueItem>, 
 /**
  * Objek khas yang ada di kota ini (`BGS-9`).
  */
