@@ -547,9 +547,14 @@ fn ui_3_a_tap_sends_workers_only_where_hands_are_needed() {
         BuildingView { hp: 200, ..site(2, BuildingKind::Barracks) },
         BuildingView { built: 80, ..site(3, BuildingKind::Barracks) },
         site(4, BuildingKind::Barracks),
+        site(5, BuildingKind::Station),
     ];
     stage.send(0.0, &[unit(EntityId::new(0, 0), 5, 5)], &sites, &[]);
     let needy = sites.map(|site| stage.scene.takes_workers(site.id));
-    assert_eq!(needy, [false, true, true, true, false], "utuh dan bukan tempat kerja berarti dipilih");
+    assert_eq!(
+        needy,
+        [false, true, true, true, false, true],
+        "utuh dan bukan tempat kerja atau kereta berarti dipilih"
+    );
     assert!(!stage.scene.takes_workers(0), "unit");
 }

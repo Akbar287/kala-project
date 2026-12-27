@@ -316,24 +316,28 @@ button:disabled {
   color: var(--bad);
 }
 
-/* Pita di tengah tidak menggeser kartu dan kabar di kiri. */
+/* Pita di tengah tidak menggeser kartu dan kabar di kiri, dan tidak tertutup olehnya. */
 .upper {
   display: grid;
+  grid-template-columns: 1fr auto minmax(0, 1fr);
+  gap: 0.5rem;
 }
 
 .centre,
 .side {
   display: grid;
-  grid-area: 1 / 1;
+  grid-row: 1;
   align-content: start;
   gap: 0.5rem;
 }
 
 .centre {
+  grid-column: 2;
   justify-items: center;
 }
 
 .side {
+  grid-column: 1;
   justify-items: start;
 }
 
@@ -454,6 +458,11 @@ button:disabled {
 
 .lesson h2 {
   font: 700 1.3rem / 1.1 var(--display);
+}
+
+.lesson .advice {
+  display: grid;
+  gap: 0.45rem;
 }
 
 .lesson .task {
@@ -814,7 +823,7 @@ button:disabled {
 }
 
 .plain {
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   padding: 0.4rem 0.2rem;
   color: var(--cotton);
   text-decoration: underline;
@@ -912,7 +921,7 @@ button:disabled {
 
 .option {
   flex: 1;
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   padding: 0.4rem 0.6rem;
   border-radius: 0.2rem;
   background: var(--indigo-soft);
@@ -920,7 +929,7 @@ button:disabled {
 
 .option.step {
   flex: none;
-  width: 2.75rem;
+  width: max(2.75rem, 44px);
   font-size: 1.4rem;
   line-height: 1;
 }
@@ -962,7 +971,7 @@ button:disabled {
 .seats select {
   flex: 1;
   max-width: 9rem;
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   padding: 0.4rem;
   border: 0;
   border-radius: 0.2rem;
@@ -1038,7 +1047,7 @@ button:disabled {
 }
 
 .search {
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--indigo-line);
   border-radius: 0.2rem;
@@ -1272,76 +1281,113 @@ button:disabled {
   }
 
   .small {
-    min-height: 2.75rem;
+    min-height: max(2.75rem, 44px);
   }
 }
 
-/* Jendela kecil: panel dirapatkan, tata letak ponsel penuh menyusul di M8 (`UI-2`). */
-@media (max-width: 1080px), (max-height: 620px) {
-  :root {
-    --slot: 2.75rem;
-  }
+/* Jendela kecil atau teks besar: panel dirapatkan. `Menu.fitLayout` yang memasang kelasnya. Tata letak ponsel
+   penuh menyusul di M8 (`UI-2`). */
+:root.compact {
+  --slot: max(2.75rem, 44px);
+}
 
-  .info {
-    min-height: 0;
-    padding: 0.7rem 0.6rem 0.5rem;
-  }
+.compact .info {
+  min-height: 0;
+  padding: 0.7rem 0.6rem 0.5rem;
+}
 
-  .portrait {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
+.compact .portrait {
+  width: 3.5rem;
+  height: 3.5rem;
+}
 
-  .resource {
-    min-width: 4.6rem;
-  }
+.compact .resource {
+  min-width: 4.6rem;
+}
 
-  .icon-m {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
+.compact .icon-m {
+  width: 1.5rem;
+  height: 1.5rem;
+}
 
-  .guide,
-  .lesson .why {
-    display: none;
-  }
+.compact .guide,
+.compact .lesson .why {
+  display: none;
+}
 
-  .lesson {
-    gap: 0.3rem;
-    padding: 0.7rem 0.7rem 0.6rem;
-  }
+.compact .lesson {
+  gap: 0.3rem;
+  padding: 0.7rem 0.7rem 0.6rem;
+}
 
-  /* Pitanya mendapat baris sendiri, karena di samping kartu tidak cukup lebar. */
-  .side {
-    grid-row: 2;
-  }
+/* Pitanya mendapat baris sendiri, karena di samping kartu tidak cukup lebar. */
+.compact .upper {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.compact .centre,
+.compact .side {
+  grid-column: 1;
+}
+
+.compact .side {
+  grid-row: 2;
 }
 
 /* Layar pendek: kartu tidak mendorong panel bawah keluar layar, dan boleh menutupi peta mini. */
-@media (max-height: 620px) {
-  .bottom {
-    position: absolute;
-    inset: auto 0 0;
-  }
+.short .bottom {
+  position: absolute;
+  inset: auto 0 0;
+}
 
-  .upper {
-    z-index: 1;
-  }
+.short .upper {
+  z-index: 1;
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
 
-  .lesson:not([hidden]) ~ .news {
-    display: none;
-  }
+/* Kartu yang lebih tinggi dari layarnya digulir. */
+.short .side {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-height: 0;
+}
 
-  /* Tengah peta tetap terlihat. Isi yang panjang digulir. */
-  .info {
-    max-height: 7.5rem;
-    overflow-y: auto;
-  }
+.short .lesson {
+  min-height: 0;
+  overflow-y: auto;
+}
 
-  /* Selama memilih tempat, petanya yang perlu terlihat. */
-  .aiming .info {
-    display: none;
-  }
+.short .lesson:not([hidden]) ~ .news {
+  display: none;
+}
+
+/* Tengah peta tetap terlihat. Isi yang panjang digulir. */
+.short .info {
+  max-height: 7.5rem;
+  overflow-y: auto;
+}
+
+/* Selama memilih tempat, petanya yang perlu terlihat. */
+.short .aiming .info {
+  display: none;
+}
+
+/* Menu jeda dan layar akhir melebar supaya jalan keluarnya tidak jatuh di bawah layar. */
+.short .sheet:not(.wide) {
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 1.1rem 1.4rem 0.7rem;
+}
+
+.short .sheet:not(.wide)[open] {
+  gap: 0.6rem;
+}
+
+.short .sheet:not(.wide) h2 {
+  font-size: 1.7rem;
 }
 
 /* Ponsel mendatar: menu melebar, dan tombol mulai selalu terlihat. */

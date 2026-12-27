@@ -318,6 +318,24 @@ fn bot_4_styles_tilt_a_level_without_changing_its_strength() {
 }
 
 #[test]
+fn bot_4_styles_respect_the_building_plan_of_a_level() {
+    let data = GameData::shipped();
+    let first = |level: &str, style: Style, kind: BuildingKind| {
+        let level = data.bot(level).styled(&data.styles, &[style]);
+        level.buildings.iter().find(|(own, ..)| *own == kind).map(|(_, hands, _)| *hands)
+    };
+    // Tingkat yang membangun militernya lebih awal memakai rencana gayanya apa adanya.
+    assert_eq!(first("easy", Style::Defensive, BuildingKind::Tower), Some(20));
+    assert_eq!(first("easy", Style::Cavalry, BuildingKind::Stable), Some(14));
+    // Sulit sengaja tidak mendirikan menara dan benteng, dan gaya tidak mengembalikannya.
+    assert_eq!(first("hard", Style::Defensive, BuildingKind::Tower), None);
+    assert_eq!(first("hard", Style::Defensive, BuildingKind::Fortress), None);
+    // Kandangnya tetap lebih awal daripada bangsa lain, tetapi tidak mendahului ekonominya.
+    assert_eq!(first("hard", Style::Cavalry, BuildingKind::Stable), Some(21));
+    assert_eq!(first("hard", Style::Trade, BuildingKind::Stable), Some(28));
+}
+
+#[test]
 fn data_3_every_style_needs_one_sound_plan() {
     let broken = |change: fn(&str) -> String| Sources::shipped().with("styles.ron", change).build().unwrap_err();
     let error = broken(|text| text.replace("style: Science", "style: Trade")).to_string();

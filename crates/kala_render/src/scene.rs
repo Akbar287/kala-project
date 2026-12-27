@@ -378,7 +378,8 @@ impl Scene {
         unit.or_else(|| self.snapshot.buildings.iter().find(|building| building.id == id).map(|found| found.owner))
     }
 
-    /// Ketukan pekerja di bangunan ini berarti bekerja, memperbaiki, atau meneruskan pembangunannya (`UI-3`).
+    /// Ketukan pekerja di bangunan ini berarti bekerja, naik kereta, memperbaiki, atau meneruskan
+    /// pembangunannya (`UI-3`).
     #[must_use]
     pub fn takes_workers(&self, id: u32) -> bool {
         let site = self.snapshot.buildings.iter().find(|building| building.id == id);

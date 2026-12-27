@@ -2,7 +2,7 @@
 import type { SaveInfo } from './generated/messages';
 import { save_info } from './generated/pkg/kala_client/kala_client.js';
 import { clock } from './i18n';
-import { AUTO_SLOTS, KEPT_SLOT, readSlot } from './slots';
+import { AUTO_SLOTS, KEPT_SLOT, LESSON_SLOT, readSlot } from './slots';
 
 export interface SaveFile {
   readonly info: SaveInfo;
@@ -10,7 +10,7 @@ export interface SaveFile {
 }
 
 export interface SavedMatch extends SaveFile {
-  readonly key: 'save-auto' | 'save-kept';
+  readonly key: 'save-auto' | 'save-kept' | 'save-lesson';
 }
 
 /** Memeriksa isi simpanan. Kesalahannya berisi kunci teks untuk pemain. */
@@ -19,7 +19,7 @@ export function inspect(data: ArrayBuffer, bytes: ArrayBuffer): SaveFile {
   return { info, bytes };
 }
 
-/** Simpanan otomatis terbaru dan simpanan pilihan pemain. Yang rusak atau kedaluwarsa dilewati. */
+/** Simpanan otomatis terbaru, simpanan pilihan pemain, dan pelajaran yang ditinggalkan. Yang rusak atau kedaluwarsa dilewati. */
 export async function listSaves(data: ArrayBuffer): Promise<SavedMatch[]> {
   const open = async (names: readonly string[], key: SavedMatch['key']): Promise<SavedMatch | undefined> => {
     const files = (await Promise.all(names.map(readSlot))).filter((file) => file !== undefined);
@@ -33,7 +33,7 @@ export async function listSaves(data: ArrayBuffer): Promise<SavedMatch[]> {
     }
     return undefined;
   };
-  const found = await Promise.all([open(AUTO_SLOTS, 'save-auto'), open([KEPT_SLOT], 'save-kept')]);
+  const found = await Promise.all([open(AUTO_SLOTS, 'save-auto'), open([KEPT_SLOT], 'save-kept'), open([LESSON_SLOT], 'save-lesson')]);
   return found.filter((save) => save !== undefined);
 }
 

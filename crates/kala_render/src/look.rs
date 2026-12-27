@@ -196,7 +196,8 @@ impl Looks {
                 size: f32::from(known.size),
                 joined: known.line && known.open,
                 track: known.track,
-                workplace: known.workers > 0,
+                workplace: known.workers > 0
+                    || known.hold.as_ref().is_some_and(|hold| hold.classes.contains(&UnitClass::Civ)),
                 by_good: false,
             })
         });

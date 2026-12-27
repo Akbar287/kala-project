@@ -14,6 +14,8 @@ import { describe, hideTooltip, refreshTooltip } from './tooltip';
 export interface Actions {
   press(command: string): void;
   begin(mode: PointMode, key: string, build: [number, number] | null, radius: number | null): void;
+  /** Berhenti menunggu tempat di peta. */
+  cancel(): void;
   lookAt(x: number, y: number): void;
   orderAt(x: number, y: number): void;
   selectIdle(): void;
@@ -275,6 +277,8 @@ export class Hud {
     this.overseas = overseas;
     this.showGuide();
     this.guide.hidden = this.guideSeen || !guided;
+    this.lesson.reset();
+    this.queueButton.setAttribute('aria-pressed', 'false');
     this.showLesson();
   }
 
@@ -368,6 +372,10 @@ export class Hud {
     if (panel.console) {
       const [used = 0, total = 0] = panel.console.compute;
       write(this.compute, `${number(used)}/${number(total)}`);
+      // Pelajaran menyebut tombol ini dengan namanya, bukan angkanya.
+      const spoken = [`${text('bar-compute')} ${number(used)}/${number(total)}`];
+      if (panel.console.trust) spoken.push(`${text('bar-trust')} ${number(panel.console.trust[0] ?? 0)}`);
+      this.mind.setAttribute('aria-label', spoken.join(', '));
       this.compute.classList.toggle('alarmed', used > total);
       this.trustCell.hidden = panel.console.trust === null;
       if (panel.console.trust) {
@@ -751,8 +759,11 @@ export class Hud {
   activate(slot: number): void {
     const item = this.buttonAt(slot);
     if (!item?.enabled) return;
-    if (item.open !== null) this.openPage(item.open);
-    else if (item.mode !== null) this.actions.begin(item.mode, item.key, item.build, item.radius);
+    if (item.open !== null) {
+      // Tombol yang masih menunggu tempat ikut hilang bersama halamannya.
+      this.actions.cancel();
+      this.openPage(item.open);
+    } else if (item.mode !== null) this.actions.begin(item.mode, item.key, item.build, item.radius);
     else if (item.command !== null) this.actions.press(item.command);
   }
 

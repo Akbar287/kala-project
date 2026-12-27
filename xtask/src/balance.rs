@@ -27,6 +27,8 @@ struct Options {
     seed: u64,
     /// Kosong berarti semua bangsa. Kalau diisi, hanya laga yang melibatkan salah satunya.
     nations: Vec<String>,
+    /// Hanya laga antara bangsa-bangsa ini, misalnya tanpa bangsa tingkat C.
+    among: Vec<String>,
     /// Tingkat kedua bot. Sulit, karena ia memakai kekuatan bangsanya lebih lengkap.
     level: String,
 }
@@ -39,7 +41,7 @@ pub fn run(args: &[&str]) -> Result {
 }
 
 fn parse(args: &[&str]) -> Result<Options> {
-    let mut options = Options { maps: 15, seed: 1, nations: Vec::new(), level: "hard".into() };
+    let mut options = Options { maps: 15, seed: 1, nations: Vec::new(), among: Vec::new(), level: "hard".into() };
     let mut rest = args.iter();
     while let Some(flag) = rest.next() {
         let value = rest.next().ok_or(format!("{flag} butuh nilai"))?;
@@ -48,6 +50,7 @@ fn parse(args: &[&str]) -> Result<Options> {
             "--seed" => options.seed = value.parse()?,
             "--level" => options.level = (*value).into(),
             "--nations" => options.nations = value.split(',').map(String::from).collect(),
+            "--among" => options.among = value.split(',').map(String::from).collect(),
             _ => return Err(format!("opsi tidak dikenal: {flag}").into()),
         }
     }
@@ -58,10 +61,15 @@ pub fn measure(args: &[&str]) -> Result {
     let options = parse(args)?;
     let data = assets::game_data()?;
     let codes: Vec<Code> = data.nations.iter().map(|nation| nation.code).collect();
-    if let Some(unknown) = options.nations.iter().find(|name| !codes.iter().any(|code| code.as_str() == **name)) {
+    if let Some(unknown) =
+        options.nations.iter().chain(&options.among).find(|name| !codes.iter().any(|code| code.as_str() == **name))
+    {
         return Err(format!("bangsa {unknown:?} belum punya data").into());
     }
-    let asked = |code: &Code| options.nations.is_empty() || options.nations.iter().any(|name| name == code.as_str());
+    let listed = |names: &[String], code: &Code| names.iter().any(|name| name == code.as_str());
+    let codes: Vec<Code> =
+        codes.into_iter().filter(|code| options.among.is_empty() || listed(&options.among, code)).collect();
+    let asked = |code: &Code| options.nations.is_empty() || listed(&options.nations, code);
     let pairs: Vec<[Code; 2]> = (0..codes.len())
         .flat_map(|first| (first + 1..codes.len()).map(move |second| (first, second)))
         .map(|(first, second)| [codes[first], codes[second]])

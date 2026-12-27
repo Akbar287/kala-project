@@ -2,7 +2,7 @@
 
 use crate::assets;
 use crate::shell::{self, Result, root};
-use kala_bot::Bot;
+use kala_bot::{Bot, Student};
 use kala_data::{
     BuildingKind, Checkpoint, Code, Command, GameData, Lineup, PlayerCommand, Replay, SEATS, Scenario, TICKS_PER_SECOND,
 };
@@ -377,13 +377,39 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
 
 /// Merekam satu laga bot sebagai replay emas, sampai ada pemenang atau sampai `limit` tick.
 pub fn record(data: &GameData, name: &str, scenario: Scenario, limit: u32) -> Replay {
-    record_with(data, name, scenario, limit, |_, _| None).0
+    record_with(data, name, scenario, &["easy"], limit, |_, _| None).0
+}
+
+/// Seperti `record`, dengan satu tingkat tiap pemain (§9).
+pub fn record_levels(data: &GameData, name: &str, scenario: Scenario, levels: &[&str], limit: u32) -> Replay {
+    record_with(data, name, scenario, levels, limit, |_, _| None).0
+}
+
+/// Merekam satu pelajaran yang diselesaikan murid buatan, satu tindakan tiap detik (§8.2).
+pub fn record_lesson(data: &GameData, name: &str, lesson: &str) -> Result<Replay> {
+    let index = data.lessons.iter().position(|known| known.id == lesson).ok_or("pelajarannya tidak ada")?;
+    let scenario = Scenario::Lesson { index: index as u8 };
+    let mut world = World::new(data, &scenario);
+    let mut student = Student::default();
+    let mut commands = Vec::new();
+    while world.panel(0, &[]).lesson.is_some_and(|lesson| !lesson.finished) {
+        if world.tick() > 20 * 60 * TICKS_PER_SECOND {
+            return Err(format!("pelajaran {lesson} tidak selesai dalam 20 menit").into());
+        }
+        if let Some(order) = student.act(&world)? {
+            commands.push(order.clone());
+            world.queue(order);
+        }
+        (0..TICKS_PER_SECOND).for_each(|_| world.step());
+    }
+    let ticks = world.tick().next_multiple_of(CHECKPOINT_EVERY);
+    Ok(Replay { name: name.into(), scenario, ticks, commands, checkpoints: Vec::new() })
 }
 
 /// Seperti `record`, tetapi pemain pertama ceroboh. Bot sendiri tidak pernah memicu Insiden atau menembak
 /// lebih dulu, jadi tanpa ini Jam Krisis dan AI Liar tidak ikut terekam (`ZAI-7`, `ZAI-9`, `TMP-8`).
 pub fn record_reckless(data: &GameData, name: &str, scenario: Scenario) -> Replay {
-    let (replay, seen) = record_with(data, name, scenario, u32::MAX, reckless);
+    let (replay, seen) = record_with(data, name, scenario, &["easy"], u32::MAX, reckless);
     println!("{name}: {seen:?}");
     // Kalau aturannya berubah dan laganya direkam ulang, cakupannya tidak boleh menyusut diam-diam.
     let wanted = [
@@ -422,11 +448,13 @@ fn reckless(world: &World, order: &Command) -> Option<Command> {
     matches!(order, Command::Autonomy { .. }).then_some(full)
 }
 
-/// `instead` boleh mengganti perintah pemain pertama.
+/// `levels` tingkat tiap pemain, dan yang terakhir berlaku untuk sisanya. `instead` boleh mengganti perintah
+/// pemain pertama.
 fn record_with(
     data: &GameData,
     name: &str,
     scenario: Scenario,
+    levels: &[&str],
     limit: u32,
     instead: impl Fn(&World, &Command) -> Option<Command>,
 ) -> (Replay, BTreeMap<&'static str, u32>) {
@@ -438,7 +466,9 @@ fn record_with(
         | Scenario::Crowd { seed, .. } => seed,
         Scenario::Lesson { index } => data.lessons[usize::from(index)].seed,
     };
-    let mut bots: Vec<Bot> = (0..world.player_count()).map(|player| Bot::new(data.bot("easy"), seed, player)).collect();
+    let level = |player: u8| levels.get(usize::from(player)).or(levels.last()).expect("minimal satu tingkat");
+    let mut bots: Vec<Bot> =
+        (0..world.player_count()).map(|player| Bot::new(data.bot(level(player)), seed, player)).collect();
     let mut commands: Vec<PlayerCommand> = Vec::new();
     let mut seen = BTreeMap::new();
     while !world.is_over() && world.tick() < limit {

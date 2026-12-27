@@ -339,7 +339,7 @@ impl Bot {
         let now = view.tick();
         if now < self.sea.not_before
             || self.threat.is_some()
-            || !(self.war.is_time(&self.level, view.me().age(), now) || self.prey.is_some())
+            || !self.war.is_time(&self.level, view.me().age(), now, self.prey.is_some())
         {
             return None;
         }

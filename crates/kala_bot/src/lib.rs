@@ -17,6 +17,7 @@ mod nomad;
 mod race;
 mod save;
 mod site;
+mod student;
 
 use aerial::Sky;
 use crisis::Feud;
@@ -32,6 +33,7 @@ use site::Search;
 
 pub use save::{Saved, write};
 use serde::{Deserialize, Serialize};
+pub use student::Student;
 
 /// Satu perintah menghabiskan sekian jatah: 60 detik × 10 tick.
 const COMMAND_COST: i32 = 600;

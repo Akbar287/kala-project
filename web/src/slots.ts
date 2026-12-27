@@ -3,6 +3,8 @@
 /** Dua tempat bergantian, supaya tulisan yang terputus tidak merusak satu-satunya simpanan otomatis. */
 export const AUTO_SLOTS = ['auto-0.kala', 'auto-1.kala'] as const;
 export const KEPT_SLOT = 'kept.kala';
+/** Pelajaran punya tempat sendiri, supaya tidak menimpa laga yang disimpan pemain. */
+export const LESSON_SLOT = 'lesson.kala';
 
 /** Cara menulis yang ada di semua browser, tetapi hanya di dalam worker. */
 interface DirectAccess {

@@ -95,6 +95,10 @@ impl Sim {
             && self.bots.iter().all(|(player, _)| *player != LOCAL_PLAYER)
     }
 
+    pub fn is_lesson(&self) -> bool {
+        self.world.is_lesson()
+    }
+
     pub fn tick(&self) -> u32 {
         self.world.tick()
     }

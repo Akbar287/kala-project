@@ -22,7 +22,7 @@ impl World {
     }
 
     /// Unit yang bisa dilumpuhkan dari jauh.
-    fn is_wired(&self, row: usize) -> bool {
+    pub(crate) fn is_wired(&self, row: usize) -> bool {
         self.tables.kinds[usize::from(self.units.kind[row])].robot
     }
 

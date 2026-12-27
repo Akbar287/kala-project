@@ -1,7 +1,7 @@
 // Simulasi berjalan di sini, terpisah dari layar (`KEP-6`): 10 tick per detik di semua perangkat.
 import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
 import init, { run_golden, Sim } from './generated/pkg/kala_worker/kala_worker.js';
-import { clearAuto, KEPT_SLOT, writeAuto, writeSlot } from './slots';
+import { clearAuto, KEPT_SLOT, LESSON_SLOT, writeAuto, writeSlot } from './slots';
 
 interface Port {
   postMessage(message: FromWorker, transfer: Transferable[]): void;
@@ -54,9 +54,10 @@ function save(source: Sim, to: SaveTo): void {
     return;
   }
   const bytes = source.save();
+  const slot = source.is_lesson() ? LESSON_SLOT : KEPT_SLOT;
   autosaved ||= to === 'auto';
   writing = writing
-    .then(() => (to === 'auto' ? writeAuto(bytes) : writeSlot(KEPT_SLOT, bytes)))
+    .then(() => (to === 'auto' ? writeAuto(bytes) : writeSlot(slot, bytes)))
     .then(() => send({ type: 'saved', to, done: true, file: null }))
     .catch((error: unknown) => {
       console.warn('gagal menyimpan:', error);

@@ -93,6 +93,8 @@ export class Match implements Controls, Listener {
       const units = next.filter((id) => !isBuilding(id));
       if (units.length > 0) next = units;
     }
+    // Yang menunggu tempat milik pilihan lama.
+    if (this.mode) this.cancel();
     this.selection = next;
     this.session.select(next);
     this.hud.openPage(0);
@@ -178,7 +180,7 @@ export class Match implements Controls, Listener {
     this.hud.setMode(mode, key);
   }
 
-  private cancel(): boolean {
+  cancel(): boolean {
     const active = this.mode !== undefined;
     this.mode = undefined;
     this.ghost = undefined;

@@ -19,7 +19,7 @@ pub struct BotStyle {
     /// Tambahan bagian pekerja tiap sumber daya, dalam persen.
     #[serde(default)]
     pub gather: Cost,
-    /// Didahulukan dari [`BotLevel::buildings`].
+    /// Didahulukan dari [`BotLevel::buildings`], sejauh jadwal tingkatnya mengizinkan.
     #[serde(default)]
     pub buildings: Vec<(BuildingKind, i32, u8)>,
     /// Spesialisasi yang didahulukan.
@@ -71,7 +71,13 @@ impl BotLevel {
                     *shares = Cost::from_amounts(std::array::from_fn(|slot| old[slot] * (100 + more[slot])));
                 }
             }
-            level.buildings = plan.buildings.iter().chain(&level.buildings).copied().collect();
+            // Hanya bangunan yang memang dipakai tingkat ini, dan paling cepat tiga perempat dari jadwalnya.
+            // Tingkat yang menunda militernya demi ekonomi tidak dibuat gegabah oleh gayanya.
+            let ahead = plan.buildings.iter().filter_map(|(kind, hands, count)| {
+                let own = self.buildings.iter().find(|(own, ..)| own == kind)?.1;
+                Some((*kind, (*hands).max(own * 3 / 4), *count))
+            });
+            level.buildings = ahead.chain(level.buildings.iter().copied()).collect();
             let rest = level.focus.iter().filter(|focus| !plan.focus.contains(focus));
             level.focus = plan.focus.iter().chain(rest).copied().collect();
             if !plan.policies.is_empty() {

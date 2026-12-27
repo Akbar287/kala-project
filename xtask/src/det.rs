@@ -61,7 +61,7 @@ fn in_wasm(replays: &[Replay]) -> Result<String> {
 /// Mencatat ulang replay emas yang disebut, atau semuanya (`UJI-10`). Alasannya wajib ditulis di pesan commit.
 pub fn record(names: &[&str]) -> Result {
     let data = assets::game_data()?;
-    let known = scenarios(&data);
+    let known = scenarios(&data)?;
     if let Some(unknown) = names.iter().find(|name| !known.iter().any(|replay| replay.name == **name)) {
         return Err(format!("replay {unknown:?} tidak ada").into());
     }
@@ -75,7 +75,7 @@ pub fn record(names: &[&str]) -> Result {
 }
 
 /// Replay emas. Yang baru ditambah di sini, lalu dicatat dengan `det --record`.
-fn scenarios(data: &GameData) -> Vec<Replay> {
+fn scenarios(data: &GameData) -> Result<Vec<Replay>> {
     let replay = |name: &str, scenario, ticks, commands| Replay {
         name: name.into(),
         scenario,
@@ -220,10 +220,26 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         crisis: true,
         income: Scenario::EVEN,
     };
+    // Empat tingkat sekaligus, masing-masing dengan tambahan pemasukannya sendiri (§9).
+    let levels = ["relaxed", "normal", "hard", "hardest"];
+    let mut income = Scenario::EVEN;
+    for (seat, level) in levels.iter().enumerate() {
+        income[seat] = data.bot(level).income;
+    }
+    let mixed = Scenario::Match {
+        seed: 5120,
+        size: 1,
+        kind: kind("delta"),
+        players: 4,
+        ages: FULL,
+        nations: Lineup::new(&["MNG", "EGY", "ITA", "IDN"].map(code)),
+        crisis: true,
+        income,
+    };
     let battle = Scenario::Battle { seed: 5, map_size: 128, units: 150, players: 4 };
     let combined = Scenario::Combined { seed: 5, map_size: 128, units: 150, players: 4 };
 
-    vec![
+    Ok(vec![
         matches::record(data, "m1_bot_match", duel, u32::MAX),
         matches::record(data, "m1_four_bots", four, 6000),
         matches::record(data, "m2_late_ages", late, u32::MAX),
@@ -232,12 +248,14 @@ fn scenarios(data: &GameData) -> Vec<Replay> {
         matches::record(data, "m3_idn_mng", national, u32::MAX),
         matches::record(data, "m3_eight_nations", crowded, 9000),
         matches::record_reckless(data, "m4_ai_age", ai_age),
+        matches::record_levels(data, "m5_mixed_levels", mixed, &levels, u32::MAX),
+        matches::record_lesson(data, "m5_combat_lesson", "combat")?,
         replay("m1_battle", battle, 1200, Vec::new()),
         replay("m2_combined", combined, 1200, Vec::new()),
         replay("m0_small_groups", small, 700, small_orders),
         replay("m0_thousand_units", thousand, 1500, thousand_orders),
         replay("m0_illegal_commands", hostile, 500, hostile_orders),
-    ]
+    ])
 }
 
 /// Satu perintah dan satu hash per baris, supaya perubahan mudah dibaca di Git.

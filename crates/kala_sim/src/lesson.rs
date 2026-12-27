@@ -8,6 +8,7 @@ use crate::World;
 use crate::buildings::JobKind;
 use crate::fog::EXPLORED;
 use crate::hash::Hasher;
+use crate::trust::TRUST_UNIT;
 use crate::units::{NONE, Task};
 use crate::world::Event;
 use kala_data::{
@@ -85,6 +86,8 @@ enum Plan {
     Press(usize, String),
     /// Menekan tombol di panel Zaman AI.
     Console(String),
+    /// Mengirim unit ini supaya titik itu terlihat.
+    Watch(usize, (i32, i32)),
     /// Mengirim pengangkut barang ini ke kota itu.
     Route(usize, usize),
     /// Semua tentara maju sambil menyerang ke titik ini.
@@ -283,6 +286,38 @@ impl World {
         } else if self.tick.is_multiple_of(TICKS_PER_SECOND) {
             self.mark_spot();
         }
+        if self.tick.is_multiple_of(TICKS_PER_SECOND) {
+            self.keep_step_open();
+        }
+    }
+
+    /// Menjaga langkah ini tetap bisa diselesaikan, berapa lama pun pemain berlatih.
+    fn keep_step_open(&mut self) {
+        match self.lesson_step().map(|step| &step.goal) {
+            Some(Goal::Project) => {
+                let needed = self.tables.data.ai.project.trust * TRUST_UNIT;
+                let state = &mut self.players[usize::from(LEARNER)].future;
+                state.trust = state.trust.max(needed);
+            }
+            Some(Goal::Strikes(_)) if self.wired_foes().next().is_none() => self.furnish_foes(),
+            _ => {}
+        }
+    }
+
+    /// Unit otonom lawan yang masih hidup.
+    fn wired_foes(&self) -> impl Iterator<Item = usize> + '_ {
+        let alive = self.units.rows_out().filter(|row| self.units.owner[*row] == FOE && self.units.hp[*row] > 0);
+        alive.filter(|row| self.is_wired(*row))
+    }
+
+    /// Pasukan lawan di isi awal didatangkan lagi, di tempat yang sama.
+    fn furnish_foes(&mut self) {
+        let lesson = self.lesson.as_ref().and_then(|run| self.tables.data.lessons.get(usize::from(run.index)));
+        let units = |prop: &&Prop| prop.foe && matches!(prop.what, Thing::Units(..));
+        let props: Vec<Prop> =
+            lesson.map(|lesson| lesson.props.iter().filter(units).cloned().collect()).unwrap_or_default();
+        let Some(home) = self.capital(LEARNER).map(|row| self.buildings.shape_of(row)) else { return };
+        props.iter().for_each(|prop| self.furnish(prop, (home.x / TILE, home.y / TILE)));
     }
 
     /// Menjamin stok dan pengaruh langkah ini, lalu mencari tempat bangunannya.
@@ -429,7 +464,8 @@ impl World {
                 let points = |row: &usize| self.influence(self.buildings.id(*row), LEARNER).0;
                 let home = self.city_center(LEARNER).unwrap_or_default();
                 let away = |row: &usize| std::cmp::Reverse((self.buildings.shape_of(*row).distance(home), *row));
-                let town = self.neutral_towns().max_by_key(|row| (visited(row), points(row), away(row)));
+                let open = |row: &usize| self.learners(|unit| unit.trades > 0).any(|unit| self.may_trade(unit, *row));
+                let town = self.neutral_towns().max_by_key(|row| (visited(row), open(row), points(row), away(row)));
                 town.map_or(STUCK, |town| self.plan_route(Some(town)))
             }
             Goal::Felled(_) => self.plan_march(),
@@ -551,8 +587,18 @@ impl World {
         if self.ready_sites(BuildingKind::Market).next().is_none() {
             return self.plan_building(BuildingKind::Market, None);
         }
-        let to = town.or_else(|| self.errand(unit));
-        to.map_or(STUCK, |to| (Plan::Route(unit, to), None))
+        let to = town.filter(|town| self.may_trade(unit, *town));
+        let to = if town.is_none() { self.errand(unit) } else { to };
+        // Pangkal yang terlalu dekat dengan semua tujuannya tidak bisa dipakai (`EKO-10`).
+        to.map_or_else(
+            || self.plan_building(BuildingKind::Market, Some("lesson-note-far")),
+            |to| (Plan::Route(unit, to), None),
+        )
+    }
+
+    /// Pengangkut barang ini bisa berdagang ke kota itu.
+    fn may_trade(&self, unit: usize, town: usize) -> bool {
+        self.best_route(LEARNER, self.units.kind[unit], self.region_of(unit), Some(town)).is_some()
     }
 
     fn army(&self) -> Vec<usize> {
@@ -580,10 +626,16 @@ impl World {
         if self.is_marching(&army) {
             wait("lesson-wait-march", Some(self.beside(foe)))
         } else if army.len() < LEAST_ARMY {
-            self.plan_training(|unit| unit.class == UnitClass::Inf, LEAST_ARMY as i32)
+            self.plan_army()
         } else {
             (Plan::March(place(foe)), None)
         }
+    }
+
+    /// Pasukannya terlalu sedikit: infanteri dulu.
+    fn plan_army(&self) -> Advice {
+        let (plan, note) = self.plan_training(|unit| unit.class == UnitClass::Inf, LEAST_ARMY as i32);
+        (plan, note.or(Some("lesson-note-army")))
     }
 
     fn far(a: (i32, i32), b: (i32, i32)) -> i32 {
@@ -607,7 +659,7 @@ impl World {
             wait("lesson-wait-siege", at)
         } else if army.iter().filter(|row| foot(row)).count() < LEAST_ARMY {
             // Dikirim satu per satu, mereka habis ditembaki Balai Kota.
-            self.plan_training(|unit| unit.class == UnitClass::Inf, LEAST_ARMY as i32)
+            self.plan_army()
         } else if fallen {
             (Plan::March((shape.x, shape.y)), None)
         } else {
@@ -632,11 +684,17 @@ impl World {
         self.plan_compute()
     }
 
-    /// Komputasinya kurang: satu Pusat Data lagi, atau Energi untuk yang mati.
+    /// Komputasinya kurang: Energi untuk Pusat Data yang mati, satu Pusat Data lagi, atau satu kota lagi kalau
+    /// batasnya sudah tercapai (`ZAI-1`).
     fn plan_compute(&self) -> Advice {
-        let dark = self.ready_sites(BuildingKind::DataCenter).any(|row| self.buildings.dark[row]);
-        if dark || self.has_enough(LEARNER, BuildingKind::DataCenter) {
+        if self.ready_sites(BuildingKind::DataCenter).any(|row| self.buildings.dark[row]) {
             return wait("lesson-wait-energy", None);
+        }
+        let begun = self
+            .own_sites()
+            .any(|row| self.buildings.kind[row] == BuildingKind::DataCenter && !self.buildings.done[row]);
+        if !begun && self.has_enough(LEARNER, BuildingKind::DataCenter) {
+            return self.plan_building(BuildingKind::TownCenter, Some("lesson-note-city"));
         }
         self.plan_building(BuildingKind::DataCenter, Some("lesson-note-compute"))
     }
@@ -651,10 +709,24 @@ impl World {
             return wait("lesson-wait-ready", None);
         }
         let home = self.city_center(LEARNER).unwrap_or_default();
-        let foes = self.units.rows_out().filter(|row| self.units.owner[*row] == FOE);
-        let places = foes.map(|row| (self.units.x[row], self.units.y[row]));
-        let open = places.filter(|at| self.may_strike(LEARNER, *at).is_some());
-        open.min_by_key(|at| (Self::far(*at, home), *at)).map_or(STUCK, |at| (Plan::Strike(at), None))
+        let place = |row: usize| (self.units.x[row], self.units.y[row]);
+        let nearest = self
+            .wired_foes()
+            .map(place)
+            .min_by_key(|at| (self.may_strike(LEARNER, *at).is_none(), Self::far(*at, home), *at));
+        // Yang baru sebentar lagi datang.
+        let Some(at) = nearest else { return wait("lesson-wait-ready", None) };
+        if self.may_strike(LEARNER, at).is_some() {
+            return (Plan::Strike(at), None);
+        }
+        // Sasarannya tidak terlihat: kirim yang paling dekat, sebisanya bukan pekerja yang sedang bekerja.
+        let eyes = self.learners(|_| true).filter(|row| self.units.is_out(*row));
+        let eyes = eyes.min_by_key(|row| (self.units.task[*row] == Task::Work, Self::far(place(*row), at), *row));
+        match eyes {
+            Some(row) if self.units.task[row] == Task::Move => wait("lesson-wait-walk", Some(self.beside(row))),
+            Some(row) => (Plan::Watch(row, at), Some("lesson-note-watch")),
+            None => self.plan_training(|unit| unit.class == UnitClass::Civ, 1),
+        }
     }
 
     fn plan_project(&self) -> Advice {
@@ -743,6 +815,13 @@ impl World {
                     panel.pick = Some(self.beside(*row));
                 }
             }
+            Plan::Watch(row, at) => {
+                if units.contains(row) {
+                    panel.place = Some([at.0, at.1, TILE]);
+                } else {
+                    panel.pick = Some(self.beside(*row));
+                }
+            }
             Plan::March(at) => {
                 if self.has_army(&units) {
                     panel.press = Some("action-attack-move".into());
@@ -803,4 +882,20 @@ const fn on_ring(middle: (i32, i32), ring: i32, step: i32) -> (i32, i32) {
         _ => (-ring, ring - along),
     };
     (middle.0 + dx, middle.1 + dy)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kala_data::Scenario;
+
+    /// Pelajaran tidak dinilai dengan skor (`PETA-9`), jadi hitung mundurnya tidak boleh muncul.
+    #[test]
+    fn s8_2_a_lesson_has_no_score_countdown() {
+        let data = GameData::shipped();
+        let mut world = World::new(&data, &Scenario::Lesson { index: 0 });
+        world.tick = world.deadline() - 60 * TICKS_PER_SECOND;
+        assert_eq!(world.panel(LEARNER, &[]).time_left, None);
+        assert!(world.contest, "tanpa ini test-nya tidak membuktikan apa-apa");
+    }
 }

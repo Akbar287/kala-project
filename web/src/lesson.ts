@@ -24,11 +24,17 @@ export class LessonCard {
   constructor(lookAt: () => void) {
     this.show = button('small', lookAt);
     this.progress.append(make('i'), make('span'));
-    // Pembaca layar mendengar langkah dan tindakan yang baru, tanpa mengulang seluruh kartu.
-    this.title.setAttribute('role', 'status');
-    this.task.setAttribute('role', 'status');
-    this.root.append(this.heading, this.title, this.why, this.progress, this.note, this.task, this.hint, this.show);
+    // Pembaca layar mendengar tindakan yang baru dan alasannya, tanpa mengulang seluruh kartu.
+    const advice = make('div', 'advice', this.note, this.task);
+    advice.setAttribute('role', 'status');
+    advice.setAttribute('aria-atomic', 'true');
+    this.root.append(this.heading, this.title, this.why, this.progress, advice, this.hint, this.show);
     this.root.hidden = true;
+  }
+
+  /** Pertandingan atau pelajaran baru: hitungan diamnya mulai lagi dari awal. */
+  reset(): void {
+    [this.pointed, this.since] = ['', 0];
   }
 
   /** `item` nama tombol yang perlu ditekan. */
@@ -52,7 +58,8 @@ export class LessonCard {
     write(this.task, task);
     this.note.hidden = lesson.note === null || move.act === 'wait';
     write(this.note, lesson.note ? text(lesson.note) : '');
-    this.hint.hidden = move.act === 'wait' || tick - this.since < IDLE_TICKS;
+    // Petunjuknya menjelaskan jalan yang biasa, jadi tidak cocok selama ada jalan memutar.
+    this.hint.hidden = lesson.note !== null || move.act === 'wait' || tick - this.since < IDLE_TICKS;
     write(this.hint, attribute(lesson.key, touch ? 'touch' : 'hint'));
     this.show.hidden = !('at' in move) || move.at === null;
     write(this.show, text('lesson-show'));

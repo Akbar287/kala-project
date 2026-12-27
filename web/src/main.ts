@@ -111,6 +111,7 @@ class App {
     this.hud = new Hud(icons, teamsOf(assets.art), ages, {
       press: (command) => now((match) => match.press(command)),
       begin: (mode, key, build, radius) => now((match) => match.begin(mode, key, build, radius)),
+      cancel: () => now((match) => match.cancel()),
       lookAt: (x, y) => now((match) => match.lookAt(x, y)),
       orderAt: (x, y) => now((match) => match.orderAt(x, y)),
       selectIdle: () => now((match) => match.selectIdle()),

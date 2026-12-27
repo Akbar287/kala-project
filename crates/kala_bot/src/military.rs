@@ -57,9 +57,10 @@ pub struct War {
 
 impl War {
     /// Menit dan zaman paling awal menyerang sudah lewat, dan pasukan sudah pulih dari kegagalan terakhir.
-    pub fn is_time(&self, level: &BotLevel, age: u8, now: u32) -> bool {
-        age >= level.first_attack_age
-            && now >= self.not_before.max(level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND)
+    /// Lawan yang hampir menang (`urgent`) tidak ditunggu, tetapi zaman paling awalnya tetap berlaku (§9).
+    pub fn is_time(&self, level: &BotLevel, age: u8, now: u32, urgent: bool) -> bool {
+        let early = level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        age >= level.first_attack_age && (urgent || now >= self.not_before.max(early))
     }
 
     /// Lama menunggu sejak perintah terakhir, dalam tick.
@@ -580,6 +581,18 @@ mod tests {
             bot.attack(&world.view(0)).is_some()
         };
         assert_eq!([2, 3].map(marches), [false, true]);
+    }
+
+    /// Santai tidak menyerang sebelum zaman 3 (§9), lewat darat maupun laut, juga kalau lawannya hampir menang.
+    #[test]
+    fn s9_an_urgent_target_does_not_lift_the_first_attack_age() {
+        let data = GameData::shipped();
+        let (level, war) = (data.bot("relaxed"), War::default());
+        let early = level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        assert!(early > 0);
+        assert_eq!([2, 3].map(|age| war.is_time(level, age, early, true)), [false, true]);
+        assert_eq!([2, 3].map(|age| war.is_time(level, age, early, false)), [false, true]);
+        assert_eq!([true, false].map(|urgent| war.is_time(level, 3, early - 1, urgent)), [true, false]);
     }
 
     #[test]

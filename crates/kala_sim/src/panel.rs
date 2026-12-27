@@ -351,7 +351,8 @@ impl World {
     /// Sisa detik sampai skor menentukan pemenang.
     fn seconds_left(&self) -> Option<i32> {
         let left = self.deadline().saturating_sub(self.tick) / TICKS_PER_SECOND;
-        self.contest.then_some(left.cast_signed())
+        // Pelajaran tidak dinilai dengan skor.
+        (self.contest && self.lesson.is_none()).then_some(left.cast_signed())
     }
 
     fn job_percent(&self, row: usize, job: &Job) -> i32 {

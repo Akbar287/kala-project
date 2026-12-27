@@ -351,7 +351,12 @@ impl World {
             Scenario::Match { seed, size, kind, players, ages, nations, crisis, income } => {
                 let mut world = Self::start_match(data, seed, size, kind, players, ages, &nations);
                 world.crisis.on = crisis;
-                world.players.iter_mut().zip(income).for_each(|(player, extra)| player.extra = extra);
+                world
+                    .players
+                    .iter_mut()
+                    .take(players.into())
+                    .zip(income)
+                    .for_each(|(player, extra)| player.extra = extra);
                 world
             }
             Scenario::Lesson { index } => Self::start_lesson(data, index),

@@ -72,6 +72,8 @@ const REASONS: Record<string, readonly [string, string]> = {
 };
 const MAX_RIVALS = 7;
 const TEXT_SIZES = [80, 100, 125, 150] as const;
+/** Lebar dan tinggi terkecil untuk tata letak penuh, dalam piksel di ukuran teks 100%. */
+const [NARROW, SHORT] = [1080, 620];
 const TEXT_KEY = 'kala.text-size';
 const CHOICE_KEY = 'kala.choice';
 const NATIONS_KEY = 'kala.nations';
@@ -266,6 +268,16 @@ export class Menu {
 
   private applyTextSize(): void {
     document.documentElement.style.setProperty('--text-size', String(this.textSize / 100));
+    this.fitLayout();
+  }
+
+  /** Teks yang besar menyempitkan layar sama seperti jendela yang kecil, jadi keduanya dihitung bersama (`UI-4`). */
+  private fitLayout(): void {
+    const { classList } = document.documentElement;
+    const [width, height] = [(innerWidth * 100) / this.textSize, (innerHeight * 100) / this.textSize];
+    const short = height <= SHORT;
+    classList.toggle('short', short);
+    classList.toggle('compact', short || width <= NARROW);
   }
 
   private languageButton(): HTMLButtonElement {
