@@ -70,6 +70,7 @@ state! {
         glimpses: Vec<crate::heroes::Zone>,
         truces: Vec<crate::heroes::Zone>,
         crisis: crate::crisis::Crisis,
+        races: crate::race::Races,
     }
     rebuilt {
         tables,

@@ -100,6 +100,9 @@ pub mod mark {
     /// persepuluh detik, paling banyak 255, `part` sisa waktunya terhadap seluruh peringatannya, dan
     /// `radius` jari-jarinya dalam petak.
     pub const WARHEAD: u8 = 2;
+    /// Proyek Superinteligensi Selaras berjalan di sini (`ZAI-8`). Semua pemain melihatnya. `part` bagian yang
+    /// sudah selesai, `kind` 1 kalau hitungannya berhenti, dan `radius` jari-jari bangunannya dalam petak.
+    pub const PROJECT: u8 = 3;
 }
 
 /// Keadaan unit yang terlihat, satu bit masing-masing.

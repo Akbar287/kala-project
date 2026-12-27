@@ -133,6 +133,7 @@ impl World {
             let best = (0..neutral).max_by_key(|player| (by[usize::from(*player)], std::cmp::Reverse(*player)));
             if let Some(best) = best.filter(|best| by[usize::from(*best)] >= rules.joins_at * SWAY_UNIT) {
                 self.annex(row, best);
+                self.buildings.joined[row] = best;
                 let shape = self.buildings.shape_of(row);
                 self.events.push(Event::Joined { player: best, at: (shape.x, shape.y) });
                 self.refresh_gains(best.into());

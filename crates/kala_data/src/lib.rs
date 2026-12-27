@@ -34,7 +34,7 @@ pub use data::{
 pub use json::{JsonError, to_json};
 pub use library::{LibraryItem, NationPage};
 pub use messages::{
-    Alert, Amount, Button, Console, Countdown, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem,
+    Alert, Amount, Button, Console, Countdown, Forecast, FromWorker, Group, Panel, PlayerLine, PointMode, QueueItem,
     ReplayResult, ResourceLine, SaveTo, Selection, Setup, SiteRefusal, ToWorker,
 };
 pub use replay::{Checkpoint, Replay, Scenario};

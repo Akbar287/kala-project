@@ -50,6 +50,9 @@ export interface EndFacts {
 /** Penjelasan bagi yang menang dan yang kalah, menurut cara pertandingannya berakhir (§8.3). */
 const REASONS: Record<string, readonly [string, string]> = {
   'ending-score': ['end-won-score', 'end-lost-score'],
+  'ending-land': ['end-won-land', 'end-lost-land'],
+  'ending-glory': ['end-won-glory', 'end-lost-glory'],
+  'ending-project': ['end-won-project', 'end-lost-project'],
 };
 const MAX_RIVALS = 7;
 const TEXT_SIZES = [80, 100, 125, 150] as const;

@@ -36,6 +36,8 @@
     gather_radius: 5, // [awal]
     naval: (fish_search: 16, launch_radius: 10, launch_gap: 2, shore_reach: 6, landing_reach: 3), // [awal]
     forest_reveal: 5, // §4.4
+    land: (percent: 65, minutes: 5), // PETA-6
+    glory: (minutes: 5, landmark: 20, seized: 15, joined: 5, good: 3), // PETA-7
     // PETA-9 menyebut menitnya, isi skornya [awal].
     score: (minutes: 75, per_city: 500, per_age: 300, value_per_point: 10),
     focus: (age: 3, percent: 15, change_seconds: 60), // EKO-7

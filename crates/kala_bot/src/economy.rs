@@ -92,6 +92,12 @@ impl Bot {
             saved.mineral = saved.mineral.max(price.mineral);
             saved.energy = saved.energy.max(price.energy);
         }
+        if self.plans_project(view) {
+            let price = view.data().ai.project.cost;
+            saved.wealth = saved.wealth.max(price.wealth);
+            saved.knowledge = saved.knowledge.max(price.knowledge);
+            saved.energy = saved.energy.max(price.energy);
+        }
         // Saat diserang semuanya dipakai untuk bertahan, kecuali harga satu Kamp Kayu. Tanpa Kayu sama
         // sekali, bot tidak bisa membangun apa pun lagi.
         if self.threat.is_some() {

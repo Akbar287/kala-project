@@ -150,7 +150,7 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let programs = data.ai.programs.iter().map(|program| (format!("program-{}", program.id), true));
     let levels = data.ai.autonomy.iter().map(|level| (format!("autonomy-{}", level.id), true));
     // Tombol panel Zaman AI yang bukan nama barang.
-    let orders = ["action-strike", "action-launch"].map(|key| (key.to_owned(), true));
+    let orders = ["action-strike", "action-launch", "action-project"].map(|key| (key.to_owned(), true));
     let endings = Ending::ALL.map(|ending| (ending.id().to_owned(), false));
     let programs = programs
         .chain(orders)

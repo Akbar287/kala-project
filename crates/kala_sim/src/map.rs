@@ -212,6 +212,11 @@ impl Map {
         &self.lanes[travel as usize]
     }
 
+    /// Medan di petak ini bisa dipijak pasukan darat (`PETA-6`).
+    pub(crate) fn is_ground(&self, cell: u32) -> bool {
+        self.natural(Travel::Land, cell) != 0
+    }
+
     /// Lambatnya medan di petak ini, tanpa pengaruh jalan.
     pub(crate) fn footing(&self, travel: Travel, cell: u32) -> u32 {
         if travel == Travel::Land && self.road[cell as usize] != 0 {

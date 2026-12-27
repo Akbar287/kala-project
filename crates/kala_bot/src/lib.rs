@@ -13,6 +13,7 @@ mod military;
 mod natives;
 mod naval;
 mod nomad;
+mod race;
 mod save;
 mod site;
 
@@ -24,6 +25,7 @@ use kala_sim::{Duty, OwnUnit, Pcg32, Survey, View};
 use military::{Threat, War};
 use naval::Sea;
 use nomad::Nomad;
+use race::Prey;
 use site::Search;
 
 pub use save::{Saved, write};
@@ -78,6 +80,9 @@ pub struct Bot {
     robots: i32,
     /// Senjata strategis yang ditujukan kepadanya (`TMP-8`).
     feud: Feud,
+    /// Lawan yang harus dihentikan (§8.3). Dibaca ulang setiap kali bot berpikir.
+    #[serde(skip)]
+    prey: Option<Prey>,
 }
 
 impl Bot {
@@ -110,6 +115,7 @@ impl Bot {
             seen: [0; UnitClass::COUNT],
             robots: 0,
             feud: Feud::default(),
+            prey: None,
         }
     }
 
@@ -136,6 +142,7 @@ impl Bot {
         view.survey(&mut self.survey);
         self.remember();
         self.watch_warheads(view);
+        self.watch_races(view);
         let idle = |unit: &&OwnUnit| unit.class == UnitClass::Civ && unit.duty == Duty::Idle;
         self.idle = self.survey.units.iter().filter(idle).count() as u32;
         let Some(command) = self.decide(view) else {
@@ -163,6 +170,7 @@ impl Bot {
             .or_else(|| self.train_worker(view))
             .or_else(|| self.build(view))
             .or_else(|| self.advance(view))
+            .or_else(|| self.begin_project(view))
             .or_else(|| self.govern(view))
             .or_else(|| self.tune_programs(view))
             .or_else(|| self.choose_autonomy(view))

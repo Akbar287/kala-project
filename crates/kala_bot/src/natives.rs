@@ -99,7 +99,10 @@ impl Bot {
         let targets = targets
             .filter(|site| within(site.center, spy.at, ERRAND) && view.can_walk_to(spy.at, site.kind, site.corner));
         let target = targets
-            .min_by_key(|site| (remote && site.kind != BuildingKind::DataCenter, gap(site.center, spy.at), site.id))?
+            .min_by_key(|site| {
+                let minor = remote && site.kind != BuildingKind::DataCenter;
+                (self.urgency(site), minor, gap(site.center, spy.at), site.id)
+            })?
             .id;
         Some(Command::Sabotage { units: vec![spy.id], target, queued: false })
     }

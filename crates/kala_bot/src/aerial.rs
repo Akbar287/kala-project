@@ -132,6 +132,6 @@ impl Bot {
             !matches!(site.kind, BuildingKind::TownCenter | BuildingKind::Wall)
                 && !towers().any(|tower| within(tower.center, site.center, FLAK))
         };
-        sites.iter().filter(open).min_by_key(|site| (gap(site.center, from), site.id))
+        sites.iter().filter(open).min_by_key(|site| (self.urgency(site), gap(site.center, from), site.id))
     }
 }

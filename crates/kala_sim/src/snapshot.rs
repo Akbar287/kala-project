@@ -85,7 +85,20 @@ impl World {
                 part: part(left.cast_signed(), seconds * TICKS_PER_SECOND.cast_signed()),
             }
         });
-        traces.chain(warheads).collect()
+        let projects = self.projects().iter().filter_map(|project| {
+            let shape = self.buildings.shape_of(self.buildings.row(project.site)?);
+            Some(MarkView {
+                x: shape.x,
+                y: shape.y,
+                what: mark::PROJECT,
+                kind: project.paused.into(),
+                owner: project.by,
+                radius: (shape.half / TILE + 1) as u8,
+                face: [0, 0],
+                part: part(project.work, self.project_seconds()),
+            })
+        });
+        traces.chain(warheads).chain(projects).collect()
     }
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.

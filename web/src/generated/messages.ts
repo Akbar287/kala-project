@@ -134,7 +134,11 @@ later: number | null,
 /**
  * Jari-jari yang terkena di sekitar titik yang dipilih, petak.
  */
-radius: number | null, };
+radius: number | null, 
+/**
+ * Perkiraan hasil proyek kalau dimulai sekarang (`ZAI-8`).
+ */
+forecast: Forecast | null, };
 
 export type QueueItem = { key: string, percent: number, 
 /**
@@ -211,7 +215,11 @@ exposed: number | null, queue: Array<QueueItem>,
  */
 heirlooms: Array<string>, };
 
-export type PlayerLine = { age: number, score: number, defeated: boolean, 
+export type PlayerLine = { age: number, score: number, 
+/**
+ * Persen daratan yang dikuasai dan poin Kejayaan (`PETA-6`, `PETA-7`).
+ */
+land: number, glory: number, defeated: boolean, 
 /**
  * Kunci teks perjanjian yang berlaku dengan pemain ini, misalnya `pact-peace`. Kosong untuk diri
  * sendiri (`EKO-13`).
@@ -248,6 +256,16 @@ paused: boolean,
  */
 at: [number, number] | null, };
 
+export type Forecast = { 
+/**
+ * Kepercayaan publik di akhir proyek.
+ */
+trust: number, 
+/**
+ * Detik sampai proyeknya gagal, kalau akan gagal.
+ */
+fails_after: number | null, };
+
 export type Console = { 
 /**
  * Komputasi yang terpakai dan yang tersedia (`ZAI-1`).
@@ -280,7 +298,11 @@ incident_at: number, next_incident: string | null,
 /**
  * Pilihan otonomi. Kosong sebelum terbuka.
  */
-controls: Array<Button>, };
+controls: Array<Button>, 
+/**
+ * Perkiraan hasil proyek Superinteligensi Selaras, sebelum dan selama berjalan (`ZAI-8`).
+ */
+forecast: Forecast | null, };
 
 export type Panel = { tick: number, player: number, resources: Array<ResourceLine>, population: number, population_cap: number, workers: number, idle_workers: Array<number>, 
 /**
@@ -308,6 +330,10 @@ won: boolean,
  * Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
  */
 time_left: number | null, 
+/**
+ * Persen daratan dan poin Kejayaan yang dibutuhkan untuk menang (`PETA-6`, `PETA-7`).
+ */
+goals: [number, number], 
 /**
  * Hitung mundur yang diketahui semua pemain, misalnya senjata yang akan jatuh.
  */

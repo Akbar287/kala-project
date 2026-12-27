@@ -105,11 +105,14 @@ pub struct MapSize {
     pub goods: u8,
     pub ruins: u8,
     pub camps: u8,
+    /// Kejayaan yang dibutuhkan untuk menang (`PETA-7`).
+    pub glory: i32,
 }
 
 impl MapSize {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         in_range(&self.id, "size", self.size.into(), 64, 256)?;
+        in_range(&self.id, "glory", self.glory, 1, 1_000)?;
         for (field, count) in
             [("towns", self.towns), ("goods", self.goods), ("ruins", self.ruins), ("camps", self.camps)]
         {

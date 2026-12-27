@@ -553,7 +553,7 @@ impl Scene {
         self.build_borders(&visible, ground, frame);
         self.build_buildings(now, &visible, frame);
         self.build_units(now, elapsed, &visible, flat, frame);
-        self.build_marks(&visible, frame);
+        self.build_marks(now, &visible, frame);
         self.build_effects(elapsed, &visible, flat, frame);
         self.build_ghost(frame);
         self.build_aim(frame);
@@ -917,7 +917,7 @@ impl Scene {
     }
 
     /// Tanda di peta: jejak musuh yang baru saja hilang, dengan titik-titik ke arah jalannya (`ZAI-2`).
-    fn build_marks(&self, visible: &Bounds, frame: &mut Frame) {
+    fn build_marks(&self, now: f64, visible: &Bounds, frame: &mut Frame) {
         for mark in &self.snapshot.marks {
             let at = [mark.x, mark.y].map(|value| value as f32 / TILE as f32);
             if !visible.contains(at[0], at[1]) {
@@ -933,6 +933,25 @@ impl Scene {
                 shape_at(&mut frame.shapes, ground, shape::RING, [radius; 2], [0.16, 0.0], with_alpha(ALARM, blink));
                 let left = (radius * fresh).max(0.2);
                 shape_at(&mut frame.shapes, ground, shape::RING, [left; 2], [0.1, 0.0], with_alpha([1.0; 3], 0.9));
+            }
+            if mark.what == mark::PROJECT {
+                // Cincin yang terisi sampai selesai, dan butir cahaya yang naik berputar di sekelilingnya.
+                let (running, radius) = (mark.kind == 0, f32::from(mark.radius) + 0.6);
+                let glow = if running { HOPE } else { [0.6; 3] };
+                let (ground, high) = ([at[0], 0.05, at[1]], [at[0], 0.04, at[1]]);
+                shape_at(&mut frame.shapes, high, shape::DOT, [radius * 1.25; 2], [0.0; 2], with_alpha(glow, 0.22));
+                let ring = with_alpha(ring_colour(team.colour), 0.95);
+                shape_at(&mut frame.shapes, ground, shape::RING, [radius + 0.3; 2], [0.1, 0.0], ring);
+                shape_at(&mut frame.shapes, ground, shape::PROGRESS, [radius; 2], [0.26, fresh], with_alpha(glow, 1.0));
+                let time = (now / 1000.0 / LIGHT_SECONDS).fract() as f32;
+                for step in 0..if running { LIGHTS } else { 0 } {
+                    let climb = (time + step as f32 / LIGHTS as f32).fract();
+                    let turn = (climb * 1.5 + (step % 2) as f32 * 0.5) * std::f32::consts::TAU;
+                    let away = radius * (1.0 - 0.55 * climb);
+                    let point = [at[0] + turn.cos() * away, 0.3 + climb * 5.0, at[1] + turn.sin() * away];
+                    let colour = with_alpha(glow, (1.0 - climb) * 0.95);
+                    shape_at(&mut frame.bars, point, shape::SPARK, [0.3 - 0.12 * climb; 2], [0.0; 2], colour);
+                }
             }
             if mark.what == mark::TRACE
                 && let Some(look) = self.looks.unit(mark.kind)
@@ -1005,6 +1024,10 @@ const fn blast_size(missile: Missile) -> f32 {
 
 /// Kedip pada yang lumpuh.
 const SPARK: [f32; 3] = [0.35, 0.9, 1.0];
+/// Cahaya proyek Superinteligensi Selaras: warnanya, banyak butirnya, dan lama satu butir naik, detik.
+const HOPE: [f32; 3] = [0.6, 1.0, 0.86];
+const LIGHTS: usize = 14;
+const LIGHT_SECONDS: f64 = 4.0;
 /// Hempasan ledakan, dan lingkaran peringatan sebelum senjatanya jatuh.
 const FIRE: [f32; 3] = [1.0, 0.55, 0.18];
 const ALARM: [f32; 3] = [1.0, 0.16, 0.1];

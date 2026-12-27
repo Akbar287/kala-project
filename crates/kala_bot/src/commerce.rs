@@ -18,7 +18,8 @@ impl Bot {
         let plan = &self.level.trade;
         let have = |fits: fn(&kala_sim::OwnUnit) -> bool| self.survey.units.iter().filter(|unit| fits(unit)).count();
         let carriers = have(|unit| unit.trades) < Self::by_age(&plan.carriers, view).cast_unsigned() as usize;
-        let merchants = have(|unit| unit.collects) < Self::by_age(&plan.merchants, view).cast_unsigned() as usize;
+        let wanted = Self::by_age(&plan.merchants, view) + self.glory_hunters(view);
+        let merchants = have(|unit| unit.collects) < wanted.cast_unsigned() as usize;
         let merchants = merchants && view.home().is_some_and(|home| view.free_goods(home) > 0);
         if !carriers && !merchants {
             return None;
@@ -69,6 +70,11 @@ impl Bot {
         if foes().next().is_none() && !rivals.iter().any(|(other, _)| view.is_ending(*other)) {
             let weakest = friends().filter(|(_, pact)| *pact < Pact::Alliance);
             let (with, _) = weakest.min_by_key(|(other, _)| (view.score(*other), *other))?;
+            return Some(Command::Pact { with: *with, pact: Pact::War });
+        }
+        // Damai tidak berlaku lagi bagi yang hampir menang sendirian (§8.3).
+        let ahead = self.prey.map(|prey| prey.player);
+        if let Some((with, _)) = friends().find(|(friend, _)| Some(*friend) == ahead) {
             return Some(Command::Pact { with: *with, pact: Pact::War });
         }
         let mine = view.score(view.player());

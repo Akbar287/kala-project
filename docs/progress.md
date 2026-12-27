@@ -19,6 +19,7 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | 3 | Otonomi, kepercayaan publik, Lembaga Keselamatan, Audit AI, dan tiga Insiden (`ZAI-5`, `6`, `7`) | Selesai |
 | 4 | Serangan Siber, Pertahanan Siber, dan Tim Siber (`ZAI-2`, `ZAI-4`) | Selesai |
 | 5 | Senjata strategis, Jam Krisis, AI Liar, dan akhir tanpa pemenang (`TMP-8`, `ZAI-9`) | Selesai |
+| 6 | Wilayah, Kejayaan, dan Superinteligensi Selaras (`PETA-6`, `7`, `8`, `ZAI-8`) | Selesai |
 
 ### Aturan Zaman AI yang tidak ada di spesifikasi `[awal]`
 
@@ -48,6 +49,30 @@ Dikerjakan di cabang `m4/zaman-ai` sampai selesai, lalu dinilai pemilik.
 | Jam Krisis dimatikan | Senjata strategis ikut mati. Pilihannya di menu, awalnya menyala |
 | AI Liar | Mulai angka 6, sekali per 60 detik: 6 robot, bertambah 3 tiap angka berikutnya, paling banyak 40 di peta. Datang dari tepi peta lewat darat, atau sebagai kawanan drone kalau kotanya tidak bisa didatangi lewat darat. Sasarannya pemain zaman 10 yang kepercayaannya paling rendah. Kota yang jatuh hancur |
 | Balasan bot | Satu senjata untuk tiap senjata yang jatuh di dekat bangunannya, dan tidak pernah kalau itu akan memenuhi Jam Krisis. Diatur `retaliates` di `bots.ron`. Pasukannya menjauh dari lingkaran merah, pekerjanya tidak |
+| Daratan untuk Wilayah | Semua petak yang bisa dipijak, termasuk milik kota netral. Air, gunung, dan deposit tidak dihitung |
+| Hitung mundur Wilayah dan Kejayaan | Diumumkan ke semua pemain. Kalau syaratnya hilang, hitungannya mulai lagi dari awal |
+| Kota netral untuk Kejayaan | Hanya yang bergabung lewat pengaruh, dan hanya selama masih dikuasai pemain itu. Yang direbut paksa tidak dihitung |
+| Landmark lawan untuk Kejayaan | Situs suci dihitung bagi pemilik kota tempatnya berdiri |
+| Proyek Selaras | Ditempatkan di satu Pusat Data. Tempatnya terlihat oleh semua pemain selama 15 detik, dan hitung mundurnya terus tampil. Pusat data itu hancur atau direbut berarti gagal tanpa Insiden. Kepercayaan di bawah 50 berarti gagal dengan Insiden |
+| Komputasi proyek | Didahulukan setelah Lembaga Keselamatan. Program dan kawanan drone yang tidak kebagian mati. Kalau tetap kurang, hitungannya berhenti sementara kepercayaan terus turun |
+| Dua pemain menang di detik yang sama | Pemain dengan nomor lebih kecil yang menang |
+| Bot dan cara menang | Memulai proyek kalau kepercayaan akhirnya diperkirakan paling sedikit 54. Menambah 4 Pedagang kalau barang langka yang tersisa cukup untuk Kejayaan. Lawan yang menghitung mundur diserang lebih dulu, dengan 60% pasukan biasa dan tanpa menunggu menit serangan pertama |
+
+### Cara menang di laga bot setelah tahap 6
+
+Bot Mudah, 27 Desember 2026. Laga dua pemain memakai Indonesia melawan Mongolia. Angka ini diukur sebelum rupa tahap 7, yang tidak mengubah simulasi.
+
+| Laga | Banyak | Penaklukan | Wilayah | Kejayaan | Proyek | Lama tengah |
+|---|---|---|---|---|---|---|
+| Benua, 2 pemain, zaman 8–10 | 20 | 20 | 0 | 0 | 0 | 22,5 menit |
+| Stepa, 2 pemain, zaman 8–10 | 20 | 19 | 0 | 0 | 1 | 24,1 menit |
+| Kepulauan, 2 pemain, zaman 8–10 | 20 | 17 | 1 | 0 | 2 | 24,8 menit |
+| Benua sedang, 4 pemain, zaman 8–10 | 20 | 12 | 0 | 1 | 7 | 34,5 menit |
+| Benua sedang, 4 pemain, zaman 1–10 | 10 | 9 | 0 | 0 | 1 | 54,3 menit |
+| Benua besar, 8 pemain, zaman 8–10 | 10 | 0 | 0 | 1 | 9 | 43,4 menit |
+| Benua besar, 8 pemain, zaman 1–10 | 5 | 0 | 0 | 1 | 4 | 65,1 menit |
+
+Kemenangan lewat Skor terjadi 1 kali di 3 laga 8 pemain zaman 1–10 sebelum bot mengenal proyek. Di laga 8 pemain proyek paling sering menang, karena satu pemain hampir mustahil menaklukkan tujuh lawan. Di zaman 8–10, 14 dari 24 proyeknya digagalkan.
 
 ### Perbaikan sejarah di tahap 1
 

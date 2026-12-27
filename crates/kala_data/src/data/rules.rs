@@ -250,6 +250,28 @@ pub struct MarketRules {
     pub max_price: i32,
 }
 
+/// Kemenangan Wilayah (`PETA-6`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LandRules {
+    /// Bagian daratan yang harus dikuasai, dan berapa menit tanpa terputus.
+    pub percent: i32,
+    pub minutes: i32,
+}
+
+/// Poin Kejayaan (`PETA-7`). Yang dibutuhkan ada di ukuran petanya.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GloryRules {
+    pub minutes: i32,
+    /// Landmark sendiri, dan landmark lawan yang kotanya dikuasai.
+    pub landmark: i32,
+    pub seized: i32,
+    /// Tiap kota netral yang bergabung, dan tiap jenis barang langka.
+    pub joined: i32,
+    pub good: i32,
+}
+
 /// Skor saat waktu habis (`PETA-9`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScoreRules {
@@ -363,6 +385,8 @@ pub struct Rules {
     /// Unit di hutan hanya terlihat dari jarak ini, petak (§4.4).
     pub forest_reveal: i32,
     pub score: ScoreRules,
+    pub land: LandRules,
+    pub glory: GloryRules,
     pub focus: FocusRules,
     pub policy: PolicyRules,
     pub attrition: AttritionRules,
@@ -431,6 +455,13 @@ impl Rules {
             ("landmark.city_percent", self.landmark.city_percent, 0, 100),
             ("militia.hp_percent", self.militia.hp_percent, 1, 100),
             ("militia.seconds", self.militia.seconds, 1, 600),
+            ("land.percent", self.land.percent, 1, 100),
+            ("land.minutes", self.land.minutes, 1, 60),
+            ("glory.minutes", self.glory.minutes, 1, 60),
+            ("glory.landmark", self.glory.landmark, 0, 100),
+            ("glory.seized", self.glory.seized, 0, 100),
+            ("glory.joined", self.glory.joined, 0, 100),
+            ("glory.good", self.glory.good, 0, 100),
             ("score.minutes", self.score.minutes, 1, 600),
             ("score.per_city", self.score.per_city, 0, 10_000),
             ("score.per_age", self.score.per_age, 0, 10_000),

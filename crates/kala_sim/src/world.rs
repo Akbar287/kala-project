@@ -7,6 +7,7 @@ use crate::hash::Hasher;
 use crate::heroes::Zone;
 use crate::neutral::Sway;
 use crate::players::Player;
+use crate::race::Races;
 use crate::tables::Tables;
 use crate::territory::Territory;
 use crate::units::{Queues, Task, Units};
@@ -91,6 +92,20 @@ pub enum Event {
     /// Rombongan AI Liar datang dari sini (`ZAI-9`).
     Invaded {
         at: (i32, i32),
+    },
+    /// Hitung mundur Wilayah atau Kejayaan pemain ini mulai atau berhenti.
+    Race {
+        player: u8,
+        way: Ending,
+        on: bool,
+    },
+    /// Proyek Superinteligensi Selaras dimulai di sini (`ZAI-8`).
+    ProjectStarted {
+        player: u8,
+        at: (i32, i32),
+    },
+    ProjectFailed {
+        player: u8,
     },
     /// Kota pemain ini dihancurkan AI Liar.
     Razed {
@@ -231,10 +246,16 @@ pub enum Ending {
     Score,
     /// Jam Krisis penuh. Tidak ada yang menang (`ZAI-9`).
     Crisis,
+    /// Menguasai sebagian besar daratan (`PETA-6`).
+    Land,
+    /// Kejayaannya cukup (`PETA-7`).
+    Glory,
+    /// Proyek Superinteligensi Selaras selesai (`PETA-8`).
+    Project,
 }
 
 impl Ending {
-    pub const ALL: [Self; 3] = [Self::Conquest, Self::Score, Self::Crisis];
+    pub const ALL: [Self; 6] = [Self::Conquest, Self::Score, Self::Crisis, Self::Land, Self::Glory, Self::Project];
 
     /// Kunci teks.
     #[must_use]
@@ -243,6 +264,9 @@ impl Ending {
             Self::Conquest => "ending-conquest",
             Self::Score => "ending-score",
             Self::Crisis => "ending-crisis",
+            Self::Land => "ending-land",
+            Self::Glory => "ending-glory",
+            Self::Project => "ending-project",
         }
     }
 }
@@ -299,6 +323,8 @@ pub struct World {
     pub(crate) truces: Vec<Zone>,
     /// Jam Krisis dan senjata strategis yang sedang meluncur (`ZAI-9`, `TMP-8`).
     pub(crate) crisis: Crisis,
+    /// Yang sedang menuju kemenangan (§8.3).
+    pub(crate) races: Races,
     // Buffer kerja. Isinya tidak pernah terbawa ke tick berikutnya.
     pub(crate) grid: Grid,
     pub(crate) next: Vec<(i32, i32)>,
@@ -461,6 +487,7 @@ impl World {
             glimpses: Vec::new(),
             truces: Vec::new(),
             crisis: Crisis::default(),
+            races: Races::default(),
             rails: Vec::new(),
             grid: Grid::default(),
             next: Vec::new(),
@@ -575,6 +602,7 @@ impl World {
         if every_second {
             self.run_ai();
             self.run_crisis();
+            self.run_races();
         }
         self.check_victory();
         if self.tick.is_multiple_of(HASH_EVERY) {
@@ -816,6 +844,7 @@ impl World {
         self.hash_pacts(&mut hasher);
         self.hash_towns(&mut hasher);
         self.crisis.hash_into(&mut hasher);
+        self.races.hash_into(&mut hasher);
         let national = self.is_national();
         self.units.hash_into(&mut hasher, national);
         for queue in &self.unit_queues {

@@ -51,7 +51,8 @@ impl World {
             _ => 0,
         });
         let (_, institutes) = self.institutes(player, self.players[usize::from(player)].future.compute);
-        self.autonomy(player).trust + own + institutes
+        let drain = self.project_of(player).map_or(0, |_| self.tables.data.ai.project.drain);
+        self.autonomy(player).trust + own + institutes - drain
     }
 
     /// Kepercayaan bergerak, dan yang terlalu rendah memicu satu Insiden. Sekali per detik.

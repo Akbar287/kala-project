@@ -30,6 +30,8 @@
     cyber: (resist_max: 80),
     // TMP-8. Jeda, kerusakan, dan bagian tengahnya [awal].
     weapon: (age: 8, cost: (mineral: 1500, energy: 1500), tiles: 5, core: 2, warning: 15, wait: 180, units: (100, 30), buildings: (60, 20)),
+    // ZAI-8
+    project: (cost: (wealth: 4000, knowledge: 3000, energy: 2000), compute: 60, minutes: 6, trust: 60, drain: 2, fails_below: 50),
     // ZAI-9. Besar dan jarak rombongan AI Liar [awal].
     crisis: (
         limit: 10, incident: 1, weapon: 2,

@@ -54,23 +54,32 @@ impl Setup {
 struct Outcome {
     seed: u64,
     winner: Option<u8>,
-    by_score: bool,
+    ending: Option<Ending>,
     ticks: u32,
     ages: Vec<AgeTicks>,
     trace: String,
     /// Waktu terlama dan rata-rata semua bot berpikir, dalam milidetik per bot per tick.
     think: f64,
-    /// Berapa kali tiap peristiwa Zaman AI terjadi (§6).
+    /// Berapa kali tiap peristiwa Zaman AI dan perlombaan menang terjadi (§6, §8.3).
     future: BTreeMap<&'static str, u32>,
+    /// Persen daratan dan Kejayaan tertinggi yang pernah dicapai satu pemain, dan Kejayaan yang dibutuhkan.
+    peak: [i32; 2],
+    goal: i32,
 }
 
-/// Peristiwa Zaman AI yang dihitung di laporan.
+/// Peristiwa yang dihitung di laporan.
 fn milestone(event: &Event) -> Option<&'static str> {
     Some(match event {
         Event::Struck { .. } => "serangan siber",
         Event::Warded { .. } => "ditangkal",
         Event::Halted { .. } => "bangunan dihentikan",
         Event::Incident { .. } => "Insiden",
+        Event::Launched { .. } => "senjata strategis",
+        Event::Invaded { .. } => "rombongan AI Liar",
+        Event::Race { way: Ending::Land, on: true, .. } => "hitungan Wilayah dimulai",
+        Event::Race { way: Ending::Glory, on: true, .. } => "hitungan Kejayaan dimulai",
+        Event::ProjectStarted { .. } => "proyek dimulai",
+        Event::ProjectFailed { .. } => "proyek gagal",
         _ => return None,
     })
 }
@@ -191,12 +200,13 @@ fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
 
 fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
     let Setup { seed, size, kind, players, ages, nations } = *setup;
-    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: false };
+    let scenario = Scenario::Match { seed, size, kind, players, ages, nations, crisis: true };
     let mut world = World::new(data, &scenario);
     let count = world.player_count();
     let mut bots: Vec<Bot> = (0..count).map(|player| Bot::new(&data.bots, 0, seed, player)).collect();
     let mut ages = vec![[None; TEMPO.len()]; count.into()];
     let (mut think, mut trace, mut future) = (0.0, String::new(), BTreeMap::new());
+    let mut peak = [0; 2];
     while !world.is_over() && world.tick() < LIMIT_MINUTES * MINUTE {
         let start = Instant::now();
         let orders: Vec<_> =
@@ -221,6 +231,11 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
                 trace += &format!("{:>6} {event:?}\n", world.tick());
             }
         }
+        if world.tick().is_multiple_of(TICKS_PER_SECOND) {
+            for player in 0..count {
+                peak = [peak[0].max(world.land_share(player)), peak[1].max(world.glory(player))];
+            }
+        }
         if verbose && world.tick().is_multiple_of(MINUTE) {
             for player in 0..count {
                 let me = world.player(player);
@@ -235,6 +250,13 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
                     me.income(),
                     me.compute()
                 );
+                trace += &format!(
+                    "   wilayah {}%, kejayaan {} dari {}, kepercayaan {:?}\n",
+                    world.land_share(player),
+                    world.glory(player),
+                    world.glory_goal(),
+                    world.trust(player)
+                );
                 let mut kinds = BTreeMap::<&str, usize>::new();
                 for id in world.ids().into_iter().filter(|id| world.owner(*id) == Some(player)) {
                     let kind = world.kind_of(id).expect("unit yang ada punya jenis");
@@ -246,8 +268,8 @@ fn play(data: &GameData, setup: &Setup, verbose: bool) -> Outcome {
         }
     }
     let think = think / f64::from(world.tick().max(1)) / f64::from(count);
-    let by_score = world.ending() == Some(Ending::Score);
-    Outcome { seed, winner: world.winner(), by_score, ticks: world.tick(), ages, trace, think, future }
+    let (winner, ending, ticks, goal) = (world.winner(), world.ending(), world.tick(), world.glory_goal());
+    Outcome { seed, winner, ending, ticks, ages, trace, think, future, peak, goal }
 }
 
 fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
@@ -256,9 +278,20 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
         outcomes.iter().for_each(|outcome| print!("{}", outcome.trace));
     }
     let finished: Vec<&Outcome> = outcomes.iter().filter(|outcome| outcome.winner.is_some()).collect();
-    let by_score = finished.iter().filter(|outcome| outcome.by_score).count();
     println!("{} laga di {}, {} pemain, {:.0} detik", outcomes.len(), options.kind, options.players, seconds);
-    println!("  selesai dengan pemenang: {} dari {}, {by_score} lewat skor", finished.len(), outcomes.len());
+    println!("  selesai dengan pemenang: {} dari {}", finished.len(), outcomes.len());
+    for ending in Ending::ALL {
+        let times = outcomes.iter().filter(|outcome| outcome.ending == Some(ending)).count();
+        println!("  {}: {times} laga", ending.id());
+    }
+    for (way, name) in ["wilayah", "kejayaan"].into_iter().enumerate() {
+        let mut peaks: Vec<i32> = outcomes.iter().map(|outcome| outcome.peak[way]).collect();
+        peaks.sort_unstable();
+        let goal = outcomes.first().map_or(0, |outcome| outcome.goal);
+        let unit = if way == 0 { "%".into() } else { format!(" dari {goal}") };
+        let (middle, most) = (peaks[peaks.len() / 2], peaks[peaks.len() - 1]);
+        println!("  {name} tertinggi tiap laga: tengah {middle}{unit}, terbanyak {most}{unit}");
+    }
     for player in 0..options.players {
         let wins = finished.iter().filter(|outcome| outcome.winner == Some(player)).count();
         let nation = options.nations.get(usize::from(player)).map_or("umum", String::as_str);
@@ -294,11 +327,11 @@ fn report(outcomes: &[Outcome], options: &Options, seconds: f64) -> Result {
     }
     let think = outcomes.iter().map(|outcome| outcome.think).fold(0.0, f64::max);
     println!("  bot berpikir paling lama {think:.3} ms per tick (target BOT-3: 1 ms)");
-    let unfinished: Vec<u64> = outcomes.iter().filter(|o| o.winner.is_none()).map(|o| o.seed).collect();
+    let unfinished: Vec<u64> = outcomes.iter().filter(|o| o.ending.is_none()).map(|o| o.seed).collect();
     if unfinished.is_empty() {
         Ok(())
     } else {
-        Err(format!("laga tanpa pemenang setelah {LIMIT_MINUTES} menit, seed: {unfinished:?}").into())
+        Err(format!("laga yang belum selesai setelah {LIMIT_MINUTES} menit, seed: {unfinished:?}").into())
     }
 }
 

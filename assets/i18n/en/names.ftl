@@ -475,6 +475,8 @@ action-strike = Launch Cyber Strike
     .about = Choose a place in sight. Enemy autonomous units within 6 tiles are disabled for 8 seconds, and the next strike is ready after 90 seconds.
 action-launch = Launch a strategic weapon
     .about = Choose a place you have seen before. Every player is warned, and 15 seconds later everything within 5 tiles is hit: troops at the center are destroyed and buildings there lose 60% of their HP. The Crisis Clock rises by 2, and the next weapon is ready after 180 seconds.
+action-project = Start the Aligned Superintelligence project
+    .about = You win if the project is finished after 6 minutes. While it runs, public trust falls by 2 more per minute, and AI programs shut down if there is not enough compute. It fails if trust drops below 50 or this data center is lost. Every player is told where it is.
 program-swarm-command = Swarm Command
     .about = Drone swarms cost 20% less, and their limit rises by 4.
 
@@ -496,3 +498,6 @@ incident-exposed = Data leak
 ending-conquest = Conquest
 ending-score = Score
 ending-crisis = Crisis Clock full
+ending-land = Territory
+ending-glory = Glory
+ending-project = Aligned Superintelligence

@@ -14,6 +14,9 @@ const NO_CITY: u16 = u16::MAX;
 pub(crate) struct Territory {
     /// Baris Balai Kota pemilik tiap petak. Kosong sebelum ada kota.
     cities: Vec<u16>,
+    /// Petak yang bisa dipijak di wilayah tiap kota, menurut baris Balai Kotanya, dan di seluruh peta.
+    ground: Vec<u32>,
+    all: u32,
 }
 
 /// Keunggulan suplai satu pemain.
@@ -55,7 +58,23 @@ impl World {
                 }
             }
         }
-        self.territory.cities = cells;
+        let mut ground = std::mem::take(&mut self.territory.ground);
+        ground.clear();
+        ground.resize(self.buildings.len(), 0);
+        self.territory.all = 0;
+        for (_, city) in cells.iter().enumerate().filter(|(cell, _)| self.map.is_ground(*cell as u32)) {
+            self.territory.all += 1;
+            if let Some(count) = ground.get_mut(usize::from(*city)) {
+                *count += 1;
+            }
+        }
+        (self.territory.cities, self.territory.ground) = (cells, ground);
+    }
+
+    /// Petak yang bisa dipijak di wilayah pemain ini, dan di seluruh peta (`PETA-6`).
+    pub(crate) fn land_of(&self, player: u8) -> (u64, u64) {
+        let own = self.cities(player).filter_map(|city| self.territory.ground.get(city));
+        (own.map(|count| u64::from(*count)).sum(), self.territory.all.into())
     }
 
     /// Kota yang sudah berdiri. Kota yang jatuh tetap berwilayah sampai direbut.

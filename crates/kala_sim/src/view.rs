@@ -8,7 +8,7 @@ use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
-    BuildingKind, Cost, Deposit, EntityId, GameData, Pact, Policy, ProgramDef, Resource, Role, Source, Style,
+    BuildingKind, Cost, Deposit, EntityId, Forecast, GameData, Pact, Policy, ProgramDef, Resource, Role, Source, Style,
     TICKS_PER_SECOND, TILE, Travel, UnitClass, When,
 };
 
@@ -135,6 +135,15 @@ pub struct EnemyBuilding {
     pub corner: (i32, i32),
     /// Kota ber-HP 0 menunggu direbut.
     pub fallen: bool,
+}
+
+/// Pemain yang sedang menghitung mundur menuju kemenangan (§8.3).
+#[derive(Debug, Clone, Copy)]
+pub struct Racer {
+    pub player: u8,
+    pub seconds: i32,
+    /// Tempat proyeknya, kalau itu sebuah proyek.
+    pub site: Option<(i32, i32)>,
 }
 
 /// Catatan sekali pandang. Buffernya dipakai ulang.
@@ -431,6 +440,46 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn may_aim(&self, at: (i32, i32)) -> bool {
         self.world.may_aim(self.player, at)
+    }
+
+    /// Pemain lain yang sedang menghitung mundur menuju kemenangan. Semua pemain mengetahuinya (§8.3).
+    #[must_use]
+    pub fn racers(&self) -> Vec<Racer> {
+        let world = self.world;
+        let projects = world.projects().iter().map(|project| Racer {
+            player: project.by,
+            seconds: world.project_seconds() - project.work,
+            site: world.center_of(project.site),
+        });
+        let races = world.races().map(|(player, _, seconds)| Racer { player, seconds, site: None });
+        projects.chain(races).filter(|racer| racer.player != self.player).collect()
+    }
+
+    /// Pusat data untuk proyek Superinteligensi Selaras, dan perkiraan hasilnya, kalau proyeknya bisa
+    /// dimulai sekarang. Yang dipilih paling dekat dengan kota pertama. Harganya tidak diperiksa (`ZAI-8`).
+    #[must_use]
+    pub fn project_offer(&self) -> Option<(EntityId, Forecast)> {
+        let world = self.world;
+        let rows = world.buildings.rows().filter(|row| world.hosts_project(self.player, *row));
+        let home = self.home().filter(|_| world.project_refusal(self.player).is_none())?;
+        let far = |row: usize| {
+            let shape = world.buildings.shape_of(row);
+            let (dx, dy) = (i64::from(shape.x - home.0), i64::from(shape.y - home.1));
+            dx * dx + dy * dy
+        };
+        let site = rows.min_by_key(|row| (far(*row), *row))?;
+        Some((world.buildings.id(site), world.project_forecast(self.player)))
+    }
+
+    /// Kejayaan sendiri, dan yang dibutuhkan untuk menang (`PETA-7`).
+    #[must_use]
+    pub fn glory(&self) -> (i32, i32) {
+        (self.world.glory(self.player), self.world.glory_goal())
+    }
+
+    #[must_use]
+    pub fn pact_with(&self, other: u8) -> Pact {
+        self.world.pact(self.player, other)
     }
 
     #[must_use]

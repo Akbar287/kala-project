@@ -65,6 +65,7 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const silent = [
     'action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy',
     'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch',
+    'action-project',
   ];
   const words = [...used].filter((word) => !silent.includes(word));
   assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
@@ -94,6 +95,7 @@ test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa',
     // Tombol serangan memakai angka programnya.
     ...rows('ai', /^        \(id: "cyber-strike",.*$/gm).map(([row]) => ['action-strike', row]),
     ['action-launch', rows('ai', /^    weapon: .*$|incident: \d+, weapon: \d+/gm).join()],
+    ['action-project', rows('ai', /^    project: .*$/gm).join()],
     ...rows('units', /^        \(id: "cyber-team",.*$/gm).map(([row]) => ['ability-breach', row]),
   ].filter(([, row]) => !row.includes('offered: false'));
   assert.ok(about.length >= 60);
@@ -124,6 +126,8 @@ test('ui_1 setiap tombol HUD punya ikon', () => {
     ...found(panel, /push\(\w+, "([a-z-]+)"/g),
     ...found(panel, /\("((?:stance|formation)-[a-z-]+)", /g),
     ...found(choices, /"((?:focus|policy)-[a-z-]+)"/g),
+    // Hitung mundur di atas layar.
+    ...found(panel, /"(count-[a-z-]+)"/g),
     ...[...read(new URL('../../assets/data/ai.ron', import.meta.url)).matchAll(/^        \(id: "([a-z-]+)", (compute|trust):/gm)]
       .map(([, id, kind]) => `${GROUPS[kind]}-${id}`),
   ];

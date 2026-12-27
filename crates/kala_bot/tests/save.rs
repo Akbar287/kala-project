@@ -2,7 +2,7 @@
 //! Simpan dan muat (`TEK-17`).
 
 use kala_bot::{Bot, Saved};
-use kala_data::{Command, GameData, Lineup, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
+use kala_data::{BuildingKind, Command, Cost, GameData, Lineup, PlayerCommand, SaveError, Scenario, TILE, fingerprint};
 use kala_sim::World;
 
 struct Table {
@@ -136,4 +136,47 @@ fn tek_17_chained_orders_of_a_unit_are_kept() {
     let mut loaded = Saved::read(&table.data, table.content, &table.saved.write(table.content)).unwrap();
     assert_eq!(run(&mut table.saved, 300), run(&mut loaded, 300));
     assert!(loaded.world.position(unit).unwrap().0 < x, "langkah keduanya dijalankan");
+}
+
+/// Disimpan saat sebuah proyek berjalan, program AI menyala, dan senjata strategis masih di udara.
+#[test]
+fn tek_17_the_ai_age_continues_exactly() {
+    let data = GameData::shipped();
+    let nations = Lineup::GENERIC;
+    let scenario = Scenario::Match { seed: 5, size: 0, kind: 2, players: 2, ages: [10, 10], nations, crisis: true };
+    let mut world = World::new(&data, &scenario);
+    let plenty = Cost { food: 9000, wood: 9000, mineral: 9000, wealth: 9000, knowledge: 9000, energy: 20_000 };
+    (0..2).for_each(|player| world.grant(player, &plenty));
+    let homes = [0, 1].map(|player| world.view(player).home().unwrap());
+    let mut centers = Vec::new();
+    for (player, home) in (0..2).zip(homes) {
+        let kinds = [BuildingKind::DataCenter; 5].into_iter().chain([BuildingKind::AirBase]);
+        for kind in kinds {
+            let (cx, cy) = (home.0 / TILE, home.1 / TILE);
+            let mut spots = (-16..=16).flat_map(|dy| (-16..=16).map(move |dx| (cx + dx, cy + dy)));
+            // Jumlah pusat data dibatasi jumlah kota, jadi lahannya dicari untuk Universitas yang sama besarnya.
+            let like = if kind == BuildingKind::AirBase { kind } else { BuildingKind::University };
+            let (x, y) = spots.find(|(x, y)| world.view(player).can_place(like, *x, *y)).unwrap();
+            centers.push(world.place_building(player, kind, x, y, true).unwrap());
+        }
+    }
+    for (dx, dy) in [(-6, 0), (6, 0), (0, -6), (0, 6)] {
+        world.spawn(0, 1, homes[0].0 + dx * TILE, homes[0].1 + dy * TILE);
+    }
+    (0..20).for_each(|_| world.step());
+    let (x, y) = homes[0];
+    let orders = [
+        (0, Command::Project { building: centers[0] }),
+        (1, Command::Program { program: 0, on: true }),
+        (1, Command::Launch { x, y }),
+    ];
+    for (seq, (player, command)) in (0..).zip(orders) {
+        world.queue(PlayerCommand { tick: world.tick() + 1, player, seq, command });
+    }
+    (0..60).for_each(|_| world.step());
+    assert_eq!((world.projects().len(), world.warheads().len()), (1, 1));
+    let bots = (0..2).map(|player| (player, Bot::new(&data.bots, 0, 5, player))).collect();
+    let content = fingerprint(&data.encode());
+    // Berhenti sebelum senjatanya jatuh, sesudahnya, dan setelah kedua pihak beberapa kali memutuskan.
+    continues_exactly(Table { saved: Saved { world, bots, next_seq: 7 }, content, data }, &[100, 400, 1500]);
 }

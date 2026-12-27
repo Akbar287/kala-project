@@ -210,7 +210,11 @@ impl Bot {
     fn overseas_target(&self, view: &View<'_>) -> Option<&EnemyBuilding> {
         let home = view.home()?;
         let sites = self.survey.enemy_buildings.iter();
-        sites.min_by_key(|site| (site.kind != BuildingKind::TownCenter, gap(site.center, home), site.id))
+        let sites = sites.map(|site| (self.urgency(site), site));
+        let first = sites.min_by_key(|(urgency, site)| {
+            (*urgency, site.kind != BuildingKind::TownCenter, gap(site.center, home), site.id)
+        });
+        first.map(|(_, site)| site)
     }
 
     /// Prajurit dan gerobak yang bisa ikut menyeberang: yang ada di rumah, dan yang pulaunya sudah aman.
@@ -223,7 +227,9 @@ impl Bot {
     /// Bangunan lawan yang bisa dicapai dengan berjalan dari sini. Kota didahulukan.
     fn front(&self, view: &View<'_>, from: (i32, i32)) -> Option<&EnemyBuilding> {
         let sites = self.survey.enemy_buildings.iter().filter(|site| view.is_linked(site.center, from));
-        sites.min_by_key(|site| (site.kind != BuildingKind::TownCenter, gap(site.center, from), site.id))
+        sites.min_by_key(|site| {
+            (self.urgency(site), site.kind != BuildingKind::TownCenter, gap(site.center, from), site.id)
+        })
     }
 
     /// Kapal pengintai mengunjungi semua tempat yang mungkin menjadi pulau lawan, lalu berkeliling.
@@ -326,7 +332,10 @@ impl Bot {
     /// Membagi pasukan ke kapal yang kosong, kalau jumlahnya cukup.
     fn plan_crossing(&mut self, view: &View<'_>) -> Option<Command> {
         let now = view.tick();
-        if now < self.sea.not_before || self.threat.is_some() || !self.war.is_time(&self.level, now) {
+        if now < self.sea.not_before
+            || self.threat.is_some()
+            || !(self.war.is_time(&self.level, now) || self.prey.is_some())
+        {
             return None;
         }
         let target = self.overseas_target(view)?.center;

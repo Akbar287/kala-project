@@ -1,7 +1,7 @@
 // HUD pertandingan (`UI-1`). Hanya menampilkan isi `Panel` dan meneruskan tombol, tidak menghitung
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
-import type { Alert, Amount, Button, Console, Panel, PlayerLine, PointMode } from './generated/messages';
+import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
 import { Minimap } from './minimap';
@@ -44,7 +44,7 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch', 'action-project']);
 /** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
 function iconOf(item: Button): string {
   if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
@@ -61,11 +61,19 @@ function trustValues(state: Console): Record<string, string | number> {
   return { trust, rate: change, limit: state.incident_at, item: text(state.next_incident ?? '') };
 }
 
+/** Perkiraan hasil proyek Superinteligensi Selaras (`ZAI-8`). */
+function forecast({ trust, fails_after: fails }: Forecast): HTMLElement {
+  return fails === null
+    ? make('p', 'good', text('forecast-safe', { trust }))
+    : make('p', 'bad', text('forecast-fails', { time: clock(fails) }));
+}
+
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
   'alert-not-saved', 'alert-dark', 'alert-stunned', 'alert-warded-rival', 'alert-program-lost', 'alert-incident',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
   'alert-launched-rival', 'alert-clock', 'alert-invaded', 'alert-razed',
+  'alert-land-rival', 'alert-land-over', 'alert-glory-rival', 'alert-glory-over', 'alert-project-rival', 'alert-project-failed',
 ]);
 const ALERT_MS = 9000;
 const MAX_ALERTS = 4;
@@ -425,12 +433,18 @@ export class Hud {
     const nation = this.nations[index];
     if (nation) body.append(make('p', '', make('strong', '', text(nationKey(nation))), ` ${about(nationKey(nation))}`));
     add('', 'rival-score', { score: number(line.score) });
+    const [land = 0, glory = 0] = this.panel?.goals ?? [];
+    if (!line.defeated) {
+      add('', 'rival-land', { value: line.land, goal: land });
+      add('', 'rival-glory', { value: line.glory, goal: glory });
+    }
     if (index === this.panel?.player) add('', 'rival-self');
     else if (line.defeated) add('bad', 'rival-gone');
     else if (line.pact) add(line.pact === 'pact-war' ? 'bad' : 'good', 'rival-now', { item: text(line.pact) });
     if (line.ending !== null) add('bad', 'rival-ending', { value: line.ending });
     if (line.offers) add('good', 'rival-offers', { item: text(line.offers) });
     if (line.offered) add('', 'rival-offered', { item: text(line.offered) });
+    if (index === this.panel?.player) add('muted', 'rival-ways');
     this.info.replaceChildren(flag(this.teams[index], 'flag banner'), body);
   }
 
@@ -458,6 +472,11 @@ export class Hud {
       const values = trustValues(state);
       add(Number(values.trust) < state.incident_at + 10 ? 'bad' : '', 'console-trust', values);
       add('', 'console-incident', values);
+    }
+    if (state.forecast) {
+      const started = this.panel?.countdowns.some((item) => item.key === 'count-project' && item.player === this.panel?.player);
+      add('', started ? 'console-project' : 'console-project-idle');
+      if (started) body.append(forecast(state.forecast));
     }
     const running = state.programs.filter((item) => item.active).map((item) => text(item.key));
     if (running.length > 0) add('good', 'console-running', { items: running.join(', ') });
@@ -650,6 +669,7 @@ export class Hud {
       const [, buy = ''] = item.key.split('-');
       lines.push(make('p', '', text('trade-later', { value: number(item.later), item: text(buy) })));
     }
+    if (item.forecast) lines.push(forecast(item.forecast));
     if (item.reason) lines.push(make('p', item.enabled ? 'warn' : 'bad', text(item.reason)));
     return lines;
   }

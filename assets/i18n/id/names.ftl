@@ -475,6 +475,8 @@ action-strike = Luncurkan Serangan Siber
     .about = Pilih tempat yang sedang terlihat. Unit otonom lawan dalam 6 petak lumpuh selama 8 detik, dan serangan berikutnya siap setelah 90 detik.
 action-launch = Luncurkan senjata strategis
     .about = Pilih tempat yang pernah kamu lihat. Semua pemain diberi tahu, lalu 15 detik kemudian semua yang ada dalam 5 petak terkena: pasukan di pusatnya hancur dan bangunannya kehilangan 60% HP. Jam Krisis naik 2, dan senjata berikutnya siap setelah 180 detik.
+action-project = Mulai proyek Superinteligensi Selaras
+    .about = Kamu menang kalau proyeknya selesai setelah 6 menit. Selama berjalan, kepercayaan publik turun 2 per menit lagi, dan program AI dimatikan kalau komputasinya tidak cukup. Proyeknya gagal kalau kepercayaan turun di bawah 50 atau pusat data ini hilang. Semua pemain diberi tahu tempatnya.
 program-swarm-command = Komando Kawanan
     .about = Kawanan drone 20% lebih murah, dan batasnya bertambah 4.
 
@@ -496,3 +498,6 @@ incident-exposed = Data bocor
 ending-conquest = Penaklukan
 ending-score = Skor
 ending-crisis = Jam Krisis penuh
+ending-land = Wilayah
+ending-glory = Kejayaan
+ending-project = Superinteligensi Selaras

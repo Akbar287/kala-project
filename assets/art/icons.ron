@@ -650,6 +650,32 @@
         (form: Box, at: (0.0, 0.64, 0.0), size: (0.07, 0.28, 0.9), taper: 0.7, paint: "graphite"),
         (form: Round, at: (0.0, 0.34, 0.0), size: (0.45, 0.09, 0.45), sides: 10, paint: "red"),
     ]),
+    // Bola bercahaya yang dijaga dua tangan perisai
+    (id: "action-project", shapes: [
+        (form: Round, at: (0.0, -0.3, 0.0), size: (0.9, 0.14, 0.9), sides: 12, paint: "graphite"),
+        (form: Round, at: (0.0, -0.16, 0.0), size: (0.6, 0.1, 0.6), sides: 12, paint: "team"),
+        (form: Ball, at: (0.0, 0.08, 0.0), size: (0.62, 0.62, 0.62), sides: 12, paint: "glow"),
+        (form: Box, at: (-0.5, -0.1, 0.0), size: (0.1, 0.72, 0.3), turn: (0.0, 0.0, 10.0), paint: "white", mirror: true),
+        (form: Box, at: (-0.42, 0.62, 0.0), size: (0.1, 0.3, 0.3), turn: (0.0, 0.0, -36.0), paint: "white", mirror: true),
+        (form: Ball, at: (0.0, 0.92, 0.0), size: (0.16, 0.16, 0.16), sides: 8, paint: "gold"),
+    ]),
+    // Peta dengan bendera di tengahnya
+    (id: "count-land", shapes: [
+        (form: Box, at: (0.0, -0.1, 0.0), size: (1.1, 0.12, 0.9), paint: "leaf-light"),
+        (form: Box, at: (-0.3, -0.04, 0.24), size: (0.4, 0.1, 0.34), paint: "straw"),
+        (form: Box, at: (0.36, -0.04, -0.2), size: (0.3, 0.1, 0.4), paint: "straw"),
+        (form: Box, at: (-0.06, 0.0, 0.0), size: (0.08, 1.0, 0.08), paint: "wood"),
+        (form: Box, at: (0.22, 0.6, 0.0), size: (0.5, 0.34, 0.06), paint: "team"),
+    ]),
+    // Piala dengan bintang
+    (id: "count-glory", shapes: [
+        (form: Round, at: (0.0, -0.2, 0.0), size: (0.6, 0.14, 0.6), sides: 10, paint: "wood"),
+        (form: Round, at: (0.0, -0.06, 0.0), size: (0.16, 0.3, 0.16), sides: 8, paint: "gold-dark"),
+        (form: Round, at: (0.0, 0.24, 0.0), size: (0.4, 0.5, 0.4), taper: 1.7, sides: 12, paint: "gold"),
+        (form: Box, at: (-0.44, 0.42, 0.0), size: (0.24, 0.08, 0.1), paint: "gold", mirror: true),
+        (form: Box, at: (-0.52, 0.42, 0.0), size: (0.08, 0.28, 0.1), paint: "gold", mirror: true),
+        (form: Ball, at: (0.0, 0.42, 0.3), size: (0.2, 0.2, 0.08), sides: 8, paint: "white"),
+    ]),
     // Muka jam yang jarumnya hampir tegak
     (id: "crisis", shapes: [
         (form: Round, at: (0.0, 0.3, -0.12), size: (1.16, 0.12, 1.16), turn: (90.0, 0.0, 0.0), sides: 16, paint: "red"),

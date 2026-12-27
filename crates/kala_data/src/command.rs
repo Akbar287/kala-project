@@ -304,6 +304,10 @@ pub enum Command {
         x: i32,
         y: i32,
     },
+    /// Memulai proyek Superinteligensi Selaras di pusat data ini (`ZAI-8`).
+    Project {
+        building: EntityId,
+    },
 }
 
 impl Command {

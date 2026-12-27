@@ -265,7 +265,9 @@ impl World {
     /// Komputasi yang kurang mematikan program yang paling baru, lalu mendaratkan kawanan yang paling baru.
     fn balance_compute(&mut self, player: u8) {
         let supply = self.supply_of(player);
-        let ((fixed, _), each) = (self.institutes(player, supply), self.tables.data.ai.swarms.compute);
+        let ((institutes, _), each) = (self.institutes(player, supply), self.tables.data.ai.swarms.compute);
+        // Proyek Selaras didahulukan setelah lembaga. Kalau tidak cukup, ia menunggu dan tetap menyitanya.
+        let fixed = institutes + self.project_use(player).min(supply - institutes);
         let flocks = self.flocks(player, true);
         let wanted = |world: &Self| fixed + world.program_use(player) + flocks.len() as i32 * each;
         if wanted(self) > supply && !self.is_backed_up(player) {

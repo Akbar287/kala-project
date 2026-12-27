@@ -83,6 +83,7 @@ impl World {
             won: self.is_victor(player),
             ending: self.ending.map(Ending::id),
             time_left: self.seconds_left().filter(|left| *left <= LAST_CALL && !self.is_over()),
+            goals: [self.tables.data.rules.land.percent, self.glory_goal()],
             countdowns: self.countdowns(),
             crisis: self
                 .crisis_clock()
@@ -102,7 +103,21 @@ impl World {
             paused: false,
             at: Some([warhead.at.0, warhead.at.1]),
         });
-        weapons.collect()
+        let projects = self.projects().iter().filter(|_| !self.is_over()).map(|project| Countdown {
+            key: "count-project",
+            player: Some(project.by),
+            seconds: self.project_seconds() - project.work,
+            paused: project.paused,
+            at: self.center_of(project.site).map(|(x, y)| [x, y]),
+        });
+        let races = self.races().map(|(player, way, seconds)| Countdown {
+            key: if way == Ending::Land { "count-land" } else { "count-glory" },
+            player: Some(player),
+            seconds,
+            paused: false,
+            at: self.city_center(player).map(|(x, y)| [x, y]),
+        });
+        weapons.chain(projects).chain(races).collect()
     }
 
     /// Panel Zaman AI, sejak pemain bisa punya pusat data (§6).
@@ -131,6 +146,7 @@ impl World {
             incident_at: rules.trust.incident_at,
             next_incident: self.trust(player).map(|_| self.next_incident(player).id()),
             controls: controls.list,
+            forecast: self.trust(player).map(|_| self.project_forecast(player)),
         })
     }
 
@@ -140,6 +156,8 @@ impl World {
         let mut line = PlayerLine {
             age: state.age,
             score: self.score(other),
+            land: self.land_share(other),
+            glory: self.glory(other),
             defeated: state.defeated,
             pact: None,
             offers: None,
@@ -258,6 +276,27 @@ impl World {
                 Event::Launched { by, at } => {
                     let key = if by == player { "alert-launched" } else { "alert-launched-rival" };
                     Alert { player: Some(by), at: Some([at.0, at.1]), ..alert(key) }
+                }
+                Event::Race { player: who, way, on } => {
+                    let key = match (way, on, who == player) {
+                        (Ending::Land, true, true) => "alert-land",
+                        (Ending::Land, true, false) => "alert-land-rival",
+                        (Ending::Land, false, true) => "alert-land-over",
+                        (Ending::Land, false, false) => "alert-land-over-rival",
+                        (_, true, true) => "alert-glory",
+                        (_, true, false) => "alert-glory-rival",
+                        (_, false, true) => "alert-glory-over",
+                        (_, false, false) => "alert-glory-over-rival",
+                    };
+                    Alert { player: Some(who), ..alert(key) }
+                }
+                Event::ProjectStarted { player: who, at } => {
+                    let key = if who == player { "alert-project" } else { "alert-project-rival" };
+                    Alert { player: Some(who), at: Some([at.0, at.1]), ..alert(key) }
+                }
+                Event::ProjectFailed { player: who } => {
+                    let key = if who == player { "alert-project-failed" } else { "alert-project-failed-rival" };
+                    Alert { player: Some(who), ..alert(key) }
                 }
                 Event::Clock { value } => Alert { amount: Some(value), ..alert("alert-clock") },
                 Event::Invaded { at } => Alert { at: Some([at.0, at.1]), ..alert("alert-invaded") },
@@ -626,6 +665,7 @@ impl Buttons<'_> {
             open: None,
             later: None,
             radius: None,
+            forecast: None,
         });
         self.list.last_mut().expect("baru saja ditambah")
     }
@@ -1014,6 +1054,17 @@ impl Buttons<'_> {
             (button.mode, button.radius) = (Some(PointMode::Launch), Some(rules.tiles));
             if wait > 0 {
                 (button.enabled, button.reason) = (false, Some("reason-ability-wait"));
+            }
+        }
+        if world.hosts_project(self.player, row) {
+            let rules = &data.ai.project;
+            self.push(0, "action-project", "action-project").command = Some(Command::Project { building: id }.to_hex());
+            self.price(&rules.cost, world.project_seconds());
+            let button = self.list.last_mut().expect("baru saja ditambah");
+            button.cost.push(Amount { id: "compute", value: rules.compute });
+            button.forecast = Some(world.project_forecast(self.player));
+            if let Some(reason) = world.project_refusal(self.player) {
+                (button.enabled, button.reason) = (false, Some(reason));
             }
         }
         if world.is_ready_to_drop(id) {

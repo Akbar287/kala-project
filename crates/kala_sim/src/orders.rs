@@ -112,6 +112,7 @@ impl World {
             Command::Autonomy { level } => self.order_autonomy(player, level),
             Command::CyberStrike { x, y } => self.order_strike(player, (x, y)),
             Command::Launch { x, y } => self.order_launch(player, (x, y)),
+            Command::Project { building } => self.order_project(player, building),
         }
     }
 

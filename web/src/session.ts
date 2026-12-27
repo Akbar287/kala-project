@@ -63,7 +63,7 @@ export class Session {
     assets: Assets,
     beginning: Beginning,
     world: HTMLElement,
-    options: { speed: number; forceGl: boolean },
+    options: { speed: number; forceGl: boolean; wanted: () => boolean },
   ): Promise<Session> {
     const lineup = 'setup' in beginning ? ('nations' in beginning.setup ? beginning.setup.nations : []) : beginning.nations;
     const [packs, art] = await Promise.all([loadPacks(lineup), loadArt(assets.art, lineup, assets.nations)]);
@@ -101,7 +101,8 @@ export class Session {
         worker.postMessage(message, [data, ...copies]);
       }
     });
-    await session.prepareGpu();
+    // Kalau pemain sudah membuka laga lain, kanvas baru ini akan menutupinya.
+    if (options.wanted()) await session.prepareGpu();
     return session;
   }
 

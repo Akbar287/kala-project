@@ -281,7 +281,9 @@ class App {
   }
 
   private open(beginning: Beginning, speed: number): Promise<Session> {
-    return Session.open(this.assets, beginning, this.world, { speed, forceGl: query.has('gl') });
+    const { turn } = this;
+    const wanted = (): boolean => turn === this.turn;
+    return Session.open(this.assets, beginning, this.world, { speed, forceGl: query.has('gl'), wanted });
   }
 
   fail(error: unknown): void {

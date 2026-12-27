@@ -220,6 +220,20 @@ pub struct CrisisRules {
     pub rogues: RogueRules,
 }
 
+/// Proyek Superinteligensi Selaras (`ZAI-8`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectRules {
+    pub cost: Cost,
+    pub compute: i32,
+    pub minutes: i32,
+    /// Kepercayaan paling rendah untuk memulainya, dan yang berkurang tiap menit selama berjalan.
+    pub trust: i32,
+    pub drain: i32,
+    /// Di bawah angka ini proyeknya gagal dan memicu Insiden.
+    pub fails_below: i32,
+}
+
 /// Satu Insiden (`ZAI-7`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Incident {
@@ -264,6 +278,7 @@ pub struct AiRules {
     pub cyber: CyberRules,
     pub weapon: WeaponRules,
     pub crisis: CrisisRules,
+    pub project: ProjectRules,
 }
 
 /// Program umum terbanyak. Nomor sesudahnya milik program bangsa.
@@ -296,6 +311,13 @@ impl AiRules {
         in_range(item, "trust.after", self.trust.after, self.trust.incident_at + 1, 100)?;
         in_range(item, "cyber.resist_max", self.cyber.resist_max, 0, 100)?;
         self.validate_crisis(data)?;
+        let (item, project) = ("ai.ron project", &self.project);
+        project.cost.validate(item)?;
+        in_range(item, "compute", project.compute, 0, 1_000)?;
+        in_range(item, "minutes", project.minutes, 1, 60)?;
+        in_range(item, "trust", project.trust, 0, 100)?;
+        in_range(item, "drain", project.drain, 0, 100)?;
+        in_range(item, "fails_below", project.fails_below, 0, project.trust)?;
         in_range(item, "jumlah Insiden", self.incidents.len() as i32, 1, 16)?;
         for incident in &self.incidents {
             let (Incident::Blackout { seconds } | Incident::Astray { seconds, .. } | Incident::Exposed { seconds }) =

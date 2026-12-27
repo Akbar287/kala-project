@@ -362,6 +362,11 @@ impl World {
         near.map(|city| self.buildings.owner[city])
     }
 
+    /// Pemain yang menguasai kota tempat landmark ini berdiri.
+    pub(crate) fn landmark_holder(&self, landmark: usize) -> Option<u8> {
+        if self.is_sacred(landmark) { self.keeper_of(landmark) } else { Some(self.buildings.owner[landmark]) }
+    }
+
     /// Bangunan ini tidak bisa diserang: landmark yang sudah jadi (`EKO-20`), atau situs suci sejak dibangun.
     pub(crate) fn is_lasting(&self, row: usize) -> bool {
         self.buildings.kind[row] == BuildingKind::Landmark && (self.buildings.done[row] || self.is_sacred(row))

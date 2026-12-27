@@ -305,6 +305,18 @@ pub struct Button {
     pub later: Option<i32>,
     /// Jari-jari yang terkena di sekitar titik yang dipilih, petak.
     pub radius: Option<i32>,
+    /// Perkiraan hasil proyek kalau dimulai sekarang (`ZAI-8`).
+    pub forecast: Option<Forecast>,
+}
+
+/// Hasil proyek Superinteligensi Selaras kalau tidak ada yang berubah sampai selesai (`ZAI-8`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Forecast {
+    /// Kepercayaan publik di akhir proyek.
+    pub trust: i32,
+    /// Detik sampai proyeknya gagal, kalau akan gagal.
+    pub fails_after: Option<i32>,
 }
 
 /// Satu pekerjaan di antrean bangunan.
@@ -377,6 +389,9 @@ pub struct Selection {
 pub struct PlayerLine {
     pub age: u8,
     pub score: i32,
+    /// Persen daratan yang dikuasai dan poin Kejayaan (`PETA-6`, `PETA-7`).
+    pub land: i32,
+    pub glory: i32,
     pub defeated: bool,
     /// Kunci teks perjanjian yang berlaku dengan pemain ini, misalnya `pact-peace`. Kosong untuk diri
     /// sendiri (`EKO-13`).
@@ -426,6 +441,8 @@ pub struct Console {
     pub next_incident: Option<&'static str>,
     /// Pilihan otonomi. Kosong sebelum terbuka.
     pub controls: Vec<Button>,
+    /// Perkiraan hasil proyek Superinteligensi Selaras, sebelum dan selama berjalan (`ZAI-8`).
+    pub forecast: Option<Forecast>,
 }
 
 /// Semua angka di HUD. HUD hanya menampilkannya, tidak menghitung aturan permainan.
@@ -456,6 +473,8 @@ pub struct Panel {
     pub won: bool,
     /// Sisa detik sebelum skor menentukan pemenang, diisi selama sepuluh menit terakhir.
     pub time_left: Option<i32>,
+    /// Persen daratan dan poin Kejayaan yang dibutuhkan untuk menang (`PETA-6`, `PETA-7`).
+    pub goals: [i32; 2],
     /// Hitung mundur yang diketahui semua pemain, misalnya senjata yang akan jatuh.
     pub countdowns: Vec<Countdown>,
     /// Jam Krisis, angka datangnya AI Liar, dan batasnya. Ada kalau dimainkan dan sudah ada yang bisa
@@ -490,6 +509,7 @@ pub fn typescript() -> String {
         Selection::decl(&cfg),
         PlayerLine::decl(&cfg),
         Countdown::decl(&cfg),
+        Forecast::decl(&cfg),
         Console::decl(&cfg),
         Panel::decl(&cfg),
         ToWorker::decl(&cfg),

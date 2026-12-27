@@ -115,6 +115,8 @@ columns! {
         read_until: u32 = 0,
         /// Pusat data yang mati karena Energinya kurang (`ZAI-1`).
         dark: bool = false,
+        /// Pemain yang membuat kota netral ini bergabung (`PETA-7`).
+        joined: u8 = u8::MAX,
     }
 }
 

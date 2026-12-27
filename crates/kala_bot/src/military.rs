@@ -323,9 +323,10 @@ impl Bot {
 
     /// Kota lawan terdekat yang sudah diketahui, atau tempat yang mungkin menjadi titik awalnya.
     fn target(&mut self, view: &View<'_>, from: (i32, i32)) -> Option<(i32, i32)> {
-        let cities = self.survey.enemy_buildings.iter().filter(|building| building.kind == BuildingKind::TownCenter);
-        let known = cities.map(|city| city.center).min_by_key(|at| (gap(*at, from), *at));
-        known.or_else(|| self.unexplored(view, from))
+        let sites = self.survey.enemy_buildings.iter();
+        let sites = sites.filter(|site| site.kind == BuildingKind::TownCenter || self.urgency(site) == 0);
+        let known = sites.min_by_key(|site| (self.urgency(site), gap(site.center, from), site.center));
+        known.map(|site| site.center).or_else(|| self.unexplored(view, from))
     }
 
     fn unexplored(&mut self, view: &View<'_>, from: (i32, i32)) -> Option<(i32, i32)> {
@@ -342,6 +343,8 @@ impl Bot {
     pub(crate) fn needed(&self, view: &View<'_>) -> i32 {
         let usual = Self::by_age(&self.level.army_to_attack, view);
         let usual = (usual + 8 * self.war.failed).min(view.me().population().1 * 8 / 10);
+        // Lawan yang hampir menang tidak menunggu pasukan yang lengkap.
+        let usual = if self.prey.is_some() { usual * 6 / 10 } else { usual };
         let known = UnitClass::LAND.into_iter().map(|class| self.seen[class as usize]).sum::<i32>() / 100;
         if self.war.last_order == 0 { usual } else { usual.min(known * 2 + 18) }
     }
@@ -357,7 +360,9 @@ impl Bot {
         if now < self.war.not_before || now < self.war.last_order + REPEAT_TICKS {
             return None;
         }
+        // Lawan yang menghitung mundur tidak menunggu menit serangan pertama (§8.3).
         let early = self.level.first_attack_minute.cast_unsigned() * 60 * TICKS_PER_SECOND;
+        let early = if self.prey.is_some() { 0 } else { early };
         let since = self.war.last_order.max(self.war.not_before).max(early);
         let needed = patient(self.needed(view), now.saturating_sub(since));
         let troops: Vec<OwnUnit> = self.soldiers().filter(|unit| self.war.troops.contains(&unit.id)).copied().collect();
@@ -410,11 +415,9 @@ impl Bot {
 
     /// Mengarahkan pasukan yang sudah sampai: ke lawan dulu, lalu kotanya, lalu mendudukinya.
     pub(crate) fn besiege(&self, target: (i32, i32), troops: &[OwnUnit]) -> Option<Command> {
-        let city = self
-            .survey
-            .enemy_buildings
-            .iter()
-            .find(|building| building.kind == BuildingKind::TownCenter && building.center == target);
+        let mut sites = self.survey.enemy_buildings.iter();
+        let city = sites
+            .find(|site| site.center == target && (site.kind == BuildingKind::TownCenter || self.urgency(site) == 0));
         let near: Vec<&OwnUnit> = troops.iter().filter(|unit| within(unit.at, target, 12)).collect();
         let ours: i32 = near.iter().map(|unit| unit.population).sum();
         let guards = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, target, 14));

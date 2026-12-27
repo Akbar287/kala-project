@@ -722,6 +722,10 @@ button:disabled {
   color: #a3270b;
 }
 
+.tooltip .good {
+  color: #1f6b2c;
+}
+
 .tooltip .muted {
   color: #565b70;
 }
