@@ -47,7 +47,8 @@ Pakai: cargo xtask <perintah>
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
   art IDN           hanya pratinjau satu bangsa atau satu kit budaya
   types             menulis ulang tipe pesan, data, dan paket seni untuk web/
-  build             build rilis ke dist/";
+  build             build rilis ke dist/
+  build --server    server untuk image di deploy/, ke target/image/";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -79,6 +80,7 @@ fn main() -> ExitCode {
         // Dipanggil oleh `bench` dari build rilis, bukan oleh orang.
         ["bench-tick"] => bench::native_tick(),
         ["build"] => build(),
+        ["build", "--server"] => build_server(),
         _ => Err(HELP.into()),
     };
     match result {
@@ -116,4 +118,33 @@ fn build() -> Result {
     assets::write_generated()?;
     wasm::build(wasm::Profile::Release)?;
     shell::run(shell::npx("vite").arg("build"))
+}
+
+/// Server untuk image di `deploy/`, satu berkas tanpa pustaka luar untuk tiap jenis mesin (`TEK-21`).
+fn build_server() -> Result {
+    const MACHINES: [(&str, &str); 2] =
+        [("amd64", "x86_64-unknown-linux-musl"), ("arm64", "aarch64-unknown-linux-musl")];
+    let targets = MACHINES.map(|(_, target)| target);
+    shell::capture(shell::program("rustup").args(["target", "add"]).args(targets))?;
+    let mut cargo = shell::cargo();
+    cargo.args([
+        "build",
+        "--quiet",
+        "--profile",
+        "server",
+        "--package",
+        "kala_server",
+        "--target-dir",
+        "target/server",
+    ]);
+    shell::run(cargo.args(targets.map(|target| format!("--target={target}"))))?;
+    for (machine, target) in MACHINES {
+        let folder = root().join("target/image").join(machine);
+        std::fs::create_dir_all(&folder)?;
+        let made = root().join("target/server").join(target).join("server/kala_server");
+        std::fs::copy(made, folder.join("kala_server"))?;
+    }
+    std::fs::copy(root().join("web/src/generated/pkg/core.bin"), root().join("target/image/core.bin"))
+        .map_err(|error| format!("core.bin: {error}. Jalankan `cargo xtask build` dulu"))?;
+    Ok(())
 }

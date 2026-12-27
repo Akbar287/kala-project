@@ -3,6 +3,10 @@
 //! - `KALA_LISTEN`: alamat dan port, bawaannya `0.0.0.0:8080`
 //! - `KALA_CORE`: berkas `core.bin` dari `cargo xtask build`
 
+// Dengan `panic = "abort"`, satu ruang yang bermasalah mengakhiri laga semua orang.
+#[cfg(panic = "abort")]
+compile_error!("server dibangun dengan `--profile server`, seperti di `cargo xtask build --server`");
+
 use kala_data::GameData;
 use std::process::ExitCode;
 use tokio::net::TcpListener;

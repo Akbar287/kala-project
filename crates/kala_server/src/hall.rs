@@ -205,6 +205,7 @@ impl Hall {
 
     /// Menjalankan jam satu ruang sampai ditinggalkan.
     async fn tend(self: Arc<Self>, code: String, den: Shared) {
+        let _keeper = Keeper { hall: Arc::clone(&self), code, den: Arc::clone(&den) };
         let mut beat = tokio::time::interval(HEARTBEAT / self.speed);
         beat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
@@ -218,8 +219,6 @@ impl Hall {
                 break;
             }
         }
-        lock(&self.dens).remove(&code);
-        lock(&self.keys).retain(|_, other| !Arc::ptr_eq(other, &den));
     }
 
     /// Permintaan dari lobi. Salah kalau sambungannya harus ditutup.
@@ -284,6 +283,24 @@ impl Hall {
     }
 }
 
+/// Penjaga satu ruang. Begitu ia berhenti, karena ruangnya kosong atau karena panic, ruangnya dihapus dan
+/// semua sambungannya ditutup.
+struct Keeper {
+    hall: Arc<Hall>,
+    code: String,
+    den: Shared,
+}
+
+impl Drop for Keeper {
+    fn drop(&mut self) {
+        lock(&self.hall.dens).remove(&self.code);
+        lock(&self.hall.keys).retain(|_, other| !Arc::ptr_eq(other, &self.den));
+        let mut den = lock(&self.den);
+        den.lobby.clear();
+        den.seated.clear();
+    }
+}
+
 impl Den {
     /// Kursi pemegang sambungan ini, kalau belum diganti sambungan yang lebih baru.
     fn seat(&self, who: &Entered) -> Option<u8> {
@@ -329,5 +346,37 @@ impl Den {
                 self.seated.remove(&token);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kala_data::GameData;
+
+    #[tokio::test]
+    async fn tek_21_a_broken_room_ends_alone() {
+        let hall = crate::hall(&GameData::shipped(), 1);
+        let meet = |name: &str| {
+            let (line, out) = tokio::sync::mpsc::channel(QUEUE);
+            let ask = Ask::Create { build: "abc".into(), name: name.into(), nation: String::new() };
+            (hall.enter(ask, line).expect("ruangnya masih kosong"), out)
+        };
+        let ((ana, mut to_ana), (bima, mut to_bima)) = (meet("Ana"), meet("Bima"));
+        assert_eq!(hall.count()[0], 2);
+        let code = lock(&hall.dens).iter().find(|(_, den)| Arc::ptr_eq(den, &ana.den)).map(|(code, _)| code.clone());
+        let keeper = Keeper { hall: Arc::clone(&hall), code: code.expect("ruang Ana terdaftar"), den: ana.den.clone() };
+        let broken = tokio::spawn(async move {
+            let _keeper = keeper;
+            let _held = lock(&ana.den);
+            panic!("kesalahan di ruang Ana");
+        });
+        assert!(broken.await.is_err());
+        assert_eq!(hall.count()[0], 1);
+        while to_ana.try_recv().is_ok() {}
+        assert_eq!(to_ana.try_recv(), Err(tokio::sync::mpsc::error::TryRecvError::Disconnected));
+        while to_bima.try_recv().is_ok() {}
+        assert!(hall.ask(&bima, Ask::Pulse), "ruang Bima tetap berjalan");
+        assert!(to_bima.try_recv().is_ok());
     }
 }

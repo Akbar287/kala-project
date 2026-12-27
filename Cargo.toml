@@ -54,3 +54,8 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+# Satu ruang yang panic tidak boleh menghentikan server, jadi tidak memakai "abort".
+[profile.server]
+inherits = "release"
+panic = "unwind"

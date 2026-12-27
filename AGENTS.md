@@ -32,7 +32,7 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | `cargo xtask net` | Laga delapan orang lewat jaringan yang sengaja buruk, tanpa beda hash (`UJI-9`). Opsi: `--minutes`, `--speed`, `--seed`, `--native`, `--wasm`. Laporannya di `target/net/` |
 | `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep. Gambar pratinjaunya di `target/art/`. `cargo xtask art IDN` atau `cargo xtask art nusantara` untuk satu bangsa atau kit saja |
 | `cargo xtask types` | Menulis ulang tipe pesan, data, dan paket seni untuk `web/` |
-| `cargo xtask build` | Build rilis ke `dist/` |
+| `cargo xtask build` | Build rilis ke `dist/`. `cargo xtask build --server` membuat server Linux untuk image, ke `target/image/` |
 
 Satu test saja: `cargo test -p kala_sim eko_5`. Tambahkan `?gl` di URL untuk memaksa jalur WebGL2.
 

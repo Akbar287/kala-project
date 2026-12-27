@@ -2,8 +2,12 @@
 #   KALA_IMAGE=ghcr.io/pemilik/repo:latest
 # lalu jalankan `docker compose pull && docker compose up -d`. Perintah yang sama dipakai untuk memperbarui.
 #
-# Tidak ada port yang dibuka ke luar. Proxy mencapainya lewat jaringan proxy-net di http://kala:80.
-# HTTPS diurus di depan, dan wajib ada: tanpa HTTPS browser menutup WebGPU.
+# Memperbarui mengakhiri laga bersama yang sedang berjalan. Lihat dulu berapa banyak:
+#   docker compose exec kala wget -qO- http://kala-server:8080/health
+#
+# Tidak ada port yang dibuka ke luar. Proxy mencapai halamannya lewat jaringan proxy-net di http://kala:80, dan
+# server bermain bersama hanya bisa dicapai dari kontainer kala. Di Nginx Proxy Manager, Websockets Support harus
+# menyala. HTTPS diurus di depan, dan wajib ada: tanpa HTTPS browser menutup WebGPU.
 services:
   kala:
     image: ${KALA_IMAGE:?isi KALA_IMAGE di .env}
@@ -11,6 +15,24 @@ services:
     restart: unless-stopped
     networks:
       - proxy-net
+      - default
+
+  kala-server:
+    image: ${KALA_IMAGE:?isi KALA_IMAGE di .env}
+    container_name: kala-server
+    command: kala_server
+    restart: unless-stopped
+    user: nobody
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 1s
 
 networks:
   proxy-net:

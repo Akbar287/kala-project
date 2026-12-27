@@ -1,6 +1,16 @@
+{
+	servers {
+		# Alamat pemain diteruskan dari proxy di depan, supaya batas sambungan dihitung tiap orang.
+		trusted_proxies static private_ranges
+	}
+}
+
 # HTTP biasa: HTTPS diurus proxy di depannya.
 :80 {
 	root * /srv
+
+	# Lobi dan laga bersama. Tanpa servernya, sisa permainan tetap jalan.
+	reverse_proxy /ws/* {$KALA_SERVER:kala-server:8080}
 
 	# Nama berkas di assets/ memuat hash isinya, jadi boleh disimpan browser selamanya.
 	@hashed {
