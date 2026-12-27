@@ -1,18 +1,18 @@
 # Isi bangsa MNG: item khas, bonus tambahan, dan garis sejarah. .about tampil di laga, .story di Pustaka.
 mng_xiongnu = Pemanah Xiongnu
-    .about = Pemanah berkuda yang menembak dari jarak 4 petak.
+    .about = Pemanah berkuda yang menembak dari jarak 4 petak. 15% lebih murah.
     .native = Хүннү
     .meaning = nama yang dipakai catatan Tionghoa kuno
     .say = syiung-nu
     .story = Xiongnu adalah gabungan bangsa penggembala yang kuat di padang rumput Mongolia sejak akhir abad ke-3 SM. Menurut catatan Tionghoa kuno, anak laki-laki mereka berlatih berburu dengan busur di atas kuda sejak kecil. Pasukan berkudanya terkenal menyerang cepat lalu mundur lagi.
 mng_keshig = Keshig
-    .about = Kavaleri dalam jarak 6 petak darinya menyerang 10% lebih kuat.
+    .about = Kavaleri dalam jarak 6 petak darinya menyerang 10% lebih kuat. 15% lebih murah.
     .native = Хишигтэн
     .meaning = pengawal khan
     .say = ke-syig
     .story = Keshig adalah pasukan pengawal pribadi khan Mongol. Awalnya hanya 80 penjaga malam dan 70 penjaga siang, lalu pada 1206 diperbesar menjadi 10.000 orang. Mereka menjaga tenda khan secara bergiliran, dan juga mengurus panji, senjata, serta makanan istana.
 mng_mundur_serang = Pemanah Mundur-Serang
-    .about = Pemanah berkuda yang tetap menembak sambil mundur. Jangkauannya 4 petak.
+    .about = Pemanah berkuda yang tetap menembak sambil mundur. Jangkauannya 4 petak. 15% lebih murah.
     .native = Pemanah Mundur-Serang
     .meaning = nama yang menjelaskan taktiknya
     .say = pe-ma-nah mun-dur se-rang

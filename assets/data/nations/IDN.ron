@@ -5,8 +5,8 @@
     level: A,
     styles: [Maritime, Trade],
     bonuses: [
-        (effect: TradeIncome(route: Sea, percent: 20)),
-        (effect: CommerceCap(resource: All, percent: 5), when: PerIslandCity(max: 6)),
+        (effect: TradeIncome(route: Sea, percent: 35)),
+        (effect: CommerceCap(resource: All, percent: 2), when: PerIslandCity(max: 6)),
     ],
     extras: [
         // Gotong royong.

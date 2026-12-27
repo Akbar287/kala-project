@@ -211,7 +211,7 @@ fn scenarios(data: &GameData) -> Result<Vec<Replay>> {
     // Zaman AI dengan satu pemain ceroboh. Seed-nya dipilih karena memuat semua peristiwa §6 dan proyek yang gagal.
     let wired = Lineup::new(&["JPN", "USA", "IDN", "MLI"].map(code));
     let ai_age = Scenario::Match {
-        seed: 4050,
+        seed: 4078,
         size: 1,
         kind: 0,
         players: 4,

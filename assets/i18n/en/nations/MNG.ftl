@@ -1,18 +1,18 @@
 # Contents of MNG: unique items, extra bonuses and the timeline. .about is shown in play, .story in the Library.
 mng_xiongnu = Xiongnu Horse Archer
-    .about = A horse archer that shoots from 4 tiles away.
+    .about = A horse archer that shoots from 4 tiles away. Costs 15% less.
     .native = Хүннү
     .meaning = the name used in ancient Chinese records
     .say = shyong-NOO
     .story = The Xiongnu were a powerful union of herding peoples on the Mongolian steppe from the late 3rd century BCE. Ancient Chinese records say their boys learned to hunt with a bow on horseback from an early age. Their riders were known for striking quickly and then pulling back.
 mng_keshig = Keshig
-    .about = Cavalry within 6 tiles of it attack 10% harder.
+    .about = Cavalry within 6 tiles of it attack 10% harder. Costs 15% less.
     .native = Хишигтэн
     .meaning = the khan’s guard
     .say = KEH-shig
     .story = The Keshig was the personal guard of the Mongol khan. It began with 80 night guards and 70 day guards, and in 1206 it grew to 10,000 people. They took turns guarding the khan’s tent, and also looked after the banners, weapons and food of the court.
 mng_mundur_serang = Feigned-Retreat Archer
-    .about = Horse archers who keep shooting while they ride away. Their range is 4 tiles.
+    .about = Horse archers who keep shooting while they ride away. Their range is 4 tiles. They cost 15% less.
     .native = Feigned-Retreat Archer
     .meaning = named after the tactic
     .say = FAYND rih-TREET AR-cher

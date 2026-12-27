@@ -17,7 +17,7 @@
         (
             id: "mng_xiongnu", class: Cav, ages: (3, 3), missile: Some(Arrow),
             rig: "horsegun", parts: ["mount-pony", "saddle-felt", "rider-xiongnu"],
-            tune: (range: 4000), edge: (attack: -15),
+            tune: (range: 4000), edge: (attack: -15, cost: -15),
             status: Draft, sources: [
                 "https://depts.washington.edu/silkroad/exhibit/xiongnu/essay.html",
                 "https://edspace.american.edu/silkroadjournal/v16_2018_rumschlag/",
@@ -27,6 +27,7 @@
             id: "mng_keshig", class: Cav, ages: (4, 4),
             rig: "horse", parts: ["mount-steppe", "saddle-lamellar", "rider-keshig"],
             traits: [(effect: Stat(stat: Attack, who: (classes: [Cav]), percent: 10), reach: 6)],
+            edge: (cost: -15),
             status: Draft, sources: [
                 "https://sourcebooks.fordham.edu/basis/The%20Secret%20History%20of%20the%20Mongols_%20A%20Mongolian%20Epic%20Chronicle%20of.pdf",
                 "https://royalarmouries.org/objects-and-stories/stories/the-mongols/arms-and-armour-of-the-mongol-empire",
@@ -36,7 +37,7 @@
             // Namanya menjelaskan taktiknya. Tidak ada nama satuan yang terbukti di sumber sezaman.
             id: "mng_mundur_serang", class: Cav, ages: (4, 5), missile: Some(Arrow),
             rig: "horsegun", parts: ["mount-steppe", "saddle-deel", "rider-retreat"],
-            tune: (range: 4000), edge: (hp: -10, attack: -20), knack: (moving_fire: true),
+            tune: (range: 4000), edge: (hp: -10, attack: -20, cost: -15), knack: (moving_fire: true),
             status: Draft, sources: [
                 "https://historynet.com/genghis-khans-secrets-success/",
                 "https://royalarmouries.org/objects-and-stories/stories/the-mongols/arms-and-armour-of-the-mongol-empire",

@@ -11,7 +11,7 @@
     ],
     extras: [
         (effect: Cost(of: Buildings([House]), percent: -15)),
-        (effect: Stat(stat: Hp, who: (classes: [Inf]), percent: 5)),
+        (effect: Stat(stat: Hp, who: (classes: [Inf]), percent: 10)),
     ],
     units: [
         (

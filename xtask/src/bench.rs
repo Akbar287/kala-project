@@ -111,7 +111,7 @@ pub fn native_tick() -> Result {
     }
 
     let mut world = World::new(&data, &MATCH);
-    let mut bots: Vec<_> = (1..8).map(|player| (player, Bot::new(data.bot("easy"), 7, player))).collect();
+    let mut bots: Vec<_> = (1..8).map(|player| (player, Bot::new(data.bot("hardest"), 7, player))).collect();
     let mut times = Vec::new();
     for _ in 0..MATCH_TICKS {
         let start = Instant::now();
@@ -123,7 +123,7 @@ pub fn native_tick() -> Result {
         times.push(start.elapsed().as_secs_f64() * 1000.0);
         world.step();
     }
-    report("tujuh bot, 20 menit, native", &mut times);
+    report("tujuh bot Sangat Sulit, 20 menit", &mut times);
     Ok(())
 }
 

@@ -23,7 +23,7 @@ Dikerjakan di cabang `m5/bot-latihan` sampai selesai, lalu dinilai pemilik.
 | 6 | Pilihan tingkat di menu (§9, `UI-5`) | Selesai |
 | 7 | Mesin latihan dan pelajaran Ekonomi (§8.2) | Selesai |
 | 8 | Pelajaran Wilayah, Tempur, dan Zaman AI (§8.2) | Selesai |
-| 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Belum |
+| 9 | Keseimbangan bangsa dan proyek dengan bot Sulit (`UJI-8`, `ZAI-8`) | Selesai. Lima dari delapan bangsa di 45–55% |
 | 10 | Laga ukur, replay baru, tinjauan terpisah, dan catatan ini | Belum |
 
 ### Titik awal tangga, tahap 2
@@ -64,6 +64,58 @@ Tiap perubahan diadu 60 laga atau lebih melawan tingkat di bawahnya, di Benua, K
 | Pilihan awal menu | Santai bagi yang belum pernah bermain, Mudah bagi yang pernah bermain sebelum ada pilihan tingkat |
 | Santai | Pasukannya dibatasi tiap zaman (`army_limit` di `bots.ron`), tanpa menara, benteng, dan bunker. Serangan pertamanya paling cepat menit 12 di zaman 3. Ia tidak memakai senjata strategis atau proyek Superinteligensi |
 | Senjata strategis | Mudah dan Sedang hanya membalas. Sulit dan Sangat Sulit juga menembak lawan yang sedang menghitung mundur, tetapi tidak pernah kalau itu memenuhi Jam Krisis |
+
+### Santai harus bisa dikalahkan pemula
+
+Skrip yang memainkan satu laga penuh lewat klik **kalah tiga kali** dari Santai yang lama, di menit 24 sampai 25, walaupun punya 44 tentara di menit 15. Memperlambat ekonominya saja membuat pasukannya justru lebih besar dan pemain kalah lebih cepat. Yang menolong adalah membatasi pasukannya dan menghapus menaranya.
+
+| Bukti | Hasil |
+|---|---|
+| Skrip yang sama lawan Santai yang baru | Menang di menit 17, tanpa galat |
+| Mudah lawan Santai yang baru | Menang 60 dari 60 laga |
+| Pemula tiruan tanpa layar, 2 prajurit per menit, tidak pernah menyerang | Bertahan sampai menit 45 di 6 dari 6 laga |
+| Pemula tiruan, 4 prajurit per menit, menyerang sejak menit 18 | Menang 6 dari 6 laga |
+| Pemula tiruan, 3 prajurit per menit, menyerang sejak menit 20 | Menang 2, kalah 3, dan 1 belum selesai dari 6 laga |
+| Pemula tiruan, 2 prajurit per menit, menyerang sejak menit 24 | Kalah 5 dan 1 belum selesai dari 6 laga. Menyerang dengan pasukan kecil lalu kehilangan semuanya tetap dihukum |
+
+### Keseimbangan bangsa dengan bot Sulit, tahap 9
+
+Persen menang melawan tujuh bangsa lain di tiga jenis peta, zaman 1 sampai 10, dua pemain. Ukuran akhir memakai sepuluh peta yang tidak pernah dipakai menyetel.
+
+| Bangsa | Sebelum disetel, 168 laga | Ukuran akhir, 420 laga | Benua | Kepulauan | Stepa |
+|---|---|---|---|---|---|
+| **Mali** | 61% | **57,6%** | 67% | 55% | 51% |
+| Indonesia | 65% | 54,5% | 60% | 37% | 66% |
+| Mongolia | 45% | 53,8% | 58% | 46% | 57% |
+| Meksiko | 44% | 51,9% | 49% | 61% | 46% |
+| Italia | 56% | 48,1% | 43% | 53% | 48% |
+| Mesir | 44% | 47,4% | 49% | 42% | 52% |
+| **Jepang** | 45% | **43,3%** | 41% | 48% | 41% |
+| **Amerika Serikat** | 41% | **43,3%** | 34% | 57% | 39% |
+
+Ketelitiannya ±4,8 poin untuk kolom ukuran akhir, dan sekitar ±8 poin untuk angka per jenis peta.
+
+**`UJI-8` belum lolos untuk tiga bangsa,** tetapi ketiganya kurang dari 3 poin di luar batas 45–55%. Penyetelan dihentikan setelah dua putaran, sesuai rencana yang disetujui.
+
+**Penyebab terbesarnya ternyata bot, bukan angka bangsanya.** Bot membeli landmark begitu punya 44 pekerja. Bot Sulit mencapai jumlah itu jauh lebih cepat daripada Mudah, jadi bangsa yang landmark-nya terbuka di zaman 2 sampai 4 tertinggal, dan Amerika Serikat (zaman 7) terlihat terlalu kuat. Sekarang syaratnya ada di data tiap tingkat (`landmark_workers`): 44 untuk Mudah, 60 untuk Sedang, 80 untuk Sulit dan Sangat Sulit. Di laga bangsa yang sama, 60 menang 54% lawan 44, dan 80 menang 56% lawan 60 (144 laga tiap pasangan).
+
+**Angka yang disetel.** `specification.md`, teks dua bahasa, dan data sudah sama.
+
+| Bangsa | Sebelumnya | Sekarang | Yang terlihat saat mengukur |
+|---|---|---|---|
+| Indonesia | Kapal dagang +20%, batas niaga +5% per pulau berkota | +35% dan +2% | Batas niaga berlaku juga di peta tanpa laut, dan di sanalah Indonesia menang 80%. Kekuatannya digeser ke laut |
+| Mali | Universitas −25% biaya | −10% | Turun sekitar 7 poin |
+| Amerika Serikat | Pekerja gratis tiap naik zaman | Sejak zaman 4 | Dari awal 60%, sejak zaman 5 41% |
+| Mongolia | Kavaleri khas zaman 3 sampai 5 berharga biasa | −15% biaya | Naik sekitar 14 poin. Kota berpindah bukan penyebab lemahnya |
+| Mesir | Gaya Bertahan | Gaya Kavaleri, Kereta Perang dan Mamluk −15% biaya, serangan Kereta Perang −5% (tadinya −15%) | Unit khasnya kavaleri, tetapi bot jarang melatihnya. Di saringan menu, Mesir sekarang ada di bawah Kavaleri |
+| Jepang | Tiap 3 Tambang +2% serangan infanteri, maksimal 6% | Tiap Tambang +3%, maksimal 9% | Bonusnya tadinya baru terasa setelah 3 sampai 9 Tambang |
+| Meksiko | HP infanteri +5% | +10% | |
+| Italia | Bangunan pertama −5% biaya, Universitas +5% Pengetahuan | −2% dan +2% | |
+| Gaya Dagang dan Ilmu | Kebijakan Ilmu sejak zaman 3, pekerja Pengetahuan +25% | Militer sejak zaman 3, Ilmu sejak zaman 7 untuk gaya Ilmu, pekerja Pengetahuan +5% | Bot Sulit tertinggal pasukannya di zaman 3 |
+
+**Yang dicoba dan tidak berpengaruh:** kecepatan jalan Italia, kekuatan Legiun dan Samurai, bonus ladang tepi sungai Mesir sampai 40%, potongan harga landmark Mesir, Nilometer, Perpustakaan Aleksandria, HP Indonesia di pulau sendiri, dan harga unit Jepang. Bonus panen hampir tidak berarti bagi bot, kemungkinan karena pemasukannya sudah menyentuh batas niaga.
+
+**168 laga terlalu sedikit untuk menyetel.** Angka yang hampir sama memberi Indonesia 57% di satu ukuran dan 67% di ukuran berikutnya. Percobaan sebaiknya memakai minimal 336 laga per bangsa, dan keputusan akhirnya diambil di peta baru.
 
 ### Latihan, tahap 7 dan 8
 

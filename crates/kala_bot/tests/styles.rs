@@ -2,7 +2,7 @@
 //! Bot bermain menurut gaya dan kekuatan bangsanya (`BOT-4`), semuanya dibaca dari data.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Code, Command, Cost, Lineup, Scenario, Sources, TILE, UnitClass};
+use kala_data::{BotLevel, BuildingKind, Code, Command, Cost, Lineup, Scenario, Sources, TILE, UnitClass};
 use kala_sim::{Survey, World};
 
 const PLENTY: Cost = Cost { food: 9000, wood: 9000, mineral: 9000, wealth: 9000, knowledge: 9000, energy: 0 };
@@ -39,7 +39,11 @@ const PLAIN: &str = "Gather(resource: Food, percent: 1)";
 
 impl Match {
     fn run(&mut self, minutes: u32) {
-        for _ in 0..minutes * 600 {
+        self.run_ticks(minutes * 600);
+    }
+
+    fn run_ticks(&mut self, ticks: u32) {
+        for _ in 0..ticks {
             if let Some(order) = self.bot.act(&self.world.view(0)) {
                 self.log.push(order.command.clone());
                 self.world.queue(order);
@@ -95,6 +99,26 @@ fn bot_4_builds_the_landmark_without_a_gift() {
     game.run(20);
     let built = game.survey().buildings.iter().any(|site| site.kind == BuildingKind::Landmark);
     assert!(built, "zaman {} tanpa landmark", game.world.player(0).age());
+}
+
+/// Tingkat yang ekonominya lebih cepat menunggu lebih banyak pekerja, supaya tidak tertinggal karena landmark.
+#[test]
+fn bot_4_saves_for_the_landmark_once_its_level_has_enough_workers() {
+    let hands_at_the_order = |wanted: i32| {
+        let mut game = start("Science", PLAIN, [3, 10], 0);
+        // Lawannya diam, jadi tanpa ini laganya selesai sebelum pekerjanya cukup.
+        let first_attack_minute = 60;
+        let hard = game.world.data().bot("hard").clone();
+        let level = BotLevel { landmark_workers: wanted, first_attack_minute, ..hard };
+        game.bot = Bot::new(&level, 5, 0);
+        (0..25 * 60).find_map(|_| {
+            game.run_ticks(10);
+            let ordered = |order: &Command| matches!(order, Command::Build { kind: BuildingKind::Landmark, .. });
+            game.log.iter().any(ordered).then(|| game.world.player(0).workers())
+        })
+    };
+    let (early, late) = (hands_at_the_order(20).unwrap(), hands_at_the_order(64).unwrap());
+    assert!(early < 60 && late >= 62, "pada {early} dan {late} pekerja");
 }
 
 /// Bangsa uji dengan kota kedua yang jauh dari kota pertama, di peta yang sudah terbuka seluruhnya.

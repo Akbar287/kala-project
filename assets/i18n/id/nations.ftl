@@ -1,16 +1,16 @@
 # Nama semua bangsa dan ringkasan kekuatannya, dimuat bersama menu. Isi tiap bangsa ada di nations/<KODE>.ftl.
 nation-IDN = Indonesia
-    .about = Rute laut menghasilkan 20% lebih banyak. Setiap pulau yang punya kotamu menaikkan batas niaga 5%, sampai 30%.
+    .about = Rute laut menghasilkan 35% lebih banyak. Setiap pulau yang punya kotamu menaikkan batas niaga 2%, sampai 12%.
 nation-MNG = Mongolia
     .about = Kota bisa dibongkar dan dipindahkan. Kavaleri dilatih 30% lebih cepat.
 nation-MLI = Mali
-    .about = Tambang emas menghasilkan 10% lebih banyak Kekayaan. Universitas 25% lebih murah.
+    .about = Tambang emas menghasilkan 10% lebih banyak Kekayaan. Universitas 10% lebih murah.
 nation-ITA = Italia
     .about = Kota-kotamu tersambung jalan secara otomatis. Unitmu bergerak 10% lebih cepat di jalan.
 nation-EGY = Mesir
     .about = Landmark 25% lebih murah. Ladang di tepi sungai menghasilkan 10% lebih banyak Pangan.
 nation-USA = Amerika Serikat
-    .about = Tiap naik zaman mendapat 1 pekerja gratis. Riset Zaman 10 berbiaya 15% lebih murah.
+    .about = Sejak Zaman 4, tiap naik zaman mendapat 1 pekerja gratis. Riset Zaman 10 berbiaya 15% lebih murah.
 nation-MEX = Meksiko
     .about = Ladang bisa dibangun di atas danau dangkal, dan ladang danau menghasilkan 15% lebih banyak Pangan.
 nation-JPN = Jepang

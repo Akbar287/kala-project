@@ -3,7 +3,7 @@
     code: "EGY",
     kit: "north_africa",
     level: A,
-    styles: [Defensive],
+    styles: [Cavalry],
     bonuses: [
         (effect: Cost(of: Buildings([Landmark]), percent: -25)),
         (effect: Gather(resource: Food, building: Some(Farm), percent: 10), when: Terrain([Riverbank])),
@@ -17,7 +17,7 @@
         (
             id: "egy_kereta_perang", class: Cav, ages: (2, 2), missile: Some(Arrow),
             rig: "chariot", parts: ["mount-egy-sepasang", "car-egy-ringan", "rider-egy-pemanah"],
-            tune: (range: 4000), edge: (attack: -15), knack: (moving_fire: true),
+            tune: (range: 4000), edge: (attack: -5, cost: -15), knack: (moving_fire: true),
             status: Draft, sources: [
                 "https://www.griffith.ox.ac.uk/gri/4tutchar.html",
                 "https://www.colleendarnell.com/blog/ancient-egyptian-chariots-an-introduction",
@@ -38,6 +38,7 @@
             id: "egy_mamluk", class: Cav, ages: (4, 5),
             rig: "horse", parts: ["mount-horse", "saddle-egy-mamluk", "rider-egy-mamluk"],
             traits: [(effect: Stat(stat: Attack, percent: 25), when: Against((classes: [Cav])))],
+            edge: (cost: -15),
             status: Draft, sources: [
                 "https://openstax.org/books/world-history-volume-1/pages/17-2-from-the-mamluks-to-ming-china",
                 "https://www.medievalists.net/2020/03/slave-sultan-baybars/",

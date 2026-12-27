@@ -1,6 +1,6 @@
 # Contents of EGY: unique items, extra bonuses and the timeline. .about is shown in play, .story in the Library.
 egy_kereta_perang = New Kingdom Chariot
-    .about = A chariot archer who keeps shooting on the move. Range is 4 tiles.
+    .about = A chariot archer who keeps shooting on the move. Range is 4 tiles. Costs 15% less.
     .native = New Kingdom Chariot (modern name)
     .meaning = light war chariot of the New Kingdom
     .say = NOO KING-dum CHAIR-ee-ut
@@ -12,7 +12,7 @@ egy_kapal_nil = Nile Boat
     .say = NILE boht
     .story = The Nile was the highway of ancient Egypt. Wooden boats carried grain, cattle and building stone. The logbook of Merer, the oldest known papyrus with writing, tells of a boat crew that brought limestone from Tura to Giza in the time of King Khufu.
 egy_mamluk = Mamluk
-    .about = Cavalry that attacks other cavalry 25% harder.
+    .about = Cavalry that attacks other cavalry 25% harder. Costs 15% less.
     .native = مملوك
     .meaning = one who is owned
     .say = MAM-look

@@ -739,8 +739,8 @@ Data ditulis dalam RON, divalidasi saat build, lalu dikemas ke biner `postcard`.
     level: C,
     styles: [Maritime, Trade],
     bonuses: [
-        (effect: TradeIncome(route: Sea, pct: 20), when: Always),
-        (effect: CommerceCap(res: All, pct: 5), when: PerIslandCity(max: 6)),
+        (effect: TradeIncome(route: Sea, pct: 35), when: Always),
+        (effect: CommerceCap(res: All, pct: 2), when: PerIslandCity(max: 6)),
     ],
     units: [
         (
@@ -928,16 +928,16 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Pemanah Xiongnu | CAV 3 | Pemanah berkuda, jangkauan 4 petak |
-| Keshig | CAV 4 | Kavaleri dalam 6 petak +10% serangan |
-| Pemanah Mundur-Serang | CAV 4–5 | Menembak sambil mundur |
+| Pemanah Xiongnu | CAV 3 | Pemanah berkuda, jangkauan 4 petak, −15% biaya |
+| Keshig | CAV 4 | Kavaleri dalam 6 petak +10% serangan, −15% biaya |
+| Pemanah Mundur-Serang | CAV 4–5 | Menembak sambil mundur, −15% biaya |
 | Kurir Yam | SUP 4–6 | Suplai bergerak, 2,5 petak per detik |
 | Kawanan Stepa (fiksi) | AIR 10 | Diluncurkan dari kendaraan yang sedang bergerak |
 
 ### A.3 Jepang (`JPN`): infanteri elit, teknologi
 
 - **Garis sejarah:** 1 Jomon; 2 Jomon Akhir; 3 Yayoi dan Kofun; 4 Heian dan Kamakura; 5 Sengoku; 6 Edo; 7 Meiji; 8 Taisho dan Showa; 9 Heisei; 10 Reiwa.
-- **Bonus:** tiap 3 Tambang menambah 2% serangan INF, maksimal 6%; kapal nelayan +10% Pangan.
+- **Bonus:** tiap Tambang menambah 3% serangan INF, maksimal 9%; kapal nelayan +10% Pangan.
 - **Tokoh:** Tokugawa Ieyasu (K5), Tomoe Gozen (K4), Tanaka Hisashige (P7).
 - **Bangunan:** Kastel Himeji (landmark); Tatara menggantikan Tambang di tepi hutan, Mineral +10%; Dojo menggantikan Barak di zaman 6, veteran 25% lebih cepat.
 - **Objek:** Boneka karakuri (T), Katana tamahagane (M).
@@ -951,7 +951,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 | Atakebune | NAV 5 | Kapal benteng: +40% HP, lambat |
 | Karakuri Otonom (fiksi) | INF 10 | Robot yang tidak mengurangi kepercayaan publik |
 
-### A.4 Mesir (`EGY`): sungai, pembangun
+### A.4 Mesir (`EGY`): sungai, pembangun, kavaleri
 
 - **Garis sejarah:** 1 Nabta Playa; 2 Kerajaan Lama hingga Kerajaan Baru; 3 Ptolemaik; 4 Fatimiyah dan Mamluk; 5 Mamluk Akhir dan Utsmaniyah; 6 Mesir Utsmaniyah; 7 Mesir Muhammad Ali dan Khedivat; 8 Kerajaan dan Republik Mesir; 9–10 Mesir.
 - **Bonus:** pekerja yang membangun landmark dihitung 1,5 kali; kapal sungai 10% lebih cepat.
@@ -962,16 +962,16 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 
 | Unit | Kelas, zaman | Kekhasan |
 |---|---|---|
-| Kereta Perang Kerajaan Baru | CAV 2 | Menembak sambil bergerak, jangkauan 4 petak |
+| Kereta Perang Kerajaan Baru | CAV 2 | Menembak sambil bergerak, jangkauan 4 petak, −15% biaya |
 | Kapal Nil | NAV 2–3 | Landmark di tepi sungai dibangun 10% lebih cepat |
-| Mamluk | CAV 4–5 | +25% serangan ke CAV |
+| Mamluk | CAV 4–5 | +25% serangan ke CAV, −15% biaya |
 | Infanteri Nizam | RNG 7 | Dilatih 20% lebih cepat |
 | Elang Nil (fiksi) | AIR 10 | Mengintai sepanjang sungai tanpa memakai komputasi |
 
 ### A.5 Italia (`ITA`): jalan, teknik
 
 - **Garis sejarah:** 1 Permukiman Alpen; 2 Nuraghe; 3 Romawi; 4 Venesia dan Genoa; 5 Firenze dan Milan; 6 Napoli dan Piemonte; 7 Risorgimento; 8 Kerajaan dan Republik Italia; 9–10 Italia.
-- **Bonus:** bangunan pertama dari tiap jenis −5% biaya; Universitas +5% Pengetahuan.
+- **Bonus:** bangunan pertama dari tiap jenis −2% biaya; Universitas +2% Pengetahuan.
 - **Tokoh:** Marcus Agrippa (K3), Leonardo da Vinci (C5), Giuseppe Garibaldi (K7).
 - **Bangunan:** Koloseum (landmark); Akuaduk menggantikan Waduk, radius 12 petak kalau tersambung gunung atau sungai; Arsenale menggantikan Dermaga di zaman 4–6, kapal sejenis yang dilatih berturut-turut 25% lebih cepat.
 - **Objek:** Beton Romawi (T3), Kaca Murano (E).
@@ -989,7 +989,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 ### A.6 Meksiko (`MEX`): pangan, infanteri
 
 - **Garis sejarah:** 1 Petani jagung Tehuacán; 2 Olmek; 3 Teotihuacan dan Zapotek; 4 Toltek dan Mixtek; 5 Mexica; 6 Spanyol Baru hingga kemerdekaan; 7 Republik; 8 Revolusi Meksiko; 9–10 Meksiko.
-- **Bonus:** Rumah −15% biaya; INF +5% HP.
+- **Bonus:** Rumah −15% biaya; INF +10% HP.
 - **Tokoh:** Nezahualcoyotl (P5), Sor Juana Inés de la Cruz (C6), Benito Juárez (D7).
 - **Bangunan:** Piramida Matahari Teotihuacan (landmark); Chinampa menggantikan Ladang dan memakai `LakeFarm`; Lapangan Bola Karet menggantikan Balai Budaya, pengaruh +20%.
 - **Objek:** Obsidian Pachuca (M), Jagung milpa (P).
@@ -1068,7 +1068,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| IDN | Indonesia | Kapal dagang +20% kekayaan; tiap pulau berkota +5% batas niaga (maks 30%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
+| IDN | Indonesia | Kapal dagang +35% kekayaan; tiap pulau berkota +2% batas niaga (maks 12%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
 | MYS | Malaysia | Kapal dagang asing yang melintasi wilayah lautmu membayar tol 10% | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
 | SGP | Singapura | Maksimal 2 kota; semua pendapatan +30%, komputasi +20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
 | BRN | Brunei Darussalam | Rumah bisa dibangun di perairan dangkal; sumur energi +10% | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur barus Borneo (E) |
@@ -1162,7 +1162,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MLI | Mali | Tambang emas +10% kekayaan; universitas −25% biaya | Prajurit Manden (INF 4) | Mansa Musa (D4) | Perpustakaan Timbuktu (5) | Lempeng garam Taoudenni (E) |
+| MLI | Mali | Tambang emas +10% kekayaan; universitas −10% biaya | Prajurit Manden (INF 4) | Mansa Musa (D4) | Perpustakaan Timbuktu (5) | Lempeng garam Taoudenni (E) |
 | SEN | Senegal | Perahu nelayan +25% pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
 | GMB | Gambia | Kapal di sungai 20% lebih cepat dan +10% HP | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
 | GNB | Guinea-Bissau | Unit di rawa dan bakau tidak terlihat sampai menyerang | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
@@ -1352,7 +1352,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| USA | Amerika Serikat | Tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Milisi Siaga (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
+| USA | Amerika Serikat | Sejak zaman 4, tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Milisi Siaga (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
 | CAN | Kanada | Pos dagang di wilayah netral +15 kekayaan per menit (maks 5) | Voyageur (NAV 5–7) | Frederick Banting (C8) | Citadelle Québec (7) | Sirup mapel (P) |
 
 ### B.23 Oseania (`oceania`)

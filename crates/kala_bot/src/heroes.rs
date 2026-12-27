@@ -12,9 +12,6 @@ const FOLLOWERS: i32 = 10;
 const CROWD: usize = 5;
 /// Bangunan di bawah sekian persen HP pantas dipulihkan.
 const WORN: i32 = 70;
-/// Pekerja minimal sebelum landmark didirikan. Harganya 800 Kekayaan: bot yang membelinya di Zaman 3
-/// tertinggal dari yang menunda sampai Zaman 5, dan menang 40% saja melawan dirinya sendiri.
-const LANDMARK_HANDS: i32 = 44;
 
 impl Bot {
     fn heroes(&self) -> impl Iterator<Item = &OwnUnit> {
@@ -25,7 +22,7 @@ impl Bot {
     pub(crate) fn landmark_price(&self, view: &View<'_>) -> Option<Cost> {
         let kind = BuildingKind::Landmark;
         let open = self.threat.is_none() && view.is_offered(kind) && view.opens_at(kind) <= view.me().age();
-        (open && view.me().workers() >= LANDMARK_HANDS).then(|| view.building_cost(kind))
+        (open && view.me().workers() >= self.level.landmark_workers).then(|| view.building_cost(kind))
     }
 
     /// Landmark didirikan begitu harganya ada di stok, walaupun naik zaman jadi sedikit tertunda.

@@ -2,7 +2,7 @@
 // datanya terbukti cukup sebelum M7. waits menyebut bagian yang menunggu milestone lain.
 [
     // B.1 nusantara
-    ("IDN", [(effect: TradeIncome(route: Sea, percent: 20)), (effect: CommerceCap(resource: All, percent: 5), when: PerIslandCity(max: 6))], waits: ""),
+    ("IDN", [(effect: TradeIncome(route: Sea, percent: 35)), (effect: CommerceCap(resource: All, percent: 2), when: PerIslandCity(max: 6))], waits: ""),
     ("MYS", [(effect: Rule(SeaToll))], waits: ""),
     ("SGP", [(effect: CityLimit(max: 2)), (effect: Gather(percent: 30)), (effect: Compute(percent: 20))], waits: ""),
     ("BRN", [(effect: Rule(BuildOnWater)), (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 10))], waits: ""),
@@ -64,7 +64,7 @@
     ("MRT", [(effect: Gather(resource: Mineral, building: Some(Mine), percent: 20), when: Near([Rail], 1))], waits: ""),
     ("SDN", [(effect: Stat(stat: Range, who: (classes: [Rng]), flat: 1000), when: AgeRange(1, 5))], waits: ""),
     // B.9 west_africa
-    ("MLI", [(effect: Gather(resource: Wealth, building: Some(Mine), percent: 10)), (effect: Cost(of: Buildings([University]), percent: -25))], waits: ""),
+    ("MLI", [(effect: Gather(resource: Wealth, building: Some(Mine), percent: 10)), (effect: Cost(of: Buildings([University]), percent: -10))], waits: ""),
     ("SEN", [(effect: Gather(resource: Food, building: Some(Dock), percent: 25))], waits: ""),
     ("GMB", [(effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 20), when: NearTerrain([Riverbank], 4)), (effect: Stat(stat: Hp, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 10), when: NearTerrain([Riverbank], 4))], waits: ""),
     ("GNB", [(effect: Stealth(tiles: 1), when: Terrain([Swamp]))], waits: ""),
@@ -202,7 +202,7 @@
     ("PRY", [(effect: Rule(RiverChain))], waits: ""),
     ("BRA", [(effect: TerrainImmune(terrain: [Forest])), (effect: DepositLife(deposits: [Forest], regrow: 100))], waits: ""),
     // B.22 north_america
-    ("USA", [(effect: Grant(units: [("worker", 1)]), when: OnAgeUp(0)), (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15))], waits: ""),
+    ("USA", [(effect: Grant(units: [("worker", 1)]), when: All([OnAgeUp(0), AgeRange(4, 10)])), (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15))], waits: ""),
     ("CAN", [(effect: Rule(TradePost))], waits: ""),
     // B.23 oceania
     ("AUS", [(effect: Gather(resource: Mineral, building: Some(Mine), percent: 25), when: Terrain([Desert]))], waits: ""),

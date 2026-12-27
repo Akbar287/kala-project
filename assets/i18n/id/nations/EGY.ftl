@@ -1,6 +1,6 @@
 # Isi bangsa EGY: item khas, bonus tambahan, dan garis sejarah. .about tampil di laga, .story di Pustaka.
 egy_kereta_perang = Kereta Perang Kerajaan Baru
-    .about = Pemanah di atas kereta yang tetap menembak sambil bergerak. Jangkauannya 4 petak.
+    .about = Pemanah di atas kereta yang tetap menembak sambil bergerak. Jangkauannya 4 petak. 15% lebih murah.
     .native = Kereta Perang Kerajaan Baru (sebutan modern)
     .meaning = kereta perang ringan dari masa Kerajaan Baru
     .say = ke-re-ta pe-rang ke-ra-ja-an ba-ru
@@ -12,7 +12,7 @@ egy_kapal_nil = Kapal Nil
     .say = ka-pal nil
     .story = Sungai Nil adalah jalan raya Mesir kuno. Perahu kayu mengangkut gandum, ternak, dan batu bangunan. Buku catatan Merer, papirus bertulisan tertua yang diketahui, menceritakan awak perahu yang membawa batu kapur dari Tura ke Giza pada masa Raja Khufu.
 egy_mamluk = Mamluk
-    .about = Kavaleri yang menyerang kavaleri lain 25% lebih kuat.
+    .about = Kavaleri yang menyerang kavaleri lain 25% lebih kuat. 15% lebih murah.
     .native = مملوك
     .meaning = yang dimiliki
     .say = mam-luk

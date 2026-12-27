@@ -77,6 +77,20 @@ fn tek_17_a_loaded_match_continues_exactly_in_the_late_ages() {
     continues_exactly(start(3, 4, 4, [8, 10]), &[3001, 7007]);
 }
 
+/// Tiap bot membawa tingkat dan ingatannya sendiri: ancaman yang pernah dilihat dan rombongan yang mundur.
+#[test]
+fn tek_17_a_match_of_mixed_levels_continues_exactly() {
+    let data = GameData::shipped();
+    let levels = ["relaxed", "normal", "hard", "hardest"].map(|id| data.bot(id));
+    let income = std::array::from_fn(|player| levels.get(player).map_or(0, |level| level.income));
+    let (nations, crisis) = (Lineup::GENERIC, true);
+    let scenario = Scenario::Match { seed: 11, size: 1, kind: 0, players: 4, ages: [4, 10], nations, crisis, income };
+    let bots = (0..).zip(levels).map(|(player, level)| (player, Bot::new(level, 11, player))).collect();
+    let saved = Saved { world: World::new(&data, &scenario), bots, next_seq: 7 };
+    let content = fingerprint(&data.encode());
+    continues_exactly(Table { saved, content, data }, &[5003, 12_007]);
+}
+
 #[test]
 fn tek_17_the_file_says_what_is_inside() {
     let mut table = start(0, 5, 2, [3, 10]);

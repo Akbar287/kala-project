@@ -1,16 +1,16 @@
 # Names of all nations and a summary of their strengths, loaded with the menu. Each nation’s contents are in nations/<CODE>.ftl.
 nation-IDN = Indonesia
-    .about = Sea routes earn 20% more. Every island with one of your cities raises the commerce cap by 5%, up to 30%.
+    .about = Sea routes earn 35% more. Every island with one of your cities raises the commerce cap by 2%, up to 12%.
 nation-MNG = Mongolia
     .about = Cities can be packed up and moved. Cavalry train 30% faster.
 nation-MLI = Mali
-    .about = Gold mines yield 10% more Wealth. Universities cost 25% less.
+    .about = Gold mines yield 10% more Wealth. Universities cost 10% less.
 nation-ITA = Italy
     .about = Your cities are joined by roads automatically. Your units move 10% faster on roads.
 nation-EGY = Egypt
     .about = Landmarks cost 25% less. Farms on a riverbank produce 10% more Food.
 nation-USA = United States
-    .about = Get 1 free worker each time you advance an age. Age 10 research costs 15% less.
+    .about = From Age 4, get 1 free worker each time you advance an age. Age 10 research costs 15% less.
 nation-MEX = Mexico
     .about = Farms can be built on shallow lakes, and lake farms produce 15% more Food.
 nation-JPN = Japan

@@ -6,7 +6,7 @@
     styles: [Trade, Science],
     bonuses: [
         (effect: Gather(resource: Wealth, building: Some(Mine), percent: 10)),
-        (effect: Cost(of: Buildings([University]), percent: -25)),
+        (effect: Cost(of: Buildings([University]), percent: -10)),
     ],
     extras: [
         (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 10)),

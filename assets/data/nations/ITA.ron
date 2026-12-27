@@ -8,8 +8,8 @@
         (effect: Rule(AutoRoads)),
     ],
     extras: [
-        (effect: Cost(of: Buildings([]), percent: -5), when: First),
-        (effect: Gather(resource: Knowledge, building: Some(University), percent: 5)),
+        (effect: Cost(of: Buildings([]), percent: -2), when: First),
+        (effect: Gather(resource: Knowledge, building: Some(University), percent: 2)),
     ],
     units: [
         (
