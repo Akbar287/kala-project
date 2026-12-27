@@ -20,7 +20,7 @@
     ("KOR", [(effect: Cost(of: Units((classes: [Sge])), percent: -15)), (effect: Time(of: Research, percent: -10))], waits: ""),
     ("PRK", [(effect: BuildingStat(stat: Hp, buildings: [Tower, Fortress], percent: 25))], waits: ""),
     // B.4 steppe
-    ("MNG", [(effect: Rule(MovableCity)), (effect: Time(of: Units((classes: [Cav])), percent: -20))], waits: ""),
+    ("MNG", [(effect: Rule(MovableCity)), (effect: Time(of: Units((classes: [Cav])), percent: -30))], waits: ""),
     ("KAZ", [(effect: Unlock(building: SpaceCenter, age: 8)), (effect: Cost(of: Buildings([SpaceCenter]), percent: -30))], waits: ""),
     ("KGZ", [(effect: TerrainImmune(terrain: [Mountain])), (effect: Stat(stat: Sight, flat: 1))], waits: ""),
     ("UZB", [(effect: TradeIncome(route: Land, percent: 25))], waits: ""),
@@ -64,7 +64,7 @@
     ("MRT", [(effect: Gather(resource: Mineral, building: Some(Mine), percent: 20), when: Near([Rail], 1))], waits: ""),
     ("SDN", [(effect: Stat(stat: Range, who: (classes: [Rng]), flat: 1000), when: AgeRange(1, 5))], waits: ""),
     // B.9 west_africa
-    ("MLI", [(effect: Gather(resource: Wealth, building: Some(Mine), percent: 25)), (effect: Cost(of: Buildings([University]), percent: -25))], waits: ""),
+    ("MLI", [(effect: Gather(resource: Wealth, building: Some(Mine), percent: 10)), (effect: Cost(of: Buildings([University]), percent: -25))], waits: ""),
     ("SEN", [(effect: Gather(resource: Food, building: Some(Dock), percent: 25))], waits: ""),
     ("GMB", [(effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 20), when: NearTerrain([Riverbank], 4)), (effect: Stat(stat: Hp, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 10), when: NearTerrain([Riverbank], 4))], waits: ""),
     ("GNB", [(effect: Stealth(tiles: 1), when: Terrain([Swamp]))], waits: ""),
@@ -202,7 +202,7 @@
     ("PRY", [(effect: Rule(RiverChain))], waits: ""),
     ("BRA", [(effect: TerrainImmune(terrain: [Forest])), (effect: DepositLife(deposits: [Forest], regrow: 100))], waits: ""),
     // B.22 north_america
-    ("USA", [(effect: Grant(units: [("worker", 3)]), when: OnAgeUp(0)), (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15))], waits: ""),
+    ("USA", [(effect: Grant(units: [("worker", 1)]), when: OnAgeUp(0)), (effect: Cost(of: Techs(ages: Some((10, 10))), percent: -15))], waits: ""),
     ("CAN", [(effect: Rule(TradePost))], waits: ""),
     // B.23 oceania
     ("AUS", [(effect: Gather(resource: Mineral, building: Some(Mine), percent: 25), when: Terrain([Desert]))], waits: ""),

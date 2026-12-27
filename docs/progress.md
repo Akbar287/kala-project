@@ -5,7 +5,7 @@
 | **M0 Fondasi** | Belum selesai. Kodenya lengkap, sebagian bukti dari perangkat belum ada |
 | **M1 Inti RTS** | Kriteria §16 lolos. `BOT-4` dipindah ke M2. Menunggu penilaian pemilik proyek setelah bermain |
 | **M2 Sepuluh zaman** | Kriteria §16 lolos di cabang `m2/sepuluh-zaman`. Menunggu penilaian pemilik proyek setelah bermain |
-| **M3 Sistem bangsa** | Semua tahap selesai di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia. Menunggu keputusan dan penilaian pemilik proyek |
+| **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
 
 ## M3 Sistem bangsa
 
@@ -50,7 +50,7 @@ Ketelitiannya sekitar ±4 poin, dan ±7 poin untuk angka per jenis peta.
 | Tokoh dilemahkan atau dimahalkan, karena Italia punya Komandan paling awal | Tanpa Caesar pun Italia menang 48% atas kembarannya, 168 laga. Bukan ini penyebabnya |
 | Gaya bot diadu pada bangsa tanpa kekuatan apa pun, 336 laga per gaya | Industri 51%, Kavaleri 51%, Bertahan 48%, Bahari 48%, Dagang 45%, Ilmu 58%. Bukan penyebab Italia kuat |
 
-Kekuatan Italia tampaknya jumlah dari banyak kelebihan kecil di awal laga, dan tidak ada satu angka yang terbukti menentukan. Dua pilihan untuk pemilik proyek:
+Kekuatan Italia tampaknya jumlah dari banyak kelebihan kecil di awal laga, dan tidak ada satu angka yang terbukti menentukan. Dua pilihan dibawa ke pemilik proyek, dan pemilik memilih yang pertama:
 
 1. **Dibiarkan sampai bot lebih pandai di M5** dan ada penilaian pemain sungguhan. Ini yang disarankan, karena bot jarang memakai kekuatan utama Meksiko (ladang danau) dan Mongolia (kota berpindah, sekitar sekali per laga).
 2. **Salah satu kekuatan Italia dibuang,** misalnya bonus universitas atau bangunan pertama. Itu mengubah Lampiran A, jadi perlu persetujuan.
@@ -67,9 +67,9 @@ Kekuatan Italia tampaknya jumlah dari banyak kelebihan kecil di awal laga, dan t
 | Landmark dibeli sejak 24 pekerja | Bangsa yang landmark-nya di Zaman 2 dan 3 tertinggal | Menunggu 44 pekerja |
 | Gaya Dagang memakai kebijakan Militer | Lebih lemah daripada kebijakan Ilmu | Kebijakan Ilmu |
 
-**Angka yang berbeda dari spesifikasi.** `BGS-20` mengizinkan penyetelan lewat angka. Tabel `BGS-9` dan Lampiran A dan B di `specification.md` **belum diubah** dan menunggu keputusan pemilik.
+**Angka yang berbeda dari spesifikasi.** `BGS-20` mengizinkan penyetelan lewat angka. Pemilik menyetujuinya pada 27 Desember 2026, jadi tabel `BGS-9` dan Lampiran A dan B di `specification.md` sudah disamakan.
 
-| Hal | Spesifikasi | Sekarang | Alasan |
+| Hal | Sebelumnya | Sekarang | Alasan |
 |---|---|---|---|
 | Objek khas ekonomi | Kekayaan 2 pekerja sejak awal | 1 pekerja sejak Zaman 5 | Menang 61% sampai 73% atas kembarannya yang tanpa objek itu |
 | Objek khas pangan | Pangan 2 pekerja sejak awal | 2 pekerja sejak Zaman 3 | 67% sampai 69% |
@@ -724,3 +724,5 @@ Laju gambar harus diukur di jendela sungguhan. Tanpa jendela, Chrome membatasi l
 | 26 Desember 2026 | 32 efek dan syarat baru `BGS-19`, sifat unit baru, serta tiga `RuleId`: `MovableCity`, `AutoRoads`, `LakeFarm` |
 | 26 Desember 2026 | Efek komputasi dan kepercayaan, program AI tiap bangsa, dan poin Kejayaan landmark pindah ke M4. Musik kit dan suara pindah ke M9 |
 | 26 Desember 2026 | Tunisia dan Niger dipakai membuktikan bahwa bangsa tingkat C cukup berupa data |
+| 27 Desember 2026 | M3 diterima dengan catatan. Italia, Meksiko, dan Mongolia diseimbangkan lagi di M5 saat bot lebih pandai |
+| 27 Desember 2026 | Empat belas angka hasil penyetelan M3 dimasukkan ke `specification.md` |

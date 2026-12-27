@@ -460,12 +460,12 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 
 | Kode | Kategori | Efek |
 |---|---|---|
-| E | Ekonomi | Kekayaan setara hasil 2 pekerja |
-| P | Pangan | Pangan setara hasil 2 pekerja |
+| E | Ekonomi | Kekayaan setara hasil 1 pekerja, sejak zaman 5 |
+| P | Pangan | Pangan setara hasil 2 pekerja, sejak zaman 3 |
 | M | Militer | Unit unik −8% biaya dan +5% HP |
-| I | Ilmu | Pengetahuan setara hasil 1 pekerja, sejak zaman 3 |
+| I | Ilmu | Pengetahuan setara hasil 1 pekerja, sejak zaman 5 |
 | B | Budaya | Wilayah +1 petak, pengaruh +10% |
-| T | Teknologi | Riset 5% lebih cepat, dan Energi +5% sejak zaman 7 |
+| T | Teknologi | Riset 10% lebih cepat, dan Energi +5% sejak zaman 7 |
 
 ### 7.5 Aturan budaya, sejarah, dan hukum
 
@@ -902,9 +902,9 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 ### A.1 Indonesia (`IDN`): maritim, dagang
 
 - **Garis sejarah:** 1 Pelukis gua Maros; 2 Pelaut Austronesia; 3 Kutai dan Tarumanagara; 4 Sriwijaya, Mataram Kuno, Majapahit; 5 Demak, Aceh, Gowa, Ternate; 6 Yogyakarta dan Surakarta; 7 Perang Jawa sampai Kebangkitan Nasional; 8 Republik Indonesia; 9–10 Indonesia.
-- **Bonus:** bangunan yang dikerjakan 5 pekerja atau lebih selesai 15% lebih cepat (gotong royong); unit yang bertempur di pulau kotanya sendiri +5% HP.
+- **Bonus:** bangunan yang dikerjakan 5 pekerja atau lebih selesai 25% lebih cepat (gotong royong); unit yang bertempur di pulau kotanya sendiri +5% HP.
 - **Tokoh:** Gajah Mada (K4), Laksamana Malahayati (J5, menurut tradisi Aceh), Pangeran Diponegoro (K7), Kartini (C7).
-- **Bangunan:** Borobudur (landmark, tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun); Subak menggantikan Waduk, radius 8 petak dan +15%; Galangan Pinisi menggantikan Dermaga sejak zaman 7, kapal dagang 20% lebih cepat dibangun.
+- **Bangunan:** Borobudur (landmark, tidak bisa diserang, direbut, atau dihancurkan, juga selama dibangun); Subak menggantikan Waduk, radius 8 petak dan +25%; Galangan Pinisi menggantikan Dermaga sejak zaman 7, kapal dagang 20% lebih cepat dibangun.
 - **Objek:** Rempah Maluku (E), Gamelan (B), Keris (M).
 - **Program AI, Jaringan Nusantara:** pusat data di pulau berbeda saling mencadangkan. Kehilangan satu tidak mematikan program selama 60 detik.
 
@@ -956,7 +956,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 - **Garis sejarah:** 1 Nabta Playa; 2 Kerajaan Lama hingga Kerajaan Baru; 3 Ptolemaik; 4 Fatimiyah dan Mamluk; 5 Mamluk Akhir dan Utsmaniyah; 6 Mesir Muhammad Ali; 7 Khedivat; 8 Kerajaan dan Republik Mesir; 9–10 Mesir.
 - **Bonus:** pekerja yang membangun landmark dihitung 1,5 kali; kapal sungai 10% lebih cepat.
 - **Tokoh:** Imhotep (P2), Hatshepsut (D2), Shajar al-Durr (K4).
-- **Bangunan:** Piramida Giza (landmark); Nilometer menggantikan Waduk, ladang tepi sungai panen ganda tiap 5 menit; Perpustakaan Aleksandria menggantikan Universitas pertama di zaman 3, Pengetahuan +20%.
+- **Bangunan:** Piramida Giza (landmark); Nilometer menggantikan Waduk, ladang tepi sungai panen ganda tiap 5 menit; Perpustakaan Aleksandria menggantikan Universitas pertama di zaman 3, Pengetahuan +10%.
 - **Objek:** Papirus (I), Batu Rosetta (I).
 - **Program AI, Prakiraan Nil:** harga pasar 60 detik ke depan terlihat, ladang +10%.
 
@@ -971,7 +971,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 ### A.5 Italia (`ITA`): jalan, teknik
 
 - **Garis sejarah:** 1 Permukiman Alpen; 2 Nuraghe; 3 Romawi; 4 Venesia dan Genoa; 5 Firenze dan Milan; 6 Napoli dan Piedmont; 7 Risorgimento; 8 Kerajaan dan Republik Italia; 9–10 Italia.
-- **Bonus:** bangunan pertama dari tiap jenis −10% biaya; Universitas +5% Pengetahuan.
+- **Bonus:** bangunan pertama dari tiap jenis −5% biaya; Universitas +5% Pengetahuan.
 - **Tokoh:** Julius Caesar (K3), Leonardo da Vinci (C5), Giuseppe Garibaldi (K7).
 - **Bangunan:** Kolosseum (landmark); Akuaduk menggantikan Waduk, radius 12 petak kalau tersambung gunung atau sungai; Arsenale menggantikan Dermaga di zaman 4–6, membangun dua kapal sekaligus.
 - **Objek:** Beton Romawi (T3), Kaca Murano (E).
@@ -981,7 +981,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 |---|---|---|
 | Legiun Romawi | INF 3 | Bisa membangun jalan dan kamp |
 | Balestrieri Genoa | RNG 4 | +20% serangan ke CAV |
-| Condottieri | CAV 5 | Disewa dengan Kekayaan dan langsung datang |
+| Condottieri | CAV 5 | Disewa seharga 240 Kekayaan dan langsung datang |
 | Galeas Venesia | NAV 5 | +30% serangan, lambat |
 | Bersaglieri | INF 7 | 20% lebih cepat |
 | Automa Leonardo (fiksi) | INF 10 | Bisa memperbaiki bangunan |
@@ -1009,7 +1009,7 @@ Dikerjakan di M3, dimulai dari Indonesia dan Mongolia karena gaya mainnya paling
 - **Garis sejarah:** 1 Penggembala Sahara Hijau; 2 Permukiman Delta Niger; 3 Djenné-Djenno; 4 Kekaisaran Mali; 5 Songhai; 6 Bamana Ségou; 7 Kénédougou; 8 Republik Mali; 9–10 Mali.
 - **Bonus:** karavan 10% lebih cepat; tiap Universitas +2% Kekayaan, maksimal 6%.
 - **Tokoh:** Sundiata Keita (K4), Mansa Musa (D4), Askia Muhammad (P5).
-- **Bangunan:** Sankoré Timbuktu (landmark); Tata Banco menggantikan Tembok, pulih 1% HP per detik; Pasar Djenné menggantikan Pasar, biaya tukar 10%.
+- **Bangunan:** Sankoré Timbuktu (landmark); Tata Banco menggantikan Tembok, pulih 1% HP per detik; Pasar Djenné menggantikan Pasar, biaya tukar 15%.
 - **Objek:** Lempeng garam Taoudenni (E), Manuskrip Timbuktu (I).
 - **Program AI, Perpustakaan Hidup:** riset yang sudah dimiliki lawan mana pun −15% biaya.
 
@@ -1098,7 +1098,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MNG | Mongolia | Kota bisa dibongkar dan dipindah; kavaleri dilatih 20% lebih cepat | Keshig (CAV 4) | Chinggis Khan (K4) | Karakorum (4) | Ger (M) |
+| MNG | Mongolia | Kota bisa dibongkar dan dipindah; kavaleri dilatih 30% lebih cepat | Keshig (CAV 4) | Chinggis Khan (K4) | Karakorum (4) | Ger (M) |
 | KAZ | Kazakhstan | Pusat antariksa tersedia satu zaman lebih awal dan −30% biaya | Batyr (CAV 5–6) | Ablai Khan (K6) | Kosmodrom Baikonur (8) | Apel Almaty (P) |
 | KGZ | Kirgizstan | Unit tidak melambat di pegunungan; pandang +1 petak | Berkutchi (SUP 4–7) | Kurmanjan Datka (D7) | Menara Burana (4) | Ak-kalpak (B) |
 | UZB | Uzbekistan | Karavan darat +25% kekayaan | Penunggang Timuriyah (CAV 4–5) | Ulugh Beg (C5) | Registan Samarkand (5) | Kain atlas (E) |
@@ -1162,7 +1162,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MLI | Mali | Tambang emas +25% kekayaan; universitas −25% biaya | Sofa (INF 4) | Mansa Musa (D4) | Sankoré Timbuktu (4) | Lempeng garam Taoudenni (E) |
+| MLI | Mali | Tambang emas +10% kekayaan; universitas −25% biaya | Sofa (INF 4) | Mansa Musa (D4) | Sankoré Timbuktu (4) | Lempeng garam Taoudenni (E) |
 | SEN | Senegal | Perahu nelayan +25% pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
 | GMB | Gambia | Kapal di sungai 20% lebih cepat dan +10% HP | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
 | GNB | Guinea-Bissau | Unit di rawa dan bakau tidak terlihat sampai menyerang | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
@@ -1234,7 +1234,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| ITA | Italia | Jalan otomatis antarkota: unit 20% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Kolosseum (3) | Beton Romawi (T3) |
+| ITA | Italia | Jalan otomatis antarkota: unit 10% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Kolosseum (3) | Beton Romawi (T3) |
 | SMR | San Marino | Maksimal 1 kota; semua pendapatan +70%, waktu merebutnya 2× | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
 | VAT | Vatikan | Maksimal 1 kota; semua pendapatan +60%, pengaruh 2× | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
 | GRC | Yunani | Pengetahuan +15%; unit anti-kavaleri +1 armor | Hoplites (ACV 3) | Perikles (D3) | Parthenon (3) | Mekanisme Antikythera (I3) |
@@ -1352,7 +1352,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| USA | Amerika Serikat | Tiap naik zaman mendapat 3 pekerja gratis; riset zaman 10 −15% biaya | Minuteman (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
+| USA | Amerika Serikat | Tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Minuteman (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
 | CAN | Kanada | Pos dagang di wilayah netral +15 kekayaan per menit (maks 5) | Voyageur (NAV 5–7) | Frederick Banting (C8) | Citadelle Québec (7) | Sirup mapel (P) |
 
 ### B.23 Oseania (`oceania`)
