@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: [check, det, bench]
+        command: [check, det, bench, net]
     name: ${{ matrix.command }}
     runs-on: ubuntu-latest
     timeout-minutes: 45

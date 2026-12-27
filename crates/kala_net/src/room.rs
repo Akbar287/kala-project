@@ -126,8 +126,13 @@ impl Room {
     }
 
     #[must_use]
-    pub fn code(&self) -> &str {
-        &self.code
+    pub const fn build(&self) -> u64 {
+        self.build
+    }
+
+    #[must_use]
+    pub fn token_at(&self, seat: u8) -> Option<Token> {
+        self.seats.get(usize::from(seat)).and_then(Sitter::token)
     }
 
     /// Kursi pemegang kunci ini.
@@ -136,12 +141,12 @@ impl Room {
         self.seats.iter().position(|sitter| sitter.token() == Some(token)).map(|seat| seat as u8)
     }
 
-    /// Tidak ada lagi yang akan kembali ke sini.
+    /// Tidak ada lagi yang akan kembali ke sini. Ruang yang baru dibuat diberi waktu untuk diisi.
     #[must_use]
-    pub fn is_dead(&self) -> bool {
+    pub fn is_dead(&self, now: u64) -> bool {
         match &self.relay {
             Some(relay) => relay.is_abandoned(),
-            None => self.seats.iter().all(|sitter| sitter.token().is_none()) && self.empty_since.is_some(),
+            None => self.empty_since.is_some_and(|since| since + 1000 <= now),
         }
     }
 

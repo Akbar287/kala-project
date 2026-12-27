@@ -1,0 +1,44 @@
+name: Uji malam
+
+# `UJI-9`: laga delapan orang selama 30 menit lewat jaringan yang sengaja buruk, tiap malam dengan peta dan
+# gangguan yang berbeda. M6 selesai setelah tujuh malam berturut-turut tanpa beda hash.
+on:
+  schedule:
+    - cron: '17 18 * * *' # 01.17 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  net:
+    name: net 30 menit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+            .tools
+          key: net-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: cargo xtask setup
+      - run: cargo xtask net --minutes 30 --speed 1 --seed ${{ github.run_number }}
+      # Keadaan dan rekaman dari tiap pemain, supaya kegagalannya bisa diulang di laptop.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: laporan-net-${{ github.run_number }}
+          path: target/net
+          if-no-files-found: ignore

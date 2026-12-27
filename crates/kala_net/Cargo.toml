@@ -8,8 +8,11 @@ publish.workspace = true
 [features]
 # Tipe TypeScript untuk lobi hanya dibutuhkan alat pengembang.
 tooling = ["dep:ts-rs", "kala_data/tooling"]
+# Pemain membutuhkan mejanya. Server tidak menjalankan simulasi (`NET-2`).
+play = ["dep:kala_bot"]
 
 [dependencies]
+kala_bot = { workspace = true, optional = true }
 kala_data.workspace = true
 postcard.workspace = true
 serde.workspace = true

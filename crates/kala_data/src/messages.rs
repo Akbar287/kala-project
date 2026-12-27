@@ -200,6 +200,27 @@ pub enum ToWorker {
     Recycle {
         buffer: Buffer,
     },
+    /// Bergabung ke laga bersama (§12.7). `build` dan `token` dalam heksadesimal.
+    Join {
+        url: String,
+        build: String,
+        token: String,
+    },
+    /// Data untuk laga bersama, setelah `welcome` menyebutkan bangsa yang ikut.
+    Packs {
+        data: Buffer,
+        packs: Vec<Buffer>,
+    },
+    /// Tidak mau menunggu pemain yang putus lebih lama lagi (`NET-5`).
+    Skip,
+    /// Meninggalkan laga bersama. Bot langsung menjaga kotanya.
+    Leave,
+    /// Ping di peta atau pesan siap pakai (`UI-8`), untuk tim atau semua.
+    Signal {
+        team: bool,
+        at: Option<[i32; 2]>,
+        say: u8,
+    },
     /// Menjalankan replay emas di browser ini. Hanya dipakai mode ukur.
     VerifyReplays {
         data: Buffer,
@@ -247,9 +268,56 @@ pub enum FromWorker {
         done: bool,
         file: Option<Buffer>,
     },
+    /// Kabar dari laga bersama (§12.7).
+    Online {
+        event: OnlineEvent,
+    },
+    /// Keadaan laga bersama berubah. `ready` salah selama keadaannya masih disiapkan, dan `behind` adalah
+    /// giliran yang masih dikejar pemain yang baru kembali.
+    Status {
+        state: OnlineState,
+        connected: bool,
+        ready: bool,
+        behind: u32,
+    },
     Failed {
         message: String,
     },
+}
+
+/// Mengapa laga bersama sedang berhenti, dan siapa yang tidak ada.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct OnlineState {
+    /// Pemain yang ditunggu, dan sisa detiknya sebelum bot menjaga kotanya (`NET-5`).
+    pub waiting: Vec<[u16; 2]>,
+    /// Yang memilih lanjut tanpa mereka, dan berapa yang dibutuhkan.
+    pub skips: [u8; 2],
+    /// Yang komputernya tertinggal.
+    pub slow: Option<u8>,
+    pub paused: Option<u8>,
+    /// Keadaan yang berbeda sedang disamakan (`NET-4`).
+    pub mending: bool,
+    /// Yang kotanya dijaga bot.
+    pub away: Vec<u8>,
+    /// Sisa jeda pemain ini.
+    pub pauses: u8,
+    /// Perintah berlaku sekian tick kemudian (`NET-1`).
+    pub delay: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS), ts(tag = "type", rename_all = "camelCase"))]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum OnlineEvent {
+    /// Diterima di laga. Paket bangsanya perlu dimuat sebelum mulai.
+    Welcome { info: crate::RecordInfo },
+    /// Keadaan para pemain berbeda sejak tick ini. `wrong` kalau perangkat ini yang berbeda (`NET-4`).
+    Split { tick: u32, wrong: bool },
+    /// Ping atau pesan siap pakai dari pemain lain (`UI-8`).
+    Signal { from: u8, team: bool, at: Option<[i32; 2]>, say: u8 },
+    /// Server menolak. Teksnya `refused-` ditambah isi `why`.
+    Gone { why: String },
 }
 
 /// Kabar singkat untuk pemain, misalnya riset selesai atau kota diserang.
@@ -572,6 +640,8 @@ pub fn typescript() -> String {
         Console::decl(&cfg),
         LessonPanel::decl(&cfg),
         Panel::decl(&cfg),
+        OnlineState::decl(&cfg),
+        OnlineEvent::decl(&cfg),
         ToWorker::decl(&cfg),
         FromWorker::decl(&cfg),
     ] {

@@ -1,7 +1,7 @@
 //! Mengemas data RON menjadi biner. Runtime tidak pernah membaca RON (§13).
 
 use crate::shell::{self, Result, root};
-use kala_data::{ArtPack, GameData, Image, NationDef, Replay, Sources};
+use kala_data::{ArtPack, GameData, Image, NationDef, Replay, Sources, fingerprint};
 
 const GENERATED: &str = "web/src/generated";
 const MESSAGES: &str = "web/src/generated/messages.ts";
@@ -148,6 +148,25 @@ pub fn write_generated_binaries() -> Result {
 
 fn generated_types() -> [(&'static str, String); 2] {
     [(MESSAGES, kala_data::typescript()), (LOBBY, kala_net::typescript())]
+}
+
+/// Sidik versi permainan (`NET-3`): simulasi yang dimuat browser dan semua datanya. Rekaman juga
+/// memakainya (`TEK-18`). Dipanggil setelah Wasm dibangun.
+pub fn write_build_id() -> Result {
+    let folder = root().join(GENERATED).join("pkg");
+    let mut nations: Vec<_> = std::fs::read_dir(folder.join("nations"))?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<std::io::Result<_>>()?;
+    nations.sort();
+    let files = [folder.join("kala_worker/kala_worker_bg.wasm"), folder.join("core.bin")];
+    let prints = files.iter().chain(&nations).map(|path| std::fs::read(path).map(|bytes| fingerprint(&bytes)));
+    let prints: Vec<u8> =
+        prints.collect::<std::io::Result<Vec<_>>>()?.iter().flat_map(|print| print.to_le_bytes()).collect();
+    let content = format!(
+        "// Dibuat otomatis oleh `cargo xtask`. Pemain hanya bisa bermain bersama kalau isinya sama (`NET-3`).\nexport const BUILD = '{:016x}';\n",
+        fingerprint(&prints)
+    );
+    shell::write(&format!("{GENERATED}/pkg/build.ts"), content.as_bytes())
 }
 
 /// Tipe pesan disimpan di Git, jadi perubahan di Rust harus ikut terbawa.

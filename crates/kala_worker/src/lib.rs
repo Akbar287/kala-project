@@ -1,8 +1,10 @@
 //! Titik masuk Wasm di Web Worker (`KEP-6`): simulasi dan bot, dibungkus untuk JavaScript.
 #![cfg(target_arch = "wasm32")]
 
+mod online;
+
 use js_sys::Uint8Array;
-use kala_bot::Table;
+use kala_bot::{Bot, Table};
 use kala_data::{
     Code, Command, Deed, EntityId, GameData, Lineup, MatchSetup, PointMode, Replay, Scenario, fingerprint, to_json,
 };
@@ -27,6 +29,12 @@ pub struct Sim {
     viewer: Option<u8>,
     /// Sidik data permainan, untuk simpanan (`TEK-17`).
     content: u64,
+    /// Data dan pengaturan laga bersama. Kosong untuk laga sendirian.
+    shared: Option<(GameData, MatchSetup)>,
+    /// Perintah yang menunggu dikirim ke server.
+    orders: Vec<Command>,
+    /// Bot yang memainkan kursi ini lewat jaringan, untuk pengujian (`UJI-9`).
+    pilot: Option<Bot>,
 }
 
 #[wasm_bindgen]
@@ -91,7 +99,11 @@ impl Sim {
     /// Hanya laga yang sedang dimainkan orang dan belum selesai yang pantas disimpan. Pelajaran tidak, supaya
     /// tidak menimpa simpanan otomatis dari pertandingan yang ditinggalkan.
     pub fn is_worth_saving(&self) -> bool {
-        self.viewer.is_some() && !self.is_over() && !self.table.world.is_lesson() && !self.table.has_own_bot(self.me)
+        self.shared.is_none()
+            && self.viewer.is_some()
+            && !self.is_over()
+            && !self.table.world.is_lesson()
+            && !self.table.has_own_bot(self.me)
     }
 
     pub fn is_lesson(&self) -> bool {
@@ -141,6 +153,9 @@ impl Sim {
             panel_is_new: false,
             viewer,
             content,
+            shared: None,
+            orders: Vec::new(),
+            pilot: None,
         };
         sim.table.world.write_snapshot(sim.viewer, &mut sim.snapshot);
         sim.refresh_panel();
@@ -148,7 +163,12 @@ impl Sim {
     }
 
     fn give(&mut self, command: Command) {
-        self.table.give(self.me, Deed::Order(command));
+        if self.shared.is_some() {
+            // Berlaku setelah server memasukkannya ke giliran (`NET-2`).
+            self.orders.push(command);
+        } else {
+            self.table.give(self.me, Deed::Order(command));
+        }
     }
 
     fn refresh_panel(&mut self) {
@@ -161,6 +181,11 @@ impl Sim {
 
     pub fn step(&mut self) {
         self.table.step();
+        self.refresh();
+    }
+
+    /// Menyiapkan gambar dan panel dari keadaan sekarang.
+    pub fn refresh(&mut self) {
         self.table.world.write_snapshot(self.viewer, &mut self.snapshot);
         if self.table.world.tick().is_multiple_of(PANEL_EVERY) {
             self.refresh_panel();
@@ -215,6 +240,11 @@ impl Sim {
     pub fn alerts(&self) -> Option<String> {
         let alerts = self.table.world.alerts(self.me);
         if alerts.is_empty() { None } else { to_json(&alerts).ok() }
+    }
+
+    /// Hash keadaan, untuk pengujian.
+    pub fn hash(&self) -> String {
+        format!("{:016x}", self.table.world.state_hash())
     }
 
     pub fn is_over(&self) -> bool {

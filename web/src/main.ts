@@ -6,19 +6,22 @@ import dataUrl from './generated/pkg/core.bin?url';
 import init, { Art, age_choices, kind_choices, lesson_choices, level_choices, map_choices } from './generated/pkg/kala_client/kala_client.js';
 import { drawLots, RANDOM } from './choose';
 import { find } from './dom';
+import { type KindChoice, type LevelChoice, PlanFields } from './fields';
 import { Hud, type Team } from './hud';
 import { clock, language, setLanguage, text } from './i18n';
 import { Icons } from './icons';
 import { attachInput, type Controls } from './input';
 import { Library } from './library';
+import { Lobby } from './lobby';
 import { Match } from './match';
-import { type Choice, type KindChoice, type LevelChoice, Menu, Notice, StatsLine } from './menu';
+import { type Choice, Menu, Notice, StatsLine } from './menu';
 import { download, inspect, listSaves, type SaveFile } from './saves';
 import { loadTexts, readNations } from './packs';
-import { type Assets, type Beginning, GpuUnavailable, Session } from './session';
+import { setNames } from './players';
+import { invitedTo } from './room';
+import { type Assets, type Beginning, GpuUnavailable, Refused, Session, type Ticket } from './session';
 
 const query = new URLSearchParams(location.search);
-const LOCAL_PLAYER = 0;
 /** Batas atas parameter alamat. Simulasi menyesuaikannya dengan data. */
 const LAST_AGE = 10;
 /** Pertandingan di belakang menu mulai dari menit ke-10, saat kotanya sudah ramai. */
@@ -84,6 +87,7 @@ class App {
   private readonly hud: Hud;
   private readonly menu: Menu;
   private readonly library: Library;
+  readonly lobby: Lobby;
   private readonly stats = new StatsLine();
   private readonly showsStats = query.has('stats') || query.has('report');
   private match: Match | undefined;
@@ -120,6 +124,8 @@ class App {
       toggleQueue: () => this.match?.toggleQueue() ?? false,
       togglePause: () => now((match) => match.togglePause()),
       openMenu: () => this.openPause(),
+      resume: () => now((match) => match.setPaused(false)),
+      skip: () => now((match) => match.session.skip()),
       pointAt: (place) => now((match) => match.pointAt(place)),
     });
     const maps = map_choices(new Uint8Array(assets.data)).map((line) => {
@@ -135,10 +141,16 @@ class App {
       return { id, income: Number(income) };
     });
     this.lessons = lesson_choices(new Uint8Array(assets.data));
-    this.menu = new Menu(maps, this.kinds, ages, assets.nations, this.levels, this.lessons, {
+    const plans = new PlanFields(maps, this.kinds, ages);
+    this.menu = new Menu(plans, assets.nations, this.levels, this.lessons, {
       play: (choice) => this.playChoice(choice),
       learn: (lesson) => void this.play({ type: 'lesson', index: Math.max(0, this.lessons.indexOf(lesson)) }),
-      resume: () => now((match) => match.setPaused(false)),
+      together: () => {
+        this.menu.hideStart();
+        this.lobby.open();
+      },
+      resume: () => now((match) => match.isShared || match.setPaused(false)),
+      pause: () => now((match) => match.setPaused(true)),
       resign: () => now((match) => match.resign()),
       leave: () => void this.leave(),
       again: () => {
@@ -151,7 +163,17 @@ class App {
       save: async () => (await this.match?.session.save('kept'))?.done ?? false,
       download: () => void this.downloadSave(),
       translate: () => this.translate(),
-      read: (code) => this.library.open(code ?? this.match?.session.nations[LOCAL_PLAYER] ?? this.menu.chosen.nations[0] ?? ''),
+      read: (code) => this.library.open(code ?? this.match?.session.nations[this.match.session.player] ?? this.menu.chosen.nations[0] ?? ''),
+    });
+    this.lobby = new Lobby(plans, this.levels, this.menu.picker, {
+      play: (ticket) => void this.playTogether(ticket),
+      nation: () => this.menu.favourite,
+      read: () => this.library.open(this.menu.chosen.nations[0] ?? ''),
+      leave: () => this.menu.showStart(),
+      translate: () => {
+        this.menu.translate();
+        this.translate();
+      },
     });
     const controls: Controls = {
       pan: (dx, dy) => now((match) => match.pan(dx, dy)),
@@ -169,7 +191,8 @@ class App {
     new ResizeObserver(() => (this.match?.session ?? this.backdrop)?.fit()).observe(this.world);
     // Pemain yang membuka tab lain tidak boleh kalah karena tidak melihat.
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden || !this.isPlaying) return;
+      // Laga bersama tidak berhenti karena satu orang membuka tab lain.
+      if (!document.hidden || !this.isPlaying || this.match?.isShared) return;
       // Browser ponsel sering menutup tab yang tidak terlihat.
       void this.match?.session.save('auto');
       if (!this.match?.paused) this.openPause();
@@ -187,6 +210,7 @@ class App {
     this.hud.translate();
     this.notice.translate();
     this.library.translate();
+    this.lobby.translate();
     // Teks bangsa yang sedang bermain dimuat per bahasa.
     const { match } = this;
     if (match) void loadTexts(match.session.nations).then(() => this.match === match && this.hud.translate());
@@ -194,9 +218,14 @@ class App {
 
   private openPause(): void {
     if (!this.match) return;
-    const running = this.match.panel?.ending == null;
-    if (running) this.match.setPaused(true);
-    this.menu.openPause(running && this.isPlaying, this.match.panel?.lesson?.id);
+    const { match } = this;
+    const running = match.panel?.ending == null;
+    if (match.isShared) {
+      this.menu.openShared(running && !match.paused ? match.pauses : 0);
+      return;
+    }
+    if (running) match.setPaused(true);
+    this.menu.openPause(running && this.isPlaying, match.panel?.lesson?.id);
   }
 
   /** Laga yang dimainkan orang, baru atau dari simpanan. Hanya ini yang disimpan (`TEK-17`). */
@@ -206,7 +235,8 @@ class App {
 
   private async leave(): Promise<void> {
     const { turn } = this;
-    if (this.isPlaying) {
+    // Laga bersama tidak disimpan. Kursinya tetap bisa didatangi lagi selama laganya berjalan.
+    if (this.isPlaying && !this.match?.isShared) {
       const patience = new Promise((resolve) => setTimeout(resolve, SAVE_PATIENCE));
       await Promise.race([this.match?.session.save('auto'), patience]);
     }
@@ -246,28 +276,37 @@ class App {
     return this.launch({ setup, skip: setting('skip', 0, 60_000) }, setup, kind, 'levels' in setup ? setup.levels : []);
   }
 
+  /** Laga bersama (§12.7), baru dimulai atau yang tadi ditinggalkan. */
+  playTogether(ticket: Ticket): Promise<void> {
+    return this.launch({ ticket }, undefined, undefined, []);
+  }
+
   private resume(save: SaveFile): Promise<void> {
     return this.launch({ file: save.bytes, nations: save.info.nations }, undefined, save.info.map_kind, save.info.levels);
   }
 
   private async launch(
-    beginning: Beginning, setup: Setup | undefined, kind: number | undefined, levels: readonly string[],
+    beginning: Beginning, setup: Setup | undefined, wantedKind: number | undefined, wantedLevels: readonly string[],
   ): Promise<void> {
     this.turn += 1;
     const { turn } = this;
     this.clear();
     this.menu.hideStart();
+    this.lobby.hide();
     this.menu.closeEnd();
     this.notice.set('loading');
     this.setup = setup;
     try {
       const session = await this.open(beginning, Math.max(1, setting('speed', 1, 50)));
       if (turn !== this.turn) return session.close();
-      const kit = this.assets.nations.find((nation) => nation.code === session.nations[LOCAL_PLAYER])?.kit;
-      await this.icons.use(session.art, LOCAL_PLAYER, kit);
+      const { player, shared } = session;
+      const kit = this.assets.nations.find((nation) => nation.code === session.nations[player])?.kit;
+      await this.icons.use(session.art, player, kit);
       if (turn !== this.turn) return session.close();
       this.notice.set(undefined);
       const type = setup?.type ?? 'match';
+      const [kind, levels] = shared ? [shared.map_kind, shared.levels] : [wantedKind, wantedLevels];
+      setNames(shared?.names ?? []);
       const overseas = kind !== undefined && (this.kinds[kind]?.overseas ?? false);
       const rivals = levels.map((id) => this.levels.find((level) => level.id === id));
       this.hud.reset(type === 'match', overseas, session.nations, rivals);
@@ -280,6 +319,7 @@ class App {
         match.alerts([{ key: 'alert-not-saved', item: null, player: null, amount: null, at: null }]);
       };
       match.onMenu = () => this.openPause();
+      match.onGone = (why) => this.menu.openGone(why);
       match.onEnd = (won) => {
         const { panel } = match;
         const { resigned } = match;
@@ -288,7 +328,7 @@ class App {
           return;
         }
         this.menu.openEnd({
-          won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
+          shared: match.isShared, won, resigned, duration: clock((panel?.tick ?? 0) / 10), age: panel?.age ?? '',
           allied: panel !== undefined && panel.winner !== panel.player,
           ending: panel?.ending ?? null, nobody: panel !== undefined && panel.ending !== null && panel.winner === null,
           scores: panel?.players.map((player) => player.score) ?? [],
@@ -310,6 +350,12 @@ class App {
   }
 
   fail(error: unknown): void {
+    if (error instanceof Refused) {
+      this.notice.set(undefined);
+      this.showMenu();
+      this.menu.openGone(error.message);
+      return;
+    }
     console.error(error);
     this.notice.set(error instanceof GpuUnavailable ? 'error-gpu' : 'error-start');
   }
@@ -319,7 +365,8 @@ class App {
     const { turn } = this;
     this.clear();
     this.notice.set(undefined);
-    this.menu.showStart();
+    if (this.lobby.isOpen) this.lobby.show();
+    else this.menu.showStart();
     void listSaves(this.assets.data).then((saves) => turn === this.turn && this.menu.showSaves(saves));
     // Dua bot bertanding di belakang menu, jadi pemain langsung melihat permainannya.
     const nations = drawLots([RANDOM, RANDOM], this.assets.nations, Math.random);
@@ -377,10 +424,12 @@ async function start(): Promise<void> {
     const [data, artBytes] = await Promise.all([load(dataUrl), load(artUrl), init()]);
     const art = new Art(new Uint8Array(artBytes));
     const icons = new Icons();
-    await icons.use(art, LOCAL_PLAYER);
+    await icons.use(art, 0);
     const app = new App({ data, art, nations: readNations(data) }, icons, notice);
     if (import.meta.env.DEV) Object.assign(window, { kala: app });
     const setup = setupFromQuery();
+    const invited = invitedTo(location.search);
+    if (invited !== undefined) app.lobby.open(invited);
     if (setup) await app.play(setup);
     else app.showMenu();
     if (import.meta.env.DEV && query.has('report')) {

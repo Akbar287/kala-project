@@ -1,5 +1,5 @@
 // Pertandingan yang sedang dimainkan: pilihan, grup, dan arti setiap klik.
-import type { Alert, Panel, PointMode } from './generated/messages';
+import type { Alert, OnlineEvent, Panel, PointMode } from './generated/messages';
 import type { Hud } from './hud';
 import { SLOT_KEYS } from './hud';
 import type { Controls, Point } from './input';
@@ -28,7 +28,11 @@ export class Match implements Controls, Listener {
   paused = false;
   resigned = false;
   onEnd: ((won: boolean) => void) | undefined;
+  /** Server menutup laga bersama ini, dengan alasannya. */
+  onGone: ((why: string) => void) | undefined;
   onMenu: (() => void) | undefined;
+  /** Sisa jeda di laga bersama. */
+  pauses = 0;
   private selection: number[] = [];
   private groups: number[][] = Array.from({ length: 9 }, () => []);
   private mode: Mode | undefined;
@@ -52,6 +56,27 @@ export class Match implements Controls, Listener {
     this.bandBox.hidden = true;
     world.append(this.bandBox);
     session.listen(this);
+    session.watch((status) => {
+      const { paused, pauses } = status.state;
+      this.pauses = pauses;
+      this.hud.setStatus(status);
+      if (this.paused === (paused !== null)) return;
+      this.paused = paused !== null;
+      this.hud.setPaused(this.paused);
+    }, (event) => this.hear(event));
+  }
+
+  /** Dimainkan bersama orang lain (§12.7). */
+  get isShared(): boolean {
+    return this.session.shared !== undefined;
+  }
+
+  private hear(event: OnlineEvent): void {
+    if (event.type === 'split' && event.wrong) {
+      this.alerts([{ key: 'alert-split', item: null, player: null, amount: null, at: null }]);
+    }
+    // Yang sudah melihat akhirnya tidak perlu tahu bahwa servernya sudah tutup.
+    if (event.type === 'gone' && !this.ended) this.onGone?.(event.why);
   }
 
   close(): void {
@@ -346,14 +371,16 @@ export class Match implements Controls, Listener {
   }
 
   setPaused(paused: boolean): void {
-    this.paused = paused;
     this.session.pause(paused);
+    // Di laga bersama, server yang memutuskan dan mengabari semua pemain.
+    if (this.isShared) return;
+    this.paused = paused;
     this.hud.setPaused(paused);
   }
 
   resign(): void {
     this.resigned = true;
-    this.setPaused(false);
+    if (!this.isShared) this.setPaused(false);
     this.session.resign();
   }
 

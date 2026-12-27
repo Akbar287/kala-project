@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 js-sys.workspace = true
 kala_bot.workspace = true
 kala_data.workspace = true
+kala_net = { workspace = true, features = ["play"] }
 kala_sim.workspace = true
 wasm-bindgen.workspace = true
 

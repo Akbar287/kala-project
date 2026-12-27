@@ -1,14 +1,17 @@
 // HUD pertandingan (`UI-1`). Hanya menampilkan isi `Panel` dan meneruskan tombol, tidak menghitung
 // aturan permainan (`KEP-2`).
 import { button, find, make, write } from './dom';
+import type { LevelChoice } from './fields';
 import type { Alert, Amount, Button, Console, Forecast, Panel, PlayerLine, PointMode } from './generated/messages';
 import { about, clock, hasText, number, text } from './i18n';
 import type { Icons } from './icons';
 import { LessonCard } from './lesson';
-import type { LevelChoice } from './menu';
 import { Minimap } from './minimap';
 import { nationKey, origin } from './nations';
+import { playerName } from './players';
 import { type Move, nextMove } from './pointer';
+import type { Status } from './session';
+import { Together } from './together';
 import { describe, hideTooltip, refreshTooltip } from './tooltip';
 
 export interface Actions {
@@ -24,6 +27,10 @@ export interface Actions {
   toggleQueue(): boolean;
   togglePause(): void;
   openMenu(): void;
+  /** Melanjutkan laga bersama yang dijeda siapa pun. */
+  resume(): void;
+  /** Tidak menunggu pemain yang putus lebih lama lagi (`NET-5`). */
+  skip(): void;
   /** Lingkaran penunjuk pelajaran di peta: x, y, dan jari-jarinya, atau tidak ada. */
   pointAt(place: readonly [number, number, number] | undefined): void;
 }
@@ -77,7 +84,7 @@ function forecast({ trust, fails_after: fails }: Forecast): HTMLElement {
 
 /** Kabar yang merugikan pemain. */
 const BAD_NEWS = new Set([
-  'alert-not-saved', 'alert-dark', 'alert-stunned', 'alert-warded-rival', 'alert-program-lost', 'alert-incident',
+  'alert-not-saved', 'alert-away', 'alert-split', 'alert-dark', 'alert-stunned', 'alert-warded-rival', 'alert-program-lost', 'alert-incident',
   'alert-attacked', 'alert-building-lost', 'alert-no-drop', 'alert-city-lost', 'alert-declined', 'alert-ending', 'alert-lapsed',
   'alert-launched-rival', 'alert-clock', 'alert-invaded', 'alert-razed',
   'alert-land-rival', 'alert-land-over', 'alert-glory-rival', 'alert-glory-over', 'alert-project-rival', 'alert-project-failed',
@@ -131,6 +138,9 @@ export class Hud {
   private readonly slots: HTMLButtonElement[] = [];
   private readonly news = make('div', 'news');
   private readonly mode = make('p', 'mode');
+  private readonly together: Together;
+  /** Yang kotanya sedang dijaga bot (`NET-5`). */
+  private away: readonly number[] = [];
   private readonly guide = make('section', 'panel guide');
   private readonly lesson: LessonCard;
   /** Yang sedang ditunjuk pelajaran (§8.2). */
@@ -161,6 +171,7 @@ export class Hud {
     private readonly actions: Actions,
   ) {
     this.minimap = new Minimap(actions);
+    this.together = new Together(actions);
     this.lesson = new LessonCard(() => {
       const at = this.move && 'at' in this.move ? this.move.at : null;
       if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
@@ -241,7 +252,7 @@ export class Hud {
     this.mode.hidden = true;
     const bottom = make('div', 'bottom', this.minimap.root, make('div', 'middle', quick, this.info), this.grid);
     const upper = make(
-      'div', 'upper', make('div', 'centre', this.countdowns, this.mode), make('div', 'side', this.lesson.root, this.guide, this.news),
+      'div', 'upper', make('div', 'centre', this.together.root, this.countdowns, this.mode), make('div', 'side', this.lesson.root, this.guide, this.news),
     );
     this.root.append(make('div', 'top', bar, tools), upper, bottom);
     this.touch.addEventListener('change', () => this.translate());
@@ -278,6 +289,7 @@ export class Hud {
     this.showGuide();
     this.guide.hidden = this.guideSeen || !guided;
     this.lesson.reset();
+    this.setStatus(undefined);
     this.queueButton.setAttribute('aria-pressed', 'false');
     this.showLesson();
   }
@@ -292,6 +304,26 @@ export class Hud {
     }, text('guide-close'));
     const list = make('ol', '', ...steps.map((step) => make('li', '', text(step))));
     this.guide.replaceChildren(make('h2', '', text('guide-title')), list, close);
+  }
+
+  /** Keadaan laga bersama. Yang pergi dan yang kembali dikabarkan sekali. */
+  setStatus(status: Status | undefined): void {
+    this.together.show(status);
+    const away = status?.state.away ?? [];
+    const news = (key: string, players: readonly number[]): Alert[] =>
+      players.map((player) => ({ key, player, item: null, amount: null, at: null }));
+    if (status) {
+      const own = this.panel?.player;
+      this.announce([
+        ...news('alert-away', away.filter((player) => player !== own && !this.away.includes(player))),
+        ...news('alert-back', this.away.filter((player) => player !== own && !away.includes(player))),
+      ]);
+    }
+    if (away.join() === this.away.join()) return;
+    this.away = away;
+    delete this.rivals.dataset.shown;
+    this.infoShown = '';
+    if (this.panel) this.show(this.panel);
   }
 
   setPaused(paused: boolean): void {
@@ -404,7 +436,7 @@ export class Hud {
       }
       const [icon, title, time] = line.children;
       if (icon instanceof HTMLElement) this.icons.show(icon, item.key);
-      if (title instanceof HTMLElement) write(title, text(item.key, { player: (item.player ?? 0) + 1 }));
+      if (title instanceof HTMLElement) write(title, text(item.key, { player: playerName(item.player ?? 0) }));
       if (time instanceof HTMLElement) write(time, item.paused ? text('count-paused') : clock(item.seconds));
       line.classList.toggle('own', item.player === panel.player);
     });
@@ -443,9 +475,10 @@ export class Hud {
         }, flag(this.teams[index]), String(player.age));
         if (player.pact && player.pact !== 'pact-war') item.append(this.icons.create(player.pact, 'icon-s'));
         item.classList.toggle('offering', player.offers !== null);
+        item.classList.toggle('away', this.away.includes(index));
         item.setAttribute('aria-pressed', String(this.rival === index));
         const nation = this.nations[index];
-        const line = text('bar-score', { player: index + 1, score: number(player.score) });
+        const line = text('bar-score', { player: playerName(index), score: number(player.score) });
         const score = nation ? `${text(nationKey(nation))}. ${line}` : line;
         item.title = index === panel.player ? score : `${score}. ${text('bar-rival-about')}`;
         return item;
@@ -455,7 +488,7 @@ export class Hud {
 
   /** Keadaan perjanjian dengan pemain yang diplomasinya dibuka. */
   private describeRival(index: number, line: PlayerLine): void {
-    const body = make('div', 'details', make('h2', '', text('rival-title', { player: index + 1 })));
+    const body = make('div', 'details', make('h2', '', text('rival-title', { player: playerName(index) })));
     const add = (className: string, key: string, values: Record<string, string | number> = {}): void => {
       body.append(make('p', className, text(key, values)));
     };
@@ -466,6 +499,7 @@ export class Hud {
       add('', 'rival-level', { level: text(`level-${level.id}`) });
       if (level.income > 0) add('muted', 'menu-level-income', { percent: level.income });
     }
+    if (this.away.includes(index)) add('bad', 'rival-away');
     add('', 'rival-score', { score: number(line.score) });
     const [land = 0, glory = 0] = this.panel?.goals ?? [];
     if (!line.defeated) {
@@ -561,7 +595,7 @@ export class Hud {
       const description = selection.max_hp === 0 ? about(first.key) : '';
       if (description) body.append(make('p', 'good', description));
     } else if (!own) {
-      const values = { player: selection.owner + 1, pact: text(owner.pact ?? 'pact-war') };
+      const values = { player: playerName(selection.owner), pact: text(owner.pact ?? 'pact-war') };
       const hostile = !owner.pact || owner.pact === 'pact-war';
       body.append(make('p', hostile ? 'bad' : 'good', text(hostile ? 'pick-enemy' : 'pick-friend', values)));
     }
@@ -630,7 +664,7 @@ export class Hud {
       const { holder } = selection;
       if (holder === null) body.append(make('p', '', text('pick-holder-none')));
       else if (holder === panel.player) body.append(make('p', 'good', text('pick-holder-own')));
-      else body.append(make('p', 'bad', text('pick-holder', { player: holder + 1 })));
+      else body.append(make('p', 'bad', text('pick-holder', { player: playerName(holder) })));
     }
     if (selection.queue.length > 0) {
       const queue = selection.queue.map((item) => {
@@ -817,7 +851,7 @@ export class Hud {
         if (performance.now() - this.lastAttack < ALERT_MS) continue;
         this.lastAttack = performance.now();
       }
-      const values = { item: alert.item ? text(alert.item) : '', player: (alert.player ?? 0) + 1, amount: number(alert.amount ?? 0) };
+      const values = { item: alert.item ? text(alert.item) : '', player: playerName(alert.player ?? 0), amount: number(alert.amount ?? 0) };
       const { at, player } = alert;
       const line = button('news-item', () => {
         if (at) this.actions.lookAt(at[0] / 1024, at[1] / 1024);
@@ -843,6 +877,7 @@ export class Hud {
     write(this.menuButton, text('bar-menu'));
     this.setPaused(this.root.classList.contains('paused'));
     this.minimap.root.setAttribute('aria-label', text('minimap-label'));
+    this.together.translate();
     this.showGuide();
     this.infoShown = '';
     delete this.rivals.dataset.shown;

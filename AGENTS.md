@@ -19,7 +19,7 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | Perintah | Fungsi |
 |---|---|
 | `cargo xtask setup` | Memasang target Wasm, `wasm-bindgen-cli`, dan paket npm `web/` sesuai versi terkunci |
-| `cargo xtask dev` | Build debug dan server lokal di `http://localhost:5173` |
+| `cargo xtask dev` | Build debug, halaman di `http://localhost:5173`, dan `kala_server` untuk laga bersama |
 | `cargo xtask check` | Format, Clippy, test, validasi data, cek TypeScript. Wajib lolos sebelum commit |
 | `cargo xtask det` | Menjalankan replay emas di native dan Wasm, lalu membandingkan hash |
 | `cargo xtask data` | Memvalidasi `assets/data/` dan `assets/i18n/` |
@@ -29,6 +29,7 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | `cargo xtask balance` | Kemenangan tiap bangsa lawan semua bangsa lain di tiga jenis peta (`UJI-8`). Opsi: `--maps N`, `--seed`, `--nations JPN,EGY`, `--among IDN,MNG,JPN`, `--level hard`. `--maps 15` berarti 600 laga lebih per bangsa |
 | `cargo xtask ladder` | Tiap tingkat bot lawan tingkat di bawahnya di tiga jenis peta, minimal 70% (§16). Opsi: `--maps N`, `--seed`, `--pair hard,normal` |
 | `cargo xtask tempo` | Menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (`UJI-4`) |
+| `cargo xtask net` | Laga delapan orang lewat jaringan yang sengaja buruk, tanpa beda hash (`UJI-9`). Opsi: `--minutes`, `--speed`, `--seed`, `--native`, `--wasm`. Laporannya di `target/net/` |
 | `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep. Gambar pratinjaunya di `target/art/`. `cargo xtask art IDN` atau `cargo xtask art nusantara` untuk satu bangsa atau kit saja |
 | `cargo xtask types` | Menulis ulang tipe pesan, data, dan paket seni untuk `web/` |
 | `cargo xtask build` | Build rilis ke `dist/` |

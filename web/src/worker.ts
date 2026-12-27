@@ -1,7 +1,8 @@
 // Simulasi berjalan di sini, terpisah dari layar (`KEP-6`): 10 tick per detik di semua perangkat.
-import type { Alert, FromWorker, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
-import init, { run_golden, Sim } from './generated/pkg/kala_worker/kala_worker.js';
-import { clearAuto, KEPT_SLOT, LESSON_SLOT, writeAuto, writeSlot } from './slots';
+import type { Alert, FromWorker, OnlineEvent, OnlineState, Panel, PointMode, ReplayResult, SaveTo, Setup, ToWorker } from './generated/messages';
+import init, { Online, run_golden, Sim } from './generated/pkg/kala_worker/kala_worker.js';
+import { Line } from './online';
+import { clearAuto, KEPT_SLOT, LESSON_SLOT, REPORT_SLOT, writeAuto, writeSlot } from './slots';
 
 interface Port {
   postMessage(message: FromWorker, transfer: Transferable[]): void;
@@ -120,10 +121,9 @@ function verify(data: ArrayBuffer, replays: ArrayBuffer[]): ReplayResult[] {
   });
 }
 
-/** Mengirim peta dan gambar pertama, lalu menjalankan jamnya. */
-function begin(source: Sim, speed: number): void {
+/** Mengirim peta dan gambar pertama. */
+function present(source: Sim): void {
   sim = source;
-  tickLength = 100 / Math.max(1, speed);
   const terrain = source.terrain().slice().buffer;
   const deposits = source.deposits().slice().buffer;
   const [x = 0, y = 0] = source.focus();
@@ -134,8 +134,101 @@ function begin(source: Sim, speed: number): void {
   send({ type: 'map', ...map }, [terrain, deposits]);
   sendSnapshot(source, 0);
   sendPanel(source);
+}
+
+/** Laga di perangkat ini: jamnya sendiri. */
+function begin(source: Sim, speed: number): void {
+  present(source);
+  tickLength = 100 / Math.max(1, speed);
   nextTick = performance.now() + tickLength;
   loop();
+}
+
+// --- Laga bersama (§12.7): jamnya milik server, dan giliran datang lewat `Line`.
+
+/** Lama satu putaran, supaya pesan dari halaman dan server tetap terlayani selama menyusul. */
+const SLICE = 40;
+/** Lebih dari ini berarti sedang menyusul: yang digambar hanya hasil tiap putaran. */
+const FAR_BEHIND = 20;
+/** Sambungan dibiarkan sebentar setelah laganya selesai, supaya kabar terakhirnya sampai. */
+const FAREWELL = 3000;
+
+let online: Online | undefined;
+let line: Line | undefined;
+let connected = false;
+let told = '';
+let state: OnlineState | undefined;
+
+function join(url: string, build: string, token: string): void {
+  const shared = new Online(build, token);
+  online = shared;
+  line = new Line(url, {
+    opened: () => shared.opened(),
+    receive: (bytes) => {
+      const event = shared.receive(bytes);
+      if (event !== undefined) hear(JSON.parse(event) as OnlineEvent);
+    },
+    outgoing: (crowded) => shared.outgoing(crowded),
+    broken: () => shared.is_broken(),
+  }, (open) => {
+    connected = open;
+    tellStatus();
+  });
+}
+
+function hear(event: OnlineEvent): void {
+  if (event.type === 'gone') line?.close();
+  if (event.type === 'split' && sim) {
+    // Kedua sisi menyimpan laporan untuk dibandingkan (`NET-4`).
+    const report = sim.save();
+    writing = writing.then(() => writeSlot(REPORT_SLOT, report)).catch((error: unknown) => console.warn(error));
+  }
+  send({ type: 'online', event });
+}
+
+function tellStatus(): void {
+  if (!online) return;
+  const changed = online.take_state();
+  if (changed !== undefined) state = JSON.parse(changed) as OnlineState;
+  if (!state) return;
+  const behind = online.behind() > FAR_BEHIND ? Math.ceil(online.behind() / 10) * 10 : 0;
+  const status = { type: 'status', state, connected, ready: online.is_ready(), behind } satisfies FromWorker;
+  const now = JSON.stringify(status);
+  if (now === told) return;
+  told = now;
+  send(status);
+}
+
+/** Mengirim perintah yang baru diberikan, tanpa menunggu putaran berikutnya. */
+function forward(): void {
+  if (!online) return;
+  sim?.forward(online);
+  line?.flush();
+}
+
+function follow(): void {
+  if (!sim || !online) return;
+  const start = performance.now();
+  let ran = 0;
+  while (performance.now() - start < SLICE && sim.follow(online, performance.now())) {
+    ran += 1;
+    const alerts = online.behind() < FAR_BEHIND ? sim.alerts() : undefined;
+    if (alerts !== undefined) send({ type: 'alerts', alerts: JSON.parse(alerts) as Alert[] });
+  }
+  if (ran > 0) {
+    sim.refresh();
+    sendSnapshot(sim, (performance.now() - start) / ran);
+    sendPanel(sim);
+    if (sim.is_over() && line) {
+      const finished = line;
+      line = undefined;
+      finished.flush();
+      setTimeout(() => finished.close(), FAREWELL);
+    }
+  }
+  tellStatus();
+  forward();
+  setTimeout(follow, Math.min(20, Math.max(0, online.wait(performance.now()))));
 }
 
 async function handle(message: ToWorker): Promise<void> {
@@ -177,10 +270,30 @@ async function handle(message: ToWorker): Promise<void> {
       break;
     }
     case 'pause':
-      paused = message.paused;
+      if (online) online.pause(message.paused);
+      else paused = message.paused;
       break;
     case 'resign':
       sim?.resign();
+      break;
+    case 'join':
+      join(message.url, message.build, message.token);
+      break;
+    case 'packs':
+      if (!online || sim) break;
+      present(Sim.join(online, new Uint8Array(message.data), views(message.packs)));
+      follow();
+      break;
+    case 'skip':
+      online?.skip();
+      break;
+    case 'leave':
+      online?.leave();
+      line?.flush();
+      line?.close();
+      break;
+    case 'signal':
+      online?.signal(message.team, new Int32Array(message.at ?? []), message.say);
       break;
     case 'recycle':
       if (spare.length < 4) spare.push(message.buffer);
@@ -189,6 +302,7 @@ async function handle(message: ToWorker): Promise<void> {
       send({ type: 'replays', results: verify(message.data, message.replays) });
       break;
   }
+  forward();
 }
 
 port.onmessage = (event) => {

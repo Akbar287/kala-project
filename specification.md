@@ -1389,7 +1389,9 @@ Kunci versi ini di M0. Kolom "Diuji" berarti sudah di-build atau dijalankan bers
 | serde, ron, postcard | 1.0.230, 0.12.3, 1.2.0 | ya |
 | xxhash-rust, fitur `xxh3` | 0.8.21 | ya |
 | ts-rs | 12.0.1 | ya |
-| axum, tokio | 0.8.9, 1.55.0 | ya, hanya build dan bind |
+| axum, tokio (server) | 0.8.9, 1.55.0 | ya |
+| serde_json, getrandom (server) | 1.0.157, 0.4.4 | ya |
+| tungstenite (alat uji server) | 0.29.0 | ya |
 | proptest | 1.12.0 | belum |
 | TypeScript, Vite | 7.1.2, 8.4.6 | belum |
 

@@ -44,11 +44,11 @@ pub type Cues = Vec<(u8, Cue)>;
 
 /// Kabar singkat antarpemain (`UI-8`). Tidak pernah masuk ke simulasi.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Signal {
-    /// Menunjuk satu tempat di peta, dalam satuan simulasi.
-    Ping { x: i32, y: i32 },
-    /// Pesan siap pakai bernomor ini.
-    Say(u8),
+pub struct Signal {
+    /// Tempat yang ditunjuk, dalam satuan simulasi.
+    pub at: Option<[i32; 2]>,
+    /// Nomor pesan siap pakai. Nol berarti hanya menunjuk.
+    pub say: u8,
 }
 
 /// Dari pemain ke server.
@@ -175,10 +175,10 @@ impl Status {
     }
 }
 
-/// Mengapa server menolak.
+/// Mengapa server menolak. Teks untuk pemain memakai kunci `refused-` ditambah namanya.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Error)]
-#[cfg_attr(feature = "tooling", derive(ts_rs::TS), ts(rename_all = "camelCase"))]
-#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "tooling", derive(ts_rs::TS), ts(rename_all = "kebab-case"))]
+#[serde(rename_all = "kebab-case")]
 pub enum Refusal {
     #[error("ruang ini tidak ada")]
     NoRoom,
@@ -198,6 +198,24 @@ pub enum Refusal {
     Unstable,
     #[error("pesan tidak dikenal")]
     Strange,
+}
+
+impl Refusal {
+    /// Namanya di JSON dan di kunci teks.
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::NoRoom => "no-room",
+            Self::Full => "full",
+            Self::Playing => "playing",
+            Self::OtherVersion => "other-version",
+            Self::Busy => "busy",
+            Self::Elsewhere => "elsewhere",
+            Self::Kicked => "kicked",
+            Self::Unstable => "unstable",
+            Self::Strange => "strange",
+        }
+    }
 }
 
 macro_rules! coded {

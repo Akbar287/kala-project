@@ -151,6 +151,12 @@ impl Link {
         self.broken
     }
 
+    /// Keadaannya sudah siap dan giliran mengalir.
+    #[must_use]
+    pub const fn is_ready(&self) -> bool {
+        self.flowing
+    }
+
     fn give_up(&mut self) -> Option<Event> {
         self.broken = true;
         None

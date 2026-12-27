@@ -1,47 +1,25 @@
 // Layar di luar permainan: menu mulai, jeda, dan akhir pertandingan (§8.2, `KEP-10`).
 import { firstLevels, GENERAL, RANDOM } from './choose';
-import { button, find, make, write } from './dom';
+import { button, find, make, redraw, write } from './dom';
+import { type LevelChoice, type Plan, type PlanFields, stepper } from './fields';
 import { about, clock, language, number, setLanguage, text } from './i18n';
 import { NationPicker, nationKey } from './nations';
 import type { NationChoice } from './packs';
+import { playerName } from './players';
 import { finishedLessons } from './pointer';
 import type { SavedMatch } from './saves';
 
-export interface KindChoice {
-  readonly id: string;
-  /** Lawan hanya bisa dicapai dengan kapal. */
-  readonly overseas: boolean;
-}
-
-/** Tingkat bot (§9), dan tambahan pemasukannya dalam persen. */
-export interface LevelChoice {
-  readonly id: string;
-  readonly income: number;
-}
-
-export interface MapChoice {
-  id: string;
-  size: number;
-  players: number;
-}
-
-export interface Choice {
+export interface Choice extends Plan {
   rivals: number;
-  /** Nomor ukuran peta. */
-  map: number;
-  /** Nomor jenis peta (`PETA-2`). */
-  kind: number;
-  /** Zaman awal dan akhir, mulai dari 1 (`ZMN-5`). */
-  ages: [number, number];
   /** Bangsa tiap kursi, mulai dari pemain sendiri (`BGS-2`). */
   nations: string[];
   /** Tingkat tiap lawan, mulai dari bot pertama (§9). */
   levels: string[];
-  /** Jam Krisis dan senjata strategis dimainkan (`ZAI-9`, `TMP-8`). */
-  crisis: boolean;
 }
 
 export interface EndFacts {
+  /** Dimainkan bersama orang lain (§12.7). */
+  shared: boolean;
   won: boolean;
   resigned: boolean;
   duration: string;
@@ -83,7 +61,7 @@ const LESSONS_KEY = 'kala.lessons';
 /** Tanda KALA dari segitiga dan balok, meniru deret tumpal pada kain tenun. */
 const WORDMARK = `<svg viewBox="0 0 236 64" aria-hidden="true"><path d="M0 0h12v64H0z M16 32 46 0h-16L16 15z M16 32l30 32H30L16 49z"/><path class="tumpal" d="M82 0l30 64H52z"/><path d="M118 0h12v52h30v12h-42z"/><path class="tumpal" d="M202 0l30 64h-60z"/><path class="eye" d="M82 38l9 18H73z M202 38l9 18h-18z"/></svg>`;
 
-function remember(key: string, value: string): void {
+export function remember(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -91,7 +69,7 @@ function remember(key: string, value: string): void {
   }
 }
 
-function recall(key: string): string | null {
+export function recall(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -146,14 +124,14 @@ export class Menu {
   private canSave = false;
   /** Yang sedang berjalan adalah pelajaran ini. */
   private lesson: string | undefined;
-  private readonly picker: NationPicker;
+  /** Sisa jeda di laga bersama, atau kosong di laga sendirian. */
+  private pauses: number | undefined;
+  /** Alasan server menutup laga bersama. */
+  private gone: string | undefined;
+  readonly picker: NationPicker;
 
   constructor(
-    private readonly maps: readonly MapChoice[],
-    /** Nama semua jenis peta. */
-    private readonly kinds: readonly KindChoice[],
-    /** Kunci teks semua zaman, urut dari zaman 1. */
-    private readonly ages: readonly string[],
+    private readonly plans: PlanFields,
     nations: readonly NationChoice[],
     private readonly levels: readonly LevelChoice[],
     /** Nama semua pelajaran, urut seperti di data (§8.2). */
@@ -162,7 +140,11 @@ export class Menu {
       play(choice: Choice): void;
       /** Memulai pelajaran bernama ini dari awal. */
       learn(lesson: string): void;
+      /** Membuka ruang tunggu untuk bermain bersama (§8.2). */
+      together(): void;
       resume(): void;
+      /** Menjeda laga bersama untuk semua pemain. */
+      pause(): void;
       resign(): void;
       leave(): void;
       again(): void;
@@ -176,6 +158,7 @@ export class Menu {
       read(code?: string): void;
     },
   ) {
+    const { maps, kinds, ages } = plans;
     this.choice = savedChoice(maps.length, kinds.length, ages.length, nations, levels);
     this.picker = new NationPicker(nations, (code) => actions.read(code));
     this.fitMap();
@@ -204,6 +187,11 @@ export class Menu {
     return { ...this.choice };
   }
 
+  /** Bangsa untuk masuk ke ruang bersama. Yang belum pernah memilih mendapat undian, supaya tidak kembar semua. */
+  get favourite(): string {
+    return recall(NATIONS_KEY) === null ? RANDOM : (this.choice.nations[0] ?? RANDOM);
+  }
+
   showSaves(saves: readonly SavedMatch[]): void {
     this.saves = saves;
     this.drawStart();
@@ -217,8 +205,24 @@ export class Menu {
   openPause(canSave: boolean, lesson?: string): void {
     this.canSave = canSave;
     this.lesson = lesson;
+    this.pauses = undefined;
     this.drawPause();
     if (!this.pause.open) this.pause.showModal();
+  }
+
+  /** Menu di tengah laga bersama. Laganya tidak ikut berhenti. */
+  openShared(pauses: number): void {
+    this.openPause(false);
+    this.pauses = pauses;
+    this.drawPause();
+  }
+
+  /** Server menutup laga bersama ini, atau menolak pemain ini. */
+  openGone(why: string): void {
+    this.gone = why;
+    this.closePause();
+    this.translate();
+    if (!this.end.open) this.end.showModal();
   }
 
   closePause(): void {
@@ -227,6 +231,7 @@ export class Menu {
 
   openLessonEnd(facts: LessonFacts): void {
     this.lessonFacts = facts;
+    this.gone = undefined;
     if (facts.done) {
       const done = finishedLessons([recall(LESSONS_KEY), facts.id].join(), this.lessons);
       remember(LESSONS_KEY, done.join());
@@ -238,6 +243,7 @@ export class Menu {
 
   openEnd(facts: EndFacts): void {
     this.lessonFacts = undefined;
+    this.gone = undefined;
     this.endFacts = facts;
     this.closePause();
     this.translate();
@@ -251,9 +257,9 @@ export class Menu {
   /** Peta harus cukup untuk semua pemain. */
   private fitMap(): void {
     const needed = this.choice.rivals + 1;
-    if ((this.maps[this.choice.map]?.players ?? 0) >= needed) return;
-    const roomy = this.maps.findIndex((map) => map.players >= needed);
-    this.choice.map = roomy < 0 ? this.maps.length - 1 : roomy;
+    if ((this.plans.maps[this.choice.map]?.players ?? 0) >= needed) return;
+    const roomy = this.plans.maps.findIndex((map) => map.players >= needed);
+    this.choice.map = roomy < 0 ? this.plans.maps.length - 1 : roomy;
   }
 
   private change(choice: Partial<Choice>): void {
@@ -374,11 +380,11 @@ export class Menu {
   private savedMatches(): HTMLElement {
     const saves = this.saves.map((save) => {
       const { info } = save;
-      const kind = this.kinds[info.map_kind]?.id;
+      const kind = this.plans.kinds[info.map_kind]?.id;
       return button(
         'option tall', () => this.actions.load(save),
         make('strong', '', text(save.key)),
-        make('span', '', `${text(this.ages[info.age - 1] ?? '')}, ${clock(info.tick / 10)}`),
+        make('span', '', `${text(this.plans.ages[info.age - 1] ?? '')}, ${clock(info.tick / 10)}`),
         make('span', '', text('save-map', { kind: kind ? text(`kind-${kind}`) : '', count: info.players })),
         ...(info.nations[0] ? [make('span', '', text(nationKey(info.nations[0])))] : []),
         info.lesson
@@ -416,102 +422,34 @@ export class Menu {
   }
 
   private drawStart(): void {
-    const { rivals, map, kind, ages } = this.choice;
+    const { rivals } = this.choice;
     const mark = make('h1', 'wordmark');
     mark.innerHTML = WORDMARK;
     mark.setAttribute('aria-label', 'Kala');
 
-    /** Angka dengan tombol kurang dan tambah. Tombol yang melewati batas dimatikan. */
-    const stepper = (title: string, shown: string, allows: (by: number) => boolean, move: (by: number) => void) => {
-      const step = (by: number, sign: string): HTMLButtonElement => {
-        const element = button('option step', () => move(by), sign);
-        element.setAttribute('aria-label', `${title} ${sign}`);
-        element.disabled = !allows(by);
-        return element;
-      };
-      return make(
-        'fieldset', 'field', make('legend', '', title),
-        make('div', 'options', step(-1, '−'), make('output', '', shown), step(1, '+')),
-      );
-    };
     const rivalField = stepper(
       text('menu-rivals'), text('menu-rivals-value', { count: rivals }),
       (by) => rivals + by >= 1 && rivals + by <= MAX_RIVALS,
       (by) => this.change({ rivals: rivals + by }),
     );
-    const [from, to] = ages;
-    const ageField = make(
-      'div', 'pair',
-      stepper(
-        text('menu-from'), text(this.ages[from - 1] ?? ''),
-        (by) => from + by >= 1 && from + by <= to,
-        (by) => this.change({ ages: [from + by, to] }),
-      ),
-      stepper(
-        text('menu-to'), text(this.ages[to - 1] ?? ''),
-        (by) => to + by >= from && to + by <= this.ages.length,
-        (by) => this.change({ ages: [from, to + by] }),
-      ),
-    );
-    const kinds = this.kinds.map(({ id }, index) => {
-      const element = button(
-        'option tall', () => this.change({ kind: index }),
-        make('strong', '', text(`kind-${id}`)),
-        make('span', '', text(`kind-${id}-about`)),
-      );
-      element.setAttribute('aria-pressed', String(index === kind));
-      return element;
-    });
-    const kindField = make(
-      'fieldset', 'field', make('legend', '', text('menu-kind')), make('div', 'options grid', ...kinds),
-    );
-    const sizes = this.maps.map((choice, index) => {
-      const element = button(
-        'option tall', () => this.change({ map: index }),
-        make('strong', '', text(`map-${choice.id}`)),
-        make('span', '', text('map-size', { size: choice.size })),
-        make('span', '', text('map-room', { count: choice.players })),
-      );
-      element.disabled = choice.players < rivals + 1;
-      element.setAttribute('aria-pressed', String(index === map));
-      return element;
-    });
-    const mapField = make(
-      'fieldset', 'field', make('legend', '', text('menu-map')), make('div', 'options', ...sizes),
-    );
-    const crises = [true, false].map((on) => {
-      const element = button(
-        'option tall', () => this.change({ crisis: on }),
-        make('strong', '', text(on ? 'menu-crisis-on' : 'menu-crisis-off')),
-        make('span', '', text(on ? 'menu-crisis-on-about' : 'menu-crisis-off-about')),
-      );
-      element.setAttribute('aria-pressed', String(on === this.choice.crisis));
-      return element;
-    });
-    const crisisField = make(
-      'fieldset', 'field', make('legend', '', text('menu-crisis')), make('div', 'options grid', ...crises),
+    const planFields = this.plans.draw(this.choice, rivals + 1, (plan) => this.change(plan));
+    const together = button(
+      'option tall', () => this.actions.together(),
+      make('strong', '', text('menu-together')), make('span', '', text('menu-together-about')),
     );
     const play = button('primary', () => this.actions.play({ ...this.choice }), text('menu-start'));
     // Tetap terlihat walaupun pilihannya lebih panjang dari layar.
     const read = button('plain', () => this.actions.read(), text('library-title'));
     const launch = make('div', 'launch', play, make('div', 'foot', read, this.languageButton()));
-    const nameOf = (item: Element | null | undefined): string | null | undefined =>
-      item?.getAttribute('aria-label') ?? item?.textContent;
-    const focused = this.start.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
     // Yang punya simpanan biasanya datang untuk melanjutkan, jadi simpanannya di atas.
-    const fields: HTMLElement[] = [this.nationField(), rivalField, this.levelField(), ageField, kindField, mapField, crisisField];
+    const fields: HTMLElement[] = [this.nationField(), rivalField, this.levelField(), ...planFields];
     // Yang belum pernah bermain ditawari latihan lebih dulu, dan yang sudah mulai belajar bisa langsung melanjutkan.
     const learned = finishedLessons(recall(LESSONS_KEY), this.lessons);
     const fresh = learned.length === 0 && this.saves.length === 0 && recall(CHOICE_KEY) === null;
     const learning = learned.length > 0 && learned.length < this.lessons.length;
     const stack = [{ field: this.lessonField(learned, fresh), first: fresh || learning }, { field: this.savedMatches(), first: this.saves.length > 0 }];
     for (const { field, first } of stack) fields.splice(first ? 0 : fields.length, 0, field);
-    this.start.replaceChildren(mark, make('p', 'tagline', text('menu-tagline')), ...fields, launch);
-    // Isi menu disusun ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
-    if (focused) {
-      const items = this.start.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('button, select');
-      [...items].find((item) => nameOf(item) === focused && !item.disabled)?.focus();
-    }
+    redraw(this.start, mark, make('p', 'tagline', text('menu-tagline')), together, ...fields, launch);
   }
 
   private saveField(): HTMLElement {
@@ -535,6 +473,10 @@ export class Menu {
         this.closePause();
         run();
       }, text(key));
+    if (this.pauses !== undefined) {
+      this.drawShared(this.pauses, act);
+      return;
+    }
     this.pause.replaceChildren(
       make('h2', '', text('pause-title')),
       act('primary', 'pause-resume', () => this.actions.resume()),
@@ -548,6 +490,27 @@ export class Menu {
           : act('plain', 'lesson-again', () => this.actions.learn(this.lesson ?? '')),
         act('plain', 'pause-leave', () => this.actions.leave()),
       ),
+    );
+  }
+
+  private drawShared(pauses: number, act: (name: string, key: string, run: () => void) => HTMLButtonElement): void {
+    const stop = act('option', 'shared-pause', () => this.actions.pause());
+    stop.disabled = pauses === 0;
+    this.pause.replaceChildren(
+      make('h2', '', text('shared-title')),
+      act('primary', 'shared-back', () => undefined),
+      make(
+        'fieldset', 'field', make('legend', '', text('shared-pausing')), make('div', 'options', stop),
+        make('p', 'status', text('shared-pauses', { count: pauses })),
+      ),
+      this.sizePicker(),
+      make(
+        'div', 'foot', this.languageButton(),
+        button('plain', () => this.actions.read(), text('library-title')),
+        act('plain', 'pause-resign', () => this.actions.resign()),
+        act('plain', 'shared-leave', () => this.actions.leave()),
+      ),
+      make('p', 'status', text('shared-leave-about')),
     );
   }
 
@@ -584,7 +547,20 @@ export class Menu {
     );
   }
 
+  private drawGone(why: string): void {
+    const leave = button('primary', () => {
+      this.closeEnd();
+      this.actions.leave();
+    }, text('pause-leave'));
+    this.end.classList.remove('won');
+    this.end.replaceChildren(make('h2', '', text('gone-title')), make('p', '', text(`refused-${why}`)), leave);
+  }
+
   private drawEnd(): void {
+    if (this.gone !== undefined) {
+      this.drawGone(this.gone);
+      return;
+    }
     if (this.lessonFacts) {
       this.drawLessonEnd(this.lessonFacts);
       return;
@@ -599,17 +575,18 @@ export class Menu {
     const line2 = (name: string, value: string): HTMLElement =>
       make('div', '', make('dt', '', name), make('dd', '', value));
     const line = (key: string, value: string): HTMLElement => line2(text(key), value);
-    const scores = facts.scores.map((score, player) => line2(text('end-score', { player: player + 1 }), number(score)));
+    const scores = facts.scores.map((score, player) => line2(text('end-score', { player: playerName(player) }), number(score)));
     this.end.classList.toggle('won', facts.won);
     this.end.replaceChildren(
       make('h2', '', text(facts.nobody ? 'end-nobody' : facts.won ? 'end-won' : 'end-lost')),
       make('p', '', text(this.endReason(facts))),
       make('dl', 'facts', ...(facts.ending ? [line('end-way', text(facts.ending))] : []), line('end-duration', facts.duration), line('end-age', text(facts.age)), ...scores),
-      act('primary', 'end-again', () => this.actions.again()),
+      // Laga bersama diulang dari ruang tunggunya, supaya semua pemain ikut lagi.
+      facts.shared ? act('primary', 'end-lobby', () => this.actions.leave()) : act('primary', 'end-again', () => this.actions.again()),
       make(
         'div', 'foot',
         act('plain', 'end-watch', () => undefined),
-        act('plain', 'pause-leave', () => this.actions.leave()),
+        ...(facts.shared ? [] : [act('plain', 'pause-leave', () => this.actions.leave())]),
       ),
     );
   }

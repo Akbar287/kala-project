@@ -19,10 +19,10 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 | 1 | Tim tetap (§8.2, `EKO-13`, `PETA-5`), `LICENSE` | Selesai |
 | 2 | Meja laga: dunia, bot, bot pengganti, dan catatan perintah (`TEK-18`, `BOT-3`) | Selesai |
 | 3 | Protokol dan ruang sebagai logika murni (`NET-1` sampai `NET-5`) | Selesai |
-| 4 | `kala_server` (`NET-2`, `NET-6`, `TEK-21`) | |
-| 5 | `cargo xtask net` dan uji malam (`UJI-9`) | |
-| 6 | Laga bersama di browser (`NET-1`, `NET-5`) | |
-| 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | |
+| 4 | `kala_server` (`NET-2`, `NET-6`, `TEK-21`) | Selesai |
+| 5 | `cargo xtask net` dan uji malam (`UJI-9`) | Selesai. Hitungan tujuh malam dimulai setelah kode jaringan terakhir masuk |
+| 6 | Laga bersama di browser (`NET-1`, `NET-5`) | Selesai |
+| 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | Selesai |
 | 8 | Ping dan pesan siap pakai (`UI-8`) | |
 | 9 | Tonton ulang (`TEK-18`) | |
 | 10 | Image, ukuran, tinjauan terpisah, dan catatan | |
@@ -31,7 +31,36 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 
 - Pemain yang putus ditunggu paling lama 60 detik, lalu bot menjaga kotanya sampai ia kembali.
 - Repo tetap publik dengan semua hak dilindungi. "Kala" menjadi nama rilis.
-- Dependensi baru hanya untuk server dan alat uji: `axum`, `tokio`, `tokio-tungstenite`, `serde_json`, `getrandom`.
+- Dependensi baru hanya untuk server dan alat uji: `axum`, `tokio`, `tokio-tungstenite`, `serde_json`, `getrandom`. Yang dipakai akhirnya `tungstenite` 0.29.0, bagian dalam `tokio-tungstenite` dengan versi yang sama, karena alat ujinya tidak butuh lapisan tokio-nya.
+
+### Aturan laga bersama yang tidak ada di spesifikasi `[awal]`
+
+Angkanya di `assets/data/online.ron`.
+
+| Hal | Aturan |
+|---|---|
+| Jam | Server mengirim satu giliran tiap 100 milidetik. Tiap perangkat menjalankannya 2 sampai 6 tick kemudian, menurut jeda pemain paling lambat |
+| Putus | Laga berhenti paling lama 60 detik, dengan jatah 3 menit per orang sepanjang laga. Lebih dari separuh yang tersisa bisa memilih lanjut |
+| Keluar sendiri | Bot langsung masuk, tanpa menunggu |
+| Bot pengganti | Tingkat Sedang tanpa tambahan pemasukan. Pemiliknya mengambil alih begitu kembali |
+| Kembali | Halaman yang masih terbuka menerima giliran yang terlewat. Halaman baru menerima salinan keadaan dari pemain tercepat, atau mengulang dari awal kalau laganya belum satu menit |
+| Jeda | 3 kali per pemain. Siapa pun boleh melanjutkan, dan pindah tab tidak menjeda |
+| Komputer lambat | Yang lain menunggu kalau ada yang tertinggal lebih dari 3 detik |
+| Hash berbeda | Laga dijeda, laporan disimpan, lalu yang berbeda menyalin dari kelompok terbanyak, atau dari pembuat ruang kalau seri. Lebih dari 3 kali berarti kursinya diserahkan ke bot |
+| Ruang | Kode 10 huruf acak. Paling banyak 500 ruang, 4.000 sambungan, dan 64 sambungan per alamat. Ruang hilang begitu semua orang keluar |
+| Nama | 2 sampai 16 huruf dan disaring. Yang ditolak menjadi "Pemain 3" |
+
+### Uji jaringan buruk, tahap 5
+
+`cargo xtask net` menjalankan server sungguhan dengan empat pemain native dan empat pemain Wasm. Tiap pemain lewat perantara yang menunda 100 sampai 250 milidetik per arah, menahan paket, dan memutus sambungan. Setelah selesai, rekamannya diputar ulang dan hash akhirnya dibandingkan.
+
+| Laga, 28 Desember 2026 | Putus | Halaman dimuat ulang | Salinan keadaan | Bot pengganti | Beda hash |
+|---|---|---|---|---|---|
+| Seed 2, 20 menit, dua tim | 27 | 41 | 18 | 7 | Tidak ada |
+| Seed 3, 20 menit, tanpa tim | 16 | 32 | 10 | 2 | Tidak ada |
+| Seed 4, 20 menit, dua tim | 34 | 39 | 12 | 11 | Tidak ada |
+
+Ketiganya memakai jam lima kali lebih cepat. Satu versi yang sengaja dirusak di satu pemain terdeteksi 10 tick kemudian, dan alatnya menunjuk pemain yang benar.
 
 ## Image untuk VPS
 

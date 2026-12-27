@@ -9,12 +9,13 @@ mod det;
 mod duel;
 mod ladder;
 mod matches;
+mod net;
 mod setup;
 mod shell;
 mod tempo;
 mod wasm;
 
-use shell::Result;
+use shell::{Result, root};
 use std::process::ExitCode;
 
 const HELP: &str = "\
@@ -40,6 +41,9 @@ Pakai: cargo xtask <perintah>
                     --among IDN,MNG,JPN hanya laga di antara mereka, --level hard
   tempo             menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (UJI-4)
     --games N       jumlah seed (20), atau --verbose untuk satu laga per menit
+  net               laga delapan orang lewat jaringan yang sengaja buruk, tanpa beda hash (UJI-9)
+    --minutes N     menit permainan (6), --speed N percepatan jam (5), --seed N,
+                    --native N dan --wasm N jumlah pemain di tiap mesin (4 dan 4)
   art               membuat ulang model, animasi, dan ikon, dengan gambar pratinjau di target/art/
   art IDN           hanya pratinjau satu bangsa atau satu kit budaya
   types             menulis ulang tipe pesan, data, dan paket seni untuk web/
@@ -66,6 +70,7 @@ fn main() -> ExitCode {
         ["balance-run", ref options @ ..] => balance::measure(options),
         ["tempo", ref options @ ..] => tempo::run(options),
         ["tempo-run", ref options @ ..] => tempo::measure(options),
+        ["net", ref options @ ..] => net::run(options),
         ["art"] => assets::art(),
         ["art", name] => assets::preview_culture(name),
         ["types"] => assets::write_generated(),
@@ -95,7 +100,16 @@ fn dev(flags: &[&str]) -> Result {
     if flags.contains(&"--lan") {
         vite.env("KALA_LAN", "1");
     }
-    shell::run(&mut vite)
+    // Laga bersama butuh servernya. Vite meneruskan `/ws` ke sana.
+    shell::run(shell::cargo().args(["build", "--quiet", "--package", "kala_server"]))?;
+    let mut server = shell::program(&root().join("target/debug/kala_server").to_string_lossy())
+        .env("KALA_LISTEN", "127.0.0.1:5174")
+        .env("KALA_CORE", "web/src/generated/pkg/core.bin")
+        .spawn()?;
+    let result = shell::run(&mut vite);
+    server.kill()?;
+    server.wait()?;
+    result
 }
 
 fn build() -> Result {

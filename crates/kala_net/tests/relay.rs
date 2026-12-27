@@ -766,7 +766,7 @@ fn ui_8_signals_reach_the_right_people() {
     let teams = [1, 2, 1, 0, 0, 0, 0, 0];
     let mut rig = Rig::with(MatchSetup { teams, ..setup(5) }, 0, (10, 20));
     rig.run(5 * SECOND);
-    let (ping, say) = (Signal::Ping { x: 4, y: 5 }, Signal::Say(2));
+    let (ping, say) = (Signal { at: Some([4, 5]), say: 0 }, Signal { at: None, say: 2 });
     rig.peers[0].link.send(&Up::Signal { team: true, signal: ping });
     rig.peers[3].link.send(&Up::Signal { team: true, signal: say });
     rig.peers[1].link.send(&Up::Signal { team: false, signal: say });

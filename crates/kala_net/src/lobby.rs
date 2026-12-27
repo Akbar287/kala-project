@@ -126,8 +126,8 @@ pub struct SeatView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "tooling", derive(TS), ts(rename_all = "camelCase"))]
-#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "tooling", derive(TS), ts(rename_all = "kebab-case"))]
+#[serde(rename_all = "kebab-case")]
 pub enum Problem {
     /// Baru satu pemain.
     Alone,

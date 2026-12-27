@@ -37,6 +37,22 @@ impl MatchSetup {
         self.levels.get(usize::from(seat)).map_or("", String::as_str)
     }
 
+    /// Ringkasan untuk layar, dilihat dari kursi `player`.
+    #[must_use]
+    pub fn info(&self, names: &[String], player: u8, ticks: u32) -> RecordInfo {
+        let seats = usize::from(self.players).min(SEATS);
+        RecordInfo {
+            ticks,
+            player,
+            players: self.players,
+            map_kind: self.kind,
+            nations: self.nations.0[..seats].to_vec(),
+            names: names.to_vec(),
+            levels: self.levels.clone(),
+            teams: self.teams[..seats].to_vec(),
+        }
+    }
+
     #[must_use]
     pub fn scenario(&self, data: &GameData) -> Scenario {
         let Self { seed, size, kind, players, ages, nations, crisis, teams, .. } = *self;
@@ -77,7 +93,7 @@ pub struct Record {
     pub acts: Vec<Act>,
 }
 
-/// Ringkasan rekaman untuk menu.
+/// Ringkasan laga untuk menu dan untuk pemain yang baru bergabung.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "tooling", derive(TS))]
 pub struct RecordInfo {
@@ -96,17 +112,7 @@ pub struct RecordInfo {
 impl Record {
     #[must_use]
     pub fn info(&self) -> RecordInfo {
-        let seats = usize::from(self.setup.players).min(SEATS);
-        RecordInfo {
-            ticks: self.ticks,
-            player: self.player,
-            players: self.setup.players,
-            map_kind: self.setup.kind,
-            nations: self.setup.nations.0[..seats].to_vec(),
-            names: self.names.clone(),
-            levels: self.setup.levels.clone(),
-            teams: self.setup.teams[..seats].to_vec(),
-        }
+        self.setup.info(&self.names, self.player, self.ticks)
     }
 
     /// `build` adalah sidik versi permainan: kode simulasi dan datanya.

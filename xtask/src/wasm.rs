@@ -34,7 +34,8 @@ pub fn build(profile: Profile) -> Result {
     shell::together(vec![
         ("kala_client.wasm", Box::new(job("kala_client"))),
         ("kala_worker.wasm", Box::new(job("kala_worker"))),
-    ])
+    ])?;
+    crate::assets::write_build_id()
 }
 
 /// Membangun worker rilis untuk dijalankan Node. Kodenya sama dengan yang dimuat browser.

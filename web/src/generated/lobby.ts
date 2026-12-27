@@ -1,8 +1,8 @@
 // Dibuat otomatis dari crates/kala_net/src/lobby.rs oleh `cargo xtask`. Jangan diubah.
 
-export type Refusal = "noRoom" | "full" | "playing" | "otherVersion" | "busy" | "elsewhere" | "kicked" | "unstable" | "strange";
+export type Refusal = "no-room" | "full" | "playing" | "other-version" | "busy" | "elsewhere" | "kicked" | "unstable" | "strange";
 
-export type Problem = "alone" | "oneSide" | "notReady";
+export type Problem = "alone" | "one-side" | "not-ready";
 
 export type SeatView = { 
 /**

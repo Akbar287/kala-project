@@ -28,3 +28,13 @@ export function button(className: string, onClick: () => void, ...children: (Nod
   element.addEventListener('click', onClick);
   return element;
 }
+
+/** Menyusun ulang isi sebuah kotak, lalu mengembalikan fokus papan ketik ke tombol yang namanya sama. */
+export function redraw(box: HTMLElement, ...children: Node[]): void {
+  const nameOf = (item: Element | null): string | null | undefined => item?.getAttribute('aria-label') ?? item?.textContent;
+  const focused = box.contains(document.activeElement) ? nameOf(document.activeElement) : undefined;
+  box.replaceChildren(...children);
+  if (!focused) return;
+  const items = box.querySelectorAll<HTMLButtonElement | HTMLSelectElement | HTMLInputElement>('button, select, input');
+  [...items].find((item) => nameOf(item) === focused && !item.disabled)?.focus();
+}

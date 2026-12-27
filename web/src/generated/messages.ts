@@ -424,11 +424,43 @@ console: Console | null,
  */
 lesson: LessonPanel | null, };
 
+export type OnlineState = { 
+/**
+ * Pemain yang ditunggu, dan sisa detiknya sebelum bot menjaga kotanya (`NET-5`).
+ */
+waiting: Array<[number, number]>, 
+/**
+ * Yang memilih lanjut tanpa mereka, dan berapa yang dibutuhkan.
+ */
+skips: [number, number], 
+/**
+ * Yang komputernya tertinggal.
+ */
+slow: number | null, paused: number | null, 
+/**
+ * Keadaan yang berbeda sedang disamakan (`NET-4`).
+ */
+mending: boolean, 
+/**
+ * Yang kotanya dijaga bot.
+ */
+away: Array<number>, 
+/**
+ * Sisa jeda pemain ini.
+ */
+pauses: number, 
+/**
+ * Perintah berlaku sekian tick kemudian (`NET-1`).
+ */
+delay: number, };
+
+export type OnlineEvent = { "type": "welcome", info: RecordInfo, } | { "type": "split", tick: number, wrong: boolean, } | { "type": "signal", from: number, team: boolean, at: [number, number] | null, say: number, } | { "type": "gone", why: string, };
+
 export type ToWorker = { "type": "start", data: Buffer, packs: Array<Buffer>, setup: Setup, speed: number, skip: number, } | { "type": "resume", data: Buffer, packs: Array<Buffer>, file: Buffer, speed: number, } | { "type": "save", to: SaveTo, } | { "type": "select", ids: Buffer, } | { "type": "point", mode: PointMode, kind: number, x: number, y: number, 
 /**
  * Entitas di bawah kursor. Nomor 0 pun sah, jadi kosong bukan 0.
  */
-target: number | null, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
+target: number | null, queued: boolean, } | { "type": "press", command: string, } | { "type": "ghost", kind: number, x: number, y: number, } | { "type": "pause", paused: boolean, } | { "type": "resign" } | { "type": "recycle", buffer: Buffer, } | { "type": "join", url: string, build: string, token: string, } | { "type": "packs", data: Buffer, packs: Array<Buffer>, } | { "type": "skip" } | { "type": "leave" } | { "type": "signal", team: boolean, at: [number, number] | null, say: number, } | { "type": "verifyReplays", data: Buffer, replays: Array<Buffer>, };
 
 export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposits: Buffer, player: number, focus: [number, number], 
 /**
@@ -438,4 +470,4 @@ nations: Array<string>, } | { "type": "snapshot", buffer: Buffer, tick_ms: numbe
 /**
  * Kunci teks alasannya kalau tidak boleh.
  */
-refusal: string | null, } | { "type": "replays", results: Array<ReplayResult>, } | { "type": "saved", to: SaveTo, done: boolean, file: Buffer | null, } | { "type": "failed", message: string, };
+refusal: string | null, } | { "type": "replays", results: Array<ReplayResult>, } | { "type": "saved", to: SaveTo, done: boolean, file: Buffer | null, } | { "type": "online", event: OnlineEvent, } | { "type": "status", state: OnlineState, connected: boolean, ready: boolean, behind: number, } | { "type": "failed", message: string, };

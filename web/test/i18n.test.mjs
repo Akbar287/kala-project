@@ -46,12 +46,15 @@ const panel = readdirSync(sim, { recursive: true }).filter((file) => file.endsWi
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
 /** Kunci lain yang ditulis di data: alasan penolakan simpanan, dan kelompok di Pustaka. */
 const refusals = ['save', 'messages', 'library'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
+/** Alasan server menolak pemain, dan mengapa laga bersama belum bisa dimulai (§12.7). */
+const server = read(new URL('../../crates/kala_net/src/message.rs', import.meta.url));
+const waiting = read(new URL('../src/generated/lobby.ts', import.meta.url)).match(/export type Problem = (.+);/)[1];
 const found = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
 
 test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang menganggur', () => {
   const { keys } = messages('id', 'ui.ftl');
   const groups = [...new Set(keys.map((key) => key.split('-')[0]))].join('|');
-  const key = `((?:${groups})(?:-[a-z]+)+|loading|compute)`;
+  const key = `((?:${groups})(?:-[a-z]+)+|loading|compute|player)`;
   const inScripts = scripts.flatMap((source) => found(source, new RegExp(`'${key}'`, 'g')));
   const inPanel = found(panel + choices + refusals, new RegExp(`"${key}"`, 'g'));
   const sizes = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z]+)", size:/g);
@@ -60,6 +63,8 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const used = new Set([
     ...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`),
     ...kinds.flatMap((kind) => [`kind-${kind}`, `kind-${kind}-about`]),
+    ...found(server, /=> "([a-z-]+)"/g).map((why) => `refused-${why}`),
+    ...found(waiting, /"([a-z-]+)"/g).map((problem) => `problem-${problem}`),
   ]);
   // Kelompok tombol yang tidak punya judul sendiri: judulnya adalah nama tombolnya.
   const silent = [

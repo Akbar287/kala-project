@@ -264,6 +264,16 @@ button:disabled {
   content: "";
 }
 
+/* Pemiliknya pergi, dan bot menjaga kotanya. */
+.rival.away .flag {
+  opacity: 0.45;
+}
+
+.rival.away {
+  outline: 0.1rem dashed var(--clay);
+  outline-offset: -0.15rem;
+}
+
 .rival.gone {
   opacity: 0.4;
   text-decoration: line-through;
@@ -339,6 +349,30 @@ button:disabled {
 .side {
   grid-column: 1;
   justify-items: start;
+}
+
+/* Mengapa laga bersama sedang berhenti. */
+.together {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 26rem;
+  padding: 0.8rem 1rem;
+  border-left: 0.25rem solid var(--ochre);
+}
+
+.together .primary {
+  justify-self: start;
+  min-height: max(2.5rem, 44px);
+  font-size: 0.95rem;
+}
+
+.together strong {
+  font-size: 1.1rem;
+}
+
+.together progress {
+  width: 100%;
+  accent-color: var(--ochre);
 }
 
 .countdowns {
@@ -831,7 +865,8 @@ button:disabled {
   text-underline-offset: 0.25rem;
 }
 
-#menu {
+/* Menu dan ruang tunggu menempel di sisi kiri, dengan laga bot di belakangnya. */
+.drawer {
   position: fixed;
   inset: 0 auto 0 0;
   display: flex;
@@ -844,7 +879,12 @@ button:disabled {
   background: rgb(22 28 46 / 94%);
 }
 
-#menu::before {
+/* Yang tidak muat digulir, bukan digencet. */
+.drawer > * {
+  flex-shrink: 0;
+}
+
+.drawer::before {
   inset: 0 0 0 auto;
   width: 0.5rem;
   height: auto;
@@ -1001,6 +1041,142 @@ button:disabled {
 
 .field .problem {
   color: var(--bad);
+}
+
+/* --- Ruang tunggu */
+
+#lobby {
+  width: min(38rem, 100vw);
+  gap: 1.2rem;
+}
+
+/* Isi yang pendek mulai dari atas, supaya layarnya tidak melompat setiap ada yang masuk. */
+#lobby:has(.room) {
+  justify-content: flex-start;
+}
+
+.drawer h2 {
+  font-size: 2.4rem;
+}
+
+.room {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.room .launch {
+  margin-top: auto;
+}
+
+.drawer > .problem,
+.room > .problem {
+  padding: 0.6rem 0.8rem;
+  border-left: 0.25rem solid var(--bad);
+  background: var(--indigo-soft);
+}
+
+.name,
+.link {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: max(2.75rem, 44px);
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--indigo-soft);
+  color: inherit;
+  font: inherit;
+}
+
+.field > .name {
+  width: 100%;
+}
+
+.options > .link + .option {
+  flex: none;
+}
+
+.room > .status {
+  color: var(--muted);
+}
+
+.chairs {
+  display: grid;
+  padding: 0;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.chair {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border-left: 0.25rem solid var(--clay);
+  background: rgb(37 46 72 / 45%);
+}
+
+.chair-head,
+.chair-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.chair-head {
+  min-height: 2.25rem;
+}
+
+.chair-head strong {
+  font-size: 1.05rem;
+}
+
+.chair-head small {
+  color: var(--muted);
+}
+
+.chair-head .good {
+  color: var(--good);
+}
+
+.chair-head .bad {
+  color: var(--bad);
+}
+
+.chair-head .small {
+  margin-left: auto;
+}
+
+.chair-picks > * {
+  flex: 1 1 8rem;
+}
+
+.chair-picks select {
+  min-height: max(2.75rem, 44px);
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--indigo-soft);
+  color: inherit;
+  font: inherit;
+}
+
+.chair-picks :disabled {
+  opacity: 0.75;
+}
+
+.plan-fields {
+  display: grid;
+  gap: 1.2rem;
+  padding-top: 0.8rem;
+}
+
+.drawer summary {
+  min-height: max(2.75rem, 44px);
+  align-content: center;
+  cursor: pointer;
 }
 
 .foot {

@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const lan = process.env.KALA_LAN === '1';
+/** `kala_server` yang dinyalakan `cargo xtask dev`. */
+const relay = process.env.KALA_RELAY ?? '127.0.0.1:5174';
 
 /** Browser hanya membuka WebGPU lewat HTTPS, jadi ponsel di jaringan lokal butuh sertifikat sementara. */
 function certificate() {
@@ -66,6 +68,7 @@ export default defineConfig(({ command }) => ({
     strictPort: true,
     host: lan ? true : 'localhost',
     fs: { allow: [root] },
+    proxy: { '/ws': { target: `ws://${relay}`, ws: true } },
     ...(lan && command === 'serve' ? { https: certificate() } : {}),
   },
 }));

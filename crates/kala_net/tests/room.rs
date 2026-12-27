@@ -138,10 +138,10 @@ fn m6_seats_survive_a_reload_and_the_host_is_replaced() {
     assert_eq!((room.seat_of(ANA), view.host, view.seats[0].name.as_str()), (None, 0, "Bima"));
     assert!(!room.rejoin(ANA, 91_000));
     room.ask(BIMA, Ask::Leave, 0, 92_000);
-    assert!(!room.is_dead());
+    assert!(!room.is_dead(95_000));
     room.ask(CICI, Ask::AddBot { level: "easy".into() }, 0, 92_000);
     room.ask(CICI, Ask::Leave, 0, 93_000);
-    assert!(room.is_dead(), "bot saja tidak menahan ruangnya");
+    assert!(room.is_dead(95_000), "bot saja tidak menahan ruangnya");
 }
 
 #[test]

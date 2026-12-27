@@ -3,6 +3,8 @@
 //! Semuanya logika murni. Waktu datang sebagai argumen dan pesan sebagai byte, jadi putusnya jaringan bisa
 //! diuji tanpa jaringan. `kala_server` dan worker hanya mengantarkan pesannya.
 
+#[cfg(feature = "play")]
+mod chair;
 mod limit;
 mod link;
 mod lobby;
@@ -12,6 +14,8 @@ mod relay;
 mod room;
 mod rules;
 
+#[cfg(feature = "play")]
+pub use chair::Chair;
 pub use limit::Bucket;
 pub use link::{Board, Event, Link, Standing};
 #[cfg(feature = "tooling")]
