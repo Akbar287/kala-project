@@ -8,7 +8,7 @@
 | **M3 Sistem bangsa** | Diterima pemilik dengan catatan, di cabang `m3/bangsa`. `UJI-8` belum lolos untuk Italia, Meksiko, dan Mongolia, dan diukur lagi di M5 |
 | **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
 | **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Diterima pemilik dengan catatan, 28 Desember 2026 |
-| **M6 Multiplayer** | Dikerjakan di cabang `m6/bermain-bersama` |
+| **M6 Multiplayer** | Kodenya selesai. Kriteria §16, `UJI-9` lolos tujuh malam berturut-turut, sedang berjalan sejak 29 Desember 2026. Menunggu percobaan pemilik di VPS |
 
 ## M6 Multiplayer
 
@@ -25,7 +25,7 @@ Rencana disetujui pemilik 28 Desember 2026, dikerjakan sampai selesai lalu dinil
 | 7 | Lobi dan tautan undangan (§8.2, `BGS-2`) | Selesai |
 | 8 | Ping dan pesan siap pakai (`UI-8`) | Selesai |
 | 9 | Tonton ulang (`TEK-18`) | Selesai |
-| 10 | Image, ukuran, tinjauan terpisah, dan catatan | |
+| 10 | Image, ukuran, tinjauan terpisah, dan catatan (`TEK-20`, `UJI-6`) | Selesai |
 
 ### Keputusan pemilik, 28 Desember 2026
 
@@ -65,7 +65,65 @@ Angkanya di `assets/data/online.ron`.
 | Seed 3, 20 menit, tanpa tim | 16 | 32 | 10 | 2 | Tidak ada |
 | Seed 4, 20 menit, dua tim | 34 | 39 | 12 | 11 | Tidak ada |
 
-Ketiganya memakai jam lima kali lebih cepat. Satu versi yang sengaja dirusak di satu pemain terdeteksi 10 tick kemudian, dan alatnya menunjuk pemain yang benar.
+Ketiganya memakai jam lima kali lebih cepat. Satu versi yang sengaja dirusak di satu pemain terdeteksi 10 tick kemudian, dan alatnya menunjuk pemain yang benar. Kolom salinan hanya menghitung pemain native, dan di tabel ini sebagian terlewat karena kesalahan alat ujinya.
+
+### Hasil ukur akhir
+
+| Pemeriksaan, 28 Desember 2026 | Hasil | Batas |
+|---|---|---|
+| `cargo xtask check` | 629 test Rust dan 44 test web | Semua lolos |
+| `cargo xtask det` | 15 replay emas tidak berubah, native sama dengan Wasm | Harus sama |
+| Satu tick, 1.600 unit | Rata-rata 0,34 sampai 0,45 ms native, 0,50 sampai 1,91 ms Wasm | 4 ms |
+| Tujuh bot Sangat Sulit | Rata-rata 0,038 ms per tick | 1 ms |
+| Wasm klien, worker, dan HUD | 871 KB, 498 KB, dan 150 KB | 1.536, 512, dan 200 KB |
+| Aset inti | 1.111 KB | 5 MB |
+| `cargo xtask duel` dan `tempo` | Selisih terbesar 10 poin dan 7,7%, tidak berubah | 10 poin dan 15% |
+
+`cargo xtask net` dengan kode akhir, 20 menit, jam lima kali lebih cepat. Sekarang kira-kira sepertiga pemain memakai sambungan 1 Mbit per detik:
+
+| Laga | Putus | Halaman dimuat ulang | Salinan ke pemain native | Bot pengganti | Beda hash |
+|---|---|---|---|---|---|
+| Seed 2, dua tim | 33 | 41 | 20 | 7 | Tidak ada |
+| Seed 3, tanpa tim | 31 | 44 | 20 | 15 | Tidak ada |
+| Seed 4, dua tim | 36 | 40 | 19 | 7 | Tidak ada |
+
+### Diperiksa di browser
+
+Dua orang bermain lewat klik di halaman pengembang, dan sekali lagi lewat image di belakang Caddy dan Nginx Proxy Manager 2.17.1 di laptop.
+
+| Hal | Hasil |
+|---|---|
+| Lobi, tautan, tim, bangsa, bot, main lagi bersama | Berjalan, bahasa Indonesia dan Inggris, WebGPU dan WebGL2 |
+| Satu halaman ditutup lalu dibuka lagi | Kembali dalam 0,5 detik, hash sama |
+| Chrome bersama Firefox 162 | Hash sama di 211 tick lewat WebGPU dan 212 tick lewat WebGL2, termasuk setelah Firefox menerima salinan dari Chrome |
+| Jeda 70 detik lewat proxy | Tetap tersambung |
+| Tonton ulang | Keduanya melihat laga yang sama, juga setelah melompat mundur, dan setelah rekamannya diunduh lalu dibuka lagi |
+| Server dinyalakan ulang di tengah laga | Pemain diberi tahu bahwa laganya terputus karena server baru menyala |
+| Teks 80% dan 150% | Lobi, layar menunggu, pesan, dan tonton ulang terbaca dan tidak terpotong |
+
+### Tinjauan terpisah
+
+Dua peninjau membaca kodenya tanpa melihat proses pembuatannya: satu untuk tim, rekaman, dan layar, satu untuk jaringan dan server. Semua temuan yang bisa diperbaiki sudah diperbaiki, masing-masing dengan test yang gagal lebih dulu. Yang paling terasa bagi pemain:
+
+- Dua sekutu yang mengepung kota yang sama justru saling menghentikan pengepungannya.
+- Laga yang ramai menunggu jauh lebih lama dari 60 detik, dan pemain yang komputernya tertinggal tidak bisa dilewati.
+- Pemain dengan internet lambat diputus terus saat menerima salinan laga besar.
+- Ruang hilang 20 detik setelah pembuatnya membuka aplikasi lain di ponsel, misalnya untuk mengirim tautannya.
+- Satu orang bisa menghabiskan memori atau semua ruang di server.
+
+**Yang tidak bisa dicegah dengan cara ini (`NET-7`):**
+
+- Pemain yang mengubah programnya bisa melihat seluruh peta.
+- Di laga satu lawan satu, hash yang berbeda dimenangkan pembuat ruang, karena server tidak menjalankan simulasi.
+- Salinan keadaan yang sengaja dirusak bisa menghentikan halaman penerimanya. Setelah halamannya dimuat ulang, salinannya diminta ke pemain lain.
+- Batas per alamat memakai alamat yang dikabarkan Cloudflare. Kalau Nginx Proxy Manager bisa dicapai langsung dari internet, alamat itu bisa dipalsukan. Batas seluruh server tetap berlaku.
+
+### Yang belum diuji di M6
+
+- Tujuh malam `UJI-9`. Uji malamnya hanya berjalan dari `main`, tiap 01.17 WIB, dan hitungannya kembali ke nol kalau gagal.
+- VPS dan Cloudflare milik pemilik, dan internet sungguhan antarkota.
+- Ponsel, Safari, dan Edge.
+- Rasa bermain bersama orang sungguhan. Semua lawan di pengujian ini skrip atau bot.
 
 ## Image untuk VPS
 
@@ -73,9 +131,10 @@ Keputusan pemilik, 27 Desember 2026: tiap `git push` diperiksa GitHub Actions, d
 
 - `.github/workflows/ci.yml` berjalan di tiap push. `check`, `det`, dan `bench` bersamaan, lalu job `image` membuat dan mengirim image kalau ketiganya lolos.
 - Nama image `ghcr.io/<pemilik>/<repo>`. Cabang utama mendapat `latest`, cabang dan tag lain memakai namanya sendiri, dan semuanya punya `sha-<commit>` untuk kembali ke versi lama.
-- `deploy/Dockerfile` hanya memuat `dist/` dan Caddy, untuk `linux/amd64` dan `linux/arm64`. Berkas `.br` dan `.gz` dibuat saat image dibangun (`TEK-20`). Tidak perlu header COOP/COEP (`KEP-6`).
-- `deploy/compose.yml` untuk VPS pemilik: kontainer `kala` di jaringan `proxy-net`, tanpa port terbuka. Nginx Proxy Manager meneruskan ke `http://kala:80`, dan HTTPS diurus di depannya. Tanpa HTTPS, browser menutup WebGPU dan permainan memakai WebGL2.
-- Di Nginx Proxy Manager, `Cache Assets` harus mati. Pilihan itu mengganti `Cache-Control`, membuang `Vary`, dan menyimpan versi Brotli untuk semua peminta.
+- `deploy/Dockerfile` memuat `dist/`, Caddy, dan `kala_server`, untuk `linux/amd64` dan `linux/arm64`. Keduanya di satu image supaya versinya selalu cocok (`NET-3`). Sejak M6, CI juga menjalankan `compose.yml`, membuka halamannya, dan membuat satu ruang sebelum menerbitkan image. Berkas `.br` dan `.gz` dibuat saat image dibangun (`TEK-20`). Tidak perlu header COOP/COEP (`KEP-6`).
+- `deploy/compose.yml` untuk VPS pemilik: kontainer `kala` di jaringan `proxy-net`, dan `kala-server` yang hanya bisa dicapai dari `kala`. Tidak ada port terbuka. Nginx Proxy Manager meneruskan ke `http://kala:80`, dan HTTPS diurus di depannya. Tanpa HTTPS, browser menutup WebGPU dan permainan memakai WebGL2.
+- Memperbarui image mengakhiri laga bersama yang sedang berjalan. `docker compose exec kala wget -qO- http://kala-server:8080/health` menampilkan banyaknya ruang, laga, dan sambungan.
+- Di Nginx Proxy Manager, `Websockets Support` harus menyala dan `Cache Assets` harus mati. `Cache Assets` mengganti `Cache-Control`, membuang `Vary`, dan menyimpan versi Brotli untuk semua peminta.
 
 | Bukti, 27 Desember 2026 | Hasil |
 |---|---|
