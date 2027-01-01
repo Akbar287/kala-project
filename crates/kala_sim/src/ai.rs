@@ -225,7 +225,7 @@ impl World {
             Effect::Compute { percent, .. } => *percent,
             _ => 0,
         });
-        times(total + flat, 100 + more)
+        times(total + flat, 100 + more) + self.echoed_compute(player)
     }
 
     /// Lembaga yang kebagian komputasi, sebanyak yang cukup: komputasinya dan kepercayaan yang ditambahnya

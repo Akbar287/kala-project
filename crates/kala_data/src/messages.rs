@@ -506,6 +506,16 @@ pub struct Selection {
     pub queue: Vec<QueueItem>,
     /// Objek khas yang ada di kota ini (`BGS-9`).
     pub heirlooms: Vec<String>,
+    /// Keadaan aturan khusus bangsanya (§7.7).
+    pub notes: Vec<Note>,
+}
+
+/// Satu keterangan: kunci teksnya, dan angka yang ditulis di dalamnya.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "tooling", derive(TS))]
+pub struct Note {
+    pub key: String,
+    pub value: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -665,6 +675,7 @@ pub fn typescript() -> String {
         Button::decl(&cfg),
         QueueItem::decl(&cfg),
         Group::decl(&cfg),
+        Note::decl(&cfg),
         Selection::decl(&cfg),
         PlayerLine::decl(&cfg),
         Countdown::decl(&cfg),

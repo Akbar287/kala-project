@@ -7,6 +7,7 @@ mod lesson;
 mod map;
 mod nation;
 mod rules;
+mod special;
 mod style;
 mod unit;
 
@@ -21,12 +22,13 @@ pub use map::{Cluster, Crowd, Deposit, DepositDef, MapKind, MapSize, Neutral, Re
 pub use nation::{
     Ability, Code, Edge, HeirloomDef, HeirloomKind, HeroDef, HeroRules, Item, KitDef, LakeRules, LandmarkDef,
     LandmarkRules, Level, Lineup, MAX_POWERS, MilitiaRules, NationCard, NationDef, NativeBuilding, NativeRules,
-    NativeUnit, NomadRules, REFERENCE_YEAR, Region, RoadRules, Role, RoleDef, SEATS, Status, Style,
+    NativeUnit, NomadRules, Origin, REFERENCE_YEAR, Region, RoadRules, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
     AgeDef, AttritionRules, BotLevel, BotSkill, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart,
     MarketRules, PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
 };
+pub use special::SpecialRules;
 pub use style::BotStyle;
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 

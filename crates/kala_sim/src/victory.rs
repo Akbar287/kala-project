@@ -101,6 +101,7 @@ impl World {
         let percent = rules.capture_hp_percent;
         let loser = self.buildings.owner[row];
         let bonus = self.raid_bonus(captor);
+        self.keep_echo(row);
         self.plunder(loser, captor, &Resource::ALL, bonus);
         self.annex(row, captor);
         self.buildings.hp[row] = self.building_max_hp(row) * percent / 100;

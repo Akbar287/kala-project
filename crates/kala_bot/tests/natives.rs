@@ -220,3 +220,64 @@ fn bot_4_sends_enough_builders_for_the_bonus() {
     let united = short("(effect: Time(of: Buildings([]), percent: -15), when: Builders(5)), ");
     assert!(usual >= 3 && united == 0, "{usual} menjadi {united}");
 }
+
+#[test]
+fn bot_4_makes_the_choices_of_its_nation() {
+    // Semua perintah bot selama dua menit di Zaman Klasik.
+    let orders = |bonuses: &str| {
+        let mut table = table(3, "Inf", "", bonuses);
+        let (x, y) = table.city(0);
+        table.place(0, BuildingKind::University, (x + 8, y));
+        let mut orders = Vec::new();
+        for _ in 0..1200 {
+            if let Some(order) = table.bot.act(&table.world.view(0)) {
+                orders.push(order.command.clone());
+                table.world.queue(order);
+            }
+            table.world.step();
+        }
+        orders
+    };
+    let plain = orders("(effect: Time(of: Research, percent: -1)), ");
+    let count = |orders: &[Command], wanted: fn(&Command) -> bool| orders.iter().filter(|order| wanted(order)).count();
+    let focus = |order: &Command| matches!(order, Command::Specialize { .. });
+    let pick = |order: &Command| matches!(order, Command::Choose { .. });
+    let study = |order: &Command| matches!(order, Command::Research { .. });
+    assert_eq!((count(&plain, focus), count(&plain, pick)), (1, 0));
+    assert_eq!(count(&orders("(effect: Rule(DualSpecialization)), "), focus), 2, "dua spesialisasi di ibu kota");
+    assert_eq!(count(&orders("(effect: Rule(LocalBonus)), "), pick), 1, "satu pilihan per kota");
+
+    let gifted = orders("(effect: Rule(FreeFirstTech)), ");
+    let first = gifted.iter().position(study).unwrap();
+    assert!(first < plain.iter().position(study).unwrap_or(usize::MAX), "jatahnya dipakai lebih cepat");
+    let Command::Research { tech, .. } = gifted[first] else { unreachable!() };
+    let data = GameData::shipped();
+    let price = |tech: u8| data.techs[usize::from(tech)].cost.total();
+    let rest = gifted[first + 1..].iter().filter_map(|order| match order {
+        Command::Research { tech, .. } => Some(price(*tech)),
+        _ => None,
+    });
+    assert!(rest.max().is_none_or(|next| next <= price(tech)), "yang paling mahal dulu");
+}
+
+#[test]
+fn bot_4_farms_its_terraces() {
+    // Kota dikelilingi pegunungan, dan lumbungnya kosong.
+    let farms = |bonuses: &str| {
+        let mut table = table(2, "Inf", "", bonuses);
+        let (x, y) = table.city(0);
+        let around = (0..1200).map(|index: i32| (index % 40 - 20, index / 40 - 15));
+        for (dx, dy) in around.filter(|(dx, dy)| dx.abs().max(dy.abs()) > 5) {
+            if let Some(cell) = table.world.map().cell(x + dx, y + dy) {
+                table.world.set_deposit(cell, None, 0);
+                table.world.set_terrain(cell, Terrain::Mountain);
+            }
+        }
+        table.until(150, |_| false);
+        let mut survey = Survey::default();
+        table.world.view(0).survey(&mut survey);
+        survey.buildings.iter().filter(|site| site.kind == BuildingKind::Farm).count()
+    };
+    assert_eq!(farms("(effect: Time(of: Research, percent: -1)), "), 0);
+    assert!(farms("(effect: Rule(TerraceFarm)), ") > 0, "tanpa ladang terasering");
+}

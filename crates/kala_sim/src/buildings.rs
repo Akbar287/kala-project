@@ -117,6 +117,13 @@ columns! {
         dark: bool = false,
         /// Pemain yang membuat kota netral ini bergabung (`PETA-7`).
         joined: u8 = u8::MAX,
+        /// Spesialisasi kedua dan tick mulai berlakunya (`DualSpecialization`).
+        twin: Option<Focus> = None,
+        twin_from: u32 = 0,
+        /// Nomor bonus lokal yang dipilih, ditambah satu (`LocalBonus`).
+        local: u8 = 0,
+        /// Sudah pernah memberi hasil setelah jatuh (`DigitalNation`).
+        echoed: bool = false,
     }
 }
 
@@ -412,7 +419,9 @@ impl World {
             let lane = if lake { self.map.lane(Travel::Boat) } else { lane };
             let suits = lake
                 || terrain.is_some_and(|terrain| match def.source {
-                    Source::Land(_, land) => crate::economy::land_yield(terrain, land) > 0,
+                    Source::Land(_, land) => {
+                        crate::economy::land_yield(terrain, land) > 0 || self.is_terrace(owner, land, terrain.kind)
+                    }
                     _ if !def.on.is_empty() => def.on.contains(&terrain.kind),
                     _ => terrain.buildable,
                 });

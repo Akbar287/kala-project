@@ -402,6 +402,15 @@ pub struct NationDef {
     pub shared_heritage: Option<String>,
 }
 
+/// Asal satu kekuatan bangsa.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origin {
+    /// Kekuatan utamanya, yang diperbesar landmark (`BGS-7`).
+    Main,
+    Heirloom,
+    Other,
+}
+
 /// Satu benda khas bangsa, apa pun jenisnya.
 #[derive(Debug, Clone, Copy)]
 pub struct Item<'a> {
@@ -422,21 +431,21 @@ impl NationDef {
     }
 
     /// Semua kekuatannya di laga: utama, tambahan, objek khas, lalu sifat bangunan yang terasa di seluruh
-    /// negeri. Disertai apakah ia kekuatan utama dan sejak zaman berapa berlaku.
+    /// negeri. Disertai asalnya dan sejak zaman berapa berlaku.
     #[must_use]
-    pub fn powers(&self, heirlooms: &[(HeirloomKind, Vec<Boon>)]) -> Vec<(Boon, bool, u8)> {
-        let main = self.bonuses.iter().map(|boon| (boon.clone(), true, 1));
-        let extra = self.extras.iter().map(|boon| (boon.clone(), false, 1));
+    pub fn powers(&self, heirlooms: &[(HeirloomKind, Vec<Boon>)]) -> Vec<(Boon, Origin, u8)> {
+        let main = self.bonuses.iter().map(|boon| (boon.clone(), Origin::Main, 1));
+        let extra = self.extras.iter().map(|boon| (boon.clone(), Origin::Other, 1));
         let gifts = self.goods.iter().flat_map(|good| {
             let boons = heirlooms.iter().filter(|(kind, _)| *kind == good.category).flat_map(|(_, boons)| boons);
-            boons.map(|boon| (boon.clone(), false, good.age))
+            boons.map(|boon| (boon.clone(), Origin::Heirloom, good.age))
         });
         let taught = self.buildings.iter().flat_map(|building| {
             building.traits.iter().filter(|boon| !boon.effect.is_sited()).map(|boon| {
                 let standing = When::PerBuilding { kinds: vec![building.replaces], every: 1, max: 1 };
                 let ages = When::AgeRange(building.ages.0, building.ages.1);
                 let when = boon.when.parts().cloned().chain([standing, ages]).collect();
-                (Boon { when: When::All(when), ..boon.clone() }, false, 1)
+                (Boon { when: When::All(when), ..boon.clone() }, Origin::Other, 1)
             })
         });
         main.chain(extra).chain(gifts).chain(taught).collect()

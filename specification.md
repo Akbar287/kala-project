@@ -496,7 +496,7 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | `AtollCity` | MDV | Balai Kota di petak karang; ladang diganti tambak |
 | `BaseLease` | DJI | Sekutu boleh menaruh 10 unit di dermaga sewaan |
 | `DoubleGood` | MDG | Berlaku untuk semua objek khas miliknya |
-| `SharedGoods` | COM | Efek separuh, maksimal dari dua sekutu |
+| `SharedGoods` | COM | Efek separuh, maksimal dari dua sekutu, hanya objek khas yang terasa di seluruh negeri |
 | `NeutralFlag` | SYC | Hilang 60 detik kalau kapal perangnya menyerang lebih dulu |
 | `DualSpecialization` | MUS | Kedua spesialisasi bernilai penuh |
 | `AutoRoads` | ITA | Jalan muncul 30 detik setelah kota berdiri; musuh tidak mendapat bonus |
@@ -516,8 +516,8 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | `BorrowedBuilding` | SUR | Dipilih sekali di zaman 4, bukan landmark |
 | `TerraceFarm` | PER | Ladang di pegunungan dengan hasil penuh |
 | `RiverChain` | PRY | Menutup sungai selebar maksimal 6 petak sampai bentengnya jatuh |
-| `LocalBonus` | PNG | Satu dari tiga bonus +5%, dipilih saat kota berdiri |
-| `DigitalNation` | TUV | Berlaku sekali per kota |
+| `LocalBonus` | PNG | Satu dari tiga bonus +5% di wilayah kota itu: Pangan; Kayu, Mineral, dan Energi; atau Kekayaan dan Pengetahuan. Dipilih sekali untuk seterusnya |
+| `DigitalNation` | TUV | Pengetahuan dan komputasi kota yang direbut atau hancur tetap masuk 5 menit, seolah tempat kerjanya penuh. Berlaku sekali per kota |
 
 ### 7.8 Keseimbangan
 

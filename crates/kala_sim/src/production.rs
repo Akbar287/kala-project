@@ -231,7 +231,11 @@ impl World {
         }
         let (cost, def) = (self.research_cost(player, tech), &self.tables.data.techs[usize::from(tech)]);
         let ticks = self.lead_time(row, def.seconds, &Order::Tech(def));
+        let free = self.has_free_tech(player);
         self.enqueue(player, row, JobKind::Research(tech), ticks, cost);
+        if free {
+            self.spend_free_tech(player);
+        }
     }
 
     pub(crate) fn order_advance(&mut self, player: u8, building: EntityId) {
@@ -282,6 +286,9 @@ impl World {
         if usize::from(index) < self.building_queues[row].len() {
             let job = self.building_queues[row].remove(index.into());
             self.players[usize::from(player)].receive(&job.paid);
+            if matches!(job.what, JobKind::Research(_)) {
+                self.return_free_tech(player, &job.paid);
+            }
             if index == 0 {
                 self.buildings.progress[row] = 0;
             }

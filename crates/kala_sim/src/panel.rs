@@ -405,6 +405,7 @@ impl World {
             exposed: None,
             queue: Vec::new(),
             heirlooms: Vec::new(),
+            notes: Vec::new(),
         }
     }
 
@@ -486,6 +487,7 @@ impl World {
             exposed,
             queue: queue.collect(),
             heirlooms: if self.capital(owner) == Some(row) { self.heirlooms(owner) } else { Vec::new() },
+            notes: if own { self.notes_for(row) } else { Vec::new() },
         }
     }
 
@@ -1097,6 +1099,7 @@ impl Buttons<'_> {
             self.trades();
         }
         if kind == BuildingKind::TownCenter {
+            self.choices(row);
             self.civics(row);
         }
         if world.is_movable(row) {
@@ -1112,21 +1115,33 @@ impl Buttons<'_> {
         }
     }
 
+    /// Pilihan sekali seumur laga untuk aturan khusus bangsanya (§7.7).
+    fn choices(&mut self, row: usize) {
+        let world = self.world;
+        if world.may_pick_local(row) {
+            let site = world.buildings.id(row);
+            for (choice, (key, _)) in (0..).zip(&world.tables.data.rules.special.local.choices) {
+                self.push(0, key.clone(), "action-choose").command = Some(Command::Choose { site, choice }.to_hex());
+            }
+        }
+    }
+
     /// Halaman spesialisasi kota dan kebijakan nasional (`EKO-7`, `EKO-8`).
     fn civics(&mut self, row: usize) {
         let world = self.world;
         let (state, rules) = (world.player(self.player), &world.tables.data.rules);
         if state.age >= rules.focus.age {
             self.push(0, "menu-focus", "action-open").open = Some(PAGE_FOCUS);
-            let current = world.buildings.focus[row];
+            let current = world.focuses(row);
             for focus in Focus::ALL {
                 let command = Command::Specialize { city: world.buildings.id(row), focus };
                 let button = self.push(PAGE_FOCUS, focus.id(), "action-focus");
-                button.active = current == Some(focus);
+                let chosen = current.into_iter().flatten().find(|(own, _)| *own == focus);
+                button.active = chosen.is_some();
                 button.command = Some(command.to_hex());
-                if button.active && world.buildings.focus_from[row] > world.tick {
+                if chosen.is_some_and(|(_, from)| from > world.tick) {
                     button.reason = Some("reason-focus-pending");
-                } else if current.is_some() && !button.active {
+                } else if current[usize::from(world.takes_second(row))].is_some() && !button.active {
                     button.reason = Some("reason-focus-wait");
                 }
             }

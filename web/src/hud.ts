@@ -67,7 +67,7 @@ export const SLOT_KEYS = ['Q', 'E', 'R', 'T', 'F', 'G', 'H', 'J', 'Z', 'X', 'C',
 /** Tombol yang gambarnya bukan gambar barangnya. */
 const ICONS: Record<string, string> = { 'action-decline': 'action-stop', 'action-pack': 'unit-city-cart' };
 /** Tombol yang judulnya cukup namanya sendiri. */
-const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch', 'action-project']);
+const PLAIN_VERBS = new Set(['action-open', 'action-order', 'action-stance', 'action-formation', 'action-focus', 'action-policy', 'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch', 'action-project', 'action-choose']);
 /** Gambar satu tombol. Program khas bangsa memakai satu gambar bersama. */
 function iconOf(item: Button): string {
   if (item.verb.startsWith('action-program') && !item.key.startsWith('program-')) return 'program-native';
@@ -675,6 +675,10 @@ export class Hud {
     if (selection.heirlooms.length > 0) {
       const items = selection.heirlooms.map((item) => text(item)).join(', ');
       body.append(make('p', 'good', text('pick-heirlooms', { items })));
+    }
+    for (const { key, value } of selection.notes) {
+      const detail = about(key);
+      body.append(make('p', 'good', text(key, { value }), detail ? `. ${detail}` : ''));
     }
     if (selection.dark) body.append(make('p', 'bad', text('pick-dark')));
     if (selection.down > 0) body.append(make('p', 'bad', text('pick-down', { count: selection.down })));

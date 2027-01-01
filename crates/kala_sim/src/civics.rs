@@ -10,12 +10,17 @@ impl World {
         let rules = &self.tables.data.rules.focus;
         let (age, wait) = (rules.age, rules.change_seconds.cast_unsigned() * TICKS_PER_SECOND);
         let Some(row) = self.own_building(player, city).filter(|row| self.is_city(*row)) else { return };
-        if self.players[usize::from(player)].age < age || self.buildings.focus[row] == Some(focus) {
+        let chosen = self.focuses(row);
+        if self.players[usize::from(player)].age < age || chosen.into_iter().flatten().any(|(own, _)| own == focus) {
             return;
         }
-        let first = self.buildings.focus[row].is_none();
-        self.buildings.focus[row] = Some(focus);
-        self.buildings.focus_from[row] = if first { self.tick } else { self.tick + wait };
+        let second = self.takes_second(row);
+        let from = if chosen[usize::from(second)].is_none() { self.tick } else { self.tick + wait };
+        if second {
+            (self.buildings.twin[row], self.buildings.twin_from[row]) = (Some(focus), from);
+        } else {
+            (self.buildings.focus[row], self.buildings.focus_from[row]) = (Some(focus), from);
+        }
     }
 
     pub(crate) fn order_policy(&mut self, player: u8, policy: Policy) {
@@ -43,21 +48,21 @@ impl World {
     }
 
     /// Spesialisasi yang sedang berlaku di tempat bangunan ini.
-    fn active_focus(&self, building: usize) -> Option<Focus> {
-        let city = self.city_of(building).filter(|city| self.buildings.focus_from[*city] <= self.tick)?;
-        self.buildings.focus[city]
+    fn active_focuses(&self, building: usize) -> [Option<Focus>; 2] {
+        let chosen = self.city_of(building).map_or([None; 2], |city| self.focuses(city));
+        chosen.map(|own| own.filter(|(_, from)| *from <= self.tick).map(|(focus, _)| focus))
     }
 
     /// Tambahan hasil kumpul dari spesialisasi dan kebijakan, dalam persen.
     pub(crate) fn civic_harvest(&self, building: usize, resource: Resource) -> i32 {
         let rules = &self.tables.data.rules;
-        let local = match self.active_focus(building) {
-            Some(Focus::Farming) => resource == Resource::Food,
-            Some(Focus::Industry) => matches!(resource, Resource::Wood | Resource::Mineral | Resource::Energy),
-            Some(Focus::Trade) => resource == Resource::Wealth,
-            Some(Focus::Science) => resource == Resource::Knowledge,
-            Some(Focus::Military) | None => false,
-        };
+        let local = self.active_focuses(building).into_iter().flatten().any(|focus| match focus {
+            Focus::Farming => resource == Resource::Food,
+            Focus::Industry => matches!(resource, Resource::Wood | Resource::Mineral | Resource::Energy),
+            Focus::Trade => resource == Resource::Wealth,
+            Focus::Science => resource == Resource::Knowledge,
+            Focus::Military => false,
+        });
         let owner = usize::from(self.buildings.owner[building]);
         let national = self.players[owner].policy == Some(Policy::Agrarian) && resource == Resource::Food;
         i32::from(local) * rules.focus.percent + i32::from(national) * rules.policy.food
@@ -65,7 +70,7 @@ impl World {
 
     /// Lama latihan di bangunan ini setelah spesialisasi militer.
     pub(crate) fn drilled(&self, building: usize, ticks: u32) -> u32 {
-        if self.active_focus(building) == Some(Focus::Military) {
+        if self.active_focuses(building).contains(&Some(Focus::Military)) {
             ticks * 100 / (100 + self.tables.data.rules.focus.percent).cast_unsigned()
         } else {
             ticks
@@ -138,6 +143,9 @@ impl World {
     /// Harga satu riset untuk pemain ini.
     #[must_use]
     pub fn research_cost(&self, player: u8, tech: u8) -> Cost {
+        if self.has_free_tech(player) {
+            return Cost::default();
+        }
         let def = &self.tables.data.techs[usize::from(tech)];
         let cost = self.bargain(player, &Order::Tech(def), def.cost, self.scholarly(player, def.cost), 0);
         cost.scaled(i64::from(100 - self.borrowed_wisdom(player, tech)), 100)

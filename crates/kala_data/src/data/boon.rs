@@ -1021,7 +1021,20 @@ impl RuleId {
     /// Sudah punya kodenya di simulasi.
     #[must_use]
     pub const fn is_ready(self) -> bool {
-        matches!(self, Self::MovableCity | Self::AutoRoads | Self::LakeFarm)
+        matches!(
+            self,
+            Self::MovableCity
+                | Self::AutoRoads
+                | Self::LakeFarm
+                | Self::TerraceFarm
+                | Self::FreeFirstTech
+                | Self::DoubleGood
+                | Self::SharedGoods
+                | Self::SovereignFund
+                | Self::DigitalNation
+                | Self::DualSpecialization
+                | Self::LocalBonus
+        )
     }
 }
 

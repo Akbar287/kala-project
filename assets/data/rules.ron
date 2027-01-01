@@ -131,4 +131,17 @@
     lakes: (terrain: [Shallow], percent: 100, sea_cells: 4000),
     // AutoRoads §7.7. Jedanya dari spesifikasi, sisanya [awal].
     roads: (delay_seconds: 30, street_tiles: 4, speed_percent: 10, joins: [TownCenter, Encampment]),
+    // Aturan khusus lainnya §7.7.
+    special: (
+        terraces: (terrain: [Mountain], percent: 100), // TerraceFarm
+        gifts: (own_percent: 200, shared_percent: 50), // DoubleGood, SharedGoods
+        fund: (share_percent: 10, yield_percent: 3), // SovereignFund
+        echo: (seconds: 300), // DigitalNation
+        // LocalBonus. Persennya dari spesifikasi, pembagian pilihannya [awal].
+        local: (percent: 5, choices: [
+            ("local-garden", [Food]),
+            ("local-craft", [Wood, Mineral, Energy]),
+            ("local-market", [Wealth, Knowledge]),
+        ]),
+    ),
 )

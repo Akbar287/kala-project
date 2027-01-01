@@ -1,6 +1,6 @@
 use super::{
     Boon, BuildingKind, DataError, Effect, GameData, HeirloomKind, HeroRules, LakeRules, LandmarkRules, MilitiaRules,
-    NativeRules, NomadRules, RoadRules, UnitClass, boon::Bearer, in_range, invalid, unit::yes,
+    NativeRules, NomadRules, RoadRules, SpecialRules, UnitClass, boon::Bearer, in_range, invalid, unit::yes,
 };
 use crate::{Focus, Policy};
 use serde::{Deserialize, Serialize};
@@ -408,6 +408,8 @@ pub struct Rules {
     pub nomads: NomadRules,
     pub lakes: LakeRules,
     pub roads: RoadRules,
+    /// Aturan khusus bangsa lainnya (§7.7).
+    pub special: SpecialRules,
 }
 
 /// Pajak kota §4.1: Kekayaan per kota dalam persen hasil satu pekerja.
@@ -526,6 +528,7 @@ impl Rules {
         self.nomads.validate(data)?;
         self.lakes.validate()?;
         self.roads.validate()?;
+        self.special.validate()?;
         self.heroes.validate(data)?;
         self.heirlooms
             .iter()

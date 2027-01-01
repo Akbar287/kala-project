@@ -113,6 +113,7 @@ impl World {
             Command::CyberStrike { x, y } => self.order_strike(player, (x, y)),
             Command::Launch { x, y } => self.order_launch(player, (x, y)),
             Command::Project { building } => self.order_project(player, building),
+            Command::Choose { site, choice } => self.order_choose(player, site, choice),
         }
     }
 

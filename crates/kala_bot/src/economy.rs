@@ -389,14 +389,37 @@ impl Bot {
         Self::keeps_wood(view, &cost).then_some(Command::AdvanceAge { building: town.id })
     }
 
-    /// Spesialisasi kota baru dan kebijakan nasional, menurut urutan di data (`EKO-7`, `EKO-8`).
+    /// Spesialisasi kota baru dan kebijakan nasional, menurut urutan di data (`EKO-7`, `EKO-8`), dan pilihan
+    /// khas bangsanya (§7.7).
     pub(crate) fn govern(&self, view: &View<'_>) -> Option<Command> {
-        if let Some(city) = view.unfocused_city() {
-            let turn = self.count(BuildingKind::TownCenter).saturating_sub(1).min(self.level.focus.len() - 1);
-            return Some(Command::Specialize { city, focus: self.level.focus[turn] });
+        let turn = self.count(BuildingKind::TownCenter).saturating_sub(1);
+        if let Some(site) = view.undecided_city() {
+            let choice = (turn % view.data().rules.special.local.choices.len()) as u8;
+            return Some(Command::Choose { site, choice });
+        }
+        if let Some((city, chosen)) = view.unfocused_city() {
+            let wanted = &self.level.focus;
+            let mut order = wanted.iter().cycle().skip(turn.min(wanted.len() - 1)).take(wanted.len());
+            if let Some(focus) = order.find(|focus| Some(**focus) != chosen) {
+                return Some(Command::Specialize { city, focus: *focus });
+            }
+        }
+        if let Some(gift) = self.claim_gift(view) {
+            return Some(gift);
         }
         let (_, policy) = *self.level.policies.iter().rfind(|(age, _)| *age <= view.me().age())?;
         view.may_choose(policy).then_some(Command::Policy { policy })
+    }
+
+    /// Riset gratis dipakai untuk yang paling mahal (`FreeFirstTech`).
+    fn claim_gift(&self, view: &View<'_>) -> Option<Command> {
+        let sites = self.survey.buildings.iter().filter(|site| site.works() && site.queue == 0);
+        let sites = sites.filter(|_| view.has_free_tech());
+        let price = |tech: &u8| view.data().techs[usize::from(*tech)].cost.total();
+        let best =
+            |site: &OwnBuilding| view.researchable(site.kind).into_iter().max_by_key(price).map(|tech| (site.id, tech));
+        let (building, tech) = sites.filter_map(best).max_by_key(|(_, tech)| price(tech))?;
+        Some(Command::Research { building, tech })
     }
 
     pub(crate) fn research(&mut self, view: &View<'_>) -> Option<Command> {

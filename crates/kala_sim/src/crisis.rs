@@ -281,6 +281,7 @@ impl World {
         self.buildings.captor[city] = u8::MAX;
         let shape = self.buildings.shape_of(city);
         self.events.push(Event::Razed { player: loser, at: (shape.x, shape.y) });
+        self.keep_echo(city);
         self.remove_building(city);
         self.redraw_borders();
         if loser < self.player_count() {

@@ -174,6 +174,8 @@ cancel: string | null, };
 
 export type Group = { key: string, count: number, };
 
+export type Note = { key: string, value: number, };
+
 export type Selection = { groups: Array<Group>, owner: number, hp: number, max_hp: number, attack: number, armor: number, 
 /**
  * Sepersepuluh petak.
@@ -235,7 +237,11 @@ exposed: number | null, queue: Array<QueueItem>,
 /**
  * Objek khas yang ada di kota ini (`BGS-9`).
  */
-heirlooms: Array<string>, };
+heirlooms: Array<string>, 
+/**
+ * Keadaan aturan khusus bangsanya (§7.7).
+ */
+notes: Array<Note>, };
 
 export type PlayerLine = { age: number, score: number, 
 /**

@@ -1,8 +1,8 @@
 //! Data permainan yang sudah diubah ke satuan simulasi, plus rumus `TMP-1`.
 
 use kala_data::{
-    Boon, BuildingAttack, BuildingDef, BuildingKind, Cost, Effect, GameData, Healing, Kin, MAX_POWERS, Order,
-    ProgramDef, Resource, Route, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, What, When,
+    Boon, BuildingAttack, BuildingDef, BuildingKind, Cost, Effect, GameData, Healing, Kin, MAX_POWERS, Order, Origin,
+    ProgramDef, Resource, Route, RuleId, Stat, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, What, When,
 };
 use serde::{Deserialize, Serialize};
 
@@ -93,6 +93,20 @@ pub(crate) struct Power {
     pub age: u8,
     /// Syaratnya tergantung tempat, unit, atau pesanan, jadi tidak berlaku untuk semuanya sekaligus.
     pub local: bool,
+    /// Berasal dari objek khas (`BGS-9`), dan pengali efeknya dalam persen (`DoubleGood`).
+    pub heirloom: bool,
+    pub weight: i32,
+}
+
+impl Power {
+    /// Berlaku di zaman ini, tanpa syarat lain.
+    fn is_plain_at(&self, age: u8) -> bool {
+        let fits = |part: &When| match part {
+            When::AgeRange(first, last) => (*first..=*last).contains(&age),
+            part => *part == When::Always,
+        };
+        self.age <= age && !self.local && !self.boon.foes && self.boon.when.parts().all(fits)
+    }
 }
 
 /// Yang memberi bonus kepada satu pemain: riset (`EKO-22`) dan barang langka (`EKO-11`), satu bit per
@@ -111,6 +125,8 @@ pub(crate) struct Perks {
     pub growth: u8,
     /// Tingkat otonomi (`ZAI-5`).
     pub autonomy: u8,
+    /// Bangsa sekutu yang objek khasnya ikut terasa, nomornya ditambah satu (`SharedGoods`).
+    pub friends: [u8; 2],
 }
 
 /// Bonus satu stat.
@@ -126,6 +142,8 @@ pub(crate) struct Tables {
     pub kinds: Vec<Kind>,
     /// Kekuatan tiap bangsa di laga ini. Kosong kalau semua pemain memakai bangsa umum.
     pub powers: Vec<Vec<Power>>,
+    /// Aturan khusus tiap bangsa (§7.7), dan nomor kekuatan yang menyebutnya.
+    pub rules: Vec<Vec<(RuleId, usize)>>,
     /// Kekuatan utamanya punya angka yang bisa diperbesar landmark, satu per bangsa (`BGS-7`).
     pub amplified: Vec<bool>,
     /// Unit yang mengangkut bangunan yang berpindah.
@@ -194,12 +212,30 @@ impl Tables {
             .iter()
             .map(|nation| {
                 let powers = nation.powers(&data.rules.heirlooms);
+                let doubled = nation.follows(RuleId::DoubleGood);
+                let weigh = |heirloom| if heirloom && doubled { data.rules.special.gifts.own_percent } else { 100 };
                 powers
                     .into_iter()
-                    .map(|(boon, main, age)| Power { local: !boon.when.is_national(), boon, main, age })
+                    .map(|(boon, origin, age)| Power {
+                        local: !boon.when.is_national(),
+                        boon,
+                        main: origin == Origin::Main,
+                        age,
+                        heirloom: origin == Origin::Heirloom,
+                        weight: weigh(origin == Origin::Heirloom),
+                    })
                     .collect()
             })
             .collect();
+        let named = |powers: &Vec<Power>| {
+            let wide = powers.iter().enumerate().filter(|(_, power)| !power.local);
+            let rules = wide.filter_map(|(index, power)| match power.boon.effect {
+                Effect::Rule(rule) => Some((rule, index)),
+                _ => None,
+            });
+            rules.collect()
+        };
+        let rules = powers.iter().map(named).collect();
         let picks = |powers: &Vec<Power>, unit: &UnitDef| {
             let hit = |power: &Power| power.boon.effect.who().is_some_and(|who| who.picks(unit));
             powers.iter().enumerate().filter(|(_, power)| hit(power)).fold(0, |bits, (index, _)| bits | 1 << index)
@@ -212,7 +248,7 @@ impl Tables {
         let grows = |powers: &Vec<Power>| powers.iter().any(|power| power.main && power.boon.effect.has_amount());
         let amplified = powers.iter().map(grows).collect();
         let cart = data.unit_index(&data.rules.nomads.cart);
-        Self { kinds, amplified, cart, touch, natives: natives.collect(), powers, data }
+        Self { kinds, rules, amplified, cart, touch, natives: natives.collect(), powers, data }
     }
 
     /// Bangunan ini seperti yang didirikan bangsa ini di zaman ini.
@@ -352,6 +388,12 @@ impl Tables {
             let scale = self.scale(perks, index);
             (applies && scale > 0).then_some((&power.boon.effect, scale))
         });
+        let share = self.data.rules.special.gifts.shared_percent;
+        let lent = perks.friends.into_iter().filter_map(|friend| friend.checked_sub(1)).flat_map(move |nation| {
+            let gifts = self.powers[usize::from(nation)].iter().filter(|power| power.heirloom);
+            let gifts = gifts.filter(move |power| power.is_plain_at(perks.age));
+            gifts.map(move |power| (&power.boon.effect, power.weight * share / 100))
+        });
         let minds = self.running(perks).flat_map(move |(def, scale)| {
             // Potongan waktu program dihitung selagi pekerjaannya berjalan, lihat `hurry`.
             let lasting = def.effects.iter().filter(|effect| !matches!(effect, Effect::Time { .. }));
@@ -361,7 +403,7 @@ impl Tables {
         let free = level.into_iter().flat_map(|level| &level.effects);
         let minds =
             minds.chain(free.filter(|effect| !matches!(effect, Effect::Time { .. })).map(|effect| (effect, 100)));
-        common.map(|effect| (effect, 100)).chain(own).chain(minds)
+        common.map(|effect| (effect, 100)).chain(own).chain(lent).chain(minds)
     }
 
     /// Program yang bisa dipakai bangsa ini beserta nomornya: yang umum, lalu miliknya sendiri.
@@ -389,8 +431,9 @@ impl Tables {
 
     /// Pengali satu kekuatan bangsa sekarang, dalam persen. Landmark memperbesar kekuatan utama (`BGS-7`).
     pub fn scale(&self, perks: Perks, power: usize) -> i32 {
-        let main = perks.landmark && self.powers_of(perks.nation)[power].main;
-        i32::from(perks.gains[power]) * (100 + if main { self.data.rules.landmark.power_percent } else { 0 })
+        let own = &self.powers_of(perks.nation)[power];
+        let raised = if perks.landmark && own.main { self.data.rules.landmark.power_percent } else { 0 };
+        i32::from(perks.gains[power]) * (100 + raised) * own.weight / 100
     }
 
     /// Jumlah satu angka dari semua efek yang berlaku.

@@ -308,6 +308,11 @@ pub enum Command {
     Project {
         building: EntityId,
     },
+    /// Memilih satu kali untuk aturan khusus bangsanya (§7.7), dari kota ini.
+    Choose {
+        site: EntityId,
+        choice: u8,
+    },
 }
 
 impl Command {

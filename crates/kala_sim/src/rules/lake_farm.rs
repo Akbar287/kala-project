@@ -7,8 +7,7 @@ use kala_data::{BuildingKind, LakeRules, LandUse, RuleId, Source};
 impl World {
     /// Aturan ladang danau, kalau bangsa pemain ini memakainya untuk lahan seperti ini.
     pub(crate) fn farms_lakes(&self, player: u8, land: LandUse) -> Option<&LakeRules> {
-        (land == LandUse::Farm && player < self.neutral() && self.follows(player, RuleId::LakeFarm))
-            .then_some(&self.tables.data.rules.lakes)
+        (land == LandUse::Farm && self.follows(player, RuleId::LakeFarm)).then_some(&self.tables.data.rules.lakes)
     }
 
     /// Petak air tempat pemain ini boleh mendirikan bangunan ini.

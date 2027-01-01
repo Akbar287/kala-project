@@ -8,8 +8,8 @@ use crate::lane::NO_REGION;
 use crate::units::Task;
 use crate::world::World;
 use kala_data::{
-    BuildingKind, Cost, Deposit, EntityId, Forecast, GameData, Pact, Policy, ProgramDef, Resource, Role, Source, Style,
-    TICKS_PER_SECOND, TILE, Travel, UnitClass, When,
+    BuildingKind, Cost, Deposit, EntityId, Focus, Forecast, GameData, Pact, Policy, ProgramDef, Resource, Role, Source,
+    Style, TICKS_PER_SECOND, TILE, Travel, UnitClass, When,
 };
 
 #[derive(Clone, Copy)]
@@ -570,12 +570,30 @@ impl<'a> View<'a> {
         self.world.is_occupied(building)
     }
 
-    /// Kota sendiri yang belum memilih spesialisasi, kalau zamannya sudah mengizinkan (`EKO-7`).
+    /// Kota sendiri yang masih punya tempat untuk spesialisasi, kalau zamannya sudah mengizinkan (`EKO-7`),
+    /// dan spesialisasinya yang sudah ada.
     #[must_use]
-    pub fn unfocused_city(&self) -> Option<EntityId> {
+    pub fn unfocused_city(&self) -> Option<(EntityId, Option<Focus>)> {
         let open = self.me().age() >= self.data().rules.focus.age;
         let mut cities = self.world.cities(self.player).filter(|_| open);
-        cities.find(|row| self.world.buildings.focus[*row].is_none()).map(|row| self.world.buildings.id(row))
+        cities.find_map(|row| {
+            let [first, second] = self.world.focuses(row).map(|own| own.map(|(focus, _)| focus));
+            let room = first.is_none() || second.is_none() && self.world.has_two_trades(row);
+            room.then_some((self.world.buildings.id(row), first))
+        })
+    }
+
+    /// Kota sendiri yang belum memilih bonus lokalnya (`LocalBonus`).
+    #[must_use]
+    pub fn undecided_city(&self) -> Option<EntityId> {
+        let mut cities = self.world.cities(self.player);
+        cities.find(|row| self.world.may_pick_local(*row)).map(|row| self.world.buildings.id(row))
+    }
+
+    /// Riset sendiri berikutnya gratis (`FreeFirstTech`).
+    #[must_use]
+    pub fn has_free_tech(&self) -> bool {
+        self.world.has_free_tech(self.player)
     }
 
     /// Kebijakan ini bisa dipilih sekarang.

@@ -27,17 +27,17 @@ pub use data::{
     HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules, Hold, Incident, Item, Kin, KitDef, Knack, LakeRules,
     LandUse, LandmarkDef, LandmarkRules, LateStart, LessonDef, LessonStep, Level, Lineup, MAX_POWERS, MAX_PROGRAMS,
     MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard, NationDef,
-    NativeBuilding, NativeRules, NativeUnit, Neutral, Order, PactRules, PolicyRules, ProgramDef, Prop, REFERENCE_YEAR,
-    RailRules, Region, Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite, ScoreRules, Skill,
-    Sort, Source, Spring, Stat, Status, Style, SwarmRules, TechDef, Terrain, TerrainDef, Thing, TownRules, TradeRules,
-    Travel, TrustRules, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
+    NativeBuilding, NativeRules, NativeUnit, Neutral, Order, Origin, PactRules, PolicyRules, ProgramDef, Prop,
+    REFERENCE_YEAR, RailRules, Region, Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite,
+    ScoreRules, Skill, Sort, Source, SpecialRules, Spring, Stat, Status, Style, SwarmRules, TechDef, Terrain,
+    TerrainDef, Thing, TownRules, TradeRules, Travel, TrustRules, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
 };
 pub use json::{JsonError, to_json};
 pub use library::{LibraryItem, NationPage};
 pub use messages::{
-    Alert, Amount, Button, Console, Countdown, Forecast, FromWorker, Group, LessonPanel, OnlineEvent, OnlineState,
-    Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine, SaveTo, Selection, Setup, SiteRefusal,
-    ToWorker,
+    Alert, Amount, Button, Console, Countdown, Forecast, FromWorker, Group, LessonPanel, Note, OnlineEvent,
+    OnlineState, Panel, PlayerLine, PointMode, QueueItem, ReplayResult, ResourceLine, SaveTo, Selection, Setup,
+    SiteRefusal, ToWorker,
 };
 pub use record::{Act, Deed, MatchSetup, Record, RecordInfo};
 pub use replay::{Checkpoint, Replay, Scenario};

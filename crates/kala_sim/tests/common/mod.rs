@@ -27,6 +27,12 @@ fn with_power(bonuses: &str) -> String {
     NATION.replace("bonuses: []", &format!("bonuses: [{}]", if bonuses.is_empty() { IDLE } else { bonuses }))
 }
 
+/// Isi file bangsa uji dengan kode, kekuatan, dan kategori objek khas ini, yang berlaku sejak zaman 1.
+pub fn nation_file(code: &str, bonuses: &str, good: &str) -> String {
+    let text = with_power(bonuses).replace("category: Military, age: 10", &format!("category: {good}, age: 1"));
+    text.replace("ZZZ", code).replace("zzz_", &format!("{}_", code.to_ascii_lowercase()))
+}
+
 /// Data dengan bangsa uji ini, semua zaman terbuka.
 pub fn nation_data(text: &str) -> GameData {
     let data = Sources::shipped().with_nation("ZZZ", text).build().unwrap();
@@ -67,6 +73,17 @@ impl Game {
         let text = with_power(bonuses);
         let lineup = Lineup::new(&[Code::GENERIC, Code::new("ZZZ").unwrap()]);
         let mut game = Self::seated(&nation_data(&text), &lineup);
+        let plenty = Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 5000, energy: 0 };
+        (0..3).for_each(|player| game.world.grant(player, &plenty));
+        game
+    }
+
+    /// Beberapa bangsa uji sekaligus, satu per kursi: kode tiga huruf dan isi filenya.
+    pub fn nations(files: &[(&str, String)]) -> Self {
+        let sources = files.iter().fold(Sources::shipped(), |all, (code, text)| all.with_nation(code, text.as_str()));
+        let data = GameData { max_age: GameData::AGES, ..sources.build().unwrap() };
+        let codes: Vec<Code> = files.iter().map(|(code, _)| Code::new(code).unwrap()).collect();
+        let mut game = Self::seated(&data, &Lineup::new(&codes));
         let plenty = Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 5000, energy: 0 };
         (0..3).for_each(|player| game.world.grant(player, &plenty));
         game

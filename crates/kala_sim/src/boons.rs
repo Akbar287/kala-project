@@ -111,14 +111,17 @@ impl World {
                 *gain = self.gain(player as u8, &power.boon.when);
             }
         }
-        if gains == before && landmark == had {
+        let friends = self.kind_friends(player as u8);
+        let shared = friends != self.players[player].special.friends;
+        if gains == before && landmark == had && !shared {
             return;
         }
         (self.players[player].gains, self.players[player].landmark) = (gains, landmark);
+        self.players[player].special.friends = friends;
         self.rearm(player);
         let powers = self.tables.powers[nation].iter().enumerate();
         let mut borders = powers.filter(|(_, power)| matches!(power.boon.effect, Effect::Border { .. }));
-        if borders.any(|(index, _)| gains[index] != before[index] || landmark != had) {
+        if shared || borders.any(|(index, _)| gains[index] != before[index] || landmark != had) {
             self.redraw_borders();
         }
     }

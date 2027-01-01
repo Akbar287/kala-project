@@ -118,6 +118,8 @@ impl World {
         self.run_goods(&mut raw);
         self.run_trade(&mut raw);
         self.run_grants(&mut raw);
+        self.run_funds(&mut raw);
+        self.run_echoes(&mut raw);
         let recover = i64::from(self.tables.data.rules.market.recover_per_minute * 100);
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
@@ -125,11 +127,17 @@ impl World {
         for (index, raw) in raw.into_iter().enumerate() {
             // Batas niaga berlaku per sumber daya (`EKO-3`).
             let caps = Resource::ALL.map(|resource| i64::from(self.commerce_cap(index as u8, resource)));
+            let saving = self.saving_rate(index as u8);
             let player = &mut self.players[index];
             for resource in 0..Resource::COUNT {
                 let cap = caps[resource] * STOCK_UNIT / 60;
                 // Tambahan bot Sangat Sulit (§9) dihitung sesudah batas niaga, jadi selalu tepat sebesar itu.
-                let kept = raw[resource].min(cap) * i64::from(100 + i32::from(player.extra)) / 100;
+                let mut kept = raw[resource].min(cap) * i64::from(100 + i32::from(player.extra)) / 100;
+                if resource == Resource::Energy as usize && saving > 0 {
+                    let saved = kept * saving / 100;
+                    kept -= saved;
+                    player.special.fund += saved;
+                }
                 player.stock[resource] += kept;
                 player.raw_income[resource] = (raw[resource] * 60 / STOCK_UNIT) as i32;
                 player.income[resource] = (kept * 60 / STOCK_UNIT) as i32;
@@ -161,7 +169,7 @@ impl World {
     }
 
     /// Bangunan yang menambah hasil bangunan lain di kotanya.
-    fn boosters(&self) -> Vec<usize> {
+    pub(crate) fn boosters(&self) -> Vec<usize> {
         self.buildings.rows().filter(|row| self.boosts_city(*row)).collect()
     }
 
@@ -172,9 +180,14 @@ impl World {
 
     /// Hasil satu bangunan selama satu detik, dalam satuan stok, sebelum dikurangi isi depositnya.
     fn yield_of(&self, row: usize, boosters: &[usize]) -> Option<(Resource, i64)> {
+        self.yield_by(row, self.crew.get(row).copied().unwrap_or(0), boosters)
+    }
+
+    /// Hasil satu bangunan selama satu detik dengan pekerja sebanyak ini.
+    pub(crate) fn yield_by(&self, row: usize, crew: u8, boosters: &[usize]) -> Option<(Resource, i64)> {
         let def = self.def_of(row);
         let player = &self.players[usize::from(self.buildings.owner[row])];
-        let crew = i64::from(self.crew.get(row).copied().unwrap_or(0).min(def.workers));
+        let crew = i64::from(crew.min(def.workers));
         let (resource, ground, boost) = match &def.source {
             Source::None => return None,
             Source::Indoor(resource) => (*resource, def.output, 0),
@@ -207,6 +220,7 @@ impl World {
     /// Bonus riset dan bangsa untuk satu bangunan penghasil, dalam persen.
     fn gather_bonus(&self, row: usize, resource: Resource) -> i32 {
         self.landmark_income(row)
+            + self.local_harvest(row, resource)
             + self.site_total(row, gathers(resource, None))
             + self.site_total(row, gathers(resource, Some(self.buildings.kind[row])))
     }
@@ -257,13 +271,13 @@ impl World {
 
     pub(crate) fn yield_at(&self, player: u8, corner: (i32, i32), size: u8, land: LandUse) -> i32 {
         let side = i32::from(size);
-        let lake = self.farms_lakes(player, land);
+        let own = self.own_soil(player, land);
         let cells =
             (0..side * side).filter_map(|index| self.map.cell(corner.0 + index % side, corner.1 + index / side));
         let yields = cells.filter_map(|cell| self.tables.data.terrain(self.map.terrain_at(cell)));
         let (sum, count) = yields.fold((0, 0), |(sum, count), terrain| {
-            let wet = lake.filter(|lake| lake.terrain.contains(&terrain.kind));
-            (sum + wet.map_or_else(|| land_yield(terrain, land), |lake| lake.percent), count + 1)
+            let own = own.filter(|(soil, _)| soil.contains(&terrain.kind));
+            (sum + own.map_or_else(|| land_yield(terrain, land), |(_, percent)| percent), count + 1)
         });
         if count == 0 { 0 } else { sum / count }
     }

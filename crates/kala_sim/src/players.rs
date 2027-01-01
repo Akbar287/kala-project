@@ -3,6 +3,7 @@
 use crate::ai::Future;
 use crate::hash::Hasher;
 use crate::heroes::Fallen;
+use crate::rules::Special;
 use crate::tables::{Fighter, POWERS, Perks, Tables};
 use kala_data::{Cost, Policy, Resource, UnitClass};
 use serde::{Deserialize, Serialize};
@@ -54,6 +55,8 @@ pub struct Player {
     pub(crate) fallen: Vec<Fallen>,
     /// Komputasi dan program (§6).
     pub(crate) future: Future,
+    /// Aturan khusus bangsanya (§7.7).
+    pub(crate) special: Special,
     /// Tambahan pemasukan dalam persen, untuk bot Sangat Sulit (§9).
     pub(crate) extra: u8,
     // Diturunkan dari keadaan lain, jadi tidak ikut di-hash.
@@ -90,6 +93,7 @@ impl Player {
             lore: 0,
             fallen: Vec::new(),
             future: Future::default(),
+            special: Special::default(),
             extra: 0,
             fighters: tables.fighters(Perks::default()),
             workers: 0,
@@ -163,6 +167,7 @@ impl Player {
             programs: self.future.active,
             growth: self.future.growth,
             autonomy: self.future.autonomy,
+            friends: self.special.friends,
         }
     }
 
@@ -220,6 +225,7 @@ impl Player {
             self.gains.iter().for_each(|gain| hasher.word((*gain).into()));
         }
         self.future.hash_into(hasher);
+        self.special.hash_into(hasher);
         if self.extra > 0 {
             hasher.word(self.extra.into());
         }

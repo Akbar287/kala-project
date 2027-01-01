@@ -46,6 +46,8 @@ const panel = readdirSync(sim, { recursive: true }).filter((file) => file.endsWi
 const choices = read(new URL('../../crates/kala_data/src/command.rs', import.meta.url));
 /** Kunci lain yang ditulis di data: alasan penolakan simpanan, dan kelompok di Pustaka. */
 const refusals = ['save', 'messages', 'library'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
+/** Pilihan aturan khusus bangsa (§7.7). */
+const special = read(new URL('../../assets/data/rules.ron', import.meta.url)).split('    special: (')[1];
 /** Alasan server menolak pemain, dan mengapa laga bersama belum bisa dimulai (§12.7). */
 const server = read(new URL('../../crates/kala_net/src/message.rs', import.meta.url));
 const waiting = read(new URL('../src/generated/lobby.ts', import.meta.url)).match(/export type Problem = (.+);/)[1];
@@ -61,7 +63,7 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const kinds = found(read(new URL('../../assets/data/maps.ron', import.meta.url)), /id: "([a-z-]+)",\s+start_distance/g);
   assert.ok(inScripts.length >= 60 && inPanel.length >= 20 && sizes.length === 3 && kinds.length >= 4);
   const used = new Set([
-    ...inScripts, ...inPanel, ...sizes.map((size) => `map-${size}`),
+    ...inScripts, ...inPanel, ...found(special, /\("([a-z-]+)", \[/g), ...sizes.map((size) => `map-${size}`),
     ...kinds.flatMap((kind) => [`kind-${kind}`, `kind-${kind}-about`]),
     ...found(server, /=> "([a-z-]+)"/g).map((why) => `refused-${why}`),
     ...found(waiting, /"([a-z-]+)"/g).map((problem) => `problem-${problem}`),
@@ -70,7 +72,7 @@ test('ui_5 semua kunci yang dipakai kode memang ada, dan tidak ada teks yang men
   const silent = [
     'action-open', 'action-order', 'action-stance', 'action-formation', 'action-trade', 'action-focus', 'action-policy',
     'action-ability', 'action-sabotage', 'action-autonomy', 'action-strike', 'action-launch',
-    'action-project',
+    'action-project', 'action-choose',
   ];
   const words = [...used].filter((word) => !silent.includes(word));
   assert.deepEqual(words.filter((word) => !keys.includes(word)), [], 'kunci tanpa teks');
@@ -88,6 +90,10 @@ function figures(source, key) {
 }
 
 test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa', () => {
+  const [, local] = special.match(/local: \(percent: (\d+)/);
+  for (const source of ['id', 'en'].map((language) => messages(language, 'ui.ftl'))) {
+    for (const key of found(special, /\("(local-[a-z]+)", \[/g)) assert.deepEqual(figures(source, key), [Number(local)], key);
+  }
   const [id, en] = ['id', 'en'].map((language) => messages(language, 'names.ftl'));
   for (const key of id.keys) assert.deepEqual(figures(id, key), figures(en, key), `angka ${key} berbeda antarbahasa`);
   const kinds = new Map([...read(new URL('../../crates/kala_data/src/data/building.rs', import.meta.url))
