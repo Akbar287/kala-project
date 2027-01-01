@@ -4,7 +4,7 @@
 use crate::avoid::length;
 use crate::tables::times;
 use crate::world::World;
-use kala_data::{BuildingKind, Effect, TILE, Travel};
+use kala_data::{BuildingKind, Effect, TILE, Travel, sort_by_key};
 use serde::{Deserialize, Serialize};
 
 /// Petak yang tidak dikuasai kota mana pun.
@@ -40,7 +40,7 @@ impl World {
         let mut best = vec![0; self.map.cells()];
         let towns = self.buildings.rows().filter(|row| self.is_city(*row));
         let mut towns: Vec<usize> = towns.collect();
-        towns.sort_by_key(|row| (self.buildings.founded[*row], *row));
+        sort_by_key(&mut towns, |row| (self.buildings.founded[*row], *row));
         for city in towns {
             let Ok(number) = u16::try_from(city) else { continue };
             let shape = self.buildings.shape_of(city);

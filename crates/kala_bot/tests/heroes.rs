@@ -5,7 +5,7 @@
 use kala_bot::{Bot, Table};
 use kala_data::{
     BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Role, Scenario, Sources, TILE,
-    fingerprint,
+    fingerprint, sort_by_key,
 };
 use kala_sim::{Survey, World};
 
@@ -69,7 +69,7 @@ impl Game {
     fn near(&mut self, id: &str, player: u8, (x, y): (i32, i32)) -> EntityId {
         let kind = self.saved.world.data().unit_index(id).unwrap();
         let mut spots: Vec<(i32, i32)> = (0..49).map(|index| (index % 7 - 3, index / 7 - 3)).collect();
-        spots.sort_by_key(|(dx, dy)| dx * dx + dy * dy);
+        sort_by_key(&mut spots, |(dx, dy)| dx * dx + dy * dy);
         let world = &mut self.saved.world;
         spots.into_iter().find_map(|(dx, dy)| world.spawn(kind, player, x + dx * TILE, y + dy * TILE)).unwrap()
     }

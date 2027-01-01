@@ -10,7 +10,9 @@ use crate::players::STOCK_UNIT;
 use crate::tables::{gathers, times};
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Cost, Effect, EntityId, Find, Order, Resource, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{
+    BuildingKind, Cost, Effect, EntityId, Find, Order, Resource, TICKS_PER_SECOND, TILE, UnitClass, sort_by_key,
+};
 use serde::{Deserialize, Serialize};
 
 /// Pengaruh dihitung per detik dalam seperenam puluh poin.
@@ -238,7 +240,7 @@ impl World {
         let here = (self.units.x[row], self.units.y[row]);
         let mut open: Vec<(i32, usize)> =
             self.free_goods(owner).map(|site| (self.buildings.shape_of(site).distance(here), site)).collect();
-        open.sort_unstable();
+        sort_by_key(&mut open, |near| *near);
         open.into_iter().any(|(_, site)| self.order_collect(row, site, false))
     }
 

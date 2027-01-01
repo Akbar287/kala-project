@@ -8,4 +8,8 @@ disallowed-types = [
 disallowed-methods = [
   { path = "std::time::Instant::now", reason = "waktu sistem merusak determinisme" },
   { path = "std::time::SystemTime::now", reason = "waktu sistem merusak determinisme" },
+  { path = "slice::sort_by", reason = "menyalin satu pengurut utuh ke Wasm, pakai kala_data::sort_by" },
+  { path = "slice::sort_by_key", reason = "menyalin satu pengurut utuh ke Wasm, pakai kala_data::sort_by_key" },
+  { path = "slice::sort_unstable_by", reason = "menyalin satu pengurut utuh ke Wasm, pakai kala_data::sort_by" },
+  { path = "slice::sort_unstable_by_key", reason = "menyalin satu pengurut utuh ke Wasm, pakai kala_data::sort_by_key" },
 ]

@@ -2,7 +2,7 @@
 //! pemiliknya tidak bisa lewat sampai bentengnya jatuh.
 
 use crate::World;
-use kala_data::{BuildingKind, RuleId};
+use kala_data::{BuildingKind, RuleId, sort_by_key};
 
 /// Rantai yang terbentang lurus di atas air.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,7 +71,7 @@ impl World {
             let links = span.cells().filter_map(|(x, y)| self.map.cell(x, y));
             cells.extend(links.map(|cell| (cell, 1 << self.buildings.owner[row])));
         }
-        cells.sort_unstable();
+        sort_by_key(&mut cells, |link| *link);
         cells.dedup_by(|next, kept| {
             let same = next.0 == kept.0;
             kept.1 |= if same { next.1 } else { 0 };

@@ -4,7 +4,7 @@
 use kala_bot::Bot;
 use kala_data::{
     BuildingKind, Code, Command, Cost, EntityId, Formation, GameData, Lineup, Pact, PlayerCommand, Scenario, Sources,
-    Stance, TILE, Terrain,
+    Stance, TILE, Terrain, sort_by_key,
 };
 use kala_sim::{Event, Survey, World};
 
@@ -306,7 +306,7 @@ impl Table {
         let spots = (0..400).map(|index: i32| (x - 10 + index % 20, y - 10 + index / 20));
         let mut free: Vec<(i32, i32)> = spots.map(|(x, y)| (x * TILE + 512, y * TILE + 512)).collect();
         free.retain(|(x, y)| self.world.map().is_free_at(*x, *y));
-        free.sort_by_key(|spot| ((spot.0 / TILE - x).pow(2) + (spot.1 / TILE - y).pow(2), *spot));
+        sort_by_key(&mut free, |spot| ((spot.0 / TILE - x).pow(2) + (spot.1 / TILE - y).pow(2), *spot));
         let spots = free.into_iter().take(count as usize);
         spots.collect::<Vec<_>>().into_iter().map(|(x, y)| self.world.spawn(kind, player, x, y).unwrap()).collect()
     }

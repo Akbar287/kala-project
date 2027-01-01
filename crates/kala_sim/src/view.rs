@@ -10,7 +10,7 @@ use crate::units::Task;
 use crate::world::World;
 use kala_data::{
     BuildingKind, Cost, Deposit, EntityId, Focus, Forecast, GameData, Pact, Policy, ProgramDef, Resource, Role, Source,
-    Style, TICKS_PER_SECOND, TILE, Travel, UnitClass, When,
+    Style, TICKS_PER_SECOND, TILE, Travel, UnitClass, When, sort_by_key,
 };
 
 #[derive(Clone, Copy)]
@@ -207,7 +207,7 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn cities(&self) -> Vec<((i32, i32), i32)> {
         let mut own: Vec<usize> = self.world.cities(self.player).collect();
-        own.sort_by_key(|row| (self.world.buildings.founded[*row], *row));
+        sort_by_key(&mut own, |row| (self.world.buildings.founded[*row], *row));
         let place = |row: usize| {
             let shape = self.world.buildings.shape_of(row);
             ((shape.x, shape.y), self.world.city_radius(row))

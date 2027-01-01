@@ -2,7 +2,7 @@
 //! kerja sendiri. Bot tidak mengenal bangsanya, ia hanya membaca kemampuan unit dari data (`BOT-4`).
 
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, EntityId, TILE, UnitClass, UnitDef, When};
+use kala_data::{BuildingKind, Command, EntityId, TILE, UnitClass, UnitDef, When, sort_by_key};
 use kala_sim::{Duty, OwnUnit, View};
 
 /// Pasukan minimal sebelum bot memikirkan unit khas pendukung, dalam populasi.
@@ -127,7 +127,7 @@ impl Bot {
         let spots = spots.filter(|(dx, dy)| view.can_place(kind, cx + dx, cy + dy));
         let (dx, dy) = spots.min_by_key(|(dx, dy)| (dx * dx + dy * dy, *dy, *dx))?;
         let mut crew: Vec<&OwnUnit> = marching.into_iter().filter(|unit| builds(unit) == Some(kind)).collect();
-        crew.sort_by_key(|unit| (gap(unit.at, first.at), unit.id));
+        sort_by_key(&mut crew, |unit| (gap(unit.at, first.at), unit.id));
         let units: Vec<EntityId> = crew.into_iter().take(CAMP_CREW).map(|unit| unit.id).collect();
         Some(Command::Build { units, kind, x: (cx + dx) as u16, y: (cy + dy) as u16, queued: false })
     }

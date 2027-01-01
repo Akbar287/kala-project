@@ -9,7 +9,7 @@ use crate::players::STOCK_UNIT;
 use crate::tables::{gathers, trades};
 use crate::units::{NO_GOAL, Step, Task};
 use crate::world::World;
-use kala_data::{BuildingKind, EntityId, Pact, Resource, Route, TICKS_PER_SECOND, TILE, Travel};
+use kala_data::{BuildingKind, EntityId, Pact, Resource, Route, TICKS_PER_SECOND, TILE, Travel, sort_by_key};
 
 impl World {
     /// Hasil unit ini di rute dagang dibanding karavan biasa, persen. 0 berarti bukan pengangkut barang.
@@ -142,7 +142,7 @@ impl World {
                 routes.push((std::cmp::Reverse(self.route_yield(player, kind, hub, fair)), hub, fair));
             }
         }
-        routes.sort_unstable();
+        sort_by_key(&mut routes, |route| *route);
         let way = self.map.way(player, travel);
         let reached = routes.into_iter().find(|(_, hub, fair)| self.is_reachable(way, region, *hub, *fair));
         reached.map(|(_, hub, fair)| (hub, fair))

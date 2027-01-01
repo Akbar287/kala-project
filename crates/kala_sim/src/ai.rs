@@ -5,7 +5,9 @@ use crate::players::STOCK_UNIT;
 use crate::tables::times;
 use crate::units::{NONE, Task};
 use crate::world::{Event, World};
-use kala_data::{BuildingKind, Effect, EntityId, ProgramDef, Resource, Skill, TICKS_PER_SECOND, UnitClass, What};
+use kala_data::{
+    BuildingKind, Effect, EntityId, ProgramDef, Resource, Skill, TICKS_PER_SECOND, UnitClass, What, sort_by_key,
+};
 use serde::{Deserialize, Serialize};
 
 /// Pusat data yang mati baru menyala lagi kalau Energinya cukup untuk sekian detik, supaya tidak berkedip.
@@ -149,7 +151,7 @@ impl World {
             self.buildings.owner[*row] == player && self.buildings.kind[*row] == kind && self.buildings.done[*row]
         });
         let mut own: Vec<usize> = own.collect();
-        own.sort_by_key(|row| (self.buildings.founded[*row], *row));
+        sort_by_key(&mut own, |row| (self.buildings.founded[*row], *row));
         own
     }
 
@@ -258,7 +260,7 @@ impl World {
                 && !(hungry && self.tables.data.units[kind].knack.frugal)
         });
         let mut own: Vec<usize> = own.collect();
-        own.sort_by_key(|row| (self.units.born[*row], self.units.id(*row)));
+        sort_by_key(&mut own, |row| (self.units.born[*row], self.units.id(*row)));
         own
     }
 
@@ -553,7 +555,7 @@ impl World {
         }
         traces.retain(|trace| !seen.iter().any(|now| now.unit == trace.unit));
         traces.extend(seen);
-        traces.sort_unstable_by_key(|trace| trace.unit);
+        sort_by_key(&mut traces, |trace| trace.unit);
         self.players[usize::from(player)].future.traces = traces;
     }
 }

@@ -7,7 +7,7 @@ use crate::world::{Ending, Event, World};
 use kala_data::{
     Ability, Alert, Amount, BuildingKind, Button, Command, Console, Cost, Countdown, EntityId, Find, Focus, Formation,
     Group, Menu, NEUTRAL, Order, Pact, Panel, PlayerLine, PointMode, Policy, QueueItem, Resource, ResourceLine,
-    Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass,
+    Selection, Source, Stance, TICKS_PER_SECOND, TILE, UnitClass, sort_by_key,
 };
 
 /// Halaman kisi perintah pekerja.
@@ -373,7 +373,7 @@ impl World {
                 None => groups.push((kind, 1)),
             }
         }
-        groups.sort_unstable_by_key(|(kind, count)| (-count, *kind));
+        sort_by_key(&mut groups, |(kind, count)| (-count, *kind));
         let row = rows[0];
         let owner = self.units.owner[row];
         let fighter = &self.players[usize::from(owner)].fighters[self.form_of(row)];

@@ -3,7 +3,7 @@
 use crate::{Bot, gap, within};
 use kala_data::{
     BotLevel, BotSkill, BuildingKind, Command, Cost, EntityId, Formation, GameData, Role, TICKS_PER_SECOND, TILE,
-    Travel, UnitClass,
+    Travel, UnitClass, sort_by_key,
 };
 use kala_sim::{Duty, OwnUnit, View};
 use serde::{Deserialize, Serialize};
@@ -240,7 +240,7 @@ impl Bot {
             .map(|site| {
                 let foot = guards.iter().filter(|unit| matches!(unit.class, UnitClass::Inf | UnitClass::Acv));
                 let mut near: Vec<&OwnUnit> = foot.filter(|unit| within(unit.at, site.center, SHELTER)).collect();
-                near.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
+                sort_by_key(&mut near, |unit| (gap(unit.at, site.center), unit.id));
                 near.truncate(site.room.cast_unsigned() as usize);
                 (site.id, near.into_iter().map(|unit| unit.id).collect::<Vec<_>>())
             })
@@ -304,7 +304,7 @@ impl Bot {
         for school in self.survey.buildings.iter().filter(|site| site.works() && site.queue < 2) {
             // Unit khas didahulukan dari unit umum sekelasnya (`BOT-4`).
             let mut kinds = view.trainable(school.kind);
-            kinds.sort_by_key(|unit| view.data().units[usize::from(*unit)].nation.is_none());
+            sort_by_key(&mut kinds, |unit| view.data().units[usize::from(*unit)].nation.is_none());
             for unit in kinds {
                 let def = &view.data().units[usize::from(unit)];
                 let class = def.class;

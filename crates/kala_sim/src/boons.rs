@@ -11,7 +11,7 @@ use crate::tables::{Bonus, POWERS, duration, hastens, raises, rounded, times, un
 use crate::units::NONE;
 use kala_data::{
     Boon, BuildingKind, Cost, Deposit, Effect, EntityId, Healing, Order, Pact, Resource, Route, Sort, Stat,
-    TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, When, Who,
+    TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, When, Who, sort_by_key,
 };
 
 /// Unit dan bangunan dihitung ulang sekali per sekian tick.
@@ -998,7 +998,7 @@ impl World {
     pub(crate) fn bestow(&mut self, player: u8, site: Option<usize>, kind: u8) -> Option<usize> {
         let mut hosts: Vec<usize> = site.into_iter().chain(self.finished(player)).collect();
         if self.tables.kinds[usize::from(kind)].travel.is_water() {
-            hosts.sort_by_key(|host| self.buildings.kind[*host] != BuildingKind::Dock);
+            sort_by_key(&mut hosts, |host| self.buildings.kind[*host] != BuildingKind::Dock);
         }
         let spot = hosts.into_iter().find_map(|host| {
             let cell = self.launch_cell(host, kind, self.gathering_point(host))?;

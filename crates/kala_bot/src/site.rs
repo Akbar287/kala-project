@@ -1,6 +1,6 @@
 //! Mencari tempat bangunan. Pekerjaannya dibagi ke banyak tick (`BOT-3`).
 
-use kala_data::{BuildingKind, Deposit, Resource, Source, TILE};
+use kala_data::{BuildingKind, Deposit, Resource, Source, TILE, sort_by_key};
 use kala_sim::View;
 use serde::{Deserialize, Serialize};
 
@@ -51,7 +51,7 @@ impl Search {
             let crowd = |(at, radius): &((i32, i32), i32)| {
                 centers.iter().filter(|center| crate::within(**center, *at, *radius)).count()
             };
-            cities.sort_by_key(crowd);
+            sort_by_key(&mut cities, crowd);
         }
         cities
     }

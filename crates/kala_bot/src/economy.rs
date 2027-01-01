@@ -2,7 +2,7 @@
 
 use crate::site::Search;
 use crate::{Bot, gap, within};
-use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TICKS_PER_SECOND, TILE, UnitClass};
+use kala_data::{BuildingKind, Command, Cost, EntityId, Resource, TICKS_PER_SECOND, TILE, UnitClass, sort_by_key};
 use kala_sim::{Duty, OwnBuilding, OwnUnit, View};
 use serde::{Deserialize, Serialize};
 
@@ -197,7 +197,7 @@ impl Bot {
         let gaps =
             Resource::ALL.map(|resource| (self.wanted_hands(view, resource) - self.hands_on(resource), resource));
         let mut gaps: Vec<_> = gaps.into_iter().filter(|(gap, _)| *gap > 0).collect();
-        gaps.sort_by_key(|(gap, resource)| (-gap, *resource));
+        sort_by_key(&mut gaps, |(gap, resource)| (-gap, *resource));
         gaps
     }
 
@@ -238,7 +238,7 @@ impl Bot {
         let limit = (site.places - site.staff).min(short.map_or(1, |(gap, _)| *gap)).max(1) as usize;
         let idle = workers().filter(|unit| unit.duty == Duty::Idle);
         let mut idle: Vec<_> = idle.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner)).collect();
-        idle.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
+        sort_by_key(&mut idle, |unit| (gap(unit.at, site.center), unit.id));
         let units = idle.into_iter().take(limit).map(|unit| unit.id).collect();
         Some(Command::Work { units, building: site.id, queued: false })
     }
@@ -253,7 +253,7 @@ impl Bot {
         let broken =
             broken.filter(safe).map(|site| (site.kind != BuildingKind::TownCenter, site.health, site.id, site));
         let mut broken: Vec<_> = broken.collect();
-        broken.sort_by_key(|(other, health, id, _)| (*other, *health, *id));
+        sort_by_key(&mut broken, |(other, health, id, _)| (*other, *health, *id));
         broken.into_iter().find_map(|(.., site)| {
             // Unit khas yang bisa memperbaiki membantu selagi menganggur.
             let mends =
@@ -262,7 +262,7 @@ impl Bot {
             // Yang sedang membangun atau memperbaiki dibiarkan selesai dulu.
             let hands = hands.filter(|unit| !matches!(unit.duty, Duty::Working(id) if self.needs_crew(id)));
             let mut hands: Vec<_> = hands.filter(|unit| view.can_walk_to(unit.at, site.kind, site.corner)).collect();
-            hands.sort_by_key(|unit| (gap(unit.at, site.center), unit.id));
+            sort_by_key(&mut hands, |unit| (gap(unit.at, site.center), unit.id));
             let units: Vec<EntityId> = hands.into_iter().take(MENDERS).map(|unit| unit.id).collect();
             (!units.is_empty()).then_some(Command::Work { units, building: site.id, queued: false })
         })
@@ -387,7 +387,7 @@ impl Bot {
         let united = view.crew_wanted().map(usize::from).filter(|crew| hands.len() >= crew * WORKERS_PER_CREW);
         let crew = crew.max(united.unwrap_or(0));
         // Yang menganggur dulu, lalu yang terdekat.
-        hands.sort_by_key(|unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
+        sort_by_key(&mut hands, |unit| (unit.duty != Duty::Idle, gap(unit.at, center), unit.id));
         let units: Vec<EntityId> = hands.into_iter().take(crew).map(|unit| unit.id).collect();
         let (x, y) = (x as u16, y as u16);
         (!units.is_empty()).then_some(Command::Build { units, kind, x, y, queued: false })

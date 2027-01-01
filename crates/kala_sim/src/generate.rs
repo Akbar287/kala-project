@@ -5,7 +5,9 @@
 //! ada titik awal yang lebih untung.
 
 use crate::{Map, Pcg32};
-use kala_data::{BuildingKind, Cluster, Deposit, GameData, MapKind, MapSize, Neutral, Relief, Terrain, Travel};
+use kala_data::{
+    BuildingKind, Cluster, Deposit, GameData, MapKind, MapSize, Neutral, Relief, Terrain, Travel, sort_by_key,
+};
 
 /// Delapan arah mata angin, per seribu. Empat yang pertama saling berputar 90 derajat, begitu juga
 /// empat yang terakhir.
@@ -715,7 +717,7 @@ impl<'a> Builder<'a> {
             // Yang paling dekat ke tengah gugusan dulu, untuk isi tengahnya.
             let inner = match neutral {
                 Neutral::Ground { core: Some((terrain, percent)), .. } => {
-                    cells.sort_by_key(|(x, y)| ((x - center.0).pow(2) + (y - center.1).pow(2), *y, *x));
+                    sort_by_key(&mut cells, |(x, y)| ((x - center.0).pow(2) + (y - center.1).pow(2), *y, *x));
                     Some((*terrain, cells.len() * *percent as usize / 100))
                 }
                 _ => None,

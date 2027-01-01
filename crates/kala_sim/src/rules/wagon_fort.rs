@@ -4,7 +4,7 @@
 use crate::World;
 use crate::avoid::length;
 use crate::units::{NONE, Step, Task};
-use kala_data::{Formation, RuleId, TILE};
+use kala_data::{Formation, RuleId, TILE, sort_by};
 
 /// Jarak antargerobak di lingkarannya.
 const SPACING: i32 = 2 * TILE;
@@ -60,9 +60,9 @@ impl World {
         if ring.len() < wagons.len() {
             return;
         }
-        ring.sort_by(|a, b| turning(from(*a), from(*b)).then(a.cmp(b)));
+        sort_by(&mut ring, &mut |a, b| turning(from(*a), from(*b)).then(a.cmp(b)));
         let here = |row: usize| (self.units.x[row] - middle.0, self.units.y[row] - middle.1);
-        wagons.sort_by(|a, b| turning(here(*a), here(*b)).then(a.cmp(b)));
+        sort_by(&mut wagons, &mut |a, b| turning(here(*a), here(*b)).then(a.cmp(b)));
         let places: Vec<u32> = (0..wagons.len()).map(|index| ring[index * ring.len() / wagons.len()]).collect();
         for (row, goal) in wagons.into_iter().zip(places) {
             self.units.formation[row] = Formation::WagonFort;

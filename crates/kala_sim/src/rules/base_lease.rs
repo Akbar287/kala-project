@@ -1,7 +1,7 @@
 //! `BaseLease`: sekutu boleh menempatkan pasukannya di Dermaga bangsa ini.
 
 use crate::World;
-use kala_data::{BuildingKind, EntityId, Hold, Pact, RuleId};
+use kala_data::{BuildingKind, EntityId, Hold, Pact, RuleId, sort_by_key};
 
 impl World {
     fn is_leased(&self, row: usize) -> bool {
@@ -29,7 +29,7 @@ impl World {
             host.is_building() && !self.admits(self.units.owner[*row], host)
         });
         let mut hosts: Vec<(u32, u8)> = unwelcome.map(|row| (self.units.inside[row], self.units.owner[row])).collect();
-        hosts.sort_unstable();
+        sort_by_key(&mut hosts, |host| *host);
         hosts.dedup();
         hosts.into_iter().for_each(|(host, guest)| self.vacate(EntityId(host), Some(guest)));
     }

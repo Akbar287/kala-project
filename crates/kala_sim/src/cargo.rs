@@ -7,7 +7,7 @@ use crate::avoid::length;
 use crate::lane::NO_REGION;
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{Effect, EntityId, Hold, Kin, TILE, Travel, UnitClass};
+use kala_data::{Effect, EntityId, Hold, Kin, TILE, Travel, UnitClass, sort_by_key};
 
 /// Jarak dari tepi yang cukup untuk masuk.
 const DOOR: i32 = 2 * TILE;
@@ -147,11 +147,11 @@ impl World {
         for center in [here, sea.nearest_in(waters, coast)?] {
             let mut berths: Vec<u32> = sea.disc(sea.cell_xy(center), 12).collect();
             berths.retain(|cell| sea.is_free(*cell) && sea.region(*cell) == waters && self.is_water(*cell));
-            berths.sort_unstable_by_key(|cell| (apart(*cell, here), *cell));
+            sort_by_key(&mut berths, |cell| (apart(*cell, here), *cell));
             for berth in berths {
                 let mut shores: Vec<u32> = land.disc(land.cell_xy(berth), reach).collect();
                 shores.retain(|cell| land.is_free(*cell) && land.region(*cell) == region && !closed.contains(cell));
-                shores.sort_unstable_by_key(|cell| (apart(*cell, berth), *cell));
+                sort_by_key(&mut shores, |cell| (apart(*cell, berth), *cell));
                 for shore in shores {
                     let flow = &mut self.flow[Travel::Land as usize];
                     let field = flow.ensure(land, shore);
@@ -301,7 +301,7 @@ impl World {
             }
         } else if ruined {
             rows.extend(flying);
-            rows.sort_unstable();
+            sort_by_key(&mut rows, |row| *row);
         }
         self.set_down(Travel::Land, &rows, (x, y));
     }
@@ -319,7 +319,7 @@ impl World {
             let reach = self.tables.data.rules.naval.landing_reach;
             let mut others: Vec<u32> = lane.disc(lane.cell_xy(center), reach).collect();
             others.retain(|cell| lane.is_free(*cell) && !cells.contains(cell));
-            others.sort_by_key(|cell| {
+            sort_by_key(&mut others, |cell| {
                 let (at_x, at_y) = lane.cell_center(*cell);
                 (length(at_x - x, at_y - y), *cell)
             });

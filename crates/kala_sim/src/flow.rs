@@ -5,6 +5,7 @@
 //! untuk sektor yang benar-benar dilewati unit.
 
 use crate::Lane;
+use kala_data::sort_by_key;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
@@ -492,7 +493,7 @@ impl FlowCache {
         let field = &mut self.fields[index];
         (field.gate_cost, field.version, field.numbering, field.order) = (gate_cost, version, numbering, order);
         let mut nearest_first: Vec<usize> = (0..self.sectors.len()).collect();
-        nearest_first.sort_unstable_by_key(|sector| self.fields[index].order[*sector]);
+        sort_by_key(&mut nearest_first, |sector| self.fields[index].order[*sector]);
         for sector in nearest_first {
             let touched = self.with_neighbours(sector).any(|near| self.sectors[near].touched > old_version);
             // Kalau nomor gerbang bergeser, biayanya tidak bisa dibandingkan satu per satu.

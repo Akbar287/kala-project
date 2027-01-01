@@ -56,11 +56,13 @@ panic = "abort"
 strip = true
 
 # Membaca data dan pesan tidak terjadi tiap tick, dan tujuh bot hanya butuh 0,04 ms per tick (§14.1). Jadi
-# bagian ini diutamakan kecil supaya cepat diunduh.
+# bagian ini diutamakan kecil supaya cepat diunduh. Simulasinya di tingkat 2: 19 KB lebih kecil, dan rata-rata
+# tick di Wasm naik dari 1,9 ke 2,0 ms dari target 4 ms.
 [profile.release.package]
 kala_bot = { opt-level = "s" }
 kala_data = { opt-level = "s" }
 kala_net = { opt-level = "s" }
+kala_sim = { opt-level = 2 }
 kala_worker = { opt-level = "s" }
 postcard = { opt-level = "s" }
 

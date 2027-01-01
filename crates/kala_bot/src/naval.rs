@@ -5,7 +5,9 @@
 
 use crate::military::REPEAT_TICKS;
 use crate::{Bot, gap, within};
-use kala_data::{BotSkill, BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef};
+use kala_data::{
+    BotSkill, BuildingKind, Command, Cost, EntityId, TICKS_PER_SECOND, TILE, Travel, UnitClass, UnitDef, sort_by_key,
+};
 use kala_sim::{Duty, EnemyBuilding, OwnUnit, View};
 use serde::{Deserialize, Serialize};
 
@@ -83,7 +85,7 @@ fn seat(
         }
     }
     let size = |troops: &[OwnUnit]| troops.iter().map(|unit| unit.population.max(1)).sum::<i32>();
-    islands.sort_by_key(|troops| (-size(troops), troops[0].id));
+    sort_by_key(&mut islands, |troops| (-size(troops), troops[0].id));
     let mut free = ferries;
     let mut seated = Vec::with_capacity(ferries.len());
     let mut load = 0;
@@ -105,7 +107,7 @@ fn seat(
             order.push((rank[class] * 1000 / total[class].max(1), unit));
             rank[class] += 1;
         }
-        order.sort_by_key(|(turn, unit)| (*turn, unit.id));
+        sort_by_key(&mut order, |(turn, unit)| (*turn, unit.id));
         let mut slots: Vec<(EntityId, i32, Vec<EntityId>)> =
             ships.iter().map(|(ship, seats)| (*ship, *seats, Vec::new())).collect();
         for (_, unit) in order {

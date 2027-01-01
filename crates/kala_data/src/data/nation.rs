@@ -5,6 +5,7 @@ use super::{
     Boon, BuildingDef, BuildingKind, DataError, Effect, FieldBoost, GameData, Heal, Hold, Knack, Missile, ProgramDef,
     Terrain, Travel, Tune, UnitClass, UnitDef, When, in_range, invalid,
 };
+use crate::sort_by_key;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Tahun yang dipakai memeriksa `BGS-11`. Dinaikkan setiap rilis.
@@ -688,7 +689,7 @@ impl GameData {
         nation.validate(self)?;
         self.nations.retain(|known| known.code != nation.code);
         self.nations.push(nation);
-        self.nations.sort_by_key(|nation| nation.code);
+        sort_by_key(&mut self.nations, |nation| nation.code);
         Ok(())
     }
 

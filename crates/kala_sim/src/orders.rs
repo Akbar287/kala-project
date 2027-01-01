@@ -5,7 +5,7 @@ use crate::buildings::footprint;
 use crate::lane::{NO_REGION, Way};
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE};
+use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE, sort_by_key};
 
 /// Perintah antre terbanyak per unit.
 const QUEUE_LIMIT: usize = 20;
@@ -18,7 +18,7 @@ impl World {
             return;
         }
         let mut due: Vec<_> = self.pending.extract_if(.., |command| command.tick == self.tick).collect();
-        due.sort_by_key(PlayerCommand::order_key);
+        sort_by_key(&mut due, PlayerCommand::order_key);
         for PlayerCommand { player, command, .. } in due {
             if self.players.get(usize::from(player)).is_some_and(|player| !player.defeated) && !self.is_over() {
                 self.apply(player, command);
@@ -272,12 +272,12 @@ impl World {
         // Tempat berdiri dibagi baris demi baris menurut posisi sekarang, jadi unit yang di kiri tetap
         // di kiri dan jarang saling memotong jalan. Nomor petak sudah terurut menurut baris.
         cells.sort_unstable();
-        rows.sort_unstable_by_key(|row| (self.units.y[*row], *row));
+        sort_by_key(&mut rows, |row| (self.units.y[*row], *row));
         let size = u32::from(self.map.size());
         let mut remaining = &mut rows[..];
         for line in cells.chunk_by(|a, b| a / size == b / size) {
             let (now, rest) = remaining.split_at_mut(line.len().min(remaining.len()));
-            now.sort_unstable_by_key(|row| (self.units.x[*row], *row));
+            sort_by_key(now, |row| (self.units.x[*row], *row));
             for (&row, &cell) in now.iter().zip(line) {
                 let mut slot = self.map.cell_center(cell);
                 if tight {
@@ -427,7 +427,7 @@ impl World {
         let center = (corner.0 + half, corner.1 + half);
         let reach = self.tables.data.rules.naval.shore_reach + half;
         let mut cells: Vec<u32> = self.map.disc(center, reach).filter(|cell| self.map.is_free(*cell)).collect();
-        cells.sort_by_key(|cell| {
+        sort_by_key(&mut cells, |cell| {
             let (x, y) = self.map.cell_xy(*cell);
             ((x - center.0).pow(2) + (y - center.1).pow(2), *cell)
         });

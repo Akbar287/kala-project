@@ -13,6 +13,7 @@ mod record;
 mod replay;
 mod save;
 mod snapshot;
+mod sorting;
 
 pub use art::{
     ArtPack, BONES, CLIP_FPS, ClipRows, Image, KitArt, MeshArt, ModelArt, POSE_TEXELS, POSITION_RANGE, PlayerLook,
@@ -46,6 +47,7 @@ pub use snapshot::{
     BuildingView, Clip, FOG_LEVEL, FOG_ROAD, MarkView, NEUTRAL, NOBODY, ROGUE, Snapshot, SnapshotError, SnapshotHeader,
     SnapshotWriter, UnitView, building_state, event, mark, unit_state,
 };
+pub use sorting::{sort_by, sort_by_key};
 
 #[cfg(feature = "tooling")]
 pub use data::Sources;
