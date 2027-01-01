@@ -1,0 +1,53 @@
+// Timor-Leste (Lampiran B.1). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "TLS",
+    kit: "nusantara",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, percent: 20), when: Terrain([Mountain])),
+        (effect: Sell(resource: Wood, percent: 25)),
+    ],
+    units: [
+        (
+            id: "tls_asuwain", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-tls-asuwain", "body-tls-asuwain", "head-tls-asuwain", "right-tls-asuwain", "left-tls-asuwain"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kaibauk",
+                "https://www.gnu.org/software/tetum/contributors/cliffMorris-xhtml/ch02.html",
+                "https://visiteasttimor.com/activities/traditional-clothing-tais/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sampai sekitar 1913; tahun wafatnya tidak diketahui.
+            id: "tls_dom_boaventura", role: Commander, age: 7, died: None,
+            rig: "human", parts: ["legs-tls-dom-boaventura", "body-tls-dom-boaventura", "head-tls-dom-boaventura", "right-tls-dom-boaventura", "left-tls-dom-boaventura", "back-tls-dom-boaventura"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/East_Timorese_rebellion_of_1911%E2%80%931912",
+                "https://www.sciencespo.fr/mass-violence-war-massacre-resistance/en/document/three-centuries-violence-and-struggle-east-timor-1726-2008.html",
+                "http://atabae-ana.blogspot.com/2012/02/os-protagonistas-da-geurra-de-manufahi.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tls_benteng_batu_macapainara", age: 5, recipe: "tls_benteng_batu_macapainara",
+        status: Draft, sources: [
+                "https://press-files.anu.edu.au/downloads/press/n7094/pdf/ch02.pdf",
+                "https://visiteasttimor.com/about/portuguese-timor-history/",
+                "https://press-files.anu.edu.au/downloads/press/n7094/pdf/ch01.pdf",
+            ],
+    ),
+    goods: [
+        (
+            id: "tls_cendana_timor", category: Economy, recipe: "tls_cendana_timor",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Sandalwood",
+                "https://geoffreycgunn.com/material/ReveiwofCulture53.GCGunn.pdf",
+                "https://visiteasttimor.com/about/portuguese-timor-history/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

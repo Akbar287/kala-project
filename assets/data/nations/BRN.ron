@@ -1,0 +1,48 @@
+// Brunei Darussalam (Lampiran B.1). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BRN",
+    kit: "nusantara",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(BuildOnWater)),
+        (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 10)),
+    ],
+    units: [
+        (
+            id: "brn_perahu_lela", class: Nav, ages: (5, 5),
+            rig: "boat", parts: ["hull-brn-perahu-lela", "wake-small"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lela_(cannon)",
+                "https://www.acant.org.au/Articles/MalayCannons.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "brn_nakhoda_ragam", role: Explorer, age: 5, died: Some(1524),
+            rig: "human", parts: ["legs-brn-nakhoda-ragam", "body-brn-nakhoda-ragam", "head-brn-nakhoda-ragam", "right-brn-nakhoda-ragam", "left-brn-nakhoda-ragam", "back-brn-nakhoda-ragam"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bolkiah",
+                "https://bruneimuseumsonline.wixsite.com/website/monumen-monumen",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "brn_kampong_ayer", age: 5, recipe: "brn_kampong_ayer",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kampong_Ayer",
+                "https://www.gutenberg.org/cache/epub/42884/pg42884.txt",
+            ],
+    ),
+    goods: [
+        (
+            id: "brn_kapur_barus_borneo", category: Economy, recipe: "brn_kapur_barus_borneo",
+            status: Draft, sources: [
+                "https://prosea.prota4u.org/view.aspx?id=3485",
+                "http://bruneiresources.blogspot.com/2016/05/bruneis-ancient-exports.html",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

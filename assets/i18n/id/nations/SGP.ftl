@@ -1,0 +1,24 @@
+# Isi bangsa SGP: item khas. .about tampil di laga, .story di Pustaka.
+sgp_dalforce = Dalforce
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = 星華義勇軍
+    .meaning = Tentara Sukarela Tionghoa Singapura
+    .say = dal-fors
+    .story = Dalforce adalah pasukan sukarelawan Tionghoa yang dibentuk di Singapura pada Desember 1941. Anggotanya pelajar, buruh, penarik becak, sampai penari kelab malam. Karena tidak punya helm, mereka membalut kepala dengan kain kuning, dan banyak yang hanya bersenjata senapan berburu dan parang.
+sgp_lim_bo_seng = Lim Bo Seng
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = 林謀盛
+    .say = lim bo seng
+    .story = Lim Bo Seng, pengusaha di Singapura, bergabung dengan satuan rahasia Force 136 dalam Perang Dunia II. Ia menyusup ke Malaya dengan kapal selam dan membangun jaringan pengumpul kabar. Setelah tertangkap pada 1944, ia wafat di penjara tanpa membocorkan kawan-kawannya.
+sgp_benteng_canning = Benteng Canning
+    .about = Landmark. Memperbesar kekuatan utama Singapura 25% dan memperluas wilayahmu.
+    .native = Fort Canning
+    .meaning = benteng di Bukit Larangan, pusat Singapura
+    .say = ben-teng ke-ning
+    .story = Orang Melayu menyebut bukit ini Bukit Larangan, karena dipercaya sebagai makam raja-raja Singapura lama. Pada 1861 sebuah benteng berdiri di puncaknya dan dinamai menurut gubernur jenderal India. Yang tersisa sekarang antara lain gerbangnya dan sebuah pintu rahasia.
+sgp_tongkang_sungai_singapura = Tongkang Sungai Singapura
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = 舯舡
+    .meaning = perahu muat di Sungai Singapura
+    .say = tong-kang
+    .story = Tongkang dan twakow mengangkut muatan dari kapal besar ke gudang-gudang di tepi Sungai Singapura. Dasarnya hampir rata supaya bisa membawa beban berat di air dangkal, dan haluannya dihiasi gambar mata. Pada 1983 perahu-perahu ini dipindahkan dari sungai.

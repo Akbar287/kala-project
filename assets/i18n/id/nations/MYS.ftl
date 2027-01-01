@@ -1,0 +1,24 @@
+# Isi bangsa MYS: item khas. .about tampil di laga, .story di Pustaka.
+mys_hulubalang_melaka = Hulubalang Melaka
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = هولوبالڠ
+    .meaning = bangsawan prajurit
+    .say = hu-lu-ba-lang
+    .story = Hulubalang adalah bangsawan prajurit di kerajaan-kerajaan Melayu. Di Kesultanan Melaka abad ke-15, pemimpin mereka bergelar Seri Bija Diraja. Salah satunya, Tun Hamzah, memimpin pasukan bersama Tun Perak saat Siam menyerang Melaka.
+mys_tun_perak = Tun Perak
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = تون ڤيراق
+    .say = tun pe-rak
+    .story = Tun Perak menjadi bendahara, semacam perdana menteri, bagi empat sultan Melaka. Menurut Sejarah Melayu, ia pernah datang membela kota dengan membawa prajurit beserta istri dan anak mereka. Alasannya, orang berjuang lebih sungguh kalau keluarganya ikut dilindungi.
+mys_istana_kesultanan_melaka = Istana Kesultanan Melaka
+    .about = Landmark. Memperbesar kekuatan utama Malaysia 25% dan memperluas wilayahmu.
+    .native = Istana Kesultanan Melaka
+    .meaning = istana sultan di kaki Bukit St. Paul
+    .say = is-ta-na ke-sul-ta-nan me-la-ka
+    .story = Istana Sultan Mansur Shah dari abad ke-15 sudah tidak ada. Bangunan yang sekarang berdiri di Melaka dibuat ulang pada 1984 sampai 1986 dengan berpedoman pada Sejarah Melayu. Kayunya disambung dengan pasak, bukan paku, dan atapnya dari sirap kayu belian.
+mys_timah_kinta = Timah Kinta
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = bijih timah
+    .meaning = bijih timah dari Lembah Kinta, Perak
+    .say = ti-mah kin-ta
+    .story = Lembah Kinta di Perak pernah menjadi ladang timah paling produktif di dunia. Mulai 1884 ribuan penambang dari Guangdong datang dan menggali dengan cangkul dan keranjang. Sesudahnya dipakai pompa penyemprot, lalu kapal keruk raksasa.

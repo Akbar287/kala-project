@@ -1,0 +1,25 @@
+# Isi bangsa BRN: item khas. .about tampil di laga, .story di Pustaka.
+brn_perahu_lela = Perahu Lela
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = perahu lela
+    .meaning = perahu perang bermeriam lela
+    .say = pe-ra-hu le-la
+    .story = Lela adalah meriam putar ringan dari kuningan, biasanya sepanjang satu sampai dua meter. Di perahu perang Melayu, lela dipasang pada perisai papan di haluan yang disebut apilan. Brunei termasuk tempat pengecoran meriam yang terkenal di kawasan ini.
+brn_nakhoda_ragam = Nakhoda Ragam
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = ناخودا راڬم
+    .meaning = kapten yang bernyanyi
+    .say = na-kho-da ra-gam
+    .story = Nakhoda Ragam, "kapten yang bernyanyi", adalah sebutan Sultan Bolkiah yang memerintah Brunei dari 1485 sampai 1524. Ia sering berlayar memeriksa wilayahnya dan kabarnya gemar memetik gambus serta menabuh gendang. Di masanya pengaruh Brunei sampai ke Filipina selatan.
+brn_kampong_ayer = Kampong Ayer
+    .about = Landmark. Memperbesar kekuatan utama Brunei Darussalam 25% dan memperluas wilayahmu.
+    .native = Kampong Ayer
+    .meaning = kampung di atas air
+    .say = kam-pong a-yer
+    .story = Kampong Ayer berdiri di atas tiang di Sungai Brunei dan pernah menjadi ibu kota kesultanan. Pada 1521 Antonio Pigafetta, pencatat pelayaran Magellan, mengira ada 25.000 rumah tangga di sana. Saat air pasang, para perempuan berjualan dari perahu.
+brn_kapur_barus_borneo = Kapur Barus Borneo
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = kapur barus
+    .meaning = hablur wangi dari pohon kapur
+    .say = ka-pur ba-rus
+    .story = Hablur putih yang wangi ini ditemukan di rongga batang pohon kapur di hutan Borneo. Sejak abad ke-10 namanya tercatat dalam persembahan Brunei untuk Tiongkok, dan mutunya dianggap terbaik di Laut Selatan. Di India harganya disamakan dengan emas.

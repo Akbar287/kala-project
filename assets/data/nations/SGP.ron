@@ -1,0 +1,49 @@
+// Singapura (Lampiran B.1). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SGP",
+    kit: "nusantara",
+    level: C,
+    styles: [Trade, Science],
+    bonuses: [
+        (effect: CityLimit(max: 2)),
+        (effect: Gather(percent: 30)),
+        (effect: Compute(percent: 20)),
+    ],
+    units: [
+        (
+            id: "sgp_dalforce", class: Rng, ages: (8, 8),
+            rig: "gunner", parts: ["legs-sgp-dalforce", "body-sgp-dalforce", "head-sgp-dalforce", "right-sgp-dalforce", "back-sgp-dalforce"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Dalforce",
+                "https://www.roots.gov.sg/en/stories-landing/stories/Dalforce-Dalleys-Desperadoes/story",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sgp_lim_bo_seng", role: Explorer, age: 8, died: Some(1944),
+            rig: "human", parts: ["legs-sgp-lim-bo-seng", "body-sgp-lim-bo-seng", "head-sgp-lim-bo-seng", "right-sgp-lim-bo-seng", "left-sgp-lim-bo-seng", "back-sgp-lim-bo-seng"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lim_Bo_Seng",
+                "https://www.roots.gov.sg/en/stories-landing/stories/lim-bo-seng/story",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "sgp_benteng_canning", age: 7, recipe: "sgp_benteng_canning",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fort_Canning_Hill",
+                "https://www.nparks.gov.sg/docs/default-source/parks-docs/fort-canning-park/fort-canning-park-colonial-history-trail.pdf",
+            ],
+    ),
+    goods: [
+        (
+            id: "sgp_tongkang_sungai_singapura", category: Economy, recipe: "sgp_tongkang_sungai_singapura",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tongkang",
+                "https://www.roots.gov.sg/Collection-Landing/listing/1193277",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,47 @@
+// Malaysia (Lampiran B.1). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MYS",
+    kit: "nusantara",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(SeaToll)),
+    ],
+    units: [
+        (
+            id: "mys_hulubalang_melaka", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-mys-hulubalang-melaka", "body-mys-hulubalang-melaka", "head-mys-hulubalang-melaka", "right-mys-hulubalang-melaka", "left-mys-hulubalang-melaka"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hulubalang",
+                "https://sites.google.com/site/yalaorg/malay-annals-a-companion-handbook/research-material-for-malay-annals/3-sejarahmelayu",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mys_tun_perak", role: Diplomat, age: 5, died: Some(1498),
+            rig: "human", parts: ["legs-mys-tun-perak", "body-mys-tun-perak", "head-mys-tun-perak", "right-mys-tun-perak", "back-mys-tun-perak"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tun_Perak",
+                "https://museumvolunteersjmm.com/2021/04/19/tales-from-the-malay-annals-the-wisdom-of-tun-perak/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mys_istana_kesultanan_melaka", age: 5, recipe: "mys_istana_kesultanan_melaka",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Malacca_Sultanate_Palace_Museum",
+                "https://www.mbmb.gov.my/ms/pelancongan/tempat-bersejarah/istana-kesultanan-melaka",
+            ],
+    ),
+    goods: [
+        (
+            id: "mys_timah_kinta", category: Economy, recipe: "mys_timah_kinta",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kinta_Valley",
+                "https://min-eng.blogspot.com/2020/05/malaysia-memories-of-penang-and-kinta.html",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

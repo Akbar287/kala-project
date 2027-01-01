@@ -1,0 +1,24 @@
+# Contents of nation MYS: unique items. .about shows during a match, .story in the Library.
+mys_hulubalang_melaka = Melaka Hulubalang
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = هولوبالڠ
+    .meaning = warrior noble
+    .say = hoo-loo-BAH-lahng
+    .story = Hulubalang were the warrior nobles of the Malay kingdoms. In the 15th-century Melaka Sultanate, their leader held the title Seri Bija Diraja. One of them, Tun Hamzah, led the troops beside Tun Perak when Siam attacked Melaka.
+mys_tun_perak = Tun Perak
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = تون ڤيراق
+    .say = toon PEH-rahk
+    .story = Tun Perak served four sultans of Melaka as bendahara, a kind of prime minister. The Malay Annals tell how he once came to defend the city with his warriors and also their wives and children. His reason was that men fight harder when their own families are behind them.
+mys_istana_kesultanan_melaka = Melaka Sultanate Palace
+    .about = Landmark. Makes Malaysia’s main strength 25% greater and extends your territory.
+    .native = Istana Kesultanan Melaka
+    .meaning = the sultan’s palace at the foot of St Paul’s Hill
+    .say = iss-TAH-nah kuh-sool-TAH-nahn muh-LAH-kah
+    .story = The 15th-century palace of Sultan Mansur Shah no longer stands. The building seen in Melaka today was rebuilt between 1984 and 1986, guided by the Malay Annals. Its timbers are joined with pegs instead of nails, and its roof is made of belian wood shingles.
+mys_timah_kinta = Kinta Tin
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = bijih timah
+    .meaning = tin ore from the Kinta Valley, Perak
+    .say = TEE-mah KIN-tah
+    .story = The Kinta Valley in Perak was once the most productive tin field in the world. From 1884, thousands of miners from Guangdong arrived and dug with hoes and baskets. Later came gravel pumps with water jets, and then giant dredges.

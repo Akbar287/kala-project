@@ -1,0 +1,24 @@
+# Contents of nation TLS: unique items. .about shows during a match, .story in the Library.
+tls_asuwain = Asuwain
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = asu'wain
+    .meaning = brave warrior in Tetum
+    .say = ah-soo-WINE
+    .story = In Tetum, asuwain means a brave warrior. They wore woven tais cloth and carried a sword called a surik. Those who earned honour were given a belak, a metal disc worn on the chest, and a kaibauk headdress shaped like buffalo horns.
+tls_dom_boaventura = Dom Boaventura
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Dom Boaventura da Costa
+    .say = dohm boh-ah-ven-TOO-rah
+    .story = Dom Boaventura was the liurai, or local king, of Manufahi. When Portugal raised taxes and forced labour, he united several kingdoms and led a great uprising in 1911. He was defeated a year later, and how his life ended is not known for certain.
+tls_benteng_batu_macapainara = Macapainara Stone Fort
+    .about = Landmark. Makes Timor-Leste’s main strength 25% greater and extends your territory.
+    .native = Macapainara
+    .meaning = fortified settlement in Lautém
+    .say = mah-kah-pie-NAH-rah
+    .story = In Lautém, eastern Timor, many old villages stood on hilltops ringed by walls of stacked stone. Their entrances were narrow and winding, so they were easy to guard. Archaeologists dug at Macapainara in 2008, and descendants still visit the graves there.
+tls_cendana_timor = Timor Sandalwood
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ai-kameli
+    .meaning = sandalwood in Tetum
+    .say = chen-DAH-nah TEE-mor
+    .story = White sandalwood from Timor stays fragrant for decades, and in China it was burned as incense. Asian traders came for it long before the first Portuguese ships arrived around 1515. It grows slowly and was cut without pause, so the tree is now rare.

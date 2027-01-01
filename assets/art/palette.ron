@@ -60,4 +60,17 @@
     ("gajah", 0x857B70), ("gajah-dark", 0x6A6158), ("unta", 0xC9A06B), ("unta-dark", 0xA57E4E), ("unta-light", 0xDDBB88), ("ivory", 0xEFE6CF),
     ("tun-bendera-merah", 0xE70013),
     ("ner-kulit", 0x7A5238), ("ner-nila", 0x25304F), ("ner-pucat", 0xE4D9BC), ("ner-hijau", 0x7FA08A), ("ner-bendera-jingga", 0xE05206), ("ner-bendera-hijau", 0x0DB02B),
+    // Warna bersama untuk isi 195 bangsa: kulit, rambut, kain, batu, atap, dan bendera.
+    ("kulit-1", 0xE3B08F), ("kulit-2", 0xD6A27C), ("kulit-3", 0xC68A62), ("kulit-4", 0xA9744E), ("kulit-5", 0x8A5A3C), ("kulit-6", 0x6B4430),
+    ("uban", 0xC2BFB8), ("pirang", 0xC99A52), ("rambut-merah", 0xA2532B), ("rambut-cokelat", 0x5B3B26),
+    ("ungu", 0x6A3C7A), ("ungu-tua", 0x472752), ("pirus", 0x2F8F8A), ("biru", 0x2F5FA8), ("biru-tua", 0x263A66), ("biru-muda", 0x7FAFD6), ("merah-muda", 0xD98A9C),
+    ("kuning", 0xE8C23A), ("jingga", 0xDE7B28), ("hijau", 0x3C7D4A), ("hijau-tua", 0x24523A), ("marun", 0x6E2430), ("cokelat", 0x6B4A33), ("krem", 0xEDE0C4),
+    ("abu", 0x9A9A98), ("abu-tua", 0x5A5C5E),
+    ("marmer", 0xEDE8DC), ("marmer-tua", 0xCBC4B2), ("kapur", 0xE6DCC0), ("kapur-tua", 0xC7B992), ("granit", 0x8F8A86), ("granit-tua", 0x6B6764),
+    ("batu-merah", 0xB5694A), ("batu-merah-tua", 0x8E4C37), ("batu-kuning", 0xD6B275), ("batu-kuning-tua", 0xB08E55), ("koral", 0xE8E2D0), ("koral-tua", 0xC9C1AA),
+    ("basal", 0x4B4A4C), ("basal-terang", 0x66656A), ("laterit", 0xA65B3A), ("laterit-tua", 0x80432B), ("lumpur", 0xC49A68), ("lumpur-tua", 0x9C7748),
+    ("rumput", 0x7C9A4A), ("rumput-tua", 0x5F7C3A), ("salju", 0xF4F7F8),
+    ("genteng-merah", 0xB4553A), ("genteng-merah-tua", 0x8F402C), ("timah", 0x8C979C), ("timah-tua", 0x6A757A), ("perunggu-hijau", 0x6FA890), ("perunggu-hijau-tua", 0x4F8570),
+    ("bendera-hijau", 0x00843D), ("bendera-hijau-tua", 0x006233), ("bendera-hitam", 0x101010), ("bendera-biru-tua", 0x002B7F), ("bendera-biru-muda", 0x5EB6E4),
+    ("bendera-jingga", 0xF77F00), ("bendera-marun", 0x8A1538), ("bendera-emas", 0xC8A200), ("bendera-cokelat", 0x7A4A2C),
 ]

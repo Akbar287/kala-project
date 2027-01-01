@@ -1,0 +1,24 @@
+# Isi bangsa TLS: item khas. .about tampil di laga, .story di Pustaka.
+tls_asuwain = Asuwain
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = asu'wain
+    .meaning = pejuang pemberani dalam bahasa Tetun
+    .say = a-su-wa-in
+    .story = Dalam bahasa Tetun, asuwain berarti pejuang yang berani. Mereka memakai kain tenun tais dan membawa pedang bernama surik. Yang berjasa diberi belak, cakram logam di dada, dan hiasan kepala kaibauk berbentuk tanduk kerbau.
+tls_dom_boaventura = Dom Boaventura
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Dom Boaventura da Costa
+    .say = dom bo-a-ven-tu-ra
+    .story = Dom Boaventura adalah liurai, raja setempat, dari Manufahi. Ketika Portugal menaikkan pajak dan kerja paksa, ia menyatukan beberapa kerajaan dan memimpin pemberontakan besar pada 1911. Ia dikalahkan setahun kemudian, dan akhir hidupnya tidak diketahui pasti.
+tls_benteng_batu_macapainara = Benteng Batu Macapainara
+    .about = Landmark. Memperbesar kekuatan utama Timor-Leste 25% dan memperluas wilayahmu.
+    .native = Macapainara
+    .meaning = permukiman berbenteng di Lautém
+    .say = ma-ka-pai-na-ra
+    .story = Di Lautém, Timor bagian timur, banyak kampung lama berdiri di puncak bukit dan dikelilingi tembok batu tanpa perekat. Jalan masuknya sempit dan berkelok supaya mudah dijaga. Macapainara digali arkeolog pada 2008, dan keturunan penghuninya masih menziarahi makam di sana.
+tls_cendana_timor = Cendana Timor
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ai-kameli
+    .meaning = kayu cendana dalam bahasa Tetun
+    .say = cen-da-na ti-mor
+    .story = Kayu cendana putih dari Timor tetap harum selama puluhan tahun, dan di Tiongkok dipakai sebagai dupa. Pedagang Asia sudah mendatanginya jauh sebelum kapal Portugal pertama datang sekitar 1515. Karena tumbuhnya lambat dan terus ditebang, pohonnya kini langka.

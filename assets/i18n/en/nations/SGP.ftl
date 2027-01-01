@@ -1,0 +1,24 @@
+# Contents of nation SGP: unique items. .about shows during a match, .story in the Library.
+sgp_dalforce = Dalforce
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = 星華義勇軍
+    .meaning = Singapore Overseas Chinese Volunteer Army
+    .say = DAL-forss
+    .story = Dalforce was a force of Chinese volunteers formed in Singapore in December 1941. Its members ranged from students and labourers to rickshaw pullers and nightclub dancers. They had no helmets, so they wrapped yellow cloth around their heads, and many carried only hunting rifles and parangs.
+sgp_lim_bo_seng = Lim Bo Seng
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = 林謀盛
+    .say = lim boh SENG
+    .story = Lim Bo Seng, a Singapore businessman, joined the secret unit Force 136 in the Second World War. He slipped into Malaya by submarine and built a network that gathered information. Captured in 1944, he died in prison without giving his comrades away.
+sgp_benteng_canning = Fort Canning
+    .about = Landmark. Makes Singapore’s main strength 25% greater and extends your territory.
+    .native = Fort Canning
+    .meaning = the fort on Forbidden Hill in central Singapore
+    .say = fort KAN-ing
+    .story = Malays called this Forbidden Hill, as it was believed to hold the graves of the kings of old Singapore. In 1861 a fort stood on top of it, named after the governor-general of India. What remains today includes its gate and a hidden sally port.
+sgp_tongkang_sungai_singapura = Singapore River Lighters
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = 舯舡
+    .meaning = cargo boats of the Singapore River
+    .say = TONG-kahng
+    .story = Tongkangs and twakows carried cargo from big ships to the warehouses along the Singapore River. Their almost flat bottoms let them take heavy loads through shallow water, and eyes were painted on their bows. In 1983 the boats were moved off the river.

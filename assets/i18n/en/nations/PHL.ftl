@@ -1,0 +1,24 @@
+# Contents of nation PHL: unique items. .about shows during a match, .story in the Library.
+phl_karakoa = Karakoa
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = karakoa
+    .meaning = large outrigger warship
+    .say = kah-rah-KOH-ah
+    .story = The karakoa was an outrigger warship from the Philippines, built without nails. Paddlers sat on the outrigger poles on both sides, while warriors stood on a platform in the middle of the ship. It could reach almost three times the speed of a Spanish galleon.
+phl_lapulapu = Lapulapu
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Cilapulapu
+    .say = lah-poo-LAH-poo
+    .story = Lapulapu was a datu of Mactan Island who refused to obey the king of Spain. On 27 April 1521 his people defeated Ferdinand Magellan’s force in the shallows, and Magellan was killed there. He is not mentioned again after that, so the year of his death is unknown.
+phl_terasering_ifugao = Ifugao Rice Terraces
+    .about = Landmark. Makes Philippines’ main strength 25% greater and extends your territory.
+    .native = Payo
+    .meaning = terraced rice fields of the Ifugao
+    .say = ee-foo-GOW rice terraces
+    .story = The Ifugao shaped the slopes of the Cordillera mountains into stepped rice fields, watered from the forest above. They were long thought to be 2,000 years old. Recent archaeology suggests about 400 years, around the time the Spanish arrived.
+phl_jeepney = Jeepney
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = dyipni
+    .meaning = public transport born from wartime jeeps
+    .say = JEEP-nee
+    .story = After the Second World War, Filipinos turned leftover American military jeeps into public transport. The bodies were stretched and then decorated with colours, lights and lettering. No two jeepneys look the same, and they became a symbol of the country.

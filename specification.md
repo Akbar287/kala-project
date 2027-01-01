@@ -1089,9 +1089,9 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | IDN | Indonesia | Kapal dagang +35% kekayaan; tiap pulau berkota +2% batas niaga (maks 12%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
 | MYS | Malaysia | Kapal dagang asing yang melintasi wilayah lautmu membayar tol 10% | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
 | SGP | Singapura | Maksimal 2 kota; semua pendapatan +30%, komputasi +20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
-| BRN | Brunei Darussalam | Rumah bisa dibangun di perairan dangkal; sumur energi +10% | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur barus Borneo (E) |
+| BRN | Brunei Darussalam | Rumah bisa dibangun di perairan dangkal; sumur energi +10% | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur Barus Borneo (E) |
 | PHL | Filipina | Kapal perang −15% biaya; unit di hutan tidak terlihat sampai menyerang | Karakoa (NAV 4–5) | Lapulapu (K5) | Terasering Ifugao (5) | Jeepney (B8) |
-| TLS | Timor-Leste | Bangunan di pegunungan +20% HP; harga jual kayu +25% | Asuwain (INF 5–6) | Dom Boaventura (K7) | Rumah Adat Lospalos (5) | Cendana Timor (E) |
+| TLS | Timor-Leste | Bangunan di pegunungan +20% HP; harga jual kayu +25% | Asuwain (INF 5–6) | Dom Boaventura (K7) | Benteng Batu Macapainara (5) | Cendana Timor (E) |
 
 ### B.2 Asia Tenggara Daratan (`mekong`)
 

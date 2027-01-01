@@ -1,0 +1,25 @@
+# Contents of nation BRN: unique items. .about shows during a match, .story in the Library.
+brn_perahu_lela = Lela War Boat
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = perahu lela
+    .meaning = war boat armed with lela guns
+    .say = puh-RAH-hoo LEH-lah
+    .story = A lela is a light brass swivel gun, usually one to two metres long. On Malay war boats, lela were mounted on a plank shield at the bow called an apilan. Brunei was among the well-known places in the region for casting cannon.
+brn_nakhoda_ragam = Nakhoda Ragam
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = ناخودا راڬم
+    .meaning = the Singing Captain
+    .say = nah-KOH-dah RAH-gahm
+    .story = Nakhoda Ragam, "the Singing Captain", was a name for Sultan Bolkiah, who ruled Brunei from 1485 to 1524. He often sailed out to see his lands and is said to have loved playing the lute and drums. In his time Brunei’s influence reached the southern Philippines.
+brn_kampong_ayer = Kampong Ayer
+    .about = Landmark. Makes Brunei Darussalam’s main strength 25% greater and extends your territory.
+    .native = Kampong Ayer
+    .meaning = water village
+    .say = kahm-pong AH-yer
+    .story = Kampong Ayer stands on stilts in the Brunei River and was once the capital of the sultanate. In 1521 Antonio Pigafetta, who kept the record of Magellan’s voyage, estimated 25,000 households there. At high tide, women sold goods from boats.
+brn_kapur_barus_borneo = Borneo Camphor
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = kapur barus
+    .meaning = fragrant crystals from the kapur tree
+    .say = KAH-poor BAH-rooss
+    .story = These fragrant white crystals are found in hollows inside kapur trees in the forests of Borneo. From the 10th century they appear among Brunei’s gifts to China, and their quality was thought the best in the South Seas. In India they were valued like gold.

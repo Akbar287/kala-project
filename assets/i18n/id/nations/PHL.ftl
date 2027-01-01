@@ -1,0 +1,24 @@
+# Isi bangsa PHL: item khas. .about tampil di laga, .story di Pustaka.
+phl_karakoa = Karakoa
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = karakoa
+    .meaning = kapal perang besar bercadik
+    .say = ka-ra-ko-wa
+    .story = Karakoa adalah kapal perang bercadik dari Filipina, dibuat tanpa paku. Pendayung duduk di galah cadik di kedua sisi, sedangkan para pejuang berdiri di panggung di tengah kapal. Kecepatannya bisa mencapai hampir tiga kali kecepatan galiung Spanyol.
+phl_lapulapu = Lapulapu
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Cilapulapu
+    .say = la-pu-la-pu
+    .story = Lapulapu adalah datu di Pulau Mactan yang menolak tunduk kepada raja Spanyol. Pada 27 April 1521 orang-orangnya mengalahkan pasukan Ferdinand Magellan di perairan dangkal, dan Magellan gugur di sana. Setelah itu namanya tidak disebut lagi, jadi tahun wafatnya tidak diketahui.
+phl_terasering_ifugao = Terasering Ifugao
+    .about = Landmark. Memperbesar kekuatan utama Filipina 25% dan memperluas wilayahmu.
+    .native = Payo
+    .meaning = sawah bertingkat orang Ifugao
+    .say = te-ra-se-ring i-fu-ga-o
+    .story = Orang Ifugao membentuk lereng Pegunungan Cordillera menjadi sawah bertingkat yang diairi dari hutan di atasnya. Dulu umurnya dikira 2.000 tahun. Penggalian arkeologi terbaru menaksir sekitar 400 tahun, yaitu masa kedatangan Spanyol.
+phl_jeepney = Jeepney
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = dyipni
+    .meaning = angkutan umum dari jip bekas perang
+    .say = jip-ni
+    .story = Setelah Perang Dunia II, warga Filipina mengubah jip militer Amerika yang ditinggalkan menjadi angkutan umum. Badannya dipanjangkan, lalu dihias dengan warna, lampu, dan tulisan. Setiap jeepney tampak berbeda, dan jip ini menjadi lambang negerinya.

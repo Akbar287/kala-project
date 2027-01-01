@@ -1,0 +1,49 @@
+// Filipina (Lampiran B.1). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "PHL",
+    kit: "nusantara",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Nav])), percent: -15)),
+        (effect: Stealth(tiles: 1), when: Terrain([Forest])),
+    ],
+    units: [
+        (
+            id: "phl_karakoa", class: Nav, ages: (4, 5),
+            rig: "ship", parts: ["hull-phl-karakoa", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Karakoa",
+                "http://www.gmanetwork.com/news/scitech/content/222283/the-world-of-amaya-unleashing-the-karakoa/story/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1521; tahun wafatnya tidak diketahui.
+            id: "phl_lapulapu", role: Commander, age: 5, died: None,
+            rig: "human", parts: ["legs-phl-lapulapu", "body-phl-lapulapu", "head-phl-lapulapu", "right-phl-lapulapu", "left-phl-lapulapu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lapulapu",
+                "https://www.gutenberg.org/cache/epub/42884/pg42884.txt",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "phl_terasering_ifugao", age: 5, recipe: "phl_terasering_ifugao",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Rice_Terraces_of_the_Philippine_Cordilleras",
+                "https://whc.unesco.org/en/news/891",
+            ],
+    ),
+    goods: [
+        (
+            id: "phl_jeepney", category: Culture, age: 8, recipe: "phl_jeepney",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jeepney",
+                "https://www.bbc.co.uk/programmes/b00z08wd",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)
