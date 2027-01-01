@@ -38,6 +38,10 @@
     (kind: Trench, age: 8, menu: Military, cost: (mineral: 30), size: 1, hp: 300, armor: 4, build_seconds: 6, sight: 2, open: true, line: true, cover: Some((classes: [Inf, Acv, Rng], percent: 30))),
     (kind: Bunker, age: 8, menu: Military, cost: (mineral: 200), size: 2, hp: 1100, armor: 5, build_seconds: 30, sight: 9, attack: Some((attack: 14, cooldown: 8, range: 7000)), hold: Some((capacity: 10, classes: [Inf, Acv, Rng]))),
     (kind: Bridge, age: 3, menu: Industry, cost: (mineral: 20), size: 1, hp: 500, armor: 3, build_seconds: 5, sight: 2, open: true, line: true, on: [Shallow, Deep], bridge: true),
+    // Polder dan TradePost (§7.7). Harga per petak polder dari spesifikasi, sisanya [awal].
+    (kind: Polder, age: 3, cost: (mineral: 30), size: 1, hp: 200, build_seconds: 6, sight: 2, open: true, line: true, most: 60, on: [Shallow], rule: Some(Polder), becomes: Some(Grass)),
+    (kind: TradePost, age: 2, cost: (wood: 80), size: 2, hp: 400, build_seconds: 20, sight: 6, most: 5, outside: true, unclaimed: true, rule: Some(TradePost)),
+    (kind: Canal, age: 3, menu: Industry, cost: (mineral: 40), size: 1, hp: 400, build_seconds: 8, sight: 2, open: true, line: true, most: 20, rule: Some(Canal)),
     (kind: OffshorePlatform, age: 8, menu: Industry, cost: (mineral: 500), size: 3, hp: 900, armor: 2, build_seconds: 45, sight: 8, workers: 5, source: Indoor(Energy), output: 160, on: [Deep], wired: true),
     // Udara. Pasukan payung TMP-10: laju terbangnya [awal]. Satelit §4.5 lewat berkala, angkanya [awal].
     (kind: AirBase, age: 8, menu: Military, cost: (mineral: 400, wealth: 200), size: 4, hp: 1400, armor: 3, build_seconds: 45, sight: 9, trains: [Air], hold: Some((capacity: 10, classes: [Inf])), airdrop: Some((classes: [Inf], cost_percent: 150, radius: 40, speed: 8, board_seconds: 2)), heal: Some((hp_per_second: 4, radius: 6, machines: true, planes: true)), wired: true),

@@ -315,6 +315,15 @@ impl Bot {
         if let Some(kind) = view.native_boosters().find(|kind| allowed(*kind) && !rising(*kind) && helps(*kind)) {
             return Some((kind, None));
         }
+        // Tanah baru dari air, hanya kalau rumah atau ladang tidak muat lagi (`Polder`).
+        let full = |kind: BuildingKind| self.no_room[kind as usize] > view.tick();
+        let more = |kind: BuildingKind| allowed(kind) && view.has_room_for(kind);
+        if (full(BuildingKind::House) || full(BuildingKind::Farm)) && more(BuildingKind::Polder) {
+            return Some((BuildingKind::Polder, None));
+        }
+        if workers >= 15 && self.threat.is_none() && more(BuildingKind::TradePost) {
+            return Some((BuildingKind::TradePost, None));
+        }
         // Kota baru membuka lahan dan deposit baru (`EKO-16`).
         if view.has_room_for_city()
             && age >= 3
@@ -398,6 +407,9 @@ impl Bot {
         if let Some(site) = view.undecided_city() {
             let choice = (turn % view.data().rules.special.local.choices.len()) as u8;
             return Some(Command::Choose { site, choice });
+        }
+        if let Some(site) = view.undecided_loan() {
+            return Some(Command::Choose { site, choice: 0 });
         }
         if let Some((city, chosen)) = view.unfocused_city() {
             let wanted = &self.level.focus;

@@ -74,7 +74,7 @@ impl World {
     #[must_use]
     pub fn trainable(&self, player: u8, building: BuildingKind) -> Vec<u8> {
         let state = &self.players[usize::from(player)];
-        self.trainable_by(player, self.tables.native(state.nation, building, state.age))
+        self.trainable_by(player, self.tables.native(self.craft_of(player, building), building, state.age))
     }
 
     fn trainable_by(&self, player: u8, def: &BuildingDef) -> Vec<u8> {
@@ -364,7 +364,10 @@ impl World {
         self.buildings.hp[row] = (self.buildings.hp[row] + grown(self.buildings.work[row]) - grown(before)).min(full);
         if self.buildings.work[row] == needed {
             self.finish_building(row);
-            self.release_builders(row);
+            // Polder yang selesai tidak lagi berupa bangunan.
+            if self.buildings.alive[row] {
+                self.release_builders(row);
+            }
         }
     }
 

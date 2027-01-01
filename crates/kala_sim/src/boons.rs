@@ -695,7 +695,7 @@ impl World {
     // Bangunan.
 
     /// Satu syarat, dilihat dari satu tapak. `row` bangunan yang sudah berdiri di sana.
-    fn site_meets(&self, owner: u8, corner: (i32, i32), size: u8, row: Option<usize>, part: &When) -> bool {
+    pub(crate) fn site_meets(&self, owner: u8, corner: (i32, i32), size: u8, row: Option<usize>, part: &When) -> bool {
         let half = i32::from(size) * TILE / 2;
         let center = (corner.0 * TILE + half, corner.1 * TILE + half);
         match part {

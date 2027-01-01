@@ -9,8 +9,8 @@ use crate::tables::times;
 use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingDef, BuildingKind, Cost, Deposit, Effect, EntityId, Focus, SiteRefusal, Source, Stat, TILE, Travel,
-    UnitClass,
+    BuildingDef, BuildingKind, Cost, Deposit, Effect, EntityId, Focus, SiteRefusal, Source, Stat, TILE, Terrain,
+    Travel, UnitClass,
 };
 use serde::{Deserialize, Serialize};
 
@@ -243,10 +243,11 @@ impl World {
         self.tables.data.building_key(nation, kind, state.age)
     }
 
-    /// Bentuk khas yang hanya untuk yang pertama sudah terpakai.
+    /// Bentuk khasnya tidak tersedia: hanya untuk yang pertama dan sudah terpakai, atau tidak dipinjam.
     fn is_taken(&self, player: u8, kind: BuildingKind) -> bool {
         let state = &self.players[usize::from(player)];
         state.built & 1 << kind as u32 != 0 && self.tables.data.is_single(state.nation, kind, state.age)
+            || state.nation.is_some() && self.craft_of(player, kind).is_none()
     }
 
     /// Bangunan jenis ini sudah sebanyak yang dibolehkan (`ZAI-1`, `ZAI-6`). Kota punya batasnya sendiri.
@@ -266,7 +267,7 @@ impl World {
         // Yang sedang diangkut gerobak tetap dihitung (`MovableCity`).
         let carts = self.units.rows().filter(|row| self.units.owner[*row] == owner);
         let moving = carts.filter(|row| self.freight_of(*row) == Some(kind));
-        (own.count() + moving.count()) as i32 >= limit
+        (own.count() + moving.count() + self.drained(owner, kind)) as i32 >= limit
     }
 
     /// Kota milik pemain ini yang sudah berdiri.
@@ -342,6 +343,15 @@ impl World {
             def.on.is_empty() || !self.shore_spots((x, y), def.size).is_empty()
         };
         self.obstacle(owner, kind, (x, y)).or_else(|| self.border_refusal(owner, kind, (x, y), moved)).or_else(|| {
+            if let Some(refusal) = self.wade_refusal(owner, kind, (x, y), def.size) {
+                return Some(refusal);
+            }
+            if def.becomes.is_some() && !self.is_attached((x, y), kind) {
+                return Some(SiteRefusal::Detached);
+            }
+            if def.rule.is_some_and(|rule| !self.suits_rule(owner, rule, (x, y), def.size)) {
+                return Some(SiteRefusal::Shore);
+            }
             if matches!(def.source, Source::Deposits(_)) && self.deposit_for(kind, (x, y)).is_none() {
                 Some(SiteRefusal::Deposit)
             } else if !self.is_beside(kind, (x, y)) {
@@ -375,6 +385,9 @@ impl World {
         }
         if town && moved.is_none() && self.city_count(owner) >= self.city_limit(owner) {
             return Some(SiteRefusal::CityLimit);
+        }
+        if def.unclaimed && self.cities_under(corner, def.size).next().is_some() {
+            return Some(SiteRefusal::Claimed);
         }
         if !self.is_unclaimed(owner, corner, def.size) {
             return Some(SiteRefusal::Foreign);
@@ -415,9 +428,9 @@ impl World {
             let Some(cell) = self.map.cell(x, y) else { return Some(SiteRefusal::Ground) };
             let taken = self.map.building_at(cell).is_some() || !def.bridge && self.map.deposit_at(cell).is_some();
             let terrain = self.tables.data.terrain(self.map.terrain_at(cell));
-            let lake = self.is_lake(owner, kind, cell);
-            let lane = if lake { self.map.lane(Travel::Boat) } else { lane };
-            let suits = lake
+            let afloat = self.is_lake(owner, kind, cell) || self.may_wade(owner, kind, cell);
+            let lane = if afloat { self.map.lane(Travel::Boat) } else { lane };
+            let suits = afloat
                 || terrain.is_some_and(|terrain| match def.source {
                     Source::Land(_, land) => {
                         crate::economy::land_yield(terrain, land) > 0 || self.is_terrace(owner, land, terrain.kind)
@@ -484,22 +497,45 @@ impl World {
         let shape = self.buildings.shape_of(building);
         for row in 0..self.units.len() {
             let here = (self.units.x[row], self.units.y[row]);
-            if !self.units.is_out(row) || shape.nearest_point(here) != here {
-                continue;
+            if self.units.is_out(row) && shape.nearest_point(here) == here {
+                self.step_aside(row);
             }
-            let travel = self.travel_of(row);
-            let stands = self.map.lane(travel).is_free_at(here.0, here.1);
-            let cell = self.map.cell_at(here.0, here.1).filter(|_| !stands);
-            let cell = cell.and_then(|cell| self.open_cell_near(travel, self.region_of(row), cell, here));
-            if let Some(cell) = cell {
-                (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
+        }
+    }
+
+    /// Unit yang tidak bisa berada di petaknya sendiri pindah ke petak terbuka terdekat.
+    fn step_aside(&mut self, row: usize) {
+        let here = (self.units.x[row], self.units.y[row]);
+        let travel = self.travel_of(row);
+        let stands = self.map.lane(travel).is_free_at(here.0, here.1);
+        let cell = self.map.cell_at(here.0, here.1).filter(|_| !stands);
+        let cell = cell.and_then(|cell| self.open_cell_near(travel, self.region_of(row), cell, here));
+        if let Some(cell) = cell {
+            (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
+        }
+    }
+
+    /// Mengubah medan di tengah laga, misalnya air yang ditimbun. Kapal di atasnya menyingkir.
+    pub(crate) fn reshape(&mut self, cells: &[u32], terrain: Terrain) {
+        for cell in cells {
+            self.map.set_terrain(*cell, terrain);
+            self.events.push(Event::Ground { cell: *cell });
+        }
+        for row in 0..self.units.len() {
+            let cell = self.map.cell_at(self.units.x[row], self.units.y[row]);
+            if self.units.is_out(row) && cell.is_some_and(|cell| cells.contains(&cell)) {
+                self.step_aside(row);
             }
         }
     }
 
     /// Bangunan selesai. Kelas unit yang baru pertama kali bisa dilatih langsung memakai lini zaman ini.
     pub(crate) fn finish_building(&mut self, row: usize) {
+        if let Some(land) = self.def_of(row).becomes {
+            return self.drain(row, land);
+        }
         self.buildings.done[row] = true;
+        self.raise_atoll(row);
         // Kota yang dipasang lagi tetap kota yang lama.
         let moved = std::mem::take(&mut self.buildings.shift[row]) > 0;
         if !moved {

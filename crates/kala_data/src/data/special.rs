@@ -24,6 +24,10 @@ pub struct SpecialRules {
     pub lease: Hold,
     pub tunnels: TunnelRules,
     pub wagons: WagonRules,
+    pub stilts: StiltRules,
+    pub atolls: AtollRules,
+    pub posts: PostRules,
+    pub loans: LoanRules,
 }
 
 /// Ladang di lereng (`TerraceFarm`).
@@ -170,6 +174,42 @@ pub struct WagonRules {
     pub shelters: Vec<UnitClass>,
 }
 
+/// Bangunan bertiang di air dangkal (`BuildOnWater`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StiltRules {
+    pub kinds: Vec<BuildingKind>,
+    pub terrain: Vec<Terrain>,
+    /// Paling jauh dari daratan, petak.
+    pub tiles: i32,
+}
+
+/// Kota yang menimbun pulaunya sendiri di atas karang (`AtollCity`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AtollRules {
+    pub terrain: Vec<Terrain>,
+    /// Lebar tanah di sekeliling Balai Kota, petak, dan medannya.
+    pub rim: u8,
+    pub land: Terrain,
+}
+
+/// Pos Dagang di tanah tak bertuan (`TradePost`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostRules {
+    /// Kekayaan tiap pos per menit.
+    pub wealth: i32,
+}
+
+/// Bangunan khas yang dipinjam dari budaya lain (`BorrowedBuilding`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoanRules {
+    /// Zaman saat pilihannya terbuka.
+    pub age: u8,
+}
+
 impl SpecialRules {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let item = "rules.ron special";
@@ -204,6 +244,10 @@ impl SpecialRules {
         in_range(item, "wagons.count", self.wagons.count, 3, 50)?;
         in_range(item, "wagons.tiles", self.wagons.tiles, 2, 20)?;
         in_range(item, "wagons.percent", self.wagons.percent, -90, -1)?;
+        in_range(item, "stilts.tiles", self.stilts.tiles, 1, 10)?;
+        in_range(item, "atolls.rim", self.atolls.rim.into(), 1, 6)?;
+        in_range(item, "posts.wealth", self.posts.wealth, 1, 200)?;
+        in_range(item, "loans.age", self.loans.age.into(), 1, 10)?;
         self.lease.validate("rules.ron special.lease")?;
         self.tunnels.hold.validate("rules.ron special.tunnels")
     }

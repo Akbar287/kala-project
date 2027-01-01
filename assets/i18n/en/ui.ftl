@@ -375,6 +375,9 @@ site-beside = It must be beside the terrain named in its description.
 site-shore = It must be on the shore of a sea or a wide lake.
 site-unanchored = A bridge must connect to land or to another bridge.
 site-adrift = A lake farm must connect to land or to another lake farm.
+site-detached = It must touch land, or another square that is being drained.
+site-remote = Too far from land.
+site-claimed = Only on land that nobody has claimed.
 
 # News
 alert-researched = Research complete: { $item }

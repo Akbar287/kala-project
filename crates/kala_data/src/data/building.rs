@@ -1,5 +1,5 @@
 use super::unit::yes;
-use super::{Boon, Cost, DataError, Deposit, Heal, Hold, Resource, Terrain, UnitClass, in_range, invalid};
+use super::{Boon, Cost, DataError, Deposit, Heal, Hold, Resource, RuleId, Terrain, UnitClass, in_range, invalid};
 use serde::{Deserialize, Serialize};
 
 /// Menulis enum beserta daftar dan kunci teksnya dari satu tabel, supaya tidak ada yang tertinggal.
@@ -73,6 +73,9 @@ building_kinds! {
     CyberCenter => "cyber-center",
     RobotFactory => "robot-factory",
     SafetyInstitute => "safety-institute",
+    Polder => "polder",
+    TradePost => "trade-post",
+    Canal => "canal",
 }
 
 impl BuildingKind {
@@ -296,6 +299,15 @@ pub struct BuildingDef {
     /// Boleh di luar wilayah sendiri, asal bukan wilayah orang lain (`EKO-16`).
     #[serde(default)]
     pub outside: bool,
+    /// Hanya di tanah yang bukan wilayah siapa pun.
+    #[serde(default)]
+    pub unclaimed: bool,
+    /// Hanya ditawarkan kepada bangsa yang memakai aturan khusus ini (§7.7).
+    #[serde(default)]
+    pub rule: Option<RuleId>,
+    /// Setelah selesai, tapaknya menjadi medan ini dan bangunannya hilang.
+    #[serde(default)]
+    pub becomes: Option<Terrain>,
     /// Dilewati unit darat di atas air, dan harus menyentuh daratan atau jembatan lain.
     #[serde(default)]
     pub bridge: bool,
@@ -439,6 +451,12 @@ impl BuildingDef {
         if let Some(satellite) = self.satellite {
             in_range(name, "seconds", satellite.seconds, 1, satellite.every_seconds)?;
             in_range(name, "every_seconds", satellite.every_seconds, 1, 3_600)?;
+        }
+        if self.unclaimed && !self.outside {
+            return invalid(name, "hanya di tanah tak bertuan berarti juga boleh di luar wilayah sendiri");
+        }
+        if self.becomes.is_some() && (self.on.is_empty() || self.workers > 0) {
+            return invalid(name, "yang menjadi medan harus menyebut medan asalnya dan tidak punya pekerja");
         }
         if (self.workers > 0) != (self.source != Source::None) {
             return invalid(name, "pekerja dan asal hasil harus diisi berpasangan");

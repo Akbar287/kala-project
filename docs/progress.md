@@ -18,7 +18,7 @@ Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` diga
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Alat: 185 draf data, `balance` dengan lawan acak, alur ukur di GitHub, gambar yang hanya dibuat ulang kalau berubah, pemeriksa tautan sumber | Sedang dikerjakan |
-| 2 | 27 aturan khusus (§7.7) | 19 dari 27 selesai |
+| 2 | 27 aturan khusus (§7.7) | 24 dari 27 selesai |
 | 3 | Penyetelan angka (`BGS-20`) | |
 | 4 | Percontohan: lima bangsa Nusantara | |
 | 5 | Enam gelombang: 180 bangsa dan 15 kit | |
@@ -51,6 +51,10 @@ Bunyi akhirnya sudah ditulis di tabel §7.7. Yang dicatat di sini pilihan yang t
 | `WarNotice` (Swiss) | Di laga tim pun mulai damai dengan tim lawan. Setelah perang diumumkan, tidak bisa damai lagi |
 | `WagonFort` (Ceko) | Alat kepung ikut dihitung, karena kendaraan baru ada di zaman 7 |
 | `BaseLease` (Djibouti) | Bot tidak memakainya. Bagi bot, yang terasa hanya tambahan Kekayaannya |
+| `Polder` (Belanda) | Satu petak satu bangunan, dan bisa ditarik berderet. Batas 60 petak menghitung yang sudah jadi |
+| `TradePost` (Portugal, Kanada) | Pos yang kemudian masuk wilayah sendiri tetap membayar |
+| `AtollCity` (Maladewa) | Tempat ikan di sekitar pulau baru dibiarkan, dan kapal di sana menyingkir |
+| `BorrowedBuilding` (Suriname) | Tiga pilihannya masih sementara: Sawah Nickerie, Warung, dan Kampung Maroon. Diteliti ulang saat Suriname dibuat |
 
 ## M6 Multiplayer
 

@@ -149,6 +149,11 @@ impl Game {
         self.world.panel(player, &[id]).selection.unwrap()
     }
 
+    /// Bangunan ini sudah selesai.
+    pub fn built(&self, id: EntityId) -> bool {
+        self.world.panel(0, &[id]).selection.is_some_and(|shown| shown.built >= 100)
+    }
+
     pub fn hp(&self, id: EntityId) -> i32 {
         self.world.hit_points(id).unwrap_or(0)
     }

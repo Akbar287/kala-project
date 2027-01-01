@@ -136,6 +136,8 @@ pub struct Frame {
     /// Bar HP, digambar paling akhir.
     pub bars: Vec<f32>,
     pub fog_changed: bool,
+    /// Medannya berubah di tengah laga.
+    pub land_changed: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -520,7 +522,12 @@ impl Scene {
                     self.waves.push(Wave { at, radius: *c as f32, colour: SPARK, age: 0.0 });
                 }
                 event::BLAST => explosions.push(([position(*a), position(*b)], *c as f32)),
-                event::GROUND => ground.exhaust(*a),
+                event::GROUND => {
+                    ground.exhaust(*a);
+                    if let Some(terrain) = b.checked_sub(1) {
+                        ground.reshape(*a, terrain as u8);
+                    }
+                }
                 _ => {}
             }
         }
@@ -592,6 +599,7 @@ impl Scene {
         frame.bars.clear();
         frame.statics = ground.arrange(&visible, &mut frame.models);
         frame.fog_changed = ground.clear_fog(&self.snapshot.fog, elapsed);
+        frame.land_changed = ground.take_reshaped();
 
         self.build_borders(&visible, ground, frame);
         self.build_buildings(now, &visible, frame);

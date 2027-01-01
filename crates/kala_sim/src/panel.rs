@@ -455,6 +455,8 @@ impl World {
         let kind = self.buildings.kind[row];
         let key = if kind == BuildingKind::RareGood {
             format!("good-{}", self.tables.data.goods[usize::from(self.buildings.content[row])].id)
+        } else if self.is_pond(row) {
+            "building-pond".into()
         } else {
             self.tables.data.building_key(self.origin_of(row), kind, age)
         };
@@ -477,11 +479,14 @@ impl World {
                 .map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),
-            output: resource.filter(|_| staffed).map(|resource| Amount {
-                id: resource.id(),
-                value: self.output_of(row),
-                short: false,
-            }),
+            output: resource
+                .filter(|_| staffed)
+                .map(|resource| (resource, self.output_of(row)))
+                .or_else(|| {
+                    let paid = self.post_income(row).filter(|_| own && self.buildings.done[row]);
+                    paid.map(|wealth| (Resource::Wealth, wealth))
+                })
+                .map(|(resource, value)| Amount { id: resource.id(), value, short: false }),
             influence: neutral_town.then(|| {
                 let (points, rate) = self.influence(id, player);
                 [points, rate, needed_influence]
@@ -1144,6 +1149,13 @@ impl Buttons<'_> {
             let site = world.buildings.id(row);
             for (choice, (key, _)) in (0..).zip(&world.tables.data.rules.special.local.choices) {
                 self.push(0, key.clone(), "action-choose").command = Some(Command::Choose { site, choice }.to_hex());
+            }
+        }
+        if world.capital(self.player) == Some(row) {
+            let site = world.buildings.id(row);
+            for (choice, loan) in (0..).zip(world.loans(self.player)) {
+                let command = Command::Choose { site, choice };
+                self.push(0, loan.id.clone(), "action-choose").command = Some(command.to_hex());
             }
         }
     }

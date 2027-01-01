@@ -30,7 +30,7 @@ Repo bisa saja masih kosong. Kalau folder `crates/` belum ada, tugas pertama ada
 | `cargo xtask ladder` | Tiap tingkat bot lawan tingkat di bawahnya di tiga jenis peta, minimal 70% (§16). Opsi: `--maps N`, `--seed`, `--pair hard,normal` |
 | `cargo xtask tempo` | Menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (`UJI-4`) |
 | `cargo xtask net` | Laga delapan orang lewat jaringan yang sengaja buruk, tanpa beda hash (`UJI-9`). Opsi: `--minutes`, `--speed`, `--seed`, `--native`, `--wasm`. Laporannya di `target/net/` |
-| `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep. Gambar pratinjaunya di `target/art/`. `cargo xtask art IDN` atau `cargo xtask art nusantara` untuk satu bangsa atau kit saja |
+| `cargo xtask art` | Membuat ulang model, tekstur, dan ikon dari resep. Gambar pratinjaunya di `target/art/`. `cargo xtask art IDN` atau `cargo xtask art nusantara` untuk satu bangsa atau kit saja, `cargo xtask art umum` untuk ikon, unit, dan bangunan yang dipakai semua bangsa |
 | `cargo xtask types` | Menulis ulang tipe pesan, data, dan paket seni untuk `web/` |
 | `cargo xtask build` | Build rilis ke `dist/`. `cargo xtask build --server` membuat server Linux untuk image, ke `target/image/` |
 

@@ -174,10 +174,10 @@ impl Client {
         Ok(self.scene.receive(snapshot, now, &mut self.ground)?)
     }
 
-    /// Ada tick yang tidak digambar, jadi sumber daya di peta disamakan. `jumped` kalau gambar berikutnya dari
-    /// tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
-    pub fn restore(&mut self, deposits: &[u8], jumped: bool) {
-        self.ground.restore(deposits);
+    /// Ada tick yang tidak digambar, jadi medan dan sumber daya di peta disamakan. `jumped` kalau gambar
+    /// berikutnya dari tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
+    pub fn restore(&mut self, terrain: &[u8], deposits: &[u8], jumped: bool) {
+        self.ground.restore(terrain, deposits);
         if jumped {
             self.scene.forget(&mut self.ground);
         }

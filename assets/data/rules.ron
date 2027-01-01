@@ -156,5 +156,9 @@
         tunnels: (joins: [Barracks, Fortress, Bunker], hold: (capacity: 10, classes: [Inf, Acv, Rng]), tiles: 40, batch: 5, seconds: 10),
         // WagonFort
         wagons: (walls: (classes: [Sge], kin: [Vehicle]), count: 6, tiles: 8, percent: -30, shelters: [Inf, Acv, Rng]),
+        stilts: (kinds: [House, Dock], terrain: [Shallow], tiles: 4), // BuildOnWater
+        atolls: (terrain: [Shallow], rim: 2, land: Grass), // AtollCity, lebar pulaunya [awal]
+        posts: (wealth: 15), // TradePost
+        loans: (age: 4), // BorrowedBuilding
     ),
 )

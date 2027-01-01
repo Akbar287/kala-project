@@ -474,9 +474,9 @@ export type FromWorker = { "type": "map", size: number, terrain: Buffer, deposit
  */
 nations: Array<string>, } | { "type": "snapshot", buffer: Buffer, tick_ms: number, 
 /**
- * Sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
+ * Medan dan sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
  */
-deposits: Buffer | null, 
+land: [Buffer, Buffer] | null, 
 /**
  * Dari tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
  */

@@ -215,7 +215,7 @@ impl World {
                 [event::WAVE.into(), word(at.0), word(at.1), word(tiles), 0]
             }
             Event::Blast { at, tiles } if visible(at) => [event::BLAST.into(), word(at.0), word(at.1), word(tiles), 0],
-            Event::Ground { cell } => [event::GROUND.into(), cell, 0, 0, 0],
+            Event::Ground { cell } => [event::GROUND.into(), cell, self.map.terrain_at(cell) as u32 + 1, 0, 0],
             Event::Advanced { player, age } => [event::ADVANCED.into(), two(player, age), 0, 0, 0],
             Event::Captured { by, from } => [event::CAPTURED.into(), two(by, self.shown(from)), 0, 0, 0],
             Event::Defeated { player } => [event::DEFEATED.into(), player.into(), 0, 0, 0],

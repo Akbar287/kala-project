@@ -244,7 +244,7 @@ fn tek_18_a_jump_forgets_what_the_old_view_knew() {
     stage.draw(0.0, 0.016);
     let mut deposits = vec![0; cells];
     deposits[20 * 128 + 20] = 2;
-    stage.ground.restore(&deposits);
+    stage.ground.restore(&[0; 128 * 128], &deposits);
     stage.scene.forget(&mut stage.ground);
     // Dilihat dari kursi lain: unitnya jauh dari tempat lamanya, dan sebagian besar peta belum dikenal.
     let mut fog = vec![0; cells];
@@ -431,6 +431,37 @@ fn peta_2_trees_follow_the_climate() {
         assert_eq!(stage.frame.models[tree].len(), INSTANCE_FLOATS, "{terrain:?}");
         assert!(props.trees.iter().all(|model| stage.frame.models[*model].is_empty()));
     }
+}
+
+/// Air yang dikeringkan langsung tampak sebagai daratan, juga setelah ada tick yang dilompati (`Polder`).
+#[test]
+fn bgs_19_land_won_from_the_sea_is_drawn_at_once() {
+    let mut stage = Stage::new();
+    let (sea, grass) = (Terrain::Shallow as u8, Terrain::Grass as u8);
+    stage.ground = Ground::new(&stage.scene.looks, 128, &[sea; 128 * 128], &[0; 128 * 128]);
+    let water = |stage: &Stage| stage.ground.texture().chunks(4).filter(|pixel| pixel[3] == 255).count();
+    stage.send(0.0, &[], &[], &[]);
+    stage.draw(0.0, 0.016);
+    assert!(!stage.frame.land_changed);
+    stage.send(100.0, &[], &[], &[[event::GROUND.into(), 5, u32::from(grass) + 1, 0, 0]]);
+    stage.draw(100.0, 0.016);
+    assert!(stage.frame.land_changed, "medannya dikirim lagi ke GPU");
+    assert_eq!(water(&stage), 128 * 128 - 1);
+    stage.draw(116.0, 0.016);
+    assert!(!stage.frame.land_changed, "hanya sekali");
+
+    let mut land = vec![sea; 128 * 128];
+    land[..9].fill(grass);
+    stage.ground.restore(&land, &[0; 128 * 128]);
+    stage.draw(132.0, 0.016);
+    assert!(stage.frame.land_changed);
+    assert_eq!(water(&stage), 128 * 128 - 9);
+
+    // Hutan yang habis ditebang menjadi padang rumput di simulasi, tetapi lantainya tidak berganti warna.
+    stage.ground = Ground::new(&stage.scene.looks, 128, &[Terrain::Forest as u8; 128 * 128], &[2; 128 * 128]);
+    let floor = stage.ground.texture();
+    stage.send(200.0, &[], &[], &[[event::GROUND.into(), 5, u32::from(grass) + 1, 0, 0]]);
+    assert_eq!(stage.ground.texture(), floor);
 }
 
 /// Jalan muncul di petaknya, tetap diingat di balik kabut, dan tertutup bangunan di atasnya (`AutoRoads`).

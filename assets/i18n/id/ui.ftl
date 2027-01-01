@@ -372,6 +372,9 @@ site-beside = Harus di samping medan yang disebut di keterangannya.
 site-shore = Harus di tepi laut atau danau yang luas.
 site-unanchored = Jembatan harus bersambung ke daratan atau ke jembatan lain.
 site-adrift = Ladang di danau harus bersambung ke daratan atau ke ladang danau lain.
+site-detached = Harus menempel daratan, atau petak lain yang sedang dikeringkan.
+site-remote = Terlalu jauh dari daratan.
+site-claimed = Hanya di tanah yang belum menjadi wilayah siapa pun.
 
 # Kabar
 alert-researched = Riset selesai: { $item }

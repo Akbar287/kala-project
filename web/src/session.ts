@@ -200,7 +200,10 @@ export class Session {
     if (this.closed) return;
     switch (message.type) {
       case 'snapshot':
-        if (message.deposits) this.client.restore(new Uint8Array(message.deposits), message.jumped);
+        if (message.land) {
+          const [terrain, deposits] = message.land;
+          this.client.restore(new Uint8Array(terrain), new Uint8Array(deposits), message.jumped);
+        }
         this.client.receive(new Uint8Array(message.buffer), performance.now());
         this.send({ type: 'recycle', buffer: message.buffer }, [message.buffer]);
         this.tickMs += (message.tick_ms - this.tickMs) * 0.1;

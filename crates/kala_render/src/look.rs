@@ -132,7 +132,7 @@ impl Culture {
             });
             // Yang tidak ada di kit berarti sama dengan rupa umumnya.
             let common = style.and_then(|style| find(format!("{}/{}", kit.id, building_model(kind, style))));
-            if own.is_some() && data.is_single(Some(nation), kind, age) {
+            if own.is_some() && data.may_be_plain(nation, kind, age) {
                 plain.push(((kind as u8, age), common));
             }
             buildings.extend(own.or(common).map(|dress| ((kind as u8, age), dress)));

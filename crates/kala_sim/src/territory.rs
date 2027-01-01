@@ -143,7 +143,7 @@ impl World {
 
     /// Kota yang menguasai tengah tapak ini. Tapak bersisi genap berpusat di antara empat petak, dan
     /// semuanya diperiksa supaya wilayah sama lebar ke segala arah.
-    fn cities_under(&self, (x, y): (i32, i32), size: u8) -> impl Iterator<Item = usize> + '_ {
+    pub(crate) fn cities_under(&self, (x, y): (i32, i32), size: u8) -> impl Iterator<Item = usize> + '_ {
         let (first, last) = ((i32::from(size) - 1) / 2, i32::from(size) / 2);
         let cells = (first..=last).flat_map(move |dy| (first..=last).map(move |dx| (x + dx, y + dy)));
         cells.filter_map(|(x, y)| self.city_at((x * TILE + TILE / 2, y * TILE + TILE / 2)))

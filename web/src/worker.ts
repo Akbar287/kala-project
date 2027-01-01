@@ -36,14 +36,18 @@ function send(message: FromWorker, transfer: Transferable[] = []): void {
   port.postMessage(message, transfer);
 }
 
+/** Medan dan sumber daya di peta, satu byte per petak. */
+function surface(source: Sim): [ArrayBuffer, ArrayBuffer] {
+  return [source.terrain().slice().buffer, source.deposits().slice().buffer];
+}
+
 function sendSnapshot(source: Sim, tickMs: number): void {
   const length = source.snapshot_len();
   const buffer = spare.pop();
   const target = buffer?.byteLength === length ? buffer : new ArrayBuffer(length);
   source.copy_snapshot(new Uint8Array(target));
-  const deposits = source.has_skipped() ? source.deposits().slice().buffer : null;
-  const message = { type: 'snapshot', buffer: target, tick_ms: tickMs, deposits, jumped: source.take_jump() } as const;
-  send(message, deposits ? [target, deposits] : [target]);
+  const land = source.has_skipped() ? surface(source) : null;
+  send({ type: 'snapshot', buffer: target, tick_ms: tickMs, land, jumped: source.take_jump() }, [target, ...land ?? []]);
 }
 
 function sendPanel(source: Sim): void {
@@ -158,8 +162,7 @@ function verify(data: ArrayBuffer, replays: ArrayBuffer[]): ReplayResult[] {
 /** Mengirim peta dan gambar pertama. */
 function present(source: Sim): void {
   sim = source;
-  const terrain = source.terrain().slice().buffer;
-  const deposits = source.deposits().slice().buffer;
+  const [terrain, deposits] = surface(source);
   const [x = 0, y = 0] = source.focus();
   const map = {
     size: source.map_size(), terrain, deposits, player: source.player(), focus: [x, y] as [number, number],

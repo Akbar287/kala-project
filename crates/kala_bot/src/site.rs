@@ -10,6 +10,8 @@ const STEPS: i32 = 20;
 pub const CITY_REACH: i32 = 11;
 /// Kota baru dicari sejauh ini dari kota pertama, petak.
 const FRONTIER: i32 = 42;
+/// Pos dagang dicari sejauh ini di luar batas kota, petak.
+const OUTSKIRTS: i32 = 7;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Search {
@@ -42,6 +44,9 @@ impl Search {
         if kind == BuildingKind::TownCenter {
             cities.truncate(1);
             cities.iter_mut().for_each(|(_, radius)| *radius = FRONTIER);
+        } else if view.data().building(kind).is_some_and(|def| def.unclaimed) {
+            // Tepat di luar batas kota.
+            cities.iter_mut().for_each(|(_, radius)| *radius += OUTSKIRTS);
         } else if view.data().building(kind).is_some_and(|def| def.source != Source::None) {
             let crowd = |(at, radius): &((i32, i32), i32)| {
                 centers.iter().filter(|center| crate::within(**center, *at, *radius)).count()
@@ -93,17 +98,22 @@ impl Search {
         }
         let def = view.data().building(self.kind)?;
         let size = i32::from(def.size);
+        let away = (corner.0 + size / 2 - home.0).abs().max((corner.1 + size / 2 - home.1).abs());
+        if def.becomes.is_some() {
+            // Teluk kecil dulu, supaya daratan barunya lebar dan tidak berupa jalur sempit.
+            return Some(10 * view.land_around(corner) - 10 * away);
+        }
         // Lorong satu petak di sekelilingnya, supaya tidak ada yang terkurung. Lahan boleh dilewati.
         let solid = !matches!(def.source, Source::Land(..));
         let edge = |index: i32| (corner.0 - 1 + index % (size + 2), corner.1 - 1 + index / (size + 2));
         // Di tepi laut airnya memang terhalang bagi pejalan kaki.
-        let coastal = def.beside.is_some() || !solid && view.is_water(corner.0, corner.1);
+        let wades = || view.may_wade(self.kind, corner);
+        let coastal = def.beside.is_some() || !solid && view.is_water(corner.0, corner.1) || solid && wades();
         let shut = |(x, y): &(i32, i32)| !view.is_clear(*x, *y) && !(coastal && view.is_water(*x, *y));
         let crowded = (0..(size + 2).pow(2)).map(edge).filter(shut).count() as i32;
         if solid && crowded > 0 {
             return None;
         }
-        let away = (corner.0 + size / 2 - home.0).abs().max((corner.1 + size / 2 - home.1).abs());
         // Halaman Balai Kota dibiarkan kosong untuk pasukan dan pekerja baru.
         if away < 4 + size / 2 {
             return None;

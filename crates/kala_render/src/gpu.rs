@@ -65,6 +65,7 @@ struct Targets {
 struct World {
     batches: Vec<Batch>,
     bindings: wgpu::BindGroup,
+    terrain: wgpu::Texture,
     fog: wgpu::Texture,
     map_size: u32,
     sprite_grid: [f32; 2],
@@ -267,6 +268,7 @@ impl Gpu {
         self.world = Some(World {
             batches: art.models.iter().map(|model| Batch::new(device, queue, &model.meshes)).collect(),
             bindings,
+            terrain,
             fog,
             map_size,
             sprite_grid: [f32::from(sheet.columns), f32::from(sheet.rows)],
@@ -299,6 +301,9 @@ impl Gpu {
         write_globals(queue, &self.globals, camera, world, marker, seconds);
         if frame.fog_changed {
             fill(queue, &world.fog, ground.fog());
+        }
+        if frame.land_changed {
+            fill(queue, &world.terrain, &ground.texture());
         }
         for (batch, list) in world.batches.iter_mut().zip(&frame.models) {
             batch.instances.fill(device, queue, list);

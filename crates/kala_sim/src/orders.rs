@@ -401,7 +401,9 @@ impl World {
 
     /// Bangunan ini berdiri di air dan dikerjakan dari pantai.
     pub(crate) fn is_over_water(&self, site: usize) -> bool {
-        !self.def_of(site).on.is_empty()
+        let def = self.def_of(site);
+        let mut cells = self.buildings.footprint(site).filter_map(|(x, y)| self.map.cell(x, y));
+        !def.on.is_empty() || !def.is_open() && cells.any(|cell| self.is_water(cell))
     }
 
     /// Tempat berdiri yang paling dekat dengan unit ini dan bisa dicapainya.

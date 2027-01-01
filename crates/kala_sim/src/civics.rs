@@ -107,7 +107,7 @@ impl World {
     /// Harga bangunan di satu tempat. Sebagian bangsa membangun lebih murah di medan tertentu.
     pub(crate) fn building_cost_at(&self, player: u8, kind: BuildingKind, corner: Option<(i32, i32)>) -> Cost {
         let state = &self.players[usize::from(player)];
-        let def = self.tables.native(state.nation, kind, state.age);
+        let def = self.tables.native(self.craft_of(player, kind), kind, state.age);
         // Harga landmark ikut pengganda biaya zaman pemesannya (§4.5).
         let scale = if kind == BuildingKind::Landmark { self.tables.data.age(state.age).unit_cost } else { 1000 };
         let full = def.cost.scaled(scale.into(), 1000);

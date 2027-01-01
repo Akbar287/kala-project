@@ -6,7 +6,7 @@
     styles: [Maritime, Trade],
     bonuses: [
         (effect: Stat(stat: Sight, who: (units: ["scout-boat"]), percent: 40)),
-        (effect: Rule(TradePost)),
+        (effect: Rule(TradePost), when: NearTerrain([Shallow, Deep], 3)),
     ],
     units: [
         (

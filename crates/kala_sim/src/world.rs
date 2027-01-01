@@ -142,7 +142,7 @@ pub enum Event {
         amount: i32,
         at: (i32, i32),
     },
-    /// Isi petak ini habis.
+    /// Isi petak ini habis, atau medannya berubah.
     Ground {
         cell: u32,
     },

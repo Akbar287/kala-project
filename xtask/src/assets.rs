@@ -101,12 +101,8 @@ pub fn art() -> Result {
     let bytes = pack.encode();
     shell::write(&format!("{GENERATED}/pkg/art.bin"), &bytes)?;
     let blue = pack.players.first().map_or(0x00ff_ffff, |look| look.colour);
-    shell::write("target/art/icons.png", &kala_artgen::preview(&pack.icons, blue))?;
+    preview_common()?;
     shell::write("target/art/sprites.png", &kala_artgen::preview(&pack.sprites, blue))?;
-    shell::write("target/art/units.png", &kala_artgen::preview(&kala_artgen::unit_gallery(&recipes, 150)?, blue))?;
-    shell::write("target/art/goods.png", &kala_artgen::preview(&kala_artgen::good_gallery(&recipes, 200)?, blue))?;
-    let buildings = kala_artgen::building_gallery(&recipes, 170)?;
-    shell::write("target/art/buildings.png", &kala_artgen::preview(&buildings, blue))?;
     for model in pack.models.iter().filter_map(|model| model.id.strip_prefix("unit-")) {
         let film = kala_artgen::film(&recipes, model, 8)?;
         shell::write(&format!("target/art/film-{model}.png"), &kala_artgen::preview(&film, blue))?;
@@ -121,6 +117,17 @@ pub fn art() -> Result {
     }
     println!("Paket seni {} KB. Gambar pratinjau ada di target/art/.", bytes.len() / 1000);
     Ok(())
+}
+
+/// Gambar pratinjau yang dipakai semua bangsa: ikon, unit, bangunan, dan barang langka.
+pub fn preview_common() -> Result {
+    let (recipes, pack) = (recipes()?, art_pack()?);
+    let blue = pack.players.first().map_or(0x00ff_ffff, |look| look.colour);
+    shell::write("target/art/icons.png", &kala_artgen::preview(&pack.icons, blue))?;
+    shell::write("target/art/units.png", &kala_artgen::preview(&kala_artgen::unit_gallery(&recipes, 150)?, blue))?;
+    shell::write("target/art/goods.png", &kala_artgen::preview(&kala_artgen::good_gallery(&recipes, 200)?, blue))?;
+    let buildings = kala_artgen::building_gallery(&recipes, 170)?;
+    shell::write("target/art/buildings.png", &kala_artgen::preview(&buildings, blue))
 }
 
 /// Semua replay emas, terurut menurut nama file.

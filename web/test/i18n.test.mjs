@@ -122,6 +122,8 @@ test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa',
     const elsewhere = {
       'building-rail': () => rows('buildings', /rail_boost: \d+/g).join(),
       'building-data-center': () => rows('ai', /centers: .*/g).join(),
+      // Hasil tiap pos ada di aturannya, sama untuk semua bangsa yang memakainya.
+      'building-trade-post': () => [row, ...found(special, /posts: (.*)/g)].join(),
     };
     const source = elsewhere[key]?.() ?? row;
     const known = found(source, /(\d+)/g).map(Number).flatMap((value) => [value, value - 100, 100 - value, value / 100, value / 1000]);

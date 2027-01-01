@@ -48,7 +48,9 @@ fn ui_1_command_grid_never_needs_more_than_12_slots() {
     let soldier = world.spawn(6, 0, x, y + 3 * TILE).unwrap();
     let mut selections = vec![workers(&world), vec![soldier], [workers(&world), vec![soldier]].concat()];
     let (tx, ty) = (x / TILE, y / TILE);
-    for (index, kind) in BuildingKind::ALL.into_iter().enumerate() {
+    // Polder yang selesai sudah menjadi tanah, jadi tidak ada yang bisa dipilih.
+    let lasting = |kind: &BuildingKind| world.data().building(*kind).is_some_and(|def| def.becomes.is_none());
+    for (index, kind) in BuildingKind::ALL.into_iter().filter(lasting).collect::<Vec<_>>().into_iter().enumerate() {
         let index = index as i32;
         selections.extend(
             world.place_building(0, kind, tx - 14 + 5 * (index % 6), ty + 5 + 4 * (index / 6), true).map(|id| vec![id]),

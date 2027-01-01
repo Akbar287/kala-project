@@ -378,7 +378,8 @@ impl World {
         if kind == BuildingKind::Landmark {
             return self.players[usize::from(player)].nation.is_some() && self.landmark_of(player).is_none();
         }
-        self.tables.building(kind).offered
+        let def = self.tables.building(kind);
+        def.offered && def.rule.is_none_or(|rule| self.has_rule(player, rule))
     }
 
     /// Pendapatan tambahan kota tempat landmark berdiri, untuk bangsa yang kekuatan utamanya tidak bisa

@@ -1045,6 +1045,11 @@ impl RuleId {
                 | Self::BaseLease
                 | Self::Tunnels
                 | Self::WagonFort
+                | Self::BuildOnWater
+                | Self::AtollCity
+                | Self::Polder
+                | Self::TradePost
+                | Self::BorrowedBuilding
         )
     }
 }

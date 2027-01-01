@@ -21,6 +21,23 @@
             status: Draft, sources: [],
         ),
     ],
+    buildings: [
+        (
+            id: "sur_sawah_nickerie", replaces: Farm, recipe: "sur_sawah_nickerie",
+            traits: [(effect: Gather(resource: Food, building: Some(Farm), percent: 10))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "sur_warung", replaces: Market, recipe: "sur_warung",
+            traits: [(effect: TradeIncome(route: All, percent: 20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "sur_kampung_maroon", replaces: Barracks, recipe: "sur_kampung_maroon",
+            traits: [(effect: Time(of: Units((classes: [Inf, Acv])), percent: -20))],
+            status: Draft, sources: [],
+        ),
+    ],
     landmark: (
         id: "sur_kota_kayu_paramaribo", age: 6, recipe: "sur_kota_kayu_paramaribo",
         status: Draft, sources: [],

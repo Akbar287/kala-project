@@ -2,6 +2,7 @@
 //! mengintip apa yang belum terlihat (`BOT-1`).
 
 use crate::avoid::length;
+use crate::buildings::footprint;
 use crate::crisis::Warhead;
 use crate::generate::direction;
 use crate::lane::NO_REGION;
@@ -347,7 +348,8 @@ impl<'a> View<'a> {
             .tables
             .natives()
             .filter(move |(owner, ages, _)| Some(*owner) == nation && (ages.0..=ages.1).contains(&age));
-        own.filter(|(_, _, def)| def.boost.is_some()).map(|(_, _, def)| def.kind)
+        let own = own.filter(|(_, _, def)| def.boost.is_some()).map(|(_, _, def)| def.kind);
+        own.filter(|kind| self.world.craft_of(self.player, *kind).is_some())
     }
 
     /// Lahan sendiri yang belum dikuatkan apa pun, dan akan dikuatkan bangunan khas ini kalau berdiri di
@@ -355,7 +357,7 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn fields_helped(&self, kind: BuildingKind, corner: Option<(i32, i32)>) -> i32 {
         let world = self.world;
-        let def = world.tables.native(self.me().nation, kind, self.me().age);
+        let def = world.tables.native(world.craft_of(self.player, kind), kind, self.me().age);
         let Some(boost) = &def.boost else { return 0 };
         let half = i32::from(def.size) * TILE / 2;
         let center = corner.map(|(x, y)| (x * TILE + half, y * TILE + half));
@@ -608,6 +610,29 @@ impl<'a> View<'a> {
     pub fn undecided_city(&self) -> Option<EntityId> {
         let mut cities = self.world.cities(self.player);
         cities.find(|row| self.world.may_pick_local(*row)).map(|row| self.world.buildings.id(row))
+    }
+
+    /// Ibu kota yang masih bisa memilih bangunan pinjaman (`BorrowedBuilding`).
+    #[must_use]
+    pub fn undecided_loan(&self) -> Option<EntityId> {
+        let capital = self.world.capital(self.player).filter(|_| !self.world.loans(self.player).is_empty());
+        capital.map(|row| self.world.buildings.id(row))
+    }
+
+    /// Bangunan ini akan berdiri di atas air di sini, dan bangsanya boleh melakukannya (`BuildOnWater`,
+    /// `AtollCity`).
+    #[must_use]
+    pub fn may_wade(&self, kind: BuildingKind, corner: (i32, i32)) -> bool {
+        let size = self.world.tables.building(kind).size;
+        let mut cells = footprint(corner, size).filter_map(|(x, y)| self.world.map.cell(x, y));
+        cells.any(|cell| self.world.may_wade(self.player, kind, cell))
+    }
+
+    /// Daratan di sekeliling petak ini, untuk memilih air yang paling terkurung (`Polder`).
+    #[must_use]
+    pub fn land_around(&self, corner: (i32, i32)) -> i32 {
+        let around = footprint((corner.0 - 1, corner.1 - 1), 3).filter_map(|(x, y)| self.world.map.cell(x, y));
+        around.filter(|cell| !self.world.is_water(*cell)).count() as i32
     }
 
     /// Riset sendiri berikutnya gratis (`FreeFirstTech`).

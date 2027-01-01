@@ -1,8 +1,11 @@
 //! Aturan khusus bangsa (§7.7). Tiap `RuleId` yang sudah dibuat punya modulnya sendiri, dan bangsa hanya
 //! menyebut namanya di data.
 
+mod atoll_city;
 mod auto_roads;
 mod base_lease;
+mod borrowed_building;
+mod build_on_water;
 mod digital_nation;
 mod dual_specialization;
 mod free_first_tech;
@@ -13,6 +16,7 @@ mod mountain_levy;
 mod movable_city;
 mod neutral_flag;
 mod no_standing_army;
+mod polder;
 mod safe_return;
 mod scorched_earth;
 mod sea_toll;
@@ -20,6 +24,7 @@ mod shared_goods;
 mod sovereign_fund;
 mod state;
 mod terrace_farm;
+mod trade_post;
 mod tunnels;
 mod wagon_fort;
 mod war_notice;
@@ -43,8 +48,10 @@ impl World {
 
     /// Pilihan sekali seumur laga untuk aturan khusus bangsa pemain ini.
     pub(crate) fn order_choose(&mut self, player: u8, site: EntityId, choice: u8) {
-        if let Some(row) = self.own_building(player, site) {
-            self.pick_local(row, choice);
+        let Some(row) = self.own_building(player, site) else { return };
+        self.pick_local(row, choice);
+        if self.capital(player) == Some(row) {
+            self.pick_loan(player, choice);
         }
     }
 

@@ -73,7 +73,7 @@ pub mod event {
     pub const FELL: u8 = 2;
     /// Bangunan runtuh: x, y; jenis, pemilik, dan pendirinya; lalu zaman pemiliknya.
     pub const COLLAPSE: u8 = 3;
-    /// Deposit habis: nomor petak.
+    /// Deposit habis atau medannya berubah: nomor petak, lalu medannya sekarang ditambah satu.
     pub const GROUND: u8 = 4;
     /// Naik zaman: pemain dan zaman barunya.
     pub const ADVANCED: u8 = 5;

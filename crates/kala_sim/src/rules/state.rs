@@ -32,6 +32,10 @@ pub(crate) struct Special {
     pub sortie: bool,
     pub fallen: u32,
     pub welcome: u32,
+    /// Petak air yang sudah dikeringkan (`Polder`).
+    pub drained: u16,
+    /// Nomor bangunan pinjaman yang dipilih, ditambah satu (`BorrowedBuilding`).
+    pub loan: u8,
 }
 
 impl Special {
@@ -45,6 +49,7 @@ impl Special {
         hasher.wide(self.toll.cast_unsigned());
         let ticks = [self.shunned, self.flag_lost, self.sortie.into(), self.fallen, self.welcome];
         ticks.into_iter().for_each(|tick| hasher.word(tick));
+        hasher.word(u32::from(self.drained) << 8 | u32::from(self.loan));
         for echo in &self.echoes {
             hasher.word(echo.until);
             hasher.wide(echo.knowledge.cast_unsigned());

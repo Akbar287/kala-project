@@ -529,6 +529,16 @@ impl NationDef {
             building.boost.as_ref().map_or(Ok(()), |boost| boost.validate(&building.id))?;
             in_range(&building.id, "jumlah sifat", building.traits.len() as i32, 0, MAX_POWERS as i32)?;
         }
+        // Yang tidak dipilih tidak boleh tetap terasa, jadi sifatnya harus melekat di bangunannya sendiri.
+        let lent = |own: &NativeBuilding| !own.single && own.traits.iter().all(|boon| boon.effect.is_sited());
+        if self.follows(super::RuleId::BorrowedBuilding)
+            && (self.buildings.len() < 2 || !self.buildings.iter().all(lent))
+        {
+            return invalid(
+                name,
+                "BorrowedBuilding butuh minimal dua bangunan khas yang sifatnya hanya di bangunannya",
+            );
+        }
         for (index, building) in self.buildings.iter().enumerate() {
             let twin = self.buildings[..index].iter().find(|other| {
                 other.replaces == building.replaces
@@ -713,6 +723,14 @@ impl GameData {
     #[must_use]
     pub fn is_single(&self, nation: Option<u8>, kind: BuildingKind, age: u8) -> bool {
         self.native_building(nation, kind, age).is_some_and(|native| native.single)
+    }
+
+    /// Bangunan khas ini bisa juga didirikan dalam bentuk umumnya: hanya untuk yang pertama, atau pinjaman
+    /// yang tidak dipilih (`BorrowedBuilding`).
+    #[must_use]
+    pub fn may_be_plain(&self, nation: u8, kind: BuildingKind, age: u8) -> bool {
+        let borrows = || self.nations[usize::from(nation)].follows(super::RuleId::BorrowedBuilding);
+        self.is_single(Some(nation), kind, age) || self.native_building(Some(nation), kind, age).is_some() && borrows()
     }
 
     /// Kunci teks dan rupa sebuah bangunan.

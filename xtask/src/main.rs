@@ -74,6 +74,7 @@ fn main() -> ExitCode {
         ["tempo-run", ref options @ ..] => tempo::measure(options),
         ["net", ref options @ ..] => net::run(options),
         ["art"] => assets::art(),
+        ["art", "umum"] => assets::preview_common(),
         ["art", name] => assets::preview_culture(name),
         ["types"] => assets::write_generated(),
         ["data"] => data::run(),

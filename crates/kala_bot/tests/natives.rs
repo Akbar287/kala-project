@@ -379,3 +379,97 @@ fn bot_4_ends_the_peace_a_neutral_nation_starts_with() {
     assert_eq!(table.world.pact(0, 1), Pact::Peace);
     assert!(table.until(120, |world| world.pact(0, 1) == Pact::War));
 }
+
+#[test]
+fn bot_4_opens_trade_posts_outside_its_borders() {
+    let posts = |bonuses: &str| {
+        let mut table = table(3, "Inf", "", bonuses);
+        table.until(300, |_| false);
+        table.world.building_ids(0, Some(BuildingKind::TradePost)).len()
+    };
+    assert_eq!(posts("(effect: Time(of: Research, percent: -1)), "), 0);
+    assert!(posts("(effect: Rule(TradePost)), ") >= 2);
+}
+
+#[test]
+fn bot_4_borrows_one_building() {
+    let lent = r#"buildings: [
+        (id: "zzz_mill", replaces: Farm, recipe: "zzz_mill", status: Draft, sources: []),
+        (id: "zzz_fair", replaces: Market, recipe: "zzz_fair", status: Draft, sources: []),
+    ], goods: ["#;
+    let text = NATION.replace("CLASS", "Inf").replace("AGES", "(4, 4)").replace("FIELDS", "");
+    let text = text.replace("bonuses: [", "bonuses: [(effect: Rule(BorrowedBuilding)), ").replace("goods: [", lent);
+    let orders = start([4, 4], &text, false).orders(30);
+    assert_eq!(orders.iter().filter(|order| matches!(order, Command::Choose { .. })).count(), 1);
+}
+
+/// Pulau kecil di tengah air dangkal. Sisanya laut dangkal, tanpa sumber daya.
+fn islet(age: u8, bonuses: &str, radius: i32) -> Table {
+    let mut table = table(age, "Inf", "", bonuses);
+    let ((x, y), size) = (table.city(0), i32::from(table.world.map().size()));
+    for index in 0..size * size {
+        let (cx, cy) = (index % size, index / size);
+        if (cx - x).abs().max((cy - y).abs()) > radius {
+            let cell = table.world.map().cell(cx, cy).unwrap();
+            table.world.set_deposit(cell, None, 0);
+            table.world.set_terrain(cell, Terrain::Shallow);
+        }
+    }
+    table
+}
+
+/// Bangunan pemain 0 yang tapaknya menyentuh petak bermedan ini.
+fn standing_on(table: &Table, kind: BuildingKind, terrain: Terrain) -> usize {
+    let map = table.world.map();
+    let mut survey = Survey::default();
+    table.world.view(0).survey(&mut survey);
+    let side = i32::from(table.world.data().building(kind).unwrap().size);
+    let wet = |center: (i32, i32)| {
+        let corner = (center.0 / TILE - side / 2, center.1 / TILE - side / 2);
+        (0..side * side).any(|index| {
+            map.cell(corner.0 + index % side, corner.1 + index / side)
+                .is_some_and(|cell| map.terrain_at(cell) == terrain)
+        })
+    };
+    survey.buildings.iter().filter(|site| site.kind == kind && wet(site.center)).count()
+}
+
+#[test]
+fn bot_4_builds_over_the_water_when_its_island_is_full() {
+    let homes = |bonuses: &str| {
+        let mut table = islet(3, bonuses, 5);
+        let home = table.city(0);
+        // Hanya prajurit yang memakan populasi.
+        table.troop("swordsman", 0, 12, home);
+        table.until(120, |_| false);
+        standing_on(&table, BuildingKind::House, Terrain::Shallow)
+    };
+    assert_eq!(homes("(effect: Time(of: Research, percent: -1)), "), 0);
+    assert!(homes("(effect: Rule(BuildOnWater)), ") > 0);
+}
+
+#[test]
+fn bot_4_drains_land_only_when_it_is_cramped() {
+    let land = |radius: i32| {
+        let mut table = islet(3, "(effect: Rule(Polder)), ", radius);
+        let dry = |table: &Table| table.world.map().terrain().iter().filter(|kind| **kind != Terrain::Shallow).count();
+        let before = dry(&table);
+        table.until(300, |_| false);
+        dry(&table) - before
+    };
+    assert!(land(5) >= 4, "pulau yang penuh diperluas");
+    assert_eq!(land(30), 0, "selama masih ada tempat, Mineralnya disimpan");
+}
+
+#[test]
+fn bot_4_settles_the_reef() {
+    let cities = |bonuses: &str| {
+        let mut table = islet(3, bonuses, 14);
+        let home = table.city(0);
+        table.troop("worker", 0, 20, home);
+        table.until(300, |_| false);
+        table.world.building_ids(0, Some(BuildingKind::TownCenter)).len()
+    };
+    assert_eq!(cities("(effect: Time(of: Research, percent: -1)), "), 1);
+    assert_eq!(cities("(effect: Rule(AtollCity)), "), 2);
+}

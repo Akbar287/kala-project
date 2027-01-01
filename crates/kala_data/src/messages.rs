@@ -107,6 +107,12 @@ pub enum SiteRefusal {
     Shore,
     Unanchored,
     Adrift,
+    /// Tidak menempel daratan.
+    Detached,
+    /// Terlalu jauh dari daratan tempat pekerjanya berdiri.
+    Remote,
+    /// Sudah menjadi wilayah seseorang.
+    Claimed,
 }
 
 impl SiteRefusal {
@@ -128,6 +134,9 @@ impl SiteRefusal {
             Self::Shore => "site-shore",
             Self::Unanchored => "site-unanchored",
             Self::Adrift => "site-adrift",
+            Self::Detached => "site-detached",
+            Self::Remote => "site-remote",
+            Self::Claimed => "site-claimed",
         }
     }
 }
@@ -264,8 +273,8 @@ pub enum FromWorker {
     Snapshot {
         buffer: Buffer,
         tick_ms: f64,
-        /// Sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
-        deposits: Option<Buffer>,
+        /// Medan dan sumber daya di peta, kalau ada tick yang tidak digambar sebelum ini.
+        land: Option<[Buffer; 2]>,
         /// Dari tempat lain di rekaman, atau dari kursi lain (`TEK-18`).
         jumped: bool,
     },

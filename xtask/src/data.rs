@@ -142,6 +142,8 @@ fn keys(data: &GameData) -> Vec<(String, bool)> {
     let renamed = data.buildings.iter().filter(|def| def.renamed.is_some());
     let renamed = renamed.map(|def| (building_key(def, data.max_age), true));
     let buildings = data.buildings.iter().map(|def| (building_key(def, def.age), true)).chain(renamed);
+    // Ladang di air dangkal punya nama sendiri (`AtollCity`).
+    let buildings = buildings.chain([("building-pond".to_owned(), true)]);
     let techs = data.techs.iter().filter(|tech| tech.offered).map(|tech| (format!("tech-{}", tech.id), true));
     let rare = data.goods.iter().map(|good| (format!("good-{}", good.id), true));
     let kits = data.kits.iter().map(|kit| (format!("kit-{}", kit.id), false));

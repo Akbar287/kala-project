@@ -489,11 +489,11 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | RuleId | Bangsa | Detail |
 |---|---|---|
 | `SeaToll` | MYS | Kapal dagang asing di perairannya membayar 10% nilai muatan satu perjalanan, sekali per perjalanan. Sekutu bebas tol, dan yang kekurangan Kekayaan membayar seadanya |
-| `BuildOnWater` | BRN | Rumah dan Dermaga di perairan dangkal, maksimal 4 petak dari daratan |
+| `BuildOnWater` | BRN | Rumah dan Dermaga di perairan dangkal, maksimal 4 petak dari daratan. Pekerjanya membangun dari pantai |
 | `Tunnels` | VNM | Antara Barak, Benteng, dan Bunker; 5 unit per 10 detik; jarak maksimal 40 petak |
 | `FreeFirstTech` | CHN | Riset pertama selain naik zaman gratis, waktunya tetap |
 | `MovableCity` | MNG | Bongkar 20 detik, pasang 20 detik, minimal 15 petak dari kota lain |
-| `AtollCity` | MDV | Balai Kota di petak karang; ladang diganti tambak |
+| `AtollCity` | MDV | Balai Kota di air dangkal yang terjangkau dari pantai. Begitu selesai, pulaunya timbul sampai 2 petak di sekelilingnya. Ladang boleh di air dangkal dan menjadi tambak |
 | `BaseLease` | DJI | Sekutu boleh menaruh 10 pasukan darat di tiap Dermaganya. Mereka keluar begitu aliansinya berakhir |
 | `DoubleGood` | MDG | Berlaku untuk semua objek khas miliknya |
 | `SharedGoods` | COM | Efek separuh, maksimal dari dua sekutu, hanya objek khas yang terasa di seluruh negeri |
@@ -501,8 +501,8 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | `DualSpecialization` | MUS | Kedua spesialisasi bernilai penuh |
 | `AutoRoads` | ITA | Jalan muncul 30 detik setelah kota berdiri; musuh tidak mendapat bonus |
 | `Guardians` | AND | Semua pemasukan Kekayaan pemain yang berperang dengannya −20%, selama perang dan 60 detik sesudahnya |
-| `TradePost` | PRT, CAN | Bangunan Pos Dagang di wilayah netral, +15 Kekayaan per menit, maksimal 5. PRT hanya di pantai |
-| `Polder` | NLD | 30 Mineral per petak dangkal yang menempel daratan, maksimal 60 petak |
+| `TradePost` | PRT, CAN | Bangunan Pos Dagang di tanah yang belum dimiliki siapa pun, +15 Kekayaan per menit, maksimal 5. Berhenti membayar kalau tanahnya masuk wilayah pemain lain. PRT hanya sampai 3 petak dari air |
+| `Polder` | NLD | 30 Mineral per petak dangkal yang menempel daratan atau polder lain, maksimal 60 petak. Petaknya menjadi padang rumput |
 | `WarNotice` | CHE | Mulai laga dalam damai dengan semua orang. Perang diumumkan 90 detik sebelumnya, hitung mundurnya terlihat kedua pihak dan berlaku dua arah, juga di laga tim |
 | `SafeReturn` | LIE | Regu minimal 8 prajurit yang bertempur di luar wilayahnya lalu pulang tanpa korban membawa 1 infanteri, jeda 80 detik |
 | `SovereignFund` | NOR | 10% hasil Energi disimpan; tiap menit memberi Kekayaan 3% dari isinya |
@@ -513,7 +513,7 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | `Portage` | NIC | Kapal kecil melintasi maksimal 8 petak daratan dengan kecepatan 30% |
 | `NoStandingArmy` | CRI | Barak terkunci sampai zaman 4; 4 milisi gratis per kota saat diserang, jeda 2 menit |
 | `Canal` | PAN | 40 Mineral per petak, maksimal 20 petak, tol sama dengan `SeaToll` |
-| `BorrowedBuilding` | SUR | Dipilih sekali di zaman 4, bukan landmark |
+| `BorrowedBuilding` | SUR | Dipilih sekali di ibu kota sejak zaman 4 dari tiga bangunan, bukan landmark. Berlaku untuk yang didirikan sesudahnya |
 | `TerraceFarm` | PER | Ladang di pegunungan dengan hasil penuh |
 | `RiverChain` | PRY | Menutup sungai selebar maksimal 6 petak sampai bentengnya jatuh |
 | `LocalBonus` | PNG | Satu dari tiga bonus +5% di wilayah kota itu: Pangan; Kayu, Mineral, dan Energi; atau Kekayaan dan Pengetahuan. Dipilih sekali untuk seterusnya |

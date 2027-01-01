@@ -41,6 +41,8 @@ pub struct Ground {
     props: Props,
     /// Daerah yang benda diamnya sudah disusun.
     covered: Option<Bounds>,
+    /// Medannya berubah sejak terakhir dikirim ke GPU.
+    reshaped: bool,
     fog: Vec<u8>,
     /// Kabutnya diganti sekaligus, jadi harus dikirim lagi ke GPU.
     fog_replaced: bool,
@@ -69,6 +71,7 @@ impl Ground {
             occupants: 0,
             props: looks.props,
             covered: None,
+            reshaped: false,
             fog: vec![255; cells],
             fog_replaced: false,
             owners: vec![0; cells],
@@ -185,8 +188,25 @@ impl Ground {
         }
     }
 
-    /// Memakai daftar deposit yang baru, setelah ada tick yang tidak digambar.
-    pub fn restore(&mut self, deposits: &[u8]) {
+    /// Medan petak ini berubah, misalnya air yang dikeringkan. Hutan yang habis ditebang tetap digambar
+    /// sebagai lantai hutan.
+    pub fn reshape(&mut self, cell: u32, terrain: u8) {
+        let Some(shown) = self.terrain.get_mut(cell as usize) else { return };
+        let felled = *shown == Terrain::Forest as u8 && terrain == Terrain::Grass as u8;
+        if *shown != terrain && !felled {
+            *shown = terrain;
+            (self.reshaped, self.covered) = (true, None);
+        }
+    }
+
+    /// Benar sekali saja setelah medannya berubah, supaya dikirim lagi ke GPU.
+    pub(crate) fn take_reshaped(&mut self) -> bool {
+        std::mem::take(&mut self.reshaped)
+    }
+
+    /// Memakai medan dan deposit yang baru, setelah ada tick yang tidak digambar.
+    pub fn restore(&mut self, terrain: &[u8], deposits: &[u8]) {
+        (0..).zip(terrain).for_each(|(cell, kind)| self.reshape(cell, *kind));
         if self.deposits != deposits && self.deposits.len() == deposits.len() {
             self.deposits.copy_from_slice(deposits);
             self.covered = None;

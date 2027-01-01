@@ -103,6 +103,10 @@ impl World {
             if self.buildings.kind[row] == BuildingKind::TownCenter {
                 raw[usize::from(self.buildings.owner[row])][Resource::Wealth as usize] += self.city_tax(row);
             }
+            if let Some(wealth) = self.post_income(row) {
+                let raw = &mut raw[usize::from(self.buildings.owner[row])];
+                raw[Resource::Wealth as usize] += i64::from(wealth) * STOCK_UNIT / 60;
+            }
             if self.crew[row] == 0 {
                 continue;
             }
