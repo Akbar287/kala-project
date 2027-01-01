@@ -18,7 +18,7 @@
     (
         style: Defensive,
         army: [(Rng, 140), (Acv, 130), (Cav, 60)],
-        buildings: [(Tower, 20, 1), (Tower, 32, 2), (Fortress, 38, 1)],
+        buildings: [(Tower, 32, 1), (Fortress, 44, 1), (Tower, 44, 2)],
     ),
     (
         style: Trade,
