@@ -100,6 +100,9 @@ pub struct Track {
     /// Memakai gerak tulang lain di klip ini, digeser sekian bagian klip.
     #[serde(default)]
     pub like: Option<(String, f32)>,
+    /// Bagian ini tidak tampak selama klip ini, misalnya buih kapal yang diam.
+    #[serde(default)]
+    pub hidden: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

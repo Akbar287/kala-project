@@ -3,11 +3,35 @@
 //! Darat, kapal kecil, dan kapal besar memakai kode pencarian jalur yang sama; yang berbeda hanya
 //! lajurnya.
 
-use kala_data::TILE;
+use kala_data::{TILE, Travel};
 use serde::{Deserialize, Serialize};
 
 /// Petak yang tidak termasuk daerah mana pun.
 pub(crate) const NO_REGION: u16 = 0;
+
+/// Jalan yang dilalui satu unit: cara geraknya, dan nomor lajur peta yang dipakainya. Hampir semua unit
+/// memakai lajur dasar cara geraknya.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Way {
+    pub(crate) travel: Travel,
+    pub(crate) lane: u8,
+}
+
+impl From<Travel> for Way {
+    fn from(travel: Travel) -> Self {
+        Self { travel, lane: travel as u8 }
+    }
+}
+
+/// Lajur kapal yang berbeda dari lajur dasarnya karena aturan khusus bangsa.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct Detour {
+    pub base: Travel,
+    /// Boleh diseret lewat daratan sempit (`Portage`).
+    pub hauls: bool,
+    /// Pemilik rantai yang menutup jalannya, satu bit masing-masing (`RiverChain`).
+    pub chains: u8,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Lane {
@@ -33,6 +57,11 @@ impl Lane {
             version: 0,
             changes: Vec::new(),
         }
+    }
+
+    /// Lajur baru yang isinya sudah lengkap.
+    pub(crate) fn of(size: u16, slowness: Vec<u8>) -> Self {
+        Self { slowness, ..Self::new(size, 0) }
     }
 
     #[must_use]

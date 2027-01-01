@@ -1,7 +1,7 @@
 use super::*;
 use kala_data::{
-    ArtPack, BuildingKind, BuildingView, Code, Deposit, FOG_ROAD, GameData, Lineup, SnapshotHeader, SnapshotWriter,
-    Terrain,
+    ArtPack, BuildingKind, BuildingView, Code, Deposit, FOG_ROAD, GameData, Lineup, MarkView, SnapshotHeader,
+    SnapshotWriter, Terrain,
 };
 use std::sync::OnceLock;
 
@@ -65,6 +65,14 @@ impl Stage {
         buildings.iter().for_each(|building| writer.building(building));
         events.iter().for_each(|event| writer.event(*event));
         writer.finish(fog.iter().copied());
+        self.scene.receive(&out, now, &mut self.ground).unwrap();
+    }
+
+    fn send_marks(&mut self, now: f64, marks: &[MarkView]) {
+        let mut out = Vec::new();
+        let mut writer = SnapshotWriter::begin(&mut out, SnapshotHeader::default());
+        marks.iter().for_each(|mark| writer.mark(mark));
+        writer.finish(std::iter::empty());
         self.scene.receive(&out, now, &mut self.ground).unwrap();
     }
 
@@ -462,6 +470,32 @@ fn bgs_19_land_won_from_the_sea_is_drawn_at_once() {
     let floor = stage.ground.texture();
     stage.send(200.0, &[], &[], &[[event::GROUND.into(), 5, u32::from(grass) + 1, 0, 0]]);
     assert_eq!(stage.ground.texture(), floor);
+}
+
+/// Rantai sungai digambar satu potong per petak, dari tepi ke tepi, ke arah mana pun (`RiverChain`).
+#[test]
+fn bgs_19_a_river_chain_spans_the_water_from_bank_to_bank() {
+    let mut stage = Stage::new();
+    let chain = stage.scene.looks.props.chain;
+    for (way, cells) in
+        [([127, 0], [(18, 20), (19, 20), (20, 20), (21, 20)]), ([0, -127], [(20, 18), (20, 19), (20, 20), (20, 21)])]
+    {
+        let middle = |axis: usize| {
+            let [first, last] = [cells[0], cells[3]].map(|cell| [cell.0, cell.1][axis]);
+            (first + last + 1) * TILE / 2
+        };
+        let mark =
+            MarkView { x: middle(0), y: middle(1), what: mark::CHAIN, kind: 4, face: way, ..MarkView::default() };
+        stage.send_marks(0.0, &[mark]);
+        stage.draw(0.0, 0.016);
+        let links = stage.frame.models[chain].chunks(INSTANCE_FLOATS);
+        let mut at: Vec<(i32, i32)> = links.map(|item| (item[0].floor() as i32, item[2].floor() as i32)).collect();
+        at.sort_unstable();
+        assert_eq!(at, cells);
+    }
+    stage.send_marks(100.0, &[]);
+    stage.draw(100.0, 0.016);
+    assert!(stage.frame.models[chain].is_empty(), "hilang bersama bentengnya");
 }
 
 /// Jalan muncul di petaknya, tetap diingat di balik kabut, dan tertutup bangunan di atasnya (`AutoRoads`).

@@ -3,7 +3,7 @@
 //! Yang tidak disimpan hanya yang bisa dibuat ulang persis sama: tabel dari data, flow field dari
 //! peta, dan buffer kerja.
 
-use crate::{Map, World};
+use crate::{FlowCache, Map, World};
 use kala_data::{GameData, SaveError, SaveInfo, Travel};
 use serde::{Deserialize, Serialize};
 
@@ -107,13 +107,20 @@ impl World {
     }
 
     /// Peta jalan tiap lajur. Pesawat terbang lurus, jadi lajurnya tidak butuh.
-    pub(crate) fn flows(map: &Map) -> [crate::FlowCache; Travel::ALL.len()] {
-        Travel::ALL.map(|travel| {
-            let mut flow = crate::FlowCache::default();
-            if !travel.is_air() {
-                flow.sync(map.lane(travel));
+    pub(crate) fn flows(map: &Map) -> Vec<FlowCache> {
+        let mut flows = Vec::new();
+        Self::add_flows(map, &mut flows);
+        flows
+    }
+
+    /// Peta jalan untuk lajur yang belum punya.
+    pub(crate) fn add_flows(map: &Map, flows: &mut Vec<FlowCache>) {
+        for (index, lane) in map.lanes().iter().enumerate().skip(flows.len()) {
+            let mut flow = FlowCache::default();
+            if index != Travel::Air as usize {
+                flow.sync(lane);
             }
-            flow
-        })
+            flows.push(flow);
+        }
     }
 }

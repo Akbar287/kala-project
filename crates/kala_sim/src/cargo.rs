@@ -130,7 +130,7 @@ impl World {
     /// dan bersebelahan dengan daratan yang bisa dicapai penumpang, jadi bukan yang tertutup dermaga.
     fn pier(&mut self, ship: usize, walker: usize) -> Option<Pier> {
         let (region, waters) = (self.region_of(walker), self.region_of(ship));
-        let (sea, land) = (self.map.lane(self.travel_of(ship)), self.map.lane(Travel::Land));
+        let (sea, land) = (self.map.lane(self.way_of(ship)), self.map.lane(Travel::Land));
         let from = land.cell_at(self.units.x[walker], self.units.y[walker])?;
         // Kapal yang sedang berlayar menjemput setelah sampai di tujuannya.
         let moored = self.units.task[ship] == Task::Idle;
@@ -146,7 +146,7 @@ impl World {
         let mut closed = Vec::new();
         for center in [here, sea.nearest_in(waters, coast)?] {
             let mut berths: Vec<u32> = sea.disc(sea.cell_xy(center), 12).collect();
-            berths.retain(|cell| sea.is_free(*cell) && sea.region(*cell) == waters);
+            berths.retain(|cell| sea.is_free(*cell) && sea.region(*cell) == waters && self.is_water(*cell));
             berths.sort_unstable_by_key(|cell| (apart(*cell, here), *cell));
             for berth in berths {
                 let mut shores: Vec<u32> = land.disc(land.cell_xy(berth), reach).collect();
@@ -174,12 +174,12 @@ impl World {
     /// Mendekat ke satu tempat di daratan, lalu menurunkan muatan di sana. `berths` berisi tempat merapat
     /// kapal lain dalam rombongan yang sama. `false` kalau unit ini bukan pengangkut atau tujuannya air.
     pub(crate) fn order_landing(&mut self, row: usize, at: (i32, i32), queued: bool, berths: &mut Vec<u32>) -> bool {
-        let (travel, region) = (self.travel_of(row), self.region_of(row));
-        let lane = self.map.lane(travel);
+        let (way, region) = (self.way_of(row), self.region_of(row));
+        let (floats, lane) = (way.travel.is_water(), self.map.lane(way));
         let Some(to) = lane.cell_at(at.0, at.1) else { return false };
         let lands = |hold: &Hold| !hold.classes.contains(&UnitClass::Air);
         if !self.hold_of(self.units.id(row)).is_some_and(lands)
-            || (travel.is_water() && (self.map.region(to) == NO_REGION || lane.region(to) != NO_REGION))
+            || (floats && (self.map.region(to) == NO_REGION || self.map.lane(way.travel).region(to) != NO_REGION))
         {
             return false;
         }
@@ -192,6 +192,7 @@ impl World {
         let berth = lane
             .disc(lane.cell_xy(nearest), 12)
             .filter(|cell| lane.is_free(*cell) && lane.region(*cell) == region && beach(cell))
+            .filter(|cell| !floats || self.is_water(*cell))
             .filter(|cell| berths.iter().all(|other| apart(*cell, *other) >= 4))
             .min_by_key(|cell| (apart(*cell, nearest), *cell));
         let goal = berth.unwrap_or(nearest);

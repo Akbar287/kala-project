@@ -9,6 +9,8 @@ pub struct Mat(pub [[f32; 4]; 3]);
 impl Mat {
     pub const ONE: Self = Self([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]);
 
+    pub const NONE: Self = Self([[0.0; 4]; 3]);
+
     pub const fn shift([x, y, z]: Vec3) -> Self {
         Self([[1.0, 0.0, 0.0, x], [0.0, 1.0, 0.0, y], [0.0, 0.0, 1.0, z]])
     }

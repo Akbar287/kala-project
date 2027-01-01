@@ -3,19 +3,30 @@
 use crate::Pcg32;
 use crate::flow::{STRAIGHT, Scan};
 use crate::hash::Hasher;
-use crate::lane::{Lane, NO_REGION};
-use kala_data::{Deposit, GameData, Terrain, Travel};
+use crate::lane::{Detour, Lane, NO_REGION, Way};
+use kala_data::{Deposit, GameData, HaulRules, Terrain, Travel};
 use serde::{Deserialize, Serialize};
 
 /// Tanpa bangunan.
 pub(crate) const NO_BUILDING: u32 = u32::MAX;
+/// Biaya satu langkah kapal yang diseret. Lebih murah dari lambatnya yang sebenarnya, karena pencari jalur
+/// hanya mengenal langkah yang biayanya di bawah 32.
+const HAUL: u8 = 22;
 
 /// Peta persegi. Setiap petak punya medan, dan mungkin deposit atau bangunan.
 ///
 /// Tanpa menyebut lajur, `Map` dibaca sebagai lajur darat.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Map {
-    lanes: [Lane; Travel::ALL.len()],
+    /// Satu per cara gerak, lalu satu per isi `detours`.
+    lanes: Vec<Lane>,
+    detours: Vec<Detour>,
+    /// Nomor lajur kapal kecil dan kapal besar tiap pemain. Kosong kalau semua memakai lajur dasar.
+    ways: Vec<[u8; 2]>,
+    /// Daratan sempit tempat kapal boleh diseret (`Portage`). Kosong kalau tidak ada yang memakainya.
+    haul: Vec<bool>,
+    /// Petak air yang dirantai dan pemilik rantainya, terurut menurut petak (`RiverChain`).
+    chains: Vec<(u32, u8)>,
     terrain: Vec<Terrain>,
     deposit: Vec<Option<Deposit>>,
     amount: Vec<u16>,
@@ -34,7 +45,7 @@ pub struct Map {
     terrain_slowness: [[u8; Terrain::ALL.len()]; Travel::ALL.len()],
     deposit_blocks: [bool; Deposit::ALL.len()],
     /// Medan lajur ini berubah sejak daerahnya terakhir dinomori.
-    stale: [bool; Travel::ALL.len()],
+    stale: Vec<bool>,
 }
 
 impl std::ops::Deref for Map {
@@ -52,7 +63,11 @@ impl Map {
         let cells = usize::from(size) * usize::from(size);
         let plain = [STRAIGHT as u8; Terrain::ALL.len()];
         Self {
-            lanes: [STRAIGHT as u8, 0, 0, STRAIGHT as u8].map(|slowness| Lane::new(size, slowness)),
+            lanes: [STRAIGHT as u8, 0, 0, STRAIGHT as u8].map(|slowness| Lane::new(size, slowness)).into(),
+            detours: Vec::new(),
+            ways: Vec::new(),
+            haul: Vec::new(),
+            chains: Vec::new(),
             terrain: vec![Terrain::Grass; cells],
             deposit: vec![None; cells],
             amount: vec![0; cells],
@@ -65,7 +80,7 @@ impl Map {
             sea_cells: u32::MAX,
             terrain_slowness: [plain, [0; Terrain::ALL.len()], [0; Terrain::ALL.len()], plain],
             deposit_blocks: [false; Deposit::ALL.len()],
-            stale: [true; Travel::ALL.len()],
+            stale: vec![true; Travel::ALL.len()],
         }
     }
 
@@ -207,9 +222,112 @@ impl Map {
         region != NO_REGION && !self.salt.get(usize::from(region)).copied().unwrap_or(false)
     }
 
+    /// Lajur dasar satu cara gerak, atau lajur yang dipakai satu unit.
     #[must_use]
-    pub const fn lane(&self, travel: Travel) -> &Lane {
-        &self.lanes[travel as usize]
+    pub fn lane(&self, way: impl Into<Way>) -> &Lane {
+        &self.lanes[usize::from(way.into().lane)]
+    }
+
+    /// Jalan yang dipakai unit pemain ini.
+    pub(crate) fn way(&self, player: u8, travel: Travel) -> Way {
+        let own = self.ways.get(usize::from(player)).filter(|_| travel.is_water());
+        own.map_or(travel.into(), |[boat, ship]| Way {
+            travel,
+            lane: if travel == Travel::Boat { *boat } else { *ship },
+        })
+    }
+
+    /// Semua lajur, termasuk yang dibuat untuk aturan khusus bangsa.
+    pub(crate) fn lanes(&self) -> &[Lane] {
+        &self.lanes
+    }
+
+    /// Ada pemain yang kapalnya tidak memakai lajur dasar.
+    pub(crate) fn has_detours(&self) -> bool {
+        !self.detours.is_empty()
+    }
+
+    /// Menentukan lajur kapal tiap pemain: boleh diseret lewat darat, dan pemilik rantai yang menutupnya.
+    /// `true` kalau lajurnya dibuat ulang, jadi peta jalannya juga harus baru.
+    pub(crate) fn set_ways(&mut self, demands: &[(bool, u8)]) -> bool {
+        let base = Travel::ALL.len();
+        let mut detours = Vec::new();
+        let mut lane_for = |travel: Travel, hauls: bool, chains: u8| {
+            let detour = Detour { base: travel, hauls, chains };
+            if !hauls && chains == 0 {
+                return travel as u8;
+            }
+            let known = detours.iter().position(|other| *other == detour);
+            (base
+                + known.unwrap_or_else(|| {
+                    detours.push(detour);
+                    detours.len() - 1
+                })) as u8
+        };
+        // Hanya kapal kecil yang cukup ringan untuk diseret.
+        let demands = demands.iter();
+        let ways = demands
+            .map(|(hauls, chains)| [lane_for(Travel::Boat, *hauls, *chains), lane_for(Travel::Ship, false, *chains)])
+            .collect();
+        self.ways = if detours.is_empty() { Vec::new() } else { ways };
+        if detours == self.detours {
+            return false;
+        }
+        self.detours = detours;
+        self.lanes.truncate(base);
+        for lane in base..base + self.detours.len() {
+            let open = |cell: u32| if self.solid[cell as usize] { 0 } else { self.ground(lane, cell) };
+            let slowness = (0..self.cells() as u32).map(open).collect();
+            self.lanes.push(Lane::of(self.size(), slowness));
+        }
+        self.stale.truncate(base);
+        self.stale.resize(self.lanes.len(), true);
+        true
+    }
+
+    /// Menandai daratan yang cukup sempit untuk menyeret kapal: paling banyak sekian petak lurus di antara
+    /// dua perairan, dan semuanya medan yang cocok.
+    pub(crate) fn mark_hauls(&mut self, rules: &HaulRules) {
+        let side = i32::from(self.size());
+        let mut narrow = vec![false; self.cells()];
+        for line in 0..side {
+            for across in [false, true] {
+                let at = |step: i32| if across { step * side + line } else { line * side + step }.cast_unsigned();
+                // Petak air terakhir, selama semua petak sesudahnya bisa dipijak.
+                let mut shore = None;
+                for step in 0..side {
+                    if self.natural(Travel::Boat, at(step)) != 0 {
+                        if let Some(from) = shore.filter(|from| step - from <= rules.tiles + 1) {
+                            (from + 1..step).for_each(|between| narrow[at(between) as usize] = true);
+                        }
+                        shore = Some(step);
+                    } else if !self.is_ground(at(step)) || !rules.terrain.contains(&self.terrain_at(at(step))) {
+                        shore = None;
+                    }
+                }
+            }
+        }
+        self.haul.resize(self.cells(), false);
+        let changed: Vec<u32> =
+            (0..self.cells() as u32).filter(|cell| narrow[*cell as usize] != self.haul[*cell as usize]).collect();
+        self.haul = narrow;
+        changed.into_iter().for_each(|cell| self.settle(cell));
+    }
+
+    /// Kapal di petak ini sedang diseret di darat.
+    pub(crate) fn is_hauled(&self, cell: u32) -> bool {
+        self.haul.get(cell as usize).is_some_and(|narrow| *narrow) && self.natural(Travel::Boat, cell) == 0
+    }
+
+    /// Mengganti semua rantai di sungai. `true` kalau ada yang berubah.
+    pub(crate) fn set_chains(&mut self, chains: Vec<(u32, u8)>) -> bool {
+        if chains == self.chains {
+            return false;
+        }
+        let before = std::mem::replace(&mut self.chains, chains);
+        let changed: Vec<u32> = before.iter().chain(&self.chains).map(|(cell, _)| *cell).collect();
+        changed.into_iter().for_each(|cell| self.settle(cell));
+        true
     }
 
     /// Medan di petak ini bisa dipijak pasukan darat (`PETA-6`).
@@ -227,7 +345,23 @@ impl Map {
     }
 
     /// Biaya jalan di petak ini kalau tidak ada bangunan yang menghalangi.
-    fn ground(&self, travel: Travel, cell: u32) -> u8 {
+    fn ground(&self, lane: usize, cell: u32) -> u8 {
+        let Some(travel) = Travel::ALL.get(lane).copied() else {
+            let Detour { base, hauls, chains } = self.detours[lane - Travel::ALL.len()];
+            let chained = chains != 0
+                && self
+                    .chains
+                    .binary_search_by_key(&cell, |(cell, _)| *cell)
+                    .is_ok_and(|index| self.chains[index].1 & chains != 0);
+            let hauled = hauls && self.is_hauled(cell);
+            return if chained {
+                0
+            } else if hauled {
+                HAUL
+            } else {
+                self.natural(base, cell)
+            };
+        };
         let natural = self.natural(travel, cell);
         let paved = travel == Travel::Land && self.road[cell as usize] != 0;
         if paved { natural.min(self.road_slowness) } else { natural }
@@ -251,11 +385,12 @@ impl Map {
 
     /// Menghitung ulang apakah petak ini bisa dilewati.
     fn settle(&mut self, cell: u32) {
-        for travel in Travel::ALL {
-            let ground = self.ground(travel, cell);
-            let lane = &mut self.lanes[travel as usize];
-            lane.set_slowness(cell, if self.solid[cell as usize] && !travel.is_air() { 0 } else { ground });
-            self.stale[travel as usize] |= (lane.region(cell) != NO_REGION) != (ground != 0);
+        for index in 0..self.lanes.len() {
+            let ground = self.ground(index, cell);
+            let closed = self.solid[cell as usize] && index != Travel::Air as usize;
+            let lane = &mut self.lanes[index];
+            lane.set_slowness(cell, if closed { 0 } else { ground });
+            self.stale[index] |= (lane.region(cell) != NO_REGION) != (ground != 0);
         }
     }
 
@@ -263,13 +398,13 @@ impl Map {
     /// peta, jadi tidak perlu ikut disimpan.
     pub(crate) fn refresh_regions(&mut self) {
         let tide = self.stale[Travel::Boat as usize] || self.stale[Travel::Ship as usize];
-        for travel in Travel::ALL {
-            if !std::mem::take(&mut self.stale[travel as usize]) {
+        for index in 0..self.lanes.len() {
+            if !std::mem::take(&mut self.stale[index]) {
                 continue;
             }
-            let mut lane = std::mem::replace(&mut self.lanes[travel as usize], Lane::new(0, 0));
-            lane.number_regions(|cell| self.ground(travel, cell) != 0);
-            self.lanes[travel as usize] = lane;
+            let mut lane = std::mem::replace(&mut self.lanes[index], Lane::new(0, 0));
+            lane.number_regions(|cell| self.ground(index, cell) != 0);
+            self.lanes[index] = lane;
         }
         if tide {
             self.find_seas();

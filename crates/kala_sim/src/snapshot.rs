@@ -104,7 +104,22 @@ impl World {
                 part: part(project.work, self.project_seconds()),
             })
         });
-        traces.chain(warheads).chain(projects).collect()
+        let seen = self.buildings.rows().filter(|row| self.buildings.seen[*row] & 1 << viewer != 0);
+        let chains = seen.filter_map(|row| {
+            let span = self.chain_of(row)?;
+            let half = |from: i32, way: i32| from * TILE + TILE / 2 + way * (span.tiles - 1) * TILE / 2;
+            Some(MarkView {
+                x: half(span.first.0, span.way.0),
+                y: half(span.first.1, span.way.1),
+                what: mark::CHAIN,
+                kind: span.tiles as u8,
+                owner: self.shown(self.buildings.owner[row]),
+                radius: 0,
+                face: [span.way.0 as i8 * 127, span.way.1 as i8 * 127],
+                part: u8::MAX,
+            })
+        });
+        traces.chain(warheads).chain(projects).chain(chains).collect()
     }
 
     /// Nomor pemilik di tampilan. Pihak netral selalu bernomor sama, berapa pun pemainnya.
@@ -127,7 +142,7 @@ impl World {
         let walking = units.goal[row] != NO_GOAL || units.target[row] != NONE;
         let clip = if fighting {
             if fighter.range > crate::combat::MELEE_RANGE { Clip::Shoot } else { Clip::Melee }
-        } else if walking {
+        } else if walking && !self.is_ashore(row) {
             if fighter.speed > TILE * 15 / 100 { Clip::Run } else { Clip::Walk }
         } else if matches!(units.task[row], Task::Work | Task::Fish) {
             Clip::Work

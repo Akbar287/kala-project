@@ -473,3 +473,25 @@ fn bot_4_settles_the_reef() {
     assert_eq!(cities("(effect: Time(of: Research, percent: -1)), "), 1);
     assert_eq!(cities("(effect: Rule(AtollCity)), "), 2);
 }
+
+#[test]
+fn bot_4_puts_its_fortress_where_it_closes_the_river() {
+    let mut table = table(5, "Inf", "", "(effect: Rule(RiverChain)), ");
+    let (home, size) = (table.city(0), i32::from(table.world.map().size()));
+    // Sungai selebar lima petak di satu sisi kota.
+    for (x, y) in (0..size).flat_map(|y| (home.0 + 11..home.0 + 16).map(move |x| (x, y))) {
+        let cell = table.world.map().cell(x, y).unwrap();
+        table.world.set_deposit(cell, None, 0);
+        table.world.set_terrain(cell, Terrain::Shallow);
+    }
+    // Sungainya sudah dikenal. Bot tidak menebak air yang belum pernah dilihatnya.
+    let boat = table.world.data().unit_index("scout-boat").unwrap();
+    table.world.spawn(boat, 0, (home.0 + 13) * TILE, home.1 * TILE).unwrap();
+    table.until(2, |_| false);
+    table.troop("worker", 0, 45, home);
+    table.until(300, |world| !world.building_ids(0, Some(BuildingKind::Fortress)).is_empty());
+    let fort = table.world.building_ids(0, Some(BuildingKind::Fortress))[0];
+    table.until(120, |world| world.panel(0, &[fort]).selection.is_some_and(|shown| shown.built >= 100));
+    let notes = table.world.panel(0, &[fort]).selection.unwrap().notes;
+    assert!(notes.iter().any(|note| note.key == "note-chain" && note.value == 5), "{notes:?}");
+}

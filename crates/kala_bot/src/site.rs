@@ -141,7 +141,10 @@ impl Search {
             }
             // Satu persen kesuburan sebanding dengan berjalan sepertiga petak lebih jauh.
             Source::Land(..) => 7 * view.fertility(self.kind, corner) - 20 * away - 8 * crowded,
-            Source::Indoor(_) | Source::None if def.attack.is_some() => 10 * away.min(9),
+            Source::Indoor(_) | Source::None if def.attack.is_some() => {
+                // Rantai di sungai lebih berharga dari beberapa petak jarak.
+                10 * away.min(9) + if view.chains_water(self.kind, corner) { 100 } else { 0 }
+            }
             Source::Indoor(_) | Source::None => -10 * away,
         })
     }

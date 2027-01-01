@@ -4,7 +4,7 @@
 //! Besarnya sebanding jarak dan kecepatan, jadi rute jauh lebih untung tetapi lebih mudah dicegat.
 
 use crate::avoid::length;
-use crate::lane::NO_REGION;
+use crate::lane::{NO_REGION, Way};
 use crate::players::STOCK_UNIT;
 use crate::tables::{gathers, trades};
 use crate::units::{NO_GOAL, Step, Task};
@@ -118,9 +118,9 @@ impl World {
     }
 
     /// Kedua ujung terjangkau dari daerah ini.
-    fn is_reachable(&self, travel: Travel, region: u16, hub: usize, fair: usize) -> bool {
+    fn is_reachable(&self, way: Way, region: u16, hub: usize, fair: usize) -> bool {
         let center = |site: usize| (self.buildings.shape_of(site).x, self.buildings.shape_of(site).y);
-        self.door(travel, region, hub, center(fair)).is_some() && self.door(travel, region, fair, center(hub)).is_some()
+        self.door(way, region, hub, center(fair)).is_some() && self.door(way, region, fair, center(hub)).is_some()
     }
 
     /// Rute paling untung yang dikenal pemain, dari pangkal yang masih punya tempat. `fair` membatasinya
@@ -143,7 +143,8 @@ impl World {
             }
         }
         routes.sort_unstable();
-        let reached = routes.into_iter().find(|(_, hub, fair)| self.is_reachable(travel, region, *hub, *fair));
+        let way = self.map.way(player, travel);
+        let reached = routes.into_iter().find(|(_, hub, fair)| self.is_reachable(way, region, *hub, *fair));
         reached.map(|(_, hub, fair)| (hub, fair))
     }
 
@@ -156,7 +157,7 @@ impl World {
 
     fn head_for(&mut self, row: usize, site: usize, other: usize, queued: bool) -> bool {
         let other = self.buildings.shape_of(other);
-        let goal = self.door(self.travel_of(row), self.region_of(row), site, (other.x, other.y));
+        let goal = self.door(self.way_of(row), self.region_of(row), site, (other.x, other.y));
         let Some(goal) = goal else { return false };
         let step = Step {
             task: Task::Trade,
@@ -206,9 +207,9 @@ impl World {
             return self.best_route(owner, kind, self.region_of(row), None).map(|(_, fair)| fair);
         }
         let here = (self.units.x[row], self.units.y[row]);
-        let (travel, region) = (self.travel_of(row), self.region_of(row));
+        let (way, region) = (self.way_of(row), self.region_of(row));
         let open = self.free_goods(owner).filter(|_| self.is_merchant(row));
-        let open = open.filter(|site| self.door(travel, region, *site, here).is_some());
+        let open = open.filter(|site| self.door(way, region, *site, here).is_some());
         open.min_by_key(|site| (self.buildings.shape_of(*site).distance(here), *site))
     }
 
@@ -244,6 +245,7 @@ impl World {
                 raw[usize::from(owner)][Resource::Wealth as usize] += amount;
                 if travel.is_water() {
                     self.pass_strait(row, hub, fair);
+                    self.pass_canal(row, hub, fair);
                 }
                 let host = self.buildings.owner[fair];
                 if host != owner {

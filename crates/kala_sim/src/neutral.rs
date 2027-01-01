@@ -5,6 +5,7 @@ use crate::avoid::length;
 use crate::boons::Moment;
 use crate::fog::EXPLORED;
 use crate::hash::Hasher;
+use crate::lane::Way;
 use crate::players::STOCK_UNIT;
 use crate::tables::{gathers, times};
 use crate::units::{NO_GOAL, NONE, Step, Task};
@@ -222,7 +223,7 @@ impl World {
             return false;
         }
         let here = (self.units.x[row], self.units.y[row]);
-        let Some(goal) = self.door(self.travel_of(row), self.region_of(row), site, here) else { return false };
+        let Some(goal) = self.door(self.way_of(row), self.region_of(row), site, here) else { return false };
         let (slot, site) = (self.map.cell_center(goal), self.buildings.id(site).0);
         self.give(row, Step { task: Task::Collect, site, goal, slot, near: 2 * TILE }, queued);
         true
@@ -363,13 +364,14 @@ impl World {
 
     /// Petak di tepi bangunan yang bisa dicapai lewat lajur dan daerah ini, di sisi yang menghadap
     /// `toward`. `None` kalau bangunannya tidak terjangkau dari sana.
-    pub(crate) fn door(&self, travel: kala_data::Travel, region: u16, site: usize, toward: (i32, i32)) -> Option<u32> {
+    pub(crate) fn door(&self, way: impl Into<Way>, region: u16, site: usize, toward: (i32, i32)) -> Option<u32> {
+        let way = way.into();
         let shape = self.buildings.shape_of(site);
         let point = shape.nearest_point(toward);
         let edge = self.map.cell_at(point.0.min(shape.x + shape.half - 1), point.1.min(shape.y + shape.half - 1))?;
-        let cell = self.open_cell_near(travel, region, edge, toward)?;
+        let cell = self.open_cell_near(way, region, edge, toward)?;
         let (x, y) = self.map.cell_center(cell);
-        let gap = if travel.is_water() { self.tables.data.rules.naval.launch_radius } else { 3 };
+        let gap = if way.travel.is_water() { self.tables.data.rules.naval.launch_radius } else { 3 };
         let near = self
             .buildings
             .footprint(site)

@@ -202,6 +202,8 @@ note-flag-lost = Bendera netral kembali { $value } detik lagi, karena kapal pera
 note-levy = Bertempur setara infanteri di pegunungan
 note-fort = Benteng gerobak tidak bisa bergerak. Pilih formasi lain untuk membukanya.
 note-sheltered = Berlindung di benteng gerobak
+note-chain = Rantainya menutup { $value } petak air bagi kapal musuh
+note-hauled = Sedang diseret di darat, jadi jalannya lambat
 pick-holder-none = Belum ada yang mengumpulkan. Kirim Pedagang ke sini.
 pick-route = Hasil dagang: { $value } { $item } per menit
 pick-several = { $count } unit
@@ -375,6 +377,7 @@ site-adrift = Ladang di danau harus bersambung ke daratan atau ke ladang danau l
 site-detached = Harus menempel daratan, atau petak lain yang sedang dikeringkan.
 site-remote = Terlalu jauh dari daratan.
 site-claimed = Hanya di tanah yang belum menjadi wilayah siapa pun.
+site-landlocked = Harus bersambung ke air, atau ke petak kanal lain.
 
 # Kabar
 alert-researched = Riset selesai: { $item }

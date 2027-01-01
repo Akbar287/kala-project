@@ -973,11 +973,6 @@ impl Boon {
         if self.foes && !matches!(self.effect, Effect::Stat { .. }) {
             return invalid(item, "hanya Stat yang bisa ditujukan ke lawan");
         }
-        if let Effect::Rule(rule) = self.effect
-            && !rule.is_ready()
-        {
-            return invalid(item, format!("aturan {rule:?} belum dibuat"));
-        }
         self.effect.validate(item, data)
     }
 }
@@ -1015,43 +1010,6 @@ pub enum RuleId {
     RiverChain,
     LocalBonus,
     DigitalNation,
-}
-
-impl RuleId {
-    /// Sudah punya kodenya di simulasi.
-    #[must_use]
-    pub const fn is_ready(self) -> bool {
-        matches!(
-            self,
-            Self::MovableCity
-                | Self::AutoRoads
-                | Self::LakeFarm
-                | Self::TerraceFarm
-                | Self::FreeFirstTech
-                | Self::DoubleGood
-                | Self::SharedGoods
-                | Self::SovereignFund
-                | Self::DigitalNation
-                | Self::DualSpecialization
-                | Self::LocalBonus
-                | Self::SeaToll
-                | Self::Guardians
-                | Self::NeutralFlag
-                | Self::ScorchedEarth
-                | Self::MountainLevy
-                | Self::NoStandingArmy
-                | Self::SafeReturn
-                | Self::WarNotice
-                | Self::BaseLease
-                | Self::Tunnels
-                | Self::WagonFort
-                | Self::BuildOnWater
-                | Self::AtollCity
-                | Self::Polder
-                | Self::TradePost
-                | Self::BorrowedBuilding
-        )
-    }
 }
 
 /// Kerja khusus sebuah unit yang bukan soal angka.

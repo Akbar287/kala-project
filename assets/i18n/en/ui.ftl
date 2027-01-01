@@ -205,6 +205,8 @@ note-flag-lost = Neutral flag returns in { $value } seconds because your warship
 note-levy = Fights as well as infantry in the mountains
 note-fort = A wagon fort cannot move. Choose another formation to open it.
 note-sheltered = Sheltered inside a wagon fort
+note-chain = Its chain closes { $value } squares of water to enemy ships
+note-hauled = Being hauled over land, so it moves slowly
 pick-holder-none = Nobody is collecting this. Send a Merchant here.
 pick-route = Trade income: { $value } { $item } per minute
 pick-several = { $count } units
@@ -378,6 +380,7 @@ site-adrift = A lake farm must connect to land or to another lake farm.
 site-detached = It must touch land, or another square that is being drained.
 site-remote = Too far from land.
 site-claimed = Only on land that nobody has claimed.
+site-landlocked = Must connect to water or to another canal square.
 
 # News
 alert-researched = Research complete: { $item }

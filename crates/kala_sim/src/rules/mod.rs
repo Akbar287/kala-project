@@ -6,6 +6,7 @@ mod auto_roads;
 mod base_lease;
 mod borrowed_building;
 mod build_on_water;
+mod canal;
 mod digital_nation;
 mod dual_specialization;
 mod free_first_tech;
@@ -17,10 +18,12 @@ mod movable_city;
 mod neutral_flag;
 mod no_standing_army;
 mod polder;
+mod river_chain;
 mod safe_return;
 mod scorched_earth;
 mod sea_toll;
 mod shared_goods;
+mod ship_ways;
 mod sovereign_fund;
 mod state;
 mod terrace_farm;
@@ -61,6 +64,7 @@ impl World {
         let note = |key: &str, value: i32| Note { key: key.into(), value };
         let local = self.local_of(row).map(|(key, _)| note(key, self.tables.data.rules.special.local.percent));
         let mut notes: Vec<Note> = local.into_iter().collect();
+        notes.extend(self.chain_of(row).map(|span| note("note-chain", span.tiles)));
         if self.capital(owner) == Some(row) {
             notes.extend(self.fund_of(owner).map(|fund| note("note-fund", fund)));
             notes.extend(self.echo_left(owner).map(|left| note("note-echo", left)));
@@ -79,6 +83,7 @@ impl World {
             (self.units.tolled[row] != 0, "note-tolled"),
             (self.is_planted(row), "note-fort"),
             (self.fort_ward(row) < 0, "note-sheltered"),
+            (self.is_ashore(row), "note-hauled"),
         ];
         felt.into_iter().filter(|(on, _)| *on).map(|(_, key)| Note { key: key.into(), value: 0 }).collect()
     }

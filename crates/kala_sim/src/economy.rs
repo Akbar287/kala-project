@@ -438,7 +438,7 @@ impl World {
 
     /// Petak ikan yang belum habis di perairan yang sama, paling dekat dengan satu petak.
     fn fish_near(&self, row: usize, cell: u32, radius: i32) -> Option<u32> {
-        let (lane, region) = (self.map.lane(self.travel_of(row)), self.region_of(row));
+        let (lane, region) = (self.map.lane(self.way_of(row)), self.region_of(row));
         let (x, y) = lane.cell_xy(cell);
         let stocked = |cell: &u32| matches!(self.map.deposit_at(*cell), Some((Deposit::Fish, amount)) if amount > 0);
         let near = lane.disc((x, y), radius).filter(|cell| lane.region(*cell) == region).filter(stocked);

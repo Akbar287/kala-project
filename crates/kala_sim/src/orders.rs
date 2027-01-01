@@ -2,10 +2,10 @@
 
 use crate::avoid::length;
 use crate::buildings::footprint;
-use crate::lane::NO_REGION;
+use crate::lane::{NO_REGION, Way};
 use crate::units::{NO_GOAL, NONE, Step, Task};
 use crate::world::World;
-use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE, Travel};
+use kala_data::{BuildingKind, Command, EntityId, Formation, PlayerCommand, Stance, TILE};
 
 /// Perintah antre terbanyak per unit.
 const QUEUE_LIMIT: usize = 20;
@@ -245,23 +245,23 @@ impl World {
         let Some(wanted) = self.map.cell_at(x, y) else { return };
         let mut waiting = rows.to_vec();
         while let Some(&first) = waiting.first() {
-            let (travel, region) = (self.travel_of(first), self.region_of(first));
-            let same = |row: &mut usize| self.travel_of(*row) == travel && self.region_of(*row) == region;
+            let (way, region) = (self.way_of(first), self.region_of(first));
+            let same = |row: &mut usize| self.way_of(*row) == way && self.region_of(*row) == region;
             let group: Vec<usize> = waiting.extract_if(.., same).collect();
-            if let Some(goal) = self.map.lane(travel).nearest_in(region, wanted) {
-                self.order_group(group, travel, goal, task, queued);
+            if let Some(goal) = self.map.lane(way).nearest_in(region, wanted) {
+                self.order_group(group, way, goal, task, queued);
             }
         }
     }
 
     /// Satu kelompok yang bergerak di lajur dan daerah yang sama.
-    fn order_group(&mut self, mut rows: Vec<usize>, travel: Travel, goal: u32, task: Task, queued: bool) {
+    fn order_group(&mut self, mut rows: Vec<usize>, way: Way, goal: u32, task: Task, queued: bool) {
         let mut cells = std::mem::take(&mut self.cells);
         let first = rows[0];
         let formation = self.units.formation[first];
         // Kotak berdiri rapat: kuat bertahan, tetapi satu percikan mengenai lebih banyak unit.
         let tight = formation == Formation::Box;
-        self.formation_cells(travel, goal, &rows, formation, &mut cells);
+        self.formation_cells(way, goal, &rows, formation, &mut cells);
         let (goal_x, goal_y) = self.map.cell_center(goal);
         let farthest = cells.iter().map(|cell| {
             let (x, y) = self.map.cell_center(*cell);
@@ -282,7 +282,7 @@ impl World {
                 let mut slot = self.map.cell_center(cell);
                 if tight {
                     let pulled = (goal_x + (slot.0 - goal_x) * 3 / 4, goal_y + (slot.1 - goal_y) * 3 / 4);
-                    slot = if self.map.lane(travel).is_free_at(pulled.0, pulled.1) { pulled } else { slot };
+                    slot = if self.map.lane(way).is_free_at(pulled.0, pulled.1) { pulled } else { slot };
                 }
                 self.give(row, Step { task, site: NONE, goal, slot, near }, queued);
             }
@@ -292,9 +292,9 @@ impl World {
     }
 
     /// Tempat berdiri untuk sekelompok unit di sekitar tujuan (`TMP-4`).
-    fn formation_cells(&mut self, travel: Travel, goal: u32, rows: &[usize], formation: Formation, out: &mut Vec<u32>) {
+    fn formation_cells(&mut self, way: Way, goal: u32, rows: &[usize], formation: Formation, out: &mut Vec<u32>) {
         let count = rows.len();
-        let (lane, flow) = (self.map.lane(travel), &mut self.flow[travel as usize]);
+        let (lane, flow) = (self.map.lane(way), &mut self.flow[usize::from(way.lane)]);
         if formation == Formation::Box || count < 3 {
             flow.nearest_cells(lane, goal, count, out);
             return;

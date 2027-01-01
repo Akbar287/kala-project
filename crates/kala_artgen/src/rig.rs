@@ -91,7 +91,12 @@ impl Rig {
             let local = Mat::shift(offset).times(Mat::turn(turn));
             world.push(parent.map_or(local, |parent| world[parent].times(local)));
         }
-        world.iter().zip(&self.bones).map(|(mat, bone)| mat.times(Mat::shift(bone.at.map(|value| -value)))).collect()
+        let hidden = |bone: &str| clip.tracks.iter().any(|track| track.hidden && track.bone == bone);
+        let placed = world.iter().zip(&self.bones).map(|(mat, bone)| {
+            // Yang tersembunyi dikempiskan ke satu titik. Tanah tidak menutupi benda di bawahnya.
+            if hidden(&bone.id) { Mat::NONE } else { mat.times(Mat::shift(bone.at.map(|value| -value))) }
+        });
+        placed.collect()
     }
 
     /// Menambah semua klip ke tekstur pose.
@@ -126,6 +131,7 @@ mod tests {
             spin: 0.0,
             whirl: [0.0; 3],
             like,
+            hidden: false,
         };
         let fall = vec![(0.0, [0.0; 3]), (1.0, [90.0, 0.0, 0.0])];
         let clip = ClipRecipe {

@@ -591,7 +591,7 @@ impl Scene {
             frame.models[model].clear();
         }
         let props = self.looks.props;
-        for model in props.missiles.into_iter().chain([props.rubble, props.parachute, props.blast]) {
+        for model in props.missiles.into_iter().chain([props.rubble, props.parachute, props.blast, props.chain]) {
             frame.models[model].clear();
         }
         frame.sprites.clear();
@@ -972,10 +972,24 @@ impl Scene {
     fn build_marks(&self, now: f64, visible: &Bounds, frame: &mut Frame) {
         for mark in &self.snapshot.marks {
             let at = [mark.x, mark.y].map(|value| value as f32 / TILE as f32);
+            let team = self.looks.team(mark.owner);
+            if mark.what == mark::CHAIN {
+                // Satu potong per petak, dari tepi ke tepi sungai.
+                let way = mark.face.map(|part| f32::from(part) / 127.0);
+                for step in 0..mark.kind {
+                    let along = f32::from(step) - f32::from(mark.kind - 1) / 2.0;
+                    let mut placed = Placed::new([at[0] + way[0] * along, at[1] + way[1] * along]);
+                    (placed.colour, placed.pattern) = (team.colour, team.pattern);
+                    placed.yaw = way[1].atan2(way[0]);
+                    if visible.contains(placed.at[0], placed.at[2]) {
+                        placed.write(&mut frame.models[self.looks.props.chain]);
+                    }
+                }
+                continue;
+            }
             if !visible.contains(at[0], at[1]) {
                 continue;
             }
-            let team = self.looks.team(mark.owner);
             let fresh = f32::from(mark.part) / 255.0;
             if mark.what == mark::WARHEAD {
                 // Batasnya tetap, dan cincin di dalamnya mengecil sampai senjatanya jatuh.

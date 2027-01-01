@@ -635,6 +635,12 @@ impl<'a> View<'a> {
         around.filter(|cell| !self.world.is_water(*cell)).count() as i32
     }
 
+    /// Benteng di sini akan menutup air di sampingnya dengan rantai (`RiverChain`).
+    #[must_use]
+    pub fn chains_water(&self, kind: BuildingKind, corner: (i32, i32)) -> bool {
+        self.world.would_chain(self.player, kind, corner)
+    }
+
     /// Riset sendiri berikutnya gratis (`FreeFirstTech`).
     #[must_use]
     pub fn has_free_tech(&self) -> bool {

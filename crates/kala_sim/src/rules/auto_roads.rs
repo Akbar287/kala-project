@@ -108,6 +108,9 @@ impl World {
         if travel == Travel::Land && self.is_friendly_road(self.units.owner[row], cell) {
             return full * (100 + self.tables.data.rules.roads.speed_percent) / 100;
         }
+        if travel == Travel::Boat && self.map.is_hauled(cell) {
+            return full * self.tables.data.rules.special.hauls.percent / 100;
+        }
         // Tidak melambat di medan yang dikuasainya.
         let steady = self.units.sure[row] >> self.map.terrain_at(cell) as u16 & 1 == 1;
         let slowness = if steady { straight } else { self.map.footing(travel, cell) };

@@ -28,6 +28,9 @@ pub struct SpecialRules {
     pub atolls: AtollRules,
     pub posts: PostRules,
     pub loans: LoanRules,
+    pub canals: CanalRules,
+    pub hauls: HaulRules,
+    pub chains: ChainRules,
 }
 
 /// Ladang di lereng (`TerraceFarm`).
@@ -210,6 +213,38 @@ pub struct LoanRules {
     pub age: u8,
 }
 
+/// Air di antara dua perairan (`Canal`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CanalRules {
+    /// Medan petaknya setelah selesai digali.
+    pub terrain: Terrain,
+    /// Kapal dagang asing membayar tol sedekat ini, petak.
+    pub tiles: i32,
+}
+
+/// Kapal kecil yang diseret lewat daratan (`Portage`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HaulRules {
+    pub terrain: Vec<Terrain>,
+    /// Daratan terlebar di antara dua perairan, petak.
+    pub tiles: i32,
+    /// Kecepatannya di darat dibanding di air, persen.
+    pub percent: i32,
+}
+
+/// Rantai dari benteng ke seberang sungai (`RiverChain`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChainRules {
+    pub kinds: Vec<BuildingKind>,
+    /// Benteng paling jauh sekian petak dari tepi air.
+    pub bank: i32,
+    /// Sungai terlebar yang bisa ditutup, petak.
+    pub tiles: i32,
+}
+
 impl SpecialRules {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let item = "rules.ron special";
@@ -248,6 +283,11 @@ impl SpecialRules {
         in_range(item, "atolls.rim", self.atolls.rim.into(), 1, 6)?;
         in_range(item, "posts.wealth", self.posts.wealth, 1, 200)?;
         in_range(item, "loans.age", self.loans.age.into(), 1, 10)?;
+        in_range(item, "canals.tiles", self.canals.tiles, 1, 8)?;
+        in_range(item, "hauls.tiles", self.hauls.tiles, 1, 20)?;
+        in_range(item, "hauls.percent", self.hauls.percent, 5, 100)?;
+        in_range(item, "chains.bank", self.chains.bank, 0, 10)?;
+        in_range(item, "chains.tiles", self.chains.tiles, 1, 30)?;
         self.lease.validate("rules.ron special.lease")?;
         self.tunnels.hold.validate("rules.ron special.tunnels")
     }

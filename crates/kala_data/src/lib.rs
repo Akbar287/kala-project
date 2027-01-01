@@ -23,12 +23,12 @@ pub use command::{Command, EntityId, Focus, Formation, Pact, PlayerCommand, Poli
 pub use data::{
     Ability, AgeDef, AiRules, Airdrop, AttritionRules, AutonomyDef, Beside, Boon, BotLevel, BotSkill, BuildingAttack,
     BuildingDef, BuildingKind, Category, CenterRules, CityBoost, Cluster, Code, Cost, Cover, Crowd, DataError, Deposit,
-    DepositDef, Edge, Effect, FieldBoost, Find, Flood, FocusRules, GameData, Goal, GoodDef, Goods, Heal, Healing,
-    HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules, Hold, Incident, Item, Kin, KitDef, Knack, LakeRules,
-    LandUse, LandmarkDef, LandmarkRules, LateStart, LessonDef, LessonStep, Level, Lineup, MAX_POWERS, MAX_PROGRAMS,
-    MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard, NationDef,
-    NativeBuilding, NativeRules, NativeUnit, Neutral, Order, Origin, PactRules, PolicyRules, ProgramDef, Prop,
-    REFERENCE_YEAR, RailRules, Region, Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite,
+    DepositDef, Edge, Effect, FieldBoost, Find, Flood, FocusRules, GameData, Goal, GoodDef, Goods, HaulRules, Heal,
+    Healing, HeirloomDef, HeirloomKind, HeroDef, HeroRules, HireRules, Hold, Incident, Item, Kin, KitDef, Knack,
+    LakeRules, LandUse, LandmarkDef, LandmarkRules, LateStart, LessonDef, LessonStep, Level, Lineup, MAX_POWERS,
+    MAX_PROGRAMS, MapKind, MapSize, MarketRules, Matrix, Menu, MilitiaRules, Missile, Multipliers, NationCard,
+    NationDef, NativeBuilding, NativeRules, NativeUnit, Neutral, Order, Origin, PactRules, PolicyRules, ProgramDef,
+    Prop, REFERENCE_YEAR, RailRules, Region, Relief, Resource, Role, RoleDef, Route, RuleId, Rules, SEATS, Satellite,
     ScoreRules, Skill, Sort, Source, SpecialRules, Spring, Stat, Status, Style, SwarmRules, TechDef, Terrain,
     TerrainDef, Thing, TownRules, TradeRules, Travel, TrustRules, Tune, UnitClass, UnitDef, UnitStats, What, When, Who,
 };

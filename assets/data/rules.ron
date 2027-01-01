@@ -160,5 +160,9 @@
         atolls: (terrain: [Shallow], rim: 2, land: Grass), // AtollCity, lebar pulaunya [awal]
         posts: (wealth: 15), // TradePost
         loans: (age: 4), // BorrowedBuilding
+        canals: (terrain: Deep, tiles: 2), // Canal, jarak tolnya [awal]
+        // Portage, tidak lewat hutan dan gunung [awal]
+        hauls: (terrain: [Grass, Riverbank, Swamp, Desert, Snow, Oasis], tiles: 8, percent: 30),
+        chains: (kinds: [Fortress], bank: 3, tiles: 12), // RiverChain, jarak ke tepi sungai [awal]
     ),
 )

@@ -17,8 +17,8 @@ use kala_data::{
 use math::{Mat, half};
 use mesh::{Faces, MARK, PLAIN, Paint, TEAM};
 use raster::{Shot, draw};
-pub use recipe::{KitRecipe, NationRecipe, Recipes};
-use recipe::{Part, Rig, Shape, StillRecipe, Vec3};
+pub use recipe::{KitRecipe, NationRecipe, Recipes, Rig};
+use recipe::{Part, Shape, StillRecipe, Vec3};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 

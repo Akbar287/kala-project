@@ -113,6 +113,8 @@ pub enum SiteRefusal {
     Remote,
     /// Sudah menjadi wilayah seseorang.
     Claimed,
+    /// Tidak bersambung ke air.
+    Landlocked,
 }
 
 impl SiteRefusal {
@@ -137,6 +139,7 @@ impl SiteRefusal {
             Self::Detached => "site-detached",
             Self::Remote => "site-remote",
             Self::Claimed => "site-claimed",
+            Self::Landlocked => "site-landlocked",
         }
     }
 }

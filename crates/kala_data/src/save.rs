@@ -11,7 +11,7 @@ use ts_rs::TS;
 use xxhash_rust::xxh3::xxh3_64;
 
 /// Dinaikkan setiap kali bentuk keadaan yang disimpan berubah.
-pub const SAVE_VERSION: u16 = 6;
+pub const SAVE_VERSION: u16 = 7;
 /// Dinaikkan setiap kali bentuk rekaman berubah.
 pub const RECORD_VERSION: u16 = 1;
 

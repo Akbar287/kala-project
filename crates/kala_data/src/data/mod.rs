@@ -28,7 +28,7 @@ pub use rules::{
     AgeDef, AttritionRules, BotLevel, BotSkill, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart,
     MarketRules, PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
 };
-pub use special::SpecialRules;
+pub use special::{HaulRules, SpecialRules};
 pub use style::BotStyle;
 pub use unit::{Heal, Hold, Matrix, Missile, Multipliers, Travel, Tune, UnitClass, UnitDef, UnitStats};
 

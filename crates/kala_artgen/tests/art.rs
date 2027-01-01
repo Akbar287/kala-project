@@ -1,6 +1,6 @@
 //! Aturan seni yang bisa diperiksa mesin.
 
-use kala_artgen::{ArtError, KitRecipe, NationRecipe, load, load_kit, load_nation};
+use kala_artgen::{ArtError, KitRecipe, NationRecipe, Rig, load, load_kit, load_nation};
 use kala_data::{
     ArtPack, BONES, BuildingKind, Clip, GameData, NationDef, POSE_TEXELS, VERTEX_BYTES, building_model, styled_model,
 };
@@ -87,6 +87,21 @@ fn seni_4_seni_7_every_rig_has_24_bones_and_eight_clips() {
     for rig in &pack.skeletons {
         assert_eq!(rig.clips.len(), Clip::COUNT);
         assert!(rig.clips.iter().all(|clip| clip.frames > 0 && usize::from(clip.first + clip.frames) <= rows));
+    }
+}
+
+/// Buih hanya ada di belakang kapal yang berlayar, bukan yang diam atau sedang diseret di darat.
+#[test]
+fn seni_7_a_ship_at_rest_leaves_no_foam() {
+    let rigs = load(read).expect("resep terbaca").rigs;
+    let foam = |rig: &Rig| rig.bones.iter().position(|bone| bone.id == "wake");
+    let ships: Vec<_> = rigs.iter().filter_map(|rig| Some((rig, foam(rig)?))).collect();
+    assert!(!ships.is_empty());
+    for (rig, foam) in ships {
+        let size = |clip: Clip| rig.pose(&rig.clips[clip as usize], 0.5)[foam].0.as_flattened().iter().sum::<f32>();
+        let all = [Clip::Idle, Clip::Melee, Clip::Shoot, Clip::Work, Clip::Hurt, Clip::Fall];
+        assert!(all.iter().all(|clip| size(*clip) == 0.0), "{}", rig.id);
+        assert!([Clip::Walk, Clip::Run].iter().all(|clip| size(*clip) > 0.0), "{}", rig.id);
     }
 }
 

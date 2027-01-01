@@ -314,7 +314,8 @@ pub struct World {
     pub(crate) pending: Vec<PlayerCommand>,
     pub(crate) last_hash: (u32, u64),
     /// Satu cache per lajur gerak.
-    pub(crate) flow: [FlowCache; Travel::ALL.len()],
+    /// Peta jalan tiap lajur, termasuk yang dibuat untuk aturan khusus bangsa.
+    pub(crate) flow: Vec<FlowCache>,
     pub(crate) events: Vec<Event>,
     /// Pekerja yang sedang bekerja di tiap bangunan, dihitung ulang tiap tick.
     pub(crate) crew: Vec<u8>,
@@ -590,6 +591,7 @@ impl World {
         if every_second {
             self.run_heroes();
             self.run_pacts();
+            self.chart_waters();
             self.run_towns();
             self.refill_camps();
             self.run_economy();
@@ -853,8 +855,8 @@ impl World {
 
     /// Jumlah flow field yang pernah dibuat.
     #[must_use]
-    pub const fn flow_builds(&self) -> u32 {
-        self.flow[0].builds() + self.flow[1].builds() + self.flow[2].builds()
+    pub fn flow_builds(&self) -> u32 {
+        self.flow.iter().map(FlowCache::builds).sum()
     }
 
     #[must_use]

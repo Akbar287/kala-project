@@ -143,10 +143,9 @@ impl World {
 
     /// Sasaran ini terjangkau sekarang, atau bisa didekati lewat lajur unit itu sendiri.
     fn can_engage(&self, row: usize, target: &Shape) -> bool {
-        let travel = self.travel_of(row);
         let region = self.region_of(row);
         region == NO_REGION
-            || self.region_at(travel, (target.x, target.y)) == region
+            || self.region_at(self.way_of(row), (target.x, target.y)) == region
             || target.distance((self.units.x[row], self.units.y[row])) <= self.reach(row, target)
     }
 

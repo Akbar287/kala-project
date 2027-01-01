@@ -9,8 +9,8 @@ use crate::tables::times;
 use crate::units::{NONE, Task, columns};
 use crate::world::{Event, World};
 use kala_data::{
-    BuildingDef, BuildingKind, Cost, Deposit, Effect, EntityId, Focus, SiteRefusal, Source, Stat, TILE, Terrain,
-    Travel, UnitClass,
+    BuildingDef, BuildingKind, Cost, Deposit, Effect, EntityId, Focus, RuleId, SiteRefusal, Source, Stat, TILE,
+    Terrain, Travel, UnitClass,
 };
 use serde::{Deserialize, Serialize};
 
@@ -346,8 +346,11 @@ impl World {
             if let Some(refusal) = self.wade_refusal(owner, kind, (x, y), def.size) {
                 return Some(refusal);
             }
-            if def.becomes.is_some() && !self.is_attached((x, y), kind) {
+            if def.becomes.is_some() && !self.touches((x, y), kind, |cell| !self.is_water(cell)) {
                 return Some(SiteRefusal::Detached);
+            }
+            if def.rule == Some(RuleId::Canal) && !self.touches((x, y), kind, |cell| self.is_water(cell)) {
+                return Some(SiteRefusal::Landlocked);
             }
             if def.rule.is_some_and(|rule| !self.suits_rule(owner, rule, (x, y), def.size)) {
                 return Some(SiteRefusal::Shore);
@@ -504,12 +507,12 @@ impl World {
     }
 
     /// Unit yang tidak bisa berada di petaknya sendiri pindah ke petak terbuka terdekat.
-    fn step_aside(&mut self, row: usize) {
+    pub(crate) fn step_aside(&mut self, row: usize) {
         let here = (self.units.x[row], self.units.y[row]);
-        let travel = self.travel_of(row);
-        let stands = self.map.lane(travel).is_free_at(here.0, here.1);
+        let way = self.way_of(row);
+        let stands = self.map.lane(way).is_free_at(here.0, here.1);
         let cell = self.map.cell_at(here.0, here.1).filter(|_| !stands);
-        let cell = cell.and_then(|cell| self.open_cell_near(travel, self.region_of(row), cell, here));
+        let cell = cell.and_then(|cell| self.open_cell_near(way, self.region_of(row), cell, here));
         if let Some(cell) = cell {
             (self.units.x[row], self.units.y[row]) = self.map.cell_center(cell);
         }
@@ -536,6 +539,7 @@ impl World {
         }
         self.buildings.done[row] = true;
         self.raise_atoll(row);
+        self.flood_canal(row);
         // Kota yang dipasang lagi tetap kota yang lama.
         let moved = std::mem::take(&mut self.buildings.shift[row]) > 0;
         if !moved {
@@ -651,6 +655,7 @@ impl World {
             }
         }
         self.set_span(row, false);
+        self.refill_canal(row);
         self.clear_site(row);
         self.unload(EntityId(id));
         // Biaya pekerjaan yang belum selesai tidak dikembalikan.

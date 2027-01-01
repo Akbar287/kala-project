@@ -100,19 +100,13 @@ fn rules(nation: &NationDef) -> impl Iterator<Item = RuleId> + '_ {
     nation.bonuses.iter().filter_map(|boon| if let Effect::Rule(rule) = boon.effect { Some(rule) } else { None })
 }
 
-/// Semua draf dimuat sekaligus bersama bangsa yang sudah jadi, kecuali yang menunggu aturannya (§7.7).
+/// Semua draf dimuat sekaligus bersama bangsa yang sudah jadi.
 #[test]
-fn bgs_1_every_draft_passes_the_validator_once_its_rule_exists() {
+fn bgs_1_every_draft_passes_the_validator() {
     let drafts = texts("drafts");
-    let ready = |text: &str| rules(&ron::from_str(text).unwrap()).all(RuleId::is_ready);
-    let (done, waiting): (Vec<_>, Vec<_>) = drafts.iter().partition(|(_, text)| ready(text));
-    let all = done.iter().fold(Sources::shipped(), |sources, (code, text)| sources.with_nation(code, text.as_str()));
+    let all = drafts.iter().fold(Sources::shipped(), |sources, (code, text)| sources.with_nation(code, text.as_str()));
     let data = all.build().unwrap_or_else(|error| panic!("{error}"));
-    assert_eq!(data.nations.len(), 195 - waiting.len());
-    for (code, text) in waiting {
-        let error = Sources::shipped().with_nation(code, text.as_str()).build().unwrap_err().to_string();
-        assert!(error.contains("belum dibuat"), "{code}: {error}");
-    }
+    assert_eq!(data.nations.len(), 195);
 }
 
 /// Bangsa tingkat C yang lengkap tetapi tanpa kekuatan, untuk diisi test.
@@ -197,7 +191,7 @@ fn data_3_validator_rejects_bad_nations() {
     assert!(built("ZZZ", |text| text.replace("Some(1364)", "None")).is_ok(), "tokoh legenda");
     assert!(rejected("oceania", "atlantis").contains("atlantis"));
     assert!(rejected("Gather(", "Fly(").contains("nations/ZZZ.ron"));
-    assert!(rejected("Gather(percent: 5)", "Rule(Canal)").contains("Canal"));
+    assert!(rejected("Gather(percent: 5)", "Rule(Teleport)").contains("nations/ZZZ.ron"), "daftarnya tertutup");
     assert!(
         rejected("Gather(percent: 5)", "Stat(stat: Hp, who: (units: [\"wizard\"]), percent: 5)").contains("wizard")
     );

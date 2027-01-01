@@ -103,6 +103,9 @@ pub mod mark {
     /// Proyek Superinteligensi Selaras berjalan di sini (`ZAI-8`). Semua pemain melihatnya. `part` bagian yang
     /// sudah selesai, `kind` 1 kalau hitungannya berhenti, dan `radius` jari-jari bangunannya dalam petak.
     pub const PROJECT: u8 = 3;
+    /// Rantai yang menutup sungai (`RiverChain`), di tengah bentangannya: `kind` panjangnya dalam petak, dan
+    /// `face` arah bentangannya. Terlihat bersama bentengnya.
+    pub const CHAIN: u8 = 4;
 }
 
 /// Keadaan unit yang terlihat, satu bit masing-masing.

@@ -510,12 +510,12 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 | `ScorchedEarth` | ROU | Bangunan ekonomi yang dihancurkan musuh melukai pasukan musuh dalam 2 petak, 60 kerusakan × pengganda zaman |
 | `MountainLevy` | MNE | Pekerja memakai stat INF selama paling jauh 2 petak dari pegunungan di wilayah sendiri, dan kembali bekerja setelah mengusir penyerang |
 | `LakeFarm` | MEX | Ladang di perairan dangkal air tawar |
-| `Portage` | NIC | Kapal kecil melintasi maksimal 8 petak daratan dengan kecepatan 30% |
+| `Portage` | NIC | Kapal yang bisa masuk air dangkal diseret melintasi maksimal 8 petak daratan dengan kecepatan 30%. Tidak lewat hutan dan pegunungan |
 | `NoStandingArmy` | CRI | Barak terkunci sampai zaman 4; 4 milisi gratis per kota saat diserang, jeda 2 menit |
-| `Canal` | PAN | 40 Mineral per petak, maksimal 20 petak, tol sama dengan `SeaToll` |
+| `Canal` | PAN | 40 Mineral per petak, maksimal 20 petak, bersambung ke perairan atau ke kanal lain. Semua kapal bisa lewat dan pasukan darat tetap bisa menyeberang. Kanal yang hancur tertimbun lagi. Tol sama dengan `SeaToll`, dalam 2 petak dari kanalnya |
 | `BorrowedBuilding` | SUR | Dipilih sekali di ibu kota sejak zaman 4 dari tiga bangunan, bukan landmark. Berlaku untuk yang didirikan sesudahnya |
 | `TerraceFarm` | PER | Ladang di pegunungan dengan hasil penuh |
-| `RiverChain` | PRY | Menutup sungai selebar maksimal 6 petak sampai bentengnya jatuh |
+| `RiverChain` | PRY | Benteng paling jauh 3 petak dari air menutup bagian tersempitnya dengan rantai, maksimal 12 petak, sampai bentengnya jatuh. Hanya kapal pemain yang berperang dengannya yang tertahan |
 | `LocalBonus` | PNG | Satu dari tiga bonus +5% di wilayah kota itu: Pangan; Kayu, Mineral, dan Energi; atau Kekayaan dan Pengetahuan. Dipilih sekali untuk seterusnya |
 | `DigitalNation` | TUV | Pengetahuan dan komputasi kota yang direbut atau hancur tetap masuk 5 menit, seolah tempat kerjanya penuh. Berlaku sekali per kota |
 
