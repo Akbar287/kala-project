@@ -52,18 +52,16 @@ fn kits_of(data: &GameData) -> Vec<&str> {
     kits
 }
 
-/// Paket seni semua kit dan bangsa, dengan namanya.
-fn culture_packs() -> Result<Vec<(String, ArtPack)>> {
-    let (data, recipes) = (game_data()?, recipes()?);
-    let mut packs = Vec::new();
-    for kit in kits_of(&data) {
-        packs.push((kit.to_owned(), recipes.build_kit(kit, &kit_recipe(kit)?)?));
-    }
-    for nation in &data.nations {
+/// Menulis paket seni semua kit dan bangsa. Masing-masing berdiri sendiri, jadi dikerjakan bersamaan.
+fn write_cultures(data: &GameData) -> Result {
+    let recipes = recipes()?;
+    let write = |name: &str, pack: &ArtPack| shell::write(&format!("{GENERATED}/pkg/art/{name}.bin"), &pack.encode());
+    shell::spread(&kits_of(data), |kit| write(kit, &recipes.build_kit(kit, &kit_recipe(kit)?)?))?;
+    shell::spread(&data.nations, |nation| {
         let made = recipes.build_nation(nation, &kit_recipe(&nation.kit)?, &nation_recipe(nation)?)?;
-        packs.push((nation.code.to_string(), made));
-    }
-    Ok(packs)
+        write(nation.code.as_str(), &made)
+    })?;
+    Ok(())
 }
 
 /// Gambar pratinjau satu kit atau satu bangsa, lalu ukuran paketnya.
@@ -107,8 +105,10 @@ pub fn art() -> Result {
         let [near, far] = model.meshes.each_ref().map(|mesh| mesh.indices.len() / 3);
         println!("{:<28} {near:>7} {far:>7}", model.id);
     }
-    for (name, _) in culture_packs()? {
-        preview_culture(&name)?;
+    let data = game_data()?;
+    let nations = data.nations.iter().map(|nation| nation.code.as_str());
+    for name in kits_of(&data).into_iter().chain(nations) {
+        preview_culture(name)?;
     }
     println!("Paket seni {} KB. Gambar pratinjau ada di target/art/.", bytes.len() / 1000);
     Ok(())
@@ -157,9 +157,7 @@ pub fn write_generated_binaries() -> Result {
     // Hanya untuk memutar replay emas. Tidak ikut ke rilis.
     shell::write(&format!("{GENERATED}/pkg/whole.bin"), &data.encode())?;
     shell::write(&format!("{GENERATED}/pkg/art.bin"), &art_pack()?.encode())?;
-    for (name, pack) in culture_packs()? {
-        shell::write(&format!("{GENERATED}/pkg/art/{name}.bin"), &pack.encode())?;
-    }
+    write_cultures(&data)?;
     for replay in golden_replays()? {
         shell::write(&format!("{GENERATED}/pkg/replays/{}.bin", replay.name), &replay.encode())?;
     }

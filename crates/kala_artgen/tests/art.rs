@@ -4,8 +4,9 @@ use kala_artgen::{ArtError, KitRecipe, NationRecipe, Rig, load, load_kit, load_n
 use kala_data::{
     ArtPack, BONES, BuildingKind, Clip, GameData, NationDef, POSE_TEXELS, VERTEX_BYTES, building_model, styled_model,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::{Arc, LazyLock};
 
 fn root() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets"))
@@ -33,16 +34,30 @@ fn recipe_of(nation: &NationDef) -> NationRecipe {
     load_nation(&file, &read(&file).expect("ada")).expect("resep bangsa terbaca")
 }
 
-/// Paket kit dan paket bangsa untuk tiap bangsa yang sudah punya data.
-fn cultures() -> Vec<(NationDef, ArtPack, ArtPack)> {
-    let recipes = load(read).expect("resep terbaca");
-    let made = data().nations.into_iter().map(|nation| {
-        let (kit, own) = (kit_of(&nation), recipe_of(&nation));
-        let dress = recipes.build_kit(&nation.kit, &kit).unwrap_or_else(|error| panic!("{error}"));
-        let own = recipes.build_nation(&nation, &kit, &own).unwrap_or_else(|error| panic!("{error}"));
-        (nation, dress, own)
+/// Satu bangsa, paket kitnya, dan paketnya sendiri.
+type Culture = (NationDef, Arc<ArtPack>, ArtPack);
+
+/// Semua bangsa yang sudah punya data. Dibuat sekali untuk semua test, satu thread per kit.
+fn cultures() -> &'static [Culture] {
+    static MADE: LazyLock<Vec<Culture>> = LazyLock::new(|| {
+        let recipes = load(read).expect("resep terbaca");
+        let mut kits: BTreeMap<String, Vec<NationDef>> = BTreeMap::new();
+        data().nations.into_iter().for_each(|nation| kits.entry(nation.kit.clone()).or_default().push(nation));
+        let dress = |(name, nations): (String, Vec<NationDef>)| -> Vec<Culture> {
+            let kit = kit_of(&nations[0]);
+            let pack = Arc::new(recipes.build_kit(&name, &kit).unwrap_or_else(|error| panic!("{error}")));
+            let own = nations.into_iter().map(|nation| {
+                let made = recipes.build_nation(&nation, &kit, &recipe_of(&nation));
+                (nation, Arc::clone(&pack), made.unwrap_or_else(|error| panic!("{error}")))
+            });
+            own.collect()
+        };
+        std::thread::scope(|scope| {
+            let running: Vec<_> = kits.into_iter().map(|kit| scope.spawn(|| dress(kit))).collect();
+            running.into_iter().flat_map(|made| made.join().expect("paketnya sah")).collect()
+        })
     });
-    made.collect()
+    &MADE
 }
 
 /// Unit tanpa warna pemain tidak bisa dibedakan kawan dan lawannya.
@@ -107,8 +122,9 @@ fn seni_7_a_ship_at_rest_leaves_no_foam() {
 
 #[test]
 fn seni_8_models_stay_within_triangle_limits() {
-    let cultures = cultures().into_iter().flat_map(|(_, kit, own)| [kit, own]);
-    for model in cultures.chain([pack()]).flat_map(|pack| pack.models) {
+    let general = pack();
+    let cultures = cultures().iter().flat_map(|(_, kit, own)| [kit.as_ref(), own]);
+    for model in cultures.chain([&general]).flat_map(|pack| &pack.models) {
         for (mesh, limit) in model.meshes.iter().zip([900, 300]) {
             let triangles = mesh.indices.len() / 3;
             assert!((1..=limit).contains(&triangles), "{} punya {triangles} segitiga", model.id);
@@ -203,34 +219,43 @@ fn seni_5_every_native_unit_has_a_part_of_its_own() {
         units.chain(nation.heroes.iter().map(|hero| (hero.id.clone(), hero.parts.clone()))).collect::<Vec<_>>()
     };
     let all: Vec<(String, Vec<String>)> = data.nations.iter().flat_map(bodies).collect();
+    let native = read_parts(&data);
     let mut wearers: BTreeMap<&str, usize> = BTreeMap::new();
     for part in all.iter().flat_map(|(_, parts)| parts) {
         *wearers.entry(part).or_default() += 1;
     }
     for (id, parts) in &all {
-        let own = parts.iter().any(|part| wearers[part.as_str()] == 1 && read_parts(&data).contains(part));
+        let own = parts.iter().any(|part| wearers[part.as_str()] == 1 && native.contains(part));
         assert!(own, "{id} tidak punya bagian sendiri");
     }
 }
 
 /// Bagian badan yang ditulis di resep bangsa, bukan diambil dari unit umum.
-fn read_parts(data: &GameData) -> Vec<String> {
+fn read_parts(data: &GameData) -> BTreeSet<String> {
     data.nations.iter().flat_map(|nation| recipe_of(nation).parts).map(|part| part.id).collect()
 }
 
 /// Paket kit dan bangsa bisa disambung ke paket inti tanpa mengubah isinya, dan ukurannya sesuai anggaran.
+/// Satu laga paling banyak memuat dua belas bangsa.
 #[test]
 fn tek_19_nation_art_joins_the_core_pack() {
     let core = pack();
+    std::thread::scope(|scope| {
+        for guests in cultures().chunks(12) {
+            scope.spawn(|| joins(&core, guests));
+        }
+    });
+}
+
+fn joins(core: &ArtPack, guests: &[Culture]) {
     let mut whole = core.clone();
-    for (nation, kit, own) in cultures() {
-        let bytes = [&kit, &own].map(ArtPack::encode);
-        assert!(
-            ArtPack::decode(&bytes[0]).expect("terbaca") == kit && ArtPack::decode(&bytes[1]).expect("terbaca") == own
-        );
+    for (nation, kit, own) in guests {
+        let bytes = [kit.as_ref(), own].map(ArtPack::encode);
+        let same = |bytes: &[u8], pack: &ArtPack| ArtPack::decode(bytes).expect("terbaca") == *pack;
+        assert!(same(&bytes[0], kit) && same(&bytes[1], own), "{}", nation.code);
         let size = bytes.iter().map(Vec::len).sum::<usize>();
         assert!(size <= 1 << 20, "{} dan kitnya {size} byte", nation.code);
-        whole.join(kit);
+        whole.join(ArtPack::clone(kit));
         whole.join(own.clone());
         for made in &own.models {
             let joined = &whole.models[whole.model(&made.id).expect("ikut tersambung")];
@@ -240,7 +265,7 @@ fn tek_19_nation_art_joins_the_core_pack() {
         }
         for name in own.icon_names.iter().filter(|name| !name.is_empty()) {
             let at = |pack: &ArtPack| pack.icon_names.iter().position(|known| known == name).expect("ada");
-            assert!(cell(&own.icons, at(&own)) == cell(&whole.icons, at(&whole)), "ikon {name} tertukar");
+            assert!(cell(&own.icons, at(own)) == cell(&whole.icons, at(&whole)), "ikon {name} tertukar");
         }
     }
     assert!(whole.models[..core.models.len()] == core.models[..]);
