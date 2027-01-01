@@ -1034,6 +1034,17 @@ impl RuleId {
                 | Self::DigitalNation
                 | Self::DualSpecialization
                 | Self::LocalBonus
+                | Self::SeaToll
+                | Self::Guardians
+                | Self::NeutralFlag
+                | Self::ScorchedEarth
+                | Self::MountainLevy
+                | Self::NoStandingArmy
+                | Self::SafeReturn
+                | Self::WarNotice
+                | Self::BaseLease
+                | Self::Tunnels
+                | Self::WagonFort
         )
     }
 }

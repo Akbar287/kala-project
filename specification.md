@@ -488,27 +488,27 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 
 | RuleId | Bangsa | Detail |
 |---|---|---|
-| `SeaToll` | MYS | Tol 10% nilai muatan, sekali per perjalanan, sekutu bebas tol |
+| `SeaToll` | MYS | Kapal dagang asing di perairannya membayar 10% nilai muatan satu perjalanan, sekali per perjalanan. Sekutu bebas tol, dan yang kekurangan Kekayaan membayar seadanya |
 | `BuildOnWater` | BRN | Rumah dan Dermaga di perairan dangkal, maksimal 4 petak dari daratan |
 | `Tunnels` | VNM | Antara Barak, Benteng, dan Bunker; 5 unit per 10 detik; jarak maksimal 40 petak |
 | `FreeFirstTech` | CHN | Riset pertama selain naik zaman gratis, waktunya tetap |
 | `MovableCity` | MNG | Bongkar 20 detik, pasang 20 detik, minimal 15 petak dari kota lain |
 | `AtollCity` | MDV | Balai Kota di petak karang; ladang diganti tambak |
-| `BaseLease` | DJI | Sekutu boleh menaruh 10 unit di dermaga sewaan |
+| `BaseLease` | DJI | Sekutu boleh menaruh 10 pasukan darat di tiap Dermaganya. Mereka keluar begitu aliansinya berakhir |
 | `DoubleGood` | MDG | Berlaku untuk semua objek khas miliknya |
 | `SharedGoods` | COM | Efek separuh, maksimal dari dua sekutu, hanya objek khas yang terasa di seluruh negeri |
-| `NeutralFlag` | SYC | Hilang 60 detik kalau kapal perangnya menyerang lebih dulu |
+| `NeutralFlag` | SYC | Kapal dagangnya tidak bisa diserang di luar wilayah musuhnya. Hilang 60 detik kalau kapal perangnya menyerang lebih dulu |
 | `DualSpecialization` | MUS | Kedua spesialisasi bernilai penuh |
 | `AutoRoads` | ITA | Jalan muncul 30 detik setelah kota berdiri; musuh tidak mendapat bonus |
-| `Guardians` | AND | Berlaku selama perang dan 60 detik sesudahnya |
+| `Guardians` | AND | Semua pemasukan Kekayaan pemain yang berperang dengannya −20%, selama perang dan 60 detik sesudahnya |
 | `TradePost` | PRT, CAN | Bangunan Pos Dagang di wilayah netral, +15 Kekayaan per menit, maksimal 5. PRT hanya di pantai |
 | `Polder` | NLD | 30 Mineral per petak dangkal yang menempel daratan, maksimal 60 petak |
-| `WarNotice` | CHE | Hitung mundur terlihat kedua pihak dan berlaku dua arah |
-| `SafeReturn` | LIE | Regu minimal 8 unit yang bertempur tanpa korban, jeda 80 detik |
+| `WarNotice` | CHE | Mulai laga dalam damai dengan semua orang. Perang diumumkan 90 detik sebelumnya, hitung mundurnya terlihat kedua pihak dan berlaku dua arah, juga di laga tim |
+| `SafeReturn` | LIE | Regu minimal 8 prajurit yang bertempur di luar wilayahnya lalu pulang tanpa korban membawa 1 infanteri, jeda 80 detik |
 | `SovereignFund` | NOR | 10% hasil Energi disimpan; tiap menit memberi Kekayaan 3% dari isinya |
-| `WagonFort` | CZE | 6 kendaraan melingkar; infanteri di dalam menerima kerusakan −30%; tidak bisa bergerak |
-| `ScorchedEarth` | ROU | 60 kerusakan × pengganda zaman dalam 2 petak, hanya bangunan ekonomi |
-| `MountainLevy` | MNE | Pekerja memakai stat INF selama di pegunungan wilayah sendiri |
+| `WagonFort` | CZE | Formasi dari minimal 6 alat kepung atau kendaraan; infanteri dan pemanah di dalamnya menerima kerusakan −30%; tidak bisa bergerak sampai formasinya diganti |
+| `ScorchedEarth` | ROU | Bangunan ekonomi yang dihancurkan musuh melukai pasukan musuh dalam 2 petak, 60 kerusakan × pengganda zaman |
+| `MountainLevy` | MNE | Pekerja memakai stat INF selama paling jauh 2 petak dari pegunungan di wilayah sendiri, dan kembali bekerja setelah mengusir penyerang |
 | `LakeFarm` | MEX | Ladang di perairan dangkal air tawar |
 | `Portage` | NIC | Kapal kecil melintasi maksimal 8 petak daratan dengan kecepatan 30% |
 | `NoStandingArmy` | CRI | Barak terkunci sampai zaman 4; 4 milisi gratis per kota saat diserang, jeda 2 menit |

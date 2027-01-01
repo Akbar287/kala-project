@@ -18,7 +18,7 @@ Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` diga
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Alat: 185 draf data, `balance` dengan lawan acak, alur ukur di GitHub, gambar yang hanya dibuat ulang kalau berubah, pemeriksa tautan sumber | Sedang dikerjakan |
-| 2 | 27 aturan khusus (§7.7) | |
+| 2 | 27 aturan khusus (§7.7) | 19 dari 27 selesai |
 | 3 | Penyetelan angka (`BGS-20`) | |
 | 4 | Percontohan: lima bangsa Nusantara | |
 | 5 | Enam gelombang: 180 bangsa dan 15 kit | |
@@ -36,6 +36,21 @@ Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` diga
 - Bendera mengikuti yang dikibarkan di PBB. Tulisan suci diganti bidang polos.
 - `UJI-8` diukur 400 laga per bangsa di peta baru. Yang di luar 45–55% diulang 1.200 laga, dan hasil itu yang dicatat.
 - Format baru: tiga bangunan, satu perintah, dan satu formasi. Simpanan dan rekaman lama tidak bisa dibuka lagi.
+
+### Tafsiran aturan khusus yang dipilih saat membuatnya `[awal]`
+
+Bunyi akhirnya sudah ditulis di tabel §7.7. Yang dicatat di sini pilihan yang tidak tersurat di baris bangsanya.
+
+| Aturan | Pilihan |
+|---|---|
+| `Guardians` (Andorra) | "Pendapatan dagang" berarti seluruh pemasukan Kekayaan, supaya terasa juga sebelum ada Pasar |
+| `LocalBonus` (Papua Nugini) | Tiga pilihan per kota: Pangan; Kayu, Mineral, dan Energi; Kekayaan dan Pengetahuan |
+| `SharedGoods` (Komoro) | Hanya objek khas yang terasa di seluruh negeri, bukan yang butuh bangunan sekutunya |
+| `SafeReturn` (Liechtenstein) | Regunya semua prajurit dalam 12 petak dari pertempuran di luar wilayah sendiri |
+| `MountainLevy` (Montenegro) | Berlaku juga di kaki gunung sampai 2 petak, karena tidak ada tempat kerja tepat di pegunungan |
+| `WarNotice` (Swiss) | Di laga tim pun mulai damai dengan tim lawan. Setelah perang diumumkan, tidak bisa damai lagi |
+| `WagonFort` (Ceko) | Alat kepung ikut dihitung, karena kendaraan baru ada di zaman 7 |
+| `BaseLease` (Djibouti) | Bot tidak memakainya. Bagi bot, yang terasa hanya tambahan Kekayaannya |
 
 ## M6 Multiplayer
 

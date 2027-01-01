@@ -2,7 +2,10 @@
 //! Bot memakai unit khas yang bekerja dan aturan bangsanya (`BOT-4`), dibaca dari datanya saja.
 
 use kala_bot::Bot;
-use kala_data::{BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, Scenario, Sources, TILE, Terrain};
+use kala_data::{
+    BuildingKind, Code, Command, Cost, EntityId, Formation, GameData, Lineup, Pact, PlayerCommand, Scenario, Sources,
+    Stance, TILE, Terrain,
+};
 use kala_sim::{Event, Survey, World};
 
 const NATION: &str = r#"(
@@ -27,10 +30,11 @@ struct Table {
 fn table(age: u8, class: &str, fields: &str, bonuses: &str) -> Table {
     let ages = format!("({age}, {age})");
     let text = NATION.replace("CLASS", class).replace("AGES", &ages).replace("FIELDS", fields);
-    start(age, &text.replace("bonuses: [", &format!("bonuses: [{bonuses}")), bonuses.is_empty())
+    start([age, age], &text.replace("bonuses: [", &format!("bonuses: [{bonuses}")), bonuses.is_empty())
 }
 
-fn start(age: u8, text: &str, fed: bool) -> Table {
+/// `ages`: zaman awal dan akhir laganya.
+fn start(ages: [u8; 2], text: &str, fed: bool) -> Table {
     let data = Sources::shipped().with_nation("ZZZ", text).build().unwrap();
     let data = GameData { max_age: GameData::AGES, ..data };
     let nations = Lineup::new(&[Code::new("ZZZ").unwrap()]);
@@ -41,7 +45,7 @@ fn start(age: u8, text: &str, fed: bool) -> Table {
             size: 0,
             kind: 0,
             players: 2,
-            ages: [age, age],
+            ages,
             nations,
             crisis: false,
             income: Scenario::EVEN,
@@ -166,7 +170,7 @@ fn bot_4_prefers_the_better_ground_for_farms() {
 /// Bangsa tanpa sifat apa pun, dengan bangunan ini sebagai bangunan khasnya.
 fn with_building(age: u8, building: &str) -> Table {
     let text = NATION.replace("CLASS", "Inf").replace("AGES", "(10, 10)").replace("FIELDS", "");
-    start(age, &text.replace("goods: [", &format!("buildings: [{building}], goods: [")), true)
+    start([age, age], &text.replace("goods: [", &format!("buildings: [{building}], goods: [")), true)
 }
 
 #[test]
@@ -280,4 +284,98 @@ fn bot_4_farms_its_terraces() {
     };
     assert_eq!(farms("(effect: Time(of: Research, percent: -1)), "), 0);
     assert!(farms("(effect: Rule(TerraceFarm)), ") > 0, "tanpa ladang terasering");
+}
+
+impl Table {
+    /// Semua perintah bot selama ini, sambil melawan pemain yang diam.
+    fn orders(&mut self, seconds: u32) -> Vec<Command> {
+        let mut orders = Vec::new();
+        for _ in 0..seconds * 10 {
+            if let Some(order) = self.bot.act(&self.world.view(0)) {
+                orders.push(order.command.clone());
+                self.world.queue(order);
+            }
+            self.world.step();
+        }
+        orders
+    }
+
+    /// Beberapa unit sejenis di petak bebas sekitar titik ini.
+    fn troop(&mut self, kind: &str, player: u8, count: i32, (x, y): (i32, i32)) -> Vec<EntityId> {
+        let kind = self.world.data().unit_index(kind).unwrap();
+        let spots = (0..400).map(|index: i32| (x - 10 + index % 20, y - 10 + index / 20));
+        let mut free: Vec<(i32, i32)> = spots.map(|(x, y)| (x * TILE + 512, y * TILE + 512)).collect();
+        free.retain(|(x, y)| self.world.map().is_free_at(*x, *y));
+        free.sort_by_key(|spot| ((spot.0 / TILE - x).pow(2) + (spot.1 / TILE - y).pow(2), *spot));
+        let spots = free.into_iter().take(count as usize);
+        spots.collect::<Vec<_>>().into_iter().map(|(x, y)| self.world.spawn(kind, player, x, y).unwrap()).collect()
+    }
+}
+
+#[test]
+fn bot_4_saves_for_the_next_age_without_barracks() {
+    // Semua pekerja sudah ada, jadi yang ditunggu hanya Barak, yang untuk bangsa ini masih terkunci.
+    let age = |bonuses: &str| {
+        let text = NATION.replace("CLASS", "Inf").replace("AGES", "(9, 9)").replace("FIELDS", "");
+        let mut table = start([1, 2], &text.replace("bonuses: [", &format!("bonuses: [{bonuses}")), true);
+        table.bot = Bot::new(GameData::shipped().bot("normal"), 5, 0);
+        table.until(600, |world| world.player(0).age() > 1);
+        (table.world.player(0).age(), table.world.tick() / 10)
+    };
+    let (free, locked) = (age("(effect: Time(of: Research, percent: -1)), "), age("(effect: Rule(NoStandingArmy)), "));
+    assert_eq!((free.0, locked.0), (2, 2));
+    assert!(locked.1 <= free.1 + 60, "{locked:?} lawan {free:?}");
+}
+
+#[test]
+fn bot_4_digs_toward_its_attackers() {
+    let orders = |bonuses: &str| {
+        let mut table = table(3, "Inf", "", bonuses);
+        let (x, y) = table.city(0);
+        let far = if x > 48 { -1 } else { 1 };
+        table.place(0, BuildingKind::Barracks, (x - far * 5, y));
+        let away = table.place(0, BuildingKind::Barracks, (x + far * 24, y));
+        let mut survey = Survey::default();
+        table.world.view(0).survey(&mut survey);
+        let center = survey.buildings.iter().find(|site| site.id == away).unwrap().center;
+        table.troop("swordsman", 0, 8, (center.0 / TILE, center.1 / TILE + 4));
+        table.troop("swordsman", 1, 3, (x - far * 9, y));
+        (away, table.orders(40))
+    };
+    let (_, plain) = orders("(effect: Time(of: Research, percent: -1)), ");
+    assert!(!plain.iter().any(|order| matches!(order, Command::Board { .. })), "tidak ada terowongan");
+    let (away, dug) = orders("(effect: Rule(Tunnels)), ");
+    let entered = dug.iter().position(|order| matches!(order, Command::Board { into, .. } if *into == away));
+    let left =
+        dug.iter().position(|order| matches!(order, Command::Unload { from, x, .. } if from[0] == away && *x > 0));
+    assert!(entered.is_some() && entered < left, "{entered:?} {left:?}");
+}
+
+#[test]
+fn bot_4_circles_its_wagons_when_outnumbered() {
+    let fort = |bonuses: &str| {
+        let mut table = table(4, "Inf", "", bonuses);
+        let (x, y) = table.city(0);
+        table.troop("trebuchet", 0, 6, (x + 5, y + 5));
+        // Terlihat dari rumah di tepi kota, tetapi masih menunggu di luar.
+        [-3, 0, 3].into_iter().for_each(|side| _ = table.place(0, BuildingKind::House, (x - 9, y + side)));
+        let raiders = table.troop("trebuchet", 1, 20, (x - 14, y));
+        let wait = Command::Stance { units: raiders.clone(), stance: Stance::HoldFire };
+        table.world.queue(PlayerCommand { tick: 1, player: 1, seq: 0, command: wait });
+        let under = table.orders(20);
+        raiders.into_iter().for_each(|unit| _ = table.world.despawn(unit));
+        let formed = |orders: &[Command], wanted: Formation| {
+            orders.iter().any(|order| matches!(order, Command::Formation { formation, .. } if *formation == wanted))
+        };
+        (formed(&under, Formation::WagonFort), formed(&table.orders(20), Formation::Line))
+    };
+    assert_eq!(fort("(effect: Time(of: Research, percent: -1)), "), (false, false));
+    assert_eq!(fort("(effect: Rule(WagonFort)), "), (true, true), "lalu bergerak lagi setelah aman");
+}
+
+#[test]
+fn bot_4_ends_the_peace_a_neutral_nation_starts_with() {
+    let mut table = table(3, "Inf", "", "(effect: Rule(WarNotice)), ");
+    assert_eq!(table.world.pact(0, 1), Pact::Peace);
+    assert!(table.until(120, |world| world.pact(0, 1) == Pact::War));
 }

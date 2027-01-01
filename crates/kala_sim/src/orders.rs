@@ -30,14 +30,16 @@ impl World {
         match command {
             Command::Move { units, x, y, attack, queued } => {
                 let task = if attack { Task::AttackMove } else { Task::Move };
-                let rows = self.own_rows(player, units);
+                let mut rows = self.own_rows(player, units);
+                rows.retain(|row| self.units.formation[*row] != Formation::WagonFort);
                 self.order_go(&rows, (x, y), task, queued);
             }
             Command::Attack { units, target, queued } => {
                 let wild = self.is_untouchable(target);
                 let hostile = !wild && self.owner_of(target.0).is_some_and(|owner| self.may_attack(player, owner));
                 let Some(shape) = self.shape(target.0).filter(|_| hostile) else { return };
-                let hidden = self.units.row(target).is_some_and(|row| self.is_hidden_from(player, row));
+                let hidden =
+                    self.units.row(target).is_some_and(|row| self.is_hidden_from(player, row) || self.flies_flag(row));
                 if hidden || !self.sees(player, shape.x, shape.y) && !self.has_seen(player, target) {
                     return;
                 }
@@ -73,7 +75,12 @@ impl World {
                 }
             }
             Command::Formation { units, formation } => {
-                self.own_rows(player, units).into_iter().for_each(|row| self.units.formation[row] = formation);
+                let rows = self.own_rows(player, units);
+                if formation == Formation::WagonFort {
+                    self.circle_wagons(player, &rows);
+                } else {
+                    rows.into_iter().for_each(|row| self.units.formation[row] = formation);
+                }
             }
             Command::Build { units, kind, x, y, queued } => {
                 self.order_build(player, units, kind, (i32::from(x), i32::from(y)), queued);
@@ -93,7 +100,8 @@ impl World {
             Command::Specialize { city, focus } => self.order_specialize(player, city, focus),
             Command::Policy { policy } => self.order_policy(player, policy),
             Command::Board { units, into, queued } => {
-                let rows = self.own_rows(player, units);
+                let mut rows = self.own_rows(player, units);
+                rows.retain(|row| self.units.formation[*row] != Formation::WagonFort);
                 self.order_board(player, &rows, into, queued);
             }
             Command::Unload { from, x, y } => self.order_unload(player, &from, (x, y)),
@@ -119,16 +127,20 @@ impl World {
 
     fn order_unload(&mut self, player: u8, from: &[EntityId], (x, y): (i32, i32)) {
         let at = self.map.cell_at(x, y).map(|_| (x, y));
-        for id in from.iter().filter(|id| self.owner_of(id.0) == Some(player)).copied().collect::<Vec<_>>() {
+        for id in from.iter().filter(|id| self.admits(player, **id)).copied().collect::<Vec<_>>() {
             if let Some(at) = at.filter(|_| id.is_building()) {
                 // Bangunan tidak bisa menurunkan di tempat jauh, kecuali lewat rel atau pesawat.
                 if self.can_drop(id, at) {
                     self.airdrop(id, at);
+                } else if let Some(end) = self.tunnel_end(id, at) {
+                    self.crawl(id, end);
                 } else {
                     self.depart(id, at);
                 }
             } else if let Some((row, at)) = self.units.row(id).zip(at) {
                 self.order_landing(row, at, false, &mut Vec::new());
+            } else if id.is_building() {
+                self.vacate(id, Some(player));
             } else {
                 self.unload(id);
             }
@@ -388,12 +400,12 @@ impl World {
     }
 
     /// Bangunan ini berdiri di air dan dikerjakan dari pantai.
-    fn is_over_water(&self, site: usize) -> bool {
+    pub(crate) fn is_over_water(&self, site: usize) -> bool {
         !self.def_of(site).on.is_empty()
     }
 
     /// Tempat berdiri yang paling dekat dengan unit ini dan bisa dicapainya.
-    fn nearest_spot(&self, row: usize, spots: &[u32]) -> Option<usize> {
+    pub(crate) fn nearest_spot(&self, row: usize, spots: &[u32]) -> Option<usize> {
         let here = (self.units.x[row], self.units.y[row]);
         let region = self.region_of(row);
         let near = spots.iter().enumerate().filter(|(_, cell)| {
@@ -422,7 +434,7 @@ impl World {
     }
 
     /// Tempat berdiri pekerja: di dalam lahan, atau mengelilingi bangunan.
-    fn work_spots(&self, site: usize) -> Vec<u32> {
+    pub(crate) fn work_spots(&self, site: usize) -> Vec<u32> {
         let (corner, size) = ((self.buildings.x[site], self.buildings.y[site]), self.buildings.size[site]);
         if self.is_over_water(site) {
             return self.shore_spots(corner, size);

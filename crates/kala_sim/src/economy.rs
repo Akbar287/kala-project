@@ -120,6 +120,7 @@ impl World {
         self.run_grants(&mut raw);
         self.run_funds(&mut raw);
         self.run_echoes(&mut raw);
+        self.run_guardians();
         let recover = i64::from(self.tables.data.rules.market.recover_per_minute * 100);
         let second = i64::from(self.tick / TICKS_PER_SECOND);
         // Selisih dua pembagian, jadi jumlah per menit tepat walaupun per detiknya tidak bulat.
@@ -128,6 +129,7 @@ impl World {
             // Batas niaga berlaku per sumber daya (`EKO-3`).
             let caps = Resource::ALL.map(|resource| i64::from(self.commerce_cap(index as u8, resource)));
             let saving = self.saving_rate(index as u8);
+            let shunned = i64::from(self.shunned_by(index as u8));
             let player = &mut self.players[index];
             for resource in 0..Resource::COUNT {
                 let cap = caps[resource] * STOCK_UNIT / 60;
@@ -137,6 +139,9 @@ impl World {
                     let saved = kept * saving / 100;
                     kept -= saved;
                     player.special.fund += saved;
+                }
+                if resource == Resource::Wealth as usize {
+                    kept -= kept * shunned / 100;
                 }
                 player.stock[resource] += kept;
                 player.raw_income[resource] = (raw[resource] * 60 / STOCK_UNIT) as i32;

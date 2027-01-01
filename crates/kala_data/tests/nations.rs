@@ -197,7 +197,7 @@ fn data_3_validator_rejects_bad_nations() {
     assert!(built("ZZZ", |text| text.replace("Some(1364)", "None")).is_ok(), "tokoh legenda");
     assert!(rejected("oceania", "atlantis").contains("atlantis"));
     assert!(rejected("Gather(", "Fly(").contains("nations/ZZZ.ron"));
-    assert!(rejected("Gather(percent: 5)", "Rule(SeaToll)").contains("SeaToll"));
+    assert!(rejected("Gather(percent: 5)", "Rule(Canal)").contains("Canal"));
     assert!(
         rejected("Gather(percent: 5)", "Stat(stat: Hp, who: (units: [\"wizard\"]), percent: 5)").contains("wizard")
     );

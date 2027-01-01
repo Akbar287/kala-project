@@ -567,6 +567,7 @@ impl World {
         let def = self.def_of(row);
         let value = def.cost.total();
         self.loot(row, attacker, by);
+        self.scorch(row, attacker);
         self.players[usize::from(owner)].razed |= 1 << self.buildings.kind[row] as u32;
         if let Some(by) = by {
             self.reward(by, value);

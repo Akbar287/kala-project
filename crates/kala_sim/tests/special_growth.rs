@@ -6,14 +6,6 @@ mod common;
 use common::{Game, nation_file};
 use kala_data::{BuildingKind, Command, Deposit, EntityId, Focus, Pact, Resource, SiteRefusal, Stance, Terrain};
 
-const SIDE: u32 = 96;
-
-fn paint(game: &mut Game, terrain: Terrain, columns: std::ops::Range<u32>, rows: std::ops::Range<u32>) {
-    for cell in rows.flat_map(|y| columns.clone().map(move |x| y * SIDE + x)) {
-        game.world.set_terrain(cell, terrain);
-    }
-}
-
 fn output(game: &Game, id: EntityId) -> i32 {
     game.shown(0, id).output.unwrap().value
 }
@@ -34,7 +26,7 @@ fn bgs_19_terrace_farms_grow_on_mountains_at_full_yield() {
     let slopes = |bonuses: &str| {
         let mut game = Game::nation(bonuses);
         game.world.set_age(0, 2);
-        paint(&mut game, Terrain::Mountain, 28..40, 16..30);
+        game.paint(Terrain::Mountain, 28..40, 16..30);
         game.run(1);
         game
     };
@@ -146,7 +138,8 @@ fn bgs_19_a_sovereign_fund_saves_energy_and_pays_wealth() {
     let wells = |bonuses: &str| {
         let mut game = Game::nation(bonuses);
         game.world.set_age(0, 7);
-        game.world.set_deposit(25 * SIDE + 28, Some(Deposit::Oil), 60_000);
+        let side = u32::from(game.world.map().size());
+        game.world.set_deposit(25 * side + 28, Some(Deposit::Oil), 60_000);
         game.run(1);
         staffed(&mut game, BuildingKind::EnergyWell, (29, 26), 6);
         game

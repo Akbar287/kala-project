@@ -2,16 +2,27 @@
 //! menyebut namanya di data.
 
 mod auto_roads;
+mod base_lease;
 mod digital_nation;
 mod dual_specialization;
 mod free_first_tech;
+mod guardians;
 mod lake_farm;
 mod local_bonus;
+mod mountain_levy;
 mod movable_city;
+mod neutral_flag;
+mod no_standing_army;
+mod safe_return;
+mod scorched_earth;
+mod sea_toll;
 mod shared_goods;
 mod sovereign_fund;
 mod state;
 mod terrace_farm;
+mod tunnels;
+mod wagon_fort;
+mod war_notice;
 
 pub(crate) use movable_city::NO_FREIGHT;
 pub(crate) use state::Special;
@@ -46,7 +57,22 @@ impl World {
         if self.capital(owner) == Some(row) {
             notes.extend(self.fund_of(owner).map(|fund| note("note-fund", fund)));
             notes.extend(self.echo_left(owner).map(|left| note("note-echo", left)));
+            notes.extend(self.tolls_of(owner).map(|toll| note("note-toll", toll)));
+            notes.extend(Some(self.shunned_by(owner)).filter(|less| *less > 0).map(|less| note("note-guarded", less)));
+            notes.extend(self.flag_wait(owner).map(|left| note("note-flag-lost", left)));
         }
         notes
+    }
+
+    /// Keadaan aturan khusus yang ditulis di panel satu unit.
+    pub(crate) fn notes_on(&self, row: usize) -> Vec<Note> {
+        let felt = [
+            (self.units.levied[row] > 0, "note-levy"),
+            (self.flies_flag(row), "note-flag"),
+            (self.units.tolled[row] != 0, "note-tolled"),
+            (self.is_planted(row), "note-fort"),
+            (self.fort_ward(row) < 0, "note-sheltered"),
+        ];
+        felt.into_iter().filter(|(on, _)| *on).map(|(_, key)| Note { key: key.into(), value: 0 }).collect()
     }
 }

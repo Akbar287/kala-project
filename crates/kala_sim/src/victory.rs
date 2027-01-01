@@ -65,7 +65,7 @@ impl World {
                 if self.units.hp[unit] <= 0 || length(away.0, away.1) > radius {
                     return;
                 }
-                let kind = usize::from(self.units.kind[unit]);
+                let kind = self.form_of(unit);
                 let who = self.units.owner[unit];
                 if self.pact(who, owner) == Pact::Alliance {
                     let armed = self.players[usize::from(who)].fighters[kind].attack[0] > 0;

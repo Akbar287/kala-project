@@ -21,6 +21,17 @@ pub(crate) struct Special {
     /// Isi dana abadi, dalam satuan stok (`SovereignFund`).
     pub fund: i64,
     pub echoes: Vec<Echo>,
+    /// Semua tol yang pernah dipungut, dalam satuan stok (`SeaToll`).
+    pub toll: i64,
+    /// Kekayaannya berkurang sampai tick ini (`Guardians`).
+    pub shunned: u32,
+    /// Bendera kapal dagangnya hilang sampai tick ini (`NeutralFlag`).
+    pub flag_lost: u32,
+    /// Regunya sedang di luar tanpa korban, kapan korban terakhirnya, dan kapan prajurit gratis berikutnya
+    /// paling cepat datang (`SafeReturn`).
+    pub sortie: bool,
+    pub fallen: u32,
+    pub welcome: u32,
 }
 
 impl Special {
@@ -31,6 +42,9 @@ impl Special {
         let [first, second] = self.friends.map(u32::from);
         hasher.word(1 << 31 | second << 16 | first << 8 | u32::from(self.gift));
         hasher.wide(self.fund.cast_unsigned());
+        hasher.wide(self.toll.cast_unsigned());
+        let ticks = [self.shunned, self.flag_lost, self.sortie.into(), self.fallen, self.welcome];
+        ticks.into_iter().for_each(|tick| hasher.word(tick));
         for echo in &self.echoes {
             hasher.word(echo.until);
             hasher.wide(echo.knowledge.cast_unsigned());

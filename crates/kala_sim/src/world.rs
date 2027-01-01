@@ -131,6 +131,11 @@ pub enum Event {
         kind: BuildingKind,
         at: (i32, i32),
     },
+    /// Prajurit baru bergabung di sini (`SafeReturn`).
+    Recruited {
+        player: u8,
+        at: (i32, i32),
+    },
     /// Pemain ini merampas muatan pengangkut barang (`EKO-10`).
     Raided {
         player: u8,
@@ -514,6 +519,7 @@ impl World {
         };
         world.refresh_foes();
         (0..seats).for_each(|player| world.refresh_gains(player));
+        world.open_in_peace();
         world
     }
 
@@ -603,6 +609,7 @@ impl World {
             self.finish_rides();
             self.heal_units();
             self.wear_down();
+            self.run_squads();
         }
         self.carry_along();
         self.find_targets();

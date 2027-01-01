@@ -2,8 +2,8 @@
 
 use crate::{Bot, gap, within};
 use kala_data::{
-    BotLevel, BotSkill, BuildingKind, Command, Cost, EntityId, GameData, Role, TICKS_PER_SECOND, TILE, Travel,
-    UnitClass,
+    BotLevel, BotSkill, BuildingKind, Command, Cost, EntityId, Formation, GameData, Role, TICKS_PER_SECOND, TILE,
+    Travel, UnitClass,
 };
 use kala_sim::{Duty, OwnUnit, View};
 use serde::{Deserialize, Serialize};
@@ -16,6 +16,8 @@ pub const REPEAT_TICKS: u32 = 8 * TICKS_PER_SECOND;
 const REGROUP_TICKS: u32 = 60 * TICKS_PER_SECOND;
 /// Infanteri sejauh ini dari kota masih sempat berlindung.
 const SHELTER: i32 = 12;
+/// Pasukan yang lebih dekat dari ini ke penyerang berjalan saja, tidak lewat terowongan.
+const DIG: i32 = 16;
 /// Gerobak suplai terbanyak, dan tabib terbanyak.
 const SUPPORT: i32 = 2;
 /// Jarak mereka di belakang garis depan, dalam petak.
@@ -145,7 +147,7 @@ impl Bot {
         });
         let Some((airborne, _, at, home, watch)) = near.min() else {
             self.threat = None;
-            return self.leave_shelter(view);
+            return self.leave_shelter(view).or_else(|| self.break_camp());
         };
         let now = view.tick();
         let threat = self.threat.get_or_insert(Threat { since: now, answered: 0 });
@@ -164,12 +166,20 @@ impl Bot {
         let raiders = self.survey.enemies.iter().filter(|enemy| enemy.armed && within(enemy.at, at, 12));
         let theirs: i32 = raiders.map(|enemy| enemy.population).sum();
         // Kalau kalah jumlah, bertahan di bawah tembakan Balai Kota, bukan maju satu per satu.
-        let meet = ours * 4 >= theirs * 3 || within(at, home, 9);
-        if meet && let Some(order) = self.leave_shelter(view) {
+        let strong = ours * 4 >= theirs * 3;
+        let meet = strong || within(at, home, 9);
+        if let Some(order) = self.dig(view, at, &guards) {
             return Some(order);
         }
-        if !meet && let Some(order) = self.take_shelter(&guards) {
-            return Some(order);
+        // Benteng gerobak yang sudah berdiri bertahan sampai pasukannya cukup kuat.
+        let fort = !strong && guards.iter().any(|unit| unit.planted);
+        let order = if meet && !fort {
+            self.leave_shelter(view).or_else(|| self.break_camp())
+        } else {
+            self.take_shelter(&guards).or_else(|| self.circle(view, home, &guards))
+        };
+        if order.is_some() || fort {
+            return order;
         }
         let useful = |unit: &&OwnUnit| {
             if meet { unit.duty != Duty::Fighting } else { !within(unit.at, home, 6) }
@@ -177,6 +187,50 @@ impl Bot {
         let units: Vec<EntityId> = guards.iter().filter(useful).map(|unit| unit.id).collect();
         let (x, y) = if meet { at } else { (home.0, home.1 + 4 * TILE) };
         (!units.is_empty()).then_some(Command::Move { units, x, y, attack: meet, queued: false })
+    }
+
+    /// Pasukan jalan kaki yang jauh dari penyerang menyusul lewat terowongan (`Tunnels`): masuk dulu, lalu
+    /// berangkat ke ujung yang paling dekat dengannya.
+    fn dig(&self, view: &View<'_>, at: (i32, i32), guards: &[OwnUnit]) -> Option<Command> {
+        let sites = self.survey.buildings.iter().filter(|site| !within(site.center, at, DIG));
+        let sites = sites.filter_map(|site| view.tunnel_toward(site.id, at).map(|exit| (site, exit)));
+        // Jalan pintas yang tidak banyak menghemat jarak hanya memperlambat.
+        let short: Vec<_> = sites.filter(|(site, exit)| gap(*exit, at) * 4 <= gap(site.center, at)).collect();
+        if let Some((site, (x, y))) = short.iter().find(|(site, _)| site.load > 0) {
+            return Some(Command::Unload { from: vec![site.id], x: *x, y: *y });
+        }
+        short.into_iter().find_map(|(site, _)| {
+            let foot =
+                guards.iter().filter(|unit| matches!(unit.class, UnitClass::Inf | UnitClass::Acv | UnitClass::Rng));
+            let near = foot.filter(|unit| unit.duty != Duty::Fighting && within(unit.at, site.center, DIG / 2));
+            let units: Vec<EntityId> = near.take(site.room.max(0) as usize).map(|unit| unit.id).collect();
+            (!units.is_empty()).then_some(Command::Board { units, into: site.id, queued: false })
+        })
+    }
+
+    /// Kalah jumlah: gerobak di rumah melingkar, lalu pasukan jalan kaki berlindung di tengahnya
+    /// (`WagonFort`).
+    fn circle(&self, view: &View<'_>, home: (i32, i32), guards: &[OwnUnit]) -> Option<Command> {
+        let walls: Vec<&OwnUnit> = guards.iter().filter(|unit| unit.planted).collect();
+        if walls.is_empty() {
+            let units: Vec<EntityId> =
+                guards.iter().filter(|unit| within(unit.at, home, SHELTER)).map(|unit| unit.id).collect();
+            let formation = Formation::WagonFort;
+            return view.may_circle(&units).then_some(Command::Formation { units, formation });
+        }
+        let count = walls.len() as i32;
+        let x = walls.iter().map(|unit| unit.at.0 / count).sum();
+        let y = walls.iter().map(|unit| unit.at.1 / count).sum();
+        let foot = guards.iter().filter(|unit| matches!(unit.class, UnitClass::Inf | UnitClass::Acv | UnitClass::Rng));
+        let units: Vec<EntityId> = foot.filter(|unit| !within(unit.at, (x, y), 2)).map(|unit| unit.id).collect();
+        (!units.is_empty()).then_some(Command::Move { units, x, y, attack: false, queued: false })
+    }
+
+    /// Benteng gerobak dibongkar setelah keadaan aman.
+    fn break_camp(&self) -> Option<Command> {
+        let walls = self.survey.units.iter().filter(|unit| unit.planted);
+        let units: Vec<EntityId> = walls.map(|unit| unit.id).collect();
+        (!units.is_empty()).then_some(Command::Formation { units, formation: Formation::Line })
     }
 
     /// Infanteri yang kalah jumlah masuk ke kota terdekat dan memperkuat tembakannya (`TMP-7`).

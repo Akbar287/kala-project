@@ -59,6 +59,8 @@ pub struct OwnUnit {
     pub ready: bool,
     /// Bangunan yang diangkut gerobak ini (`MovableCity`).
     pub freight: Option<BuildingKind>,
+    /// Dinding benteng gerobak, jadi tidak bisa bergerak (`WagonFort`).
+    pub planted: bool,
 }
 
 impl OwnUnit {
@@ -270,6 +272,24 @@ impl<'a> View<'a> {
     #[must_use]
     pub fn is_overseas(&self) -> bool {
         self.data().map_kinds[usize::from(self.world.map_kind)].is_overseas()
+    }
+
+    /// Ujung terowongan yang paling dekat dengan titik ini, dari bangunan sendiri (`Tunnels`).
+    #[must_use]
+    pub fn tunnel_toward(&self, from: EntityId, at: (i32, i32)) -> Option<(i32, i32)> {
+        let world = self.world;
+        world.buildings.row(from).filter(|row| world.has_tunnel(*row))?;
+        let own = world.buildings.rows().filter(|row| world.buildings.owner[*row] == self.player);
+        let ends = own.filter(|row| world.has_tunnel(*row)).map(|row| world.buildings.shape_of(row));
+        let ends = ends.map(|shape| (shape.x, shape.y)).filter(|end| world.tunnel_end(from, *end).is_some());
+        ends.min_by_key(|(x, y)| (length(x - at.0, y - at.1), *x, *y))
+    }
+
+    /// Cukup gerobak di antara unit ini untuk membentuk benteng (`WagonFort`).
+    #[must_use]
+    pub fn may_circle(&self, units: &[EntityId]) -> bool {
+        let rows: Vec<usize> = units.iter().filter_map(|id| self.world.units.row(*id)).collect();
+        self.world.may_circle(self.player, &rows)
     }
 
     /// Bisa ditempuh dengan berjalan kaki dari titik yang satu ke yang lain.
@@ -745,7 +765,7 @@ impl<'a> View<'a> {
                 let load = world.guests.get(row).copied().unwrap_or(0).into();
                 // Pangkalan Udara hanya menampung pasukan payungnya sendiri.
                 let open = buildings.done[row] && buildings.hp[row] > 0 && def.airdrop.is_none();
-                let hold = def.hold.as_ref().filter(|_| open);
+                let hold = world.hold_of(buildings.id(row)).filter(|_| open);
                 out.buildings.push(OwnBuilding {
                     id: buildings.id(row),
                     kind,
@@ -819,6 +839,7 @@ impl<'a> View<'a> {
                     kind: kind as u8,
                     ready: (def.is_hero() || def.knack.intrusion().is_some()) && units.ready[row] <= world.tick,
                     freight: world.freight_of(row),
+                    planted: world.is_planted(row),
                 });
             } else if world.is_foe(self.player, owner)
                 && world.sees(self.player, at.0, at.1)

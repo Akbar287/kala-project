@@ -26,7 +26,7 @@ impl World {
     pub(crate) fn hold_of(&self, id: EntityId) -> Option<&Hold> {
         if id.is_building() {
             let row = self.buildings.row(id).filter(|row| self.buildings.done[*row] && self.buildings.hp[*row] > 0)?;
-            self.def_of(row).hold.as_ref()
+            self.def_of(row).hold.as_ref().or_else(|| self.lent_hold(row))
         } else {
             let row = self.units.row(id)?;
             self.tables.data.units[usize::from(self.units.kind[row])].hold.as_ref()
@@ -90,7 +90,7 @@ impl World {
     }
 
     pub(crate) fn order_board(&mut self, player: u8, rows: &[usize], into: EntityId, queued: bool) {
-        if self.owner_of(into.0) != Some(player) {
+        if !self.admits(player, into) {
             return;
         }
         let Some(shape) = self.shape(into.0) else { return };
@@ -219,6 +219,7 @@ impl World {
             self.unload(id);
         }
         for guest in self.guest_rows(id).collect::<Vec<_>>() {
+            self.break_squad(guest);
             self.remove_unit(guest, false);
         }
     }
@@ -230,7 +231,7 @@ impl World {
                 continue;
             }
             let into = EntityId(self.units.site[row]);
-            let own = self.owner_of(into.0) == Some(self.units.owner[row]);
+            let own = self.admits(self.units.owner[row], into);
             let Some(shape) = self.shape(into.0).filter(|_| own && self.fits(row, into)) else {
                 self.next_step(row);
                 continue;
@@ -259,7 +260,7 @@ impl World {
 
     /// Menurunkan semua muatan di sekitar tempatnya sekarang. Kapal harus dekat dengan daratan.
     pub(crate) fn unload(&mut self, id: EntityId) {
-        let Some(row) = self.units.row(id) else { return self.vacate(id) };
+        let Some(row) = self.units.row(id) else { return self.vacate(id, None) };
         let here = (self.units.x[row], self.units.y[row]);
         let rows: Vec<usize> = self.guest_rows(id).collect();
         let far = |cell: u32| {
@@ -283,14 +284,15 @@ impl World {
         }
     }
 
-    /// Mengosongkan satu bangunan.
-    fn vacate(&mut self, id: EntityId) {
+    /// Mengosongkan satu bangunan, atau hanya dari milik satu pemain.
+    pub(crate) fn vacate(&mut self, id: EntityId, whose: Option<u8>) {
         let Some(shape) = self.shape(id.0) else { return };
         let (x, y) = (shape.x, shape.y + shape.half + TILE);
         // Penumpang kereta yang belum sampai hanya ikut turun kalau stasiunnya hancur.
         let ruined = self.buildings.row(id).is_some_and(|row| self.buildings.hp[row] <= 0);
+        let own = |row: &usize| whose.is_none_or(|player| self.units.owner[*row] == player);
         let (mut rows, flying): (Vec<usize>, Vec<usize>) =
-            self.guest_rows(id).partition(|row| self.units.ride[*row] == 0);
+            self.guest_rows(id).filter(own).partition(|row| self.units.ride[*row] == 0);
         if ruined && self.launches(id) {
             // Yang sudah terbang tetap mendarat di tujuannya.
             for row in flying {

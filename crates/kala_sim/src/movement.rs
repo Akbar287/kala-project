@@ -37,6 +37,13 @@ impl World {
                 next.push(here);
                 continue;
             }
+            if self.is_planted(row) {
+                if let Some(target) = self.shape(self.units.target[row]).filter(|_| self.in_reach(row)) {
+                    self.face(row, (target.x - here.0, target.y - here.1));
+                }
+                next.push(here);
+                continue;
+            }
             let kind = usize::from(self.units.kind[row]);
             let travel = self.tables.kinds[kind].travel;
             let speed = self.pace(row, travel);

@@ -3,6 +3,7 @@
 
 use kala_data::{
     BuildingKind, Code, Command, Cost, EntityId, GameData, Lineup, PlayerCommand, Resource, Selection, Sources, TILE,
+    Terrain,
 };
 use kala_sim::{Map, World};
 
@@ -103,6 +104,14 @@ impl Game {
         let plenty = Cost { food: 5000, wood: 5000, mineral: 5000, wealth: 5000, knowledge: 5000, energy: 0 };
         (0..3).for_each(|player| game.world.grant(player, &plenty));
         game
+    }
+
+    /// Mengganti medan satu persegi petak.
+    pub fn paint(&mut self, terrain: Terrain, columns: std::ops::Range<u32>, rows: std::ops::Range<u32>) {
+        let side = u32::from(self.world.map().size());
+        for cell in rows.flat_map(|y| columns.clone().map(move |x| y * side + x)) {
+            self.world.set_terrain(cell, terrain);
+        }
     }
 
     pub fn order(&mut self, player: u8, command: Command) {

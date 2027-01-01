@@ -47,7 +47,8 @@ const choices = read(new URL('../../crates/kala_data/src/command.rs', import.met
 /** Kunci lain yang ditulis di data: alasan penolakan simpanan, dan kelompok di Pustaka. */
 const refusals = ['save', 'messages', 'library'].map((file) => read(new URL(`../../crates/kala_data/src/${file}.rs`, import.meta.url))).join('');
 /** Pilihan aturan khusus bangsa (§7.7). */
-const special = read(new URL('../../assets/data/rules.ron', import.meta.url)).split('    special: (')[1];
+const rules = read(new URL('../../assets/data/rules.ron', import.meta.url));
+const special = rules.split('    special: (')[1];
 /** Alasan server menolak pemain, dan mengapa laga bersama belum bisa dimulai (§12.7). */
 const server = read(new URL('../../crates/kala_net/src/message.rs', import.meta.url));
 const waiting = read(new URL('../src/generated/lobby.ts', import.meta.url)).match(/export type Problem = (.+);/)[1];
@@ -91,8 +92,13 @@ function figures(source, key) {
 
 test('data_3 angka di penjelasan sama dengan angka di data, dalam kedua bahasa', () => {
   const [, local] = special.match(/local: \(percent: (\d+)/);
+  const [, wagons, ward] = special.match(/wagons: \(.*count: (\d+),.*percent: -(\d+)/);
+  const [, notice] = special.match(/notice: \(seconds: (\d+)/);
+  const [, usual] = rules.match(/notice_seconds: (\d+)/);
   for (const source of ['id', 'en'].map((language) => messages(language, 'ui.ftl'))) {
     for (const key of found(special, /\("(local-[a-z]+)", \[/g)) assert.deepEqual(figures(source, key), [Number(local)], key);
+    assert.deepEqual(figures(source, 'formation-wagon'), [wagons, ward].map(Number));
+    assert.deepEqual(figures(source, 'pact-war'), [usual, notice].map(Number));
   }
   const [id, en] = ['id', 'en'].map((language) => messages(language, 'names.ftl'));
   for (const key of id.keys) assert.deepEqual(figures(id, key), figures(en, key), `angka ${key} berbeda antarbahasa`);

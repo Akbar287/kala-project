@@ -50,6 +50,8 @@ impl World {
                 buttons.for_building(row);
             } else if let Some(row) = building.filter(|row| self.buildings.kind[*row] == BuildingKind::Camp) {
                 buttons.for_camp(row);
+            } else if let Some(row) = building {
+                buttons.for_lease(row);
             }
         }
         Panel {
@@ -248,6 +250,9 @@ impl World {
                 Event::Hired { player: who, at, unit } if who == player => {
                     Alert { item: Some(self.unit_key(unit)), at: Some([at.0, at.1]), ..alert("alert-hired") }
                 }
+                Event::Recruited { player: who, at } if who == player => {
+                    Alert { at: Some([at.0, at.1]), ..alert("alert-recruited") }
+                }
                 Event::Unsettled { player: who, at } if who == player => {
                     Alert { at: Some([at.0, at.1]), ..alert("alert-unsettled") }
                 }
@@ -371,7 +376,7 @@ impl World {
         groups.sort_unstable_by_key(|(kind, count)| (-count, *kind));
         let row = rows[0];
         let owner = self.units.owner[row];
-        let fighter = &self.players[usize::from(owner)].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(owner)].fighters[self.form_of(row)];
         // HP bersyarat ditampilkan sebagai HP, walaupun simulasi menghitungnya sebagai ketahanan.
         let tough = |row: usize, hp: i32| {
             let (stout, full) = self.toughness(row);
@@ -405,7 +410,7 @@ impl World {
             exposed: None,
             queue: Vec::new(),
             heirlooms: Vec::new(),
-            notes: Vec::new(),
+            notes: self.notes_on(row),
         }
     }
 
@@ -466,7 +471,10 @@ impl World {
             range: self.gun_range(row) / 100,
             rank: 0,
             weary: 0,
-            load: self.hold_of(id).filter(|_| own).map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
+            load: self
+                .hold_of(id)
+                .filter(|_| self.admits(player, id))
+                .map(|hold| [self.load_of(id), i32::from(hold.capacity)]),
             built: if self.buildings.done[row] { 100 } else { self.buildings.work[row] * 100 / needed.max(1) },
             staff: staffed.then(|| [i32::from(self.crew.get(row).copied().unwrap_or(0)), i32::from(def.workers)]),
             output: resource.filter(|_| staffed).map(|resource| Amount {
@@ -587,19 +595,21 @@ impl World {
         self.own_building(player, id).map(|_| id)
     }
 
-    /// Klik di stasiun lain memberangkatkan penumpang stasiun yang sedang dipilih.
+    /// Klik di stasiun lain memberangkatkan penumpang stasiun yang sedang dipilih. Begitu juga terowongan.
     fn is_station_under(&self, player: u8, from: EntityId, x: i32, y: i32) -> bool {
         let is_station = |id: EntityId| {
             let row = self.own_building(player, id).filter(|row| self.buildings.done[*row]);
             row.map(|row| self.def_of(row)).is_some_and(|def| def.track && def.hold.is_some())
         };
         let under = self.building_under(player, x, y).filter(|to| *to != from);
-        self.load_of(from) > 0 && is_station(from) && under.is_some_and(is_station)
+        let linked = is_station(from) && under.is_some_and(is_station);
+        self.load_of(from) > 0 && (linked || self.tunnel_end(from, (x, y)).is_some())
     }
 
     /// Ada unit terpilih yang bisa masuk ke sini.
     fn wants_guests(&self, units: &[EntityId], into: EntityId) -> bool {
-        units.iter().filter_map(|id| self.units.row(*id)).any(|row| self.fits(row, into))
+        let own = units.iter().filter_map(|id| self.units.row(*id));
+        self.admits(self.units_owner(units), into) && own.into_iter().any(|row| self.fits(row, into))
     }
 
     /// Pedagang atau pengangkut barang yang menunjuk tujuan dagangnya (`EKO-10`, `EKO-11`).
@@ -826,11 +836,13 @@ impl Buttons<'_> {
                 button.active = world.units.stance[first] == stance;
                 button.command = Some(Command::Stance { units: ids.clone(), stance }.to_hex());
             }
-            for (key, formation) in [
+            let formations = [
                 ("formation-line", Formation::Line),
                 ("formation-box", Formation::Box),
                 ("formation-spread", Formation::Spread),
-            ] {
+            ];
+            let wagons = world.may_circle(self.player, rows).then_some(("formation-wagon", Formation::WagonFort));
+            for (key, formation) in formations.into_iter().chain(wagons) {
                 let button = self.push(0, key, "action-formation");
                 button.active = world.units.formation[first] == formation;
                 button.command = Some(Command::Formation { units: ids.clone(), formation }.to_hex());
@@ -953,6 +965,16 @@ impl Buttons<'_> {
             self.push(0, resource.id(), "action-tribute").command =
                 Some(Command::Tribute { to: other, resource, amount: TRIBUTE }.to_hex());
             self.price(&price, 0);
+        }
+    }
+
+    /// Pasukan sendiri di dermaga sewaan milik sekutu (`BaseLease`).
+    fn for_lease(&mut self, row: usize) {
+        let (world, id) = (self.world, self.world.buildings.id(row));
+        let mut guests = world.units.rows().filter(|guest| world.units.inside[*guest] == id.0);
+        if guests.any(|guest| world.units.owner[guest] == self.player) {
+            self.push(0, "action-unload", "action-order").command =
+                Some(Command::Unload { from: vec![id], x: -1, y: -1 }.to_hex());
         }
     }
 

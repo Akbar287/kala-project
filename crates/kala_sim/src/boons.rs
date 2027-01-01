@@ -87,7 +87,7 @@ impl World {
     }
 
     /// Sudah cukup lama tidak bertempur. 0 berarti belum pernah.
-    fn is_calm(&self, since: u32) -> bool {
+    pub(crate) fn is_calm(&self, since: u32) -> bool {
         let rest = self.tables.data.rules.natives.rest_seconds.cast_unsigned() * TICKS_PER_SECOND;
         since == 0 || self.tick - since >= rest
     }
@@ -135,7 +135,7 @@ impl World {
             if !self.units.alive[row] || usize::from(self.units.owner[row]) != player || self.units.hp[row] <= 0 {
                 continue;
             }
-            let (kind, rank) = (usize::from(self.units.kind[row]), usize::from(self.units.rank[row]));
+            let (kind, rank) = (self.form_of(row), usize::from(self.units.rank[row]));
             let (old, now) = (before.get(kind).map_or(0, |fighter| fighter.hp[rank]), fighters[kind].hp[rank]);
             if old != now && old > 0 {
                 self.units.hp[row] = (i64::from(self.units.hp[row]) * i64::from(now) / i64::from(old)).max(1) as i32;
@@ -444,13 +444,14 @@ impl World {
 
     /// Menghitung ulang semua yang bersyarat untuk satu unit.
     pub(crate) fn refresh_unit(&mut self, row: usize) {
+        self.levy(row);
         self.units.fits[row] = self.unit_fits(row);
         let (kind, owner) = (usize::from(self.units.kind[row]), self.units.owner[row]);
         let here = (self.units.x[row], self.units.y[row]);
         let def = &self.tables.data.units[kind];
         let mut raises = [Raise::default(); Stat::COUNT];
         let mut veil = def.knack.reveal;
-        let (mut sure, mut hardy, mut ward, mut tended) = (0_u16, false, 0, 0);
+        let (mut sure, mut hardy, mut ward, mut tended) = (0_u16, false, self.fort_ward(row), 0);
         for Felt { boon, scale, common } in self.felt(row) {
             match &boon.effect {
                 Effect::Stat { stat, flat, percent, .. } if !common && !is_aimed(boon) => {
@@ -538,7 +539,7 @@ impl World {
 
     /// Tambahan jangkauan dalam satuan posisi, karena persen terlalu kasar untuk satu petak.
     fn reach_up(&self, row: usize, Raise { own, help, harm }: Raise) -> i16 {
-        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)];
         let more = times(fighter.range, own.percent + help + harm) + units_of(own.flat);
         more.clamp(-fighter.range, i16::MAX.into()) as i16
     }
@@ -574,7 +575,7 @@ impl World {
 
     /// HP penuh unit ini menurut pangkatnya. Milisi lebih lemah (`TMP-11`).
     pub(crate) fn unit_max_hp(&self, row: usize) -> i32 {
-        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)];
         let full = fighter.hp[usize::from(self.units.rank[row])];
         if self.units.militia[row] { full * self.tables.data.rules.militia.hp_percent / 100 } else { full }
     }
@@ -582,13 +583,13 @@ impl World {
     /// Berapa kali lipat unit ini lebih tahan berkat HP bersyarat: angka penuhnya, dan angka semula.
     pub(crate) fn toughness(&self, row: usize) -> (i32, i32) {
         let full = self.unit_max_hp(row);
-        let most = self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])].most.hp;
+        let most = self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)].most.hp;
         (raised(full, self.units.hp_up[row], most.max(full)), full)
     }
 
     /// Serangan unit ini terhadap satu sasaran, atau angka umumnya kalau tanpa sasaran.
     pub(crate) fn attack_of(&self, row: usize, target: Option<u32>) -> i32 {
-        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)];
         let base = fighter.attack[usize::from(self.units.rank[row])];
         if !self.is_national() || base == 0 {
             return base;
@@ -616,14 +617,14 @@ impl World {
     }
 
     pub(crate) fn range_of(&self, row: usize) -> i32 {
-        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)];
         let range = fighter.range + i32::from(self.units.range_up[row]);
         if range == fighter.range { range } else { range.clamp(0, fighter.most.range.max(fighter.range)) }
     }
 
     /// Jeda serangnya setelah tambahan laju.
     pub(crate) fn pause_of(&self, row: usize) -> u16 {
-        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[usize::from(self.units.kind[row])];
+        let fighter = &self.players[usize::from(self.units.owner[row])].fighters[self.form_of(row)];
         let up = i64::from(self.units.rate_up[row]);
         if up == 0 {
             return fighter.cooldown;
@@ -942,6 +943,9 @@ impl World {
     pub(crate) fn happen(&mut self, player: u8, moment: Moment, site: Option<usize>) {
         let state = &self.players[usize::from(player)];
         let Some(nation) = state.nation.map(usize::from).filter(|_| !state.defeated) else { return };
+        if let Some(city) = site.filter(|_| moment == Moment::Raid) {
+            self.rouse(player, city);
+        }
         for index in 0..self.tables.powers[nation].len() {
             let scale = self.tables.scale(self.players[usize::from(player)].perks(), index);
             let when = &self.tables.powers[nation][index].boon.when;
@@ -1009,7 +1013,7 @@ impl World {
     }
 
     /// Milisi: prajurit yang lebih lemah, tidak memakan populasi, dan bubar sendiri (`TMP-11`).
-    fn call_militia(&mut self, player: u8, site: Option<usize>, kind: u8) {
+    pub(crate) fn call_militia(&mut self, player: u8, site: Option<usize>, kind: u8) {
         if let Some(row) = self.bestow(player, site, kind) {
             self.units.militia[row] = true;
             self.units.hp[row] = self.unit_max_hp(row);
@@ -1131,7 +1135,7 @@ impl World {
             Effect::Unlock { building, age } if building == kind => Some(age),
             _ => None,
         });
-        early.min().map_or(base, |age| age.min(base))
+        early.min().map_or(base, |age| age.min(base)).max(self.locked_until(player, kind))
     }
 
     /// Harga ini setelah potongan bangsa. Bersama potongan lain tetap di dalam batas `TMP-1`, kecuali

@@ -59,6 +59,8 @@ pub enum Formation {
     Box,
     /// Jarak antarunit dua petak, supaya percikan mengenai lebih sedikit unit.
     Spread,
+    /// Gerobak melingkar dan tidak bergerak (`WagonFort`).
+    WagonFort,
 }
 
 /// Spesialisasi kota (`EKO-7`).

@@ -42,7 +42,7 @@ impl World {
         fits && self.is_working(fair) && self.pact(player, self.buildings.owner[fair]) >= Pact::Trade
     }
 
-    fn tiles_between(&self, a: usize, b: usize) -> i32 {
+    pub(crate) fn tiles_between(&self, a: usize, b: usize) -> i32 {
         let (a, b) = (self.buildings.shape_of(a), self.buildings.shape_of(b));
         length(a.x - b.x, a.y - b.y) / TILE
     }
@@ -82,7 +82,7 @@ impl World {
     }
 
     /// Hasil satu rute per detik, dalam satuan stok.
-    fn route_yield(&self, player: u8, kind: u8, hub: usize, fair: usize) -> i64 {
+    pub(crate) fn route_yield(&self, player: u8, kind: u8, hub: usize, fair: usize) -> i64 {
         let rules = &self.tables.data.rules.trade;
         let state = &self.players[usize::from(player)];
         let perks = state.perks();
@@ -216,6 +216,7 @@ impl World {
     pub(crate) fn unload_goods(&mut self, row: usize) {
         self.units.halt(row);
         self.units.cooldown[row] = (self.tables.data.rules.trade.load_seconds * TICKS_PER_SECOND.cast_signed()) as u16;
+        self.units.tolled[row] = 0;
         if self.units.site[row] == self.units.fair[row] {
             self.units.traded[row] = true;
         }
@@ -241,6 +242,9 @@ impl World {
             if self.units.traded[row] && self.hauls_goods(row) {
                 let amount = self.route_yield(owner, self.units.kind[row], hub, fair);
                 raw[usize::from(owner)][Resource::Wealth as usize] += amount;
+                if travel.is_water() {
+                    self.pass_strait(row, hub, fair);
+                }
                 let host = self.buildings.owner[fair];
                 if host != owner {
                     // Tuan rumah mendapat bagiannya sendiri, bukan mengambil milik pedagangnya.

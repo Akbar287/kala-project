@@ -60,7 +60,9 @@ impl Bot {
     /// Pekerja didahulukan. Setelah cukup dan pertahanan dasarnya ada, bot menabung untuk naik zaman.
     pub(crate) fn plan_savings(&mut self, view: &View<'_>) {
         let (workers, wanted) = (view.me().workers(), Self::by_age(&self.level.workers, view));
-        let ready = workers * 10 >= wanted * 8 && self.count(BuildingKind::Barracks) > 0;
+        // Bangsa yang Baraknya masih terkunci tidak menunggunya (`NoStandingArmy`).
+        let guarded = self.count(BuildingKind::Barracks) > 0 || view.opens_at(BuildingKind::Barracks) > view.me().age();
+        let ready = workers * 10 >= wanted * 8 && guarded;
         let next = view.advance_cost();
         // Yang menabung menyisihkan sedikit demi sedikit dan tidak memakainya untuk apa pun.
         self.locked = match &next {

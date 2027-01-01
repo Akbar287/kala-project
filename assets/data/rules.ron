@@ -143,5 +143,18 @@
             ("local-craft", [Wood, Mineral, Energy]),
             ("local-market", [Wealth, Knowledge]),
         ]),
+        toll: (percent: 10), // SeaToll, Canal
+        guardians: (percent: 20, seconds: 60), // Guardians
+        flag: (seconds: 60), // NeutralFlag
+        ruins: (damage: 60, tiles: 2), // ScorchedEarth
+        levy: (terrain: [Mountain], tiles: 2), // MountainLevy
+        people: (locks: [Barracks], age: 4, militia: 4, wait: 120), // NoStandingArmy
+        squads: (size: 8, tiles: 12, wait: 80), // SafeReturn
+        notice: (seconds: 90), // WarNotice
+        lease: (capacity: 10, classes: [Inf, Acv, Rng, Cav, Sge, Sup]), // BaseLease
+        // Tunnels
+        tunnels: (joins: [Barracks, Fortress, Bunker], hold: (capacity: 10, classes: [Inf, Acv, Rng]), tiles: 40, batch: 5, seconds: 10),
+        // WagonFort
+        wagons: (walls: (classes: [Sge], kin: [Vehicle]), count: 6, tiles: 8, percent: -30, shelters: [Inf, Acv, Rng]),
     ),
 )

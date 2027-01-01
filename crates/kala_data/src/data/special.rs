@@ -1,7 +1,7 @@
 //! Angka untuk aturan khusus bangsa (§7.7). Yang dibuat lebih dulu punya bagiannya sendiri di `rules.ron`:
 //! `nomads`, `lakes`, dan `roads`.
 
-use super::{DataError, Resource, Terrain, in_range, invalid, unique};
+use super::{BuildingKind, DataError, Hold, Resource, Terrain, UnitClass, Who, in_range, invalid, unique};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -12,6 +12,18 @@ pub struct SpecialRules {
     pub fund: FundRules,
     pub echo: EchoRules,
     pub local: LocalRules,
+    pub toll: TollRules,
+    pub guardians: GuardianRules,
+    pub flag: FlagRules,
+    pub ruins: RuinRules,
+    pub levy: LevyRules,
+    pub people: PeopleRules,
+    pub squads: SquadRules,
+    pub notice: NoticeRules,
+    /// Tempat untuk pasukan sekutu di Dermaga sewaan (`BaseLease`).
+    pub lease: Hold,
+    pub tunnels: TunnelRules,
+    pub wagons: WagonRules,
 }
 
 /// Ladang di lereng (`TerraceFarm`).
@@ -59,6 +71,105 @@ pub struct LocalRules {
     pub choices: Vec<(String, Vec<Resource>)>,
 }
 
+/// Tol di perairan sendiri (`SeaToll`, `Canal`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TollRules {
+    /// Bagian nilai muatan satu perjalanan, persen.
+    pub percent: i32,
+}
+
+/// Kekayaan yang hilang dari yang berperang dengannya (`Guardians`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GuardianRules {
+    pub percent: i32,
+    /// Masih terasa selama ini setelah damai.
+    pub seconds: i32,
+}
+
+/// Bendera kapal dagang yang netral (`NeutralFlag`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FlagRules {
+    /// Lama benderanya hilang setelah kapal perangnya menyerang.
+    pub seconds: i32,
+}
+
+/// Bangunan ekonomi yang hancur melukai musuh di sekitarnya (`ScorchedEarth`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RuinRules {
+    /// Di zaman 1. Zaman berikutnya dikalikan pengganda zaman.
+    pub damage: i32,
+    pub tiles: i32,
+}
+
+/// Pekerja yang bertempur di pegunungan (`MountainLevy`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LevyRules {
+    pub terrain: Vec<Terrain>,
+    /// Sejauh ini dari medan itu masih berlaku, petak.
+    pub tiles: i32,
+}
+
+/// Bangsa tanpa tentara tetap (`NoStandingArmy`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PeopleRules {
+    /// Bangunan yang terkunci, dan zaman terbukanya.
+    pub locks: Vec<BuildingKind>,
+    pub age: u8,
+    /// Milisi untuk tiap kota yang diserang, dan jedanya dalam detik.
+    pub militia: u8,
+    pub wait: i32,
+}
+
+/// Regu yang pulang utuh (`SafeReturn`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SquadRules {
+    pub size: i32,
+    /// Yang sejauh ini dari pertempurannya masih satu regu, petak.
+    pub tiles: i32,
+    /// Jeda antarhadiah, detik.
+    pub wait: i32,
+}
+
+/// Perang yang harus diumumkan lebih awal (`WarNotice`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoticeRules {
+    pub seconds: i32,
+}
+
+/// Terowongan antarbangunan (`Tunnels`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TunnelRules {
+    pub joins: Vec<BuildingKind>,
+    /// Daya muat bangunan yang biasanya tidak punya tempat, dan kelas yang muat di terowongannya.
+    pub hold: Hold,
+    pub tiles: i32,
+    /// Sekali jalan, dan lamanya dalam detik.
+    pub batch: u8,
+    pub seconds: i32,
+}
+
+/// Benteng dari gerobak dan kendaraan (`WagonFort`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WagonRules {
+    pub walls: Who,
+    pub count: i32,
+    /// Dindingnya dicari sejauh ini dari yang berlindung, petak.
+    pub tiles: i32,
+    /// Perubahan kerusakan di dalamnya, persen, dan kelas yang terlindungi.
+    pub percent: i32,
+    pub shelters: Vec<UnitClass>,
+}
+
 impl SpecialRules {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let item = "rules.ron special";
@@ -73,6 +184,27 @@ impl SpecialRules {
         if self.local.choices.len() < 2 || self.local.choices.iter().any(|(_, goods)| goods.is_empty()) {
             return invalid(item, "bonus lokal butuh paling sedikit dua pilihan yang ada isinya");
         }
-        Ok(())
+        in_range(item, "toll.percent", self.toll.percent, 1, 50)?;
+        in_range(item, "guardians.percent", self.guardians.percent, 1, 50)?;
+        in_range(item, "guardians.seconds", self.guardians.seconds, 0, 600)?;
+        in_range(item, "flag.seconds", self.flag.seconds, 1, 600)?;
+        in_range(item, "ruins.damage", self.ruins.damage, 1, 500)?;
+        in_range(item, "ruins.tiles", self.ruins.tiles, 1, 8)?;
+        in_range(item, "levy.tiles", self.levy.tiles, 0, 8)?;
+        in_range(item, "people.age", self.people.age.into(), 1, 10)?;
+        in_range(item, "people.militia", self.people.militia.into(), 1, 20)?;
+        in_range(item, "people.wait", self.people.wait, 1, 600)?;
+        in_range(item, "squads.size", self.squads.size, 1, 50)?;
+        in_range(item, "squads.tiles", self.squads.tiles, 1, 40)?;
+        in_range(item, "squads.wait", self.squads.wait, 1, 600)?;
+        in_range(item, "notice.seconds", self.notice.seconds, 1, 600)?;
+        in_range(item, "tunnels.tiles", self.tunnels.tiles, 1, 100)?;
+        in_range(item, "tunnels.batch", self.tunnels.batch.into(), 1, 50)?;
+        in_range(item, "tunnels.seconds", self.tunnels.seconds, 1, 120)?;
+        in_range(item, "wagons.count", self.wagons.count, 3, 50)?;
+        in_range(item, "wagons.tiles", self.wagons.tiles, 2, 20)?;
+        in_range(item, "wagons.percent", self.wagons.percent, -90, -1)?;
+        self.lease.validate("rules.ron special.lease")?;
+        self.tunnels.hold.validate("rules.ron special.tunnels")
     }
 }

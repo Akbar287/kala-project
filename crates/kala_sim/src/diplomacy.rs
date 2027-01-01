@@ -136,12 +136,12 @@ impl World {
     }
 
     pub(crate) fn order_pact(&mut self, player: u8, with: u8, wanted: Pact) {
-        if player == with || self.has_teams() || !self.stands(with) {
+        if player == with || self.is_sealed(player, with, wanted) || !self.stands(with) {
             return;
         }
         let rules = &self.tables.data.rules.pacts;
-        let [wait, notice] =
-            [rules.offer_seconds, rules.notice_seconds].map(|seconds| seconds.cast_unsigned() * TICKS_PER_SECOND);
+        let [wait, notice] = [rules.offer_seconds, self.notice_for(player, with, wanted)]
+            .map(|seconds| seconds.cast_unsigned() * TICKS_PER_SECOND);
         let (mine, theirs) = (self.bond(player, with), self.bond(with, player));
         let seat = self.seat(player, with);
         if wanted > mine.pact {
@@ -175,6 +175,7 @@ impl World {
         self.bind(a, b, |bond| *bond = Bond { pact, ..Bond::default() });
         self.refresh_foes();
         self.cease_fire();
+        self.end_leases();
     }
 
     /// Unit yang sedang menyerang pihak yang bukan musuh lagi berhenti.

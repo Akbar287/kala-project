@@ -235,6 +235,12 @@ columns! {
         /// Lepas kendali sampai tick ini, dan pemilik aslinya (`ZAI-7`).
         astray: u32 = 0,
         lord: u8 = u8::MAX,
+        /// Nomor jenis unit yang angkanya dipakai saat bertempur, ditambah satu (`MountainLevy`).
+        levied: u8 = 0,
+        /// Pemain yang sudah menerima tolnya di perjalanan ini, satu bit masing-masing (`SeaToll`).
+        tolled: u16 = 0,
+        /// Bagian regu yang sedang bertempur di luar wilayahnya (`SafeReturn`).
+        sortie: bool = false,
     }
 }
 
