@@ -1,0 +1,35 @@
+// Belgia (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BEL",
+    kit: "western_europe",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 4), when: PerCityNear(tiles: 30, max: 5)),
+    ],
+    units: [
+        (
+            id: "bel_milisi_goedendag", class: Acv, ages: (4, 4),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bel_gerardus_mercator", role: Scholar, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bel_menara_lonceng_brugge", age: 4, recipe: "bel_menara_lonceng_brugge",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bel_saksofon", category: Culture, age: 7, recipe: "bel_saksofon",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

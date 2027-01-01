@@ -1,0 +1,35 @@
+// Swedia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SWE",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: FirstStrike(who: (classes: [Inf]), percent: 25)),
+    ],
+    units: [
+        (
+            id: "swe_karoliner", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "swe_gustav_ii_adolf", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "swe_ales_stenar", age: 4, recipe: "swe_ales_stenar",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "swe_dinamit_nobel", category: Military, age: 7, recipe: "swe_dinamit_nobel",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Islandia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ISL",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Science, Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([GeothermalPlant]), percent: -100), when: First),
+        (effect: EnergyUse(buildings: [DataCenter], percent: -30)),
+    ],
+    units: [
+        (
+            id: "isl_knarr", class: Nav, ages: (4, 4),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "isl_leif_erikson", role: Explorer, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "isl_althing_ingvellir", age: 4, recipe: "isl_althing_ingvellir",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "isl_panas_bumi", category: Technology, age: 8, recipe: "isl_panas_bumi",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

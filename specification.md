@@ -2,7 +2,7 @@
 
 RTS di browser. Satu pertandingan berlangsung 45–60 menit, dari Zaman Batu sampai Zaman AI, sebagai salah satu dari 195 bangsa. Setiap bangsa punya unit, tokoh, landmark, dan objek yang tidak dimiliki bangsa lain.
 
-"Kala" (waktu, zaman) hanya nama kode. Dua game di Steam sudah memakainya ([Kāla](https://store.steampowered.com/app/2445420/Kala/) dan [KALA](https://store.steampowered.com/app/5046190/KALA/)), jadi nama rilis harus berbeda (§18).
+"Kala" berarti waktu atau zaman, dan menjadi nama rilisnya (§18). Dua game di Steam juga memakainya ([Kāla](https://store.steampowered.com/app/2445420/Kala/) dan [KALA](https://store.steampowered.com/app/5046190/KALA/)), jadi mereknya dicek sebelum M9.
 
 Versi dokumen 0.1, 25 Desember 2026.
 
@@ -521,8 +521,8 @@ Dengan templat ini, satu baris di Lampiran B sudah cukup untuk membuat file data
 
 ### 7.8 Keseimbangan
 
-- `BGS-20` Tingkat kemenangan tiap bangsa harus 45–55% dalam 100 laga bot melawan campuran bangsa lain di tiga jenis peta. Bangsa di luar rentang itu disetel lewat angka, bukan aturan baru.
-- `BGS-21` Uji penuh berarti sekitar 9.750 laga. Dari kecepatan simulasi yang terukur, perkiraannya 16–50 jam-CPU, belum termasuk beban bot. Jalankan penuh sebelum rilis. Di PR biasa, uji hanya bangsa yang berubah.
+- `BGS-20` Tingkat kemenangan tiap bangsa harus 45–55% dalam laga bot melawan campuran bangsa lain di tiga jenis peta. Bangsa di luar rentang itu disetel lewat angka, bukan aturan baru. Diukur 400 laga per bangsa di peta yang tidak dipakai menyetel, dan yang di luar rentang diulang 1.200 laga di peta baru. Seratus laga terlalu sedikit: sekitar 53 dari 195 bangsa yang sebenarnya seimbang akan tampak gagal karena kebetulan.
+- `BGS-21` Uji penuh berarti sekitar 39.000 laga, kira-kira 25 jam-CPU di laptop pengembang. Alur `ukur.yml` membaginya ke 19 mesin GitHub. Jalankan penuh sebelum rilis. Di PR biasa, uji hanya bangsa yang berubah.
 
 ## 8. Peta, mode, dan kemenangan
 
@@ -796,7 +796,7 @@ Semua kekuatan di Lampiran B diturunkan ke efek ini atau ke satu `RuleId` di §7
 
 | Kelompok | Efek |
 |---|---|
-| Ekonomi | `Gather`, `TradeIncome`, `CommerceCap`, `MarketRate`, `MarketFee`, `Sell`, `FlatIncome`, `Interest`, `Storage`, `LootProtect`, `DepositLife`, `ExploreReward` |
+| Ekonomi | `Gather`, `TradeIncome`, `CommerceCap`, `MarketRate`, `MarketFee`, `Sell`, `FlatIncome`, `Interest`, `LootProtect`, `DepositLife`, `ExploreReward` |
 | Populasi dan kota | `PopCap`, `HousePop`, `CityLimit`, `Border`, `Influence`, `InfluenceImmune`, `CaptureTime`, `Unrest` |
 | Biaya dan waktu | `Cost`, `Time`, `Unlock`, `Grant` |
 | Stat militer | `Stat` (HP, serangan, armor, jangkauan, kecepatan, pandang, laju serang, muatan), `FirstStrike`, `DamageTaken`, `Poison`, `Veterancy`, `Heal`, `Garrison`, `Plunder` |
@@ -908,7 +908,7 @@ Pekerjaan tetap jalan dengan pilihan bawaan sampai pemilik proyek memutuskan lai
 |---|---|---|
 | Nama rilis game | Diputuskan 28 Desember 2026: Kala, di `kala.seni.asia`. Merek dagangnya masih perlu dicek | Pemeriksaan merek sebelum M9 |
 | Model bisnis | Gratis, tanpa iklan dan tanpa keuntungan berbayar | Sebelum M8 |
-| Bangsa di luar daftar PBB, misalnya Taiwan, Kosovo, atau bangsa tanpa negara | Belum dimasukkan, sistemnya sudah mendukung | Sebelum M7 |
+| Bangsa di luar daftar PBB, misalnya Taiwan, Kosovo, atau bangsa tanpa negara | Diputuskan 1 Januari 2027: belum dimasukkan, sistemnya sudah mendukung | Selesai |
 | Delapan bangsa pertama | Lampiran A | Sebelum M3 |
 | Lisensi kode | Diputuskan 28 Desember 2026: repo publik, semua hak dilindungi (`LICENSE`) | Selesai |
 | Usia target | 13 tahun ke atas | Sebelum M9 |
@@ -1159,7 +1159,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | KWT | Kuwait | Harga jual energi +25%; kapal dagang +10% HP | Boum Kuwait (NAV 6–7) | Isa al-Qitami (J8) | Benteng Merah Jahra (7) | Tenun sadu (B) |
 | SAU | Arab Saudi | Unit bebas atrisi di gurun; sumur energi +25% | Penunggang Unta Najd (CAV 4–7) | Imru' al-Qais (C4) | At-Turaif Diriyah (6) | Kurma Al-Ahsa (P) |
 | BHR | Bahrain | Kurs tukar pasar 15% lebih baik | Pelaut Dilmun (NAV 2) | Tarafa ibn al-Abd (C4) | Qal'at al-Bahrain (2) | Mutiara Bahrain (E) |
-| QAT | Qatar | Daya tampung energi 2× dan aman dari jarahan | Pasukan Al Wajbah (CAV 7) | Jassim bin Mohammed Al Thani (K7) | Kota Al Zubarah (6) | Falkon saker (M) |
+| QAT | Qatar | Batas niaga energi 2× dan energi aman dari jarahan | Pasukan Al Wajbah (CAV 7) | Jassim bin Mohammed Al Thani (K7) | Kota Al Zubarah (6) | Falkon saker (M) |
 | ARE | Uni Emirat Arab | Bangunan sipil dibangun 20% lebih cepat | Kapal Qawasim (NAV 6) | Ahmad ibn Majid (J5) | Benteng Al Jahili (7) | Menara angin barjeel (T) |
 | OMN | Oman | Kapal 12% lebih cepat dan +2 petak pandang | Baghlah Bersenjata (NAV 5–6) | Nasir bin Murshid (K5) | Benteng Bahla (4) | Kemenyan Dhofar (E) |
 | YEM | Yaman | Rumah menampung +3 populasi dan +30% HP | Prajurit Himyar (INF 3) | Ratu Arwa al-Sulayhi (D4) | Shibam (5) | Kopi Mokha (E) |

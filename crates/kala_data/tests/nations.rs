@@ -2,10 +2,9 @@
 //! Bangsa: format §13.1, kosakata §13.3, dan pemeriksanya.
 
 use kala_data::{
-    Boon, BuildingKind, Code, Effect, GameData, HeirloomKind, Kin, Level, Lineup, NationDef, Role, RuleId, Sources,
-    Style, UnitClass, When,
+    BuildingKind, Code, Effect, GameData, HeirloomKind, Kin, Level, Lineup, NationDef, Role, RuleId, Sources, Style,
+    UnitClass, When,
 };
-use serde::Deserialize;
 
 const SPECIFICATION: &str = include_str!("../../../specification.md");
 
@@ -18,30 +17,70 @@ fn roster() -> Vec<Vec<&'static str>> {
     appendix.lines().filter(|line| line.starts_with('|')).map(cells).filter(is_code).collect()
 }
 
-#[derive(Deserialize)]
-struct Power(String, Vec<Boon>, String);
+/// Folder bangsa: yang sudah jadi, lalu yang masih draf. Draf sudah punya angka, tetapi belum diteliti dan
+/// belum digambar.
+const FOLDERS: [&str; 2] = ["nations", "drafts"];
 
-fn powers() -> Vec<Power> {
-    ron::from_str(&include_str!("powers.ron").replace("waits: ", "")).unwrap()
+/// Kode dan isi semua berkas bangsa di satu folder.
+fn texts(folder: &str) -> Vec<(String, String)> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/data").join(folder);
+    let Ok(files) = std::fs::read_dir(folder) else { return Vec::new() };
+    let paths = files.map(|file| file.unwrap().path());
+    let mut texts: Vec<(String, String)> = paths
+        .map(|path| (path.file_stem().unwrap().to_string_lossy().into(), std::fs::read_to_string(&path).unwrap()))
+        .collect();
+    texts.sort();
+    texts
+}
+
+fn everyone() -> Vec<NationDef> {
+    let texts = FOLDERS.iter().flat_map(|folder| texts(folder));
+    texts.map(|(code, text)| ron::from_str(&text).unwrap_or_else(|error| panic!("{code}: {error}"))).collect()
+}
+
+/// `Nama (NAV 4–5)` menjadi `NAV` dan zamannya. Huruf di depan angka boleh menempel, misalnya `(K4)`.
+fn note(cell: &str) -> (&str, Vec<u8>) {
+    let inside = cell.rsplit_once('(').unwrap().1.trim_end_matches(')');
+    let at = inside.find(|letter: char| letter.is_ascii_digit()).unwrap_or(inside.len());
+    let ages = inside[at..].split('–').filter(|age| !age.is_empty()).map(|age| age.parse().unwrap()).collect();
+    (inside[..at].trim(), ages)
+}
+
+/// Lampiran B dan berkas datanya menyebut hal yang sama, jadi perbaikan di satu tempat tidak tertinggal di
+/// tempat lain.
+#[test]
+fn bgs_1_all_195_rows_of_the_appendix_match_their_data() {
+    let (roster, nations) = (roster(), everyone());
+    assert_eq!((roster.len(), nations.len()), (195, 195));
+    let classes = ["Inf", "Acv", "Rng", "Cav", "Sge", "Nav", "Sup"];
+    let roles = [("K", "Commander"), ("J", "Explorer"), ("C", "Scholar"), ("P", "Builder"), ("D", "Diplomat")];
+    let goods = ["Economy", "P Food", "Military", "I Science", "B Culture", "Technology"];
+    let mut problems = Vec::new();
+    for row in &roster {
+        let Some(nation) = nations.iter().find(|nation| nation.code.as_str() == row[0]) else {
+            problems.push(format!("{} tidak punya berkas", row[0]));
+            continue;
+        };
+        let (class, ages) = note(row[3]);
+        let class = classes.iter().find(|name| name.to_uppercase() == class).unwrap();
+        let ages = (ages[0], *ages.last().unwrap());
+        let unit = nation.units.iter().any(|unit| format!("{:?}", unit.class) == *class && unit.ages == ages);
+        let (role, age) = note(row[4]);
+        let role = roles.iter().find(|(letter, _)| *letter == role).unwrap().1;
+        let hero = nation.heroes.iter().any(|hero| format!("{:?}", hero.role) == role && hero.age == age[0]);
+        let landmark = nation.landmark.age == note(row[5]).1[0];
+        let (kind, age) = note(row[6]);
+        let kind = goods.iter().find(|name| name.starts_with(kind)).unwrap().rsplit(' ').next().unwrap();
+        let age = age.first().copied().unwrap_or(2);
+        let good = nation.goods.iter().any(|good| format!("{:?}", good.category) == kind && good.age == age);
+        let found = [("unit", unit), ("tokoh", hero), ("landmark", landmark), ("objek", good)];
+        problems.extend(found.iter().filter(|(_, fits)| !fits).map(|(what, _)| format!("{} {what}", row[0])));
+    }
+    assert!(problems.is_empty(), "berbeda dari Lampiran B: {problems:?}");
 }
 
 #[test]
-fn bgs_1_the_roster_has_195_nations_and_each_power_fits_the_vocabulary() {
-    let (roster, powers) = (roster(), powers());
-    assert_eq!(roster.len(), 195);
-    let codes = |list: &mut dyn Iterator<Item = String>| {
-        let mut codes: Vec<String> = list.collect();
-        codes.sort();
-        codes
-    };
-    assert_eq!(
-        codes(&mut roster.iter().map(|row| row[0].to_owned())),
-        codes(&mut powers.iter().map(|power| power.0.clone()))
-    );
-    // Hanya yang memang menunggu milestone lain yang belum lengkap (§13.3).
-    let waiting: Vec<&str> = powers.iter().filter(|power| !power.2.is_empty()).map(|power| power.0.as_str()).collect();
-    assert_eq!(waiting, ["QAT"]);
-    // Semua bangsa di tabel §7.7 memakai aturannya, dan tidak ada bangsa lain.
+fn bgs_19_only_the_nations_in_the_table_use_a_special_rule() {
     let table = SPECIFICATION.split("| RuleId | Bangsa | Detail |").nth(1).unwrap().split("\n\n").next().unwrap();
     let mut expected: Vec<(String, String)> = Vec::new();
     for line in table.lines().filter(|line| line.starts_with("| `")) {
@@ -49,31 +88,31 @@ fn bgs_1_the_roster_has_195_nations_and_each_power_fits_the_vocabulary() {
         expected.extend(cells[2].split(", ").map(|code| (code.to_owned(), cells[1].trim_matches('`').to_owned())));
     }
     let mut used: Vec<(String, String)> = Vec::new();
-    for Power(code, boons, _) in &powers {
-        for boon in boons {
-            if let Effect::Rule(rule) = &boon.effect {
-                used.push((code.clone(), format!("{rule:?}")));
-            }
-        }
+    for nation in everyone() {
+        used.extend(rules(&nation).map(|rule| (nation.code.to_string(), format!("{rule:?}"))));
     }
     expected.sort();
     used.sort();
     assert_eq!(used, expected);
 }
 
+fn rules(nation: &NationDef) -> impl Iterator<Item = RuleId> + '_ {
+    nation.bonuses.iter().filter_map(|boon| if let Effect::Rule(rule) = boon.effect { Some(rule) } else { None })
+}
+
+/// Semua draf dimuat sekaligus bersama bangsa yang sudah jadi, kecuali yang menunggu aturannya (§7.7).
 #[test]
-fn bgs_1_every_power_passes_the_validator_once_its_rule_exists() {
-    let data = GameData::shipped();
-    for Power(code, boons, _) in powers() {
-        let text = nation("ZZZ").replace("bonuses: []", &format!("bonuses: {}", ron::to_string(&boons).unwrap()));
-        let built = Sources::shipped().with_nation("ZZZ", text).build();
-        let ready = boons.iter().all(|boon| !matches!(boon.effect, Effect::Rule(rule) if !rule.is_ready()));
-        match built {
-            Ok(built) => assert!(ready && built.nations.len() == data.nations.len() + 1, "{code}"),
-            Err(error) => assert!(!ready && error.to_string().contains("belum dibuat"), "{code}: {error}"),
-        }
+fn bgs_1_every_draft_passes_the_validator_once_its_rule_exists() {
+    let drafts = texts("drafts");
+    let ready = |text: &str| rules(&ron::from_str(text).unwrap()).all(RuleId::is_ready);
+    let (done, waiting): (Vec<_>, Vec<_>) = drafts.iter().partition(|(_, text)| ready(text));
+    let all = done.iter().fold(Sources::shipped(), |sources, (code, text)| sources.with_nation(code, text.as_str()));
+    let data = all.build().unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(data.nations.len(), 195 - waiting.len());
+    for (code, text) in waiting {
+        let error = Sources::shipped().with_nation(code, text.as_str()).build().unwrap_err().to_string();
+        assert!(error.contains("belum dibuat"), "{code}: {error}");
     }
-    assert!([RuleId::MovableCity, RuleId::AutoRoads, RuleId::LakeFarm].iter().all(|rule| rule.is_ready()));
 }
 
 /// Bangsa tingkat C yang lengkap tetapi tanpa kekuatan, untuk diisi test.

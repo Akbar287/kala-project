@@ -1,0 +1,36 @@
+// Arab Saudi (Lampiran B.7). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SAU",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: AttritionImmune(), when: Terrain([Desert])),
+        (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 25)),
+    ],
+    units: [
+        (
+            id: "sau_penunggang_unta_najd", class: Cav, ages: (4, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sau_imru_al_qais", role: Scholar, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "sau_at_turaif_diriyah", age: 6, recipe: "sau_at_turaif_diriyah",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "sau_kurma_al_ahsa", category: Food, recipe: "sau_kurma_al_ahsa",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

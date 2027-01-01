@@ -1,0 +1,35 @@
+// Argentina (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ARG",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: FlatIncome(resource: Wealth, amount: 8), when: PerBuilding(kinds: [Ranch], max: 20)),
+    ],
+    units: [
+        (
+            id: "arg_gaucho", class: Cav, ages: (6, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "arg_jose_de_san_martin", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "arg_cueva_de_las_manos", age: 1, recipe: "arg_cueva_de_las_manos",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "arg_boleadoras", category: Military, recipe: "arg_boleadoras",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

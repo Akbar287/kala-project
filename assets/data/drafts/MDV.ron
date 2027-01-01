@@ -1,0 +1,36 @@
+// Maladewa (Lampiran B.5). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MDV",
+    kit: "south_asia",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(AtollCity)),
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 15)),
+    ],
+    units: [
+        (
+            id: "mdv_odi_kalhuoffummi", class: Nav, ages: (5, 5),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mdv_muhammad_thakurufaanu", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mdv_hawitta_fuvahmulah", age: 4, recipe: "mdv_hawitta_fuvahmulah",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mdv_cangkang_kauri", category: Economy, recipe: "mdv_cangkang_kauri",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

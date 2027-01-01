@@ -1,0 +1,36 @@
+// Turkmenistan (Lampiran B.4). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TKM",
+    kit: "steppe",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stat(stat: Speed, who: (classes: [Cav]), percent: 12)),
+        (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 15)),
+    ],
+    units: [
+        (
+            id: "tkm_penunggang_akhal_teke", class: Cav, ages: (3, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tkm_sultan_sanjar", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tkm_merv", age: 4, recipe: "tkm_merv",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tkm_karpet_turkmen", category: Economy, recipe: "tkm_karpet_turkmen",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

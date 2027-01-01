@@ -1,0 +1,35 @@
+// Ekuador (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ECU",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: FlatIncome(resource: Knowledge, amount: 8), when: PerForest(max: 5)),
+    ],
+    units: [
+        (
+            id: "ecu_prajurit_canari", class: Acv, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ecu_manuela_saenz", role: Explorer, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ecu_ingapirca", age: 5, recipe: "ecu_ingapirca",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ecu_topi_toquilla", category: Economy, recipe: "ecu_topi_toquilla",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

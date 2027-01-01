@@ -1,0 +1,35 @@
+// Swiss (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CHE",
+    kit: "western_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(WarNotice)),
+    ],
+    units: [
+        (
+            id: "che_reislaufer", class: Acv, ages: (4, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "che_guillaume_henri_dufour", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "che_terowongan_gotthard", age: 7, recipe: "che_terowongan_gotthard",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "che_jam_mekanik", category: Technology, age: 5, recipe: "che_jam_mekanik",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

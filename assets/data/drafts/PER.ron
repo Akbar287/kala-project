@@ -1,0 +1,35 @@
+// Peru (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "PER",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(TerraceFarm)),
+    ],
+    units: [
+        (
+            id: "per_chasqui", class: Sup, ages: (5, 5), like: "healer",
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "per_pachacuti", role: Builder, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "per_machu_picchu", age: 5, recipe: "per_machu_picchu",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "per_quipu", category: Science, recipe: "per_quipu",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

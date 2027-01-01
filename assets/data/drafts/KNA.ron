@@ -1,0 +1,35 @@
+// Saint Kitts dan Nevis (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "KNA",
+    kit: "caribbean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Range, buildings: [Fortress], flat: 2), when: NearTerrain([Mountain], 3)),
+    ],
+    units: [
+        (
+            id: "kna_artileri_brimstone", class: Sge, ages: (6, 6),
+            rig: "gunner", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kna_tegremante", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "kna_benteng_brimstone_hill", age: 6, recipe: "kna_benteng_brimstone_hill",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "kna_kereta_gula", category: Economy, age: 8, recipe: "kna_kereta_gula",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

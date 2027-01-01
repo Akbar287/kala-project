@@ -1,0 +1,35 @@
+// Republik Dominika (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "DOM",
+    kit: "caribbean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([Fortress]), percent: -100), when: First),
+    ],
+    units: [
+        (
+            id: "dom_pejuang_trinitaria", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "dom_enriquillo", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "dom_benteng_ozama", age: 5, recipe: "dom_benteng_ozama",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "dom_larimar", category: Economy, recipe: "dom_larimar",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

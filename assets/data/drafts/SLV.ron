@@ -1,0 +1,35 @@
+// El Salvador (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SLV",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 20), when: NearTerrain([Mountain], 8)),
+    ],
+    units: [
+        (
+            id: "slv_prajurit_pipil", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "slv_anastasio_aquino", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "slv_joya_de_ceren", age: 4, recipe: "slv_joya_de_ceren",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "slv_indigo_anil", category: Economy, recipe: "slv_indigo_anil",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

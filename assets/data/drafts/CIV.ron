@@ -1,0 +1,35 @@
+// Pantai Gading (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CIV",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 20)),
+    ],
+    units: [
+        (
+            id: "civ_kavaleri_kong", class: Cav, ages: (6, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "civ_abla_pokou", role: Diplomat, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "civ_kota_kong", age: 6, recipe: "civ_kota_kong",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "civ_kakao", category: Economy, recipe: "civ_kakao",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

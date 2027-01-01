@@ -1,0 +1,35 @@
+// Komoro (Lampiran B.13). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "COM",
+    kit: "indian_ocean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(SharedGoods)),
+    ],
+    units: [
+        (
+            id: "com_perahu_ngalawa", class: Nav, ages: (5, 7),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "com_djoumbe_fatima", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "com_benteng_mutsamudu", age: 6, recipe: "com_benteng_mutsamudu",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "com_ylang_ylang", category: Economy, recipe: "com_ylang_ylang",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

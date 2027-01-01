@@ -1,0 +1,35 @@
+// Kiribati (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "KIR",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Gather(percent: 10), when: OnAgeUp(60)),
+    ],
+    units: [
+        (
+            id: "kir_prajurit_te_otanga", class: Acv, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kir_tem_binoka", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "kir_maneaba", age: 5, recipe: "kir_maneaba",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "kir_pedang_gigi_hiu", category: Military, recipe: "kir_pedang_gigi_hiu",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

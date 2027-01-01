@@ -1,0 +1,35 @@
+// Fiji (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "FJI",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stat(stat: Attack, percent: 20), when: JustLanded(20)),
+    ],
+    units: [
+        (
+            id: "fji_bati", class: Inf, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "fji_ratu_seru_cakobau", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "fji_levuka", age: 7, recipe: "fji_levuka",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "fji_kapal_drua", category: Military, recipe: "fji_kapal_drua",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Latvia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LVA",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Attack, who: (classes: [Rng]), percent: 15), when: Near([Trench], 0)),
+    ],
+    units: [
+        (
+            id: "lva_penembak_latvia", class: Rng, ages: (8, 8),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lva_namejs", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lva_rumah_kepala_hitam", age: 4, recipe: "lva_rumah_kepala_hitam",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lva_lemari_dainas", category: Culture, age: 7, recipe: "lva_lemari_dainas",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Belanda (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NLD",
+    kit: "western_europe",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(Polder)),
+    ],
+    units: [
+        (
+            id: "nld_geuzen_laut", class: Nav, ages: (5, 5),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nld_jan_leeghwater", role: Builder, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nld_kincir_angin_kinderdijk", age: 6, recipe: "nld_kincir_angin_kinderdijk",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nld_tulip", category: Economy, age: 5, recipe: "nld_tulip",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

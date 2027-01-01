@@ -1,0 +1,36 @@
+// India (Lampiran B.5). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "IND",
+    kit: "south_asia",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Units((kin: [Worker])), percent: -10)),
+        (effect: Time(of: Techs(ages: Some((9, 10))), percent: -20)),
+    ],
+    units: [
+        (
+            id: "ind_rajput", class: Cav, ages: (4, 5),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ind_rani_lakshmibai", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ind_taj_mahal", age: 5, recipe: "ind_taj_mahal",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ind_kain_kaliko", category: Economy, recipe: "ind_kain_kaliko",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

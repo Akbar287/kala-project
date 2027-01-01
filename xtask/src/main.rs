@@ -36,9 +36,10 @@ Pakai: cargo xtask <perintah>
   match             laga bot tanpa layar
     --games N       jumlah laga (20), --players N (2), --size 0..2, --seed N, --ages 1-10, --verbose
   ladder            persen menang tiap tingkat bot melawan tingkat di bawahnya (§16)
-  balance           persen menang tiap bangsa melawan bangsa lain di tiga jenis peta (UJI-8)
-    --maps N        peta tiap pasangan di tiap jenis (15), --seed N, --nations JPN,EGY,
-                    --among IDN,MNG,JPN hanya laga di antara mereka, --level hard
+  balance           persen menang tiap bangsa melawan lawan acak di tiga jenis peta (UJI-8)
+    --games N       laga tiap bangsa (100), --seed N, --level hard, --nations JPN,EGY hanya
+                    mereka yang diukur, --among IDN,MNG,JPN hanya mereka yang bermain
+    --part 3/20     satu bagian saja ke berkas --out, lalu disatukan dengan --read
   tempo             menit masuk tiap zaman oleh bot ekonomi dibanding §3.1 (UJI-4)
     --games N       jumlah seed (20), atau --verbose untuk satu laga per menit
   net               laga delapan orang lewat jaringan yang sengaja buruk, tanpa beda hash (UJI-9)

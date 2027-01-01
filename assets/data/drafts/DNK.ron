@@ -1,0 +1,36 @@
+// Denmark (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "DNK",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Unlock(building: WindFarm, age: 7)),
+        (effect: Gather(resource: Energy, building: Some(WindFarm), percent: 25)),
+    ],
+    units: [
+        (
+            id: "dnk_huskarl", class: Inf, ages: (4, 4),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "dnk_harald_blatand", role: Diplomat, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "dnk_benteng_cincin_trelleborg", age: 4, recipe: "dnk_benteng_cincin_trelleborg",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "dnk_turbin_angin", category: Technology, age: 9, recipe: "dnk_turbin_angin",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

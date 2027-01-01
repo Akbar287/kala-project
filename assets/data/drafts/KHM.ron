@@ -1,0 +1,35 @@
+// Kamboja (Lampiran B.2). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "KHM",
+    kit: "mekong",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 25), when: Near([Reservoir], 8)),
+    ],
+    units: [
+        (
+            id: "khm_gajah_balista_khmer", class: Sge, ages: (4, 4),
+            rig: "gunner", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "khm_jayavarman_vii", role: Builder, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "khm_angkor_wat", age: 4, recipe: "khm_angkor_wat",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "khm_baray", category: Food, recipe: "khm_baray",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Bahrain (Lampiran B.7). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BHR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: MarketRate(percent: 15)),
+    ],
+    units: [
+        (
+            id: "bhr_pelaut_dilmun", class: Nav, ages: (2, 2),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bhr_tarafa_ibn_al_abd", role: Scholar, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bhr_qalat_al_bahrain", age: 2, recipe: "bhr_qalat_al_bahrain",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bhr_mutiara_bahrain", category: Economy, recipe: "bhr_mutiara_bahrain",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

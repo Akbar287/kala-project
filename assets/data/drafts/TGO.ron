@@ -1,0 +1,35 @@
+// Togo (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TGO",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 3), when: PerPartner(max: 5)),
+    ],
+    units: [
+        (
+            id: "tgo_kavaleri_anufo", class: Cav, ages: (6, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tgo_mlapa_iii", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tgo_menara_takienta", age: 5, recipe: "tgo_menara_takienta",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tgo_kain_wax_lome", category: Economy, age: 8, recipe: "tgo_kain_wax_lome",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

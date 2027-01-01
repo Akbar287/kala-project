@@ -1,0 +1,36 @@
+// Tanjung Verde (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CPV",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([Dock]), percent: -40)),
+        (effect: Heal(of: By([Dock]), percent: 100)),
+    ],
+    units: [
+        (
+            id: "cpv_gerilyawan_badiu", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cpv_eugenio_tavares", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cpv_benteng_sao_filipe", age: 5, recipe: "cpv_benteng_sao_filipe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cpv_pano_di_terra", category: Economy, recipe: "cpv_pano_di_terra",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

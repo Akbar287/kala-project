@@ -1,0 +1,35 @@
+// Nauru (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NRU",
+    kit: "oceania",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Mineral, percent: 40), when: AgeRange(1, 5)),
+    ],
+    units: [
+        (
+            id: "nru_pemburu_fregat", class: Sup, ages: (3, 6), like: "healer",
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nru_timothy_detudamo", role: Diplomat, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nru_kantilever_fosfat", age: 8, recipe: "nru_kantilever_fosfat",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nru_fosfat", category: Food, age: 7, recipe: "nru_fosfat",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

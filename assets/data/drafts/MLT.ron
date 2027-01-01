@@ -1,0 +1,36 @@
+// Malta (Lampiran B.14). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MLT",
+    kit: "mediterranean",
+    level: C,
+    styles: [Defensive, Maritime],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 30), when: NearTerrain([Shallow, Deep], 3)),
+        (effect: Heal(of: By([Hospital]), percent: 100)),
+    ],
+    units: [
+        (
+            id: "mlt_ksatria_hospitaller", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mlt_jean_de_valette", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mlt_kuil_ggantija", age: 1, recipe: "mlt_kuil_ggantija",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mlt_perahu_luzzu", category: Food, recipe: "mlt_perahu_luzzu",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Rumania (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ROU",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(ScorchedEarth)),
+    ],
+    units: [
+        (
+            id: "rou_prajurit_falx_dacia", class: Inf, ages: (3, 3),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "rou_decebalus", role: Commander, age: 3, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "rou_kastel_corvin", age: 5, recipe: "rou_kastel_corvin",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "rou_pena_tinta_poenaru", category: Science, age: 7, recipe: "rou_pena_tinta_poenaru",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

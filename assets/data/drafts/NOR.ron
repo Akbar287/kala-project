@@ -1,0 +1,35 @@
+// Norwegia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NOR",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(SovereignFund)),
+    ],
+    units: [
+        (
+            id: "nor_kapal_panjang", class: Nav, ages: (4, 4),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nor_roald_amundsen", role: Explorer, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nor_bryggen_bergen", age: 4, recipe: "nor_bryggen_bergen",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nor_ikan_kering_lofoten", category: Food, age: 4, recipe: "nor_ikan_kering_lofoten",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Kazakhstan (Lampiran B.4). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "KAZ",
+    kit: "steppe",
+    level: C,
+    styles: [Cavalry, Science],
+    bonuses: [
+        (effect: Unlock(building: SpaceCenter, age: 8)),
+        (effect: Cost(of: Buildings([SpaceCenter]), percent: -30)),
+    ],
+    units: [
+        (
+            id: "kaz_batyr", class: Cav, ages: (5, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kaz_ablai_khan", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "kaz_kosmodrom_baikonur", age: 8, recipe: "kaz_kosmodrom_baikonur",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "kaz_apel_almaty", category: Food, recipe: "kaz_apel_almaty",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

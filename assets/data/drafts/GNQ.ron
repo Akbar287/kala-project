@@ -1,0 +1,35 @@
+// Guinea Khatulistiwa (Lampiran B.11). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GNQ",
+    kit: "central_africa",
+    level: C,
+    styles: [Industry, Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([OffshorePlatform]), percent: -30)),
+    ],
+    units: [
+        (
+            id: "gnq_prajurit_bubi", class: Acv, ages: (6, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gnq_malabo_lopelo", role: Diplomat, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "gnq_riaba", age: 6, recipe: "gnq_riaba",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "gnq_lonceng_kayu_elebo", category: Culture, recipe: "gnq_lonceng_kayu_elebo",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

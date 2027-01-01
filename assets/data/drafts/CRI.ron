@@ -1,0 +1,36 @@
+// Kosta Rika (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CRI",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Rule(NoStandingArmy)),
+        (effect: Gather(resource: Knowledge, percent: 20)),
+    ],
+    units: [
+        (
+            id: "cri_relawan_1856", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cri_juan_santamaria", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cri_bola_batu_diquis", age: 4, recipe: "cri_bola_batu_diquis",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cri_gerobak_carreta", category: Economy, age: 7, recipe: "cri_gerobak_carreta",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

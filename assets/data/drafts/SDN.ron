@@ -1,0 +1,35 @@
+// Sudan (Lampiran B.8). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SDN",
+    kit: "north_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Range, who: (classes: [Rng]), flat: 1000), when: AgeRange(1, 5)),
+    ],
+    units: [
+        (
+            id: "sdn_pemanah_ta_seti", class: Rng, ages: (2, 3),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sdn_amanirenas", role: Commander, age: 3, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "sdn_piramida_meroe", age: 3, recipe: "sdn_piramida_meroe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "sdn_gom_arab", category: Economy, recipe: "sdn_gom_arab",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

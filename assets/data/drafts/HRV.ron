@@ -1,0 +1,36 @@
+// Kroasia (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "HRV",
+    kit: "balkan",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([Wall]), percent: -30), when: NearTerrain([Shallow, Deep], 3)),
+        (effect: Stat(stat: Attack, who: (kin: [SmallShip]), percent: 10)),
+    ],
+    units: [
+        (
+            id: "hrv_uskok_senj", class: Nav, ages: (5, 5),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "hrv_faust_vrancic", role: Scholar, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "hrv_tembok_dubrovnik", age: 4, recipe: "hrv_tembok_dubrovnik",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "hrv_dasi_cravat", category: Economy, age: 5, recipe: "hrv_dasi_cravat",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

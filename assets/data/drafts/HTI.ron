@@ -1,0 +1,35 @@
+// Haiti (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "HTI",
+    kit: "caribbean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Attack, percent: 20), when: AfterCityLost(120)),
+    ],
+    units: [
+        (
+            id: "hti_armee_indigene", class: Rng, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "hti_toussaint_louverture", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "hti_citadelle_laferriere", age: 6, recipe: "hti_citadelle_laferriere",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "hti_ukiran_drum_besi", category: Culture, age: 8, recipe: "hti_ukiran_drum_besi",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

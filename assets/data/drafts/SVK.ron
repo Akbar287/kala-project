@@ -1,0 +1,35 @@
+// Slowakia (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SVK",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Inf])), percent: -30), when: Inside([AirBase])),
+    ],
+    units: [
+        (
+            id: "svk_zbojnik", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "svk_juraj_janosik", role: Explorer, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "svk_kastel_spis", age: 4, recipe: "svk_kastel_spis",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "svk_parasut_banic", category: Military, age: 8, recipe: "svk_parasut_banic",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

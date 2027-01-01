@@ -1,0 +1,35 @@
+// Guatemala (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GTM",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Gather(resource: Knowledge, percent: 5), when: PerBuilding(kinds: [Landmark, CultureHall], max: 4)),
+    ],
+    units: [
+        (
+            id: "gtm_prajurit_kiche", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gtm_tecun_uman", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "gtm_tikal", age: 4, recipe: "gtm_tikal",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "gtm_bulu_quetzal", category: Economy, recipe: "gtm_bulu_quetzal",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

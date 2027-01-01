@@ -1,0 +1,35 @@
+// Senegal (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SEN",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 25)),
+    ],
+    units: [
+        (
+            id: "sen_ceddo", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sen_ndate_yalla_mbodj", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "sen_gundukan_kerang_saloum", age: 3, recipe: "sen_gundukan_kerang_saloum",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "sen_pirogue_lebou", category: Food, recipe: "sen_pirogue_lebou",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

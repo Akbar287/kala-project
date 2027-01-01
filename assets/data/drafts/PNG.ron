@@ -1,0 +1,35 @@
+// Papua Nugini (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "PNG",
+    kit: "oceania",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(LocalBonus)),
+    ],
+    units: [
+        (
+            id: "png_prajurit_huli", class: Rng, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "png_boe_vagi", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "png_kebun_purba_kuk", age: 1, recipe: "png_kebun_purba_kuk",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "png_kapal_lakatoi", category: Economy, recipe: "png_kapal_lakatoi",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

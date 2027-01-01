@@ -1,0 +1,36 @@
+// Makedonia Utara (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MKD",
+    kit: "balkan",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Sight, buildings: [Tower], percent: 25)),
+        (effect: Stat(stat: Sight, who: (units: ["scout", "scout-boat"]), percent: 25)),
+    ],
+    units: [
+        (
+            id: "mkd_komita_ilinden", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mkd_nikola_karev", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mkd_observatorium_kokino", age: 2, recipe: "mkd_observatorium_kokino",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mkd_mutiara_ohrid", category: Economy, age: 8, recipe: "mkd_mutiara_ohrid",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

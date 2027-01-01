@@ -1,0 +1,36 @@
+// Qatar (Lampiran B.7). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "QAT",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: CommerceCap(resource: Energy, percent: 100)),
+        (effect: LootProtect(resource: Energy, percent: 100)),
+    ],
+    units: [
+        (
+            id: "qat_pasukan_al_wajbah", class: Cav, ages: (7, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "qat_jassim_bin_mohammed_al_thani", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "qat_kota_al_zubarah", age: 6, recipe: "qat_kota_al_zubarah",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "qat_falkon_saker", category: Military, recipe: "qat_falkon_saker",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Trinidad dan Tobago (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TTO",
+    kit: "caribbean",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Stat(stat: Speed, who: (kin: [Vehicle]), percent: 12)),
+        (effect: Gather(resource: Energy, building: Some(OffshorePlatform), percent: 15)),
+    ],
+    units: [
+        (
+            id: "tto_petarung_kalinda", class: Inf, ages: (6, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tto_hyarima", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tto_danau_aspal_la_brea", age: 7, recipe: "tto_danau_aspal_la_brea",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tto_steelpan", category: Culture, age: 8, recipe: "tto_steelpan",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

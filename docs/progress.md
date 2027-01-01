@@ -9,6 +9,33 @@
 | **M4 Zaman AI** | Diterima pemilik dengan catatan, di cabang `m4/zaman-ai`. Angka proyek Superinteligensi diukur lagi di M5 |
 | **M5 Bot dan latihan** | Selesai di cabang `m5/bot-latihan`. Kriteria tingkat bot lolos. Uji latihan oleh pemain baru dilewati atas keputusan pemilik. `UJI-8` belum lolos untuk Mali, Jepang, dan Amerika Serikat. Diterima pemilik dengan catatan, 28 Desember 2026 |
 | **M6 Multiplayer** | Kodenya selesai. Kriteria §16, `UJI-9` lolos tujuh malam berturut-turut, sedang berjalan sejak 29 Desember 2026. Menunggu percobaan pemilik di VPS |
+| **M7 195 bangsa** | Sedang dikerjakan di cabang `m7/195-bangsa` sejak 1 Januari 2027 |
+
+## M7 195 bangsa
+
+Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` digabung di akhir tiap gelombang yang lolos semua pemeriksaan, paling cepat setelah malam ketujuh `UJI-9`.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Alat: 185 draf data, `balance` dengan lawan acak, alur ukur di GitHub, gambar yang hanya dibuat ulang kalau berubah, pemeriksa tautan sumber | Sedang dikerjakan |
+| 2 | 27 aturan khusus (§7.7) | |
+| 3 | Penyetelan angka (`BGS-20`) | |
+| 4 | Percontohan: lima bangsa Nusantara | |
+| 5 | Enam gelombang: 180 bangsa dan 15 kit | |
+| 6 | 24 bangsa tingkat menengah | |
+| 7 | Ukur akhir, tinjauan terpisah, browser, dan catatan | |
+
+### Keputusan pemilik, 1 Januari 2027
+
+- Daftar bangsa tetap 195. Bangsa di luar daftar PBB belum dimasukkan (§18).
+- 24 bangsa tingkat B: Malaysia, Filipina, Vietnam, Tiongkok, Korea Selatan, India, Iran, Turki, Etiopia, Angola, Afrika Selatan, Madagaskar, Yunani, Spanyol, Prancis, Britania Raya, Jerman, Swedia, Polandia, Bulgaria, Haiti, Peru, Brasil, Selandia Baru. Masih bisa diganti sampai tahap 6.
+- Fakta yang keliru di Lampiran B diperbaiki di commit yang sama dan dicatat di satu tabel. Yang peka dilaporkan di akhir tiap gelombang.
+- Tempat ibadah yang masih dipakai diganti bangunan lain (`BGS-13`).
+- Bangsa yang kekuatannya baru terasa di akhir laga atau butuh sekutu boleh mendapat bekal kecil di awal laga.
+- Kekuatan Qatar menjadi "batas niaga energi 2× dan energi aman dari jarahan", jadi efek `Storage` dihapus dari §13.3.
+- Bendera mengikuti yang dikibarkan di PBB. Tulisan suci diganti bidang polos.
+- `UJI-8` diukur 400 laga per bangsa di peta baru. Yang di luar 45–55% diulang 1.200 laga, dan hasil itu yang dicatat.
+- Format baru: tiga bangunan, satu perintah, dan satu formasi. Simpanan dan rekaman lama tidak bisa dibuka lagi.
 
 ## M6 Multiplayer
 

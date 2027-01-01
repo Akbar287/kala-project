@@ -1,0 +1,35 @@
+// Nigeria (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NGA",
+    kit: "west_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: PopCap(percent: 10)),
+    ],
+    units: [
+        (
+            id: "nga_lifidi_hausa", class: Cav, ages: (5, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nga_ratu_amina", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nga_tembok_benin", age: 4, recipe: "nga_tembok_benin",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nga_perunggu_benin", category: Culture, recipe: "nga_perunggu_benin",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

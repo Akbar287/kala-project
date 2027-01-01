@@ -1,0 +1,35 @@
+// Belize (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BLZ",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Attrition(percent: 100), when: Terrain([Shallow])),
+    ],
+    units: [
+        (
+            id: "blz_perahu_baymen", class: Nav, ages: (6, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "blz_thomas_vincent_ramos", role: Diplomat, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "blz_caracol", age: 4, recipe: "blz_caracol",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "blz_kayu_logwood", category: Economy, age: 5, recipe: "blz_kayu_logwood",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

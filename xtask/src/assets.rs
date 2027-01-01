@@ -13,6 +13,24 @@ pub fn game_data() -> Result<GameData> {
     sources.build().map_err(|error| format!("assets/data/{error}").into())
 }
 
+/// Data permainan ditambah bangsa yang masih draf: angkanya sudah ada, tetapi belum diteliti dan belum
+/// digambar. Hanya untuk mengukur keseimbangan (`UJI-8`). Yang menunggu aturan khususnya dilewati.
+pub fn draft_data() -> Result<GameData> {
+    let sources = Sources::read(|file| shell::read(&format!("assets/data/{file}")))?;
+    let mut sources = sources.with_folder(&root().join("assets/data/nations"))?;
+    for file in std::fs::read_dir(root().join("assets/data/drafts")).into_iter().flatten() {
+        let path = file?.path();
+        let code = path.file_stem().unwrap_or_default().to_string_lossy();
+        let text = std::fs::read_to_string(&path)?;
+        let nation: NationDef = ron::from_str(&text).map_err(|error| format!("drafts/{code}.ron: {error}"))?;
+        let waits = |boon: &kala_data::Boon| matches!(boon.effect, kala_data::Effect::Rule(rule) if !rule.is_ready());
+        if !nation.bonuses.iter().any(waits) {
+            sources = sources.with_nation(&code, text);
+        }
+    }
+    sources.build().map_err(|error| format!("assets/data/{error}").into())
+}
+
 pub fn recipes() -> Result<kala_artgen::Recipes> {
     kala_artgen::load(|file| shell::read(&format!("assets/art/{file}")))
 }

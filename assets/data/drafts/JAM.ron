@@ -1,0 +1,35 @@
+// Jamaika (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "JAM",
+    kit: "caribbean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: FirstStrike(percent: 40), when: Terrain([Forest])),
+    ],
+    units: [
+        (
+            id: "jam_maroon_windward", class: Inf, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "jam_nanny_dari_maroon", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "jam_port_royal", age: 5, recipe: "jam_port_royal",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "jam_sound_system", category: Culture, age: 8, recipe: "jam_sound_system",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

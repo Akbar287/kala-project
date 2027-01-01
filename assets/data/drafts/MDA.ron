@@ -1,0 +1,35 @@
+// Moldova (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MDA",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: LootProtect(percent: 60)),
+    ],
+    units: [
+        (
+            id: "mda_calaras", class: Cav, ages: (5, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mda_stefan_agung", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mda_benteng_soroca", age: 5, recipe: "mda_benteng_soroca",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mda_gudang_milestii_mici", category: Economy, age: 8, recipe: "mda_gudang_milestii_mici",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

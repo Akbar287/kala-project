@@ -1,0 +1,35 @@
+// Rusia (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "RUS",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Attrition(percent: 60), when: Terrain([Snow])),
+    ],
+    units: [
+        (
+            id: "rus_streltsy", class: Rng, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "rus_peter_agung", role: Builder, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "rus_istana_musim_dingin", age: 6, recipe: "rus_istana_musim_dingin",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "rus_sputnik", category: Technology, age: 8, recipe: "rus_sputnik",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

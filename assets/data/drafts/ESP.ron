@@ -1,0 +1,35 @@
+// Spanyol (Lampiran B.14). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ESP",
+    kit: "mediterranean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: ExploreReward(percent: 100)),
+    ],
+    units: [
+        (
+            id: "esp_tercio", class: Acv, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "esp_el_cid", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "esp_alhambra", age: 4, recipe: "esp_alhambra",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "esp_real_de_a_ocho", category: Economy, age: 5, recipe: "esp_real_de_a_ocho",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

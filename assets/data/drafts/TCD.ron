@@ -1,0 +1,36 @@
+// Chad (Lampiran B.11). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TCD",
+    kit: "central_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stat(stat: Armor, who: (classes: [Cav]), flat: 2)),
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 10)),
+    ],
+    units: [
+        (
+            id: "tcd_kavaleri_kanem", class: Cav, ages: (4, 4),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tcd_dunama_dabbalemi", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tcd_reruntuhan_ouara", age: 5, recipe: "tcd_reruntuhan_ouara",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tcd_spirulina_dihe", category: Food, recipe: "tcd_spirulina_dihe",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

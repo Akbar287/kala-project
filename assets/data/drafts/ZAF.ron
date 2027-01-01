@@ -1,0 +1,35 @@
+// Afrika Selatan (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ZAF",
+    kit: "southern_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: DepositLife(deposits: [Metal], percent: 50)),
+    ],
+    units: [
+        (
+            id: "zaf_impi_zulu", class: Inf, ages: (6, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zaf_shaka", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "zaf_mapungubwe", age: 4, recipe: "zaf_mapungubwe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "zaf_emas_witwatersrand", category: Economy, age: 7, recipe: "zaf_emas_witwatersrand",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

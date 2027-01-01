@@ -1,0 +1,35 @@
+// Tonga (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TON",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: FlatIncome(resource: Wealth, amount: 20), when: PerTakenIsland(max: 5)),
+    ],
+    units: [
+        (
+            id: "ton_kalia", class: Nav, ages: (5, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ton_george_tupou_i", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ton_haamonga_a_maui", age: 4, recipe: "ton_haamonga_a_maui",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ton_kain_ngatu", category: Culture, recipe: "ton_kain_ngatu",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

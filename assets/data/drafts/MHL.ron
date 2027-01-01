@@ -1,0 +1,36 @@
+// Kepulauan Marshall (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MHL",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Reveal(islands: true)),
+        (effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 15), when: Terrain([Deep])),
+    ],
+    units: [
+        (
+            id: "mhl_walap", class: Nav, ages: (3, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mhl_kabua_agung", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mhl_kampung_laura", age: 3, recipe: "mhl_kampung_laura",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mhl_peta_tongkat", category: Science, recipe: "mhl_peta_tongkat",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

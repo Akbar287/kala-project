@@ -1,0 +1,35 @@
+// Australia (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "AUS",
+    kit: "oceania",
+    level: C,
+    styles: [Industry, Cavalry],
+    bonuses: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 25), when: Terrain([Desert])),
+    ],
+    units: [
+        (
+            id: "aus_light_horse", class: Cav, ages: (7, 8),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "aus_john_monash", role: Commander, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "aus_budj_bim", age: 1, recipe: "aus_budj_bim",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "aus_wol_merino", category: Economy, age: 6, recipe: "aus_wol_merino",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

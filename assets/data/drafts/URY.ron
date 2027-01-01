@@ -1,0 +1,35 @@
+// Uruguay (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "URY",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Supply(grace: 60)),
+    ],
+    units: [
+        (
+            id: "ury_blandengue", class: Cav, ages: (6, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ury_jose_artigas", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ury_pabrik_fray_bentos", age: 7, recipe: "ury_pabrik_fray_bentos",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ury_tambor_candombe", category: Culture, recipe: "ury_tambor_candombe",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

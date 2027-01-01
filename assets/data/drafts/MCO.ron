@@ -1,0 +1,35 @@
+// Monako (Lampiran B.14). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MCO",
+    kit: "mediterranean",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: TradeIncome(route: Guests, percent: 30)),
+    ],
+    units: [
+        (
+            id: "mco_carabinier_monako", class: Rng, ages: (7, 9),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mco_francois_grimaldi", role: Explorer, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mco_museum_oseanografi", age: 7, recipe: "mco_museum_oseanografi",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mco_kapal_riset_princesse_alice", category: Science, age: 7, recipe: "mco_kapal_riset_princesse_alice",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

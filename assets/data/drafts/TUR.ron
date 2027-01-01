@@ -1,0 +1,35 @@
+// Turki (Lampiran B.7). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TUR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Unrest(percent: -100)),
+    ],
+    units: [
+        (
+            id: "tur_janissary", class: Rng, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tur_mimar_sinan", role: Builder, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tur_gobekli_tepe", age: 1, recipe: "tur_gobekli_tepe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tur_keramik_iznik", category: Economy, recipe: "tur_keramik_iznik",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

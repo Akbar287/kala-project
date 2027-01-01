@@ -1,0 +1,35 @@
+// Polandia (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "POL",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: FirstStrike(who: (classes: [Cav]), percent: 30), when: Terrain([Grass])),
+    ],
+    units: [
+        (
+            id: "pol_hussar_bersayap", class: Cav, ages: (5, 5),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "pol_nicolaus_copernicus", role: Scholar, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "pol_tambang_garam_wieliczka", age: 4, recipe: "pol_tambang_garam_wieliczka",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "pol_bomba_kriptologi", category: Technology, age: 8, recipe: "pol_bomba_kriptologi",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

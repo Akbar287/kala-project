@@ -1,0 +1,35 @@
+// Samoa (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "WSM",
+    kit: "oceania",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Time(of: Policy, percent: -100)),
+    ],
+    units: [
+        (
+            id: "wsm_pendekar_nifooti", class: Inf, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "wsm_salamasina", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "wsm_gundukan_pulemelei", age: 4, recipe: "wsm_gundukan_pulemelei",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "wsm_tikar_ie_samoa", category: Culture, recipe: "wsm_tikar_ie_samoa",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

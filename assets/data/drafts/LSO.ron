@@ -1,0 +1,35 @@
+// Lesotho (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LSO",
+    kit: "southern_africa",
+    level: C,
+    styles: [Defensive, Cavalry],
+    bonuses: [
+        (effect: Garrison(heal_per_10k: 100), when: NearTerrain([Mountain], 8)),
+    ],
+    units: [
+        (
+            id: "lso_penunggang_basotho", class: Cav, ages: (7, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lso_moshoeshoe_i", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lso_thaba_bosiu", age: 7, recipe: "lso_thaba_bosiu",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lso_selimut_basotho", category: Military, age: 7, recipe: "lso_selimut_basotho",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

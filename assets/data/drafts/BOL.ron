@@ -1,0 +1,35 @@
+// Bolivia (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BOL",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Cost(of: Units((kin: [Vehicle, Autonomous])), resource: Energy, percent: -20)),
+    ],
+    units: [
+        (
+            id: "bol_colorados", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bol_juana_azurduy", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bol_tiwanaku", age: 4, recipe: "bol_tiwanaku",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bol_litium_uyuni", category: Technology, age: 9, recipe: "bol_litium_uyuni",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Gambia (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GMB",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 20), when: NearTerrain([Riverbank], 4)),
+        (effect: Stat(stat: Hp, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 10), when: NearTerrain([Riverbank], 4)),
+    ],
+    units: [
+        (
+            id: "gmb_pendayung_perang_niumi", class: Nav, ages: (5, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gmb_kelefa_sanneh", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "gmb_lingkaran_batu_wassu", age: 4, recipe: "gmb_lingkaran_batu_wassu",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "gmb_kora", category: Culture, recipe: "gmb_kora",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

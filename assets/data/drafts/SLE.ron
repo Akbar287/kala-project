@@ -1,0 +1,36 @@
+// Sierra Leone (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SLE",
+    kit: "west_africa",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Buildings([University]), percent: -100), when: First),
+        (effect: Gather(resource: Knowledge, percent: 5)),
+    ],
+    units: [
+        (
+            id: "sle_prajurit_temne", class: Inf, ages: (6, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sle_bai_bureh", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "sle_fourah_bay_college", age: 7, recipe: "sle_fourah_bay_college",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "sle_patung_nomoli", category: Culture, recipe: "sle_patung_nomoli",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

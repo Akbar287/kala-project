@@ -1,9 +1,12 @@
 name: CI
 
 # Tiap push ke cabang atau tag mana pun diperiksa, lalu menjadi image di GHCR. PR dari cabang repo ini
-# sudah diperiksa lewat push-nya, jadi hanya PR dari fork yang diperiksa di sini.
+# sudah diperiksa lewat push-nya, jadi hanya PR dari fork yang diperiksa di sini. Cabang `ukur/...` hanya
+# memainkan laga bot (`ukur.yml`).
 on:
   push:
+    branches-ignore: ['ukur/**']
+    tags: ['**']
   pull_request:
 
 permissions:

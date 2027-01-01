@@ -1,0 +1,36 @@
+// Vanuatu (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "VUT",
+    kit: "oceania",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([]), percent: -40), when: Rebuilt),
+        (effect: Time(of: Buildings([]), percent: -40), when: Rebuilt),
+    ],
+    units: [
+        (
+            id: "vut_pejuang_malakula", class: Inf, ages: (4, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "vut_roi_mata", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "vut_domain_roi_mata", age: 5, recipe: "vut_domain_roi_mata",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "vut_gading_babi_lingkar", category: Economy, recipe: "vut_gading_babi_lingkar",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

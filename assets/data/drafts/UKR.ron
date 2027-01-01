@@ -1,0 +1,35 @@
+// Ukraina (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "UKR",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 25), when: Terrain([Grass])),
+    ],
+    units: [
+        (
+            id: "ukr_cossack_zaporizhia", class: Cav, ages: (5, 5),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ukr_taras_shevchenko", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ukr_gerbang_emas_kyiv", age: 4, recipe: "ukr_gerbang_emas_kyiv",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ukr_gandum_chernozem", category: Food, recipe: "ukr_gandum_chernozem",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

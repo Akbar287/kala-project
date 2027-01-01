@@ -1,0 +1,35 @@
+// Honduras (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "HND",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Grant(soldiers: 3), when: TownJoined),
+    ],
+    units: [
+        (
+            id: "hnd_pejuang_lenca", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "hnd_lempira", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "hnd_copan", age: 4, recipe: "hnd_copan",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "hnd_tembikar_lenca", category: Culture, recipe: "hnd_tembikar_lenca",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Zimbabwe (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ZWE",
+    kit: "southern_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([Wall]), percent: -40)),
+        (effect: BuildingStat(stat: Hp, buildings: [Wall], percent: 15)),
+    ],
+    units: [
+        (
+            id: "zwe_prajurit_rozvi", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zwe_changamire_dombo", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "zwe_zimbabwe_raya", age: 4, recipe: "zwe_zimbabwe_raya",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "zwe_mbira", category: Culture, recipe: "zwe_mbira",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

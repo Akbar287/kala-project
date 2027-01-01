@@ -1,0 +1,36 @@
+// Britania Raya (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GBR",
+    kit: "western_europe",
+    level: C,
+    styles: [Industry, Maritime],
+    bonuses: [
+        (effect: Unlock(building: Factory, age: 6)),
+        (effect: Time(of: Units((classes: [Nav])), percent: -15)),
+    ],
+    units: [
+        (
+            id: "gbr_pemanah_longbow", class: Rng, ages: (4, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gbr_ada_lovelace", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "gbr_stonehenge", age: 2, recipe: "gbr_stonehenge",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "gbr_mesin_uap_watt", category: Technology, age: 6, recipe: "gbr_mesin_uap_watt",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

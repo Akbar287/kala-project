@@ -1,0 +1,35 @@
+// Luksemburg (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LUX",
+    kit: "western_europe",
+    level: C,
+    styles: [Trade, Defensive],
+    bonuses: [
+        (effect: Interest(resource: Wealth, percent: 2, max: 60)),
+    ],
+    units: [
+        (
+            id: "lux_penjaga_kasemat", class: Rng, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lux_jean_si_buta", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lux_kasemat_bock", age: 6, recipe: "lux_kasemat_bock",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lux_baja_minett", category: Military, age: 7, recipe: "lux_baja_minett",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

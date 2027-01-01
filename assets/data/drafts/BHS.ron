@@ -1,0 +1,35 @@
+// Bahama (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BHS",
+    kit: "caribbean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Plunder(who: (classes: [Nav]), percent: 100), when: Against((kin: [Trader]))),
+    ],
+    units: [
+        (
+            id: "bhs_sloop_bahama", class: Nav, ages: (6, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bhs_pompey_dari_exuma", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bhs_fort_charlotte", age: 6, recipe: "bhs_fort_charlotte",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bhs_kostum_junkanoo", category: Culture, recipe: "bhs_kostum_junkanoo",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

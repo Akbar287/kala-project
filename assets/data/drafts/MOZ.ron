@@ -1,0 +1,35 @@
+// Mozambik (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MOZ",
+    kit: "southern_africa",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 3), when: PerRoute(route: Sea, max: 5)),
+    ],
+    units: [
+        (
+            id: "moz_prajurit_gaza_nguni", class: Inf, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "moz_ngungunyane", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "moz_pulau_mozambik", age: 5, recipe: "moz_pulau_mozambik",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "moz_timbila", category: Culture, recipe: "moz_timbila",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

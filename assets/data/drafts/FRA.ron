@@ -1,0 +1,36 @@
+// Prancis (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "FRA",
+    kit: "western_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 20)),
+        (effect: Cost(of: Buildings([Fortress]), percent: -15)),
+    ],
+    units: [
+        (
+            id: "fra_garda_tua", class: Rng, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "fra_vauban", role: Builder, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "fra_menara_eiffel", age: 7, recipe: "fra_menara_eiffel",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "fra_meter_standar", category: Science, age: 6, recipe: "fra_meter_standar",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Serbia (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SRB",
+    kit: "balkan",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Attack, percent: 12), when: Near([TownCenter], 8)),
+    ],
+    units: [
+        (
+            id: "srb_hajduk", class: Rng, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "srb_mihajlo_pupin", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "srb_benteng_golubac", age: 4, recipe: "srb_benteng_golubac",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "srb_rasberi_arilje", category: Food, age: 8, recipe: "srb_rasberi_arilje",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

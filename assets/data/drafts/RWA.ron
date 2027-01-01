@@ -1,0 +1,35 @@
+// Rwanda (Lampiran B.10). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "RWA",
+    kit: "east_africa",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Supply(everywhere: true), when: AgeRange(9, 10)),
+    ],
+    units: [
+        (
+            id: "rwa_intore", class: Inf, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "rwa_ndabaga", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "rwa_istana_raja_nyanza", age: 7, recipe: "rwa_istana_raja_nyanza",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "rwa_keranjang_agaseke", category: Economy, recipe: "rwa_keranjang_agaseke",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

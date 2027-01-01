@@ -1,0 +1,35 @@
+// Suriname (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SUR",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(BorrowedBuilding)),
+    ],
+    units: [
+        (
+            id: "sur_gerilyawan_saamaka", class: Inf, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sur_boni", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "sur_kota_kayu_paramaribo", age: 6, recipe: "sur_kota_kayu_paramaribo",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "sur_kain_pangi", category: Culture, recipe: "sur_kain_pangi",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Sri Lanka (Lampiran B.5). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LKA",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Range, buildings: [Reservoir], percent: 100)),
+    ],
+    units: [
+        (
+            id: "lka_pendekar_angampora", class: Inf, ages: (3, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lka_parakramabahu_i", role: Builder, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lka_sigiriya", age: 3, recipe: "lka_sigiriya",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lka_kayu_manis_ceylon", category: Economy, recipe: "lka_kayu_manis_ceylon",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

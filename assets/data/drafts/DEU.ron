@@ -1,0 +1,36 @@
+// Jerman (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "DEU",
+    kit: "western_europe",
+    level: C,
+    styles: [Industry, Science],
+    bonuses: [
+        (effect: Stat(stat: Hp, who: (kin: [Vehicle]), percent: 8)),
+        (effect: Cost(of: Techs(ages: Some((7, 8))), percent: -20)),
+    ],
+    units: [
+        (
+            id: "deu_landsknecht", class: Acv, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "deu_gottfried_leibniz", role: Scholar, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "deu_gerbang_brandenburg", age: 6, recipe: "deu_gerbang_brandenburg",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "deu_mesin_cetak_gutenberg", category: Science, age: 5, recipe: "deu_mesin_cetak_gutenberg",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

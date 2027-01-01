@@ -1,0 +1,36 @@
+// Yaman (Lampiran B.7). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "YEM",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: HousePop(flat: 3)),
+        (effect: BuildingStat(stat: Hp, buildings: [House], percent: 30)),
+    ],
+    units: [
+        (
+            id: "yem_prajurit_himyar", class: Inf, ages: (3, 3),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "yem_ratu_arwa_al_sulayhi", role: Diplomat, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "yem_shibam", age: 5, recipe: "yem_shibam",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "yem_kopi_mokha", category: Economy, recipe: "yem_kopi_mokha",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

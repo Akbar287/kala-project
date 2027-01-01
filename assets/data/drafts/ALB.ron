@@ -1,0 +1,35 @@
+// Albania (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ALB",
+    kit: "balkan",
+    level: C,
+    styles: [Cavalry, Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([Bunker]), percent: -40)),
+    ],
+    units: [
+        (
+            id: "alb_stradiot", class: Cav, ages: (5, 5),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "alb_skanderbeg", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "alb_kastel_kruje", age: 5, recipe: "alb_kastel_kruje",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "alb_bunker_jamur", category: Military, age: 9, recipe: "alb_bunker_jamur",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

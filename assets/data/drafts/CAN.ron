@@ -1,0 +1,35 @@
+// Kanada (Lampiran B.22). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CAN",
+    kit: "north_america",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Rule(TradePost)),
+    ],
+    units: [
+        (
+            id: "can_voyageur", class: Nav, ages: (5, 7),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "can_frederick_banting", role: Scholar, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "can_citadelle_quebec", age: 7, recipe: "can_citadelle_quebec",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "can_sirup_mapel", category: Food, recipe: "can_sirup_mapel",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

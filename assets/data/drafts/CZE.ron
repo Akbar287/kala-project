@@ -1,0 +1,35 @@
+// Ceko (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CZE",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Rule(WagonFort)),
+    ],
+    units: [
+        (
+            id: "cze_kereta_perang_hussite", class: Sge, ages: (5, 5),
+            rig: "gunner", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cze_jan_zizka", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cze_jam_astronomi_praha", age: 5, recipe: "cze_jam_astronomi_praha",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cze_naskah_r_u_r", category: Technology, age: 8, recipe: "cze_naskah_r_u_r",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

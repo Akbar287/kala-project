@@ -1,0 +1,35 @@
+// Sudan Selatan (Lampiran B.10). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SSD",
+    kit: "east_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Ranch), percent: 25)),
+    ],
+    units: [
+        (
+            id: "ssd_penggembala_tombak_dinka", class: Acv, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ssd_ratu_abudok", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ssd_fashoda", age: 5, recipe: "ssd_fashoda",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ssd_sapi_tanduk_panjang", category: Food, recipe: "ssd_sapi_tanduk_panjang",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

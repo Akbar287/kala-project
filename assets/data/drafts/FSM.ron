@@ -1,0 +1,35 @@
+// Federasi Mikronesia (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "FSM",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: LootProtect(resource: Wealth, percent: 100)),
+    ],
+    units: [
+        (
+            id: "fsm_perahu_waa", class: Nav, ages: (3, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "fsm_isokelekel", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "fsm_nan_madol", age: 4, recipe: "fsm_nan_madol",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "fsm_uang_batu_rai", category: Economy, recipe: "fsm_uang_batu_rai",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Namibia (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NAM",
+    kit: "southern_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: AttritionImmune(), when: Terrain([Desert])),
+        (effect: Heal(of: Units(()), per_10k: 25), when: Terrain([Desert])),
+    ],
+    units: [
+        (
+            id: "nam_penunggang_witbooi", class: Cav, ages: (7, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nam_hendrik_witbooi", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nam_twyfelfontein", age: 1, recipe: "nam_twyfelfontein",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nam_welwitschia", category: Food, recipe: "nam_welwitschia",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

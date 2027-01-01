@@ -1,0 +1,35 @@
+// Montenegro (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MNE",
+    kit: "balkan",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(MountainLevy)),
+    ],
+    units: [
+        (
+            id: "mne_perjanik", class: Inf, ages: (6, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mne_marko_miljanov", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mne_tembok_kotor", age: 5, recipe: "mne_tembok_kotor",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mne_topi_kapa", category: Culture, recipe: "mne_topi_kapa",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

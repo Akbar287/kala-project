@@ -1,0 +1,35 @@
+// Lituania (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LTU",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Border(percent: 15)),
+    ],
+    units: [
+        (
+            id: "ltu_leiciai", class: Cav, ages: (4, 4),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ltu_vytautas_agung", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ltu_kastel_trakai", age: 5, recipe: "ltu_kastel_trakai",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ltu_ambar_baltik", category: Economy, recipe: "ltu_ambar_baltik",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -198,7 +198,7 @@ pub enum Route {
     Guests,
 }
 
-/// Efek §13.3. Yang belum ada hanya `Storage`, yang menunggu keputusan tentang batas tampungan.
+/// Efek §13.3.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Effect {
     /// Hasil kumpul. `building` membatasinya ke satu jenis bangunan: Dermaga berarti ikan, dan

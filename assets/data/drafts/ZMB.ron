@@ -1,0 +1,35 @@
+// Zambia (Lampiran B.12). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ZMB",
+    kit: "southern_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Energy, building: Some(HydroPlant), percent: 30)),
+    ],
+    units: [
+        (
+            id: "zmb_tongkang_nalikwanda", class: Nav, ages: (6, 8),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zmb_lewanika", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "zmb_situs_kalambo", age: 1, recipe: "zmb_situs_kalambo",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "zmb_tembaga_copperbelt", category: Economy, recipe: "zmb_tembaga_copperbelt",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Kolombia (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "COL",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(RareGood), percent: 100)),
+    ],
+    units: [
+        (
+            id: "col_guecha", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "col_policarpa_salavarrieta", role: Explorer, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "col_ciudad_perdida", age: 4, recipe: "col_ciudad_perdida",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "col_zamrud_muzo", category: Economy, recipe: "col_zamrud_muzo",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

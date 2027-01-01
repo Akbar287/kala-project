@@ -1,0 +1,37 @@
+// Ethiopia (Lampiran B.10). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "ETH",
+    kit: "east_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, percent: 50), when: LastCity),
+        (effect: BuildingStat(stat: Attack, percent: 50), when: LastCity),
+        (effect: AttritionImmune(), when: Terrain([Mountain])),
+    ],
+    units: [
+        (
+            id: "eth_prajurit_shotel", class: Inf, ages: (4, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "eth_taytu_betul", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "eth_obelisk_aksum", age: 3, recipe: "eth_obelisk_aksum",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "eth_teff", category: Food, recipe: "eth_teff",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

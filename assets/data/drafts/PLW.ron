@@ -1,0 +1,35 @@
+// Palau (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "PLW",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: DepositLife(deposits: [Fish], regrow: 100), when: OwnTerritory),
+    ],
+    units: [
+        (
+            id: "plw_kabekl", class: Nav, ages: (5, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "plw_pangeran_lee_boo", role: Explorer, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "plw_monolit_badrulchau", age: 3, recipe: "plw_monolit_badrulchau",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "plw_manik_udoud", category: Economy, recipe: "plw_manik_udoud",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

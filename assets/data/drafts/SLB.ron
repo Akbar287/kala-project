@@ -1,0 +1,35 @@
+// Kepulauan Solomon (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SLB",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stealth(who: (classes: [Nav], ages: Some((1, 6))), tiles: 3)),
+    ],
+    units: [
+        (
+            id: "slb_tomoko", class: Nav, ages: (5, 7),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "slb_monilaws_soga", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "slb_benteng_nusa_roviana", age: 5, recipe: "slb_benteng_nusa_roviana",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "slb_uang_bulu_tevau", category: Economy, recipe: "slb_uang_bulu_tevau",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Finlandia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "FIN",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: AttritionImmune(), when: Terrain([Snow])),
+        (effect: Stealth(tiles: 1), when: All([Terrain([Forest]), NearTerrain([Snow], 3)])),
+    ],
+    units: [
+        (
+            id: "fin_pasukan_ski_sissi", class: Rng, ages: (8, 8),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "fin_elias_lonnrot", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "fin_suomenlinna", age: 6, recipe: "fin_suomenlinna",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "fin_sauna", category: Military, recipe: "fin_sauna",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Malaysia (Lampiran B.1). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "MYS",
+    kit: "nusantara",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(SeaToll)),
+    ],
+    units: [
+        (
+            id: "mys_hulubalang_melaka", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mys_tun_perak", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "mys_istana_kesultanan_melaka", age: 5, recipe: "mys_istana_kesultanan_melaka",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "mys_timah_kinta", category: Economy, recipe: "mys_timah_kinta",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

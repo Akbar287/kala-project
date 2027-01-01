@@ -1,0 +1,36 @@
+// Iran (Lampiran B.6). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "IRN",
+    kit: "persia_caucasus",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Supply(percent: 50)),
+        (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 15)),
+    ],
+    units: [
+        (
+            id: "irn_pasukan_abadi", class: Inf, ages: (3, 3),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "irn_cyrus_agung", role: Commander, age: 3, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "irn_persepolis", age: 3, recipe: "irn_persepolis",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "irn_qanat", category: Food, recipe: "irn_qanat",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

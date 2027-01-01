@@ -1,0 +1,93 @@
+name: Ukur keseimbangan
+
+# `UJI-8`: puluhan ribu laga bot dibagi ke banyak mesin. Dipicu push ke cabang `ukur/...`. Opsinya dibaca dari
+# baris pertama pesan commit setelah `ukur:`, misalnya `ukur: --games 400 --seed 5000`. Hasilnya menjadi
+# anotasi, supaya bisa dibaca tanpa masuk ke akun.
+on:
+  push:
+    branches: ['ukur/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ukur-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  alat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      opsi: ${{ steps.opsi.outputs.opsi }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: opsi
+        env:
+          PESAN: ${{ github.event.head_commit.message }}
+        run: |
+          opsi=$(printf '%s\n' "$PESAN" | sed -n '1s/^ukur: //p')
+          case "$opsi" in
+            *[!A-Za-z0-9,\ -]*|'') echo "pesan commit harus seperti 'ukur: --games 400 --seed 5000'"; exit 1 ;;
+          esac
+          echo "opsi=$opsi" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ukur-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: cargo build --release --package xtask
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xtask
+          path: target/release/xtask
+          retention-days: 3
+
+  laga:
+    needs: alat
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: xtask
+          path: alat
+      - env:
+          OPSI: ${{ needs.alat.outputs.opsi }}
+        run: |
+          chmod +x alat/xtask
+          alat/xtask balance-run $OPSI --threads 4 --part ${{ matrix.bagian }}/19 --out bagian-${{ matrix.bagian }}.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bagian-${{ matrix.bagian }}
+          path: bagian-${{ matrix.bagian }}.txt
+          retention-days: 7
+
+  hasil:
+    needs: laga
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: xtask
+          path: alat
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bagian-*
+          path: bagian
+          merge-multiple: true
+      # Bangsa di luar 45-55% membuat perintah ini gagal. Di sini itu hasil ukur, bukan kesalahan.
+      - run: |
+          chmod +x alat/xtask
+          alat/xtask balance-run --read bagian/*.txt --notices || true

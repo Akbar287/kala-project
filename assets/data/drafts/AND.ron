@@ -1,0 +1,35 @@
+// Andorra (Lampiran B.14). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "AND",
+    kit: "mediterranean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(Guardians)),
+    ],
+    units: [
+        (
+            id: "and_sometent", class: Inf, ages: (4, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "and_guillem_dareny_plandolit", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "and_casa_de_la_vall", age: 5, recipe: "and_casa_de_la_vall",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "and_besi_tempa_rossell", category: Military, age: 7, recipe: "and_besi_tempa_rossell",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

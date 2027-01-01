@@ -1,0 +1,36 @@
+// Belarus (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BLR",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: TerrainImmune(terrain: [Swamp])),
+        (effect: Stat(stat: Speed, percent: -20), when: All([Terrain([Swamp]), OwnTerritory]), foes: true),
+    ],
+    units: [
+        (
+            id: "blr_druzhina_polotsk", class: Inf, ages: (4, 4),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "blr_francysk_skaryna", role: Scholar, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "blr_kastel_mir", age: 5, recipe: "blr_kastel_mir",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "blr_anyaman_jerami", category: Culture, recipe: "blr_anyaman_jerami",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

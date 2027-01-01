@@ -1,0 +1,36 @@
+// Chile (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CHL",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 20)),
+        (effect: Cost(of: Buildings([Dock]), percent: -20)),
+    ],
+    units: [
+        (
+            id: "chl_weichafe_mapuche", class: Acv, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "chl_lautaro", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "chl_moai_rapa_nui", age: 4, recipe: "chl_moai_rapa_nui",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "chl_teleskop_atacama", category: Science, age: 9, recipe: "chl_teleskop_atacama",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

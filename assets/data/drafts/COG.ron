@@ -1,0 +1,35 @@
+// Republik Kongo (Lampiran B.11). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "COG",
+    kit: "central_africa",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: TradeIncome(route: Sea, percent: 15), when: NearTerrain([Riverbank], 3)),
+    ],
+    units: [
+        (
+            id: "cog_pengawal_loango", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cog_makoko_iloo_i", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cog_istana_raja_mbe", age: 7, recipe: "cog_istana_raja_mbe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cog_setelan_sapeur", category: Culture, age: 8, recipe: "cog_setelan_sapeur",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

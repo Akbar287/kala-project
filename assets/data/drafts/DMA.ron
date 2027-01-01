@@ -1,0 +1,35 @@
+// Dominika (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "DMA",
+    kit: "caribbean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: FlatIncome(resource: Energy, amount: 60), when: All([AgeRange(7, 10), PerRiverCity(max: 5)])),
+    ],
+    units: [
+        (
+            id: "dma_perahu_perang_kalinago", class: Nav, ages: (4, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "dma_jacko", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "dma_benteng_shirley", age: 6, recipe: "dma_benteng_shirley",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "dma_anyaman_larouma", category: Economy, recipe: "dma_anyaman_larouma",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

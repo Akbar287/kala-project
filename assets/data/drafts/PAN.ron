@@ -1,0 +1,35 @@
+// Panama (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "PAN",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(Canal)),
+    ],
+    units: [
+        (
+            id: "pan_cimarron_bayano", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "pan_urraca", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "pan_terusan_panama", age: 8, recipe: "pan_terusan_panama",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "pan_mola_guna", category: Culture, age: 7, recipe: "pan_mola_guna",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Brasil (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BRA",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: TerrainImmune(terrain: [Forest])),
+        (effect: DepositLife(deposits: [Forest], regrow: 100)),
+    ],
+    units: [
+        (
+            id: "bra_capoeirista", class: Inf, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bra_alberto_santos_dumont", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bra_teatro_amazonas", age: 7, recipe: "bra_teatro_amazonas",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bra_karet_amazon", category: Economy, age: 7, recipe: "bra_karet_amazon",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

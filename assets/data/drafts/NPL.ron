@@ -1,0 +1,35 @@
+// Nepal (Lampiran B.5). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NPL",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Attack, who: (classes: [Inf]), percent: 15), when: Terrain([Mountain])),
+    ],
+    units: [
+        (
+            id: "npl_gurkha", class: Inf, ages: (6, 8),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "npl_araniko", role: Builder, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "npl_alun_alun_durbar_bhaktapur", age: 5, recipe: "npl_alun_alun_durbar_bhaktapur",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "npl_kertas_lokta", category: Science, recipe: "npl_kertas_lokta",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Paraguay (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "PRY",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(RiverChain)),
+    ],
+    units: [
+        (
+            id: "pry_milisi_mborore", class: Rng, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "pry_jose_felix_estigarribia", role: Commander, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "pry_reruntuhan_trinidad", age: 6, recipe: "pry_reruntuhan_trinidad",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "pry_terere", category: Food, recipe: "pry_terere",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

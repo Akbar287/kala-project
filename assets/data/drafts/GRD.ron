@@ -1,0 +1,35 @@
+// Grenada (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GRD",
+    kit: "caribbean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Nav], ages: Some((4, 7)))), resource: Wood, percent: -25)),
+    ],
+    units: [
+        (
+            id: "grd_pejuang_belvidere", class: Rng, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "grd_julien_fedon", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "grd_fort_frederick", age: 6, recipe: "grd_fort_frederick",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "grd_perahu_carriacou", category: Economy, age: 7, recipe: "grd_perahu_carriacou",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

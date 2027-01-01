@@ -193,7 +193,7 @@ pub fn play_all(args: &[&str]) -> Result {
         Setup { seed, size, kind, players, ages, nations, levels }
     };
     let setups: Vec<Setup> = (0..options.games).map(setup).collect();
-    let outcomes = play_each(&data, &setups, options.verbose);
+    let outcomes = play_each(&data, &setups, options.verbose, None);
     report(&outcomes, &options, started.elapsed().as_secs_f64())
 }
 
@@ -206,19 +206,20 @@ pub fn kind_index(data: &GameData, name: &str) -> Result<u8> {
 
 /// Pemenang dan lama tiap laga dalam menit, menurut urutan yang diminta.
 pub fn results(data: &GameData, setups: &[Setup]) -> Vec<(Option<u8>, f64)> {
-    let outcomes = play_each(data, setups, false).into_iter();
+    let outcomes = play_each(data, setups, false, None).into_iter();
     outcomes.map(|outcome| (outcome.winner, f64::from(outcome.ticks) / f64::from(MINUTE))).collect()
 }
 
 /// Pemenang tiap laga, menurut urutan yang diminta.
-pub fn winners(data: &GameData, setups: &[Setup]) -> Vec<Option<u8>> {
-    play_each(data, setups, false).into_iter().map(|outcome| outcome.winner).collect()
+pub fn winners(data: &GameData, setups: &[Setup], threads: Option<usize>) -> Vec<Option<u8>> {
+    play_each(data, setups, false, threads).into_iter().map(|outcome| outcome.winner).collect()
 }
 
-/// Memainkan semua laga di separuh inti mesin. Hasilnya menurut urutan `setups`.
-fn play_each(data: &GameData, setups: &[Setup], verbose: bool) -> Vec<Outcome> {
+/// Memainkan semua laga, biasanya di separuh inti mesin. Hasilnya menurut urutan `setups`.
+fn play_each(data: &GameData, setups: &[Setup], verbose: bool, threads: Option<usize>) -> Vec<Outcome> {
     let next = AtomicUsize::new(0);
-    let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
+    let half = || std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2);
+    let threads = threads.unwrap_or_else(half);
     let mut outcomes: Vec<(usize, Outcome)> = std::thread::scope(|scope| {
         let worker = || {
             let mut done = Vec::new();

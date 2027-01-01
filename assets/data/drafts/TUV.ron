@@ -1,0 +1,35 @@
+// Tuvalu (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TUV",
+    kit: "oceania",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(DigitalNation)),
+    ],
+    units: [
+        (
+            id: "tuv_kano_paopao", class: Nav, ages: (3, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tuv_telematua", role: Explorer, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tuv_lubang_bor_funafuti", age: 7, recipe: "tuv_lubang_bor_funafuti",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tuv_domain_tv", category: Technology, age: 9, recipe: "tuv_domain_tv",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

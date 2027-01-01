@@ -1,0 +1,36 @@
+// Guinea (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "GIN",
+    kit: "west_africa",
+    level: C,
+    styles: [Defensive, Industry],
+    bonuses: [
+        (effect: Gather(resource: Mineral, percent: 10)),
+        (effect: Cost(of: Units((classes: [Rng])), percent: -10)),
+    ],
+    units: [
+        (
+            id: "gin_penembak_wassoulou", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gin_samori_toure", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "gin_timbo", age: 6, recipe: "gin_timbo",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "gin_djembe", category: Culture, recipe: "gin_djembe",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

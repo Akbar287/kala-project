@@ -1,0 +1,35 @@
+// Nikaragua (Lampiran B.19). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NIC",
+    kit: "mesoamerica",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(Portage)),
+    ],
+    units: [
+        (
+            id: "nic_pejuang_miskito", class: Nav, ages: (5, 6),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nic_ruben_dario", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nic_petroglif_ometepe", age: 3, recipe: "nic_petroglif_ometepe",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nic_hamaka_masaya", category: Economy, recipe: "nic_hamaka_masaya",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

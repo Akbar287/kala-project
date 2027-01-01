@@ -1,0 +1,36 @@
+// Aljazair (Lampiran B.8). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "DZA",
+    kit: "north_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Cav])), percent: -10)),
+        (effect: Stat(stat: Sight, who: (classes: [Cav]), flat: 2)),
+    ],
+    units: [
+        (
+            id: "dza_kavaleri_numidia", class: Cav, ages: (3, 3),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "dza_emir_abdelkader", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "dza_kasbah_aljir", age: 5, recipe: "dza_kasbah_aljir",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "dza_kurma_deglet_nour", category: Food, recipe: "dza_kurma_deglet_nour",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

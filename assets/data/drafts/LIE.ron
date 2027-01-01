@@ -1,0 +1,35 @@
+// Liechtenstein (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LIE",
+    kit: "western_europe",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(SafeReturn)),
+    ],
+    units: [
+        (
+            id: "lie_kontingen_delapan_puluh", class: Rng, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lie_johann_i_josef", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lie_kastel_vaduz", age: 4, recipe: "lie_kastel_vaduz",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lie_gigi_porselen", category: Economy, age: 8, recipe: "lie_gigi_porselen",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

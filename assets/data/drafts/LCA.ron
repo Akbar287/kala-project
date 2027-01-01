@@ -1,0 +1,35 @@
+// Saint Lucia (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "LCA",
+    kit: "caribbean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Heal(of: Units(()), percent: 50), when: Near([TownCenter], 8)),
+    ],
+    units: [
+        (
+            id: "lca_pejuang_brigand", class: Rng, ages: (6, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lca_flore_bois_gaillard", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "lca_pigeon_island", age: 6, recipe: "lca_pigeon_island",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "lca_mandi_belerang_soufriere", category: Military, recipe: "lca_mandi_belerang_soufriere",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

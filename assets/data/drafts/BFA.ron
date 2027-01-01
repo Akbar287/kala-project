@@ -1,0 +1,36 @@
+// Burkina Faso (Lampiran B.9). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BFA",
+    kit: "west_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stat(stat: Hp, who: (classes: [Cav]), percent: 10)),
+        (effect: Cost(of: Buildings([House]), percent: -25)),
+    ],
+    units: [
+        (
+            id: "bfa_kavaleri_mossi", class: Cav, ages: (4, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bfa_yennenga", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bfa_reruntuhan_loropeni", age: 4, recipe: "bfa_reruntuhan_loropeni",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bfa_faso_dan_fani", category: Economy, recipe: "bfa_faso_dan_fani",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,35 @@
+// Hungaria (Lampiran B.17). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "HUN",
+    kit: "eastern_europe",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Time(of: Units((kin: [Army], ages: Some((4, 6)))), percent: -15)),
+    ],
+    units: [
+        (
+            id: "hun_pasukan_hitam", class: Inf, ages: (5, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "hun_matthias_corvinus", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "hun_kastel_buda", age: 5, recipe: "hun_kastel_buda",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "hun_paprika_szeged", category: Food, age: 6, recipe: "hun_paprika_szeged",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Irlandia (Lampiran B.15). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "IRL",
+    kit: "western_europe",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Ranch), percent: 15)),
+        (effect: Cost(of: Buildings([DataCenter]), percent: -15)),
+    ],
+    units: [
+        (
+            id: "irl_gallowglass", class: Inf, ages: (4, 5),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "irl_grainne_ni_mhaille", role: Explorer, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "irl_newgrange", age: 1, recipe: "irl_newgrange",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "irl_harpa_gaelik", category: Culture, recipe: "irl_harpa_gaelik",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

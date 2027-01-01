@@ -1,0 +1,36 @@
+// Siprus (Lampiran B.14). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CYP",
+    kit: "mediterranean",
+    level: C,
+    styles: [Industry, Trade],
+    bonuses: [
+        (effect: Grant(stock: (mineral: 300))),
+        (effect: Cost(of: Units((ages: Some((2, 3)))), percent: -10)),
+    ],
+    units: [
+        (
+            id: "cyp_kapal_kyrenia", class: Nav, ages: (3, 3),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cyp_zeno_dari_kition", role: Scholar, age: 3, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cyp_khirokitia", age: 1, recipe: "cyp_khirokitia",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cyp_ingot_tembaga_oxhide", category: Economy, recipe: "cyp_ingot_tembaga_oxhide",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

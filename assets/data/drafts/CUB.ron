@@ -1,0 +1,36 @@
+// Kuba (Lampiran B.20). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "CUB",
+    kit: "caribbean",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Cost(of: Units((kin: [Healer])), percent: -25)),
+        (effect: Heal(of: Medics, percent: 30)),
+    ],
+    units: [
+        (
+            id: "cub_mambi", class: Cav, ages: (7, 7),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cub_jose_marti", role: Scholar, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "cub_benteng_el_morro", age: 5, recipe: "cub_benteng_el_morro",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "cub_mobil_klasik_almendron", category: Culture, age: 8, recipe: "cub_mobil_klasik_almendron",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

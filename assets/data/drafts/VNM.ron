@@ -1,0 +1,35 @@
+// Vietnam (Lampiran B.2). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "VNM",
+    kit: "mekong",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(Tunnels)),
+    ],
+    units: [
+        (
+            id: "vnm_penembak_no_co_loa", class: Rng, ages: (3, 3),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "vnm_tran_hung_dao", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "vnm_kota_kekaisaran_hue", age: 6, recipe: "vnm_kota_kekaisaran_hue",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "vnm_genderang_dong_son", category: Culture, recipe: "vnm_genderang_dong_son",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

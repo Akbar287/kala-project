@@ -1,0 +1,35 @@
+// Tanzania (Lampiran B.10). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "TZA",
+    kit: "east_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: FlatIncome(resource: Wealth, amount: 12), when: PerForest(max: 5)),
+    ],
+    units: [
+        (
+            id: "tza_prajurit_hehe", class: Inf, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tza_mkwawa", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "tza_kilwa_kisiwani", age: 4, recipe: "tza_kilwa_kisiwani",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "tza_tanzanit", category: Economy, age: 8, recipe: "tza_tanzanit",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

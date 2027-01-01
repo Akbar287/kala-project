@@ -1,0 +1,35 @@
+// Slovenia (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "SVN",
+    kit: "balkan",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Stat(stat: Range, who: (classes: [Sge]), flat: 1000)),
+    ],
+    units: [
+        (
+            id: "svn_ksatria_celje", class: Cav, ages: (4, 5),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "svn_jurij_vega", role: Scholar, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "svn_kastel_predjama", age: 5, recipe: "svn_kastel_predjama",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "svn_kuda_lipizzan", category: Military, age: 5, recipe: "svn_kuda_lipizzan",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

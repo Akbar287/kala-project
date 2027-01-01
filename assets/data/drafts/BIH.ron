@@ -1,0 +1,36 @@
+// Bosnia dan Herzegovina (Lampiran B.18). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BIH",
+    kit: "balkan",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Cost(of: Buildings([Bridge]), percent: -40)),
+        (effect: BuildingStat(stat: Hp, buildings: [Bridge], percent: 60)),
+    ],
+    units: [
+        (
+            id: "bih_kapetan_perbatasan", class: Cav, ages: (5, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bih_husein_gradascevic", role: Commander, age: 7, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bih_jembatan_tua_mostar", age: 5, recipe: "bih_jembatan_tua_mostar",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bih_stecak", category: Culture, recipe: "bih_stecak",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

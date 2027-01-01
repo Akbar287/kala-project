@@ -1,0 +1,35 @@
+// Selandia Baru (Lampiran B.23). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "NZL",
+    kit: "oceania",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: DamageTaken(buildings: [Fortress], from: [Sge], percent: -35)),
+    ],
+    units: [
+        (
+            id: "nzl_toa_maori", class: Inf, ages: (5, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nzl_ernest_rutherford", role: Scholar, age: 8, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "nzl_pa_ruapekapeka", age: 7, recipe: "nzl_pa_ruapekapeka",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "nzl_perahu_jet", category: Technology, age: 8, recipe: "nzl_perahu_jet",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

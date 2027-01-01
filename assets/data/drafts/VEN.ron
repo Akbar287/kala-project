@@ -1,0 +1,35 @@
+// Venezuela (Lampiran B.21). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "VEN",
+    kit: "andes_southcone",
+    level: C,
+    styles: [Cavalry, Industry],
+    bonuses: [
+        (effect: DepositLife(deposits: [Oil], percent: 100)),
+    ],
+    units: [
+        (
+            id: "ven_llanero", class: Cav, ages: (6, 6),
+            rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ven_simon_bolivar", role: Commander, age: 6, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "ven_kota_tanah_liat_coro", age: 5, recipe: "ven_kota_tanah_liat_coro",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "ven_minyak_maracaibo", category: Technology, age: 8, recipe: "ven_minyak_maracaibo",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,36 @@
+// Estonia (Lampiran B.16). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "EST",
+    kit: "nordic_baltic",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Civil, percent: -20), when: AgeRange(9, 10)),
+        (effect: CyberResist(percent: 30)),
+    ],
+    units: [
+        (
+            id: "est_pelaut_osel", class: Nav, ages: (4, 4),
+            rig: "ship", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "est_lembitu", role: Commander, age: 4, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "est_tembok_kota_tallinn", age: 4, recipe: "est_tembok_kota_tallinn",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "est_e_residency", category: Technology, age: 9, recipe: "est_e_residency",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)

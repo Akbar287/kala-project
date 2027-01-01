@@ -1,0 +1,36 @@
+// Bangladesh (Lampiran B.5). Draf: angkanya sudah bisa diuji, tetapi belum diteliti dan belum digambar.
+(
+    code: "BGD",
+    kit: "south_asia",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: PopCap(flat: 8), when: PerRiverCity(max: 5)),
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 10)),
+    ],
+    units: [
+        (
+            id: "bgd_lathial", class: Inf, ages: (5, 6),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bgd_isa_khan", role: Commander, age: 5, died: None,
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+    ],
+    landmark: (
+        id: "bgd_paharpur", age: 4, recipe: "bgd_paharpur",
+        status: Draft, sources: [],
+    ),
+    goods: [
+        (
+            id: "bgd_muslin_dhaka", category: Economy, recipe: "bgd_muslin_dhaka",
+            status: Draft, sources: [],
+        ),
+    ],
+    shared_heritage: None,
+)
