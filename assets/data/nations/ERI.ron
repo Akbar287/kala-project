@@ -1,0 +1,47 @@
+// Eritrea (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ERI",
+    kit: "east_africa",
+    level: C,
+    styles: [Defensive, Maritime],
+    bonuses: [
+        (effect: BuildingStat(stat: Range, buildings: [Tower, Fortress], flat: 2), when: NearTerrain([Shallow, Deep], 3)),
+    ],
+    units: [
+        (
+            id: "eri_pengawal_bahr_negash", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-eri-pengawal-bahr-negash", "body-eri-pengawal-bahr-negash", "head-eri-pengawal-bahr-negash", "right-eri-pengawal-bahr-negash", "left-eri-pengawal-bahr-negash", "back-eri-pengawal-bahr-negash"],
+            status: Draft, sources: [
+                "https://zantana.net/bahri-negassi-yeshaq-appears-in-history/",
+                "https://en.wikipedia.org/wiki/Medri_Bahri",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "eri_bahta_hagos", role: Commander, age: 7, died: Some(1894),
+            rig: "gunner", parts: ["legs-eri-bahta-hagos", "body-eri-bahta-hagos", "head-eri-bahta-hagos", "right-eri-bahta-hagos", "back-eri-bahta-hagos"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bahta_Hagos",
+                "https://www.habeshahistory.com/articles/bahtahagos",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "eri_asmara_modernis", age: 8, recipe: "eri_asmara_modernis",
+        status: Draft, sources: [
+                "https://www.bbc.com/news/world-africa-40544406",
+                "https://en.wikipedia.org/wiki/Fiat_Tagliero_Building",
+            ],
+    ),
+    goods: [
+        (
+            id: "eri_sepeda_balap_asmara", category: Culture, age: 8, recipe: "eri_sepeda_balap_asmara",
+            status: Draft, sources: [
+                "https://www.bbc.com/news/world-africa-47709673",
+                "https://en.wikipedia.org/wiki/Sport_in_Eritrea",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

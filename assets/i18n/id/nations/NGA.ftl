@@ -1,0 +1,24 @@
+# Isi bangsa NGA: item khas. .about tampil di laga, .story di Pustaka.
+nga_yan_lifida = Yan Lifida
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Ƴan Lifida
+    .meaning = pasukan berbaju zirah kapas
+    .say = yan li-fi-da
+    .story = Yan Lifida adalah penunggang kuda pilihan di Kekhalifahan Sokoto yang mengawal emir. Mereka memakai zirah kain berlapis tebal, kadang ditambah baju rantai. Kudanya pun diselimuti kapas jahit yang diisi kapuk, sehingga kuda dan penunggang tampak sangat besar.
+nga_ratu_amina = Ratu Amina
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Amina
+    .say = a-mi-na
+    .story = Menurut tradisi Hausa, Amina adalah ratu atau putri prajurit dari Zazzau, kini Zaria. Ia dikenang memperluas wilayah dan membentengi kota dengan tembok tanah yang masih disebut tembok Amina. Kisahnya sebagian legenda, dan abad masa hidupnya pun tidak disepakati.
+nga_tembok_benin = Tembok Benin
+    .about = Landmark. Memperbesar kekuatan utama Nigeria 25% dan memperluas wilayahmu.
+    .native = Iya
+    .meaning = parit dan tanggul tanah di sekeliling Kota Benin
+    .say = tem-bok be-nin
+    .story = Tembok Benin adalah jaringan tanggul dan parit tanah di sekitar Kota Benin, dibangun bertahap antara abad ke-7 dan ke-14. Di beberapa tempat, jarak dari dasar parit ke puncak tanggul mencapai 17 meter. Semuanya digali tanpa mesin, hanya dengan tenaga manusia.
+nga_perunggu_benin = Perunggu Benin
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Benin Bronzes
+    .meaning = pelat dan patung logam dari istana Benin
+    .say = pe-rung-gu be-nin
+    .story = Ribuan pelat dan patung logam pernah menghiasi istana raja Benin. Banyak pelatnya dibuat pada abad ke-16, dan sebenarnya dari kuningan, bukan perunggu. Pada 1897 pasukan Inggris menyerbu kota dan membawa pergi sebagian besar karya itu ke luar negeri.

@@ -1,0 +1,48 @@
+// Uganda (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "UGA",
+    kit: "east_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stat(stat: Capacity, who: (kin: [Ferry]), percent: 100)),
+        (effect: Stat(stat: Speed, who: (kin: [Ferry]), percent: 10)),
+    ],
+    units: [
+        (
+            id: "uga_armada_kano_buganda", class: Nav, ages: (6, 7),
+            rig: "boat", parts: ["hull-uga-armada-kano-buganda", "wake-small"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Military_history_of_Uganda",
+                "https://www.cambridge.org/core/journals/journal-of-african-history/article/abs/ganda-on-lake-victoria-a-nineteenthcentury-east-african-imperialism/64031C5686911E5E46F322EB6DEE59B4",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "uga_kabalega", role: Commander, age: 7, died: Some(1923),
+            rig: "human", parts: ["legs-uga-kabalega", "body-uga-kabalega", "head-uga-kabalega", "right-uga-kabalega", "left-uga-kabalega", "back-uga-kabalega"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kabalega_of_Bunyoro",
+                "https://primenews.co.ug/how-kabalegas-reign-anti-colonialism-fight-shaped-ugandas-tourism/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "uga_bigo_bya_mugenyi", age: 4, recipe: "uga_bigo_bya_mugenyi",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bigo_bya_Mugenyi",
+                "https://www.panafprehistory.org/images/uploads/THE_PRESENT_IN_THE_PAST_ARCHAEOLOGICAL_SITES_ORAL_TRADITIONS_SHRINES_AND_POLITICS_IN_UGANDA_Peter_Robertshaw__Ephraim_Kamuhangire.pdf",
+            ],
+    ),
+    goods: [
+        (
+            id: "uga_kain_kulit_kayu", category: Economy, recipe: "uga_kain_kulit_kayu",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/barkcloth-making-in-uganda-00139",
+                "https://en.wikipedia.org/wiki/Barkcloth",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,24 @@
+# Contents of nation ERI: unique items. .about shows during a match, .story in the Library.
+eri_pengawal_bahr_negash = Bahr Negash Guard
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = ባሕሪ ነጋሽ
+    .meaning = soldiers of the ruler of the sea
+    .say = bahr neh-GAHSH
+    .story = The Bahr Negash, meaning ruler of the sea, governed the lands north of the Mereb River from Debarwa. In 1541 its ruler, Yeshaq, helped a Portuguese force with supplies and about 500 soldiers. Through the coast he could also obtain firearms.
+eri_bahta_hagos = Bahta Hagos
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = ባህታ ሓጎስ
+    .say = BAH-tah HAH-gohs
+    .story = Bahta Hagos was the leader of the Akele Guzay district, with the title dejazmach. When Italian colonisers moved to take farmers’ land, in December 1894 he rose with about 1,600 men and cut the telegraph line to Asmara. He fell in battle at Halai that same month.
+eri_asmara_modernis = Modernist Asmara
+    .about = Landmark. Makes Eritrea’s main strength 25% greater and extends your territory.
+    .native = Fiat Tagliero
+    .meaning = modernist Asmara and its aeroplane-shaped filling station
+    .say = az-MAH-rah MOD-er-nist
+    .story = More than 400 modernist buildings from the time of Italian colonial rule still stand in Asmara. A famous one is the Fiat Tagliero filling station of 1938, shaped like an aeroplane. Its two concrete wings reach out 15 metres without a single supporting pillar.
+eri_sepeda_balap_asmara = Asmara Racing Bicycle
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = bicicletta
+    .meaning = racing bicycle on the streets of Asmara
+    .say = bee-chee-KLET-tah
+    .story = The Italians brought bicycle racing to Eritrea, and today cycling is the most popular sport there. In Asmara, young and old pedal bicycles of every kind. In Tigrinya a bicycle is called bicicletta, a word borrowed from Italian.

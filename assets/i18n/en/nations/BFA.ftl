@@ -1,0 +1,24 @@
+# Contents of nation BFA: unique items. .about shows during a match, .story in the Library.
+bfa_kavaleri_mossi = Mossi Cavalry
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Mossi
+    .meaning = horsemen of the Mossi
+    .say = MOSS-ee KAV-uhl-ree
+    .story = The power of the Mossi kingdoms rested on horses. Their cavalry were experts at striking deep into enemy land, even against the Mali Empire. In 1343 a Mossi army marched on Timbuktu, though some historians think these attackers were a different Mossi group.
+bfa_yennenga = Yennenga
+    .about = Mounted commander. Troops within 8 tiles attack 10% harder.
+    .native = Yennenga
+    .say = yeh-NENG-gah
+    .story = Legend says Yennenga was a Dagbon princess, skilled with horse and spear. Her father forbade her to marry, so she fled dressed as a man on her stallion. She then met a hunter named Rialé. Their son Ouédraogo is honoured as a founder of the Mossi people.
+bfa_reruntuhan_loropeni = Ruins of Loropéni
+    .about = Landmark. Makes Burkina Faso’s main strength 25% greater and extends your territory.
+    .native = Ruines de Loropéni
+    .meaning = stone walls near the town of Loropéni
+    .say = loh-roh-PEH-nee
+    .story = In the woods of southwest Burkina Faso stand laterite stone walls up to 6 metres high, forming an almost square shape. The site thrived on the gold trade between the 14th and 17th centuries. In 2009 it became the first World Heritage Site of the country.
+bfa_faso_dan_fani = Faso Dan Fani
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = Faso Dan Fani
+    .meaning = woven cloth of the homeland
+    .say = FAH-soh dahn FAH-nee
+    .story = The name means woven cloth of the homeland. This cotton cloth is hand woven in narrow strips, often by women’s cooperatives. From 1983 to 1987 President Thomas Sankara made it a national symbol and required civil servants to wear it.

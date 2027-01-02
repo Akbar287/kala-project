@@ -1,0 +1,24 @@
+# Contents of nation QAT: unique items. .about shows during a match, .story in the Library.
+qat_pasukan_al_wajbah = Al Wajbah Riders
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = فرسان الوجبة
+    .meaning = horsemen of the battle of Al Wajbah
+    .say = al WAHJ-bah
+    .story = In March 1893 an Ottoman force marched on Al Wajbah Fort, about 16 kilometres from Doha. Qataris on horse and on foot met it with gunfire, by one account 3,000 to 4,000 of them. The Qatari side then besieged their opponents and cut off their water supply.
+qat_jassim_bin_mohammed = Jassim bin Mohammed
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = جاسم بن محمد آل ثاني
+    .say = JAH-sim bin moo-HAM-ed
+    .story = Sheikh Jassim led Qatar from 18 December 1878, a date now celebrated as National Day. He was skilled at riding and falconry, and he improved harbours and shipbuilding for the pearl trade. In 1893 his side won at Al Wajbah.
+qat_kota_al_zubarah = Al Zubarah Town
+    .about = Landmark. Makes Qatar’s main strength 25% greater and extends your territory.
+    .native = الزبارة
+    .meaning = pearling town on Qatar’s north-west coast
+    .say = al zoo-BAH-rah
+    .story = Merchants from Kuwait founded Al Zubarah in the mid-18th century. The walled town grew rich on pearls and trade, then was burned down in 1811 after several attacks. The remains of its houses, market and walls became World Heritage in 2013.
+qat_falkon_saker = Saker Falcon
+    .about = Military heirloom. Unique units cost 8% less and have 5% more HP.
+    .native = الحر
+    .meaning = the hunting falcon called hurr
+    .say = SAY-ker FAL-kun
+    .story = In Qatar the saker falcon is called hurr and is one of the hunting birds used most. In winter it is flown at the houbara bustard and other game. In the past its hunters went on foot or rode horses and camels.

@@ -1,0 +1,48 @@
+// Oman (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "OMN",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 12)),
+        (effect: Stat(stat: Sight, who: (classes: [Nav], kin: [SmallShip, Ferry]), flat: 2)),
+    ],
+    units: [
+        (
+            id: "omn_baghlah_bersenjata", class: Nav, ages: (5, 6),
+            rig: "flagship", parts: ["hull-omn-baghlah-bersenjata", "wake-large"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Baghlah",
+                "https://archive.archaeology.org/9705/abstracts/dhow.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "omn_ahmad_bin_naaman", role: Diplomat, age: 7, died: Some(1869),
+            rig: "human", parts: ["legs-omn-ahmad-bin-naaman", "body-omn-ahmad-bin-naaman", "head-omn-ahmad-bin-naaman", "right-omn-ahmad-bin-naaman", "back-omn-ahmad-bin-naaman"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ahmad_bin_Na%27aman_Al_Kaabi",
+                "https://artsandculture.google.com/asset/armenian-in-old-style-of-turkish-costume-edward-ludlow-mooney/tQHVq8xBQt7DtQ?hl=en",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "omn_benteng_bahla", age: 4, recipe: "omn_benteng_bahla",
+        status: Draft, sources: [
+                "https://gulfnews.com/world/gulf/oman/omans-bahla-fort---where-civilisations-vie-with-legends-1.85764430",
+                "https://en.wikipedia.org/wiki/Bahla_Fort",
+            ],
+    ),
+    goods: [
+        (
+            id: "omn_kemenyan_dhofar", category: Economy, recipe: "omn_kemenyan_dhofar",
+            status: Draft, sources: [
+                "https://www.omanobserver.om/article/1194070/features/culture/the-harvest-that-beats-the-monsoon-to-dhofar",
+                "https://en.wikipedia.org/wiki/Frankincense",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

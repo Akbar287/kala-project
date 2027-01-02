@@ -1,0 +1,48 @@
+// Benin (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BEN",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Time(of: Units((kin: [Native])), percent: -25)),
+        (effect: Veterancy(who: (kin: [Native]), percent: 25)),
+    ],
+    units: [
+        (
+            id: "ben_agojie", class: Inf, ages: (6, 7),
+            rig: "gunner", parts: ["legs-ben-agojie", "body-ben-agojie", "head-ben-agojie", "right-ben-agojie", "back-ben-agojie"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Dahomey_Amazons",
+                "http://www.bbc.com/travel/story/20180826-the-legend-of-benins-fearless-female-warriors",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ben_behanzin", role: Commander, age: 7, died: Some(1906),
+            rig: "human", parts: ["legs-ben-behanzin", "body-ben-behanzin", "head-ben-behanzin", "right-ben-behanzin", "back-ben-behanzin"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/B%C3%A9hanzin",
+                "https://littleafrica.fr/en/did-you-know-king-behanzin-of-dahomey/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ben_istana_abomey", age: 5, recipe: "ben_istana_abomey",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey",
+                "https://whc.unesco.org/en/news/488",
+            ],
+    ),
+    goods: [
+        (
+            id: "ben_kain_aplikasi_abomey", category: Culture, recipe: "ben_kain_aplikasi_abomey",
+            status: Draft, sources: [
+                "http://adireafricantextiles.blogspot.com/2013/05/exploring-west-african-textile_29.html",
+                "https://www.endangeredalphabets.net/fon-applique/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

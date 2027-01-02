@@ -1,0 +1,24 @@
+# Contents of nation CPV: unique items. .about shows during a match, .story in the Library.
+cpv_pejuang_badiu = Badiu Fighter
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Badiu
+    .meaning = people of inland Santiago
+    .say = bah-DEE-oo FY-ter
+    .story = On Santiago island, people who escaped slavery on the coastal plantations built their lives in the mountain interior alongside free farmers. The colonial elite mocked them as vadio, meaning vagrant. Today the name Badiu is used with pride.
+cpv_eugenio_tavares = Eugénio Tavares
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Eugénio Tavares
+    .say = eh-oo-ZHEH-nee-oo tah-VAH-resh
+    .story = Born on Brava island in 1867, Tavares wrote morna lyrics in Creole. His outspoken views forced him into exile in the United States in 1900, where he founded the newspaper A Alvorada. He came home in 1910 and died on Brava in 1930.
+cpv_benteng_sao_filipe = São Filipe Fortress
+    .about = Landmark. Makes Cabo Verde’s main strength 25% greater and extends your territory.
+    .native = Forte Real de São Filipe
+    .meaning = royal fort of Saint Philip
+    .say = SOWNG fee-LEE-peh
+    .story = After Francis Drake raided Santiago in 1585, the Portuguese built this fort between 1587 and 1593 on high ground above Cidade Velha. Its stone was shipped from Portugal. From there guards could watch over the town, the sea and the land behind.
+cpv_pano_di_terra = Pano di Terra
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = panu di téra
+    .meaning = cloth of the land
+    .say = PAH-noo dee TEH-rah
+    .story = Weavers from the Guinea coast, brought as slaves, carried this craft to Cape Verde in the 15th century. Narrow strips of cotton and indigo are sewn side by side, often six to one cloth. The cloth was once used as money.

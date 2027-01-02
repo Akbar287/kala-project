@@ -1,0 +1,24 @@
+# Isi bangsa BEN: item khas. .about tampil di laga, .story di Pustaka.
+ben_agojie = Agojie
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Agojie
+    .meaning = prajurit perempuan Kerajaan Dahomey
+    .say = a-go-ji
+    .story = Agojie adalah resimen prajurit perempuan Kerajaan Dahomey. Raja Ghezo, yang berkuasa 1818 sampai 1858, memasukkannya secara resmi ke dalam tentara. Pertengahan abad ke-19, tamu asing mencatat jumlahnya 1.000 sampai 6.000 orang, sekitar sepertiga seluruh pasukan.
+ben_behanzin = Béhanzin
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Gbɛhanzin
+    .say = be-han-zin
+    .story = Behanzin naik takhta Dahomey pada 1890 dan melawan Prancis yang hendak menguasai kerajaannya. Setelah Prancis merebut istana pada 1892, ia masih bertahan sampai menyerah pada 1894. Ia dibuang ke Martinik, lalu ke Aljazair, dan wafat di sana pada 1906.
+ben_istana_abomey = Istana Abomey
+    .about = Landmark. Memperbesar kekuatan utama Benin 25% dan memperluas wilayahmu.
+    .native = Abomey
+    .meaning = kompleks istana raja-raja Dahomey
+    .say = is-ta-na a-bo-me
+    .story = Di pusat Kota Abomey berdiri sepuluh istana raja Dahomey di lahan 47 hektare. Pada masa puncaknya, kompleks ini bisa menampung sampai 8.000 orang. Pada 2009 kebakaran semak yang ditiup angin kencang menghanguskan atap jerami dan rangka enam bangunan.
+ben_kain_aplikasi_abomey = Kain Aplikasi Abomey
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Abomey appliqué
+    .meaning = kain hias dengan gambar tempelan
+    .say = ka-in a-pli-ka-si a-bo-me
+    .story = Di Abomey, potongan kain berwarna dijahit di atas kain lebar menjadi gambar hewan, senjata, dan orang. Konon Raja Agadja pada abad ke-18 membawa dua ahli ke istananya. Gambarnya memuji raja, misalnya Raja Glele yang ditampilkan sebagai singa pelahap musuh.

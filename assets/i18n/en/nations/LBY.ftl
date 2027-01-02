@@ -1,0 +1,24 @@
+# Contents of nation LBY: unique items. .about shows during a match, .story in the Library.
+lby_kereta_garamantes = Garamantian Chariot
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Γαράμαντες
+    .meaning = chariot of the Garamantes
+    .say = gar-uh-MAN-teez CHAIR-ee-ut
+    .story = Around the 5th century BC, the Greek historian Herodotus wrote that the Garamantes of the Fezzan drove four-horse chariots. Rock paintings in the Sahara do show chariots. In that desert they fed their towns and fields with underground water channels.
+lby_omar_al_mukhtar = Omar al-Mukhtar
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = عمر المختار
+    .say = OH-mar al mook-TAR
+    .story = Omar al-Mukhtar was a Quran teacher who became the leader of resistance to Italian colonial rule. From 1923 he led a guerrilla war in Jebel Akhdar, the Green Mountain of eastern Libya, when he was already over 60. He was captured and executed in 1931.
+lby_leptis_magna = Leptis Magna
+    .about = Landmark. Makes Libya’s main strength 25% greater and extends your territory.
+    .native = Lepcis Magna
+    .meaning = Roman city on the coast of Libya
+    .say = LEP-tiss MAG-nuh
+    .story = Leptis Magna began as a Punic settlement before 500 BC. It was the birthplace of Septimius Severus, who became Roman emperor in 193 and enlarged the city on a grand scale. The four-pier arch built for him, as seen today, is largely a reconstruction.
+lby_silphium = Silphium
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = σίλφιον
+    .meaning = medicinal and kitchen plant of Cyrene
+    .say = SIL-fee-um
+    .story = Silphium grew wild around Cyrene, and its resin was used as a seasoning and a medicine. The plant mattered so much that it appears on most of the city’s coins. No one managed to farm it, and Pliny says only one stalk was found in his lifetime. It was sent to the emperor Nero.

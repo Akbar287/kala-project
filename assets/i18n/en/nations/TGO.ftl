@@ -1,0 +1,24 @@
+# Contents of nation TGO: unique items. .about shows during a match, .story in the Library.
+tgo_kavaleri_anufo = Anufo Cavalry
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Anufo
+    .meaning = horsemen of the Anufo people
+    .say = ah-NOO-foh
+    .story = Around 1751 a band of Mande horsemen, Akan musketeers and Muslim scholars set out from the Komoé River in Ivory Coast as hired soldiers. In the end they settled, with their main town at Mango in northern Togo. Their descendants are called the Anufo.
+tgo_mlapa_iii = Mlapa III
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Mlapa III
+    .say = MLAH-pah the third
+    .story = Mlapa III was king of Togoville, a town on the north shore of Lake Togo. On 5 July 1884 he dealt with the German envoy Gustav Nachtigal over a protection treaty. It is said that his staff bearer, Plakou, was the one who signed. Germany then claimed Togo.
+tgo_menara_takienta = Takienta Tower House
+    .about = Landmark. Makes Togo’s main strength 25% greater and extends your territory.
+    .native = takienta
+    .meaning = earthen tower house of the Batammariba
+    .say = tah-kee-EN-tah
+    .story = A takienta is a two-storey earthen house of the Batammariba that looks like a small fort. Livestock spend the night below, while grain is dried and stored above. In 2018 the Togolese side of Koutammakou had 1,800 such houses, and many are still lived in.
+tgo_kain_wax_lome = Lomé Wax Print
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 8.
+    .native = pagne wax
+    .meaning = wax-printed cotton traded in Lomé
+    .say = loh-MAY waks print
+    .story = At the Grand Market of Lomé, women traders sell colourful printed cotton inspired by batik. Their main supplier was the Dutch company Vlisco. In the 1970s some became so wealthy that they were nicknamed Nana Benz, since many of them drove Mercedes-Benz cars.

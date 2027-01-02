@@ -2,10 +2,13 @@
 (
     code: "VNM",
     kit: "mekong",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: Rule(Tunnels)),
+    ],
+    extras: [
+        (effect: Time(of: Buildings([Tower, Wall, Trench, Bunker]), percent: -20)),
     ],
     units: [
         (
@@ -14,6 +17,24 @@
             status: Draft, sources: [
                 "https://en.wikipedia.org/wiki/Citadel_of_C%E1%BB%95_Loa",
                 "https://nhandan.vn/dong-chay/Mũi-tên-đồng-Cổ-Loa:-Từ-huyền-thoại-đến-lịch-sử-504549",
+            ],
+        ),
+        (
+            id: "vnm_mong_dong", class: Nav, ages: (4, 4),
+            rig: "ship", parts: ["hull-vnm-mong-dong", "wake-medium"],
+            traits: [(effect: Stat(stat: Speed, percent: 25), when: NearTerrain([Riverbank], 4))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/M%C3%B4ng_%C4%91%E1%BB%93ng",
+                "https://redsvn.net/suc-manh-thuy-quan-qua-cac-vuong-trieu-dai-viet2/",
+            ],
+        ),
+        (
+            id: "vnm_gajah_perang_tay_son", class: Cav, ages: (6, 6),
+            rig: "elephant", parts: ["mount-elephant", "saddle-vnm-gajah-perang-tay-son", "rider-vnm-gajah-perang-tay-son"],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: AgainstBuildings)],
+            status: Draft, sources: [
+                "https://baodaklak.vn/chinh-tri/lich-su-truyen-thong/202210/nu-tuong-bui-thi-xuan-va-tuong-binh-tay-son-cf16b48/",
+                "https://en.wikipedia.org/wiki/B%C3%B9i_Th%E1%BB%8B_Xu%C3%A2n",
             ],
         ),
     ],
@@ -26,6 +47,14 @@
                 "https://suviet.org/nhan-vat/nguyen-trai/",
             ],
         ),
+        (
+            id: "vnm_nguyen_hue", role: Commander, age: 6, died: Some(1792),
+            rig: "human", parts: ["legs-vnm-nguyen-hue", "body-vnm-nguyen-hue", "head-vnm-nguyen-hue", "right-vnm-nguyen-hue", "back-vnm-nguyen-hue"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Quang_Trung",
+                "https://historynet.com/the-first-tet-offensive-of-1789/",
+            ],
+        ),
     ],
     landmark: (
         id: "vnm_kota_kekaisaran_hue", age: 6, recipe: "vnm_kota_kekaisaran_hue",
@@ -34,6 +63,15 @@
                 "https://mocban.vn/ngo-mon-tuyet-tac-kien-truc-cung-dinh-hue/",
             ],
     ),
+    buildings: [
+        (
+            id: "vnm_de_sungai_merah", replaces: Reservoir, recipe: "vnm_de_sungai_merah", boost: Some((land: Farm, radius: 8, percent: 15)),
+            status: Draft, sources: [
+                "https://baophapluat.vn/lich-su-2000-nam-he-thong-de-tri-thuy-song-hong-post283434.html",
+                "https://nghiencuulichsu.com/2018/08/03/lich-su-de-dieu-dong-bang-song-hong/",
+            ],
+        ),
+    ],
     goods: [
         (
             id: "vnm_genderang_dong_son", category: Culture, recipe: "vnm_genderang_dong_son",

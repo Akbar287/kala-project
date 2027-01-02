@@ -1,0 +1,49 @@
+// Djibouti (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "DJI",
+    kit: "east_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Rule(BaseLease)),
+        (effect: FlatIncome(resource: Wealth, amount: 40), when: PerAlliance(max: 3)),
+    ],
+    units: [
+        (
+            id: "dji_prajurit_afar", class: Inf, ages: (4, 7),
+            rig: "human", parts: ["legs-dji-prajurit-afar", "body-dji-prajurit-afar", "head-dji-prajurit-afar", "right-dji-prajurit-afar", "left-dji-prajurit-afar"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jile",
+                "https://qiraatafrican.com/en/13601/afar-people-of-the-horn-of-africa/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1885; tahun wafatnya tidak diketahui.
+            id: "dji_houmed_loita", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: ["legs-dji-houmed-loita", "body-dji-houmed-loita", "head-dji-houmed-loita", "right-dji-houmed-loita", "left-dji-houmed-loita", "back-dji-houmed-loita"],
+            status: Draft, sources: [
+                "https://fr.wikipedia.org/wiki/Dikhil",
+                "https://mjp.univ-perp.fr/constit/dj1859.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "dji_rel_djiboutiaddis", age: 7, recipe: "dji_rel_djiboutiaddis",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ethio-Djibouti_Railways",
+                "https://trainconsultant.com/2023/12/02/djibouti-sa-gare-son-chemin-de-fer-vers-lethiopie/",
+            ],
+    ),
+    goods: [
+        (
+            id: "dji_garam_danau_assal", category: Economy, recipe: "dji_garam_danau_assal",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lake_Assal_(Djibouti)",
+                "https://news.bbc.co.uk/2/hi/programmes/from_our_own_correspondent/9254468.stm",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

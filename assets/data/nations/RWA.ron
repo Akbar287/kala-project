@@ -1,0 +1,48 @@
+// Rwanda (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "RWA",
+    kit: "east_africa",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Supply(everywhere: true), when: AgeRange(9, 10)),
+    ],
+    units: [
+        (
+            id: "rwa_intore", class: Inf, ages: (5, 7),
+            rig: "human", parts: ["legs-rwa-intore", "body-rwa-intore", "head-rwa-intore", "right-rwa-intore", "left-rwa-intore"],
+            status: Draft, sources: [
+                "https://journals.uhk.cz/modernafrica/article/view/88",
+                "https://en.wikipedia.org/wiki/Intore",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tokoh legenda.
+            id: "rwa_ndabaga", role: Commander, age: 6, died: None,
+            rig: "human", parts: ["legs-rwa-ndabaga", "body-rwa-ndabaga", "head-rwa-ndabaga", "left-rwa-ndabaga", "back-rwa-ndabaga"],
+            status: Draft, sources: [
+                "https://artsandculture.google.com/story/ndabaga-the-masked-warrior-heroine-rwanda-cultural-heritage-academy/RAURmNeQjXUxgA?hl=en",
+                "https://en.igihe.com/history/article/a-glance-at-mythical-legends-that-defined-rwanda-s-folklore",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "rwa_istana_raja_nyanza", age: 7, recipe: "rwa_istana_raja_nyanza",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/King%27s_Palace_Museum_Rukari",
+                "https://artsandculture.google.com/story/what-to-see-at-the-king-39-s-palace-museum-rwanda-cultural-heritage-academy/ZQWRgU4HgpsrNQ?hl=en",
+            ],
+    ),
+    goods: [
+        (
+            id: "rwa_keranjang_agaseke", category: Economy, recipe: "rwa_keranjang_agaseke",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Agaseke",
+                "https://www.kigalicity.gov.rw/1/agaseke-craft",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

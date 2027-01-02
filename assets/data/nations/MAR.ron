@@ -1,0 +1,48 @@
+// Maroko (Lampiran B.8). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MAR",
+    kit: "north_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Garrison(percent: 30)),
+    ],
+    units: [
+        (
+            id: "mar_penunggang_tbourida", class: Cav, ages: (5, 7),
+            rig: "horsegun", parts: ["mount-mar-penunggang-tbourida", "saddle-mar-penunggang-tbourida", "rider-mar-penunggang-tbourida"],
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/tbourida-01483",
+                "https://www.francetvinfo.fr/monde/afrique/culture-africaine/la-tbourida-l-art-equestre-marocain-entre-au-galop-au-patrimoine-immateriel-de-l-unesco_4883057.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mar_ibn_battuta", role: Explorer, age: 4, died: Some(1369),
+            rig: "human", parts: ["legs-mar-ibn-battuta", "body-mar-ibn-battuta", "head-mar-ibn-battuta", "right-mar-ibn-battuta", "left-mar-ibn-battuta", "back-mar-ibn-battuta"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ibn_Battuta",
+                "https://orias.berkeley.edu/resources-teachers/travels-ibn-battuta",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mar_ait_benhaddou", age: 5, recipe: "mar_ait_benhaddou",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou",
+                "https://www.businessinsider.com/ait-benhaddou-game-of-thrones-gladiator-filming-locations-tour-2019-1",
+            ],
+    ),
+    goods: [
+        (
+            id: "mar_kulit_samak_fez", category: Economy, recipe: "mar_kulit_samak_fez",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Chouara_Tannery",
+                "https://www.slowmorocco.com/stories/the-tannery",
+                "https://www.loe.org/shows/segments.html?programID=14-P13-00044&segmentID=4",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Atraksi berkuda sejenis, sering disebut fantasia, juga ada di negara Maghreb lain."),
+)

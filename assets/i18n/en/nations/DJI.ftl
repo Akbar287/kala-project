@@ -1,0 +1,24 @@
+# Contents of nation DJI: unique items. .about shows during a match, .story in the Library.
+dji_prajurit_afar = Afar Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Qafar
+    .meaning = warrior of the Afar people
+    .say = AH-far WOR-ee-er
+    .story = The Afar live in northern Djibouti, Ethiopia and Eritrea, many of them as herders. Afar men carry the gile, a curved double-edged dagger, at the waist. Today the blade is often forged from old car springs, and the dagger appears on the national emblem of Djibouti.
+dji_houmed_loita = Houmed Loita
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Hummad Lo’oyta
+    .say = OO-med loh-EE-tah
+    .story = Houmed Loita was sultan of Gobaad, an Afar sultanate centred on Dikhil. In 1884 and 1885 he signed agreements with France, which was expanding its territory from the port of Obock. He also made two treaties with Italy. When he died, his son Ahmed succeeded him.
+dji_rel_djiboutiaddis = Djibouti–Addis Railway
+    .about = Landmark. Makes Djibouti’s main strength 25% greater and extends your territory.
+    .native = Chemin de fer djibouto-éthiopien
+    .meaning = railway from the sea to the highlands
+    .say = jih-BOO-tee AH-dis RAIL-way
+    .story = This metre-gauge line was built from 1897 to 1917 and linked the port of Djibouti with Addis Ababa over 784 kilometres. Dire Dawa, at kilometre 308, was reached only at the end of 1902, when the company had run out of money.
+dji_garam_danau_assal = Lake Assal Salt
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = Lac Assal
+    .meaning = salt from a lake below sea level
+    .say = ah-SAHL sawlt
+    .story = Lake Assal lies about 155 metres below sea level, the lowest point on land in Africa. Its water is roughly ten times saltier than the sea, and summer heat there can reach 55 degrees. Its salt has been traded for centuries.

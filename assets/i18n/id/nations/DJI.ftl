@@ -1,0 +1,24 @@
+# Isi bangsa DJI: item khas. .about tampil di laga, .story di Pustaka.
+dji_prajurit_afar = Prajurit Afar
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Qafar
+    .meaning = prajurit orang Afar
+    .say = pra-ju-rit a-far
+    .story = Orang Afar tinggal di Djibouti utara, Etiopia, dan Eritrea, banyak di antaranya sebagai penggembala. Di pinggang, laki-laki Afar membawa gile, belati lengkung bermata dua. Bilahnya kini sering ditempa dari per mobil bekas, dan gambarnya ada di lambang negara Djibouti.
+dji_houmed_loita = Houmed Loïta
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Hummad Lo’oyta
+    .say = u-med lo-i-ta
+    .story = Houmed Loïta adalah sultan Gobaad, kesultanan Afar yang berpusat di Dikhil. Pada 1884 dan 1885 ia meneken perjanjian dengan Prancis, yang sedang meluaskan wilayahnya dari pelabuhan Obock. Ia juga membuat dua perjanjian dengan Italia. Sesudah ia wafat, putranya Ahmed menggantikannya.
+dji_rel_djiboutiaddis = Rel Djibouti–Addis
+    .about = Landmark. Memperbesar kekuatan utama Djibouti 25% dan memperluas wilayahmu.
+    .native = Chemin de fer djibouto-éthiopien
+    .meaning = jalur kereta dari laut ke dataran tinggi
+    .say = rel ji-bu-ti a-dis
+    .story = Rel selebar satu meter ini dibangun dari 1897 sampai 1917 dan menghubungkan pelabuhan Djibouti dengan Addis Ababa sejauh 784 kilometer. Dire Dawa, di kilometer 308, baru tercapai pada akhir 1902 ketika kas perusahaan sudah kosong.
+dji_garam_danau_assal = Garam Danau Assal
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = Lac Assal
+    .meaning = garam dari danau asin di bawah muka laut
+    .say = ga-ram da-nau a-sal
+    .story = Danau Assal berada sekitar 155 meter di bawah muka laut, titik daratan terendah di Afrika. Airnya kira-kira sepuluh kali lebih asin daripada laut, dan di musim panas suhu di sana bisa mencapai 55 derajat. Garamnya sudah diperdagangkan selama berabad-abad.

@@ -32,6 +32,35 @@ Yang digambar hanya gerbang Ngọ Môn. Kuil leluhur di dalam kompleks tidak dig
 - [Ngoc Lu drum, Wikipedia](https://en.wikipedia.org/wiki/Ngoc_Lu_drum): ditemukan pekerja tanggul pada 1893, hiasan
 - [VietNamNet: The most beautiful Dong Son bronze drum, 2016](https://vietnamnet.vn/en/the-most-beautiful-dong-son-bronze-drum-E164801.html): bintang, burung, rusa, menumbuk padi, perahu, sekitar 200 genderang
 
+## Unit: Mông Đồng
+
+- [Mông đồng, Wikipedia](https://en.wikipedia.org/wiki/M%C3%B4ng_%C4%91%E1%BB%93ng): kapal ramping sungai dan pesisir, 23 pendayung, 25 prajurit
+- [Redsvn: Sức mạnh thủy quân qua các vương triều Đại Việt](https://redsvn.net/suc-manh-thuy-quan-qua-cac-vuong-trieu-dai-viet2/): abad ke-9, Việt sử lược 25 dan 23, armada Lý
+
+## Unit: Gajah Perang Tây Sơn
+
+- [Báo Đắk Lắk: Nữ tướng Bùi Thị Xuân và tượng binh Tây Sơn](https://baodaklak.vn/chinh-tri/lich-su-truyen-thong/202210/nu-tuong-bui-thi-xuan-va-tuong-binh-tay-son-cf16b48/): Tết 1789, lebih dari 100 gajah, meriam di punggung, bola api
+- [Bùi Thị Xuân, Wikipedia](https://en.wikipedia.org/wiki/B%C3%B9i_Th%E1%BB%8B_Xu%C3%A2n): jenderal perempuan pemimpin divisi gajah
+
+## Tokoh: Nguyễn Huệ
+
+- [Quang Trung, Wikipedia](https://en.wikipedia.org/wiki/Quang_Trung): tiga bersaudara, penobatan 1788, lahir 1753, wafat 1792
+- [HistoryNet: The First Tet Offensive of 1789](https://historynet.com/the-first-tet-offensive-of-1789/): rekrutmen di Nghệ An, kemenangan atas Qing saat Tết
+
+1753–1792.
+
+## Bangunan pengganti: Đê Sungai Merah
+
+- [Báo Pháp Luật Việt Nam: Lịch sử 2000 năm hệ thống đê trị thủy sông Hồng](https://baophapluat.vn/lich-su-2000-nam-he-thong-de-tri-thuy-song-hong-post283434.html): Cơ Xá 1108, tanggul 1248 sampai laut, ganti rugi
+- [Nghiên Cứu Lịch Sử: Lịch sử đê điều đồng bằng sông Hồng](https://nghiencuulichsu.com/2018/08/03/lich-su-de-dieu-dong-bang-song-hong/): 1108 dan 1248
+
+## Garis sejarah
+
+Zaman 1 sampai 10: Budaya Hòa Bình, Phùng Nguyên dan Đồng Đậu, Đông Sơn, Âu Lạc, Kekuasaan Tiongkok, Đại Việt Masa Lý dan Trần, Dinasti Lê, Lê Akhir, Tây Sơn, dan Nguyễn, Nguyễn dan Penjajahan Prancis, Perjuangan Kemerdekaan, Penyatuan dan Đổi Mới, Vietnam.
+
+- [Timelines: Vietnam, Asia for Educators, Columbia University](https://afe.easia.columbia.edu/timelines/vietnam_timeline.htm): Lý, Trần, Lê, Tây Sơn, Nguyễn, masa Prancis
+- [History of Vietnam, Wikipedia](https://en.wikipedia.org/wiki/History_of_Vietnam): budaya prasejarah, Cần Vương, Đổi Mới
+
 ## Warisan bersama
 
 Genderang perunggu sejenis ditemukan dari Tiongkok selatan sampai Indonesia timur.

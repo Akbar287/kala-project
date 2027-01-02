@@ -1,0 +1,24 @@
+# Isi bangsa TGO: item khas. .about tampil di laga, .story di Pustaka.
+tgo_kavaleri_anufo = Kavaleri Anufo
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Anufo
+    .meaning = penunggang kuda orang Anufo
+    .say = ka-va-le-ri a-nu-fo
+    .story = Sekitar 1751, rombongan penunggang kuda Mande, penembak Akan, dan cendekiawan Muslim berangkat dari tepi Sungai Komoe di Pantai Gading sebagai tentara sewaan. Mereka akhirnya menetap, dengan kota utama Mango di Togo utara. Keturunannya disebut orang Anufo.
+tgo_mlapa_iii = Mlapa III
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Mlapa III
+    .say = mla-pa ke-ti-ga
+    .story = Mlapa III adalah raja Togoville, kota di tepi utara Danau Togo. Pada 5 Juli 1884 ia berurusan dengan utusan Jerman, Gustav Nachtigal, dalam perjanjian perlindungan. Konon tongkat kerajaan dibawa bawahannya, Plakou, yang menandatanganinya. Jerman lalu mengklaim Togo.
+tgo_menara_takienta = Menara Takienta
+    .about = Landmark. Memperbesar kekuatan utama Togo 25% dan memperluas wilayahmu.
+    .native = takienta
+    .meaning = rumah menara dari tanah milik orang Batammariba
+    .say = ta-ki-en-ta
+    .story = Takienta adalah rumah tanah berlantai dua milik orang Batammariba, mirip benteng kecil. Ternak bermalam di bawah, sedangkan gandum dijemur dan disimpan di atas. Pada 2018 sisi Togo di Koutammakou punya 1.800 rumah seperti ini, dan banyak yang masih dihuni.
+tgo_kain_wax_lome = Kain Wax Lomé
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 8.
+    .native = pagne wax
+    .meaning = kain katun cetak lilin yang diperdagangkan di Lomé
+    .say = ka-in weks lo-me
+    .story = Di Pasar Besar Lomé, pedagang perempuan menjual kain katun cetak warna-warni yang meniru batik. Pemasok utamanya perusahaan Belanda, Vlisco. Pada 1970-an sebagian pedagang begitu makmur sampai dijuluki Nana Benz, karena banyak yang bermobil Mercedes-Benz.

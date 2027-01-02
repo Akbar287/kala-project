@@ -1,0 +1,25 @@
+# Isi bangsa MAR: item khas. .about tampil di laga, .story di Pustaka.
+mar_penunggang_tbourida = Penunggang Tbourida
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = التبوريدة
+    .meaning = atraksi berkuda dengan senapan
+    .say = tbu-ri-da
+    .story = Tbourida berasal dari abad ke-16 dan meniru parade pasukan. Satu regu terdiri atas 15 sampai 25 penunggang, jumlahnya ganjil, dengan pemimpin di tengah. Mereka memacu kuda berjajar lalu menembakkan peluru hampa serempak. UNESCO mengakuinya pada 2021.
+mar_ibn_battuta = Ibn Battuta
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = ابن بطوطة
+    .say = ib-nu ba-tu-tah
+    .story = Ibn Battuta lahir di Tanger pada 1304. Pada 1325 ia berangkat untuk berhaji, lalu terus berjalan hampir 30 tahun melintasi Afrika, Asia, dan Semenanjung Iberia, lebih dari 110.000 kilometer. Menjelang akhir hayatnya ia mendiktekan kisahnya dalam buku Rihla.
+mar_ait_benhaddou = Ait Benhaddou
+    .about = Landmark. Memperbesar kekuatan utama Maroko 25% dan memperluas wilayahmu.
+    .native = ⵉⵖⵔⵎ ⵏ ⴰⵢⵜ ⴱⵏ ⵃⴷⴷⵓ
+    .meaning = desa berbenteng keluarga Ben Haddou
+    .say = a-it ben-ha-du
+    .story = Ait Benhaddou adalah desa berbenteng dari tanah di jalur kafilah antara Sahara dan Marrakesh. Bangunan yang tampak sekarang diyakini tidak lebih tua dari abad ke-17. Di puncak bukit ada lumbung bersama.
+mar_kulit_samak_fez = Kulit Samak Fez
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = دار الدبغ
+    .meaning = rumah samak kulit
+    .say = ku-lit sa-mak fes
+    .story = Di penyamakan Chouara, Fez, kulit hewan direndam dalam ratusan bak batu. Mula-mula dipakai campuran yang berisi kapur, garam, dan kotoran merpati, lalu pewarna. Pekerja berendam sampai paha, sedangkan tamu diberi daun mint untuk melawan baunya.
+heritage-MAR = Atraksi berkuda sejenis, sering disebut fantasia, juga ada di negara Maghreb lain.

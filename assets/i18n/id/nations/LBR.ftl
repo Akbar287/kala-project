@@ -1,0 +1,24 @@
+# Isi bangsa LBR: item khas. .about tampil di laga, .story di Pustaka.
+lbr_pelaut_kru = Pelaut Kru
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Kru
+    .meaning = pelaut orang Kru
+    .say = pe-la-ut kru
+    .story = Orang Kru di pesisir Liberia adalah nelayan dan pendayung yang pandai membawa kano menembus ombak. Kapal Eropa menyewa mereka sebagai pelaut merdeka, dan mulai 1838 mereka bekerja untuk Angkatan Laut Inggris di Afrika Selatan. Banyak yang bertato garis hitam dari dahi ke hidung.
+lbr_joseph_jenkins_roberts = Joseph Jenkins Roberts
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Joseph Jenkins Roberts
+    .say = jo-sef jeng-kins ro-berts
+    .story = Roberts lahir merdeka di Virginia pada 1809 dan pindah ke Liberia pada 1829 sebagai pedagang. Ia menjadi presiden pertama Liberia setelah merdeka pada 1847, lalu berkeliling Amerika dan Eropa untuk mencari pengakuan bagi negaranya. Pada 1872 ia terpilih lagi.
+lbr_pulau_providence = Pulau Providence
+    .about = Landmark. Memperbesar kekuatan utama Liberia 25% dan memperluas wilayahmu.
+    .native = Providence Island
+    .meaning = pulau pemeliharaan Tuhan
+    .say = pu-lau pro-vi-dens
+    .story = Pada Januari 1822, orang kulit hitam merdeka dari Amerika mendarat di pulau kecil di Sungai Mesurado ini. Dari sini tumbuh kota Monrovia. Sumur tua masih ada di pulau itu, tetapi pohon kapuk raksasa yang lama menjadi tengaranya tumbang diterpa badai pada 2019.
+lbr_aksara_vai = Aksara Vai
+    .about = Objek khas ilmu. Memberi Pengetahuan setara satu pekerja sejak Zaman 7.
+    .native = ꕙꔤ
+    .meaning = tulisan suku kata bahasa Vai
+    .say = ak-sa-ra vai
+    .story = Sekitar 1833 Momolu Duwalu Bukele, orang Vai yang belum bisa membaca tulisan apa pun, menciptakan aksara untuk bahasanya. Ia bercerita gagasannya datang lewat mimpi. Tiap tanda mewakili satu suku kata, dan aksara ini masih dipakai di Liberia.

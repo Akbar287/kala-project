@@ -1,0 +1,25 @@
+# Contents of nation MAR: unique items. .about shows during a match, .story in the Library.
+mar_penunggang_tbourida = Tbourida Rider
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = التبوريدة
+    .meaning = horse display with rifles
+    .say = t-boo-REE-dah
+    .story = Tbourida dates back to the 16th century and imitates military parades. A troupe has an odd number of riders, from 15 to 25, with the leader in the middle. They gallop side by side and fire blanks from their rifles together. UNESCO listed it in 2021.
+mar_ibn_battuta = Ibn Battuta
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = ابن بطوطة
+    .say = IB-uhn bat-TOO-tah
+    .story = Ibn Battuta was born in Tangier in 1304. In 1325 he set out on pilgrimage and then kept travelling for almost 30 years across Africa, Asia and the Iberian Peninsula, more than 110,000 kilometres. Late in life he dictated his story in the book called the Rihla.
+mar_ait_benhaddou = Aït Benhaddou
+    .about = Landmark. Makes Morocco’s main strength 25% greater and extends your territory.
+    .native = ⵉⵖⵔⵎ ⵏ ⴰⵢⵜ ⴱⵏ ⵃⴷⴷⵓ
+    .meaning = the fortified village of Ben Haddou
+    .say = eyt ben-HAH-doo
+    .story = Aït Benhaddou is a fortified village of earth on the caravan route between the Sahara and Marrakesh. The buildings seen today are thought to be no older than the 17th century. A shared granary stands on the hilltop.
+mar_kulit_samak_fez = Fez Tanned Leather
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = دار الدبغ
+    .meaning = house of tanning
+    .say = FEZ tand LETH-er
+    .story = At the Chouara Tannery in Fez, hides soak in hundreds of stone vats. First comes a mixture that includes lime, salt and pigeon droppings, then the dyes. Workers stand thigh-deep in the liquid, while visitors are handed mint to fight the smell.
+heritage-MAR = Similar horse displays, often called fantasia, are also found in other Maghreb countries.

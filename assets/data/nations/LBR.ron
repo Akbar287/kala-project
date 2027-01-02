@@ -1,0 +1,48 @@
+// Liberia (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LBR",
+    kit: "west_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Wood, percent: 10)),
+        (effect: Cost(of: Units((kin: [Vehicle])), percent: -10)),
+    ],
+    units: [
+        (
+            id: "lbr_pelaut_kru", class: Nav, ages: (6, 7),
+            rig: "boat", parts: ["hull-lbr-pelaut-kru", "wake-small"],
+            status: Draft, sources: [
+                "https://www.sahistory.org.za/archive/west-african-kroomen-and-their-link-simons-town-joline-young",
+                "https://en.wikipedia.org/wiki/Kru_people",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lbr_joseph_jenkins_roberts", role: Diplomat, age: 7, died: Some(1876),
+            rig: "human", parts: ["legs-lbr-joseph-jenkins-roberts", "body-lbr-joseph-jenkins-roberts", "head-lbr-joseph-jenkins-roberts", "right-lbr-joseph-jenkins-roberts", "left-lbr-joseph-jenkins-roberts"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Joseph_Jenkins_Roberts",
+                "https://encyclopaediaafricana.com/roberts-joseph-jenkins/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lbr_pulau_providence", age: 7, recipe: "lbr_pulau_providence",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Providence_Island%2C_Liberia",
+                "https://oraclenewsdaily.com/2023/02/16/archaeology-returns-to-rewrite-liberias-history-following-fall-of-200-year-old-tree/",
+            ],
+    ),
+    goods: [
+        (
+            id: "lbr_aksara_vai", category: Science, age: 7, recipe: "lbr_aksara_vai",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Vai_syllabary",
+                "https://www.africanhistoryextra.com/p/creating-an-african-writing-system",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

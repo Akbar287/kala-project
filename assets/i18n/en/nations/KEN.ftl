@@ -1,0 +1,25 @@
+# Contents of nation KEN: unique items. .about shows during a match, .story in the Library.
+ken_moran_maasai = Maasai Moran
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Ilmurran
+    .meaning = young Maasai warriors
+    .say = moh-RAHN mah-SIGH
+    .story = Young Maasai men become morans, or junior warriors, after a coming-of-age ceremony. They guard cattle and community with long spears and buffalo-hide shields painted red, white and black. Their hair is braided and coloured with red ochre.
+ken_mekatilili_wa_menza = Mekatilili wa Menza
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Mnyazi wa Menza
+    .say = meh-kah-tee-LEE-lee wah MEN-zah
+    .story = Mekatilili led the Giriama people against British colonial rule. In 1913 she went from town to town dancing the kifudu, a funeral dance, and drew a large following. She was arrested and exiled to Kisii, but later came home and carried on resisting.
+ken_thimlich_ohinga = Thimlich Ohinga
+    .about = Landmark. Makes Kenya’s main strength 25% greater and extends your territory.
+    .native = Thimlich Ohinga
+    .meaning = walled settlement in thick forest
+    .say = TEEM-leek oh-HEENG-gah
+    .story = Thimlich Ohinga, near Lake Victoria, is a stone-walled settlement from around the 16th century. Its stones are left unshaped and laid without mortar, held only by how they interlock. The main walls are 1 to 3 metres thick and up to 4.2 metres high.
+ken_kain_shuka = Shuka Cloth
+    .about = Military heirloom. Unique units cost 8% less and have 5% more HP.
+    .native = shuka
+    .meaning = body wrapping
+    .say = SHOO-kah
+    .story = The shuka is the cloth that the Maasai drape around the body. It was once animal hide rubbed with fat and red ochre. In the 19th century plain American cotton called Merikani arrived, and that too was rubbed with ochre. Today shukas are known for checks and stripes.
+heritage-KEN = The shuka and Maasai culture are shared by Kenya and Tanzania.

@@ -1,0 +1,24 @@
+# Contents of nation BEN: unique items. .about shows during a match, .story in the Library.
+ben_agojie = Agojie
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Agojie
+    .meaning = women soldiers of the Kingdom of Dahomey
+    .say = ah-GOH-jee
+    .story = The Agojie were a regiment of women soldiers of the Kingdom of Dahomey. King Ghezo, who ruled from 1818 to 1858, formally made them part of the army. In the mid 19th century visitors put their number at 1,000 to 6,000, about a third of the whole army.
+ben_behanzin = Béhanzin
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Gbɛhanzin
+    .say = bay-han-ZAN
+    .story = Behanzin became king of Dahomey in 1890 and fought the French, who wanted to control his kingdom. After the French took the palace in 1892, he held out until he surrendered in 1894. He was exiled to Martinique, then to Algeria, and died there in 1906.
+ben_istana_abomey = Royal Palaces of Abomey
+    .about = Landmark. Makes Benin’s main strength 25% greater and extends your territory.
+    .native = Abomey
+    .meaning = the palace compound of the kings of Dahomey
+    .say = ah-boh-MAY
+    .story = In the centre of Abomey stand ten palaces of the kings of Dahomey on 47 hectares of land. At its height the compound could hold up to 8,000 people. In 2009 a brush fire driven by strong winds burned the straw roofs and frames of six buildings.
+ben_kain_aplikasi_abomey = Abomey Appliqué Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Abomey appliqué
+    .meaning = cloth decorated with sewn-on figures
+    .say = ah-boh-MAY ap-li-KAY
+    .story = In Abomey, pieces of coloured cloth are sewn onto a wide backing to form animals, weapons and people. It is said that King Agadja brought two master craftsmen to his court in the 18th century. The pictures praised kings: King Glele appears as a lion devouring enemies.

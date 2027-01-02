@@ -1,0 +1,47 @@
+// Ghana (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GHA",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: PopCap(flat: 2), when: PerGoldMine(max: 6)),
+    ],
+    units: [
+        (
+            id: "gha_prajurit_asante", class: Rng, ages: (6, 7),
+            rig: "gunner", parts: ["legs-gha-prajurit-asante", "body-gha-prajurit-asante", "head-gha-prajurit-asante", "right-gha-prajurit-asante", "back-gha-prajurit-asante"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Military_of_the_Asante_Empire",
+                "https://faroutliers.com/2023/04/12/asante-army-structure-1800s/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gha_yaa_asantewaa", role: Commander, age: 7, died: Some(1921),
+            rig: "gunner", parts: ["legs-gha-yaa-asantewaa", "body-gha-yaa-asantewaa", "head-gha-yaa-asantewaa", "right-gha-yaa-asantewaa"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Yaa_Asantewaa",
+                "https://visitghana.com/manhyia-palace-museum/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gha_istana_manhyia", age: 8, recipe: "gha_istana_manhyia",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Manhyia_Palace",
+                "https://visitghana.com/manhyia-palace-museum/",
+            ],
+    ),
+    goods: [
+        (
+            id: "gha_kain_kente", category: Culture, recipe: "gha_kain_kente",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kente_cloth",
+                "https://www.bbc.com/news/world-africa-56484264",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

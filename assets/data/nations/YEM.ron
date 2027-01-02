@@ -1,0 +1,49 @@
+// Yaman (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "YEM",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: HousePop(flat: 3)),
+        (effect: BuildingStat(stat: Hp, buildings: [House], percent: 30)),
+    ],
+    units: [
+        (
+            id: "yem_prajurit_himyar", class: Inf, ages: (3, 3),
+            rig: "human", parts: ["legs-yem-prajurit-himyar", "body-yem-prajurit-himyar", "head-yem-prajurit-himyar", "right-yem-prajurit-himyar", "left-yem-prajurit-himyar"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Himyar",
+                "https://d-nb.info/1227254199/34",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "yem_al_hamdani", role: Scholar, age: 4, died: Some(945),
+            rig: "human", parts: ["legs-yem-al-hamdani", "body-yem-al-hamdani", "head-yem-al-hamdani", "right-yem-al-hamdani", "left-yem-al-hamdani", "back-yem-al-hamdani"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Abu_Muhammad_al-Hasan_al-Hamdani",
+                "https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/al-hamdan",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "yem_shibam", age: 5, recipe: "yem_shibam",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Shibam",
+                "https://www.nationalgeographic.com/travel/article/shibam-mud-skyscraper-yemen",
+                "https://www.archdaily.com/771154/the-manhattan-of-the-desert-shibam-yemens-ancient-skyscraper-city",
+            ],
+    ),
+    goods: [
+        (
+            id: "yem_kopi_mokha", category: Economy, recipe: "yem_kopi_mokha",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mokha",
+                "https://coffearium.org/entries/yemen-and-the-mocha-trade/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

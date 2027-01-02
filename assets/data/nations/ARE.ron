@@ -1,0 +1,49 @@
+// Uni Emirat Arab (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ARE",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade, Industry],
+    bonuses: [
+        (effect: Time(of: Civil, percent: -20)),
+    ],
+    units: [
+        (
+            id: "are_kapal_qawasim", class: Nav, ages: (6, 6),
+            rig: "ship", parts: ["hull-are-kapal-qawasim", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Al_Qasimi",
+                "https://rakheritage.rak.ae/chapters/the-qawassim/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "are_ahmad_ibn_majid", role: Explorer, age: 5, died: Some(1500),
+            rig: "human", parts: ["legs-are-ahmad-ibn-majid", "body-are-ahmad-ibn-majid", "head-are-ahmad-ibn-majid", "right-are-ahmad-ibn-majid", "left-are-ahmad-ibn-majid"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ahmad_ibn_Majid",
+                "http://www.encyclopedia.com/doc/1G2-2830902776.html",
+                "https://rakheritage.rak.ae/chapters/the-qawassim/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "are_benteng_al_jahili", age: 7, recipe: "are_benteng_al_jahili",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Al_Jahili_Fort",
+                "https://gulfnews.com/uae/abu-dhabi/al-jahili-fort-a-timeless-legacy-of-authority-and-heritage-in-al-ain-1.500746462",
+                "https://www.thenationalnews.com/arts/a-return-legacy-of-trucial-oman-scouts-on-show-in-al-ain-1.672845",
+            ],
+    ),
+    goods: [
+        (
+            id: "are_menara_angin_barjeel", category: Technology, recipe: "are_menara_angin_barjeel",
+            status: Draft, sources: [
+                "https://matadornetwork.com/read/dubais-wind-towers-citys-traditional-beautiful-way-beat-heat/",
+                "https://smccudubai.wordpress.com/2014/08/12/the-wind-tower-an-early-feature-of-residential-life-in-dubai/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

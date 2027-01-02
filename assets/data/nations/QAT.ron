@@ -1,0 +1,48 @@
+// Qatar (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "QAT",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: CommerceCap(resource: Energy, percent: 100)),
+        (effect: LootProtect(resource: Energy, percent: 100)),
+    ],
+    units: [
+        (
+            id: "qat_pasukan_al_wajbah", class: Cav, ages: (7, 7),
+            rig: "horsegun", parts: ["mount-qat-pasukan-al-wajbah", "saddle-qat-pasukan-al-wajbah", "rider-qat-pasukan-al-wajbah"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Al_Wajbah",
+                "https://www.diwan.gov.qa/about-qatar/qatars-rulers/sheikh-jassim-bin-mohammed-bin-thani?sc_lang=en",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "qat_jassim_bin_mohammed", role: Commander, age: 7, died: Some(1913),
+            rig: "human", parts: ["legs-qat-jassim-bin-mohammed", "body-qat-jassim-bin-mohammed", "head-qat-jassim-bin-mohammed", "right-qat-jassim-bin-mohammed", "back-qat-jassim-bin-mohammed"],
+            status: Draft, sources: [
+                "https://www.diwan.gov.qa/about-qatar/qatars-rulers/sheikh-jassim-bin-mohammed-bin-thani?sc_lang=en",
+                "https://en.wikipedia.org/wiki/Jassim_bin_Mohammed_Al_Thani",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "qat_kota_al_zubarah", age: 6, recipe: "qat_kota_al_zubarah",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Zubarah",
+                "https://qm.org.qa/en/visit/heritage-sites/al-zubarah/",
+            ],
+    ),
+    goods: [
+        (
+            id: "qat_falkon_saker", category: Military, recipe: "qat_falkon_saker",
+            status: Draft, sources: [
+                "https://www.moc.gov.qa/en/inventory/falconry/",
+                "https://en.wikipedia.org/wiki/Saker_falcon",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

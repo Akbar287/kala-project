@@ -1,0 +1,24 @@
+# Contents of nation RWA: unique items. .about shows during a match, .story in the Library.
+rwa_intore = Intore
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Intore
+    .meaning = the chosen ones
+    .say = een-TOH-reh
+    .story = In the Rwandan kingdom before colonial rule, the intore were chosen warriors trained in an institution called itorero. Besides training for war, they performed war dances carrying real weapons. Intore dancers still perform today, but with replica weapons.
+rwa_ndabaga = Ndabaga
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Ndabaga
+    .say = n-dah-BAH-gah
+    .story = Legend says Ndabaga was the only child of an ageing soldier who could go home only if a son took his place. She trained, disguised herself as a man and replaced her father in the king’s army. When her secret came out, the king released fathers who had no sons.
+rwa_istana_raja_nyanza = Nyanza King’s Palace
+    .about = Landmark. Makes Rwanda’s main strength 25% greater and extends your territory.
+    .native = Urukari
+    .meaning = the king’s palace on Rukari hill
+    .say = nee-AHN-zah
+    .story = The Rwandan royal court used to move from place to place, until Nyanza became the fixed capital in 1898. At the museum there, the traditional palace is rebuilt as it looked in the 19th century, with domed thatched houses. Long-horned Inyambo cattle are kept there too.
+rwa_keranjang_agaseke = Agaseke Basket
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = agaseke
+    .meaning = small lidded basket
+    .say = ah-gah-SEH-keh
+    .story = The agaseke is a woven basket with a cone-shaped lid, taller than it is wide. Pale natural fibres carry patterns in colours such as purple, black and red. It is used to carry food or gifts when paying a visit or going to a wedding.

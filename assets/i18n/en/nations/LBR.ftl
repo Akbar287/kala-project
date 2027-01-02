@@ -1,0 +1,24 @@
+# Contents of nation LBR: unique items. .about shows during a match, .story in the Library.
+lbr_pelaut_kru = Kru Mariner
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Kru
+    .meaning = sailor of the Kru people
+    .say = KROO MA-ri-ner
+    .story = The Kru of the Liberian coast were fishermen and canoeists skilled at taking boats through heavy surf. European ships hired them as free sailors, and from 1838 they served the British Navy in South Africa. Many wore a black tattooed line from forehead to nose.
+lbr_joseph_jenkins_roberts = Joseph Jenkins Roberts
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Joseph Jenkins Roberts
+    .say = JOH-zef JENG-kinz ROB-erts
+    .story = Roberts was born free in Virginia in 1809 and moved to Liberia in 1829 as a merchant. He became the first president of Liberia after independence in 1847, then travelled to America and Europe to win recognition for his country. He returned to office in 1872.
+lbr_pulau_providence = Providence Island
+    .about = Landmark. Makes Liberia’s main strength 25% greater and extends your territory.
+    .native = Providence Island
+    .meaning = island of divine care
+    .say = PROV-i-dens EYE-lund
+    .story = In January 1822, free Black settlers from America landed on this small island in the Mesurado River. The city of Monrovia grew from this beginning. An old well is still on the island, but the giant cotton tree that long marked it came down in a storm in 2019.
+lbr_aksara_vai = Vai Script
+    .about = Science heirloom. Gives as much Knowledge as one worker from Age 7.
+    .native = ꕙꔤ
+    .meaning = the syllable script of the Vai language
+    .say = VY script
+    .story = Around 1833 Momolu Duwalu Bukele, a Vai man who could not read any script, created writing for his own language. He said the idea came to him in a dream. Each sign stands for one syllable, and the script is still used in Liberia.

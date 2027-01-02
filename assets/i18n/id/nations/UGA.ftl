@@ -1,0 +1,24 @@
+# Isi bangsa UGA: item khas. .about tampil di laga, .story di Pustaka.
+uga_armada_kano_buganda = Armada Kano Buganda
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = amaato
+    .meaning = perahu
+    .say = ar-ma-da ka-no bu-gan-da
+    .story = Sejak 1840-an kerajaan Buganda membangun armada kano perang di Danau Victoria untuk meluaskan pengaruh dan melindungi perdagangan. Kano-kano itu bisa membawa pasukan ke pantai mana pun. Pada 1875 Henry Stanley melaporkan 230 kano menunggu satu pasukan darat.
+uga_kabalega = Kabalega
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Chwa II Kabalega
+    .say = ka-ba-le-ga
+    .story = Kabalega menjadi omukama atau raja Bunyoro pada 1870. Pasukannya memukul mundur Samuel Baker pada 1872, lalu melawan Inggris dalam perang dari 1894 sampai 1899. Ia akhirnya ditangkap dan dibuang ke Kepulauan Seychelles. Ia wafat di Jinja pada 1923.
+uga_bigo_bya_mugenyi = Bigo bya Mugenyi
+    .about = Landmark. Memperbesar kekuatan utama Uganda 25% dan memperluas wilayahmu.
+    .native = Bigo bya Mugenyi
+    .meaning = benteng orang asing
+    .say = bi-go bya mu-ge-nyi
+    .story = Bigo bya Mugenyi di tepi selatan Sungai Katonga adalah jaringan parit dan tanggul tanah yang panjangnya lebih dari 10 kilometer. Di tengahnya ada beberapa lingkaran parit dan gundukan. Penanggalannya sekitar 1300 sampai 1500. Para ahli masih berdebat siapa pembuatnya.
+uga_kain_kulit_kayu = Kain Kulit Kayu
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = lubugo
+    .meaning = kain dari kulit dalam pohon
+    .say = ka-in ku-lit ka-yu
+    .story = Perajin Baganda membuat kain ini dari kulit dalam pohon mutuba yang dipanen di musim hujan. Kulit itu dipukuli lama dengan palu kayu sampai lembut, halus, dan berwarna seperti tanah liat bakar. Pembuatnya secara turun-temurun adalah klan Ngonge.

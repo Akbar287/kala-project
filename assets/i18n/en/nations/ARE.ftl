@@ -1,0 +1,24 @@
+# Contents of nation ARE: unique items. .about shows during a match, .story in the Library.
+are_kapal_qawasim = Qawasim Dhow
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = القواسم
+    .meaning = sailing ship of the Al Qasimi
+    .say = kah-WAH-sim DOW
+    .story = The Al Qasimi of Ras Al Khaimah and Sharjah became a sea power in the Gulf in the early 19th century. Already in 1761 their fleet included dhows and small war boats. A British attack on Ras Al Khaimah in 1819 was followed by a peace treaty in 1820.
+are_ahmad_ibn_majid = Ahmad ibn Majid
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = أحمد بن ماجد
+    .say = AH-mad IB-un MAH-jid
+    .story = Ahmad ibn Majid was born around 1432 in Julfar, now Ras Al Khaimah, into a family of navigators. He wrote dozens of works on seafaring, many of them in verse, about stars, winds and Indian Ocean routes. The tale that he guided Vasco da Gama is now doubted.
+are_benteng_al_jahili = Al Jahili Fort
+    .about = Landmark. Makes United Arab Emirates’ main strength 25% greater and extends your territory.
+    .native = قلعة الجاهلي
+    .meaning = mud-brick fort in the Al Ain oasis
+    .say = al JAH-hee-lee
+    .story = Sheikh Zayed bin Khalifa began this fort in 1891, as a summer home and to guard the date farmers of Al Ain. Beside it stands a round tower of several tiers, each narrower than the one below. In 1955 the fort became a base for a British-raised force.
+are_menara_angin_barjeel = Barjeel Wind Tower
+    .about = Technology heirloom. Research is 10% faster, and Energy rises 5% from Age 7.
+    .native = برجيل
+    .meaning = rooftop tower that catches the wind
+    .say = bar-JEEL
+    .story = A barjeel is a rooftop tower with openings on four sides. It catches the breeze and sends it down into the room below, while hot air escapes at the top. In Dubai these towers appeared in the late 19th century, and having one was a sign of wealth.

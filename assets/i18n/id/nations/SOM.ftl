@@ -1,0 +1,24 @@
+# Isi bangsa SOM: item khas. .about tampil di laga, .story di Pustaka.
+som_beden = Beden
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = beden
+    .meaning = kapal layar berpapan jahit
+    .say = be-den
+    .story = Beden adalah kapal layar Somalia yang papannya dijahit dengan tali sabut kelapa, bukan dipaku. Galangannya banyak di pantai timur laut sekitar Hafun. Tiang buritannya menjulang tinggi, kemudinya besar, dan layarnya dipasang pada satu atau dua tiang.
+som_ahmad_gurey = Ahmad Gurey
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Axmed Gurey
+    .say = ah-mad gu-rey
+    .story = Ahmad ibn Ibrahim, dijuluki Gurey atau si kidal, memimpin Kesultanan Adal sejak sekitar 1527. Pada 1529 pasukannya mengalahkan tentara Kaisar Etiopia Lebna Dengel di Shimbra Kure. Ia juga memakai senapan dan meriam. Ia gugur pada 1543 di Wayna Daga.
+som_kota_batu_gondershe = Kota Batu Gondershe
+    .about = Landmark. Memperbesar kekuatan utama Somalia 25% dan memperluas wilayahmu.
+    .native = Gendershe
+    .meaning = kota tua dari batu karang di pantai
+    .say = kota ba-tu gon-der-she
+    .story = Gondershe adalah kota batu di tanjung, sekitar 30 kilometer di barat daya Mogadishu. Reruntuhannya berupa rumah batu karang, benteng, dan makam. Kota ini diperkirakan berasal dari masa Ajuran pada abad pertengahan, ketika kapal kecil dari India, Arab, dan Persia singgah di sana.
+som_getah_mur = Getah Mur
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = malmal
+    .meaning = getah harum dari pohon mur
+    .say = ge-tah mur
+    .story = Mur adalah getah pohon kecil berduri yang tumbuh antara lain di Somalia. Saat kulit batangnya terluka, getah keluar lalu mengeras menjadi gumpalan kekuningan yang makin lama makin gelap. Sejak zaman kuno mur diperdagangkan untuk obat dan wewangian.

@@ -1,0 +1,25 @@
+# Contents of nation SDN: unique items. .about shows during a match, .story in the Library.
+sdn_pemanah_ta_seti = Ta-Seti Archer
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = tꜣ-sty
+    .meaning = land of the bow
+    .say = tah SEH-tee
+    .story = The ancient Egyptians called Nubia, to their south, Ta-Seti, the Land of the Bow. Bows and arrows are common in the graves of Nubian males. Egypt soon recognised this skill and took Nubians into its own army as archers.
+sdn_amanirenas = Amanirenas
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Amnirense
+    .say = ah-mah-nee-REH-nahs
+    .story = Amanirenas was the kandake, or queen, of Kush. Around 25 BC Kushite forces took Syene and pulled down statues of Augustus. After Rome struck back, her envoys met Augustus on the island of Samos and got all they asked, including an end to the tribute.
+sdn_piramida_meroe = Pyramids of Meroë
+    .about = Landmark. Makes Sudan’s main strength 25% greater and extends your territory.
+    .native = أهرامات مروي
+    .meaning = royal tombs of Kush
+    .say = PEER-uh-midz of MEH-roh-ee
+    .story = At Meroë, a capital of Kush, kings and queens were buried under small, steep pyramids, far sharper than those of Egypt. In the 19th century the treasure hunter Giuseppe Ferlini tore the tops off dozens of them while searching for gold.
+sdn_gom_arab = Gum Arabic
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = صمغ عربي
+    .meaning = sap of the acacia tree
+    .say = gum AIR-uh-bik
+    .story = Gum arabic is the sap that oozes out after strips of bark are cut from acacia trees. Most of the world supply is harvested from wild trees in Sudan. It dissolves in water and is edible, so it goes into soft drinks, and also into paints, glues and lithography.
+heritage-SDN = Gum arabic is also harvested in other Sahel countries, from Senegal to Somalia.

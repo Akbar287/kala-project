@@ -1,0 +1,25 @@
+# Isi bangsa KEN: item khas. .about tampil di laga, .story di Pustaka.
+ken_moran_maasai = Moran Maasai
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Ilmurran
+    .meaning = prajurit muda Maasai
+    .say = mo-ran ma-sai
+    .story = Pemuda Maasai menjadi moran, atau prajurit muda, setelah upacara kedewasaan. Mereka menjaga ternak dan kampung dengan tombak panjang dan perisai kulit kerbau yang dicat merah, putih, dan hitam. Rambut mereka dikepang lalu diwarnai dengan tanah oker merah.
+ken_mekatilili_wa_menza = Mekatilili wa Menza
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Mnyazi wa Menza
+    .say = me-ka-ti-li-li wa men-za
+    .story = Mekatilili memimpin orang Giriama menentang pemerintah kolonial Inggris. Pada 1913 ia berkeliling dari kota ke kota menarikan kifudu, tarian pemakaman, sampai pengikutnya sangat banyak. Ia ditangkap dan dibuang ke Kisii, tetapi kemudian pulang dan terus melawan.
+ken_thimlich_ohinga = Thimlich Ohinga
+    .about = Landmark. Memperbesar kekuatan utama Kenya 25% dan memperluas wilayahmu.
+    .native = Thimlich Ohinga
+    .meaning = permukiman bertembok di hutan lebat
+    .say = tim-lik o-hing-ga
+    .story = Thimlich Ohinga di dekat Danau Victoria adalah permukiman bertembok batu dari sekitar abad ke-16. Batunya tidak dibentuk dan disusun tanpa semen, hanya saling mengunci. Tebal tembok utamanya 1 sampai 3 meter dan tingginya sampai 4,2 meter.
+ken_kain_shuka = Kain Shuka
+    .about = Objek khas militer. Unit khas 8% lebih murah dan HP-nya 5% lebih besar.
+    .native = shuka
+    .meaning = kain pembungkus badan
+    .say = ka-in syu-ka
+    .story = Shuka adalah kain yang disampirkan orang Maasai ke tubuh. Dulu bahannya kulit binatang yang digosok lemak dan oker merah. Pada abad ke-19 datang kain katun polos Amerika yang disebut Merikani, dan itu pun digosok oker. Kini shuka dikenal bermotif kotak dan garis.
+heritage-KEN = Shuka dan budaya Maasai dipakai bersama oleh Kenya dan Tanzania.

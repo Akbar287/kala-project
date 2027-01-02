@@ -31,3 +31,32 @@ Zaman 3 mengikuti tembok Qin dan Han. Bentuk modelnya mengikuti bagian buatan Mi
 
 - [Surat Père d’Entrecolles dari Jingdezhen, Gotheborg.com](https://www.gotheborg.com/letters/letters_first.shtml): kota tampak terbakar, 3.000 tungku, tujuh puluh pekerja
 - [Jingdezhen porcelain, Wikipedia](https://en.wikipedia.org/wiki/Jingdezhen_porcelain): biru putih, ekspor, koleksi Ardabil di Persia
+
+## Unit: Kereta Perang Shang
+
+- [Chariots in ancient China, Wikipedia](https://en.wikipedia.org/wiki/Chariots_in_ancient_China): kereta sejak sekitar 1200 SM di masa Shang akhir
+- [Sixth Tone: For China’s Archaeologists, All Roads Lead to Yinxu](https://www.sixthtone.com/news/1016061): hampir 90 lubang kereta, temuan 1935, garis merah pernis
+
+## Unit: Lóuchuán
+
+- [Louchuan, Wikipedia](https://en.wikipedia.org/wiki/Louchuan): kapal bertingkat masa Han, tiga geladak
+- [中国历史研究院: 楼船 dalam Shiji](http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846932.shtml): Yang Pu, Nanyue 112 SM, kutipan Shiji tinggi lebih dari sepuluh zhang
+
+## Tokoh: Shen Kuo
+
+- [Shen Kuo, Wikipedia](https://en.wikipedia.org/wiki/Shen_Kuo): Biro Astronomi, Mengxi Bitan 1088, deklinasi kompas
+- [MacTutor, University of St Andrews: Shen Kua](https://mathshistory.st-andrews.ac.uk/Biographies/Shen_Kua/): kerang di tebing Taihang, dulu pantai
+
+1031–1095.
+
+## Bangunan pengganti: Aula Ujian Kekaisaran
+
+- [China Daily: Nanjing Imperial Examination Museum of China](https://govt.chinadaily.com.cn/s/202104/21/WS607ff472498e7a02c6f6af93/nanjing-imperial-examination-museum-of-china.html): 1168, 20.644 bilik
+- [Cambridge Digital Library: ujian provinsi 1902](http://cudl.lib.cam.ac.uk/view/PR-FH-00311-00473-00003/1): lebih dari seribu tahun, dihapus awal abad ke-20, 20.644 bilik
+
+## Garis sejarah
+
+Zaman 1 sampai 10: Kebudayaan Yangshao, Shang dan Zhou Awal, Zhou, Qin, dan Han, Tang, Song, dan Yuan, Dinasti Ming, Dinasti Qing, Qing Akhir, Republik dan Republik Rakyat, Reformasi dan Keterbukaan, Tiongkok.
+
+- [Timelines: China, Asia for Educators, Columbia University](https://afe.easia.columbia.edu/timelines/china_timeline.htm): urutan dan tahun dinasti
+- [History of China, Wikipedia](https://en.wikipedia.org/wiki/History_of_China): dinasti, revolusi 1911, 1949

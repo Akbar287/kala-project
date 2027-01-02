@@ -1,0 +1,24 @@
+# Contents of nation NGA: unique items. .about shows during a match, .story in the Library.
+nga_yan_lifida = Yan Lifida
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Ƴan Lifida
+    .meaning = men of the quilted armour
+    .say = yahn lee-FEE-dah
+    .story = The Yan Lifida were elite horsemen of the Sokoto Caliphate who guarded the emir. They wore thick quilted armour, sometimes with a shirt of mail as well. Their horses were also covered in quilted cotton stuffed with kapok, so horse and rider looked enormous.
+nga_ratu_amina = Queen Amina
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Amina
+    .say = ah-MEE-nah
+    .story = In Hausa tradition, Amina was a warrior queen or princess of Zazzau, today Zaria. She is remembered for widening its lands and ringing towns with earthen walls still called Amina’s walls. Her story is partly legend, and even the century she lived in is disputed.
+nga_tembok_benin = Walls of Benin
+    .about = Landmark. Makes Nigeria’s main strength 25% greater and extends your territory.
+    .native = Iya
+    .meaning = the ditch and bank earthworks around Benin City
+    .say = beh-NEEN
+    .story = The Walls of Benin are a network of earthen banks and ditches around Benin City, built in stages between the 7th and 14th centuries. In places it is 17 metres from the bottom of the ditch to the top of the bank. It was all dug without machines, by human labour alone.
+nga_perunggu_benin = Benin Bronzes
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Benin Bronzes
+    .meaning = metal plaques and sculptures from the Benin palace
+    .say = beh-NEEN BRON-ziz
+    .story = Thousands of metal plaques and sculptures once decorated the palace of the king of Benin. Many plaques were made in the 16th century, and they are really brass, not bronze. In 1897 British forces attacked the city and carried most of these works abroad.

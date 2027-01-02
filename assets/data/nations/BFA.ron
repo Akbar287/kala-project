@@ -1,0 +1,49 @@
+// Burkina Faso (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BFA",
+    kit: "west_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stat(stat: Hp, who: (classes: [Cav]), percent: 10)),
+        (effect: Cost(of: Buildings([House]), percent: -25)),
+    ],
+    units: [
+        (
+            id: "bfa_kavaleri_mossi", class: Cav, ages: (4, 6),
+            rig: "horse", parts: ["mount-bfa-kavaleri-mossi", "saddle-bfa-kavaleri-mossi", "rider-bfa-kavaleri-mossi"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mossi_Kingdoms",
+                "https://www.africanhistoryextra.com/p/the-mossi-states-pre-islamic-kingdoms",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tokoh legenda.
+            id: "bfa_yennenga", role: Commander, age: 4, died: None, class: Some(Cav),
+            rig: "horse", parts: ["mount-bfa-yennenga", "saddle-bfa-yennenga", "rider-bfa-yennenga"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Yennenga",
+                "http://www.bbc.co.uk/worldservice/africa/features/fespaco/stallion.shtml",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bfa_reruntuhan_loropeni", age: 4, recipe: "bfa_reruntuhan_loropeni",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ruins_of_Lorop%C3%A9ni",
+                "https://www.africanworldheritagesites.org/cultural-places/ancient-sub-saharan-civilisations/ruins-of-loropeni.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "bfa_faso_dan_fani", category: Economy, recipe: "bfa_faso_dan_fani",
+            status: Draft, sources: [
+                "https://fr.wikipedia.org/wiki/Faso_Dan_Fani",
+                "https://www.jeuneafrique.com/mag/613987/culture/style-le-faso-dan-fani-un-tissu-identitaire/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

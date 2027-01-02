@@ -1,0 +1,49 @@
+// Sudan (Lampiran B.8). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SDN",
+    kit: "north_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Range, who: (classes: [Rng]), flat: 1000), when: AgeRange(1, 5)),
+    ],
+    units: [
+        (
+            id: "sdn_pemanah_ta_seti", class: Rng, ages: (2, 3),
+            rig: "human", parts: ["legs-sdn-pemanah-ta-seti", "body-sdn-pemanah-ta-seti", "head-sdn-pemanah-ta-seti", "left-sdn-pemanah-ta-seti", "back-sdn-pemanah-ta-seti"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Military_of_ancient_Nubia",
+                "https://www.asor.org/wp-content/uploads/2022/04/Zielinkski_New_insights_into_Nubian_archery.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 40 sampai 10 SM; tahun wafatnya tidak diketahui.
+            id: "sdn_amanirenas", role: Commander, age: 3, died: None,
+            rig: "human", parts: ["legs-sdn-amanirenas", "body-sdn-amanirenas", "head-sdn-amanirenas", "right-sdn-amanirenas", "left-sdn-amanirenas", "back-sdn-amanirenas"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Amanirenas",
+                "https://roman-empire.net/discoveries/meroe-head-of-augustus",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "sdn_piramida_meroe", age: 3, recipe: "sdn_piramida_meroe",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB",
+                "https://generalist.academy/2021/07/16/death-of-the-pyramid/",
+                "https://en.majalla.com/node/322700/culture-social-affairs/looting-sudan-ancient-queen%E2%80%99s-jewels-present-day",
+            ],
+    ),
+    goods: [
+        (
+            id: "sdn_gom_arab", category: Economy, recipe: "sdn_gom_arab",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gum_arabic",
+                "https://www.theguardian.com/sustainable-business/gum-arabic-soft-drink-supply-chain",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Gom arab juga dipanen di negara-negara Sahel lain, dari Senegal sampai Somalia."),
+)

@@ -1,0 +1,24 @@
+# Isi bangsa OMN: item khas. .about tampil di laga, .story di Pustaka.
+omn_baghlah_bersenjata = Baghlah Bersenjata
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = بغلة
+    .meaning = dhow samudra besar
+    .say = bag-lah
+    .story = Baghlah adalah salah satu dhow samudra terbesar, dengan panjang rata-rata sekitar 30 meter dan bobot 275 ton. Buritannya tinggi, berjendela lima, dan sering berukir, mirip kapal galleon Eropa. Dua tiangnya membawa layar segitiga. Namanya berarti bagal.
+omn_ahmad_bin_naaman = Ahmad bin Na’aman
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = أحمد بن نعمان الكعبي
+    .say = ah-mad bin na-man
+    .story = Ahmad bin Na’aman adalah sekretaris pribadi Sayyid Said, penguasa Oman dan Zanzibar. Pada 1840 ia berlayar dengan kapal Sultanah ke New York untuk urusan dagang, sebagai utusan Arab pertama ke Amerika Serikat. Potretnya dibeli dewan kota New York.
+omn_benteng_bahla = Benteng Bahla
+    .about = Landmark. Memperbesar kekuatan utama Oman 25% dan memperluas wilayahmu.
+    .native = قلعة بهلاء
+    .meaning = benteng lumpur di kaki Jebel Akhdar
+    .say = ben-teng bah-la
+    .story = Banu Nabhan menjadikan Bahla ibu kota dari abad ke-12 sampai akhir abad ke-15. Tembok dan menara bentengnya dari bata lumpur di atas fondasi batu, dan tembok kota di sekelilingnya sekitar 13 kilometer. Benteng ini masuk Warisan Dunia pada 1987.
+omn_kemenyan_dhofar = Kemenyan Dhofar
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = لبان
+    .meaning = getah wangi pohon Boswellia
+    .say = ke-me-nyan do-far
+    .story = Kemenyan adalah getah yang mengeras dari pohon Boswellia sacra, yang tumbuh di balik pegunungan Dhofar. Kulit pohonnya disadap dua atau tiga kali setahun, dan sadapan terakhir dianggap paling baik. Dulu pelabuhan Khor Rori mengirimnya sampai Laut Tengah dan Tiongkok.

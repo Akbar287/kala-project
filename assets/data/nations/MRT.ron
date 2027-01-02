@@ -1,0 +1,48 @@
+// Mauritania (Lampiran B.8). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MRT",
+    kit: "north_africa",
+    level: C,
+    styles: [Industry, Trade],
+    bonuses: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 20), when: Near([Rail], 1)),
+    ],
+    units: [
+        (
+            id: "mrt_pejuang_murabitun", class: Cav, ages: (4, 4),
+            rig: "camel", parts: ["mount-camel", "saddle-mrt-pejuang-murabitun", "rider-mrt-pejuang-murabitun"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Almoravid_dynasty",
+                "https://brewminate.com/the-almovarid-dynasty-berbers-of-medieval-northern-africa/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mrt_abu_bakr_ibn_umar", role: Commander, age: 4, died: Some(1087),
+            rig: "human", parts: ["legs-mrt-abu-bakr-ibn-umar", "body-mrt-abu-bakr-ibn-umar", "head-mrt-abu-bakr-ibn-umar", "right-mrt-abu-bakr-ibn-umar", "left-mrt-abu-bakr-ibn-umar", "back-mrt-abu-bakr-ibn-umar"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Abu_Bakr_ibn_Umar",
+                "https://www.newworldencyclopedia.org/entry/Yusuf_ibn_Tashfin",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mrt_kota_batu_ouadane", age: 4, recipe: "mrt_kota_batu_ouadane",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ouadane",
+                "https://www.ksour.org/atlas/ouadane",
+            ],
+    ),
+    goods: [
+        (
+            id: "mrt_kereta_bijih_besi", category: Economy, age: 8, recipe: "mrt_kereta_bijih_besi",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mauritania_Railway",
+                "https://www.sinfin.net/railways/world/mauritania.html",
+                "https://www.washingtonpost.com/news/in-sight/wp/2016/02/12/hot-free-and-dangerous-a-train-ride-in-mauritania/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Murabitun juga bagian dari sejarah Maroko, tempat mereka mendirikan Marrakesh."),
+)

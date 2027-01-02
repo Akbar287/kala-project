@@ -1,0 +1,24 @@
+# Contents of nation GHA: unique items. .about shows during a match, .story in the Library.
+gha_prajurit_asante = Asante Warrior
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = Asante
+    .meaning = gunner of the Asante army
+    .say = uh-SAHN-tee WOR-ee-er
+    .story = In the 19th century the army of the Asante kingdom was armed mainly with guns. Some carried the long muskets called Long Danes, more than 6 feet long. Many soldiers wore the batakari, a war smock hung with amulets. Skilled hunters served as scouts.
+gha_yaa_asantewaa = Yaa Asantewaa
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Yaa Asantewaa
+    .say = YAH ah-sahn-TEH-wah
+    .story = Yaa Asantewaa was the queen mother of Ejisu. In 1900, when the British governor demanded the Golden Stool, the sacred emblem of the Asante, she led the resistance. She was about 60 years old. She was captured, exiled to the Seychelles, and died there in 1921.
+gha_istana_manhyia = Manhyia Palace
+    .about = Landmark. Makes Ghana’s main strength 25% greater and extends your territory.
+    .native = Manhyia
+    .meaning = gathering of the people
+    .say = mahn-SHEE-ah PAL-is
+    .story = The British built this house in Kumasi in 1925, after the old Asante palace had been destroyed in the war of 1900. King Prempeh I lived here after his return from exile in the Seychelles. Since 1995 it has been a museum, and the king lives in a newer palace nearby.
+gha_kain_kente = Kente Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = kente
+    .meaning = cloth woven in narrow strips
+    .say = KEN-teh CLOTH
+    .story = Kente is hand woven from silk and cotton in narrow strips, which are then sewn into one large cloth. Asante oral tradition traces it to the village of Bonwire. It was once reserved for royalty and the elite, but today anyone may wear it.

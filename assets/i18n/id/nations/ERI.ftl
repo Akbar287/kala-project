@@ -1,0 +1,24 @@
+# Isi bangsa ERI: item khas. .about tampil di laga, .story di Pustaka.
+eri_pengawal_bahr_negash = Pengawal Bahr Negash
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = ባሕሪ ነጋሽ
+    .meaning = prajurit penguasa laut
+    .say = bah-er ne-gash
+    .story = Bahr Negash, artinya penguasa laut, memerintah wilayah di utara Sungai Mereb dari Debarwa. Pada 1541 penguasanya, Yeshaq, membantu pasukan Portugis dengan perbekalan dan sekitar 500 prajurit. Lewat pantai, ia juga bisa mendapatkan senjata api.
+eri_bahta_hagos = Bahta Hagos
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = ባህታ ሓጎስ
+    .say = bah-ta ha-gos
+    .story = Bahta Hagos adalah pemimpin daerah Akele Guzay bergelar dejazmach. Ketika penjajah Italia hendak mengambil tanah petani, pada Desember 1894 ia memberontak dengan sekitar 1.600 orang dan memutus kawat telegraf ke Asmara. Ia gugur dalam pertempuran di Halai bulan itu juga.
+eri_asmara_modernis = Asmara Modernis
+    .about = Landmark. Memperbesar kekuatan utama Eritrea 25% dan memperluas wilayahmu.
+    .native = Fiat Tagliero
+    .meaning = bangunan modernis di Asmara, dengan pompa bensin berbentuk pesawat
+    .say = as-ma-ra mo-der-nis
+    .story = Lebih dari 400 bangunan modernis dari masa penjajahan Italia masih berdiri di Asmara. Yang terkenal adalah pompa bensin Fiat Tagliero tahun 1938, berbentuk pesawat terbang. Kedua sayap betonnya menjulur 15 meter tanpa satu tiang penyangga pun.
+eri_sepeda_balap_asmara = Sepeda Balap Asmara
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = bicicletta
+    .meaning = sepeda balap di jalanan Asmara
+    .say = se-pe-da ba-lap as-ma-ra
+    .story = Orang Italia membawa balap sepeda ke Eritrea, dan kini bersepeda menjadi olahraga paling digemari di sana. Di Asmara, tua dan muda mengayuh segala jenis sepeda. Dalam bahasa Tigrinya sepeda disebut bicicletta, kata pinjaman dari bahasa Italia.

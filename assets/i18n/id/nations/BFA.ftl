@@ -1,0 +1,24 @@
+# Isi bangsa BFA: item khas. .about tampil di laga, .story di Pustaka.
+bfa_kavaleri_mossi = Kavaleri Mossi
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Mossi
+    .meaning = pasukan berkuda Mossi
+    .say = ka-va-le-ri mo-si
+    .story = Kekuatan kerajaan-kerajaan Mossi bertumpu pada kuda. Pasukan berkudanya ahli menyerang jauh ke wilayah lawan, bahkan melawan Kekaisaran Mali. Pada 1343 pasukan Mossi bergerak ke Timbuktu, walau sebagian sejarawan menduga mereka kelompok Mossi lain.
+bfa_yennenga = Yennenga
+    .about = Komandan berkuda. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Yennenga
+    .say = ye-neng-ga
+    .story = Legenda menyebut Yennenga putri raja Dagbon yang mahir berkuda dan bertombak. Ayahnya melarang ia menikah, jadi ia kabur menyamar sebagai laki-laki dengan kuda jantannya. Ia lalu bertemu pemburu bernama Rialé. Anak mereka, Ouédraogo, dianggap leluhur orang Mossi.
+bfa_reruntuhan_loropeni = Reruntuhan Loropéni
+    .about = Landmark. Memperbesar kekuatan utama Burkina Faso 25% dan memperluas wilayahmu.
+    .native = Ruines de Loropéni
+    .meaning = tembok batu di dekat kota Loropéni
+    .say = re-run-tuh-an lo-ro-pe-ni
+    .story = Di hutan Burkina Faso barat daya berdiri tembok batu laterit setinggi sampai 6 meter, hampir berbentuk persegi. Tempat ini berkembang antara abad ke-14 dan ke-17 dari perdagangan emas. Pada 2009 ia menjadi Warisan Dunia pertama negara itu.
+bfa_faso_dan_fani = Faso Dan Fani
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = Faso Dan Fani
+    .meaning = kain tenun tanah air
+    .say = fa-so dan fa-ni
+    .story = Namanya berarti kain tenun tanah air. Kain kapas ini ditenun tangan dalam lajur sempit, banyak oleh koperasi perempuan. Pada 1983 sampai 1987 Presiden Thomas Sankara menjadikannya lambang nasional dan mewajibkan pegawai negeri memakainya.

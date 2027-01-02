@@ -1,0 +1,24 @@
+# Isi bangsa GHA: item khas. .about tampil di laga, .story di Pustaka.
+gha_prajurit_asante = Prajurit Asante
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = Asante
+    .meaning = penembak pasukan Asante
+    .say = pra-ju-rit a-san-te
+    .story = Pada abad ke-19, pasukan Kerajaan Asante terutama bersenjata bedil. Sebagian memakai senapan panjang yang disebut Long Dane, lebih dari 1,8 meter. Banyak prajurit mengenakan batakari, baju perang berhias jimat. Pemburu mahir bertugas sebagai pengintai.
+gha_yaa_asantewaa = Yaa Asantewaa
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Yaa Asantewaa
+    .say = ya a-san-te-wa
+    .story = Yaa Asantewaa adalah ibu suri Ejisu. Pada 1900, ketika gubernur Inggris menuntut Bangku Emas, lambang suci bangsa Asante, ia memimpin perlawanan. Usianya saat itu sekitar 60 tahun. Ia ditangkap, dibuang ke Seychelles, dan wafat di sana pada 1921.
+gha_istana_manhyia = Istana Manhyia
+    .about = Landmark. Memperbesar kekuatan utama Ghana 25% dan memperluas wilayahmu.
+    .native = Manhyia
+    .meaning = tempat berkumpulnya rakyat
+    .say = is-ta-na man-hi-a
+    .story = Inggris membangun gedung ini di Kumasi pada 1925, setelah istana lama Asante dihancurkan pada perang 1900. Raja Prempeh I menempatinya sepulang dari pembuangan di Seychelles. Sejak 1995 gedung itu menjadi museum, dan raja Asante tinggal di istana baru di dekatnya.
+gha_kain_kente = Kain Kente
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = kente
+    .meaning = kain tenun dari lajur sempit
+    .say = ka-in ken-te
+    .story = Kente ditenun dengan tangan dari benang sutra dan kapas berupa lajur sempit, lalu lajur itu dijahit menjadi satu lembar. Tradisi lisan Asante menyebut asalnya desa Bonwire. Dulu kain ini khusus untuk raja dan kalangan atas, sekarang siapa saja boleh memakainya.

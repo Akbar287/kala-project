@@ -1,0 +1,24 @@
+# Contents of nation SOM: unique items. .about shows during a match, .story in the Library.
+som_beden = Beden
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = beden
+    .meaning = sewn-plank sailing ship
+    .say = BEH-den
+    .story = The beden is a Somali sailing ship whose planks are sewn together with coconut-fibre cord instead of nails. Many were built on the northeastern coast around Hafun. It has a towering sternpost, a powerful rudder, and sails on one or two masts.
+som_ahmad_gurey = Ahmad Gurey
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Axmed Gurey
+    .say = AH-mahd goo-RAY
+    .story = Ahmad ibn Ibrahim, nicknamed Gurey or the left-handed, led the Adal Sultanate from about 1527. In 1529 his army defeated the forces of the Ethiopian emperor Lebna Dengel at Shimbra Kure. He also used firearms and cannons. He was killed in 1543 at Wayna Daga.
+som_kota_batu_gondershe = Gondershe Stone Town
+    .about = Landmark. Makes Somalia’s main strength 25% greater and extends your territory.
+    .native = Gendershe
+    .meaning = old coral stone town on the coast
+    .say = gon-DER-sheh
+    .story = Gondershe is a stone town on a headland about 30 kilometres southwest of Mogadishu. Its ruins include coral stone houses, forts and tombs. It is said to date from the medieval Ajuran period, when small ships from India, Arabia and Persia called there.
+som_getah_mur = Myrrh Resin
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = malmal
+    .meaning = fragrant gum of the myrrh tree
+    .say = MUR REH-zin
+    .story = Myrrh is the gum of a small thorny tree that grows in Somalia, among other places. When the bark is cut, gum oozes out and hardens into yellowish lumps that darken with age. Since ancient times it has been traded for medicine and perfume.

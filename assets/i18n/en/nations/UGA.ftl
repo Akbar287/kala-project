@@ -1,0 +1,24 @@
+# Contents of nation UGA: unique items. .about shows during a match, .story in the Library.
+uga_armada_kano_buganda = Buganda War Canoe
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = amaato
+    .meaning = boats
+    .say = boo-GAHN-dah wor kah-NOO
+    .story = From the 1840s the kingdom of Buganda built a fleet of war canoes on Lake Victoria to extend its power and protect trade. These canoes could carry troops to any shore. In 1875 Henry Stanley reported 230 canoes waiting to support one land army.
+uga_kabalega = Kabalega
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Chwa II Kabalega
+    .say = kah-bah-LEH-gah
+    .story = Kabalega became omukama, or king, of Bunyoro in 1870. His forces drove off Samuel Baker in 1872 and later fought the British in a war from 1894 to 1899. He was finally captured and exiled to the Seychelles. He died at Jinja in 1923.
+uga_bigo_bya_mugenyi = Bigo bya Mugenyi
+    .about = Landmark. Makes Uganda’s main strength 25% greater and extends your territory.
+    .native = Bigo bya Mugenyi
+    .meaning = fort of the stranger
+    .say = BEE-goh byah moo-GEH-nyee
+    .story = Bigo bya Mugenyi, on the south bank of the Katonga River, is a network of earth ditches and banks more than 10 kilometres long. At its centre are several ditched enclosures and mounds. It is dated to about 1300 to 1500. Scholars still debate who built it.
+uga_kain_kulit_kayu = Barkcloth
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = lubugo
+    .meaning = cloth from the inner bark of a tree
+    .say = BARK-kloth
+    .story = Baganda craftsmen make this cloth from the inner bark of the mutuba tree, harvested in the wet season. The bark is beaten at length with wooden mallets until it turns soft, fine and terracotta in colour. The craft has traditionally belonged to the Ngonge clan.

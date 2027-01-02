@@ -1,0 +1,48 @@
+// Libya (Lampiran B.8). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LBY",
+    kit: "north_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 30), when: Terrain([Oasis])),
+        (effect: Stat(stat: Speed, percent: 15), when: Terrain([Desert])),
+    ],
+    units: [
+        (
+            id: "lby_kereta_garamantes", class: Cav, ages: (3, 3),
+            rig: "chariot", parts: ["mount-lby-kereta-garamantes", "car-chariot", "rider-lby-kereta-garamantes"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Garamantes",
+                "https://www.livius.org/articles/place/garamantes",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lby_omar_al_mukhtar", role: Commander, age: 8, died: Some(1931),
+            rig: "gunner", parts: ["legs-lby-omar-al-mukhtar", "body-lby-omar-al-mukhtar", "head-lby-omar-al-mukhtar", "right-lby-omar-al-mukhtar", "back-lby-omar-al-mukhtar"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Omar_al-Mukhtar",
+                "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/omar-al-mukhtar",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lby_leptis_magna", age: 3, recipe: "lby_leptis_magna",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Leptis_Magna",
+                "https://www.livius.org/articles/place/lepcis-magna/photos/lepcis-magna-arch-of-septimius-severus/",
+            ],
+    ),
+    goods: [
+        (
+            id: "lby_silphium", category: Economy, recipe: "lby_silphium",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Silphium",
+                "http://www.bbc.com/future/story/20170907-the-mystery-of-the-lost-roman-herb",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

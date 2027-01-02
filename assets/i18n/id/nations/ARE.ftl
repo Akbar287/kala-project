@@ -1,0 +1,24 @@
+# Isi bangsa ARE: item khas. .about tampil di laga, .story di Pustaka.
+are_kapal_qawasim = Kapal Qawasim
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = القواسم
+    .meaning = kapal layar keluarga Al Qasimi
+    .say = ka-pal ka-wa-sim
+    .story = Keluarga Al Qasimi di Ras Al Khaimah dan Sharjah menjadi kekuatan laut di Teluk pada awal abad ke-19. Sejak 1761 armadanya sudah berisi dhow dan perahu perang kecil. Serangan Inggris atas Ras Al Khaimah pada 1819 diikuti perjanjian damai pada 1820.
+are_ahmad_ibn_majid = Ahmad ibn Majid
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = أحمد بن ماجد
+    .say = ah-mad ib-nu ma-jid
+    .story = Ahmad ibn Majid lahir sekitar 1432 di Julfar, kini Ras Al Khaimah, dari keluarga mualim. Ia menulis puluhan karya pelayaran, banyak di antaranya berupa syair, tentang bintang, angin, dan rute Samudra Hindia. Cerita bahwa ia memandu Vasco da Gama kini diragukan.
+are_benteng_al_jahili = Benteng Al Jahili
+    .about = Landmark. Memperbesar kekuatan utama Uni Emirat Arab 25% dan memperluas wilayahmu.
+    .native = قلعة الجاهلي
+    .meaning = benteng bata lumpur di oasis Al Ain
+    .say = ben-teng al ja-hi-li
+    .story = Syekh Zayed bin Khalifa mulai membangun benteng ini pada 1891, untuk tempat tinggal musim panas dan menjaga petani kurma di Al Ain. Di sampingnya berdiri menara bundar bertingkat yang makin ke atas makin kecil. Pada 1955 benteng ini menjadi pangkalan pasukan bentukan Inggris.
+are_menara_angin_barjeel = Menara Angin Barjeel
+    .about = Objek khas teknologi. Riset 10% lebih cepat, dan sejak Zaman 7 hasil Energi naik 5%.
+    .native = برجيل
+    .meaning = menara penangkap angin di atap rumah
+    .say = bar-jil
+    .story = Barjeel adalah menara di atap dengan bukaan di empat sisi. Angin ditangkap dan diturunkan ke ruangan di bawahnya, sementara udara panas keluar lewat atas. Di Dubai menara ini muncul pada akhir abad ke-19, dan rumah yang memilikinya menandakan pemiliknya berada.

@@ -1,0 +1,25 @@
+# Contents of nation DZA: unique items. .about shows during a match, .story in the Library.
+dza_kavaleri_numidia = Numidian Cavalry
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Equites Numidae
+    .meaning = Numidian horsemen
+    .say = noo-MID-ee-an KAV-uhl-ree
+    .story = Numidian riders from North Africa guided their small horses without bridles, using only a neck rope and a stick. They rode in, threw javelins and quickly rode away. Hannibal, the general of Carthage, used these horsemen in his war against Rome.
+dza_emir_abdelkader = Emir Abdelkader
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = الأمير عبد القادر
+    .say = eh-MEER ab-del-KAH-der
+    .story = Abdelkader, an Islamic scholar, led the resistance to the French conquest from 1831 to 1847. After surrendering he was held in France. In 1860 in Damascus he stepped in to protect Christians from a massacre, and several countries honoured him.
+dza_kasbah_aljir = Casbah of Algiers
+    .about = Landmark. Makes Algeria’s main strength 25% greater and extends your territory.
+    .native = القصبة
+    .meaning = the fortified old town on the hillside
+    .say = KAZ-bah of al-JEERZ
+    .story = The Casbah is the old town of Algiers on a slope that falls to the sea, with a citadel at the top. It was mostly built between the 16th and 18th centuries. Its white flat-roofed houses press together, so residents could cross from roof to roof without using the street.
+dza_kurma_deglet_nour = Deglet Nour Dates
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = دقلة النور
+    .meaning = date palm of light
+    .say = DEG-let NOOR dayts
+    .story = The name Deglet Nour means date palm of light. The fruit is soft, slightly see-through and tastes like honey. Where it first came from is still disputed. The FAO reports it is the most popular date in the European Union.
+heritage-DZA = Deglet Nour is also grown in Tunisia.

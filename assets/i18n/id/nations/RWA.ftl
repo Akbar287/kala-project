@@ -1,0 +1,24 @@
+# Isi bangsa RWA: item khas. .about tampil di laga, .story di Pustaka.
+rwa_intore = Intore
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Intore
+    .meaning = yang terpilih
+    .say = in-to-re
+    .story = Di kerajaan Rwanda sebelum masa kolonial, intore adalah prajurit pilihan yang dididik dalam lembaga bernama itorero. Selain berlatih perang, mereka menari tarian perang sambil membawa senjata asli. Penari intore masa kini masih tampil, tetapi dengan senjata tiruan.
+rwa_ndabaga = Ndabaga
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Ndabaga
+    .say = nda-ba-ga
+    .story = Menurut legenda, Ndabaga adalah anak tunggal seorang prajurit tua yang hanya boleh pulang jika digantikan putranya. Ia berlatih, menyamar sebagai laki-laki, lalu menggantikan ayahnya di pasukan raja. Saat rahasianya terbongkar, raja membebaskan para ayah yang tidak punya putra.
+rwa_istana_raja_nyanza = Istana Raja Nyanza
+    .about = Landmark. Memperbesar kekuatan utama Rwanda 25% dan memperluas wilayahmu.
+    .native = Urukari
+    .meaning = istana raja di bukit Rukari
+    .say = is-ta-na ra-ja nyan-za
+    .story = Istana raja Rwanda dulu berpindah-pindah, sampai Nyanza menjadi ibu kota tetap pada 1898. Di museumnya, istana tradisional dibangun ulang seperti rupa abad ke-19: rumah beratap ilalang berbentuk kubah. Di sana juga dipelihara sapi Inyambo yang bertanduk sangat panjang.
+rwa_keranjang_agaseke = Keranjang Agaseke
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = agaseke
+    .meaning = keranjang kecil bertutup
+    .say = ke-ran-jang a-ga-se-ke
+    .story = Agaseke adalah keranjang anyaman bertutup kerucut, lebih tinggi daripada lebarnya. Serat alam yang pucat diberi pola berwarna, seperti ungu, hitam, dan merah. Keranjang ini dipakai membawa makanan atau hadiah saat bertamu dan menghadiri pernikahan.

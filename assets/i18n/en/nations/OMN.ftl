@@ -1,0 +1,24 @@
+# Contents of nation OMN: unique items. .about shows during a match, .story in the Library.
+omn_baghlah_bersenjata = Armed Baghlah
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = بغلة
+    .meaning = large deep-sea dhow
+    .say = BAHG-lah
+    .story = The baghlah was one of the great deep-sea dhows, about 30 metres long on average and around 275 tons. Its high stern had five windows and was often carved, much like a European galleon. Two masts carried triangular sails. Its name means mule.
+omn_ahmad_bin_naaman = Ahmad bin Na’aman
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = أحمد بن نعمان الكعبي
+    .say = AH-mad bin nah-MAHN
+    .story = Ahmad bin Na’aman was private secretary to Sayyid Said, ruler of Oman and Zanzibar. In 1840 he sailed on the ship Sultanah to New York on a trade mission, the first Arab envoy to the United States. The New York city council bought his portrait.
+omn_benteng_bahla = Bahla Fort
+    .about = Landmark. Makes Oman’s main strength 25% greater and extends your territory.
+    .native = قلعة بهلاء
+    .meaning = mud fort below Jebel Akhdar
+    .say = BAH-lah
+    .story = The Banu Nabhan made Bahla their capital from the 12th century to the end of the 15th. The walls and towers of the fort are mud brick on stone foundations, and the town wall around it runs about 13 kilometres. The fort became World Heritage in 1987.
+omn_kemenyan_dhofar = Dhofar Frankincense
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = لبان
+    .meaning = fragrant resin of the Boswellia tree
+    .say = doh-FAR FRANK-in-sens
+    .story = Frankincense is the hardened resin of the Boswellia sacra tree, which grows behind the mountains of Dhofar. The bark is tapped two or three times a year, and the last tapping is thought the best. The port of Khor Rori once shipped it to the Mediterranean and China.

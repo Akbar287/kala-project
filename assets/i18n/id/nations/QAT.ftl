@@ -1,0 +1,24 @@
+# Isi bangsa QAT: item khas. .about tampil di laga, .story di Pustaka.
+qat_pasukan_al_wajbah = Pasukan Al Wajbah
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = فرسان الوجبة
+    .meaning = pasukan berkuda dari pertempuran Al Wajbah
+    .say = pa-su-kan al waj-bah
+    .story = Pada Maret 1893 pasukan Utsmaniyah bergerak ke benteng Al Wajbah, sekitar 16 kilometer dari Doha. Mereka disambut tembakan orang Qatar berkuda dan berjalan kaki, menurut satu catatan 3.000 sampai 4.000 orang. Pihak Qatar lalu mengepung lawan dan memutus pasokan airnya.
+qat_jassim_bin_mohammed = Jassim bin Mohammed
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = جاسم بن محمد آل ثاني
+    .say = ja-sim bin mu-ham-mad
+    .story = Syekh Jassim memimpin Qatar sejak 18 Desember 1878, dan tanggal itu kini dirayakan sebagai Hari Nasional. Ia mahir berkuda dan berburu dengan falkon, dan ia memajukan pelabuhan serta pembuatan kapal untuk perdagangan mutiara. Pada 1893 pihaknya menang di Al Wajbah.
+qat_kota_al_zubarah = Kota Al Zubarah
+    .about = Landmark. Memperbesar kekuatan utama Qatar 25% dan memperluas wilayahmu.
+    .native = الزبارة
+    .meaning = kota mutiara di pantai barat laut Qatar
+    .say = ko-ta az zu-ba-rah
+    .story = Pedagang dari Kuwait membangun Al Zubarah pada pertengahan abad ke-18. Kota bertembok ini tumbuh kaya dari mutiara dan perdagangan, lalu dibakar habis pada 1811 setelah beberapa kali diserang. Sisa rumah, pasar, dan temboknya masuk Warisan Dunia pada 2013.
+qat_falkon_saker = Falkon Saker
+    .about = Objek khas militer. Unit khas 8% lebih murah dan HP-nya 5% lebih besar.
+    .native = الحر
+    .meaning = burung pemburu yang disebut hur
+    .say = fal-kon sa-ker
+    .story = Di Qatar falkon saker disebut hur, salah satu burung pemburu yang paling sering dipakai. Pada musim dingin ia dilepas untuk mengejar burung houbara dan buruan lain. Dulu pemburunya berjalan kaki atau menunggang kuda dan unta.

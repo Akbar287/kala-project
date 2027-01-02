@@ -1,0 +1,25 @@
+# Isi bangsa SDN: item khas. .about tampil di laga, .story di Pustaka.
+sdn_pemanah_ta_seti = Pemanah Ta-Seti
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = tꜣ-sty
+    .meaning = tanah busur
+    .say = ta se-ti
+    .story = Orang Mesir Kuno menyebut Nubia, di selatan mereka, Ta-Seti atau Tanah Busur. Busur dan panah banyak ditemukan di makam kaum lelaki Nubia. Mesir segera melihat keahlian itu dan merekrut orang Nubia sebagai pemanah di pasukannya sendiri.
+sdn_amanirenas = Amanirenas
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Amnirense
+    .say = a-ma-ni-re-nas
+    .story = Amanirenas adalah kandake, atau ratu, Kush di Meroe. Sekitar 25 SM pasukan Kush merebut Syene dan merobohkan patung Augustus. Setelah Roma membalas, utusannya menemui Augustus di Pulau Samos dan mendapat semua yang diminta, termasuk penghapusan upeti.
+sdn_piramida_meroe = Piramida Meroë
+    .about = Landmark. Memperbesar kekuatan utama Sudan 25% dan memperluas wilayahmu.
+    .native = أهرامات مروي
+    .meaning = makam para penguasa Kush
+    .say = pi-ra-mi-da me-ro-e
+    .story = Di Meroe, ibu kota Kush, para raja dan ratu dimakamkan di bawah piramida kecil yang curam, jauh lebih tegak daripada piramida Mesir. Pada abad ke-19 pemburu harta Giuseppe Ferlini membongkar puncak puluhan piramida demi mencari emas.
+sdn_gom_arab = Gom Arab
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = صمغ عربي
+    .meaning = getah pohon akasia
+    .say = gom a-rab
+    .story = Gom arab adalah getah yang keluar setelah kulit batang akasia disayat. Sebagian besar pasokan dunia dipanen dari pohon liar di Sudan. Getah ini larut dalam air dan bisa dimakan, sehingga dipakai dalam minuman ringan, dan juga dalam cat, lem, serta cetak litografi.
+heritage-SDN = Gom arab juga dipanen di negara-negara Sahel lain, dari Senegal sampai Somalia.

@@ -1,0 +1,25 @@
+# Contents of nation MRT: unique items. .about shows during a match, .story in the Library.
+mrt_pejuang_murabitun = Almoravid Warrior
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = المرابطون
+    .meaning = people of the ribat
+    .say = al-MOR-uh-vid
+    .story = The Almoravids grew from Berber peoples of the Sahara, among them the Lamtuna, known for their face veils. In the 11th century their forces moved north and took control of Morocco. In battle, ranks of pikes in the centre had camel riders and horsemen on the flanks.
+mrt_abu_bakr_ibn_umar = Abu Bakr ibn Umar
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = أبو بكر بن عمر
+    .say = AH-boo BAK-er IB-uhn OO-mar
+    .story = Abu Bakr ibn Umar of the Lamtuna led the Almoravids from 1056, after his brother was killed. He left the north in the care of his cousin, Yusuf ibn Tashfin, later let him rule there and returned to the desert. He died in 1087.
+mrt_kota_batu_ouadane = Ouadane Stone Town
+    .about = Landmark. Makes Mauritania’s main strength 25% greater and extends your territory.
+    .native = وادان
+    .meaning = the old town of Ouadane
+    .say = wah-DAHN
+    .story = Ouadane on the Adrar Plateau was a stop for trans-Saharan caravans, including those carrying salt slabs from the Idjil mines. In the 15th century it was the only walled town in the Adrar. Its old stone town, now largely in ruins, rises above palm groves.
+mrt_kereta_bijih_besi = Iron Ore Train
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 8.
+    .native = قطار الحديد
+    .meaning = the iron train
+    .say = EYE-ern or trayn
+    .story = The 704-kilometre line from the iron mines at Zouerat to the port of Nouadhibou opened in 1963. Its trains are among the longest in the world, over 2 kilometres. Some people ride for free in the open wagons, sitting on the load as it crosses the desert.
+heritage-MRT = The Almoravids are also part of Morocco’s history, where they founded Marrakesh.

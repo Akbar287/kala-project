@@ -1,0 +1,88 @@
+// Ethiopia (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ETH",
+    kit: "east_africa",
+    level: B,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, percent: 50), when: LastCity),
+        (effect: BuildingStat(stat: Attack, percent: 50), when: LastCity),
+        (effect: AttritionImmune(), when: Terrain([Mountain])),
+    ],
+    extras: [
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 8)),
+    ],
+    units: [
+        (
+            id: "eth_chewa", class: Inf, ages: (4, 6),
+            rig: "human", parts: ["legs-eth-chewa", "body-eth-chewa", "head-eth-chewa", "right-eth-chewa", "left-eth-chewa", "back-eth-chewa"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Chewa_regiments",
+                "https://www.persee.fr/doc/ethio_0066-2127_2014_num_29_1_1559",
+            ],
+        ),
+        (
+            id: "eth_penunggang_oromo", class: Cav, ages: (6, 7),
+            rig: "horse", parts: ["mount-eth-penunggang-oromo", "saddle-eth-penunggang-oromo", "rider-eth-penunggang-oromo"],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
+            status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/the-medieval-knights-of-ethiopia",
+                "https://ejol.aau.edu.et/index.php/JIKDS/article/view/4230",
+            ],
+        ),
+        (
+            id: "eth_penembak_adwa", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-eth-penembak-adwa", "body-eth-penembak-adwa", "head-eth-penembak-adwa", "right-eth-penembak-adwa", "back-eth-penembak-adwa"],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: NearTerrain([Mountain], 4))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Adwa",
+                "http://www.historynet.com/first-italo-abyssinian-war-battle-of-adowa.htm",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "eth_taytu_betul", role: Commander, age: 7, died: Some(1918),
+            rig: "gunner", parts: ["legs-eth-taytu-betul", "body-eth-taytu-betul", "head-eth-taytu-betul", "right-eth-taytu-betul", "back-eth-taytu-betul"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Taytu_Betul",
+                "https://www.dw.com/en/taytu-betul-ethiopias-strategic-empress-african-roots/a-57010781",
+            ],
+        ),
+        (
+            id: "eth_mentewab", role: Diplomat, age: 6, died: Some(1773),
+            rig: "human", parts: ["legs-eth-mentewab", "body-eth-mentewab", "head-eth-mentewab", "right-eth-mentewab", "back-eth-mentewab"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mentewab",
+                "https://dacb.org/stories/ethiopia/mentewab/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "eth_obelisk_aksum", age: 3, recipe: "eth_obelisk_aksum",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Obelisk_of_Axum",
+                "https://news.bbc.co.uk/2/hi/africa/4458105.stm",
+            ],
+    ),
+    buildings: [
+        (
+            id: "eth_fasil_ghebbi", replaces: Fortress, ages: (5, 7), recipe: "eth_fasil_ghebbi",
+            traits: [(effect: BuildingStat(stat: Hp, percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fasil_Ghebbi",
+                "https://www.persee.fr/doc/ethio_0066-2127_1985_num_13_1_926",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "eth_teff", category: Food, recipe: "eth_teff",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Teff",
+                "https://www.bbc.com/travel/article/20190508-did-the-dutch-steal-this-african-food",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

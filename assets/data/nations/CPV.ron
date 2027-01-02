@@ -1,0 +1,49 @@
+// Tanjung Verde (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "CPV",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([Dock]), percent: -40)),
+        (effect: Heal(of: By([Dock]), percent: 100)),
+    ],
+    units: [
+        (
+            id: "cpv_pejuang_badiu", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-cpv-pejuang-badiu", "body-cpv-pejuang-badiu", "head-cpv-pejuang-badiu", "right-cpv-pejuang-badiu", "left-cpv-pejuang-badiu", "back-cpv-pejuang-badiu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Badiu_people",
+                "https://africasacountry.com/2019/10/cape-verdes-culture-of-recalcitrance",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cpv_eugenio_tavares", role: Scholar, age: 7, died: Some(1930),
+            rig: "human", parts: ["legs-cpv-eugenio-tavares", "body-cpv-eugenio-tavares", "head-cpv-eugenio-tavares", "right-cpv-eugenio-tavares"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Eug%C3%A9nio_Tavares",
+                "https://revistas.usp.br/crioula/article/viewFile/52709/56568",
+                "https://www.eugeniotavares.org/docs/pt/biografia/eua.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "cpv_benteng_sao_filipe", age: 5, recipe: "cpv_benteng_sao_filipe",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Forte_Real_de_S%C3%A3o_Filipe",
+                "https://www.hpip.org/pt/heritage/details/165",
+            ],
+    ),
+    goods: [
+        (
+            id: "cpv_pano_di_terra", category: Economy, recipe: "cpv_pano_di_terra",
+            status: Draft, sources: [
+                "https://islandstudiesjournal.org/article/84020-designing-national-identity-through-cloth-panu-di-tera-of-cape-verde.pdf",
+                "https://www.badiunation.page/kultura/panu-di-tera",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

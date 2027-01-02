@@ -1,0 +1,25 @@
+# Isi bangsa DZA: item khas. .about tampil di laga, .story di Pustaka.
+dza_kavaleri_numidia = Kavaleri Numidia
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Equites Numidae
+    .meaning = penunggang kuda Numidia
+    .say = ka-va-le-ri nu-mi-di-a
+    .story = Penunggang Numidia di Afrika Utara mengendalikan kuda kecil mereka tanpa kekang, hanya dengan tali di leher dan tongkat. Mereka maju, melempar lembing, lalu cepat menjauh. Hannibal, jenderal Kartago, memakai pasukan berkuda ini dalam perang melawan Roma.
+dza_emir_abdelkader = Emir Abdelkader
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = الأمير عبد القادر
+    .say = e-mir ab-del-ka-der
+    .story = Abdelkader, seorang cendekiawan Islam, memimpin perlawanan terhadap penaklukan Prancis dari 1831 sampai 1847. Setelah menyerah, ia ditahan di Prancis. Pada 1860 di Damaskus, ia turun tangan melindungi warga Kristen dari pembantaian dan dihormati banyak negara.
+dza_kasbah_aljir = Kasbah Aljir
+    .about = Landmark. Memperbesar kekuatan utama Aljazair 25% dan memperluas wilayahmu.
+    .native = القصبة
+    .meaning = kota lama berbenteng di lereng bukit
+    .say = kas-bah al-jir
+    .story = Kasbah adalah kota tua Aljir di lereng yang turun ke laut, dengan benteng di puncaknya. Sebagian besar dibangun antara abad ke-16 dan ke-18. Rumah putihnya beratap datar dan berdempetan, sehingga penghuni bisa berpindah rumah lewat atap tanpa turun ke jalan.
+dza_kurma_deglet_nour = Kurma Deglet Nour
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = دقلة النور
+    .meaning = kurma cahaya
+    .say = kur-ma deg-let nur
+    .story = Nama Deglet Nour berarti kurma cahaya. Buahnya lembut, agak tembus cahaya, dan rasanya seperti madu. Asalnya masih diperdebatkan. Menurut FAO, inilah kurma paling populer di Uni Eropa.
+heritage-DZA = Deglet Nour juga ditanam di Tunisia.

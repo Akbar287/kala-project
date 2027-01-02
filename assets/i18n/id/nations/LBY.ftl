@@ -1,0 +1,24 @@
+# Isi bangsa LBY: item khas. .about tampil di laga, .story di Pustaka.
+lby_kereta_garamantes = Kereta Garamantes
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Γαράμαντες
+    .meaning = kereta perang orang Garamantes
+    .say = ke-re-ta ga-ra-man-tes
+    .story = Sekitar abad ke-5 SM, sejarawan Yunani Herodotus menulis bahwa orang Garamantes di Fezzan mengendarai kereta berkuda empat. Lukisan batu di Sahara memang menggambarkan kereta. Di gurun itu mereka menghidupi kota dan ladang dengan saluran air bawah tanah.
+lby_omar_al_mukhtar = Omar al-Mukhtar
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = عمر المختار
+    .say = u-mar al muh-tar
+    .story = Omar al-Mukhtar adalah guru Al-Qur’an yang menjadi pemimpin perlawanan terhadap penjajahan Italia. Sejak 1923 ia memimpin perang gerilya di Jebel Akhdar, pegunungan hijau di Libya timur, saat usianya sudah lebih dari 60 tahun. Ia ditangkap dan dihukum mati pada 1931.
+lby_leptis_magna = Leptis Magna
+    .about = Landmark. Memperbesar kekuatan utama Libya 25% dan memperluas wilayahmu.
+    .native = Lepcis Magna
+    .meaning = kota Romawi di pantai Libya
+    .say = lep-tis mag-na
+    .story = Leptis Magna bermula sebagai permukiman orang Punik sebelum 500 SM. Kota ini melahirkan Septimius Severus, yang menjadi kaisar Romawi pada 193 dan memperluasnya besar-besaran. Gerbang lengkung berkaki empat untuknya yang tampak sekarang sebagian besar disusun ulang.
+lby_silphium = Silphium
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = σίλφιον
+    .meaning = tanaman obat dan bumbu dari Kirene
+    .say = sil-fi-um
+    .story = Silphium tumbuh liar di sekitar Kirene dan getahnya dipakai sebagai bumbu serta obat. Tanaman ini begitu penting sampai terpampang di sebagian besar uang logam kota itu. Orang gagal membudidayakannya, dan menurut Plinius di masa hidupnya hanya ditemukan satu batang, yang dikirim kepada Kaisar Nero.

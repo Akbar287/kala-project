@@ -1,0 +1,47 @@
+// Kenya (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KEN",
+    kit: "east_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: MarketFee(percent: -100), when: AgeRange(9, 10)),
+    ],
+    units: [
+        (
+            id: "ken_moran_maasai", class: Inf, ages: (5, 7),
+            rig: "human", parts: ["legs-ken-moran-maasai", "body-ken-moran-maasai", "head-ken-moran-maasai", "right-ken-moran-maasai", "left-ken-moran-maasai"],
+            status: Draft, sources: [
+                "https://artsandculture.google.com/story/warriors-of-the-maasai-national-museums-of-kenya/VAXROaOyMUDY4A?hl=en",
+                "https://www.maasai-association.org/maasai-cultural-ceremonies",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ken_mekatilili_wa_menza", role: Commander, age: 7, died: Some(1924),
+            rig: "human", parts: ["legs-ken-mekatilili-wa-menza", "body-ken-mekatilili-wa-menza", "head-ken-mekatilili-wa-menza", "right-ken-mekatilili-wa-menza"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mekatilili_Wa_Menza",
+                "https://edition.cnn.com/2017/11/13/africa/images-celebrate-kenyan-female-icon",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ken_thimlich_ohinga", age: 5, recipe: "ken_thimlich_ohinga",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Thimlich_Ohinga",
+                "https://www.museums.or.ke/thimlich-ohinga/",
+            ],
+    ),
+    goods: [
+        (
+            id: "ken_kain_shuka", category: Military, recipe: "ken_kain_shuka",
+            status: Draft, sources: [
+                "https://www.paukwa.or.ke/story-series/ketextiles/threads-of-tradition-the-tale-of-the-maasai-shuka/",
+                "https://www.pulse.co.ke/story/little-known-history-of-maasai-shuka-and-and-its-scottish-connection-2025022010062401908",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Shuka dan budaya Maasai dipakai bersama oleh Kenya dan Tanzania."),
+)

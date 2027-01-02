@@ -1,0 +1,24 @@
+# Isi bangsa YEM: item khas. .about tampil di laga, .story di Pustaka.
+yem_prajurit_himyar = Prajurit Himyar
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = حِمْيَر
+    .meaning = prajurit kerajaan Himyar
+    .say = pra-ju-rit him-yar
+    .story = Himyar berawal di dataran tinggi selatan Yaman, beribu kota di Zafar, dan pada akhir abad ke-3 menguasai sebagian besar Arabia Selatan. Relief prajuritnya jarang ditemukan. Salah satunya dari Zafar memperlihatkan orang berzirah dengan perisai bundar kecil dan kapak perang.
+yem_al_hamdani = Al-Hamdani
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = الهمداني
+    .say = al ham-da-ni
+    .story = Al-Hamdani lahir di Sana’a pada 893. Ia memetakan Jazirah Arab, lengkap dengan buah, logam, dan bahasanya, serta menulis Al-Iklil, sepuluh jilid tentang silsilah dan sejarah Himyar. Baru empat jilid yang ditemukan. Ia diperkirakan wafat sekitar 945.
+yem_shibam = Shibam
+    .about = Landmark. Memperbesar kekuatan utama Yaman 25% dan memperluas wilayahmu.
+    .native = شبام
+    .meaning = kota menara dari bata lumpur di Hadramaut
+    .say = syi-bam
+    .story = Di lembah Hadramaut, Shibam punya sekitar 500 rumah menara dari bata lumpur, setinggi 5 sampai 11 lantai. Rumah-rumah itu berdiri rapat demi pertahanan dan lumpurnya harus terus dilapisi ulang. Pada 1930-an penjelajah Freya Stark menyebutnya Manhattan di gurun.
+yem_kopi_mokha = Kopi Mokha
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = قهوة المخا
+    .meaning = kopi Yaman yang dikapalkan dari Mokha
+    .say = ko-pi mo-ka
+    .story = Nama kopi moka berasal dari Mokha, pelabuhan di Laut Merah, padahal kopinya tidak tumbuh di sana. Petani Yaman menanamnya di teras pegunungan, lalu bijinya dijual di pasar Bayt al-Faqih dan dibawa ke Mokha. Di sana kapal Inggris, Belanda, dan Prancis menunggu.

@@ -1,0 +1,49 @@
+// Togo (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "TGO",
+    kit: "west_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 3), when: PerPartner(max: 5)),
+    ],
+    units: [
+        (
+            id: "tgo_kavaleri_anufo", class: Cav, ages: (6, 6),
+            rig: "horse", parts: ["mount-tgo-kavaleri-anufo", "saddle-tgo-kavaleri-anufo", "rider-tgo-kavaleri-anufo"],
+            status: Draft, sources: [
+                "https://ghanacommons.org/kingdoms/chereponi/",
+                "https://en.wikipedia.org/wiki/Anufo_people",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1884; tahun wafatnya tidak diketahui.
+            id: "tgo_mlapa_iii", role: Diplomat, age: 7, died: None,
+            rig: "human", parts: ["legs-tgo-mlapa-iii", "body-tgo-mlapa-iii", "head-tgo-mlapa-iii", "right-tgo-mlapa-iii", "left-tgo-mlapa-iii"],
+            status: Draft, sources: [
+                "https://gga.org/the-west-african-kingdom-that-became-a-country/",
+                "https://en.wikipedia.org/wiki/Togoville",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tgo_menara_takienta", age: 5, recipe: "tgo_menara_takienta",
+        status: Draft, sources: [
+                "https://www.jeuneafrique.com/1433640/culture/au-togo-les-forteresses-menacees-du-koutammakou/",
+                "https://en.wikipedia.org/wiki/Tammari_people",
+            ],
+    ),
+    goods: [
+        (
+            id: "tgo_kain_wax_lome", category: Economy, age: 8, recipe: "tgo_kain_wax_lome",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Nana_Benz",
+                "https://theconversation.com/togos-nana-benz-how-cheap-chinese-imports-of-african-fabrics-have-hurt-the-famous-women-traders-260924",
+                "https://theconversation.com/west-africans-ditch-dutch-wax-prints-for-chinese-real-fakes-59846",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

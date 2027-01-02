@@ -1,0 +1,25 @@
+# Isi bangsa MRT: item khas. .about tampil di laga, .story di Pustaka.
+mrt_pejuang_murabitun = Pejuang Murabitun
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = المرابطون
+    .meaning = orang ribat
+    .say = mu-ra-bi-tun
+    .story = Murabitun lahir dari suku-suku Berber di Sahara, termasuk Lamtuna, yang dikenal bercadar kain. Pada abad ke-11 pasukan mereka bergerak ke utara dan merebut wilayah Maroko. Di medan perang, barisan tombak di tengah dijaga penunggang unta dan kuda di sayap.
+mrt_abu_bakr_ibn_umar = Abu Bakr ibn Umar
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = أبو بكر بن عمر
+    .say = a-bu ba-kar ib-nu u-mar
+    .story = Abu Bakr ibn Umar dari suku Lamtuna memimpin Murabitun sejak 1056, setelah saudaranya gugur. Ia menitipkan wilayah utara kepada sepupunya, Yusuf ibn Tashfin, lalu membiarkannya berkuasa di sana dan kembali ke gurun. Ia wafat pada 1087.
+mrt_kota_batu_ouadane = Kota Batu Ouadane
+    .about = Landmark. Memperbesar kekuatan utama Mauritania 25% dan memperluas wilayahmu.
+    .native = وادان
+    .meaning = kota tua Ouadane
+    .say = wa-dan
+    .story = Ouadane di Dataran Tinggi Adrar adalah persinggahan kafilah lintas Sahara, termasuk pengangkut lempeng garam dari tambang Idjil. Pada abad ke-15, hanya kota ini yang bertembok di Adrar. Kota lamanya dari batu, kini banyak runtuh, di atas kebun palem.
+mrt_kereta_bijih_besi = Kereta Bijih Besi
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 8.
+    .native = قطار الحديد
+    .meaning = kereta besi
+    .say = ke-re-ta bi-jih be-si
+    .story = Jalur 704 kilometer dari tambang besi Zouerat ke pelabuhan Nouadhibou dibuka pada 1963. Keretanya termasuk yang terpanjang di dunia, lebih dari 2 kilometer. Sebagian orang menumpang gratis di gerbong terbuka, duduk di atas muatan melintasi gurun.
+heritage-MRT = Murabitun juga bagian dari sejarah Maroko, tempat mereka mendirikan Marrakesh.

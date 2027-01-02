@@ -1,0 +1,48 @@
+// Nigeria (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "NGA",
+    kit: "west_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: PopCap(percent: 10)),
+    ],
+    units: [
+        (
+            id: "nga_yan_lifida", class: Cav, ages: (5, 6),
+            rig: "horse", parts: ["mount-horse", "saddle-nga-yan-lifida", "rider-nga-yan-lifida"],
+            status: Draft, sources: [
+                "https://web.prm.ox.ac.uk/weapons/index.php/tour-by-region/oceania/africa/arms-and-armour-africa-8/index.html",
+                "https://artsandculture.google.com/asset/quilted-cotton-horse-armour/0QEk9YCV2u6vCg?hl=en",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Tokoh legenda.
+            id: "nga_ratu_amina", role: Commander, age: 5, died: None,
+            rig: "human", parts: ["legs-nga-ratu-amina", "body-nga-ratu-amina", "head-nga-ratu-amina", "right-nga-ratu-amina", "left-nga-ratu-amina", "back-nga-ratu-amina"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Amina_of_Zazzau",
+                "http://www.bbc.co.uk/worldservice/africa/features/storyofafrica/4chapter5.shtml",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "nga_tembok_benin", age: 4, recipe: "nga_tembok_benin",
+        status: Draft, sources: [
+                "https://science.nasa.gov/earth/earth-observatory/a-glimpse-of-history-in-benin-city/",
+                "https://en.wikipedia.org/wiki/Benin_Moat",
+            ],
+    ),
+    goods: [
+        (
+            id: "nga_perunggu_benin", category: Culture, recipe: "nga_perunggu_benin",
+            status: Draft, sources: [
+                "https://www.bbc.co.uk/ahistoryoftheworld/about/transcripts/episode77/",
+                "https://en.wikipedia.org/wiki/Benin_Bronzes",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

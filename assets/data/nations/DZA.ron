@@ -1,0 +1,51 @@
+// Aljazair (Lampiran B.8). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "DZA",
+    kit: "north_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Cav])), percent: -10)),
+        (effect: Stat(stat: Sight, who: (classes: [Cav]), flat: 2)),
+    ],
+    units: [
+        (
+            id: "dza_kavaleri_numidia", class: Cav, ages: (3, 3),
+            rig: "horse", parts: ["mount-dza-kavaleri-numidia", "rider-dza-kavaleri-numidia"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Numidian_cavalry",
+                "https://worksofchivalry.com/bitless-equitation-in-ancient-times-2/",
+                "https://www.livius.org/articles/place/numidia/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "dza_emir_abdelkader", role: Commander, age: 7, died: Some(1883),
+            rig: "human", parts: ["legs-dza-emir-abdelkader", "body-dza-emir-abdelkader", "head-dza-emir-abdelkader", "right-dza-emir-abdelkader", "left-dza-emir-abdelkader", "back-dza-emir-abdelkader"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Emir_Abdelkader",
+                "https://www.napoleon.org/en/history-of-the-two-empires/articles/napoleon-iii-and-abd-el-kader/",
+                "https://www.bbc.com/news/world-europe-60273502",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "dza_kasbah_aljir", age: 5, recipe: "dza_kasbah_aljir",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Casbah_of_Algiers",
+                "https://www.africanworldheritagesites.org/cultural-places/fortified-cities-of-the-maghreb/algiers.html",
+                "https://casbah-alger.com/architecture/",
+            ],
+    ),
+    goods: [
+        (
+            id: "dza_kurma_deglet_nour", category: Food, recipe: "dza_kurma_deglet_nour",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Deglet_Nour",
+                "http://www.fao.org/docrep/006/j1851e/j1851e08.htm",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Deglet Nour juga ditanam di Tunisia."),
+)

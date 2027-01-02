@@ -1,0 +1,24 @@
+# Contents of nation CIV: unique items. .about shows during a match, .story in the Library.
+civ_kavaleri_kong = Kong Cavalry
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Kong
+    .meaning = horsemen of the Kong Empire
+    .say = KONG KAV-uhl-ree
+    .story = Around 1710 Seku Watara took the town of Kong, and his horsemen gave him the edge. The Dyula traders stayed out of the fighting, but they supplied horses, cloth and amulets to the war leaders. In return, the war leaders guarded their trade routes.
+civ_abla_pokou = Abla Pokou
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Abla Pokou
+    .say = AHB-lah POH-koo
+    .story = Baoulé tradition tells of Abla Pokou, an Asante princess who led her followers west after a struggle for the throne, around the 18th century. Legend says she paid a heavy price so her people could cross the Komoé River. Beyond it, the Baoulé kingdom was born.
+civ_kota_kong = Town of Kong
+    .about = Landmark. Makes Côte d’Ivoire’s main strength 25% greater and extends your territory.
+    .native = Kpon
+    .meaning = a trading capital in the north
+    .say = KONG
+    .story = Kong was a trading town and the capital of the Watara state. The French explorer Binger arrived in 1888 and found narrow, winding lanes and about 15,000 inhabitants. In 1897 the army of Samori Ture burned it, and the town was later rebuilt.
+civ_kakao = Cocoa
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = cacao
+    .meaning = the seed of the chocolate tree
+    .say = KOH-koh
+    .story = Ivory Coast overtook Ghana as the top cocoa producer in the world in 1978, and in 2024 it grew about 45% of all cocoa. Most of it comes from small farmers with 1 to 3 hectares. The beans are first fermented on the farm and then dried.

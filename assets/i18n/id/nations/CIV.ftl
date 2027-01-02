@@ -1,0 +1,24 @@
+# Isi bangsa CIV: item khas. .about tampil di laga, .story di Pustaka.
+civ_kavaleri_kong = Kavaleri Kong
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Kong
+    .meaning = pasukan berkuda Kerajaan Kong
+    .say = ka-va-le-ri kong
+    .story = Sekitar 1710 Seku Watara merebut kota Kong, dan pasukan berkudanya memberinya keunggulan. Pedagang Dyula menghindari perang, tetapi memasok kuda, kain, dan jimat kepada para panglima. Sebagai gantinya, para panglima menjaga jalur dagang mereka.
+civ_abla_pokou = Abla Pokou
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Abla Pokou
+    .say = ab-la po-ku
+    .story = Menurut cerita orang Baoulé, Abla Pokou adalah putri Asante yang pergi ke barat bersama pengikutnya setelah perebutan takhta, sekitar abad ke-18. Legenda mengatakan ia membayar mahal agar rombongannya bisa menyeberangi Sungai Komoé. Di seberang, lahirlah kerajaan Baoulé.
+civ_kota_kong = Kota Kong
+    .about = Landmark. Memperbesar kekuatan utama Pantai Gading 25% dan memperluas wilayahmu.
+    .native = Kpon
+    .meaning = ibu kota dagang di utara
+    .say = ko-ta kong
+    .story = Kong adalah kota dagang dan ibu kota kerajaan Watara. Penjelajah Prancis Binger tiba pada 1888 dan menemukan lorong sempit berkelok serta sekitar 15.000 penduduk. Pada 1897 pasukan Samori Ture membakarnya, lalu kota itu dibangun lagi.
+civ_kakao = Kakao
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = cacao
+    .meaning = biji pohon cokelat
+    .say = ka-ka-o
+    .story = Pantai Gading menyalip Ghana sebagai penghasil kakao terbesar dunia pada 1978, dan pada 2024 menghasilkan sekitar 45% kakao dunia. Kebanyakan ditanam petani kecil di lahan 1 sampai 3 hektare. Bijinya difermentasi dulu di kebun, lalu dikeringkan.

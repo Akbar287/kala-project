@@ -1,0 +1,24 @@
+# Contents of nation YEM: unique items. .about shows during a match, .story in the Library.
+yem_prajurit_himyar = Himyarite Soldier
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = حِمْيَر
+    .meaning = soldier of the kingdom of Himyar
+    .say = HIM-yar
+    .story = Himyar began in the southern highlands of Yemen, with its capital at Zafar, and by the late 3rd century ruled most of South Arabia. Reliefs of its soldiers are rare. One from Zafar shows a mailed man with a small round shield and a battle axe.
+yem_al_hamdani = Al-Hamdani
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = الهمداني
+    .say = al ham-DAH-nee
+    .story = Al-Hamdani was born in Sanaa in 893. He described the geography of Arabia, including its fruits, metals and languages, and wrote al-Iklil, ten volumes on the lineages and history of Himyar. Only four have been found. He is thought to have died around 945.
+yem_shibam = Shibam
+    .about = Landmark. Makes Yemen’s main strength 25% greater and extends your territory.
+    .native = شبام
+    .meaning = mud-brick tower city in Hadhramaut
+    .say = shi-BAHM
+    .story = In the Hadhramaut valley, Shibam has about 500 mud-brick tower houses, 5 to 11 storeys high. They stand close together for defence, and their mud must be replastered again and again. In the 1930s the traveller Freya Stark called it the Manhattan of the desert.
+yem_kopi_mokha = Mocha Coffee
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = قهوة المخا
+    .meaning = Yemeni coffee shipped from Mokha
+    .say = MOH-kuh KOF-ee
+    .story = Mocha coffee takes its name from Mokha, a Red Sea port, yet the coffee did not grow there. Yemeni farmers grew it on mountain terraces, and the beans were sold at Bayt al-Faqih market and carried to Mokha. English, Dutch and French ships waited there.

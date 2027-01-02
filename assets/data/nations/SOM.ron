@@ -1,0 +1,48 @@
+// Somalia (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SOM",
+    kit: "east_africa",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Cost(of: Units((units: ["trade-ship", "freighter", "fishing-boat"])), percent: -20)),
+        (effect: Stat(stat: Speed, who: (units: ["trade-ship", "freighter", "fishing-boat"]), percent: 10)),
+    ],
+    units: [
+        (
+            id: "som_beden", class: Nav, ages: (4, 6),
+            rig: "ship", parts: ["hull-som-beden", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Beden",
+                "https://panafrocore.com/2024/03/19/the-beden-an-ancient-maritime-vessel-of-somalia/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "som_ahmad_gurey", role: Commander, age: 5, died: Some(1543),
+            rig: "human", parts: ["legs-som-ahmad-gurey", "body-som-ahmad-gurey", "head-som-ahmad-gurey", "left-som-ahmad-gurey", "back-som-ahmad-gurey"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ahmad_ibn_Ibrahim_al-Ghazi",
+                "https://www.newworldencyclopedia.org/entry/Ahmad_ibn_Ibrihim_al-Ghazi",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "som_kota_batu_gondershe", age: 4, recipe: "som_kota_batu_gondershe",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gondershe",
+                "https://becc.bristol.gov.uk/records/2000/084/1/1/3/124",
+            ],
+    ),
+    goods: [
+        (
+            id: "som_getah_mur", category: Economy, recipe: "som_getah_mur",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Myrrh",
+                "https://www.nutritionaloutlook.com/view/understanding-the-myrrh-trade",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

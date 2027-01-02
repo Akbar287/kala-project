@@ -30,13 +30,14 @@ const MATCH_TICKS: u32 = 12_000;
 const BOT_LIMIT_MS: f64 = 1.0;
 
 /// Ukuran berkas setelah Brotli: nama, pola di `dist/assets/`, target KB, batas gagal KB. Pola berkurung
-/// mengelompokkan berkasnya, dan yang dihitung kelompok terbesar.
+/// mengelompokkan berkasnya, dan yang dihitung kelompok terbesar. Teks satu bangsa diunduh bersama paketnya, jadi
+/// dihitung di sana dan bukan di HUD.
 const SIZES: [(&str, &str, u32, u32); 5] = [
     ("Wasm klien", "^kala_client.*[.]wasm$", 1536, 2560),
     ("Wasm worker", "^kala_worker.*[.]wasm$", 512, 1024),
-    ("HUD (JS dan CSS)", "[.](?:js|css)$", 200, 350),
+    ("HUD (JS dan CSS)", "^(?![A-Z]{3}-).*[.](?:js|css)$", 200, 350),
     ("Aset inti (data dan seni)", "^(?:core|art).*[.]bin$", 5120, 8192),
-    ("Paket satu bangsa dan kitnya", "^([A-Z]{3})-.*[.]bin$ + ^(?!core-|art-)([a-z_]+)-.*[.]bin$", 1024, 1536),
+    ("Paket satu bangsa dan kitnya", "^([A-Z]{3})-.*[.](?:bin|js)$ + ^(?!core-|art-)([a-z_]+)-.*[.]bin$", 1024, 1536),
 ];
 
 pub fn run() -> Result {

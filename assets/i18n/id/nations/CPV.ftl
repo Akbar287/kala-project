@@ -1,0 +1,24 @@
+# Isi bangsa CPV: item khas. .about tampil di laga, .story di Pustaka.
+cpv_pejuang_badiu = Pejuang Badiu
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Badiu
+    .meaning = orang pedalaman Santiago
+    .say = pe-ju-ang ba-diu
+    .story = Di Pulau Santiago, orang yang lari dari perbudakan di perkebunan pesisir membangun hidup di pegunungan pedalaman bersama petani merdeka. Penguasa kolonial mengejek mereka vadio, artinya gelandangan. Kini sebutan Badiu dipakai dengan bangga.
+cpv_eugenio_tavares = Eugénio Tavares
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Eugénio Tavares
+    .say = e-u-je-ni-u ta-va-res
+    .story = Tavares, lahir di Pulau Brava pada 1867, menulis syair morna dalam bahasa kreol. Karena sikapnya yang kritis, pada 1900 ia harus mengungsi ke Amerika Serikat dan di sana mendirikan surat kabar A Alvorada. Ia pulang pada 1910 dan wafat di Brava pada 1930.
+cpv_benteng_sao_filipe = Benteng São Filipe
+    .about = Landmark. Memperbesar kekuatan utama Tanjung Verde 25% dan memperluas wilayahmu.
+    .native = Forte Real de São Filipe
+    .meaning = benteng kerajaan Santo Filipus
+    .say = ben-teng sau fi-li-pe
+    .story = Setelah Francis Drake menyerang Santiago pada 1585, Portugis membangun benteng ini antara 1587 dan 1593 di dataran tinggi di atas Cidade Velha. Batunya didatangkan dari Portugal. Dari sana penjaga bisa mengawasi kota, laut, dan daratan di belakangnya.
+cpv_pano_di_terra = Pano di Terra
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = panu di téra
+    .meaning = kain tanah ini
+    .say = pa-nu di te-ra
+    .story = Penenun dari pesisir Guinea, yang dibawa sebagai budak, membawa keahlian ini ke Tanjung Verde pada abad ke-15. Lajur sempit dari kapas dan nila dijahit bersisian, sering enam lajur untuk satu kain. Dulu kain ini dipakai sebagai alat tukar.
