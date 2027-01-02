@@ -5,7 +5,7 @@
     level: C,
     styles: [Industry],
     bonuses: [
-        (effect: Gather(resource: Wood, percent: 20)),
+        (effect: Gather(resource: Wood, percent: 4)),
     ],
     units: [
         (
