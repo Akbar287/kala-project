@@ -1,0 +1,25 @@
+# Isi bangsa GNB: item khas. .about tampil di laga, .story di Pustaka.
+gnb_nyancho_kaabu = Nyancho Kaabu
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Nyancho
+    .meaning = prajurit bangsawan Kerajaan Kaabu
+    .say = nyan-co ka-a-bu
+    .story = Nyancho adalah bangsawan prajurit yang memerintah Kaabu, federasi Mandinka yang berpusat di Guinea-Bissau sekarang. Mereka dikenal sebagai penunggang kuda yang mahir. Pada 1860-an mereka menghadapi pasukan Futa Jallon di ibu kota Kansala, dan kekalahan itu mengakhiri Kaabu.
+gnb_okinka_pampa = Okinka Pampa
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Okinka Pampa Kanyimpa
+    .meaning = ratu Bijagós dari Orango
+    .say = o-king-ka pam-pa
+    .story = Okinka Pampa memimpin Pulau Orango di Kepulauan Bijagós dari sekitar 1910 sampai wafat pada 1930, menggantikan ayahnya. Saat Portugal hendak menduduki kepulauan itu, ia melawan lalu membuat perjanjian damai. Ia juga dikenang karena memperluas hak perempuan dan mengakhiri perbudakan.
+gnb_benteng_kansala = Benteng Kansala
+    .about = Landmark. Memperbesar kekuatan utama Guinea-Bissau 25% dan memperluas wilayahmu.
+    .native = Kansala
+    .meaning = ibu kota berbenteng Kaabu
+    .say = kan-sa-la
+    .story = Kansala adalah ibu kota Kaabu. Pada 1860-an pasukan Futa Jallon mengepungnya dan selama 11 hari tertahan oleh temboknya. Ketika kota tak bisa dipertahankan, raja Kaabu dikisahkan memerintahkan gudang mesiu diledakkan. Jatuhnya Kansala mengakhiri kerajaan itu.
+gnb_kacang_mete = Kacang Mete
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = caju
+    .meaning = biji di bawah buah jambu mete
+    .say = ka-cang me-te
+    .story = Kacang mete tumbuh di luar buahnya, menggantung di bawah tangkai gemuk yang disebut jambu mete. Pohonnya berasal dari Brasil. Di Guinea-Bissau mete menjadi sumber uang utama banyak keluarga, dan sebagian besar dijual mentah untuk dikupas di Asia, terutama India.

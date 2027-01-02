@@ -20,11 +20,11 @@ impl World {
     }
 
     /// Bangsa yang bentuk khasnya dipakai pemain ini untuk jenis itu. Kosong untuk pinjaman yang tidak
-    /// dipilih.
+    /// dipilih. Landmarknya selalu milik sendiri.
     pub(crate) fn craft_of(&self, player: u8, kind: BuildingKind) -> Option<u8> {
         let state = &self.players[usize::from(player)];
         let nation = state.nation?;
-        if !self.follows(player, RuleId::BorrowedBuilding) {
+        if kind == BuildingKind::Landmark || !self.follows(player, RuleId::BorrowedBuilding) {
             return Some(nation);
         }
         let chosen = usize::from(state.special.loan).checked_sub(1);

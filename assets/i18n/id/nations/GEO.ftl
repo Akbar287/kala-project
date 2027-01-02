@@ -1,0 +1,24 @@
+# Isi bangsa GEO: item khas. .about tampil di laga, .story di Pustaka.
+geo_khevsur = Khevsur
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = ხევსური
+    .meaning = orang Khevsureti, daerah lembah di Kaukasus
+    .say = khev-sur
+    .story = Orang Khevsur tinggal di pegunungan tinggi Georgia dan tidak pernah mau tunduk pada bangsawan setempat. Sampai abad ke-20 mereka masih memakai baju rantai dan bertarung dengan pedang dan perisai bundar kecil. Cerita bahwa mereka keturunan tentara Salib tidak didukung bukti.
+geo_erekle_ii = Erekle II
+    .about = Komandan berkuda. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = ერეკლე II
+    .say = e-rek-le ke-du-a
+    .story = Erekle II memenangkan pertempuran pertamanya pada umur 15 tahun dan dijuluki Kakhi Kecil. Ia menyatukan Kartli dan Kakheti, dan sejak 1774 setiap rumah wajib mengirim satu orang untuk jadi tentara sebulan dalam setahun. Pada umur 74 ia masih ikut bertempur membela Tbilisi.
+geo_menara_svan = Menara Svan
+    .about = Landmark. Memperbesar kekuatan utama Georgia 25% dan memperluas wilayahmu.
+    .native = სვანური კოშკი
+    .meaning = menara orang Svan
+    .say = sva-nu-ri kosy-ki
+    .story = Di Svaneti, keluarga membangun menara batu setinggi sekitar 20 meter di samping rumahnya, kebanyakan antara abad ke-9 dan ke-12. Lantai atasnya khusus untuk bertahan. Saat bahaya datang, orang dari dataran rendah Georgia menitipkan ikon, permata, dan naskah di gereja dan menara di sini.
+geo_qvevri = Qvevri
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ქვევრი
+    .meaning = guci anggur besar dari tanah liat
+    .say = kve-vri
+    .story = Qvevri adalah guci tanah liat berbentuk telur yang dikubur di tanah. Sari anggur, kulit, tangkai, dan bijinya dituang bersama, lalu guci ditutup rapat selama lima sampai enam bulan. Ukurannya dari 20 liter sampai 10.000 liter.

@@ -1,0 +1,48 @@
+// Guinea-Bissau (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GNB",
+    kit: "west_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stealth(tiles: 1), when: Terrain([Swamp])),
+    ],
+    units: [
+        (
+            id: "gnb_nyancho_kaabu", class: Cav, ages: (5, 6),
+            rig: "horse", parts: ["mount-gnb-nyancho-kaabu", "saddle-gnb-nyancho-kaabu", "rider-gnb-nyancho-kaabu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/History_of_Guinea-Bissau",
+                "https://edrisamanneh.wordpress.com/nyanchos-in-kaabu-empire/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gnb_okinka_pampa", role: Diplomat, age: 8, died: Some(1930),
+            rig: "human", parts: ["legs-gnb-okinka-pampa", "body-gnb-okinka-pampa", "head-gnb-okinka-pampa", "right-gnb-okinka-pampa"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Okinka_Pampa",
+                "https://face2faceafrica.com/article/the-forgotten-queen-of-guinea-bissau-who-abolished-slavery-and-fought-off-the-portuguese",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gnb_benteng_kansala", age: 6, recipe: "gnb_benteng_kansala",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Kansala",
+                "https://edrisamanneh.wordpress.com/nyanchos-in-kaabu-empire/",
+            ],
+    ),
+    goods: [
+        (
+            id: "gnb_kacang_mete", category: Food, recipe: "gnb_kacang_mete",
+            status: Draft, sources: [
+                "https://hort.purdue.edu/newcrop/morton/cashew_apple.html",
+                "https://www.frontiersin.org/journals/sustainable-food-systems/articles/10.3389/fsufs.2024.1439820/full",
+                "https://documents1.worldbank.org/curated/en/443831467999735473/102933-REVISED-PUBLIC-MFM-Practice-Note-11.pdf",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

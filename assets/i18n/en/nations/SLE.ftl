@@ -1,0 +1,25 @@
+# Contents of nation SLE: unique items. .about shows during a match, .story in the Library.
+sle_prajurit_temne = Temne Warriors
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Temne
+    .meaning = Temne fighters of the 1898 war
+    .say = TEM-neh
+    .story = In 1898 armed youths and warriors from several Temne states rose against a hut tax imposed by the British. Under Bai Bureh they fired from behind concealed war fences, then slipped away into the bush. For the first four months they held the initiative.
+sle_bai_bureh = Bai Bureh
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Bai Bureh
+    .meaning = war leader of 1898
+    .say = bye boo-RAY
+    .story = Bai Bureh, ruler of Kasseh near Port Loko, led the northern resistance to the hut tax in 1898. The British offered 100 pounds for his capture, but no one would give him up. He was caught that November, exiled to the Gold Coast, and came home in 1905.
+sle_fourah_bay_college = Fourah Bay College
+    .about = Landmark. Makes Sierra Leone’s main strength 25% greater and extends your territory.
+    .native = Fourah Bay College
+    .meaning = a college in Freetown
+    .say = FOOR-ah bay KOL-ij
+    .story = Founded in 1827 by the Church Missionary Society, Fourah Bay College was the first Western-style university in sub-Saharan Africa. Its first student was Samuel Ajayi Crowther. The old building, four storeys of laterite stone, was built from 1845 to 1848.
+sle_patung_nomoli = Nomoli Figure
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = nomoli
+    .meaning = small stone figures from Mende land
+    .say = noh-MOH-lee
+    .story = Nomoli are small soapstone figures often found buried in Sierra Leone. Their age is uncertain, but they seem to be older than the arrival of Portuguese sailors in the 15th century. Some farmers set them in their fields in the hope of a good rice harvest.

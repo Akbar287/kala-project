@@ -1,7 +1,7 @@
 // Memilih bangsa untuk satu kursi: pencarian nama, saringan wilayah, dan saringan gaya main (`BGS-2`).
-import { GENERAL, matching, RANDOM } from './choose';
+import { byName, GENERAL, matching, RANDOM } from './choose';
 import { button, make } from './dom';
-import { about, attribute, text, textIn } from './i18n';
+import { about, attribute, language, text, textIn } from './i18n';
 import type { NationChoice } from './packs';
 
 /** Kunci teks nama satu pilihan. */
@@ -9,6 +9,13 @@ export function nationKey(code: string): string {
   if (code === RANDOM) return 'nations-random';
   return code === GENERAL ? 'nations-general' : `nation-${code}`;
 }
+
+/** Urut menurut nama dalam bahasa yang dipakai. */
+export const sorted = (nations: readonly NationChoice[]): NationChoice[] =>
+  byName(nations, (code) => text(nationKey(code)), language());
+
+/** Semua nama satu bangsa, supaya bisa dicari dalam bahasa mana pun. */
+export const namesOf = (code: string): string[] => [textIn('id', nationKey(code)), textIn('en', nationKey(code))];
 
 /** Nama asli, arti, dan cara baca satu item (`UI-6`). Kosong untuk benda umum. */
 export function origin(key: string): HTMLElement[] {
@@ -75,8 +82,7 @@ export class NationPicker {
       return row;
     };
     const show = (): void => {
-      const names = (code: string): string[] => [textIn('id', nationKey(code)), textIn('en', nationKey(code))];
-      const found = matching(this.nations, names, this.search, this.region, this.style);
+      const found = matching(sorted(this.nations), namesOf, this.search, this.region, this.style);
       const filtered = this.search.trim() !== '' || this.region !== '' || this.style !== '';
       const cards = found.map(({ code, region, styles }) => card(code, [region, ...styles]));
       if (!filtered) cards.unshift(card(RANDOM, []));

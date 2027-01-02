@@ -206,4 +206,6 @@ fn bgs_19_one_borrowed_building_is_chosen_once() {
     game.order(0, Command::Choose { site: town, choice: 0 });
     let farm = game.place(0, BuildingKind::Farm, 14, 26);
     assert_eq!(key(&game, farm), "building-farm", "pilihannya tetap");
+    let landmark = game.place(0, BuildingKind::Landmark, 36, 20);
+    assert_eq!(key(&game, landmark), "zzz_hall", "landmarknya milik sendiri, bukan pinjaman");
 }

@@ -1,0 +1,26 @@
+# Contents of nation GMB: unique items. .about shows during a match, .story in the Library.
+gmb_pendayung_perang_niumi = Niumi War Paddlers
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Niumi
+    .meaning = canoe fighters of the Niumi kingdom
+    .say = nee-OO-mee war paddlers
+    .story = The kingdom of Niumi sat at the mouth of the Gambia River and kept many canoes to trade upriver and to carry warriors. Its leaders charged passing merchants a toll. After the British took over the dues on ships, the quarrel grew into war in 1831.
+gmb_kelefa_sanneh = Kelefa Sanneh
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Kelefa Saane
+    .meaning = the warrior prince of the griot songs
+    .say = keh-LEH-fah SAH-neh
+    .story = Kelefa Sanneh, or Saane, was a warrior prince from Kaabu. In the 1840s the king of Niumi, Demba Sonko, asked him to help put down a revolt in Jokadu. Griots still sing of his wars to the music of the kora, so by now history and legend are mixed together.
+gmb_lingkaran_batu_wassu = Wassu Stone Circles
+    .about = Landmark. Makes The Gambia’s main strength 25% greater and extends your territory.
+    .native = Wassu
+    .meaning = rings of laterite pillars
+    .say = WAH-soo
+    .story = At Wassu stand 11 circles of laterite pillars, including a stone 2.59 metres tall. The builders quarried the stone with iron tools. The Senegambian circles are generally dated between the 3rd century BC and the 16th century AD, but who built them is still unknown.
+gmb_kora = Kora
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = kora
+    .meaning = a 21-string harp made from a gourd
+    .say = KOH-rah
+    .story = A kora has 21 strings plucked with the fingers. Its body is half of a large gourd covered with cowhide, it has a long hardwood neck, and the strings run in two rows over an upright bridge. Griots play it as they tell history and family lines in song.
+heritage-GMB = The kora is also played in Senegal, Mali and Guinea.

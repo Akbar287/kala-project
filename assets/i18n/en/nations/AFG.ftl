@@ -1,0 +1,24 @@
+# Contents of nation AFG: unique items. .about shows during a match, .story in the Library.
+afg_shutarnal_durrani = Durrani Shutarnal
+    .about = Siege. Hits buildings 20% harder.
+    .native = شترنال
+    .meaning = camel barrel, a swivel gun on a camel saddle
+    .say = shoo-tar-NAHL
+    .story = A shutarnal was a small swivel gun fixed to a camel’s saddle. Kasi Raja, an eyewitness at Panipat in 1761, wrote that Ahmad Shah Durrani’s army had a great number of them, plus two thousand camels carrying musketeers. Where there were no roads, camels took the place of wheeled cannon.
+afg_ahmad_shah_durrani = Ahmad Shah Durrani
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = احمد شاه دراني
+    .say = AH-mahd shah doo-RAH-nee
+    .story = Ahmad Shah was about 25 when tribal chiefs chose him as king near Kandahar in 1747. His realm was the beginning of what became Afghanistan. He wrote poems in Pashto, but his troops also plundered Delhi and other cities of northern India.
+afg_menara_jam = Minaret of Jam
+    .about = Landmark. Makes Afghanistan’s main strength 25% greater and extends your territory.
+    .native = منار جام
+    .meaning = the minaret at Jam
+    .say = meh-NAR-eh JAHM
+    .story = This brick tower, 65 metres high, stands alone in a remote valley between two rivers in Ghor. The Ghurid dynasty built it around 1190. Inside, two staircases twist around one central column, a strong form that has helped it survive earthquakes.
+afg_lapis_lazuli_badakhshan = Badakhshan Lapis Lazuli
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = لاجورد
+    .meaning = blue stone
+    .say = LAP-iss LAZ-yoo-lee
+    .story = This deep blue stone has been mined at Sar-i Sang, in the mountains of Badakhshan, since the Neolithic. From there it was carried thousands of kilometres, as far as the royal tombs of Ur and the mask of Tutankhamun. Later, European painters ground it into ultramarine.

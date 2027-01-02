@@ -1,0 +1,49 @@
+// Sierra Leone (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SLE",
+    kit: "west_africa",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Buildings([University]), percent: -100), when: First),
+        (effect: Gather(resource: Knowledge, percent: 5)),
+    ],
+    units: [
+        (
+            id: "sle_prajurit_temne", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-sle-prajurit-temne", "body-sle-prajurit-temne", "head-sle-prajurit-temne", "right-sle-prajurit-temne", "back-sle-prajurit-temne"],
+            status: Draft, sources: [
+                "https://www.sierra-leone.org/Heroes/heroes5.html",
+                "https://researchmap.jp/takehikoochiai/published_papers/12760325/attachment_file.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sle_bai_bureh", role: Commander, age: 7, died: Some(1908),
+            rig: "human", parts: ["legs-sle-bai-bureh", "body-sle-bai-bureh", "head-sle-bai-bureh", "right-sle-bai-bureh", "left-sle-bai-bureh"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bai_Bureh",
+                "https://www.sierra-leone.org/Heroes/heroes5.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "sle_fourah_bay_college", age: 7, recipe: "sle_fourah_bay_college",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fourah_Bay_College",
+                "https://www.sierraleoneheritage.org/sites/monuments/oldfourahbay",
+                "https://www.africaeducation.org/fourah-bay-college/",
+            ],
+    ),
+    goods: [
+        (
+            id: "sle_patung_nomoli", category: Culture, recipe: "sle_patung_nomoli",
+            status: Draft, sources: [
+                "https://www.sierraleoneheritage.org/item/BM%3AAf.1904.415.1",
+                "https://en.wikipedia.org/wiki/Nomoli_figurine",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

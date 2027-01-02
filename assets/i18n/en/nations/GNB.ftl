@@ -1,0 +1,25 @@
+# Contents of nation GNB: unique items. .about shows during a match, .story in the Library.
+gnb_nyancho_kaabu = Kaabu Nyancho
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Nyancho
+    .meaning = warrior aristocrats of Kaabu
+    .say = NYAHN-choh KAH-boo
+    .story = The Nyancho were the warrior aristocrats who ruled Kaabu, a Mandinka federation centred in today’s Guinea-Bissau. They were reputed to be fine horsemen. In the 1860s they faced the army of Futa Jallon at their capital, Kansala, and that defeat ended Kaabu.
+gnb_okinka_pampa = Okinka Pampa
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Okinka Pampa Kanyimpa
+    .meaning = the Bijagós queen of Orango
+    .say = oh-KING-kah PAHM-pah
+    .story = Okinka Pampa led Orango Island in the Bissagos from about 1910 until her death in 1930, succeeding her father. When Portugal moved to occupy the islands, she resisted and then made a peace treaty. She is also remembered for widening women’s rights and ending slavery.
+gnb_benteng_kansala = Kansala Fortress
+    .about = Landmark. Makes Guinea-Bissau’s main strength 25% greater and extends your territory.
+    .native = Kansala
+    .meaning = the walled capital of Kaabu
+    .say = kahn-SAH-lah
+    .story = Kansala was the capital of Kaabu. In the 1860s the army of Futa Jallon besieged it and was held off by its walls for 11 days. When the town could no longer be held, the ruler of Kaabu is said to have had the gunpowder stores blown up. Its fall ended the state.
+gnb_kacang_mete = Cashew Nuts
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = caju
+    .meaning = the nut that grows below the cashew apple
+    .say = KASH-oo nuts
+    .story = The cashew nut grows outside its fruit, hanging below a swollen stalk called the cashew apple. The tree comes from Brazil. In Guinea-Bissau cashews are the main cash income for many families, and most are sold raw to be shelled in Asia, mainly India.

@@ -1,0 +1,25 @@
+# Contents of nation ARM: unique items. .about shows during a match, .story in the Library.
+arm_ayrudzi = Ayrudzi
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Այրուձի
+    .meaning = cavalry
+    .say = eye-roo-DZEE
+    .story = The ayrudzi were the cavalry of ancient Armenia. In 36 BC King Artavasdes paraded 6,000 horses in full armour before Mark Antony. According to Strabo, Armenia had once also sent 20,000 foals a year to the Persian king.
+arm_tigranes_agung = Tigranes the Great
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Տիգրան Մեծ
+    .say = tih-GRAY-neez the GRAYT
+    .story = Tigranes ruled Armenia from 95 to 55 BC, and for a time his kingdom stretched from the Caspian Sea to the Mediterranean. On his silver coins he wears a tall crown showing a star with a tail. Two researchers suggest it is Halley’s Comet, which passed in 87 BC.
+arm_kuil_garni = Temple of Garni
+    .about = Landmark. Makes Armenia’s main strength 25% greater and extends your territory.
+    .native = Գառնիի տաճար
+    .meaning = the temple in the village of Garni
+    .say = gar-NEE
+    .story = This Greco-Roman style temple has 24 columns and was built before Armenia became Christian. Scholars disagree on whether it was a temple to the sun god, a tomb or a summer residence. An earthquake brought it down in 1679, and its stones were put together again between 1969 and 1975.
+arm_duduk_armenia = Armenian Duduk
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Դուդուկ
+    .meaning = a wind instrument of apricot wood
+    .say = doo-DOOK
+    .story = The duduk is made of apricot wood with a wide reed at the end, and its sound is soft and slightly nasal. Two people usually play together: one plays the tune, the other holds a low note. Players keep air in their cheeks so they can go on blowing while they breathe in.
+heritage-ARM = Nearly identical instruments are played in Azerbaijan and Iran (balaban), Georgia (duduki) and Turkey (mey).

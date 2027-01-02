@@ -1,0 +1,50 @@
+// Gambia (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GMB",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Stat(stat: Speed, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 20), when: NearTerrain([Riverbank], 4)),
+        (effect: Stat(stat: Hp, who: (classes: [Nav], kin: [SmallShip, Ferry]), percent: 10), when: NearTerrain([Riverbank], 4)),
+    ],
+    units: [
+        (
+            id: "gmb_pendayung_perang_niumi", class: Nav, ages: (5, 6),
+            rig: "boat", parts: ["hull-gmb-pendayung-perang-niumi", "wake-small"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kingdom_of_Niumi",
+                "http://fromgambia.blogspot.com/2007/09/war-of-barra.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1840-an; tahun wafatnya tidak diketahui.
+            id: "gmb_kelefa_sanneh", role: Commander, age: 7, died: None,
+            rig: "human", parts: ["legs-gmb-kelefa-sanneh", "body-gmb-kelefa-sanneh", "head-gmb-kelefa-sanneh", "right-gmb-kelefa-sanneh", "left-gmb-kelefa-sanneh", "back-gmb-kelefa-sanneh"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kingdom_of_Niumi",
+                "https://www.cambridge.org/core/journals/history-in-africa/article/abs/epic-of-kelefa-saane-as-a-guide-to-the-nature-of-precolonial-senegambian-societyand-vice-versa1/55A1A9318390A12A797ABBFBB1F8366A",
+                "https://iupress.org/9780253004246/the-epic-of-kelefaa-saane/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gmb_lingkaran_batu_wassu", age: 4, recipe: "gmb_lingkaran_batu_wassu",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Senegambian_stone_circles",
+                "https://www.africanworldheritagesites.org/cultural-places/rock-art-pre-history/stone-circles-of-senegambia.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "gmb_kora", category: Culture, recipe: "gmb_kora",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kora_(instrument)",
+                "https://press.rebus.community/globalmusix/chapter/music-in-senegal/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kora juga dimainkan di Senegal, Mali, dan Guinea."),
+)

@@ -1,0 +1,25 @@
+# Contents of nation SEN: unique items. .about shows during a match, .story in the Library.
+sen_ceddo = Ceddo
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = ceddo
+    .meaning = court warriors of the Wolof kingdoms
+    .say = CHED-doh
+    .story = In Wolof kingdoms such as Kajoor, the ceddo were the king’s standing warriors, enslaved to him yet living like nobles. They guarded the ruler, kept order and collected taxes. An account from 1806 describes them with long braided hair.
+sen_ndate_yalla_mbodj = Ndaté Yalla Mbodj
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Ndaté Yalla Mbodj
+    .meaning = the last queen of Waalo
+    .say = n-DAH-tay YAH-lah m-BOJ
+    .story = Ndaté Yalla became lingeer, or queen, of the Waalo kingdom in 1846. She wrote to the French that Waalo was entitled to a tenth of the cattle passing through its land, and that the island of Mboyo was hers. In 1855 Faidherbe’s troops defeated Waalo.
+sen_gundukan_kerang_saloum = Saloum Shell Mounds
+    .about = Landmark. Makes Senegal’s main strength 25% greater and extends your territory.
+    .native = Delta du Saloum
+    .meaning = mounds of shells in the delta
+    .say = sah-LOOM shell mounds
+    .story = The Saloum Delta holds 218 mounds built by people out of shellfish remains, some of them several hundred metres long. On 28 of them are burial mounds containing ancient objects. Fishers have lived for centuries among its roughly 200 islands and mangroves.
+sen_pirogue_lebou = Lebu Pirogue
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = pirogue
+    .meaning = fishing boat of the Lebu
+    .say = pee-ROHG luh-BOO
+    .story = The Lebu of the Cap-Vert peninsula, where Dakar stands, live mainly from the sea. Their long boats were once paddled or sailed and later got motors. Senegalese pirogues are often made from silk-cotton wood and painted by hand with bright colours, patterns and protective names.

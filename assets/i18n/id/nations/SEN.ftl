@@ -1,0 +1,25 @@
+# Isi bangsa SEN: item khas. .about tampil di laga, .story di Pustaka.
+sen_ceddo = Ceddo
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = ceddo
+    .meaning = prajurit istana kerajaan Wolof
+    .say = ced-do
+    .story = Di kerajaan Wolof seperti Kayor, ceddo adalah prajurit tetap milik raja yang berstatus budak, tetapi hidup seperti bangsawan. Mereka mengawal raja, menjaga ketertiban, dan memungut pajak. Catatan tahun 1806 menggambarkan mereka berambut panjang berkepang.
+sen_ndate_yalla_mbodj = Ndaté Yalla Mbodj
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Ndaté Yalla Mbodj
+    .meaning = ratu terakhir Waalo
+    .say = nda-te yal-la mbodj
+    .story = Ndaté Yalla menjadi lingeer, atau ratu, Kerajaan Waalo pada 1846. Ia menulis kepada gubernur Prancis bahwa Waalo berhak menarik sepersepuluh dari ternak yang lewat di negerinya, dan bahwa Pulau Mboyo miliknya. Pada 1855 pasukan Faidherbe mengalahkan Waalo.
+sen_gundukan_kerang_saloum = Gundukan Kerang Saloum
+    .about = Landmark. Memperbesar kekuatan utama Senegal 25% dan memperluas wilayahmu.
+    .native = Delta du Saloum
+    .meaning = gundukan cangkang kerang di delta
+    .say = gun-du-kan ke-rang sa-lum
+    .story = Di Delta Saloum ada 218 gundukan yang dibuat manusia dari cangkang kerang, sebagian panjangnya ratusan meter. Pada 28 gundukan terdapat makam berbentuk bukit kecil berisi benda kuno. Nelayan sudah berabad-abad tinggal di antara sekitar 200 pulau dan hutan bakaunya.
+sen_pirogue_lebou = Pirogue Lebou
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = pirogue
+    .meaning = perahu nelayan orang Lebou
+    .say = pi-rog le-bu
+    .story = Orang Lebou di Semenanjung Cap-Vert, tempat Dakar berdiri, terutama hidup dari laut. Perahu panjang mereka dulu didayung atau berlayar, lalu diberi mesin. Pirogue Senegal sering dibuat dari kayu pohon kapuk dan dicat tangan dengan warna cerah, pola, dan nama pelindung.

@@ -1,0 +1,48 @@
+// Georgia (Lampiran B.6). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GEO",
+    kit: "persia_caucasus",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 15)),
+        (effect: Heal(of: Units(()), percent: 10), when: Near([TownCenter], 8)),
+    ],
+    units: [
+        (
+            id: "geo_khevsur", class: Inf, ages: (4, 7),
+            rig: "human", parts: ["legs-geo-khevsur", "body-geo-khevsur", "head-geo-khevsur", "right-geo-khevsur", "left-geo-khevsur"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Khevsureti",
+                "https://kogenbudo.org/guest-blog-martial-arts-of-the-kevsureti-by-mike-cherba/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "geo_erekle_ii", role: Commander, age: 6, died: Some(1798), class: Some(Cav),
+            rig: "horse", parts: ["mount-geo-erekle-ii", "saddle-geo-erekle-ii", "rider-geo-erekle-ii"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Heraclius_II_of_Georgia",
+                "https://georgianencyclopedia.ge/en/form_eng/768",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "geo_menara_svan", age: 4, recipe: "geo_menara_svan",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Svan_towers",
+                "https://www.nationalgeographic.com/magazine/article/svanetia-georgia-caucasus-mountains",
+            ],
+    ),
+    goods: [
+        (
+            id: "geo_qvevri", category: Economy, recipe: "geo_qvevri",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kvevri",
+                "https://ich.unesco.org/en/RL/ancient-georgian-traditional-qvevri-wine-making-method-00870",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

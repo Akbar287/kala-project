@@ -1,0 +1,24 @@
+# Isi bangsa AFG: item khas. .about tampil di laga, .story di Pustaka.
+afg_shutarnal_durrani = Shutarnal Durrani
+    .about = Pengepung. Serangannya ke bangunan 20% lebih kuat.
+    .native = شترنال
+    .meaning = laras unta, meriam putar di pelana unta
+    .say = syu-tar-nal
+    .story = Shutarnal adalah meriam putar kecil yang dipasang di pelana unta. Kasi Raja, saksi mata pertempuran Panipat pada 1761, menulis bahwa tentara Ahmad Shah Durrani membawanya dalam jumlah besar, ditambah dua ribu unta berpenembak. Di daerah tanpa jalan, unta menggantikan meriam beroda.
+afg_ahmad_shah_durrani = Ahmad Shah Durrani
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = احمد شاه دراني
+    .say = ah-mad syah du-ra-ni
+    .story = Ahmad Shah berumur sekitar 25 tahun saat para kepala suku memilihnya menjadi raja di dekat Kandahar pada 1747. Kerajaannya menjadi cikal bakal Afganistan. Ia menulis syair dalam bahasa Pashto, tetapi pasukannya juga menjarah Delhi dan kota lain di India utara.
+afg_menara_jam = Menara Jam
+    .about = Landmark. Memperbesar kekuatan utama Afganistan 25% dan memperluas wilayahmu.
+    .native = منار جام
+    .meaning = menara di Jam
+    .say = me-nar-e jam
+    .story = Menara bata setinggi 65 meter ini berdiri sendirian di lembah terpencil antara dua sungai di Ghor. Dinasti Ghuri membangunnya sekitar 1190. Di dalamnya, dua tangga melilit satu tiang tengah, bentuk kuat yang membantunya bertahan dari gempa.
+afg_lapis_lazuli_badakhshan = Lapis Lazuli Badakhshan
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = لاجورد
+    .meaning = batu biru
+    .say = la-pis la-zu-li
+    .story = Batu biru tua ini digali di Sar-i Sang, di pegunungan Badakhshan, sejak Zaman Batu Baru. Dari sana lapis dibawa ribuan kilometer, sampai ke makam raja-raja Ur dan topeng Tutankhamun. Kelak pelukis Eropa menggilingnya menjadi cat ultramarin.

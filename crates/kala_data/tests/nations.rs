@@ -392,7 +392,8 @@ fn bgs_17_there_are_23_kits_as_in_appendix_b() {
     let mut titles: Vec<&str> = SPECIFICATION
         .lines()
         .filter(|line| line.starts_with("### B."))
-        .map(|line| line.rsplit("(`").next().unwrap().trim_end_matches("`)"))
+        .filter_map(|line| line.rsplit_once("(`"))
+        .map(|(_, kit)| kit.trim_end_matches("`)"))
         .collect();
     let data = GameData::shipped();
     let mut kits: Vec<&str> = data.kits.iter().map(|kit| kit.id.as_str()).collect();

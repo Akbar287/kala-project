@@ -1,10 +1,11 @@
 // Pustaka: sejarah dan sumber tiap item khas (`UI-7`), dan garis sejarah bangsanya (`BGS-18`).
 import type { LibraryItem, NationPage } from './generated/messages';
 import { type Art, nation_page } from './generated/pkg/kala_client/kala_client.js';
+import { matching } from './choose';
 import { button, make } from './dom';
 import { about, attribute, hasText, text } from './i18n';
 import { Icons } from './icons';
-import { nationKey, origin } from './nations';
+import { namesOf, nationKey, origin, sorted } from './nations';
 import { loadArt, loadPacks, loadTexts, type NationChoice } from './packs';
 
 interface Assets {
@@ -17,6 +18,8 @@ export class Library {
   private readonly sheet = make('dialog', 'sheet wide library');
   private readonly icons = new Icons(this.sheet);
   private readonly pages = new Map<string, NationPage>();
+  private page = make('article', 'page');
+  private tabs = new Map<string, HTMLElement>();
   private shown = '';
   /** Naik tiap kali halaman berganti, supaya yang terlambat dimuat tidak menimpa yang baru. */
   private turn = 0;
@@ -30,12 +33,16 @@ export class Library {
   }
 
   open(code: string): void {
+    this.frame();
     if (!this.sheet.open) this.sheet.showModal();
-    void this.show(code || (this.assets.nations[0]?.code ?? ''));
+    void this.show(code || (sorted(this.assets.nations)[0]?.code ?? ''));
+    this.tabs.get(this.shown)?.scrollIntoView({ block: 'nearest' });
   }
 
   translate(): void {
-    if (this.sheet.open) void this.show(this.shown);
+    if (!this.sheet.open) return;
+    this.frame();
+    void this.show(this.shown);
   }
 
   private async show(code: string): Promise<void> {
@@ -63,18 +70,32 @@ export class Library {
     }
   }
 
-  private draw(...body: HTMLElement[]): void {
-    const tabs = this.assets.nations.map(({ code }) => {
-      const tab = button('option', () => void this.show(code), text(nationKey(code)));
-      tab.setAttribute('aria-current', String(code === this.shown));
-      return tab;
-    });
-    const page = make('article', 'page', ...body);
+  /** Daftar bangsa dan tempat halamannya. Tidak dibuat ulang saat halaman berganti, supaya daftarnya tetap di tempat. */
+  private frame(): void {
+    const nations = sorted(this.assets.nations);
+    const list = make('nav', 'options');
+    const search = make('input', 'search');
+    search.type = 'search';
+    search.placeholder = text('nations-search');
+    search.setAttribute('aria-label', text('nations-search'));
+    this.tabs = new Map(nations.map(({ code }) => [code, button('option', () => void this.show(code), text(nationKey(code)))]));
+    const fill = (): void => {
+      const found = matching(nations, namesOf, search.value, '', '').flatMap(({ code }) => this.tabs.get(code) ?? []);
+      list.replaceChildren(...(found.length > 0 ? found : [make('p', 'status', text('nations-none'))]));
+    };
+    search.addEventListener('input', fill);
+    fill();
+    this.page = make('article', 'page');
     this.sheet.replaceChildren(
       make('header', 'foot', make('h2', '', text('library-title')), button('plain', () => this.sheet.close(), text('library-close'))),
-      make('div', 'shelf', make('nav', 'options', ...tabs), page),
+      make('div', 'shelf', make('div', 'index', search, list), this.page),
     );
-    page.scrollTop = 0;
+  }
+
+  private draw(...body: HTMLElement[]): void {
+    for (const [code, tab] of this.tabs) tab.setAttribute('aria-current', String(code === this.shown));
+    this.page.replaceChildren(...body);
+    this.page.scrollTop = 0;
   }
 
   private write(page: NationPage): HTMLElement[] {

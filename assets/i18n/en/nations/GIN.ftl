@@ -1,0 +1,26 @@
+# Contents of nation GIN: unique items. .about shows during a match, .story in the Library.
+gin_penembak_wassoulou = Wassoulou Riflemen
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = sofa
+    .meaning = sofa, the gun-carrying infantry of Samori
+    .say = wah-SOO-loo
+    .story = The sofa were the gun-carrying infantry in Samori Touré’s army, about 30,000 strong in 1887. His gunsmiths built breech-loading rifles from scratch, roughly a dozen a week. Officers carried French-designed Gras and Kropatschek rifles.
+gin_samori_toure = Samori Touré
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Samori Ture
+    .meaning = founder of the Wassoulou state
+    .say = sah-MOH-ree too-RAY
+    .story = Born around 1830 to a trading family, Samori served seven years as a warrior to free his captured mother. He then built the Wassoulou state and resisted the French for 16 years. He was captured in 1898 and died in exile in Gabon in 1900.
+gin_timbo = Timbo
+    .about = Landmark. Makes Guinea’s main strength 25% greater and extends your territory.
+    .native = Timbo
+    .meaning = capital of the Imamate of Futa Jallon
+    .say = TIM-boh
+    .story = Timbo, in the Futa Jallon highlands, was the political capital of an imamate founded in the 18th century. From 1845 two families, the Alfaya and the Soriya, agreed to take turns as almami every two years. The traveller Lambert described a small town of no more than about 3,000 people.
+gin_djembe = Djembe
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = jembe
+    .meaning = a goblet drum played with bare hands
+    .say = JEM-bay
+    .story = The djembe is a goblet-shaped drum played with bare hands. Its body is carved from a single piece of hardwood, covered with a skin, usually goat, and tightened with rope. Its origin is generally linked to the Mandinka blacksmiths, known as numu.
+heritage-GIN = The djembe is also played in Mali and other neighbouring countries.

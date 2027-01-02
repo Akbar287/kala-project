@@ -1,0 +1,26 @@
+# Isi bangsa GMB: item khas. .about tampil di laga, .story di Pustaka.
+gmb_pendayung_perang_niumi = Pendayung Perang Niumi
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Niumi
+    .meaning = pasukan perahu Kerajaan Niumi
+    .say = pen-da-yung ni-u-mi
+    .story = Kerajaan Niumi berada di muara Sungai Gambia dan punya banyak perahu untuk berdagang ke pedalaman serta mengangkut prajurit. Para pemimpinnya memungut bayaran dari pedagang yang lewat. Ketika Inggris mengambil pungutan kapal itu, perselisihan memuncak menjadi perang pada 1831.
+gmb_kelefa_sanneh = Kelefa Sanneh
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Kelefa Saane
+    .meaning = pangeran prajurit dalam nyanyian griot
+    .say = ke-le-fa sa-ne
+    .story = Kelefa Sanneh, atau Saane, adalah pangeran prajurit dari Kaabu. Pada 1840-an raja Niumi, Demba Sonko, memintanya membantu memadamkan pemberontakan di Jokadu. Kisah perangnya dinyanyikan para griot dengan iringan kora, sehingga sejarah dan legendanya sudah bercampur.
+gmb_lingkaran_batu_wassu = Lingkaran Batu Wassu
+    .about = Landmark. Memperbesar kekuatan utama Gambia 25% dan memperluas wilayahmu.
+    .native = Wassu
+    .meaning = lingkaran tiang batu laterit
+    .say = was-su
+    .story = Di Wassu berdiri 11 lingkaran tiang batu laterit, dan di sana ada batu setinggi 2,59 meter. Pembuatnya menambang batu dengan perkakas besi. Lingkaran batu Senegambia umumnya diperkirakan dibuat antara abad ke-3 SM dan abad ke-16, tetapi siapa pembuatnya belum diketahui.
+gmb_kora = Kora
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = kora
+    .meaning = harpa 21 senar dari labu
+    .say = ko-ra
+    .story = Kora punya 21 senar yang dipetik dengan jari. Badannya separuh labu besar yang ditutup kulit sapi, lehernya kayu keras yang panjang, dan senarnya berjajar dua di atas jembatan tegak. Griot memakainya saat menuturkan sejarah dan silsilah lewat lagu.
+heritage-GMB = Kora juga dimainkan di Senegal, Mali, dan Guinea.

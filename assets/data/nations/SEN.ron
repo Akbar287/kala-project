@@ -1,0 +1,48 @@
+// Senegal (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SEN",
+    kit: "west_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 25)),
+    ],
+    units: [
+        (
+            id: "sen_ceddo", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-sen-ceddo", "body-sen-ceddo", "head-sen-ceddo", "right-sen-ceddo", "left-sen-ceddo", "back-sen-ceddo"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ceddo",
+                "https://www.latinamericanstudies.org/slavery/Kingsley.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "sen_ndate_yalla_mbodj", role: Commander, age: 7, died: Some(1860),
+            rig: "human", parts: ["legs-sen-ndate-yalla-mbodj", "body-sen-ndate-yalla-mbodj", "head-sen-ndate-yalla-mbodj", "right-sen-ndate-yalla-mbodj", "back-sen-ndate-yalla-mbodj"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ndat%C3%A9_Yalla_Mbodj",
+                "https://www.au-senegal.com/ndatte-yalla-souveraine-du-waloo,1715.html?lang=fr",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "sen_gundukan_kerang_saloum", age: 3, recipe: "sen_gundukan_kerang_saloum",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Saloum_Delta",
+                "https://www.africanworldheritagesites.org/cultural-places/traditional-cultural-landscapes/saloum-delta.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "sen_pirogue_lebou", category: Food, recipe: "sen_pirogue_lebou",
+            status: Draft, sources: [
+                "https://paris.pias.science/article/from-science-to-conscience-the-plunder-of-senegal-s-fisheries-resources-or-europe-s-role-in-the-making-of-a-migration-crisis/",
+                "https://matiniksunugal.com/la-pirogue-senegalaise/",
+                "https://en.wikipedia.org/wiki/Lebu_people",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

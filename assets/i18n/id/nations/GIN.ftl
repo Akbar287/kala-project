@@ -1,0 +1,26 @@
+# Isi bangsa GIN: item khas. .about tampil di laga, .story di Pustaka.
+gin_penembak_wassoulou = Penembak Wassoulou
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = sofa
+    .meaning = sofa, infanteri bersenapan pasukan Samori
+    .say = was-su-lu
+    .story = Sofa adalah infanteri bersenapan dalam pasukan Samori Touré, jumlahnya sekitar 30.000 pada 1887. Para pandai senjatanya membuat senapan isian belakang dari nol, kira-kira selusin per minggu. Perwira membawa senapan buatan Prancis jenis Gras dan Kropatschek.
+gin_samori_toure = Samori Touré
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Samori Ture
+    .meaning = pendiri negara Wassoulou
+    .say = sa-mo-ri tu-re
+    .story = Lahir sekitar 1830 di keluarga pedagang, Samori mengabdi tujuh tahun sebagai prajurit untuk membebaskan ibunya yang ditawan. Ia lalu membangun negara Wassoulou dan melawan Prancis selama 16 tahun. Ia tertangkap pada 1898 dan wafat dalam pembuangan di Gabon pada 1900.
+gin_timbo = Timbo
+    .about = Landmark. Memperbesar kekuatan utama Guinea 25% dan memperluas wilayahmu.
+    .native = Timbo
+    .meaning = ibu kota Keimaman Futa Jallon
+    .say = tim-bo
+    .story = Timbo, di dataran tinggi Futa Jallon, adalah ibu kota politik keimaman yang berdiri pada abad ke-18. Mulai 1845 dua keluarga, Alfaya dan Soriya, sepakat bergantian memegang jabatan almami tiap dua tahun. Penjelajah Lambert menggambarkannya sebagai kota kecil, paling banyak sekitar 3.000 jiwa.
+gin_djembe = Djembe
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = jembe
+    .meaning = gendang piala yang dipukul tangan
+    .say = jem-be
+    .story = Djembe adalah gendang berbentuk piala yang dipukul dengan tangan kosong. Badannya dipahat dari satu batang kayu keras, ditutup kulit yang biasanya dari kambing, lalu dikencangkan dengan tali. Asalnya umum dikaitkan dengan kaum pandai besi Mandinka, yang disebut numu.
+heritage-GIN = Djembe juga dimainkan di Mali dan negara tetangga lainnya.

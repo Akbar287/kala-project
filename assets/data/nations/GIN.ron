@@ -1,0 +1,49 @@
+// Guinea (Lampiran B.9). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GIN",
+    kit: "west_africa",
+    level: C,
+    styles: [Defensive, Industry],
+    bonuses: [
+        (effect: Gather(resource: Mineral, percent: 10)),
+        (effect: Cost(of: Units((classes: [Rng])), percent: -10)),
+    ],
+    units: [
+        (
+            id: "gin_penembak_wassoulou", class: Rng, ages: (7, 7),
+            rig: "gunner", parts: ["legs-gin-penembak-wassoulou", "body-gin-penembak-wassoulou", "head-gin-penembak-wassoulou", "right-gin-penembak-wassoulou"],
+            status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/the-empire-of-samori-ture-on-the",
+                "https://en.wikipedia.org/wiki/Samorian_State",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gin_samori_toure", role: Commander, age: 7, died: Some(1900),
+            rig: "human", parts: ["legs-gin-samori-toure", "body-gin-samori-toure", "head-gin-samori-toure", "right-gin-samori-toure", "back-gin-samori-toure"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Samori_Ture",
+                "https://islamansiklopedisi.org.tr/samori-ture",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gin_timbo", age: 6, recipe: "gin_timbo",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Imamate_of_Futa_Jallon",
+                "https://fr.wikisource.org/wiki/Voyage_dans_le_Fouta-Djalon/02",
+                "https://histoire.ci/2021/08/29/lhistoire-de-limamat-du-fouta-djalon/",
+            ],
+    ),
+    goods: [
+        (
+            id: "gin_djembe", category: Culture, recipe: "gin_djembe",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Djembe",
+                "https://instrumentheritage.com/djembe-african-drum-origins/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Djembe juga dimainkan di Mali dan negara tetangga lainnya."),
+)

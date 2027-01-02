@@ -4,12 +4,17 @@ Lampiran B disusun dari pengetahuan umum. Tabel ini mencatat item yang diganti s
 
 | Bangsa | Item | Semula | Menjadi | Alasan |
 |---|---|---|---|---|
+| Afganistan | Unit | Zamburak Durrani (SGE 6) | Shutarnal Durrani (SGE 6) | nama zamburak sudah dipakai game lain, shutarnal adalah nama lain untuk senjata yang sama |
+| Armenia | Objek | Duduk (B) | Duduk Armenia (B) | supaya tidak terbaca sebagai kata duduk dalam bahasa Indonesia |
 | Bangladesh | Landmark | Paharpur (4) | Reruntuhan Paharpur (4) | Nama baru menegaskan bahwa ini reruntuhan biara abad ke-8, sekarang situs arkeologi dan bukan tempat ibadah (BGS-13). |
 | Bhutan | Unit | Pemanah Bhutan (RNG 5–7) | Pemanah Pazap (RNG 5–7) | Pemanah Bhutan hanya sebutan umum. Pazap adalah nama milisi Bhutan yang dipanggil saat perang. |
 | Bhutan | Landmark | Dzong Punakha (5) | Dzong Drukgyal (5) | Punakha masih menjadi biara aktif dan menyimpan relik (BGS-13). Drukgyal adalah benteng pertahanan dari 1649 yang lama menjadi reruntuhan. |
 | Tiongkok | Unit | Tombak Api (RNG 4) | Penombak Api Song (RNG 4) | Tombak api adalah nama senjatanya. Nama unit memakai sebutan pasukannya supaya jelas bahwa ini prajurit Dinasti Song. |
+| Georgia | Tokoh | Ratu Tamar (K4) | Erekle II (K6) | Ratu Tamar dihormati sebagai orang suci gereja |
+| Georgia | Landmark | Vardzia (4) | Menara Svan (4) | Vardzia masih dipakai sebagai biara |
 | India | Unit | Rajput (4–5) | Bargir Maratha (5–6) | Nama Rajput sudah dipakai game strategi lain. Bargir adalah penunggang kuda tentara Maratha pada abad ke-17 dan ke-18. |
 | India | Landmark | Taj Mahal (5) | Jantar Mantar Jaipur (6) | Kompleks Taj Mahal punya masjid yang masih dipakai. Jantar Mantar adalah observatorium yang selesai pada 1734. |
+| Iran | Unit | Pasukan Abadi (INF 3) | Sparabara (INF 3) | nama Pasukan Abadi sudah dipakai game lain |
 | Kamboja | Unit | Gajah Balista Khmer (SGE 4) | Gajah Busur Ganda (SGE 4) | Nama Gajah Balista dipakai game lain (BGS-12). Nama baru mengikuti bentuk senjatanya di relief Bayon, yaitu dua busur yang berhadapan. |
 | Kamboja | Landmark | Angkor Wat (4) | Teras Gajah Angkor Thom (4) | Angkor Wat masih menjadi tempat ibadah, sedangkan landmark di Kala bisa dihancurkan (BGS-13). Teras Gajah adalah panggung upacara kerajaan, bukan tempat ibadah. |
 | Myanmar | Landmark | Bagan (4) | Jembatan U Bein (7) | Candi di Bagan masih dipakai beribadah, sedangkan landmark di Kala bisa dihancurkan (BGS-13). Jembatan U Bein dibangun 1849–1851, jadi masuk zaman 7 (1820–1914), bukan zaman 6. |
@@ -25,7 +30,11 @@ Lampiran B disusun dari pengetahuan umum. Tabel ini mencatat item yang diganti s
 
 ## Perlu ditinjau komunitasnya sebelum `Final`
 
+- **Afganistan**: Peninjau Afganistan dan India: kisah Ahmad Shah menyebut penjarahan Delhi, karena ia dikenang berbeda di kedua negara. Bendera memakai tiga warna yang dikibarkan di PBB, dengan lambang yang disederhanakan tanpa tulisan suci.
 - **Bhutan**: Delapan komunitas Wang, pewaris peran pazap dalam upacara Punakha (helm dan pakaiannya), serta pihak kerajaan Bhutan untuk bentuk Mahkota Gagak.
+- **Georgia**: Peninjau dari Khevsureti dan Svaneti: baju rantai dan bentuk menara. Hiasan salib pada baju asli orang Khevsur sengaja tidak digambar.
+- **Guinea-Bissau**: Orang Bijagós: penggambaran Okinka Pampa, yang juga pendeta perempuan dan masih dihormati di Bijagós, termasuk rok serat dan perlengkapannya.
+- **Iran**: Peninjau Iran: lambang dan tulisan takbir di bendera diganti bentuk polos, dan rupa Cyrus adalah perkiraan karena tidak ada potret sezaman yang pasti.
 - **Kirgizstan**: Peninjau Kirgiz perlu memeriksa ak-kalpak: menurut UNESCO topi ini punya makna sakral, jadi hiasan dan cara menampilkannya jangan sampai keliru.
 - **Myanmar**: Orang Mon, untuk gambaran Ratu Shin Sawbu. Mahkota dan pakaiannya dugaan, sebab hiasan kepala emas di museum V&A yang dulu dikaitkan dengannya ternyata milik permaisuri ayahnya.
 - **Filipina**: Terasering Ifugao dan rumah bale milik masyarakat Ifugao yang masih menggarap sawah itu.

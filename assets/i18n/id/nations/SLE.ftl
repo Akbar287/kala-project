@@ -1,0 +1,25 @@
+# Isi bangsa SLE: item khas. .about tampil di laga, .story di Pustaka.
+sle_prajurit_temne = Prajurit Temne
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Temne
+    .meaning = pejuang Temne dalam perang 1898
+    .say = tem-ne
+    .story = Pada 1898 pemuda bersenjata dan prajurit dari beberapa negeri Temne melawan pajak gubuk yang dipaksakan Inggris. Di bawah Bai Bureh mereka menembak dari balik pagar perang yang tersembunyi, lalu menghilang ke semak. Selama empat bulan pertama merekalah yang memegang kendali.
+sle_bai_bureh = Bai Bureh
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Bai Bureh
+    .meaning = pemimpin perang 1898
+    .say = bai bu-re
+    .story = Bai Bureh, penguasa Kasseh dekat Port Loko, memimpin perlawanan di utara terhadap pajak gubuk pada 1898. Inggris menawarkan 100 pound untuk menangkapnya, tetapi tak seorang pun menyerahkannya. Ia tertangkap pada November, dibuang ke Gold Coast, lalu pulang pada 1905.
+sle_fourah_bay_college = Fourah Bay College
+    .about = Landmark. Memperbesar kekuatan utama Sierra Leone 25% dan memperluas wilayahmu.
+    .native = Fourah Bay College
+    .meaning = perguruan tinggi di Freetown
+    .say = fu-ra be ko-lej
+    .story = Didirikan pada 1827 oleh lembaga misi Inggris, Fourah Bay College adalah perguruan tinggi bergaya Barat pertama di Afrika sub-Sahara. Mahasiswa pertamanya Samuel Ajayi Crowther. Gedung lamanya, empat lantai dari batu laterit, dibangun pada 1845 sampai 1848.
+sle_patung_nomoli = Patung Nomoli
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = nomoli
+    .meaning = patung batu kecil dari tanah Mende
+    .say = no-mo-li
+    .story = Nomoli adalah patung kecil dari batu sabun yang sering ditemukan terkubur di Sierra Leone. Usianya belum pasti, tetapi tampaknya sudah ada sebelum pelaut Portugis datang pada abad ke-15. Sebagian petani menaruhnya di ladang dengan harapan panen padi menjadi baik.

@@ -4,7 +4,7 @@
 mod common;
 
 use common::Game;
-use kala_data::{BuildingKind, Command, GameData, Lineup, NationDef, Snapshot, Terrain, UnitClass};
+use kala_data::{BuildingKind, Command, GameData, Lineup, NationDef, RuleId, Snapshot, Terrain, UnitClass};
 use kala_sim::{Map, World};
 
 /// Laga kecil: pemain 0 memakai bangsa ini, dengan semua bangunan pelatih dan sebuah danau untuk dermaga.
@@ -24,6 +24,7 @@ fn game_of(data: &GameData, nation: &NationDef) -> Game {
         (BuildingKind::AirBase, 30, 20),
         (BuildingKind::Dock, 20, 57),
         (BuildingKind::Fortress, 26, 14),
+        (BuildingKind::Hospital, 14, 14),
     ] {
         game.place(0, kind, x, y);
     }
@@ -66,11 +67,13 @@ fn bgs_7_every_unique_building_is_built_by_its_own_name() {
             let keys: Vec<String> = game.world.panel(0, &[unit]).buttons.into_iter().map(|button| button.key).collect();
             let landmark = &nation.landmark;
             assert_eq!(keys.contains(&landmark.id), landmark.age <= age, "{} di zaman {age}", landmark.id);
+            // Yang dipinjam baru muncul setelah dipilih di ibu kota (`BorrowedBuilding`).
+            let borrowed = nation.follows(RuleId::BorrowedBuilding);
             for building in &nation.buildings {
                 // Tombol Balai Kota baru muncul saat zamannya mengizinkan kota kedua (`EKO-16`).
                 let known = building.replaces != BuildingKind::TownCenter || data.age(age).city_limit > 1;
                 let opens = data.building(building.replaces).unwrap().age.max(building.ages.0);
-                let now = known && (opens..=building.ages.1).contains(&age);
+                let now = known && !borrowed && (opens..=building.ages.1).contains(&age);
                 assert_eq!(keys.contains(&building.id), now, "{} di zaman {age}", building.id);
             }
         }

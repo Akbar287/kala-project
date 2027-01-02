@@ -1,0 +1,24 @@
+# Contents of nation GEO: unique items. .about shows during a match, .story in the Library.
+geo_khevsur = Khevsur
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = ხევსური
+    .meaning = person of Khevsureti, a land of valleys in the Caucasus
+    .say = KHEV-soor
+    .story = The Khevsurs lived high in the mountains of Georgia and never accepted local lords. Well into the 20th century they still wore mail shirts and fought with swords and small round shields. The story that they descend from Crusaders is not backed by evidence.
+geo_erekle_ii = Erekle II
+    .about = Mounted commander. Troops within 8 tiles attack 10% harder.
+    .native = ერეკლე II
+    .say = eh-REK-leh the SEK-und
+    .story = Erekle II won his first battle at the age of 15 and was nicknamed the Little Kakhetian. He united Kartli and Kakheti, and from 1774 every household had to send one man to serve in the army for a month each year. At 74 he was still fighting in person to defend Tbilisi.
+geo_menara_svan = Svan Tower
+    .about = Landmark. Makes Georgia’s main strength 25% greater and extends your territory.
+    .native = სვანური კოშკი
+    .meaning = tower of the Svan people
+    .say = SVAH-noo-ree KOSH-kee
+    .story = In Svaneti, families built stone towers about 20 metres high beside their houses, mostly between the 9th and 12th centuries. The top floors were only for defence. In times of danger, Georgians from the lowlands sent icons, jewels and manuscripts to the churches and towers here for safekeeping.
+geo_qvevri = Qvevri
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ქვევრი
+    .meaning = large clay wine jar
+    .say = KVEV-ree
+    .story = A qvevri is an egg-shaped clay jar that is buried in the ground. Grape juice, skins, stalks and pips are poured in together, then the jar is sealed for five to six months. Sizes run from 20 litres to 10,000 litres.

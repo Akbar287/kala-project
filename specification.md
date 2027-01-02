@@ -1088,7 +1088,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 |---|---|---|---|---|---|---|
 | IDN | Indonesia | Kapal dagang +35% kekayaan; tiap pulau berkota +2% batas niaga (maks 12%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
 | MYS | Malaysia | Kapal dagang asing yang lewat di perairanmu membayar tol 10% dari nilai muatannya, kecuali milik sekutu | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
-| SGP | Singapura | Hanya boleh punya 2 kota. Sebagai gantinya, semua hasil naik 30% dan Komputasi naik 20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
+| SGP | Singapura | Hanya boleh punya 2 kota. Sebagai gantinya, semua hasil naik 5% mulai Zaman 5, lalu 15% mulai Zaman 7 dan 30% mulai Zaman 9, dan Komputasi naik 20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
 | BRN | Brunei Darussalam | Rumah dan Dermaga bisa dibangun di perairan dangkal. Sumur Energi menghasilkan 10% lebih banyak | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur Barus Borneo (E) |
 | PHL | Filipina | Kapal perang 15% lebih murah. Pasukan di hutan tidak terlihat sampai menyerang atau didekati | Karakoa (NAV 4–5) | Lapulapu (K5) | Terasering Ifugao (5) | Jeepney (B8) |
 | TLS | Timor-Leste | Bangunan di pegunungan punya HP 20% lebih besar. Kayu laku 25% lebih mahal di Pasar | Asuwain (INF 5–6) | Dom Boaventura (K7) | Benteng Batu Macapainara (5) | Cendana Timor (E) |
@@ -1139,11 +1139,11 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| IRN | Iran | Suplai menjangkau 50% lebih jauh. Karavan 15% lebih cepat | Pasukan Abadi (INF 3) | Cyrus Agung (K3) | Persepolis (3) | Qanat (P) |
-| AFG | Afganistan | Atrisi pasukan musuh di pegunungan wilayahmu 50% lebih besar | Zamburak Durrani (SGE 6) | Ahmad Shah Durrani (K6) | Menara Jam (4) | Lapis lazuli Badakhshan (E) |
-| ARM | Armenia | Bangunan punya HP 10% lebih besar dan pulih sendiri kalau tidak sedang diserang | Ayrudzi (CAV 3) | Tigranes Agung (K3) | Kuil Garni (3) | Duduk (B) |
-| AZE | Azerbaijan | Sumur Energi pertama gratis. Sumur Energi menghasilkan 20% lebih banyak | Penunggang Shirvanshah (CAV 4–5) | Zeynalabdin Taghiyev (P7) | Menara Gadis Baku (4) | Gelas armudu (B) |
-| GEO | Georgia | Perkebunan menghasilkan 15% lebih banyak Kekayaan. Pasukan di sekitar Balai Kota pulih 10% lebih cepat | Khevsur (INF 4–7) | Ratu Tamar (K4) | Vardzia (4) | Qvevri (E) |
+| IRN | Iran | Suplai menjangkau 50% lebih jauh. Karavan 15% lebih cepat | Sparabara (INF 3) | Cyrus Agung (K3) | Persepolis (3) | Qanat (P) |
+| AFG | Afganistan | Atrisi pasukan musuh di pegunungan wilayahmu 50% lebih besar | Shutarnal Durrani (SGE 6) | Ahmad Shah Durrani (K6) | Menara Jam (4) | Lapis Lazuli Badakhshan (E) |
+| ARM | Armenia | Bangunan punya HP 10% lebih besar dan pulih sendiri kalau tidak sedang diserang | Ayrudzi (CAV 3) | Tigranes Agung (K3) | Kuil Garni (3) | Duduk Armenia (B) |
+| AZE | Azerbaijan | Sumur Energi pertama gratis. Sumur Energi menghasilkan 20% lebih banyak | Penunggang Shirvanshah (CAV 4–5) | Zeynalabdin Taghiyev (P7) | Menara Gadis Baku (4) | Gelas Armudu (B) |
+| GEO | Georgia | Perkebunan menghasilkan 15% lebih banyak Kekayaan. Pasukan di sekitar Balai Kota pulih 10% lebih cepat | Khevsur (INF 4–7) | Erekle II (K6) | Menara Svan (4) | Qvevri (E) |
 
 ### B.7 Anatolia, Levant, dan Arab (`levant_arabia`)
 
@@ -1183,9 +1183,9 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | MLI | Mali | Tambang emas +10% kekayaan; universitas −10% biaya | Prajurit Manden (INF 4) | Mansa Musa (D4) | Perpustakaan Timbuktu (5) | Lempeng garam Taoudenni (E) |
 | SEN | Senegal | Kapal nelayan membawa 25% lebih banyak Pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
 | GMB | Gambia | Kapal di dekat sungai 20% lebih cepat dan HP-nya 10% lebih besar | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
-| GNB | Guinea-Bissau | Pasukan di rawa tidak terlihat sampai menyerang atau didekati | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
+| GNB | Guinea-Bissau | Pasukan di rawa tidak terlihat sampai menyerang atau didekati | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang Mete (P) |
 | GIN | Guinea | Hasil Mineral naik 10%. Pasukan jarak jauh 10% lebih murah | Penembak Wassoulou (RNG 7) | Samori Touré (K7) | Timbo (6) | Djembe (B) |
-| SLE | Sierra Leone | Universitas pertama gratis. Hasil Pengetahuan naik 5% | Prajurit Temne (INF 6–7) | Bai Bureh (K7) | Fourah Bay College (7) | Patung nomoli (B) |
+| SLE | Sierra Leone | Universitas pertama gratis. Hasil Pengetahuan naik 5% | Prajurit Temne (INF 6–7) | Bai Bureh (K7) | Fourah Bay College (7) | Patung Nomoli (B) |
 | LBR | Liberia | Hasil Kayu naik 10%. Kendaraan 10% lebih murah | Pelaut Kru (NAV 6–7) | Joseph Jenkins Roberts (D7) | Pulau Providence (7) | Aksara Vai (I7) |
 | CIV | Pantai Gading | Perkebunan menghasilkan 20% lebih banyak Kekayaan | Kavaleri Kong (CAV 6) | Abla Pokou (D6) | Kota Kong (6) | Kakao (E) |
 | GHA | Ghana | Tiap Tambang emas menambah batas populasi 2, sampai 12 | Prajurit Asante (RNG 6–7) | Yaa Asantewaa (K7) | Istana Manhyia (8) | Kain kente (B) |
@@ -1220,7 +1220,7 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | CAF | Republik Afrika Tengah | Kota yang diserang memanggil 3 milisi gratis, paling sering tiap 3 menit | Pejuang Kongo-Wara (INF 8) | Karnou (D8) | Megalit Bouar (2) | Seni sayap kupu-kupu (B) |
 | COG | Republik Kongo | Rute dagang laut dari dermaga di dekat sungai menghasilkan 15% lebih banyak Kekayaan | Pengawal Loango (INF 5–6) | Makoko Iloo I (D7) | Istana Raja Mbé (7) | Setelan sapeur (B8) |
 | COD | Republik Demokratik Kongo | Bangunan Zaman 9 dan 10 memakai 25% lebih sedikit Mineral | Prajurit Luba (INF 5–6) | Shyaam aMbul aNgoong (P5) | Nsheng (5) | Kobalt Katanga (T9) |
-| GAB | Gabon | Hasil Kayu naik 20% | Prajurit Fang (INF 6–7) | Wongo (K8) | Petroglif Lopé-Okanda (3) | Kayu okoumé (E) |
+| GAB | Gabon | Hasil Kayu naik 15% mulai Zaman 5 | Prajurit Fang (INF 6–7) | Wongo (K8) | Petroglif Lopé-Okanda (3) | Kayu okoumé (E) |
 | GNQ | Guinea Khatulistiwa | Anjungan Lepas Pantai 30% lebih murah | Prajurit Bubi (ACV 6–7) | Malabo Löpèlo (D8) | Riaba (6) | Lonceng kayu elëbó (B) |
 | STP | Sao Tome dan Principe | Tiap naik zaman, seluruh peta terlihat selama 10 detik | Pejuang Angolar (INF 5–6) | Rei Amador (K5) | Roça Sundy (8) | Teater tchiloli (B) |
 | AGO | Angola | Di wilayah sendiri, pasukan yang tidak bertempur pulih 0,5% HP per detik | Prajurit Ndongo (INF 5) | Ratu Nzinga (K5) | Mbanza Kongo (5) | Gambar pasir sona (I) |
@@ -1253,8 +1253,8 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | ITA | Italia | Jalan otomatis antarkota: unit 10% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Koloseum (3) | Beton Romawi (T3) |
-| SMR | San Marino | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 70% dan kotanya dua kali lebih lama direbut | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
-| VAT | Vatikan | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 60% dan pengaruhnya dua kali lipat | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
+| SMR | San Marino | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 5% mulai Zaman 5, lalu 15% mulai Zaman 7 dan 30% mulai Zaman 9, dan kotanya dua kali lebih lama direbut | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
+| VAT | Vatikan | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 5% mulai Zaman 5, lalu 15% mulai Zaman 7 dan 30% mulai Zaman 9, dan pengaruhnya dua kali lipat | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
 | GRC | Yunani | Hasil Pengetahuan naik 15%. Armor antikavaleri bertambah 1 | Hoplites (ACV 3) | Perikles (D3) | Parthenon (3) | Mekanisme Antikythera (I3) |
 | CYP | Siprus | Mulai dengan tambahan 300 Mineral. Unit Zaman 2 dan 3 10% lebih murah | Kapal Kyrenia (NAV 3) | Zeno dari Kition (C3) | Khirokitia (1) | Ingot tembaga oxhide (E) |
 | MLT | Malta | Benteng di dekat air punya HP 30% lebih besar. Rumah Sakit menyembuhkan dua kali lebih cepat | Ksatria Hospitaller (INF 5) | Jean de Valette (K5) | Kuil Ġgantija (1) | Perahu luzzu (P) |
@@ -1391,6 +1391,14 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | PLW | Palau | Ikan di wilayahmu pulih dua kali lebih cepat | Kabekl (NAV 5–6) | Pangeran Lee Boo (J6) | Monolit Badrulchau (3) | Manik udoud (E) |
 | NRU | Nauru | Hasil Mineral naik 40% sampai Zaman 5 | Pemburu Fregat (SUP 3–6) | Timothy Detudamo (D8) | Kantilever Fosfat (8) | Fosfat (P7) |
 | TUV | Tuvalu | Kota yang jatuh tetap memberi Pengetahuan dan Komputasi selama 5 menit | Kano Paopao (NAV 3–6) | Telematua (J4) | Lubang Bor Funafuti (7) | Domain .tv (T9) |
+
+### B.24 Isi tambahan bangsa tingkat menengah
+
+Tingkat menengah menambah variasi, bukan kekuatan (`BGS-3`). Tiap bangsa di tabel ini mendapat satu bonus, dua unit, satu tokoh, satu bangunan pengganti, dan garis sejarah untuk sepuluh zaman.
+
+| Kode | Bonus tambahan | Unit | Tokoh | Bangunan | Garis sejarah, zaman 1 sampai 10 |
+|---|---|---|---|---|---|
+| IRN | Unit dagang 15% lebih murah | Aswaran Sasania (CAV 3–4); Jazayerchi (RNG 6) | Omar Khayyam (C4) | Karvansara (pengganti Pasar) | Ganj Dareh · Elam · Akhemeniyah, Parthia, dan Sasania · Buwaihiyah dan Seljuk · Safawi · Afshar dan Zand · Qajar · Iran Abad ke-20 · Iran · Iran |
 
 ## Lampiran C. Versi yang dipakai
 

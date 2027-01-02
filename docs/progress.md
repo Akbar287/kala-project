@@ -17,12 +17,12 @@ Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` diga
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 1 | Alat: 185 draf data, `balance` dengan lawan acak, alur ukur di GitHub, gambar yang hanya dibuat ulang kalau berubah, pemeriksa tautan sumber | Sedang dikerjakan |
+| 1 | Alat: 185 draf data, `balance` dengan lawan acak, alur ukur di GitHub, gambar yang hanya dibuat ulang kalau berubah, pemeriksa tautan sumber | Selesai |
 | 2 | 27 aturan khusus (§7.7) | Selesai |
-| 3 | Penyetelan angka (`BGS-20`) | |
-| 4 | Percontohan: lima bangsa Nusantara | |
-| 5 | Enam gelombang: 180 bangsa dan 15 kit | |
-| 6 | 24 bangsa tingkat menengah | |
+| 3 | Penyetelan angka (`BGS-20`) | Sedang dikerjakan. Gaya bot dan kota kedua bot sudah disetel, angka tiap bangsa sedang diukur |
+| 4 | Percontohan: lima bangsa Nusantara | Selesai |
+| 5 | Enam gelombang: 180 bangsa dan 15 kit | 15 kit dan gelombang 1 (Asia, 20 bangsa) selesai. Gelombang 2 (Timur Tengah dan Afrika Utara) sedang dikerjakan |
+| 6 | 24 bangsa tingkat menengah | Rancangan dan efeknya selesai, isinya ditulis bersama gelombangnya |
 | 7 | Ukur akhir, tinjauan terpisah, browser, dan catatan | |
 
 ### Keputusan pemilik, 1 Januari 2027
@@ -36,6 +36,19 @@ Rencana disetujui pemilik 1 Januari 2027, dikerjakan sampai selesai. `main` diga
 - Bendera mengikuti yang dikibarkan di PBB. Tulisan suci diganti bidang polos.
 - `UJI-8` diukur 400 laga per bangsa di peta baru. Yang di luar 45–55% diulang 1.200 laga, dan hasil itu yang dicatat.
 - Format baru: tiga bangunan, satu perintah, dan satu formasi. Simpanan dan rekaman lama tidak bisa dibuka lagi.
+
+### Yang diubah pada bot saat menyetel, 2 Januari 2027
+
+Kekuatan bangsa diukur lewat laga bot, jadi kebiasaan bot yang merugikan ikut terbaca sebagai bangsa yang lemah atau kuat.
+
+| Hal | Dulu | Sekarang |
+|---|---|---|
+| Kota kedua (`BOT-2`) | Bot menabung untuk Balai Kota sejak Zaman 3 dengan 20 pekerja, dan berhenti melatih pasukan selama itu. San Marino dan Vatikan, yang hanya boleh punya satu kota, menang 73% dan 68% tanpa bonus apa pun | Didirikan kalau pekerjanya sudah 80% dari sasaran zamannya dan harganya terbayar saat itu juga. Keduanya jadi 49% dan 48% dari 300 laga. Angkanya di `bots.ron` |
+| Tokoh (`BGS-7`) | Tidak pernah terpanggil selama Balai Kota satu-satunya terus melatih dua pekerja | Mengantre di belakang dua pekerja itu |
+| Gaya Bertahan (`BOT-4`) | Tambahan pemanah dan kendaraan. Menang 44,4% lawan gaya lain | Campuran pasukan tingkatnya sendiri. Menang 50,7% ±1,5 |
+| Gaya Maritim (`BOT-4`) | Mengejar dua perahu nelayan tambahan di awal. Menang 46,9% | Tanpa tambahan itu. Menang 50,6% ±1,7 |
+
+Karena itu bonus hasil negara kota sekarang kecil di tengah laga dan besar di akhir: 5% mulai Zaman 5, 15% mulai Zaman 7, dan 30% mulai Zaman 9, saat lawannya bisa punya lima kota.
 
 ### Tafsiran aturan khusus yang dipilih saat membuatnya `[awal]`
 

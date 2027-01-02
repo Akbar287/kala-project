@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawLots, firstLevels, GENERAL, matching, RANDOM } from '../src/choose.ts';
+import { byName, drawLots, firstLevels, GENERAL, matching, RANDOM } from '../src/choose.ts';
 
 const nation = (code, region, ...styles) => ({ code, kit: 'x', region, level: 'A', styles });
 const NATIONS = [
@@ -20,6 +20,12 @@ test('bgs_2 bangsa dicari menurut nama dalam kedua bahasa, wilayah, dan gaya mai
   assert.deepEqual(codes('', 'region-asia', ''), ['AAA', 'CCC']);
   assert.deepEqual(codes('', 'region-asia', 'style-trade'), ['AAA']);
   assert.deepEqual(codes('steppe', 'region-africa', ''), []);
+});
+
+test('bgs_2 bangsa urut menurut nama yang tampil, bukan kodenya', () => {
+  const shown = { AAA: 'Yunani', BBB: 'Émirat', CCC: 'Ceko', DDD: 'Estonia' };
+  const sorted = byName([...NATIONS, nation('DDD', 'region-asia')], (code) => shown[code], 'id');
+  assert.deepEqual(sorted.map(({ code }) => code), ['CCC', 'BBB', 'DDD', 'AAA']);
 });
 
 test('bgs_2 bangsa yang diundi tidak kembar selama masih ada pilihan lain', () => {

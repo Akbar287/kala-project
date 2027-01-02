@@ -1,0 +1,47 @@
+// Afganistan (Lampiran B.6). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "AFG",
+    kit: "persia_caucasus",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Attrition(percent: 50), when: Terrain([Mountain])),
+    ],
+    units: [
+        (
+            id: "afg_shutarnal_durrani", class: Sge, ages: (6, 6),
+            rig: "camel", parts: ["mount-camel", "saddle-afg-shutarnal-durrani", "rider-afg-shutarnal-durrani"],
+            status: Draft, sources: [
+                "https://archive.org/stream/dli.csl.6002/6002_djvu.txt",
+                "https://collections.vam.ac.uk/item/O81975/zamburak-pers-lit-little-wasp-camel-gun-unknown/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "afg_ahmad_shah_durrani", role: Commander, age: 6, died: Some(1772),
+            rig: "human", parts: ["legs-afg-ahmad-shah-durrani", "body-afg-ahmad-shah-durrani", "head-afg-ahmad-shah-durrani", "right-afg-ahmad-shah-durrani", "back-afg-ahmad-shah-durrani"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ahmad_Shah_Durrani",
+                "https://www.newworldencyclopedia.org/entry/Ahmad_Shah_Durrani",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "afg_menara_jam", age: 4, recipe: "afg_menara_jam",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Minaret_of_Jam",
+                "http://news.bbc.co.uk/2/hi/programmes/from_our_own_correspondent/7380050.stm",
+            ],
+    ),
+    goods: [
+        (
+            id: "afg_lapis_lazuli_badakhshan", category: Economy, recipe: "afg_lapis_lazuli_badakhshan",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lapis_lazuli",
+                "https://iugs-geoheritage.org/geoheritage_sites/the-sar-e-sang-lapis-lazuli-deposit/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

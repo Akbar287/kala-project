@@ -1,0 +1,48 @@
+// Armenia (Lampiran B.6). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ARM",
+    kit: "persia_caucasus",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, percent: 10)),
+        (effect: Heal(of: Buildings([]), per_10k: 50), when: OutOfCombat),
+    ],
+    units: [
+        (
+            id: "arm_ayrudzi", class: Cav, ages: (3, 3),
+            rig: "horse", parts: ["mount-horse", "saddle-arm-ayrudzi", "rider-arm-ayrudzi"],
+            status: Draft, sources: [
+                "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0239:book=11:chapter=14",
+                "https://www.hunara.org/article_207373_961777a7263576a7636713a5981d5a33.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "arm_tigranes_agung", role: Commander, age: 3, died: Some(-55),
+            rig: "human", parts: ["legs-arm-tigranes-agung", "body-arm-tigranes-agung", "head-arm-tigranes-agung", "right-arm-tigranes-agung", "back-arm-tigranes-agung"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tigranes_the_Great",
+                "https://arxiv.org/abs/physics/0405073",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "arm_kuil_garni", age: 3, recipe: "arm_kuil_garni",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Garni_Temple",
+                "https://cah.fresnostate.edu/armenianstudies/resources/artsofarmenia/architecture.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "arm_duduk_armenia", category: Culture, recipe: "arm_duduk_armenia",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Duduk",
+                "https://ich.unesco.org/en/RL/duduk-and-its-music-00092",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Alat yang hampir sama juga dimainkan di Azerbaijan dan Iran (balaban), Georgia (duduki), dan Turki (mey)."),
+)

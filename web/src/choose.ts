@@ -19,6 +19,12 @@ export function matching(
   });
 }
 
+/** Urut menurut nama yang tampil. Datanya urut menurut kode, yang tidak dikenal pemain. */
+export function byName(nations: readonly NationChoice[], name: (code: string) => string, language: string): NationChoice[] {
+  const { compare } = new Intl.Collator(language);
+  return nations.toSorted((a, b) => compare(name(a.code), name(b.code)));
+}
+
 /** Bangsa tiap kursi untuk satu laga. Yang diundi tidak kembar selama masih ada pilihan lain. */
 export function drawLots(wanted: readonly string[], nations: readonly NationChoice[], random: () => number): string[] {
   const taken = new Set(wanted);

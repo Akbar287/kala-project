@@ -1,0 +1,25 @@
+# Isi bangsa AZE: item khas. .about tampil di laga, .story di Pustaka.
+aze_penunggang_shirvanshah = Penunggang Shirvanshah
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Şirvanşah süvariləri
+    .meaning = penunggang kuda raja Shirvan
+    .say = syir-van-syah
+    .story = Shirvanshah adalah gelar raja Shirvan, yang berkuasa di sekitar Shamakhi dan Baku sampai 1538. Utusan Venesia Josafa Barbaro, yang datang pada 1470-an, menulis bahwa Shamakhi bisa mengerahkan hampir 10.000 penunggang kuda kalau diperlukan. Kota itu juga menenun sutra.
+aze_zeynalabdin_taghiyev = Zeynalabdin Taghiyev
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = Hacı Zeynalabdin Tağıyev
+    .say = zey-na-lab-din ta-gi-yev
+    .story = Anak tukang sepatu dari Kota Tua Baku ini sudah bekerja sebagai tukang batu sejak kecil. Bertahun-tahun ia mengebor tanpa hasil, sampai minyak menyembur di tanahnya dan membuatnya kaya raya. Ia lalu ikut membiayai pipa air kota dan mendirikan sekolah untuk anak perempuan Muslim.
+aze_menara_gadis_baku = Menara Gadis Baku
+    .about = Landmark. Memperbesar kekuatan utama Azerbaijan 25% dan memperluas wilayahmu.
+    .native = Qız qalası
+    .meaning = menara gadis
+    .say = giz ga-la-si
+    .story = Menara batu ini tingginya 29,5 meter, dan dinding bawahnya setebal 5 meter. Di dalamnya ada delapan lantai dan sebuah sumur sedalam 21 meter. Umurnya masih diperdebatkan: ada yang menyebut abad ke-12, ada yang menduga bagian bawahnya jauh lebih tua.
+aze_gelas_armudu = Gelas Armudu
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Armudu stəkan
+    .meaning = gelas berbentuk buah pir
+    .say = ar-mu-du
+    .story = Armudu berarti berbentuk buah pir. Pinggangnya yang ramping menahan panas, jadi teh di bagian bawah tetap hangat sementara bagian atasnya lebih cepat dingin. Gula tidak dicampur ke dalam teh, kecuali saat lamaran: segelas teh manis berarti ya.
+heritage-AZE = Budaya minum teh ini didaftarkan di UNESCO bersama Turki, yang punya gelas serupa bernama ince belli.

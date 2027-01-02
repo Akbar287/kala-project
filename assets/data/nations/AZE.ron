@@ -1,0 +1,48 @@
+// Azerbaijan (Lampiran B.6). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "AZE",
+    kit: "persia_caucasus",
+    level: C,
+    styles: [Industry, Cavalry],
+    bonuses: [
+        (effect: Cost(of: Buildings([EnergyWell]), percent: -100), when: First),
+        (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 20)),
+    ],
+    units: [
+        (
+            id: "aze_penunggang_shirvanshah", class: Cav, ages: (4, 5),
+            rig: "horse", parts: ["mount-aze-penunggang-shirvanshah", "saddle-aze-penunggang-shirvanshah", "rider-aze-penunggang-shirvanshah"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Shirvanshahs",
+                "https://www.gutenberg.org/cache/epub/75292/pg75292-images.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "aze_zeynalabdin_taghiyev", role: Builder, age: 7, died: Some(1924),
+            rig: "human", parts: ["legs-aze-zeynalabdin-taghiyev", "body-aze-zeynalabdin-taghiyev", "head-aze-zeynalabdin-taghiyev", "right-aze-zeynalabdin-taghiyev", "left-aze-zeynalabdin-taghiyev"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Zeynalabdin_Taghiyev",
+                "http://azhistorymuseum.gov.az/az/about/2",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "aze_menara_gadis_baku", age: 4, recipe: "aze_menara_gadis_baku",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Maiden_Tower_%28Baku%29",
+                "http://www.visions.az/en/news/83/9a564bc4/",
+            ],
+    ),
+    goods: [
+        (
+            id: "aze_gelas_armudu", category: Culture, recipe: "aze_gelas_armudu",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Armudu",
+                "https://baku-magazine.com/food-travel/how-to-make-azerbaijani-tea/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Budaya minum teh ini didaftarkan di UNESCO bersama Turki, yang punya gelas serupa bernama ince belli."),
+)

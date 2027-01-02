@@ -1,0 +1,25 @@
+# Isi bangsa ARM: item khas. .about tampil di laga, .story di Pustaka.
+arm_ayrudzi = Ayrudzi
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Այրուձի
+    .meaning = kavaleri
+    .say = ay-ru-dzi
+    .story = Ayrudzi adalah kavaleri Armenia kuno. Pada 36 SM, Raja Artavasdes memamerkan 6.000 kuda berbaju zirah lengkap kepada Markus Antonius. Menurut Strabo, dahulu Armenia juga mengirim 20.000 anak kuda setiap tahun kepada raja Persia.
+arm_tigranes_agung = Tigranes Agung
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Տիգրան Մեծ
+    .say = ti-gra-nes a-gung
+    .story = Tigranes memerintah Armenia dari 95 sampai 55 SM, dan kerajaannya sempat membentang dari Laut Kaspia sampai Laut Tengah. Di koin peraknya ia memakai mahkota tinggi bergambar bintang berekor. Dua peneliti menduga itu komet Halley, yang lewat pada 87 SM.
+arm_kuil_garni = Kuil Garni
+    .about = Landmark. Memperbesar kekuatan utama Armenia 25% dan memperluas wilayahmu.
+    .native = Գառնիի տաճար
+    .meaning = kuil di desa Garni
+    .say = gar-ni
+    .story = Kuil bergaya Yunani-Romawi ini punya 24 tiang dan dibangun saat Armenia belum Kristen. Para ahli belum sepakat apakah ini kuil dewa matahari, makam, atau rumah musim panas. Gempa meruntuhkannya pada 1679, dan batunya disusun kembali antara 1969 dan 1975.
+arm_duduk_armenia = Duduk Armenia
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Դուդուկ
+    .meaning = alat tiup dari kayu aprikot
+    .say = du-duk
+    .story = Duduk dibuat dari kayu aprikot dengan buluh lebar di ujungnya, dan suaranya lembut agak sengau. Biasanya dua orang bermain bersama: satu memainkan lagu, satu lagi menahan nada rendah. Pemain menyimpan udara di pipi supaya bisa terus meniup sambil menarik napas.
+heritage-ARM = Alat yang hampir sama juga dimainkan di Azerbaijan dan Iran (balaban), Georgia (duduki), dan Turki (mey).

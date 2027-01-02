@@ -1,0 +1,86 @@
+// Iran (Lampiran B.6). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "IRN",
+    kit: "persia_caucasus",
+    level: B,
+    styles: [Trade],
+    bonuses: [
+        (effect: Supply(percent: 50)),
+        (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 15)),
+    ],
+    extras: [
+        (effect: Cost(of: Units((kin: [Trader])), percent: -15)),
+    ],
+    units: [
+        (
+            id: "irn_sparabara", class: Inf, ages: (3, 3),
+            rig: "human", parts: ["legs-irn-sparabara", "body-irn-sparabara", "head-irn-sparabara", "right-irn-sparabara", "left-irn-sparabara"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Sparabara",
+                "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0126:book=9:chapter=61",
+            ],
+        ),
+        (
+            id: "irn_aswaran_sasania", class: Cav, ages: (3, 4),
+            rig: "horse", parts: ["mount-horse", "saddle-irn-aswaran-sasania", "rider-irn-aswaran-sasania"],
+            traits: [(effect: DamageTaken(from: [Rng], percent: -15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Aswaran",
+                "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/25*.html",
+            ],
+        ),
+        (
+            id: "irn_jazayerchi", class: Rng, ages: (6, 6), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-irn-jazayerchi", "body-irn-jazayerchi", "head-irn-jazayerchi", "right-irn-jazayerchi", "back-irn-jazayerchi"],
+            traits: [(effect: Stat(stat: Range, flat: 1))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Military_of_Afsharid_Iran",
+                "https://archive.org/stream/latermughals02irviuoft/latermughals02irviuoft_djvu.txt",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "irn_cyrus_agung", role: Commander, age: 3, died: Some(-530),
+            rig: "human", parts: ["legs-irn-cyrus-agung", "body-irn-cyrus-agung", "head-irn-cyrus-agung", "right-irn-cyrus-agung", "left-irn-cyrus-agung", "back-irn-cyrus-agung"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Cyrus_the_Great",
+                "https://www.livius.org/articles/person/cyrus-the-great/",
+            ],
+        ),
+        (
+            id: "irn_omar_khayyam", role: Scholar, age: 4, died: Some(1131),
+            rig: "human", parts: ["legs-irn-omar-khayyam", "body-irn-omar-khayyam", "head-irn-omar-khayyam", "right-irn-omar-khayyam", "left-irn-omar-khayyam", "back-irn-omar-khayyam"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Omar_Khayyam",
+                "https://mathshistory.st-andrews.ac.uk/Biographies/Khayyam/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "irn_persepolis", age: 3, recipe: "irn_persepolis",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Persepolis",
+                "https://www.livius.org/articles/place/persepolis/",
+            ],
+    ),
+    buildings: [
+        (
+            id: "irn_karvansara", replaces: Market, ages: (4, 6), recipe: "irn_karvansara", supply: 8,
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Caravanserai",
+                "https://www.rferl.org/a/iran-caravanserai-becomes-unesco-world-heritage-site/32600854.html",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "irn_qanat", category: Food, recipe: "irn_qanat",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Qanat",
+                "http://www.waterhistory.org/histories/qanats/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Saluran seperti ini juga dipakai di banyak negara lain, misalnya karez di Afganistan, falaj di Oman, dan foggara di Aljazair."),
+)

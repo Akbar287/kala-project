@@ -1,0 +1,25 @@
+# Contents of nation AZE: unique items. .about shows during a match, .story in the Library.
+aze_penunggang_shirvanshah = Shirvanshah Horsemen
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Şirvanşah süvariləri
+    .meaning = horsemen of the kings of Shirvan
+    .say = sheer-vahn-SHAH
+    .story = Shirvanshah was the title of the kings of Shirvan, who ruled around Shamakhi and Baku until 1538. The Venetian envoy Josafa Barbaro, who came in the 1470s, wrote that Shamakhi could raise almost 10,000 horsemen when needed. The city also wove silk.
+aze_zeynalabdin_taghiyev = Zeynalabdin Taghiyev
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = Hacı Zeynalabdin Tağıyev
+    .say = zay-nahl-ahb-DEEN tah-GHEE-yev
+    .story = The son of a shoemaker in Baku’s Old City, he was already working as a mason as a child. For years he drilled and found nothing, until oil gushed on his land and made him rich. He then helped pay for the city’s water pipeline and founded a school for Muslim girls.
+aze_menara_gadis_baku = Maiden Tower of Baku
+    .about = Landmark. Makes Azerbaijan’s main strength 25% greater and extends your territory.
+    .native = Qız qalası
+    .meaning = maiden tower
+    .say = guhz gah-lah-SUH
+    .story = This stone tower is 29.5 metres high, with walls 5 metres thick at the bottom. Inside are eight floors and a well 21 metres deep. Its age is still debated: some say the 12th century, others think the lower part is much older.
+aze_gelas_armudu = Armudu Glass
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Armudu stəkan
+    .meaning = pear-shaped glass
+    .say = ar-moo-DOO
+    .story = Armudu means pear-shaped. The narrow waist holds in the heat, so tea at the bottom stays hot while the top cools faster. Sugar is not mixed into the tea, except at a marriage proposal: a glass of sweet tea means yes.
+heritage-AZE = This tea culture is listed by UNESCO together with Türkiye, where a similar glass is called ince belli.
