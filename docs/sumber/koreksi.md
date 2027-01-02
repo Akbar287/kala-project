@@ -19,6 +19,7 @@ Lampiran B disusun dari pengetahuan umum. Tabel ini mencatat item yang diganti s
 | Djibouti | Landmark | Rel Djibouti–Addis (8) | Rel Djibouti–Addis (7) | jalurnya dibangun 1897 sampai 1917 |
 | Djibouti | Tokoh | Homed Loïta (7) | Houmed Loïta (7) | ejaan nama menurut sumber |
 | Ethiopia | Unit | Prajurit Shotel (INF 4–6) | Chewa (INF 4–6) | nama lama dipakai game lain, diganti resimen kerajaan yang nyata |
+| Britania Raya | Unit | Pemanah Longbow (RNG 4–5) | Pemanah Cheshire (RNG 4–5) | nama lama dipakai game lain, diganti pasukan pemanah yang nyata |
 | Georgia | Tokoh | Ratu Tamar (K4) | Erekle II (K6) | Ratu Tamar dihormati sebagai orang suci gereja |
 | Georgia | Landmark | Vardzia (4) | Menara Svan (4) | Vardzia masih dipakai sebagai biara |
 | Guinea Khatulistiwa | Landmark | Riaba (kota pesisir) | Riaba, nama Bubi untuk Moka di dataran tinggi | kedudukan raja Bubi ada di Riabba atau Moka, bukan kota Riaba di pesisir |

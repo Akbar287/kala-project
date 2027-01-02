@@ -1,0 +1,24 @@
+# Contents of nation BEL: unique items. .about shows during a match, .story in the Library.
+bel_milisi_goedendag = Goedendag Militia
+    .about = Anti-cavalry. Hits cavalry 15% harder.
+    .native = goedendag
+    .meaning = goedendag means "good day"
+    .say = KHOO-den-dahkh
+    .story = The goedendag was a stout wooden staff 90 to 150 cm long with a sharp iron spike at the end. On 11 July 1302 at Kortrijk, foot militia from the towns of Flanders used weapons like this and defeated an army of French knights.
+bel_gerardus_mercator = Gerardus Mercator
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Gerardus Mercator
+    .say = jeh-RAHR-dus mer-KAY-ter
+    .story = Gerardus Mercator, born at Rupelmonde in 1512, made globes and maps. In 1569 he published a world map with a new projection on which a course of constant compass bearing appears as a straight line. Sea charts still use it.
+bel_menara_lonceng_brugge = Belfry of Bruges
+    .about = Landmark. Makes Belgium’s main strength 25% greater and extends your territory.
+    .native = Belfort van Brugge
+    .meaning = the city bell tower of Bruges
+    .say = BEL-free of BROOZH
+    .story = This tower rises 83 metres over the market square of Bruges and was begun around 1240, when the city was a centre of the cloth trade. It once held the city’s treasury and archives, and watchmen looked out for fires from it. There are 366 steps to the top.
+bel_saksofon = Saxophone
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = saxophone
+    .meaning = wind instrument made by Sax
+    .say = SAK-suh-fohn
+    .story = Adolphe Sax, born in Dinant in 1814, invented the saxophone and patented it in 1846. Its conical body is usually made of brass, but the sound comes from a single reed in the mouthpiece, as on a clarinet.

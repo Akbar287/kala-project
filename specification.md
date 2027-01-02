@@ -1267,8 +1267,8 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| FRA | Prancis | Benteng punya HP 20% lebih besar dan 15% lebih murah | Garda Tua (RNG 6) | Vauban (P5) | Menara Eiffel (7) | Meter standar (I6) |
-| GBR | Britania Raya | Pabrik terbuka sejak Zaman 6. Kapal perang dilatih 15% lebih cepat | Pemanah Longbow (RNG 4–5) | Ada Lovelace (C7) | Stonehenge (2) | Mesin uap Watt (T6) |
+| FRA | Prancis | Benteng punya HP 20% lebih besar dan 15% lebih murah | Garda Tua (RNG 6) | Vauban (P5) | Menara Eiffel (7) | Meter Standar (I6) |
+| GBR | Britania Raya | Pabrik terbuka sejak Zaman 6. Kapal perang dilatih 15% lebih cepat | Pemanah Cheshire (RNG 4–5) | Ada Lovelace (C7) | Stonehenge (2) | Mesin Uap Watt (T6) |
 | IRL | Irlandia | Peternakan menghasilkan 15% lebih banyak Pangan. Pusat Data 15% lebih murah | Gallowglass (INF 4–5) | Gráinne Ní Mháille (J5) | Newgrange (1) | Harpa Gaelik (B) |
 | NLD | Belanda | Perairan dangkal bisa dikeringkan menjadi daratan dengan Polder | Geuzen Laut (NAV 5) | Jan Leeghwater (P5) | Kincir Angin Kinderdijk (6) | Tulip (E5) |
 | BEL | Belgia | Tiap kota lain dalam jarak 30 petak menambah Kekayaan 4%, sampai 20% | Milisi Goedendag (ACV 4) | Gerardus Mercator (C5) | Menara Lonceng Brugge (4) | Saksofon (B7) |
@@ -1412,6 +1412,8 @@ Tingkat menengah menambah variasi, bukan kekuatan (`BGS-3`). Tiap bangsa di tabe
 | MDG | Ladang menghasilkan 4% lebih banyak Pangan | Lakana Vezo (NAV 4–6); Foloalindahy (RNG 7) | Ranavalona III (D7) | Vavahady (pengganti Tembok) | Pemburu Purba · Pengumpul Lakaton’i Anja · Pelaut Austronesia · Bandar Mahilaka · Kerajaan Sakalava · Kerajaan Imerina · Kerajaan Madagaskar · Kemerdekaan Madagaskar · Madagaskar · Madagaskar |
 | GRC | Kapal bergerak 6% lebih cepat | Trieres (NAV 3); Evzones (RNG 7) | Laskarina Bouboulina (K7) | Teater Epidauros (pengganti Balai Budaya) | Gua Franchthi · Minoa dan Mykenai · Yunani Klasik dan Helenistik · Bizantium · Kreta Venesia · Pencerahan Yunani · Kerajaan Yunani · Yunani Abad ke-20 · Yunani · Yunani |
 | ESP | Kapal melihat 2 petak lebih jauh | Jinete (CAV 4–5); Guerrillero (RNG 6) | Juan Sebastián Elcano (J5) | Acequia (pengganti Waduk) | Pelukis Gua Altamira · Los Millares dan El Argar · Iberia dan Hispania · Al-Andalus, Kastila, dan Aragon · Monarki Habsburg · Monarki Bourbon · Spanyol Abad ke-19 · Dari Republik ke Demokrasi · Spanyol · Spanyol |
+| FRA | Ladang menghasilkan 5% lebih banyak Pangan | Gendarme d'Ordonnance (CAV 5); Poilu (RNG 8) | Émilie du Châtelet (C6) | Grand Magasin (pengganti Pasar) | Pelukis Gua Lascaux · Zaman Perunggu Atlantik · Galia · Karoling dan Kapetia · Valois dan Bourbon · Pencerahan dan Revolusi · Kekaisaran Kedua dan Republik Ketiga · Dua Perang Dunia dan Republik Kelima · Prancis · Prancis |
+| GBR | Kapal dagang menghasilkan 8% lebih banyak Kekayaan | Esseda Briton (CAV 3); Tank Mark I (SGE 8) | Boudica (K3) | Galangan Chatham (pengganti Dermaga) | Star Carr · Pembangun Stonehenge · Briton dan Britannia Romawi · Anglo-Saxon, Pikt, dan Norman · Tudor dan Stewart · Masa Georgia · Masa Victoria · Dua Perang Dunia · Britania Raya · Britania Raya |
 
 ## Lampiran C. Versi yang dipakai
 

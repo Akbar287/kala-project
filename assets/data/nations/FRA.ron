@@ -1,0 +1,87 @@
+// Prancis (Lampiran B.15). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "FRA",
+    kit: "western_europe",
+    level: B,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 20)),
+        (effect: Cost(of: Buildings([Fortress]), percent: -15)),
+    ],
+    extras: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 5)),
+    ],
+    units: [
+        (
+            id: "fra_garda_tua", class: Rng, ages: (6, 6),
+            rig: "gunner", parts: ["legs-fra-garda-tua", "body-fra-garda-tua", "head-fra-garda-tua", "right-fra-garda-tua", "back-fra-garda-tua"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Old_Guard_(France)",
+                "http://napoleonistyka.atspace.com/IMPERIAL_GUARD_infantry_1.htm",
+            ],
+        ),
+        (
+            id: "fra_gendarme_dordonnance", class: Cav, ages: (5, 5),
+            rig: "horse", parts: ["mount-fra-gendarme-dordonnance", "saddle-fra-gendarme-dordonnance", "rider-fra-gendarme-dordonnance"],
+            traits: [(effect: FirstStrike(percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Compagnie_d%27ordonnance",
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Army",
+            ],
+        ),
+        (
+            id: "fra_poilu", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-fra-poilu", "body-fra-poilu", "head-fra-poilu", "right-fra-poilu", "back-fra-poilu"],
+            traits: [(effect: DamageTaken(percent: -20), when: Near([Trench], 2))],
+            status: Draft, sources: [
+                "https://www.musee-armee.fr/fileadmin/user_upload/Documents/Support-Visite-Fiches-Objets/Fiches-1914-1918/MA_fiche-objet-uniformes-14-18.pdf",
+                "https://www.historia.fr/guerres-conflits-contemporains/1ere-guerre-mondiale/le-poilu-est-un-soldat-barbu-faux-2049947",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "fra_vauban", role: Builder, age: 5, died: Some(1707),
+            rig: "human", parts: ["legs-fra-vauban", "body-fra-vauban", "head-fra-vauban", "right-fra-vauban", "left-fra-vauban", "back-fra-vauban"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/S%C3%A9bastien_Le_Prestre,_Marquis_of_Vauban",
+                "https://www.histoire-pour-tous.fr/biographies/4016-vauban-1633-1707-biographie.html",
+            ],
+        ),
+        (
+            id: "fra_emilie_du_chatelet", role: Scholar, age: 6, died: Some(1749),
+            rig: "human", parts: ["legs-fra-emilie-du-chatelet", "body-fra-emilie-du-chatelet", "head-fra-emilie-du-chatelet", "right-fra-emilie-du-chatelet", "left-fra-emilie-du-chatelet"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/%C3%89milie_du_Ch%C3%A2telet",
+                "https://mathshistory.st-andrews.ac.uk/Biographies/Chatelet/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "fra_menara_eiffel", age: 7, recipe: "fra_menara_eiffel",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Eiffel_Tower",
+                "https://www.history.com/news/10-things-you-may-not-know-about-the-eiffel-tower",
+            ],
+    ),
+    buildings: [
+        (
+            id: "fra_grand_magasin", replaces: Market, ages: (7, 9), recipe: "fra_grand_magasin",
+            traits: [(effect: Sell(resource: All, percent: 10))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Le_Bon_March%C3%A9",
+                "https://www.cnn.com/travel/article/le-bon-marche-paris-department-store/index.html",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "fra_meter_standar", category: Science, age: 6, recipe: "fra_meter_standar",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/History_of_the_metre",
+                "http://www.bbc.com/travel/story/20180923-how-france-created-the-metric-system",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

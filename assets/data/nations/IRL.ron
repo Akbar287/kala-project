@@ -1,0 +1,48 @@
+// Irlandia (Lampiran B.15). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "IRL",
+    kit: "western_europe",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Ranch), percent: 15)),
+        (effect: Cost(of: Buildings([DataCenter]), percent: -15)),
+    ],
+    units: [
+        (
+            id: "irl_gallowglass", class: Inf, ages: (4, 5),
+            rig: "human", parts: ["legs-irl-gallowglass", "body-irl-gallowglass", "head-irl-gallowglass", "right-irl-gallowglass", "back-irl-gallowglass"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gallowglass",
+                "https://www.medievalists.net/2026/11/gallowglass-the-scottish-mercenaries-who-shaped-irish-history/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "irl_grainne_ni_mhaille", role: Explorer, age: 5, died: Some(1603),
+            rig: "human", parts: ["legs-irl-grainne-ni-mhaille", "body-irl-grainne-ni-mhaille", "head-irl-grainne-ni-mhaille", "right-irl-grainne-ni-mhaille", "left-irl-grainne-ni-mhaille", "back-irl-grainne-ni-mhaille"],
+            status: Draft, sources: [
+                "https://www.rmg.co.uk/stories/maritime-history/grace-o-malley-pirate-history-fact-fiction-legend",
+                "https://en.wikipedia.org/wiki/Grace_O%27Malley",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "irl_newgrange", age: 1, recipe: "irl_newgrange",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Newgrange",
+                "https://www.bbc.co.uk/news/science-environment-53059527",
+            ],
+    ),
+    goods: [
+        (
+            id: "irl_harpa_gaelik", category: Culture, recipe: "irl_harpa_gaelik",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Trinity_College_harp",
+                "https://www.earlygaelicharp.info/harps/trinity.htm",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

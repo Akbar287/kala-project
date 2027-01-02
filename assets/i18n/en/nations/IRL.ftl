@@ -1,0 +1,24 @@
+# Contents of nation IRL: unique items. .about shows during a match, .story in the Library.
+irl_gallowglass = Gallowglass
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = gallóglaigh
+    .meaning = foreign warriors
+    .say = GAL-oh-glass
+    .story = Gallowglass were hired warriors from western Scotland who served lords in Ireland. An early band of 160 men arrived in 1259 as part of a bride’s dowry. Their signature weapon was a great two-handed axe, and they wore coats of mail.
+irl_grainne_ni_mhaille = Grace O’Malley
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = Gráinne Ní Mháille
+    .say = GRAWN-yuh nee WAHL-yuh
+    .story = Gráinne Ní Mháille, born about 1530, led a seafaring clan on the west coast of Ireland with her own fleet of ships. In September 1593 she sailed to see Queen Elizabeth I at Greenwich to ask for the release of her son and half-brother, and succeeded.
+irl_newgrange = Newgrange
+    .about = Landmark. Makes Ireland’s main strength 25% greater and extends your territory.
+    .native = Sí an Bhrú
+    .meaning = passage tomb in the Boyne valley
+    .say = NEW-grainj
+    .story = Newgrange is a passage tomb from about 3100 BC, older than Stonehenge and the pyramids of Giza. Around the winter solstice, the rising sun shines along its passage and lights up the chamber inside.
+irl_harpa_gaelik = Gaelic Harp
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = cláirseach
+    .meaning = wire-strung harp
+    .say = KLAWR-shukh
+    .story = The Gaelic harp was strung with brass wire and played in Ireland and Scotland. One of the oldest, kept at Trinity College Dublin, dates from the 14th or 15th century and has 29 strings. It was the model for the coat of arms of Ireland.

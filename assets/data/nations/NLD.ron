@@ -1,0 +1,47 @@
+// Belanda (Lampiran B.15). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "NLD",
+    kit: "western_europe",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: Rule(Polder)),
+    ],
+    units: [
+        (
+            id: "nld_geuzen_laut", class: Nav, ages: (5, 5),
+            rig: "ship", parts: ["hull-nld-geuzen-laut", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Geuzen",
+                "https://www.canonvannederland.nl/en/willemvanoranje",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nld_jan_leeghwater", role: Builder, age: 5, died: Some(1650),
+            rig: "human", parts: ["legs-nld-jan-leeghwater", "body-nld-jan-leeghwater", "head-nld-jan-leeghwater", "right-nld-jan-leeghwater", "left-nld-jan-leeghwater"],
+            status: Draft, sources: [
+                "https://www.canonvannederland.nl/en/beemster",
+                "https://www.historischnieuwsblad.nl/waterkunstenaar/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "nld_kincir_angin_kinderdijk", age: 6, recipe: "nld_kincir_angin_kinderdijk",
+        status: Draft, sources: [
+                "https://www.werelderfgoed.nl/werelderfgoed/molencomplex-kinderdijk-elshout",
+                "https://en.wikipedia.org/wiki/Kinderdijk",
+            ],
+    ),
+    goods: [
+        (
+            id: "nld_tulip", category: Economy, age: 5, recipe: "nld_tulip",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tulip_mania",
+                "https://amsterdamtulipmuseum.com/pages/tulip-history-diaspora",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

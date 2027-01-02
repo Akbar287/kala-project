@@ -1,0 +1,24 @@
+# Isi bangsa BEL: item khas. .about tampil di laga, .story di Pustaka.
+bel_milisi_goedendag = Milisi Goedendag
+    .about = Antikavaleri. Serangannya ke kavaleri 15% lebih kuat.
+    .native = goedendag
+    .meaning = goedendag berarti "selamat siang"
+    .say = hu-den-dakh
+    .story = Goedendag adalah tongkat kayu tebal sepanjang 90 sampai 150 cm dengan paku besi tajam di ujungnya. Pada 11 Juli 1302 di Kortrijk, milisi kota-kota Flandria yang berjalan kaki memakai senjata seperti ini dan mengalahkan pasukan berkuda Prancis.
+bel_gerardus_mercator = Gerardus Mercator
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Gerardus Mercator
+    .say = he-rar-dus mer-ka-tor
+    .story = Gerardus Mercator, lahir di Rupelmonde pada 1512, membuat globe dan peta. Pada 1569 ia menerbitkan peta dunia dengan proyeksi baru: jalur kapal yang arah kompasnya tetap tampak sebagai garis lurus. Cara itu masih dipakai pada peta pelayaran.
+bel_menara_lonceng_brugge = Menara Lonceng Brugge
+    .about = Landmark. Memperbesar kekuatan utama Belgia 25% dan memperluas wilayahmu.
+    .native = Belfort van Brugge
+    .meaning = menara lonceng kota Brugge
+    .say = me-na-ra lon-ceng brukh-he
+    .story = Menara ini menjulang 83 meter di alun-alun Brugge, mulai dibangun sekitar 1240 saat kota itu pusat industri kain. Dahulu di dalamnya disimpan harta dan arsip kota, dan penjaga mengawasi kebakaran dari atasnya. Untuk naik ke puncak ada 366 anak tangga.
+bel_saksofon = Saksofon
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = saxophone
+    .meaning = alat tiup ciptaan Sax
+    .say = sak-so-fon
+    .story = Adolphe Sax, lahir di Dinant pada 1814, menciptakan saksofon dan mematenkannya pada 1846. Badannya dari kuningan berbentuk kerucut, tetapi bunyinya dihasilkan oleh sebilah buluh di mulut alat, seperti klarinet.

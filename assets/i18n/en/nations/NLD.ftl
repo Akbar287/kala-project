@@ -1,0 +1,24 @@
+# Contents of nation NLD: unique items. .about shows during a match, .story in the Library.
+nld_geuzen_laut = Sea Beggars
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Watergeuzen
+    .meaning = water beggars
+    .say = VAH-ter-KHUH-zen
+    .story = Geuzen, meaning "beggars", was a name that opponents of Spanish rule took for themselves. Their sea branch fought from ships. On 1 April 1572 they seized the port town of Den Briel, and from then on the revolt gained much wider support.
+nld_jan_leeghwater = Jan Leeghwater
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = Jan Adriaenszoon Leeghwater
+    .say = YAHN LAYKH-vah-ter
+    .story = Jan Leeghwater, a millwright’s son from De Rijp, helped drain the Beemster lake from 1608. A 38-kilometre dyke surrounded it, and 43 windmills pumped the water out until it was dry in 1612. The new land was then laid out in neat fields.
+nld_kincir_angin_kinderdijk = Windmills of Kinderdijk
+    .about = Landmark. Makes Netherlands’ main strength 25% greater and extends your territory.
+    .native = Molens van Kinderdijk
+    .meaning = water-pumping mills of Kinderdijk
+    .say = KIN-der-dyke
+    .story = Nineteen windmills stand at Kinderdijk, most built between 1738 and 1740. Their job was not to grind grain but to pump water out of the low Alblasserwaard, which kept sinking and flooding. The site became a World Heritage Site in 1997.
+nld_tulip = Tulip
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = tulp
+    .meaning = flower grown from a bulb
+    .say = TOO-lip
+    .story = Wild tulips come from the mountains of Central Asia and later became a Dutch favourite. At the height of tulip mania before February 1637, one Viceroy bulb was offered at 3,000 to 4,200 guilders, while a skilled craftsman earned about 300 a year.

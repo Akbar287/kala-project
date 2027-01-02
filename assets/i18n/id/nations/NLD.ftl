@@ -1,0 +1,24 @@
+# Isi bangsa NLD: item khas. .about tampil di laga, .story di Pustaka.
+nld_geuzen_laut = Geuzen Laut
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Watergeuzen
+    .meaning = para pengemis laut
+    .say = wa-ter-heu-zen
+    .story = Geuzen, artinya "pengemis", adalah nama yang dipakai sendiri oleh para penentang pemerintahan Spanyol. Cabang lautnya bertempur dengan kapal. Pada 1 April 1572 mereka merebut kota pelabuhan Den Briel, dan sejak itu pemberontakan mendapat dukungan lebih luas.
+nld_jan_leeghwater = Jan Leeghwater
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = Jan Adriaenszoon Leeghwater
+    .say = yan lekh-wa-ter
+    .story = Jan Leeghwater, anak pembuat kincir dari De Rijp, ikut mengeringkan Danau Beemster mulai 1608. Danau itu dikelilingi tanggul 38 kilometer, lalu airnya dipompa 43 kincir angin sampai kering pada 1612. Lahannya kemudian dibagi menjadi petak ladang yang rapi.
+nld_kincir_angin_kinderdijk = Kincir Angin Kinderdijk
+    .about = Landmark. Memperbesar kekuatan utama Belanda 25% dan memperluas wilayahmu.
+    .native = Molens van Kinderdijk
+    .meaning = kincir pemompa air di Kinderdijk
+    .say = kin-cir kin-der-deik
+    .story = Di Kinderdijk berdiri 19 kincir angin, sebagian besar dibangun pada 1738 sampai 1740. Tugasnya bukan menggiling gandum, melainkan memompa air dari tanah rendah Alblasserwaard yang terus ambles dan kebanjiran. Kompleks ini masuk Warisan Dunia pada 1997.
+nld_tulip = Tulip
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = tulp
+    .meaning = bunga dari umbi
+    .say = tu-lip
+    .story = Tulip liar berasal dari pegunungan Asia Tengah, lalu menjadi bunga kegemaran di Belanda. Pada puncak demam tulip menjelang Februari 1637, satu umbi jenis Viceroy ditawarkan 3.000 sampai 4.200 gulden, sementara tukang ahli berpenghasilan sekitar 300 setahun.

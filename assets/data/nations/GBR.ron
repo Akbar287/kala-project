@@ -1,0 +1,87 @@
+// Britania Raya (Lampiran B.15). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GBR",
+    kit: "western_europe",
+    level: B,
+    styles: [Industry, Maritime],
+    bonuses: [
+        (effect: Unlock(building: Factory, age: 6)),
+        (effect: Time(of: Units((classes: [Nav])), percent: -15)),
+    ],
+    extras: [
+        (effect: TradeIncome(route: Sea, percent: 8)),
+    ],
+    units: [
+        (
+            id: "gbr_pemanah_cheshire", class: Rng, ages: (4, 5),
+            rig: "human", parts: ["legs-gbr-pemanah-cheshire", "body-gbr-pemanah-cheshire", "head-gbr-pemanah-cheshire", "left-gbr-pemanah-cheshire", "back-gbr-pemanah-cheshire"],
+            status: Draft, sources: [
+                "https://www.hslc.org.uk/wp-content/uploads/2017/05/125-2-Gillespie.pdf",
+                "https://www.historytoday.com/archive/feature/richard-ii-king-white-hart",
+            ],
+        ),
+        (
+            id: "gbr_esseda_briton", class: Cav, ages: (3, 3),
+            rig: "chariot", parts: ["mount-horse", "car-chariot", "rider-gbr-esseda-briton"],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [
+                "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Caesar/Gallic_War/4*.html",
+                "https://en.wikipedia.org/wiki/Julius_Caesar%27s_invasions_of_Britain",
+            ],
+        ),
+        (
+            id: "gbr_tank_mark_i", class: Sge, ages: (8, 8),
+            rig: "vehicle", parts: ["chassis-gbr-tank-mark-i"],
+            traits: [(effect: DamageTaken(from: [Inf, Rng], percent: -20))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/British_heavy_tanks_of_the_First_World_War",
+                "https://www.bbc.co.uk/history/worldwars/wwone/gallery_tank_04.shtml",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gbr_ada_lovelace", role: Scholar, age: 7, died: Some(1852),
+            rig: "human", parts: ["legs-gbr-ada-lovelace", "body-gbr-ada-lovelace", "head-gbr-ada-lovelace", "right-gbr-ada-lovelace", "left-gbr-ada-lovelace"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ada_Lovelace",
+                "https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/",
+            ],
+        ),
+        (
+            id: "gbr_boudica", role: Commander, age: 3, died: Some(61),
+            rig: "human", parts: ["legs-gbr-boudica", "body-gbr-boudica", "head-gbr-boudica", "right-gbr-boudica", "back-gbr-boudica"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Boudica",
+                "https://www.historytoday.com/miscellanies/queen-boudica-life-legend",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gbr_stonehenge", age: 2, recipe: "gbr_stonehenge",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Stonehenge",
+                "https://www.theartnewspaper.com/2021/02/12/was-stonehenge-originally-built-in-wales-a-new-study-says-so",
+            ],
+    ),
+    buildings: [
+        (
+            id: "gbr_galangan_chatham", replaces: Dock, ages: (5, 7), recipe: "gbr_galangan_chatham",
+            traits: [(effect: Time(of: Units((classes: [Nav])), percent: -10))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Chatham_Dockyard",
+                "https://thedockyard.co.uk/the-collections/dockyard-history/",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "gbr_mesin_uap_watt", category: Technology, age: 6, recipe: "gbr_mesin_uap_watt",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Watt_steam_engine",
+                "https://blog.sciencemuseum.org.uk/james-watt-and-the-separate-condenser/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

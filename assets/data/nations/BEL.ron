@@ -1,0 +1,47 @@
+// Belgia (Lampiran B.15). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BEL",
+    kit: "western_europe",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 4), when: PerCityNear(tiles: 30, max: 5)),
+    ],
+    units: [
+        (
+            id: "bel_milisi_goedendag", class: Acv, ages: (4, 4),
+            rig: "human", parts: ["legs-bel-milisi-goedendag", "body-bel-milisi-goedendag", "head-bel-milisi-goedendag", "right-bel-milisi-goedendag", "left-bel-milisi-goedendag"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Goedendag",
+                "https://www.the-low-countries.com/article/the-battle-of-the-golden-spurs-set-flanders-free/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bel_gerardus_mercator", role: Scholar, age: 5, died: Some(1594),
+            rig: "human", parts: ["legs-bel-gerardus-mercator", "body-bel-gerardus-mercator", "head-bel-gerardus-mercator", "right-bel-gerardus-mercator", "left-bel-gerardus-mercator"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gerardus_Mercator",
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Mercator,_Gerardus",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bel_menara_lonceng_brugge", age: 4, recipe: "bel_menara_lonceng_brugge",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Belfry_of_Bruges",
+                "https://www.museabrugge.be/en/visit-our-museums/our-museums-and-monuments/belfort",
+            ],
+    ),
+    goods: [
+        (
+            id: "bel_saksofon", category: Culture, age: 7, recipe: "bel_saksofon",
+            status: Draft, sources: [
+                "https://www.heritage-kbf.be/collection/adolphe-saxs-e-flat-baritone-saxophone",
+                "https://en.wikipedia.org/wiki/Saxophone",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

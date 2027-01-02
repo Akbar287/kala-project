@@ -1,0 +1,24 @@
+# Isi bangsa IRL: item khas. .about tampil di laga, .story di Pustaka.
+irl_gallowglass = Gallowglass
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = gallóglaigh
+    .meaning = prajurit asing
+    .say = ga-lo-glas
+    .story = Gallowglass adalah prajurit bayaran dari pesisir barat Skotlandia yang mengabdi pada raja-raja di Irlandia. Rombongan besar pertama, 160 orang, tiba pada 1259 sebagai mas kawin. Senjata khas mereka kapak besar dua tangan, dan mereka memakai baju rantai.
+irl_grainne_ni_mhaille = Gráinne Ní Mháille
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = Gráinne Ní Mháille
+    .say = gron-ya ni wa-le
+    .story = Gráinne Ní Mháille, lahir sekitar 1530, memimpin keluarga pelaut di pantai barat Irlandia dengan armada kapalnya sendiri. Pada September 1593 ia berlayar menemui Ratu Elizabeth I di Greenwich untuk memohon pembebasan putra dan saudara tirinya, dan berhasil.
+irl_newgrange = Newgrange
+    .about = Landmark. Memperbesar kekuatan utama Irlandia 25% dan memperluas wilayahmu.
+    .native = Sí an Bhrú
+    .meaning = gundukan makam berlorong di Lembah Boyne
+    .say = nyu-greinj
+    .story = Newgrange adalah gundukan makam berlorong dari sekitar 3100 SM, lebih tua daripada Stonehenge dan piramida Giza. Sekitar titik balik matahari musim dingin, cahaya matahari terbit masuk lewat lorong dan menerangi ruang di dalamnya.
+irl_harpa_gaelik = Harpa Gaelik
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = cláirseach
+    .meaning = harpa berdawai logam
+    .say = klar-syakh
+    .story = Harpa Gaelik berdawai kuningan dan dimainkan di Irlandia serta Skotlandia. Salah satu yang tertua, disimpan di Trinity College Dublin, berasal dari abad ke-14 atau ke-15 dengan 29 dawai. Bentuknya dipakai sebagai lambang negara Irlandia.
