@@ -326,7 +326,7 @@ impl Bot {
         }
         // Kota baru membuka lahan dan deposit baru (`EKO-16`).
         if view.has_room_for_city()
-            && age >= 3
+            && age >= 5
             && workers >= 20
             && self.threat.is_none()
             && allowed(BuildingKind::TownCenter)
