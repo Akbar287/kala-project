@@ -1,0 +1,24 @@
+# Isi bangsa MMR: item khas. .about tampil di laga, .story di Pustaka.
+mmr_pasukan_ahmudan = Pasukan Ahmudan
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = အမှုထမ်း
+    .meaning = pengemban kewajiban
+    .say = a-hmu-dan
+    .story = Ahmudan berarti pengemban kewajiban. Keluarga mereka turun-temurun melayani raja, tinggal di desa sendiri, dan mengirim prajurit ke ibu kota secara bergiliran. Sebagai gantinya mereka diberi tanah. Di tepi Irrawaddy bagian tengah, mungkin 40 persen penduduk termasuk golongan ini, dari prajurit sampai juru masak dan pemusik.
+mmr_shin_sawbu = Shin Sawbu
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = ရှင်စောပု
+    .say = syin so-bu
+    .story = Shin Sawbu menjadi ratu Hanthawaddy sekitar 1453 karena tidak ada lagi ahli waris laki-laki, dan masa pemerintahannya damai. Calon penggantinya dua biksu yang dulu membantunya lolos dari Ava. Menurut cerita, ia diam-diam menaruh tiruan kecil pusaka kerajaan di mangkuk salah satunya. Biksu itu, Dhammazedi, kemudian menjadi raja.
+mmr_jembatan_u_bein = Jembatan U Bein
+    .about = Landmark. Memperbesar kekuatan utama Myanmar 25% dan memperluas wilayahmu.
+    .native = ဦးပိန် တံတား
+    .meaning = jembatan yang dibuat U Bein
+    .say = u bein
+    .story = Jembatan kayu jati sepanjang 1,2 kilometer ini dibangun sekitar 1850 di atas Danau Taungthaman. Kayunya diambil dari bekas istana di Inwa, dan sekarang tiangnya lebih dari seribu batang. Namanya dari U Bein yang membangunnya. Ada sumber yang menyebutnya wali kota Amarapura, ada yang menyebutnya juru tulis wali kota.
+mmr_pernis_bagan = Pernis Bagan
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ယွန်းထည်
+    .meaning = barang berlapis pernis
+    .say = yun de
+    .story = Getah pohon thitsi menjadi hitam begitu kena udara. Di Bagan, perajin melapiskannya berkali-kali pada anyaman bambu dan rambut kuda, lalu mengeringkannya di ruang bawah tanah. Barang terbaik butuh enam sampai tujuh bulan. Setelah itu polanya digores dan diisi warna, dan tahap ini disebut yun.

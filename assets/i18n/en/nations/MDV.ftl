@@ -1,0 +1,24 @@
+# Contents of nation MDV: unique items. .about shows during a match, .story in the Library.
+mdv_odi_kalhuoffummi = Kalhuoffummi Odi
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = ކަޅުއޮއްފުންމި
+    .meaning = the kalhuoh fish leapt
+    .say = OH-dee kah-loo-ohf-FOOM-mee
+    .story = Kalhuoffummi was the sailing boat of Muhammad Thakurufaanu and his two brothers in their fight against the Portuguese in the Maldives. Research for a replica put its length at about 15.6 metres. Enemy ships were bigger but slower. For eight years the brothers struck at night and were gone before sunrise.
+mdv_muhammad_thakurufaanu = Muhammad Thakurufaanu
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = މުޙައްމަދު ތަކުރުފާނު
+    .say = moo-HAH-mud tah-koo-roo-FAH-noo
+    .story = Muhammad Thakurufaanu came from Utheemu, a small island in the northern Maldives. In a night attack in 1573, he and his companions took Malé and ended fifteen years of Portuguese rule. He ruled until his death in 1585 and was the first sultan of the Maldives to form a military force.
+mdv_hawitta_fuvahmulah = Fuvahmulah Havitta
+    .about = Landmark. Makes Maldives’ main strength 25% greater and extends your territory.
+    .native = ހަވިއްތަ
+    .meaning = mound of a former stupa
+    .say = hah-VIT-tah
+    .story = A havitta is what remains of a Buddhist stupa from before the Maldives adopted Islam in the 12th century. When the archaeologist H.C.P. Bell came in 1922, this one was still about 12 metres high. Later digging found three stone caskets, but the shape of the mound was spoiled.
+mdv_cangkang_kauri = Money Cowries
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ބޮޅި
+    .meaning = shells used as money
+    .say = BOH-lee
+    .story = Maldivians laid bundles of palm fronds in shallow lagoons and lifted them out once cowries had settled on them. Until the 18th century, the islands were the main supplier of the shells used as money in India and West Africa. European traders also used them to buy enslaved people.

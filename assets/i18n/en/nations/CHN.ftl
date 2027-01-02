@@ -1,0 +1,24 @@
+# Contents of nation CHN: unique items. .about shows during a match, .story in the Library.
+chn_penombak_api_song = Song Fire Lancers
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = 火枪
+    .meaning = fire spear
+    .say = hwaw-CHYAHNG
+    .story = A fire lance was a spear with a bamboo tube of gunpowder that spat flames at the enemy. Its oldest battle record comes from the city of De’an in 1132, where the defenders made ready more than twenty, each held by two people. Guns grew out of this weapon.
+chn_zheng_he = Zheng He
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = 郑和
+    .say = jung HUH
+    .story = Zheng He, an admiral of the Ming dynasty, was born Ma He to a Muslim family in Yunnan. From 1405 to 1433 he led seven voyages to Southeast Asia, India, Arabia and East Africa. His first fleet had 317 ships and almost 28,000 people. How big the largest ships were is still debated.
+chn_tembok_besar = Great Wall
+    .about = Landmark. Makes China’s main strength 25% greater and extends your territory.
+    .native = 长城
+    .meaning = long wall
+    .say = chahng-CHUNG
+    .story = Around 220 BC the emperor Qin Shi Huang joined up older walls along the northern border. The famous brick and stone wall with watchtowers is much younger and was built by the Ming dynasty. A 2009 survey measured the Ming wall at 8,850 km, counting trenches, hills and rivers that served as barriers.
+chn_porselen_jingdezhen = Jingdezhen Porcelain
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = 景德镇瓷器
+    .meaning = porcelain from the town of Jingdezhen
+    .say = jing-duh-JUN
+    .story = In 1712 a French priest wrote that Jingdezhen at night looked like a city on fire, because of the flames from about 3,000 porcelain kilns. He was told that one piece passed through the hands of seventy workers. The town’s blue and white porcelain was sold as far away as Persia and Europe.

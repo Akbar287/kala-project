@@ -1,0 +1,25 @@
+# Isi bangsa KAZ: item khas. .about tampil di laga, .story di Pustaka.
+kaz_batyr = Batyr
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = батыр
+    .meaning = pejuang pemberani
+    .say = ba-ter
+    .story = Batyr adalah gelar bagi pejuang berkuda terbaik di padang rumput Kazakh. Mereka memimpin serbuan sambil meneriakkan uran, seruan perang marganya, dan pertempuran sering dibuka dengan duel antarbatyr. Seorang batyr harus mahir memakai lima jenis senjata, dari pedang sampai gada.
+kaz_ablai_khan = Ablai Khan
+    .about = Komandan berkuda. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Абылай хан
+    .say = ab-lai han
+    .story = Setelah ayahnya gugur, Ablai kecil hidup sebagai gembala dengan julukan Sabalak, "si kusut". Kisahnya, ia maju berduel sambil meneriakkan nama kakeknya, "Ablai!", lalu memakai nama itu. Diangkat menjadi khan pada 1771, ia menjaga bangsanya dengan berunding dengan Rusia dan Qing sekaligus.
+kaz_kosmodrom_baikonur = Kosmodrom Baikonur
+    .about = Landmark. Memperbesar kekuatan utama Kazakhstan 25% dan memperluas wilayahmu.
+    .native = Байқоңыр ғарыш айлағы
+    .meaning = pelabuhan antariksa Baikonur
+    .say = bai-ko-nur
+    .story = Dari landasan di padang rumput ini, satelit pertama dunia, Sputnik 1, meluncur pada 4 Oktober 1957. Pada 12 April 1961 Yuri Gagarin berangkat dari landasan yang sama dan menjadi manusia pertama di antariksa. Selama puluhan tahun Uni Soviet merahasiakan letak tempat ini.
+kaz_apel_almaty = Apel Almaty
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = алма
+    .meaning = apel dalam bahasa Kazakh
+    .say = al-ma
+    .story = Apel yang kita makan sekarang berasal dari apel liar yang masih tumbuh di pegunungan dekat Almaty. Beruang ikut menyebarkannya, karena memakan buahnya dan membuang bijinya. Pada 1990-an peneliti Amerika mengumpulkan lebih dari 130.000 biji di sana, dan ada apel yang rasanya mirip kacang hazel.
+heritage-KAZ = Kosmodrom Baikonur dibangun pada masa Uni Soviet, dan kini disewa Rusia sampai 2050.

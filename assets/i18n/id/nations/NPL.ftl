@@ -1,0 +1,24 @@
+# Isi bangsa NPL: item khas. .about tampil di laga, .story di Pustaka.
+npl_gorkhali = Gorkhali
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = गोर्खाली
+    .meaning = orang dari Gorkha
+    .say = gor-ka-li
+    .story = Gorkhali adalah tentara Nepal ketika negeri itu diperintah wangsa Gorkha. Selain pedang, tiap orang membawa khukuri, pisau bengkok yang sehari-hari dipakai seperti kapak kecil. Pada 1814 sekitar 600 orang bertahan sebulan di benteng Nalapani, dan Inggris yang mengepungnya kemudian mendirikan tugu untuk mereka.
+npl_araniko = Araniko
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = अरनिको
+    .say = a-ra-ni-ko
+    .story = Pada umur 17 tahun, Araniko memimpin 80 seniman Nepal yang dikirim membangun stupa emas di Tibet. Saat raja meragukannya karena masih muda, ia menjawab, "Tubuh saya memang muda, tetapi pikiran saya tidak." Kubilai Khan lalu memanggilnya ke Tiongkok. Stupa Putih rancangannya di Beijing masih berdiri, tingginya 50,9 meter.
+npl_istana_55_jendela = Istana 55 Jendela
+    .about = Landmark. Memperbesar kekuatan utama Nepal 25% dan memperluas wilayahmu.
+    .native = पचपन्न झ्याले दरबार
+    .meaning = istana berjendela lima puluh lima
+    .say = pac-pan-na jya-le dur-bar
+    .story = Raja Bhupatindra Malla merombak istana lama di Bhaktapur pada awal abad ke-18 dan memberinya 55 jendela kayu berukir. Cerita bahwa tiap jendela dibuat untuk satu istrinya tidak punya bukti. Gempa 1934 meruntuhkan lantai atasnya. Pada 2006 istana ini dipugar lagi mendekati bentuk semula.
+npl_kertas_lokta = Kertas Lokta
+    .about = Objek khas ilmu. Memberi Pengetahuan setara satu pekerja sejak Zaman 5.
+    .native = लोक्ता कागज
+    .meaning = kertas kulit semak Daphne
+    .say = lok-ta
+    .story = Kertas lokta dibuat dari kulit dalam semak Daphne yang tumbuh liar di pegunungan Nepal. Semaknya dipotong tanpa merusak akar, lalu tumbuh lagi dalam empat sampai delapan tahun. Serangga tidak menyukai kertas ini, jadi orang memakainya untuk naskah suci, surat tanah, dan dokumen pemerintah.

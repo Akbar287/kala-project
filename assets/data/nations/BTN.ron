@@ -1,0 +1,49 @@
+// Bhutan (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BTN",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: InfluenceImmune),
+        (effect: Trust(once: 10)),
+    ],
+    units: [
+        (
+            id: "btn_pemanah_pazap", class: Rng, ages: (5, 7),
+            rig: "human", parts: ["legs-btn-pemanah-pazap", "body-btn-pemanah-pazap", "head-btn-pemanah-pazap", "left-btn-pemanah-pazap", "back-btn-pemanah-pazap"],
+            status: Draft, sources: [
+                "https://bhutanstudies.org.bt/wp-content/uploads/2025/01/1.-Dumping-the-Jewel-in-the-River.pdf",
+                "https://en.wikipedia.org/wiki/Military_history_of_Bhutan",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "btn_jigme_namgyal", role: Commander, age: 7, died: Some(1881),
+            rig: "human", parts: ["legs-btn-jigme-namgyal", "body-btn-jigme-namgyal", "head-btn-jigme-namgyal", "right-btn-jigme-namgyal", "left-btn-jigme-namgyal", "back-btn-jigme-namgyal"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jigme_Namgyal_(Bhutan)",
+                "https://wcpalace.org/",
+                "https://countrystudies.us/bhutan/9.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "btn_dzong_drukgyal", age: 5, recipe: "btn_dzong_drukgyal",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Drukgyal_Dzong",
+                "https://www.bbs.bt/56993/",
+            ],
+    ),
+    goods: [
+        (
+            id: "btn_kain_kishuthara", category: Culture, recipe: "btn_kain_kishuthara",
+            status: Draft, sources: [
+                "https://www.thetextileatlas.com/craft-stories/kushuthara-bhutan",
+                "https://www.dailybhutan.com/article/woven-from-a-legend-how-kishuthara-keeps-khomas-story-alive",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

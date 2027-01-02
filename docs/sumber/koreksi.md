@@ -4,9 +4,30 @@ Lampiran B disusun dari pengetahuan umum. Tabel ini mencatat item yang diganti s
 
 | Bangsa | Item | Semula | Menjadi | Alasan |
 |---|---|---|---|---|
+| Bangladesh | Landmark | Paharpur (4) | Reruntuhan Paharpur (4) | Nama baru menegaskan bahwa ini reruntuhan biara abad ke-8, sekarang situs arkeologi dan bukan tempat ibadah (BGS-13). |
+| Bhutan | Unit | Pemanah Bhutan (RNG 5–7) | Pemanah Pazap (RNG 5–7) | Pemanah Bhutan hanya sebutan umum. Pazap adalah nama milisi Bhutan yang dipanggil saat perang. |
+| Bhutan | Landmark | Dzong Punakha (5) | Dzong Drukgyal (5) | Punakha masih menjadi biara aktif dan menyimpan relik (BGS-13). Drukgyal adalah benteng pertahanan dari 1649 yang lama menjadi reruntuhan. |
+| Tiongkok | Unit | Tombak Api (RNG 4) | Penombak Api Song (RNG 4) | Tombak api adalah nama senjatanya. Nama unit memakai sebutan pasukannya supaya jelas bahwa ini prajurit Dinasti Song. |
+| India | Unit | Rajput (4–5) | Bargir Maratha (5–6) | Nama Rajput sudah dipakai game strategi lain. Bargir adalah penunggang kuda tentara Maratha pada abad ke-17 dan ke-18. |
+| India | Landmark | Taj Mahal (5) | Jantar Mantar Jaipur (6) | Kompleks Taj Mahal punya masjid yang masih dipakai. Jantar Mantar adalah observatorium yang selesai pada 1734. |
+| Kamboja | Unit | Gajah Balista Khmer (SGE 4) | Gajah Busur Ganda (SGE 4) | Nama Gajah Balista dipakai game lain (BGS-12). Nama baru mengikuti bentuk senjatanya di relief Bayon, yaitu dua busur yang berhadapan. |
+| Kamboja | Landmark | Angkor Wat (4) | Teras Gajah Angkor Thom (4) | Angkor Wat masih menjadi tempat ibadah, sedangkan landmark di Kala bisa dihancurkan (BGS-13). Teras Gajah adalah panggung upacara kerajaan, bukan tempat ibadah. |
+| Myanmar | Landmark | Bagan (4) | Jembatan U Bein (7) | Candi di Bagan masih dipakai beribadah, sedangkan landmark di Kala bisa dihancurkan (BGS-13). Jembatan U Bein dibangun 1849–1851, jadi masuk zaman 7 (1820–1914), bukan zaman 6. |
+| Myanmar | Objek | Giok Hpakant (E) | Pernis Bagan (E) | Tambang giok Hpakant terkait konflik yang masih berlangsung (BGS-13). Bengkel pernis di Bagan bekerja untuk istana pada abad ke-19 dan masih aktif sampai sekarang. |
+| Nepal | Unit | Gurkha (INF 6–8) | Gorkhali (INF 6) | Nama Gurkha sudah dipakai game lain. Gorkhali adalah sebutan pasukan itu sendiri, dan sesudah 1815 banyak dari mereka berdinas di tentara asing, jadi zamannya dipersempit. |
+| Nepal | Landmark | Alun-alun Durbar Bhaktapur (5) | Istana 55 Jendela (6) | Alun-alunnya penuh kuil yang masih dipakai (BGS-13). Istananya dibangun raja Bhupatindra Malla pada awal abad ke-18, jadi masuk zaman 6. |
+| Thailand | Landmark | Ayutthaya (4) | Benteng Pom Phet (5) | Banyak candi di taman sejarah Ayutthaya masih dihormati, sedangkan landmark di Kala bisa dihancurkan (BGS-13). Pom Phet adalah benteng kota dari sekitar 1550, bukan tempat ibadah. Kedua sumbernya mengeja Pom Phet, bukan Phom Phet. |
+| Turkmenistan | Landmark | Merv (4) | Kyz Kala Besar Merv (4) | Merv adalah kota besar dengan banyak bangunan, jadi dipilih satu yang siluetnya khas. |
 | Timor-Leste | Landmark | Rumah Adat Lospalos | Benteng Batu Macapainara | Rumah adat Lospalos adalah rumah suci leluhur (uma lulik) yang masih dipakai, dan banyak yang dibakar pada masa pendudukan. Landmark di Kala bisa dihancurkan, jadi dipilih permukiman berbenteng yang sudah menjadi situs arkeologi (BGS-13). |
+| Uzbekistan | Unit | Penunggang Timuriyah | Qauchin Timuriyah | Nama lama terlalu umum. Qauchin adalah nama pasukan pengawal Timur yang tercatat dalam sumber. |
+| Uzbekistan | Landmark | Registan Samarkand (seluruh alun-alun) | Registan Samarkand (gapura Madrasah Ulugh Beg) | Hanya madrasah yang sekarang menjadi museum yang digambar, tanpa masjid. |
+| Vietnam | Tokoh | Trần Hưng Đạo (K4) | Nguyễn Trãi (C5) | Trần Hưng Đạo dipuja sebagai Đức Thánh Trần di banyak kuil, jadi tidak dijadikan tokoh permainan (BGS-11). Nguyễn Trãi adalah penyair dan negarawan abad ke-15. |
 
 ## Perlu ditinjau komunitasnya sebelum `Final`
 
+- **Bhutan**: Delapan komunitas Wang, pewaris peran pazap dalam upacara Punakha (helm dan pakaiannya), serta pihak kerajaan Bhutan untuk bentuk Mahkota Gagak.
+- **Kirgizstan**: Peninjau Kirgiz perlu memeriksa ak-kalpak: menurut UNESCO topi ini punya makna sakral, jadi hiasan dan cara menampilkannya jangan sampai keliru.
+- **Myanmar**: Orang Mon, untuk gambaran Ratu Shin Sawbu. Mahkota dan pakaiannya dugaan, sebab hiasan kepala emas di museum V&A yang dulu dikaitkan dengannya ternyata milik permaisuri ayahnya.
 - **Filipina**: Terasering Ifugao dan rumah bale milik masyarakat Ifugao yang masih menggarap sawah itu.
+- **Korea Utara**: Peninjau Korea perlu memeriksa Makam Goguryeo, karena ini tempat pemakaman kuno. Lukisan di model hanya contoh bentuk, bukan salinan lukisan aslinya.
 - **Timor-Leste**: Macapainara adalah kampung leluhur orang Fataluku, dan makamnya masih diziarahi.

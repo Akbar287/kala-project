@@ -1,0 +1,48 @@
+// Tajikistan (Lampiran B.4). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "TJK",
+    kit: "steppe",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 20), when: NearTerrain([Mountain], 3)),
+    ],
+    units: [
+        (
+            id: "tjk_chakar_sogdiana", class: Inf, ages: (4, 4),
+            rig: "human", parts: ["legs-tjk-chakar-sogdiana", "body-tjk-chakar-sogdiana", "head-tjk-chakar-sogdiana", "right-tjk-chakar-sogdiana", "left-tjk-chakar-sogdiana", "back-tjk-chakar-sogdiana"],
+            status: Draft, sources: [
+                "https://real.mtak.hu/168942/1/1588-2667-article-p593.pdf",
+                "https://archive.org/stream/siyukibuddhistre01hsuoft/siyukibuddhistre01hsuoft_djvu.txt",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tjk_ismail_samani", role: Commander, age: 4, died: Some(907),
+            rig: "human", parts: ["legs-tjk-ismail-samani", "body-tjk-ismail-samani", "head-tjk-ismail-samani", "right-tjk-ismail-samani", "back-tjk-ismail-samani"],
+            status: Draft, sources: [
+                "https://islamansiklopedisi.org.tr/ismail-b-ahmed",
+                "https://en.wikipedia.org/wiki/Ismail_Samani",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tjk_penjikent_kuno", age: 4, recipe: "tjk_penjikent_kuno",
+        status: Draft, sources: [
+                "https://archaeology.org/issues/july-august-2020/features/a-silk-road-renaissance/",
+                "https://voicesoncentralasia.org/panjikent-the-central-asian-pompeii-an-interview-with-pavel-lurje/",
+            ],
+    ),
+    goods: [
+        (
+            id: "tjk_spinel_kuh_i_lal", category: Economy, recipe: "tjk_spinel_kuh_i_lal",
+            status: Draft, sources: [
+                "https://www.lotusgemology.com/resources/articles/162-ruby-and-spinel-in-tajikistan-moon-over-the-pamirs-lotus-gemology",
+                "https://en.wikipedia.org/wiki/Black_Prince%27s_Ruby",
+                "https://www.gia.edu/reading-list-ruby-balas-ruby-spinel",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Warisan Sogdiana dan Samani juga milik Uzbekistan: Samarkand dan Bukhara, pusat keduanya, sekarang berada di sana."),
+)

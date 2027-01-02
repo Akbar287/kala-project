@@ -1,0 +1,25 @@
+# Isi bangsa UZB: item khas. .about tampil di laga, .story di Pustaka.
+uzb_qauchin_timuriyah = Qauchin Timuriyah
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = قوچین
+    .meaning = pengawal pribadi Timur
+    .say = ka-u-cin ti-mu-ri-yah
+    .story = Qauchin adalah pengawal pribadi Timur, yang memerintah dari Samarkand. Pada 1393 di dekat Shiraz, Shah Mansur menerobos dengan tiga sampai empat ribu penunggang berzirah dan sempat menebas ke arah Timur. Pasukan pengawal yang seribu orang ini lalu menata lagi barisan tengah dan membalas.
+uzb_ulugh_beg = Ulugh Beg
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = الغ بیگ
+    .say = u-lug beg
+    .story = Ulugh Beg, cucu Timur, memimpin Samarkand sejak remaja, tetapi lebih suka mengamati langit. Di observatoriumnya yang bertingkat tiga, ia dan para ahlinya mencatat letak sekitar seribu bintang pada 1437. Hitungannya tentang panjang satu tahun hanya meleset 25 detik, lebih tepat daripada hitungan Copernicus.
+uzb_registan_samarkand = Registan Samarkand
+    .about = Landmark. Memperbesar kekuatan utama Uzbekistan 25% dan memperluas wilayahmu.
+    .native = Registon
+    .meaning = tempat berpasir
+    .say = re-gis-tan sa-mar-kand
+    .story = Registan adalah alun-alun besar di Samarkand. Madrasah tertuanya dibangun Ulugh Beg pada 1417 sampai 1420, dengan gerbang yang tingginya dua kali bagian gedung lainnya. Bintang biru di gerbang itu sering diartikan sebagai tanda kecintaannya pada astronomi. Ia mengundang sekitar enam puluh ilmuwan ke sini.
+uzb_kain_atlas = Kain Atlas
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = atlas
+    .meaning = kain sutra bermotif ikat
+    .say = at-las
+    .story = Di Uzbekistan, cara membuat kain ini disebut abrbandi, artinya mengikat awan. Benang sutranya diikat dan dicelup sebelum ditenun, dan sedikit pergeseran di alat tenun membuat tepi motifnya kabur seperti awan. Karena cara ini terancam hilang, warga Margilan membuka pusat pelatihan pada 2007.
+heritage-UZB = Kain atlas dan adras juga ditenun di Tajikistan.

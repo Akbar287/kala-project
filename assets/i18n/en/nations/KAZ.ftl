@@ -1,0 +1,25 @@
+# Contents of nation KAZ: unique items. .about shows during a match, .story in the Library.
+kaz_batyr = Batyr
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = батыр
+    .meaning = brave warrior
+    .say = bah-TUHR
+    .story = Batyr was a title for the best mounted warriors of the Kazakh steppe. They led charges while shouting the uran, the battle cry of their clan, and battles often opened with a duel between batyrs. A batyr had to master five kinds of weapons, from the sabre to the mace.
+kaz_ablai_khan = Ablai Khan
+    .about = Mounted commander. Troops within 8 tiles attack 10% harder.
+    .native = Абылай хан
+    .say = ahb-LIE khahn
+    .story = After his father was killed, young Ablai lived as a herder nicknamed Sabalak, "the shaggy one". The story goes that he rode into a duel shouting his grandfather’s name, "Ablai!", and then took it as his own. Proclaimed khan in 1771, he protected his people by dealing with both Russia and the Qing.
+kaz_kosmodrom_baikonur = Baikonur Cosmodrome
+    .about = Landmark. Makes Kazakhstan’s main strength 25% greater and extends your territory.
+    .native = Байқоңыр ғарыш айлағы
+    .meaning = Baikonur space harbour
+    .say = BIE-kuh-noor
+    .story = From this pad on the steppe the world’s first satellite, Sputnik 1, lifted off on 4 October 1957. On 12 April 1961 Yuri Gagarin left from the same pad and became the first human in space. For decades the Soviet Union kept the exact location secret.
+kaz_apel_almaty = Almaty Apples
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = алма
+    .meaning = apple in Kazakh
+    .say = ahl-MAH
+    .story = The apples we eat today descend from wild apples that still grow in the mountains near Almaty. Bears help spread them by eating the fruit and dropping the seeds. In the 1990s American researchers collected more than 130,000 seeds there, and some of the apples tasted like hazelnut.
+heritage-KAZ = Baikonur Cosmodrome was built in the Soviet era and is now leased by Russia until 2050.

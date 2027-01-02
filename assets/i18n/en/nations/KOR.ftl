@@ -1,0 +1,25 @@
+# Contents of nation KOR: unique items. .about shows during a match, .story in the Library.
+kor_hwacha = Hwacha
+    .about = Siege. Hits buildings 20% harder.
+    .native = 화차
+    .meaning = fire cart
+    .say = HWAH-chah
+    .story = Hwacha means "fire cart": a two-wheeled cart with a rack that launched about a hundred rocket arrows at once. In 1451 King Munjong ordered stronger types to be made, and hundreds were sent across the country. In 1593 hwachas helped defend Haengju Fortress.
+kor_yi_sun_sin = Yi Sun-sin
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = 이순신
+    .say = ee soon-SHIN
+    .story = Admiral Yi Sun-sin kept a diary almost every day during the war of 1592 to 1598, writing about battles, the weather and his own feelings. In 1597, in the Myeongnyang Strait, he held off at least 133 Japanese ships with 13 of his own. He was killed in the last sea battle of that war.
+kor_istana_gyeongbokgung = Gyeongbokgung Palace
+    .about = Landmark. Makes South Korea’s main strength 25% greater and extends your territory.
+    .native = 경복궁
+    .meaning = palace greatly blessed
+    .say = gyuhng-BOHK-goong
+    .story = The main palace of the Joseon dynasty was built in 1395, three years after the dynasty began. The Korean alphabet was created here in the reign of King Sejong. The palace burned down in 1592 and was rebuilt only in 1867, about 270 years later.
+kor_tempayan_onggi = Onggi Jars
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = 옹기
+    .meaning = earthenware jars
+    .say = OHNG-gee
+    .story = Onggi are clay jars for making kimchi, soy sauce and soybean paste. Their walls have tiny pores, so the gas from fermentation can escape. In 2023 researchers at Georgia Tech found that the good bacteria in onggi kimchi grew 26 percent more than in a glass jar.
+heritage-KOR = The hwacha, onggi and the Joseon palaces are a heritage shared by Koreans in the south and the north.

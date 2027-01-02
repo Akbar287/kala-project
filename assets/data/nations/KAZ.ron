@@ -1,0 +1,49 @@
+// Kazakhstan (Lampiran B.4). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KAZ",
+    kit: "steppe",
+    level: C,
+    styles: [Cavalry, Science],
+    bonuses: [
+        (effect: Unlock(building: SpaceCenter, age: 8)),
+        (effect: Cost(of: Buildings([SpaceCenter]), percent: -30)),
+    ],
+    units: [
+        (
+            id: "kaz_batyr", class: Cav, ages: (5, 6),
+            rig: "horse", parts: ["mount-kaz-batyr", "saddle-kaz-batyr", "rider-kaz-batyr"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kazakh_Khanate",
+                "https://astanatimes.com/2025/10/what-role-did-weapons-play-in-nomadic-life/",
+                "https://e-history.kz/en/news/show/7671",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kaz_ablai_khan", role: Commander, age: 6, died: Some(1781), class: Some(Cav),
+            rig: "horse", parts: ["mount-kaz-ablai-khan", "saddle-kaz-ablai-khan", "rider-kaz-ablai-khan"],
+            status: Draft, sources: [
+                "https://astanatimes.com/2023/05/kazakhstan-celebrates-310-years-of-abylai-khan-visionary-leader-uniting-and-liberating-18th-century-kazakh-khanate/",
+                "https://en.wikipedia.org/wiki/Ablai_Khan",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "kaz_kosmodrom_baikonur", age: 8, recipe: "kaz_kosmodrom_baikonur",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome",
+                "http://www.russianspaceweb.com/baikonur.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "kaz_apel_almaty", category: Food, recipe: "kaz_apel_almaty",
+            status: Draft, sources: [
+                "https://www.bbc.com/future/article/20160523-kazakhstans-treasure-trove-of-wildly-flavoured-apples",
+                "https://en.wikipedia.org/wiki/Malus_sieversii",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kosmodrom Baikonur dibangun pada masa Uni Soviet, dan kini disewa Rusia sampai 2050."),
+)

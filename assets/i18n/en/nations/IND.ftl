@@ -1,0 +1,24 @@
+# Contents of nation IND: unique items. .about shows during a match, .story in the Library.
+ind_bargir_maratha = Maratha Bargir
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = बारगीर
+    .meaning = trooper on a state-owned horse
+    .say = BAR-geer muh-RAH-tuh
+    .story = A bargir was a Maratha horseman whose horse and gear belonged to the state, while a shiledar brought his own horse. Under Shivaji, every 25 bargirs were led by a havaldar. Each group of 25 horses was also given a water carrier and a farrier.
+ind_rani_lakshmibai = Rani Lakshmibai
+    .about = Mounted commander. Troops within 8 tiles attack 10% harder.
+    .native = रानी लक्ष्मीबाई
+    .say = RAH-nee LUK-shmee-bye
+    .story = In 1854 the British East India Company took over Jhansi. Rani Lakshmibai cried out to her lawyer, John Lang, “Mera Jhansi nahin dengee”, meaning I will not give up my Jhansi. Four years later she escaped a siege on horseback, and then died in battle at Gwalior.
+ind_jantar_mantar_jaipur = Jantar Mantar, Jaipur
+    .about = Landmark. Makes India’s main strength 25% greater and extends your territory.
+    .native = जंतर मंतर
+    .meaning = calculating instruments
+    .say = JUN-ter MUN-ter
+    .story = King Sawai Jai Singh built 19 astronomical instruments in Jaipur, mostly of brick and plaster, and finished them in 1734. The largest, the Samrat Yantra, is a sundial more than 22 metres tall. It is accurate to about two seconds, and its shadow moves roughly 6 centimetres every minute.
+ind_kain_kaliko = Calico
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = chaliyan
+    .meaning = cotton cloth from Calicut
+    .say = KAL-ih-koh
+    .story = Calico is named after Calicut, now Kozhikode, on the southwest coast of India. This brightly printed cotton sold so well in Britain that the wool and silk industries there demanded protection. From 25 December 1722, patterned calico was banned in Britain, even for household furniture.

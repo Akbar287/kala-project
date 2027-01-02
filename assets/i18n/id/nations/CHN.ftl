@@ -1,0 +1,24 @@
+# Isi bangsa CHN: item khas. .about tampil di laga, .story di Pustaka.
+chn_penombak_api_song = Penombak Api Song
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = 火枪
+    .meaning = tombak berapi
+    .say = huo-ciang
+    .story = Tombak api adalah tombak dengan tabung bambu berisi mesiu yang menyemburkan api ke arah lawan. Catatan perang tertuanya berasal dari kota De’an pada 1132: pembela kota menyiapkan lebih dari dua puluh tombak api, masing-masing dipegang dua orang. Dari senjata inilah senapan lahir.
+chn_zheng_he = Zheng He
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = 郑和
+    .say = jeng he
+    .story = Zheng He, laksamana Dinasti Ming, lahir sebagai Ma He di keluarga Muslim di Yunnan. Dari 1405 sampai 1433 ia memimpin tujuh pelayaran ke Asia Tenggara, India, Arab, dan Afrika timur. Armada pertamanya berisi 317 kapal dengan hampir 28.000 orang. Ukuran kapal terbesarnya masih diperdebatkan.
+chn_tembok_besar = Tembok Besar
+    .about = Landmark. Memperbesar kekuatan utama Tiongkok 25% dan memperluas wilayahmu.
+    .native = 长城
+    .meaning = tembok panjang
+    .say = cang-ceng
+    .story = Sekitar 220 SM Kaisar Qin Shi Huang menyambung tembok-tembok lama di perbatasan utara. Tembok bata dan batu dengan menara jaga yang terkenal sekarang jauh lebih muda, buatan Dinasti Ming. Survei pada 2009 mengukur tembok Ming 8.850 km, termasuk parit, bukit, dan sungai yang ikut menjadi penghalang.
+chn_porselen_jingdezhen = Porselen Jingdezhen
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = 景德镇瓷器
+    .meaning = porselen dari kota Jingdezhen
+    .say = jing-de-jen
+    .story = Pada 1712 seorang pastor Prancis menulis bahwa Jingdezhen pada malam hari tampak seperti kota yang terbakar, karena api dari sekitar 3.000 tungku porselennya. Katanya, satu benda melewati tangan tujuh puluh pekerja. Porselen biru putih dari kota ini dijual sampai ke Persia dan Eropa.

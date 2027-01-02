@@ -1,0 +1,25 @@
+# Isi bangsa VNM: item khas. .about tampil di laga, .story di Pustaka.
+vnm_penembak_no_co_loa = Penembak Nỏ Cổ Loa
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = nỏ Cổ Loa
+    .meaning = busur silang dari Cổ Loa
+    .say = no ko loa
+    .story = Pada 1959 pekerja jalan di Cổ Loa, dekat Hanoi, menemukan lubang berisi hampir 10.000 mata panah perunggu. Tiga perempatnya baru keluar dari cetakan dan belum pernah dipakai. Legenda bercerita tentang busur silang ajaib milik Raja An Dương Vương, dengan pelatuk dari cakar kura-kura emas.
+vnm_nguyen_trai = Nguyễn Trãi
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = 阮廌
+    .say = ngwi-en cai
+    .story = Nguyễn Trãi, penyair dan penasihat Lê Lợi, menulis Bình Ngô đại cáo pada 1428. Isinya mengumumkan kemenangan atas Dinasti Ming dan kemerdekaan Đại Việt. Pada 1442 ia dan keluarganya dihukum mati karena dituduh membunuh kaisar. Dua puluh dua tahun kemudian, putra kaisar itu sendiri menyatakan ia tidak bersalah.
+vnm_kota_kekaisaran_hue = Kota Kekaisaran Huế
+    .about = Landmark. Memperbesar kekuatan utama Vietnam 25% dan memperluas wilayahmu.
+    .native = Hoàng thành Huế
+    .meaning = kota kaisar di Huế
+    .say = hwe
+    .story = Kota istana Dinasti Nguyễn ini mulai dibangun pada 1804. Gerbang utamanya, Ngọ Môn, menyusul pada 1833 dalam proyek yang mengerahkan 10.000 prajurit. Gerbang itu punya lima jalan masuk, dan yang di tengah hanya untuk kaisar. Di sini pula kaisar terakhir, Bảo Đại, turun takhta pada 30 Agustus 1945.
+vnm_genderang_dong_son = Genderang Đông Sơn
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = trống đồng Đông Sơn
+    .meaning = genderang perunggu Đông Sơn
+    .say = dong sen
+    .story = Genderang perunggu Ngọc Lũ, yang dianggap paling indah dari jenisnya, ditemukan pekerja tanggul tanpa sengaja pada 1893. Di permukaannya ada bintang, burung, rusa, rumah panggung, dan orang menumbuk padi. Sisinya memuat perahu berisi orang bersenjata. Sekitar 200 genderang semacam ini sudah ditemukan.
+heritage-VNM = Genderang perunggu sejenis ditemukan dari Tiongkok selatan sampai Indonesia timur.

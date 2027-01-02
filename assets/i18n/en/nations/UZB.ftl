@@ -1,0 +1,25 @@
+# Contents of nation UZB: unique items. .about shows during a match, .story in the Library.
+uzb_qauchin_timuriyah = Timurid Qauchin
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = قوچین
+    .meaning = Timur’s personal guard
+    .say = kow-CHEEN
+    .story = The qauchin were the personal guard of Timur, who ruled from Samarkand. Near Shiraz in 1393, Shah Mansur broke through with three to four thousand armoured horsemen and came close enough to strike at Timur. The guard, a thousand strong, then rallied the centre and hit back.
+uzb_ulugh_beg = Ulugh Beg
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = الغ بیگ
+    .say = OO-loog beg
+    .story = Ulugh Beg, a grandson of Timur, governed Samarkand from his teens but preferred to watch the sky. In his three-storey observatory, he and his experts recorded the positions of about a thousand stars in 1437. His figure for the length of a year was off by only 25 seconds, closer than that of Copernicus.
+uzb_registan_samarkand = Registan, Samarkand
+    .about = Landmark. Makes Uzbekistan’s main strength 25% greater and extends your territory.
+    .native = Registon
+    .meaning = sandy place
+    .say = reh-gih-STAHN
+    .story = The Registan is the great square of Samarkand. Ulugh Beg built its oldest madrasa between 1417 and 1420, with a gateway twice as tall as the rest of the building. The blue stars on the gate are often read as a sign of his love of astronomy. He invited about sixty scientists to work here.
+uzb_kain_atlas = Atlas Ikat Silk
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = atlas
+    .meaning = ikat-patterned silk
+    .say = aht-LAHS
+    .story = In Uzbekistan the way this cloth is made is called abrbandi, meaning to bind clouds. The silk threads are tied and dyed before weaving, and a slight shift on the loom leaves the edges of the pattern blurred like clouds. Because the craft was at risk, people in Margilan opened a training centre in 2007.
+heritage-UZB = Atlas and adras cloth is also woven in Tajikistan.

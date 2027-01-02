@@ -1,0 +1,47 @@
+// Tiongkok (Lampiran B.3). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "CHN",
+    kit: "east_asia",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Rule(FreeFirstTech)),
+    ],
+    units: [
+        (
+            id: "chn_penombak_api_song", class: Rng, ages: (4, 4),
+            rig: "human", parts: ["legs-chn-penombak-api-song", "body-chn-penombak-api-song", "head-chn-penombak-api-song", "right-chn-penombak-api-song"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fire_lance",
+                "https://www.medievalists.net/2022/11/origins-gunpowder-age/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "chn_zheng_he", role: Explorer, age: 5, died: Some(1433),
+            rig: "human", parts: ["legs-chn-zheng-he", "body-chn-zheng-he", "head-chn-zheng-he", "right-chn-zheng-he", "left-chn-zheng-he", "back-chn-zheng-he"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Zheng_He",
+                "https://www.bbc.co.uk/radio4/history/swimming_dragons.shtml",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "chn_tembok_besar", age: 3, recipe: "chn_tembok_besar",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Great_Wall_of_China",
+                "http://news.bbc.co.uk/2/hi/asia-pacific/8008108.stm",
+            ],
+    ),
+    goods: [
+        (
+            id: "chn_porselen_jingdezhen", category: Economy, recipe: "chn_porselen_jingdezhen",
+            status: Draft, sources: [
+                "https://www.gotheborg.com/letters/letters_first.shtml",
+                "https://en.wikipedia.org/wiki/Jingdezhen_porcelain",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

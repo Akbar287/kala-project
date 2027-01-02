@@ -1,0 +1,25 @@
+# Isi bangsa TKM: item khas. .about tampil di laga, .story di Pustaka.
+tkm_penunggang_akhal_teke = Penunggang Akhal-Teke
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Ahalteke atlylary
+    .meaning = penunggang kuda Akhal-Teke
+    .say = a-hal te-ke
+    .story = Nama kuda ini gabungan dari oasis Akhal dan suku Turkmen Teke. Kuda jantan ditambatkan di samping tenda dan diselimuti kain felt sampai tujuh lapis. Pada 1935, 28 penunggang berkuda sekitar 4.300 kilometer dari Ashgabat ke Moskwa dalam 84 hari, termasuk menyeberangi Gurun Karakum.
+tkm_sultan_sanjar = Sultan Sanjar
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = احمد سنجر
+    .say = sul-tan san-jar
+    .story = Sanjar memerintah Kesultanan Seljuk dari Merv selama hampir 40 tahun. Pada 1153 ia ditawan orang Oghuz dan baru bebas tiga tahun kemudian. Penyair Nizami menulis kisah tentang seorang perempuan tua yang berani mencegatnya dan menggugat perbuatan prajuritnya, lalu kisah itu dilukis berulang kali.
+tkm_kyz_kala_besar_merv = Kyz Kala Besar Merv
+    .about = Landmark. Memperbesar kekuatan utama Turkmenistan 25% dan memperluas wilayahmu.
+    .native = Uly Gyzgala
+    .meaning = benteng gadis yang besar
+    .say = kiz ka-la be-sar merv
+    .story = Di luar tembok kota Merv berdiri bangunan tanah liat dengan dinding bergelombang seperti deretan tiang raksasa. Tidak ada pintu di lantai dasarnya, jadi orang masuk lewat lantai dua. Para ahli belum sepakat kapan dibangun: abad ke-6 sampai ke-7, atau abad ke-8 sampai ke-9.
+tkm_karpet_turkmen = Karpet Turkmen
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = türkmen halysy
+    .meaning = karpet simpul orang Turkmen
+    .say = kar-pet turk-men
+    .story = Tiap suku Turkmen punya motif karpet sendiri, yang disebut göl. Lima di antaranya, milik Teke, Yomut, Arsary, Chowdur, dan Saryk, dipasang di bendera negara. Karpet ini disimpul oleh perempuan dan gadis, dan satu karpet lama di Cleveland punya 171 simpul tiap inci persegi.
+heritage-TKM = Kesultanan Seljuk juga bagian dari sejarah Iran dan Turki.

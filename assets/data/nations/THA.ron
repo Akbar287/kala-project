@@ -1,0 +1,47 @@
+// Thailand (Lampiran B.2). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "THA",
+    kit: "mekong",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(percent: 3), when: PerPact(max: 5)),
+    ],
+    units: [
+        (
+            id: "tha_gajah_perang_ayutthaya", class: Cav, ages: (5, 5),
+            rig: "elephant", parts: ["mount-elephant", "saddle-tha-gajah-perang-ayutthaya", "rider-tha-gajah-perang-ayutthaya"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/War_elephant",
+                "https://www.ayutthaya-history.com/Historical_Sites_WarElephantsMonument.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tha_naresuan", role: Commander, age: 5, died: Some(1605),
+            rig: "human", parts: ["legs-tha-naresuan", "body-tha-naresuan", "head-tha-naresuan", "right-tha-naresuan", "back-tha-naresuan"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Naresuan",
+                "https://so06.tci-thaijo.org/index.php/pub_jss/article/download/158247/114632/433498",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tha_benteng_pom_phet", age: 5, recipe: "tha_benteng_pom_phet",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Pom_Phet",
+                "https://www.ayutthaya-history.com/pom-phet.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "tha_tuk_tuk", category: Economy, age: 8, recipe: "tha_tuk_tuk",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Auto_rickshaw",
+                "https://southeastasiaglobe.com/it-came-it-conquered/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kendaraan roda tiga serupa juga dipakai di India, Indonesia, Laos, dan banyak negara lain, dengan nama dan bentuk sendiri."),
+)

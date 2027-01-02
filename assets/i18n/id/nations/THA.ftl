@@ -1,0 +1,25 @@
+# Isi bangsa THA: item khas. .about tampil di laga, .story di Pustaka.
+tha_gajah_perang_ayutthaya = Gajah Perang Ayutthaya
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = ช้างศึก
+    .meaning = gajah perang
+    .say = cang seuk
+    .story = Di atas gajah perang Ayutthaya duduk tiga orang. Raja atau panglima bertempur dengan ngao, galah panjang bermata lengkung. Di belakangnya ada pemberi isyarat yang mengibaskan bulu merak. Empat pengawal berjaga di dekat kaki gajah, dan gajahnya dilatih mendesak lawan dari bawah dengan gading dan bahu.
+tha_naresuan = Naresuan
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = พระนเรศวร
+    .say = na-re-suan
+    .story = Naresuan melepaskan Ayutthaya dari kekuasaan Burma dan menjadi raja dari 1590 sampai wafat pada 1605. Pada 1593 pasukannya menang di Nong Sarai, dan putra mahkota Burma gugur. Ada sedikitnya sepuluh catatan tentang hari itu. Babad Siam menceritakan duel di atas gajah, sedangkan babad Burma menulis sang pangeran tertembak.
+tha_benteng_pom_phet = Benteng Pom Phet
+    .about = Landmark. Memperbesar kekuatan utama Thailand 25% dan memperluas wilayahmu.
+    .native = ป้อมเพชร
+    .meaning = benteng intan
+    .say = pom pet
+    .story = Benteng bata ini berdiri di pertemuan Sungai Chao Phraya dan Pa Sak, dan dibangun setelah perang dengan Burma pada 1549. Kapal asing harus berhenti di dekatnya untuk diperiksa. Belakangan banyak bata tembok Ayutthaya diambil untuk membangun Bangkok. Dari 29 benteng kota, kini tersisa dua, dan ini salah satunya.
+tha_tuk_tuk = Tuk-tuk
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 8.
+    .native = ตุ๊กตุ๊ก
+    .meaning = tiruan bunyi mesinnya
+    .say = tuk-tuk
+    .story = Nama tuk-tuk menirukan bunyi mesin kecilnya. Moyangnya kemungkinan besar Daihatsu Midget, truk mungil beroda tiga dari Jepang yang masuk ke Asia Tenggara sekitar 1959. Pada 2017 sekitar 20.000 tuk-tuk terdaftar sebagai taksi di Thailand. Di Bangkok sekarang ada juga yang bertenaga listrik.
+heritage-THA = Kendaraan roda tiga serupa juga dipakai di India, Indonesia, Laos, dan banyak negara lain, dengan nama dan bentuk sendiri.

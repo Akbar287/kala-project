@@ -1,0 +1,25 @@
+# Isi bangsa KOR: item khas. .about tampil di laga, .story di Pustaka.
+kor_hwacha = Hwacha
+    .about = Pengepung. Serangannya ke bangunan 20% lebih kuat.
+    .native = 화차
+    .meaning = gerobak api
+    .say = hwa-ca
+    .story = Hwacha berarti "gerobak api": gerobak beroda dua dengan rak yang meluncurkan sekitar seratus panah beroket sekaligus. Pada 1451 Raja Munjong memerintahkan pembuatan jenis yang lebih kuat, lalu ratusan disebar ke seluruh negeri. Pada 1593 hwacha ikut mempertahankan Benteng Haengju.
+kor_yi_sun_sin = Yi Sun-sin
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = 이순신
+    .say = i sun-sin
+    .story = Laksamana Yi Sun-sin menulis buku harian hampir setiap hari selama perang 1592 sampai 1598, tentang pertempuran, cuaca, dan isi hatinya. Pada 1597, di Selat Myeongnyang, ia menahan sedikitnya 133 kapal Jepang dengan 13 kapal. Ia gugur dalam pertempuran laut terakhir perang itu.
+kor_istana_gyeongbokgung = Istana Gyeongbokgung
+    .about = Landmark. Memperbesar kekuatan utama Korea Selatan 25% dan memperluas wilayahmu.
+    .native = 경복궁
+    .meaning = istana yang berlimpah berkah
+    .say = gyeong-bok-gung
+    .story = Istana utama Dinasti Joseon ini dibangun pada 1395, tiga tahun setelah dinasti itu berdiri. Di sini pula aksara Korea diciptakan pada masa Raja Sejong. Istana ini habis terbakar pada 1592, dan baru sekitar 270 tahun kemudian, pada 1867, dibangun kembali.
+kor_tempayan_onggi = Tempayan Onggi
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = 옹기
+    .meaning = tempayan tanah liat
+    .say = ong-gi
+    .story = Onggi adalah tempayan tanah liat untuk membuat kimchi, kecap, dan pasta kedelai. Dindingnya berpori halus, jadi gas dari fermentasi bisa keluar. Pada 2023 peneliti di Georgia Tech menemukan bakteri baik di kimchi onggi berkembang 26 persen lebih banyak daripada di stoples kaca.
+heritage-KOR = Hwacha, onggi, dan istana Joseon adalah warisan bersama orang Korea di selatan dan utara.

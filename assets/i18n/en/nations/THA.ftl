@@ -1,0 +1,25 @@
+# Contents of nation THA: unique items. .about shows during a match, .story in the Library.
+tha_gajah_perang_ayutthaya = Ayutthaya War Elephant
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = ช้างศึก
+    .meaning = war elephant
+    .say = chahng SUEK
+    .story = Three people rode an Ayutthaya war elephant. A king or general fought with a ngao, a long pole with a curved blade. Behind him a signaller waved peacock feathers. Four guards stood near the legs of the elephant, which was trained to push its tusks and shoulder under a rival.
+tha_naresuan = Naresuan
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = พระนเรศวร
+    .say = nah-RAY-soo-ahn
+    .story = Naresuan freed Ayutthaya from Burmese rule and was king from 1590 until his death in 1605. In 1593 his army won at Nong Sarai, and the Burmese crown prince was killed. At least ten accounts of that day survive. Siamese chronicles tell of a duel on elephants, while the Burmese one says the prince was shot.
+tha_benteng_pom_phet = Pom Phet Fort
+    .about = Landmark. Makes Thailand’s main strength 25% greater and extends your territory.
+    .native = ป้อมเพชร
+    .meaning = diamond fort
+    .say = pom PET
+    .story = This brick fort stands where the Chao Phraya and Pa Sak rivers meet, and it was built after a war with Burma in 1549. Foreign ships had to stop beside it to be inspected. Later, many bricks from Ayutthaya’s walls were taken to build Bangkok. Of the city’s 29 forts, two remain, and this is one of them.
+tha_tuk_tuk = Tuk-tuk
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 8.
+    .native = ตุ๊กตุ๊ก
+    .meaning = from the sound of its engine
+    .say = TOOK-took
+    .story = The name tuk-tuk copies the sound of its small engine. Its ancestor was most likely the Daihatsu Midget, a tiny three-wheeled Japanese truck that reached Southeast Asia around 1959. In 2017 about 20,000 tuk-tuks were registered as taxis in Thailand. Some in Bangkok now run on electricity.
+heritage-THA = Similar three-wheelers are also used in India, Indonesia, Laos and many other countries, with their own names and shapes.

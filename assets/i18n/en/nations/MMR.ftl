@@ -1,0 +1,24 @@
+# Contents of nation MMR: unique items. .about shows during a match, .story in the Library.
+mmr_pasukan_ahmudan = Ahmudan Regiment
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = အမှုထမ်း
+    .meaning = bearer of an obligation
+    .say = ah-MOO-dahn
+    .story = Ahmudan means bearer of an obligation. Their families served the king for generations, lived in their own villages and sent soldiers to the capital in turns. In return they were given land. Along the middle Irrawaddy, perhaps 40 percent of people belonged to this class, from soldiers to cooks and musicians.
+mmr_shin_sawbu = Shin Sawbu
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = ရှင်စောပု
+    .say = shin SAW-boo
+    .story = Shin Sawbu became queen of Hanthawaddy around 1453 because no male heir was left, and her reign was peaceful. Her possible successors were two monks who had once helped her escape from Ava. The story goes that she secretly put small models of the royal regalia in one monk’s bowl. That monk, Dhammazedi, later became king.
+mmr_jembatan_u_bein = U Bein Bridge
+    .about = Landmark. Makes Myanmar’s main strength 25% greater and extends your territory.
+    .native = ဦးပိန် တံတား
+    .meaning = the bridge U Bein built
+    .say = oo BAYN
+    .story = This teak bridge, 1.2 kilometres long, was built around 1850 across Taungthaman Lake. Its wood came from the former palace at Inwa, and today it has more than a thousand posts. It is named after U Bein, who had it built. Some sources call him the mayor of Amarapura, while others call him the mayor’s clerk.
+mmr_pernis_bagan = Bagan Lacquerware
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ယွန်းထည်
+    .meaning = lacquerware
+    .say = yoon DEH
+    .story = Sap from the thitsi tree turns black when it meets the air. In Bagan, makers spread it in many layers over woven bamboo and horsehair, then leave it to dry in cellars. The best pieces take six to seven months. After that the patterns are engraved and filled with colour, a stage called yun.

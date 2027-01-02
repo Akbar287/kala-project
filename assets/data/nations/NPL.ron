@@ -1,0 +1,48 @@
+// Nepal (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "NPL",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Attack, who: (classes: [Inf]), percent: 15), when: Terrain([Mountain])),
+    ],
+    units: [
+        (
+            id: "npl_gorkhali", class: Inf, ages: (6, 6),
+            rig: "human", parts: ["legs-npl-gorkhali", "body-npl-gorkhali", "head-npl-gorkhali", "right-npl-gorkhali", "left-npl-gorkhali", "back-npl-gorkhali"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Nalapani",
+                "https://thegurkhamuseum.co.uk/blog/battle-of-kalunga/",
+                "https://www.nam.ac.uk/explore/gurkhas",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "npl_araniko", role: Builder, age: 4, died: Some(1306),
+            rig: "human", parts: ["legs-npl-araniko", "body-npl-araniko", "head-npl-araniko", "right-npl-araniko", "left-npl-araniko"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Araniko",
+                "https://kathmandupost.com/art-culture/2023/02/04/life-and-legends-under-the-miaoying-temple",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "npl_istana_55_jendela", age: 6, recipe: "npl_istana_55_jendela",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bhupatindra_Malla",
+                "https://www.lth.se/fileadmin/hdm/alumni/papers/cmhb2005/cmhb2005-27.pdf",
+            ],
+    ),
+    goods: [
+        (
+            id: "npl_kertas_lokta", category: Science, recipe: "npl_kertas_lokta",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lokta_paper",
+                "https://asiainch.org/craft/handmade-loktadaphne-paper/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

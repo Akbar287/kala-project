@@ -1,0 +1,49 @@
+// Pakistan (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "PAK",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 20), when: Terrain([Riverbank])),
+    ],
+    units: [
+        (
+            id: "pak_khyber_rifles", class: Rng, ages: (7, 8),
+            rig: "gunner", parts: ["legs-pak-khyber-rifles", "body-pak-khyber-rifles", "head-pak-khyber-rifles", "right-pak-khyber-rifles", "back-pak-khyber-rifles"],
+            status: Draft, sources: [
+                "https://archive.org/stream/eighteenyearsin00warbgoog/eighteenyearsin00warbgoog_djvu.txt",
+                "http://pu.edu.pk/images/journal/history/PDF-FILES/2_59_3_22.pdf",
+                "https://en.wikipedia.org/wiki/Khyber_Rifles",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "pak_muhammad_iqbal", role: Scholar, age: 8, died: Some(1938),
+            rig: "human", parts: ["legs-pak-muhammad-iqbal", "body-pak-muhammad-iqbal", "head-pak-muhammad-iqbal", "right-pak-muhammad-iqbal", "left-pak-muhammad-iqbal"],
+            status: Draft, sources: [
+                "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/iqbal-muhammad-c-1877-1938",
+                "https://en.wikipedia.org/wiki/Muhammad_Iqbal",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "pak_mohenjo_daro", age: 2, recipe: "pak_mohenjo_daro",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mohenjo-daro",
+                "https://www.nationalgeographic.com/history/article/mohenjo-daro",
+            ],
+    ),
+    goods: [
+        (
+            id: "pak_truk_hias", category: Culture, age: 8, recipe: "pak_truk_hias",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Truck_art_in_South_Asia",
+                "http://pakistaniat.com/2008/06/18/pakistans-indigenous-truck-art/",
+                "https://www.aa.com.tr/en/asia-pacific/pakistan-s-art-on-wheels/2953180",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kota-kota peradaban Lembah Indus juga ditemukan di India, dan puisi Iqbal dibaca di kedua negeri."),
+)

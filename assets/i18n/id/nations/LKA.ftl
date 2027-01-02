@@ -1,0 +1,24 @@
+# Isi bangsa LKA: item khas. .about tampil di laga, .story di Pustaka.
+lka_pendekar_angampora = Pendekar Angampora
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = අංගම්පොර
+    .meaning = pertarungan dengan tubuh
+    .say = ang-gam-po-ra
+    .story = Angampora adalah seni bela diri Sri Lanka yang memadukan kuncian, serangan ke titik lemah, dan puluhan jenis senjata. Yang paling berbahaya adalah velayudaya, cambuk dari empat lembar logam lentur yang bisa melukai pemakainya sendiri. Di Kerajaan Kandy, dua perguruannya bertanding di depan raja.
+lka_parakramabahu_i = Parakramabahu I
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = මහා පරාක්‍රමබාහු
+    .say = pa-ra-kra-ma-ba-hu
+    .story = Raja Parakramabahu I memerintah dari Polonnaruwa sejak 1153 sampai 1186. Menurut babad Culavamsa, ia membangun atau memperbaiki 3.910 saluran dan lebih dari 2.500 waduk. Yang terbesar, Parakrama Samudra, luasnya sekitar 2.400 hektare. Semboyannya terkenal: setetes air hujan pun jangan sampai ke laut sebelum dipakai manusia.
+lka_sigiriya = Sigiriya
+    .about = Landmark. Memperbesar kekuatan utama Sri Lanka 25% dan memperluas wilayahmu.
+    .native = සීගිරිය
+    .meaning = batu singa
+    .say = si-gi-ri-ya
+    .story = Raja Kashyapa, yang berkuasa dari 477 sampai 495, membangun istananya di puncak batu setinggi sekitar 180 meter. Tangganya melewati sepasang cakar singa raksasa, sisa patung di gerbangnya. Air mancur batu kapur di tamannya masih memancar saat musim hujan, 1.500 tahun kemudian.
+lka_kayu_manis_ceylon = Kayu Manis Ceylon
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = කුරුඳු
+    .meaning = kulit kayu yang digulung
+    .say = ku-run-du
+    .story = Kayu manis Ceylon berasal dari kulit dalam pohon yang dikupas tipis, lalu digulung menjadi batang. Belanda menguasai pesisir Sri Lanka sejak 1658 dan memonopoli rempah ini. Kaum Salagama dipaksa mengupas kulit kayu di hutan selama berbulan-bulan, sampai mereka memberontak pada 1760.

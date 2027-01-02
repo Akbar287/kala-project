@@ -1,0 +1,24 @@
+# Isi bangsa BTN: item khas. .about tampil di laga, .story di Pustaka.
+btn_pemanah_pazap = Pemanah Pazap
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = དཔའ་མཛངས་པ
+    .meaning = milisi Bhutan
+    .say = pa-zap
+    .story = Bhutan dulu tidak punya tentara tetap. Saat genting, warga dipanggil menjadi milisi pazap, dengan busur dan panah sebagai salah satu senjata utama. Menurut kisah lisan, di Punakha mereka keluar lewat gerbang depan dan masuk lagi lewat gerbang tersembunyi, terus-menerus, sampai pengepung mengira jumlah mereka tidak ada habisnya.
+btn_jigme_namgyal = Jigme Namgyal
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = འཇིགས་མེད་རྣམ་རྒྱལ
+    .say = jig-me nam-gyel
+    .story = Jigme Namgyal memimpin pasukan Bhutan melawan Inggris dalam Perang Duar. Pada awal 1865 mereka sempat merebut kembali Deothang, meski Bhutan akhirnya kehilangan wilayah Duar. Gurunya merancang Mahkota Gagak untuknya. Putranya, Ugyen Wangchuck, menjadi raja pertama pada 1907, dan raja-raja Bhutan masih memakai mahkota itu.
+btn_dzong_drukgyal = Dzong Drukgyal
+    .about = Landmark. Memperbesar kekuatan utama Bhutan 25% dan memperluas wilayahmu.
+    .native = འབྲུག་རྒྱལ་རྫོང
+    .meaning = benteng kemenangan orang Drukpa
+    .say = druk-gyel dzong
+    .story = Tenzin Drukdra membangun benteng ini pada 1649 di hulu lembah Paro, sesudah dua serangan dari Tibet dipukul mundur. Gudang senjata dan catatan perangnya ikut musnah dalam kebakaran tahun 1951, yang hanya menyisakan dinding batu dan tanah. Pembangunannya kembali dimulai pada 2016.
+btn_kain_kishuthara = Kain Kishuthara
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = kishuthara
+    .meaning = kain sutra bermotif timbul
+    .say = ki-syu-ta-ra
+    .story = Kishuthara adalah kain sutra untuk kira, busana perempuan Bhutan, dan pusatnya desa Khoma di Lhuentse. Benang tambahan dililitkan dengan tangan pada benang dasar sampai motifnya timbul, sehingga sering disangka sulaman. Kain yang paling rumit bisa memakan waktu setahun.

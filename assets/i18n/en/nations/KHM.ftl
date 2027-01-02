@@ -1,0 +1,24 @@
+# Contents of nation KHM: unique items. .about shows during a match, .story in the Library.
+khm_gajah_busur_ganda = Double-Bow Elephant
+    .about = Siege. Hits buildings 20% harder.
+    .native = ទ័ពដំរី
+    .meaning = elephant troops
+    .say = toap dum-RAY
+    .story = Reliefs at the Bayon and Banteay Chhmar temples show a rare weapon, a large crossbow on an elephant’s back with two bows facing each other. Scholars think the idea came from China or was brought by soldiers from Champa. Researchers have used experiments to work out how it was handled.
+khm_jayavarman_vii = Jayavarman VII
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = ជ័យវរ្ម័នទី៧
+    .say = jah-yah-VAR-mun the seventh
+    .story = Jayavarman VII took the throne in 1181 after driving Champa’s army out of Angkor. He built the city of Angkor Thom, roads with 121 rest houses, and 102 hospitals. Inscribed stones outside those hospitals invited the sick to come in and be treated without paying.
+khm_teras_gajah_angkor_thom = Terrace of the Elephants
+    .about = Landmark. Makes Cambodia’s main strength 25% greater and extends your territory.
+    .native = ព្រះលានជល់ដំរី
+    .meaning = terrace of the elephant fights
+    .say = preh lee-ahn chol dum-RAY
+    .story = This terrace, more than 300 metres long, was built in front of the palace at Angkor Thom in the late 12th century. Its walls are covered with carvings of nearly life-size elephants and their drivers. The king used it for public ceremonies. The wooden buildings that once stood on top are long gone.
+khm_baray = Baray
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = បារាយណ៍
+    .meaning = great reservoir
+    .say = bah-RYE
+    .story = Barays are giant reservoirs around Angkor, made by piling up banks of earth. The largest, the 11th-century West Baray, is almost 8 kilometres long and still holds water today. Scholars do not agree on whether the water was meant for rice fields or stood for the ocean of Hindu myth.

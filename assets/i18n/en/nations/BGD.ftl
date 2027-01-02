@@ -1,0 +1,25 @@
+# Contents of nation BGD: unique items. .about shows during a match, .story in the Library.
+bgd_lathial = Lathial
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = লাঠিয়াল
+    .meaning = bamboo staff fighter
+    .say = lah-tee-AHL
+    .story = A lathial lived by the lathi, a bamboo stick 2 to 2.4 metres long and sometimes bound with iron rings. Landlords in Bengal hired them to escort money and to seize new sandbanks that rose from the rivers. They were also used to put pressure on farmers. Those from Bakarganj and Faridpur cost the most to hire.
+bgd_isa_khan = Isa Khan
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = ঈশা খাঁ
+    .say = EE-shah KHAHN
+    .story = As a child, Isa Khan and his brother were sold as slaves to Iranian traders, until their uncle bought them back. He later led the Baro-Bhuiyan, the local rulers of eastern Bengal who refused to submit to the Mughals. In 1597 his fleet surrounded and defeated the Mughal navy near Bikrampur.
+bgd_reruntuhan_paharpur = Ruins of Paharpur
+    .about = Landmark. Makes Bangladesh’s main strength 25% greater and extends your territory.
+    .native = সোমপুর মহাবিহার
+    .meaning = the great monastery of Somapura
+    .say = pah-har-POOR
+    .story = This was Somapura, a great Buddhist monastery founded by King Dharmapala around the end of the 8th century. Its 177 monks’ cells surround a courtyard, and in the middle stands a three-tiered brick temple laid out like a cross. The top has collapsed, and nobody knows what it looked like.
+bgd_muslin_dhaka = Dhaka Muslin
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ঢাকাই মসলিন
+    .meaning = sheer cotton cloth from Dhaka
+    .say = DAH-kah MUZ-lin
+    .story = Dhaka muslin was so fine that the best kind was called "woven air". Young women spun the thread on boats in the early morning and late afternoon, when the air was most humid. The cloth had vanished by the early 20th century. In 2020 researchers in Bangladesh began to weave it again.
+heritage-BGD = Lathi play and muslin weaving are also practised in West Bengal, India.

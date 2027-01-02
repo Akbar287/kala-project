@@ -1087,310 +1087,310 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | IDN | Indonesia | Kapal dagang +35% kekayaan; tiap pulau berkota +2% batas niaga (maks 12%) | Jong Jawa (NAV 4–5) | Gajah Mada (K4) | Borobudur (4) | Rempah Maluku (E) |
-| MYS | Malaysia | Kapal dagang asing yang melintasi wilayah lautmu membayar tol 10% | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
-| SGP | Singapura | Maksimal 2 kota; semua pendapatan +30%, komputasi +20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
-| BRN | Brunei Darussalam | Rumah bisa dibangun di perairan dangkal; sumur energi +10% | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur Barus Borneo (E) |
-| PHL | Filipina | Kapal perang −15% biaya; unit di hutan tidak terlihat sampai menyerang | Karakoa (NAV 4–5) | Lapulapu (K5) | Terasering Ifugao (5) | Jeepney (B8) |
-| TLS | Timor-Leste | Bangunan di pegunungan +20% HP; harga jual kayu +25% | Asuwain (INF 5–6) | Dom Boaventura (K7) | Benteng Batu Macapainara (5) | Cendana Timor (E) |
+| MYS | Malaysia | Kapal dagang asing yang lewat di perairanmu membayar tol 10% dari nilai muatannya, kecuali milik sekutu | Hulubalang Melaka (INF 5) | Tun Perak (D5) | Istana Kesultanan Melaka (5) | Timah Kinta (E) |
+| SGP | Singapura | Hanya boleh punya 2 kota. Sebagai gantinya, semua hasil naik 30% dan Komputasi naik 20% | Dalforce (RNG 8) | Lim Bo Seng (J8) | Benteng Canning (7) | Tongkang Sungai Singapura (E) |
+| BRN | Brunei Darussalam | Rumah dan Dermaga bisa dibangun di perairan dangkal. Sumur Energi menghasilkan 10% lebih banyak | Perahu Lela (NAV 5) | Nakhoda Ragam (J5) | Kampong Ayer (5) | Kapur Barus Borneo (E) |
+| PHL | Filipina | Kapal perang 15% lebih murah. Pasukan di hutan tidak terlihat sampai menyerang atau didekati | Karakoa (NAV 4–5) | Lapulapu (K5) | Terasering Ifugao (5) | Jeepney (B8) |
+| TLS | Timor-Leste | Bangunan di pegunungan punya HP 20% lebih besar. Kayu laku 25% lebih mahal di Pasar | Asuwain (INF 5–6) | Dom Boaventura (K7) | Benteng Batu Macapainara (5) | Cendana Timor (E) |
 
 ### B.2 Asia Tenggara Daratan (`mekong`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| THA | Thailand | Tiap perjanjian damai +3% semua pendapatan (maks 15%) | Gajah Perang Ayutthaya (CAV 5) | Naresuan (K5) | Ayutthaya (4) | Tuk-tuk (E8) |
-| VNM | Vietnam | Infanteri bisa berpindah antarbangunan lewat terowongan | Penembak Nỏ Cổ Loa (RNG 3) | Trần Hưng Đạo (K4) | Kota Kekaisaran Huế (6) | Genderang Đông Sơn (B) |
-| KHM | Kamboja | Ladang di sekitar waduk +25% pangan | Gajah Balista Khmer (SGE 4) | Jayavarman VII (P4) | Angkor Wat (4) | Baray (P) |
-| LAO | Laos | Unit unik −25% biaya; kavaleri tidak melambat di hutan | Gajah Lan Xang (CAV 4–5) | Fa Ngum (K4) | Dataran Guci (3) | Khaen (B) |
-| MMR | Myanmar | Tiap landmark dan balai budaya +4% kekayaan (maks 20%) | Pasukan Ahmudan (INF 5–6) | Shin Sawbu (D5) | Bagan (4) | Giok Hpakant (E) |
+| THA | Thailand | Tiap perjanjian damai menambah semua hasil 3%, sampai 15% | Gajah Perang Ayutthaya (CAV 5) | Naresuan (K5) | Benteng Pom Phet (5) | Tuk-tuk (E8) |
+| VNM | Vietnam | Infanteri bisa berpindah lewat terowongan antara Barak, Benteng, dan Bunker | Penembak Nỏ Cổ Loa (RNG 3) | Nguyễn Trãi (C5) | Kota Kekaisaran Huế (6) | Genderang Đông Sơn (B) |
+| KHM | Kamboja | Ladang di dekat Waduk menghasilkan 25% lebih banyak Pangan | Gajah Busur Ganda (SGE 4) | Jayavarman VII (P4) | Teras Gajah Angkor Thom (4) | Baray (P) |
+| LAO | Laos | Unit khas 25% lebih murah. Kavaleri tidak melambat di hutan | Gajah Lan Xang (CAV 4–5) | Fa Ngum (K4) | Dataran Guci (3) | Khaen (B) |
+| MMR | Myanmar | Tiap Landmark dan Balai Budaya menambah Kekayaan 4%, sampai 20% | Pasukan Ahmudan (INF 5–6) | Shin Sawbu (D5) | Jembatan U Bein (7) | Pernis Bagan (E) |
 
 ### B.3 Asia Timur (`east_asia`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| CHN | Tiongkok | Riset pertama di tiap zaman gratis | Tombak Api (RNG 4) | Zheng He (J5) | Tembok Besar (3) | Porselen Jingdezhen (E) |
+| CHN | Tiongkok | Riset pertama di tiap zaman gratis | Penombak Api Song (RNG 4) | Zheng He (J5) | Tembok Besar (3) | Porselen Jingdezhen (E) |
 | JPN | Jepang | Riset Militer −20% biaya; unit otonom −15% biaya | Samurai (INF 4–5) | Tokugawa Ieyasu (K5) | Kastel Himeji (5) | Boneka karakuri (T) |
-| KOR | Korea Selatan | Artileri −15% biaya; riset 10% lebih cepat | Hwacha (SGE 5) | Yi Sun-sin (K5) | Istana Gyeongbokgung (4) | Tempayan onggi (P) |
-| PRK | Korea Utara | Menara dan benteng +25% HP | Gaemamusa (CAV 3–4) | Eulji Mundeok (K4) | Makam Goguryeo (3) | Ginseng Kaesong (P) |
+| KOR | Korea Selatan | Mesin kepung 15% lebih murah. Semua riset 10% lebih cepat | Hwacha (SGE 5) | Yi Sun-sin (K5) | Istana Gyeongbokgung (4) | Tempayan Onggi (P) |
+| PRK | Korea Utara | Menara dan Benteng punya HP 25% lebih besar | Gaemamusa (CAV 3–4) | Eulji Mundeok (K4) | Makam Goguryeo (3) | Ginseng Kaesong (P) |
 
 ### B.4 Stepa dan Asia Tengah (`steppe`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | MNG | Mongolia | Kota bisa dibongkar dan dipindah; kavaleri dilatih 30% lebih cepat | Keshig (CAV 4) | Chinggis Khan (K4) | Karakorum (4) | Ger (M) |
-| KAZ | Kazakhstan | Pusat antariksa tersedia satu zaman lebih awal dan −30% biaya | Batyr (CAV 5–6) | Ablai Khan (K6) | Kosmodrom Baikonur (8) | Apel Almaty (P) |
-| KGZ | Kirgizstan | Unit tidak melambat di pegunungan; pandang +1 petak | Berkutchi (SUP 4–7) | Kurmanjan Datka (D7) | Menara Burana (4) | Ak-kalpak (B) |
-| UZB | Uzbekistan | Karavan darat +25% kekayaan | Penunggang Timuriyah (CAV 4–5) | Ulugh Beg (C5) | Registan Samarkand (5) | Kain atlas (E) |
-| TKM | Turkmenistan | Kavaleri 12% lebih cepat; sumur energi +15% | Penunggang Akhal-Teke (CAV 3–7) | Sultan Sanjar (K4) | Merv (4) | Karpet Turkmen (E) |
-| TJK | Tajikistan | Tambang di pegunungan +20% mineral | Chakar Sogdiana (INF 4) | Ismail Samani (K4) | Penjikent Kuno (4) | Spinel Kuh-i-Lal (E) |
+| KAZ | Kazakhstan | Pusat Antariksa terbuka sejak Zaman 8 dan 30% lebih murah | Batyr (CAV 5–6) | Ablai Khan (K6) | Kosmodrom Baikonur (8) | Apel Almaty (P) |
+| KGZ | Kirgizstan | Pasukan tidak melambat di pegunungan dan melihat 1 petak lebih jauh | Berkutchi (SUP 4–7) | Kurmanjan Datka (D7) | Menara Burana (4) | Ak-kalpak (B) |
+| UZB | Uzbekistan | Karavan darat membawa 25% lebih banyak Kekayaan | Qauchin Timuriyah (CAV 4–5) | Ulugh Beg (C5) | Registan Samarkand (5) | Kain Atlas (E) |
+| TKM | Turkmenistan | Kavaleri 12% lebih cepat. Sumur Energi menghasilkan 15% lebih banyak | Penunggang Akhal-Teke (CAV 3–7) | Sultan Sanjar (K4) | Kyz Kala Besar Merv (4) | Karpet Turkmen (E) |
+| TJK | Tajikistan | Tambang di dekat pegunungan menghasilkan 20% lebih banyak Mineral | Chakar Sogdiana (INF 4) | Ismail Samani (K4) | Penjikent Kuno (4) | Spinel Kuh-i-Lal (E) |
 
 ### B.5 Asia Selatan (`south_asia`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| IND | India | Pekerja −10% biaya; riset zaman 9–10 20% lebih cepat | Rajput (CAV 4–5) | Rani Lakshmibai (K7) | Taj Mahal (5) | Kain kaliko (E) |
-| PAK | Pakistan | Ladang tepi sungai +20% pangan | Khyber Rifles (RNG 7–8) | Muhammad Iqbal (C8) | Mohenjo-daro (2) | Truk hias (B8) |
-| BGD | Bangladesh | Tiap kota tepi sungai +8 batas populasi; perkebunan +10% kekayaan | Lathial (INF 5–6) | Isa Khan (K5) | Paharpur (4) | Muslin Dhaka (E) |
-| LKA | Sri Lanka | Jangkauan waduk 2× lebih luas | Pendekar Angampora (INF 3–5) | Parakramabahu I (P4) | Sigiriya (3) | Kayu manis Ceylon (E) |
-| NPL | Nepal | Infanteri +15% serangan di pegunungan | Gurkha (INF 6–8) | Araniko (P4) | Alun-alun Durbar Bhaktapur (5) | Kertas lokta (I) |
-| BTN | Bhutan | Kota kebal pengaruh musuh; kepercayaan publik awal +10 | Pemanah Bhutan (RNG 5–7) | Jigme Namgyal (K7) | Dzong Punakha (5) | Kain kishuthara (B) |
-| MDV | Maladewa | Kota bisa didirikan di atol karang; ikan +15% | Odi Kalhuoffummi (NAV 5) | Muhammad Thakurufaanu (K5) | Hawitta Fuvahmulah (4) | Cangkang kauri (E) |
+| IND | India | Pekerja 10% lebih murah. Riset Zaman 9 dan 10 20% lebih cepat | Bargir Maratha (CAV 5–6) | Rani Lakshmibai (K7) | Jantar Mantar Jaipur (6) | Kain Kaliko (E) |
+| PAK | Pakistan | Ladang di tepi sungai menghasilkan 20% lebih banyak Pangan | Khyber Rifles (RNG 7–8) | Muhammad Iqbal (C8) | Mohenjo-daro (2) | Truk Hias (B8) |
+| BGD | Bangladesh | Tiap kota di tepi sungai menambah batas populasi 8, sampai 40. Perkebunan menghasilkan 10% lebih banyak Kekayaan | Lathial (INF 5–6) | Isa Khan (K5) | Reruntuhan Paharpur (4) | Muslin Dhaka (E) |
+| LKA | Sri Lanka | Waduk menjangkau ladang dua kali lebih jauh | Pendekar Angampora (INF 3–5) | Parakramabahu I (P4) | Sigiriya (3) | Kayu Manis Ceylon (E) |
+| NPL | Nepal | Serangan infanteri di pegunungan 15% lebih kuat | Gorkhali (INF 6) | Araniko (P4) | Istana 55 Jendela (6) | Kertas Lokta (I) |
+| BTN | Bhutan | Kota kebal terhadap pengaruh musuh. Di Zaman 10, kepercayaan publik mulai 10 poin lebih tinggi | Pemanah Pazap (RNG 5–7) | Jigme Namgyal (K7) | Dzong Drukgyal (5) | Kain Kishuthara (B) |
+| MDV | Maladewa | Kota bisa didirikan di air dangkal dan menimbulkan pulaunya sendiri. Dermaga menghasilkan 15% lebih banyak Pangan | Odi Kalhuoffummi (NAV 5) | Muhammad Thakurufaanu (K5) | Hawitta Fuvahmulah (4) | Cangkang Kauri (E) |
 
 ### B.6 Persia dan Kaukasus (`persia_caucasus`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| IRN | Iran | Jangkauan suplai +50%; karavan 15% lebih cepat | Pasukan Abadi (INF 3) | Cyrus Agung (K3) | Persepolis (3) | Qanat (P) |
-| AFG | Afganistan | Musuh di pegunungan wilayahmu terkena atrisi +50% | Zamburak Durrani (SGE 6) | Ahmad Shah Durrani (K6) | Menara Jam (4) | Lapis lazuli Badakhshan (E) |
-| ARM | Armenia | Bangunan +10% HP dan diperbaiki gratis saat tidak diserang | Ayrudzi (CAV 3) | Tigranes Agung (K3) | Kuil Garni (3) | Duduk (B) |
-| AZE | Azerbaijan | Sumur energi pertama gratis; sumur energi +20% | Penunggang Shirvanshah (CAV 4–5) | Zeynalabdin Taghiyev (P7) | Menara Gadis Baku (4) | Gelas armudu (B) |
-| GEO | Georgia | Perkebunan +15% kekayaan; unit di sekitar kota pulih 10% lebih cepat | Khevsur (INF 4–7) | Ratu Tamar (K4) | Vardzia (4) | Qvevri (E) |
+| IRN | Iran | Suplai menjangkau 50% lebih jauh. Karavan 15% lebih cepat | Pasukan Abadi (INF 3) | Cyrus Agung (K3) | Persepolis (3) | Qanat (P) |
+| AFG | Afganistan | Atrisi pasukan musuh di pegunungan wilayahmu 50% lebih besar | Zamburak Durrani (SGE 6) | Ahmad Shah Durrani (K6) | Menara Jam (4) | Lapis lazuli Badakhshan (E) |
+| ARM | Armenia | Bangunan punya HP 10% lebih besar dan pulih sendiri kalau tidak sedang diserang | Ayrudzi (CAV 3) | Tigranes Agung (K3) | Kuil Garni (3) | Duduk (B) |
+| AZE | Azerbaijan | Sumur Energi pertama gratis. Sumur Energi menghasilkan 20% lebih banyak | Penunggang Shirvanshah (CAV 4–5) | Zeynalabdin Taghiyev (P7) | Menara Gadis Baku (4) | Gelas armudu (B) |
+| GEO | Georgia | Perkebunan menghasilkan 15% lebih banyak Kekayaan. Pasukan di sekitar Balai Kota pulih 10% lebih cepat | Khevsur (INF 4–7) | Ratu Tamar (K4) | Vardzia (4) | Qvevri (E) |
 
 ### B.7 Anatolia, Levant, dan Arab (`levant_arabia`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| TUR | Turki | Kota rebutan langsung berproduksi penuh | Janissary (RNG 5) | Mimar Sinan (P5) | Göbekli Tepe (1) | Keramik Iznik (E) |
-| SYR | Suriah | Biaya pasar −50% | Katafrak Palmyra (CAV 3) | Ratu Zenobia (K3) | Benteng Aleppo (4) | Baja Damaskus (M) |
-| LBN | Lebanon | Kapal dagang pertama di tiap dermaga gratis | Bireme Fenisia (NAV 2–3) | Hiram dari Tirus (D2) | Baalbek (3) | Kayu aras (E) |
-| JOR | Yordania | Waduk −40% biaya; kota di gurun +15% kekayaan | Pengawal Karavan Nabatea (CAV 3) | Aretas IV (D3) | Petra (3) | Mosaik Madaba (B) |
-| PSE | Palestina | Perkebunan zaitun +15% kekayaan dan +50% HP | Penjaga Tembok Yerikho (INF 1–2) | Zahir al-Umar (P6) | Istana Hisham (4) | Sabun zaitun Nablus (E) |
-| ISR | Israel | Ladang di gurun berproduksi penuh; riset militer 10% lebih cepat | Pengumban Yudea (RNG 2–3) | Yudas Makabe (K3) | Masada (3) | Irigasi tetes (P8) |
-| IRQ | Irak | Universitas dan pengetahuan tersedia sejak zaman 2 | Kereta Perang Asyur (CAV 2–3) | Hammurabi (C2) | Ziggurat Ur (2) | Lempung aksara paku (I) |
-| KWT | Kuwait | Harga jual energi +25%; kapal dagang +10% HP | Boum Kuwait (NAV 6–7) | Isa al-Qitami (J8) | Benteng Merah Jahra (7) | Tenun sadu (B) |
-| SAU | Arab Saudi | Unit bebas atrisi di gurun; sumur energi +25% | Penunggang Unta Najd (CAV 4–7) | Imru' al-Qais (C4) | At-Turaif Diriyah (6) | Kurma Al-Ahsa (P) |
-| BHR | Bahrain | Kurs tukar pasar 15% lebih baik | Pelaut Dilmun (NAV 2) | Tarafa ibn al-Abd (C4) | Qal'at al-Bahrain (2) | Mutiara Bahrain (E) |
-| QAT | Qatar | Batas niaga energi 2× dan energi aman dari jarahan | Pasukan Al Wajbah (CAV 7) | Jassim bin Mohammed Al Thani (K7) | Kota Al Zubarah (6) | Falkon saker (M) |
-| ARE | Uni Emirat Arab | Bangunan sipil dibangun 20% lebih cepat | Kapal Qawasim (NAV 6) | Ahmad ibn Majid (J5) | Benteng Al Jahili (7) | Menara angin barjeel (T) |
-| OMN | Oman | Kapal 12% lebih cepat dan +2 petak pandang | Baghlah Bersenjata (NAV 5–6) | Nasir bin Murshid (K5) | Benteng Bahla (4) | Kemenyan Dhofar (E) |
-| YEM | Yaman | Rumah menampung +3 populasi dan +30% HP | Prajurit Himyar (INF 3) | Ratu Arwa al-Sulayhi (D4) | Shibam (5) | Kopi Mokha (E) |
+| TUR | Turki | Kota yang direbut langsung bekerja penuh | Janissary (RNG 5) | Mimar Sinan (P5) | Göbekli Tepe (1) | Keramik Iznik (E) |
+| SYR | Suriah | Biaya menukar barang di Pasar 50% lebih rendah | Katafrak Palmyra (CAV 3) | Ratu Zenobia (K3) | Benteng Aleppo (4) | Baja Damaskus (M) |
+| LBN | Lebanon | Tiap Dermaga baru mendapat satu kapal dagang gratis | Bireme Fenisia (NAV 2–3) | Hiram dari Tirus (D2) | Baalbek (3) | Kayu aras (E) |
+| JOR | Yordania | Waduk 40% lebih murah. Di gurun, kota menghasilkan 15% lebih banyak Kekayaan | Pengawal Karavan Nabatea (CAV 3) | Aretas IV (D3) | Petra (3) | Mosaik Madaba (B) |
+| PSE | Palestina | Perkebunan menghasilkan 15% lebih banyak Kekayaan dan HP-nya 50% lebih besar | Penjaga Tembok Yerikho (INF 1–2) | Zahir al-Umar (P6) | Istana Hisham (4) | Sabun zaitun Nablus (E) |
+| ISR | Israel | Ladang di gurun menghasilkan sebanyak ladang di tanah subur. Riset militer 10% lebih cepat | Pengumban Yudea (RNG 2–3) | Yudas Makabe (K3) | Masada (3) | Irigasi tetes (P8) |
+| IRQ | Irak | Universitas bisa dibangun sejak Zaman 2, satu zaman lebih awal | Kereta Perang Asyur (CAV 2–3) | Hammurabi (C2) | Ziggurat Ur (2) | Lempung aksara paku (I) |
+| KWT | Kuwait | Energi laku 25% lebih mahal di Pasar. Kapal dagang punya HP 10% lebih besar | Boum Kuwait (NAV 6–7) | Isa al-Qitami (J8) | Benteng Merah Jahra (7) | Tenun sadu (B) |
+| SAU | Arab Saudi | Pasukan tidak terkena atrisi di gurun. Sumur Energi menghasilkan 25% lebih banyak | Penunggang Unta Najd (CAV 4–7) | Imru' al-Qais (C4) | At-Turaif Diriyah (6) | Kurma Al-Ahsa (P) |
+| BHR | Bahrain | Nilai tukar di Pasar 15% lebih baik | Pelaut Dilmun (NAV 2) | Tarafa ibn al-Abd (C4) | Qal'at al-Bahrain (2) | Mutiara Bahrain (E) |
+| QAT | Qatar | Batas niaga Energi dua kali lipat, dan Energi yang tersimpan tidak bisa dijarah | Pasukan Al Wajbah (CAV 7) | Jassim bin Mohammed Al Thani (K7) | Kota Al Zubarah (6) | Falkon saker (M) |
+| ARE | Uni Emirat Arab | Bangunan sipil selesai 20% lebih cepat | Kapal Qawasim (NAV 6) | Ahmad ibn Majid (J5) | Benteng Al Jahili (7) | Menara angin barjeel (T) |
+| OMN | Oman | Kapal 12% lebih cepat dan melihat 2 petak lebih jauh | Baghlah Bersenjata (NAV 5–6) | Nasir bin Murshid (K5) | Benteng Bahla (4) | Kemenyan Dhofar (E) |
+| YEM | Yaman | Tiap Rumah menampung 3 penduduk lebih banyak dan HP-nya 30% lebih besar | Prajurit Himyar (INF 3) | Ratu Arwa al-Sulayhi (D4) | Shibam (5) | Kopi Mokha (E) |
 
 ### B.8 Afrika Utara dan Sahara (`north_africa`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | EGY | Mesir | Landmark −25% biaya; ladang tepi sungai +10% pangan | Mamluk (CAV 4–5) | Hatshepsut (D2) | Piramida Giza (2) | Papirus (I) |
-| LBY | Libya | Oasis +30% pangan; unit 15% lebih cepat di gurun | Kereta Garamantes (CAV 3) | Omar al-Mukhtar (K8) | Leptis Magna (3) | Silphium (E) |
-| TUN | Tunisia | Tentara bayaran −25% biaya | Gajah Perang Kartago (CAV 3) | Hannibal Barca (K3) | Cothon Kartago (3) | Topi chechia (E) |
-| DZA | Aljazair | Kavaleri −10% biaya dan +2 petak pandang | Kavaleri Numidia (CAV 3) | Emir Abdelkader (K7) | Kasbah Aljir (5) | Kurma Deglet Nour (P) |
-| MAR | Maroko | Garnisun kota dan benteng 30% lebih efektif | Penunggang Tbourida (CAV 5–7) | Ibn Battuta (J4) | Ait Benhaddou (5) | Kulit samak Fez (E) |
-| MRT | Mauritania | Tambang yang terhubung rel +20% mineral | Pejuang Murabitun (CAV 4) | Abu Bakr ibn Umar (K4) | Chinguetti (4) | Kereta bijih besi (E8) |
-| SDN | Sudan | Unit jarak jauh +1 petak jangkauan di zaman 1–5 | Pemanah Ta-Seti (RNG 2–3) | Amanirenas (K3) | Piramida Meroë (3) | Gom arab (E) |
+| LBY | Libya | Ladang di oasis menghasilkan 30% lebih banyak Pangan. Pasukan 15% lebih cepat di gurun | Kereta Garamantes (CAV 3) | Omar al-Mukhtar (K8) | Leptis Magna (3) | Silphium (E) |
+| TUN | Tunisia | Tentara bayaran −25% biaya | Gajah Perang Kartago (CAV 3) | Hannibal Barca (K3) | Cothon Kartago (3) | Topi Chechia (E) |
+| DZA | Aljazair | Kavaleri 10% lebih murah dan melihat 2 petak lebih jauh | Kavaleri Numidia (CAV 3) | Emir Abdelkader (K7) | Kasbah Aljir (5) | Kurma Deglet Nour (P) |
+| MAR | Maroko | Garnisun di kota dan Benteng 30% lebih kuat | Penunggang Tbourida (CAV 5–7) | Ibn Battuta (J4) | Ait Benhaddou (5) | Kulit samak Fez (E) |
+| MRT | Mauritania | Tambang yang tersambung rel menghasilkan 20% lebih banyak Mineral | Pejuang Murabitun (CAV 4) | Abu Bakr ibn Umar (K4) | Chinguetti (4) | Kereta bijih besi (E8) |
+| SDN | Sudan | Pasukan jarak jauh menembak 1 petak lebih jauh sampai Zaman 5 | Pemanah Ta-Seti (RNG 2–3) | Amanirenas (K3) | Piramida Meroë (3) | Gom arab (E) |
 
 ### B.9 Afrika Barat (`west_africa`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | MLI | Mali | Tambang emas +10% kekayaan; universitas −10% biaya | Prajurit Manden (INF 4) | Mansa Musa (D4) | Perpustakaan Timbuktu (5) | Lempeng garam Taoudenni (E) |
-| SEN | Senegal | Perahu nelayan +25% pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
-| GMB | Gambia | Kapal di sungai 20% lebih cepat dan +10% HP | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
-| GNB | Guinea-Bissau | Unit di rawa dan bakau tidak terlihat sampai menyerang | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
-| GIN | Guinea | Mineral +10%; unit jarak jauh −10% biaya | Penembak Wassoulou (RNG 7) | Samori Touré (K7) | Timbo (6) | Djembe (B) |
-| SLE | Sierra Leone | Universitas pertama gratis; pengetahuan +5% | Prajurit Temne (INF 6–7) | Bai Bureh (K7) | Fourah Bay College (7) | Patung nomoli (B) |
-| LBR | Liberia | Kayu +10%; kendaraan −10% biaya | Pelaut Kru (NAV 6–7) | Joseph Jenkins Roberts (D7) | Pulau Providence (7) | Aksara Vai (I7) |
-| CIV | Pantai Gading | Perkebunan +20% kekayaan | Kavaleri Kong (CAV 6) | Abla Pokou (D6) | Kota Kong (6) | Kakao (E) |
-| GHA | Ghana | Tiap tambang emas +2 batas populasi (maks 12) | Prajurit Asante (RNG 6–7) | Yaa Asantewaa (K7) | Istana Manhyia (8) | Kain kente (B) |
-| BFA | Burkina Faso | Kavaleri +10% HP; rumah −25% biaya | Kavaleri Mossi (CAV 4–6) | Yennenga (K4) | Reruntuhan Loropéni (4) | Faso dan fani (E) |
+| SEN | Senegal | Kapal nelayan membawa 25% lebih banyak Pangan | Ceddo (INF 5–6) | Ndaté Yalla Mbodj (K7) | Gundukan Kerang Saloum (3) | Pirogue Lebou (P) |
+| GMB | Gambia | Kapal di dekat sungai 20% lebih cepat dan HP-nya 10% lebih besar | Pendayung Perang Niumi (NAV 5–6) | Kelefa Sanneh (K7) | Lingkaran Batu Wassu (4) | Kora (B) |
+| GNB | Guinea-Bissau | Pasukan di rawa tidak terlihat sampai menyerang atau didekati | Nyancho Kaabu (CAV 5–6) | Okinka Pampa (D8) | Benteng Kansala (6) | Kacang mete (P) |
+| GIN | Guinea | Hasil Mineral naik 10%. Pasukan jarak jauh 10% lebih murah | Penembak Wassoulou (RNG 7) | Samori Touré (K7) | Timbo (6) | Djembe (B) |
+| SLE | Sierra Leone | Universitas pertama gratis. Hasil Pengetahuan naik 5% | Prajurit Temne (INF 6–7) | Bai Bureh (K7) | Fourah Bay College (7) | Patung nomoli (B) |
+| LBR | Liberia | Hasil Kayu naik 10%. Kendaraan 10% lebih murah | Pelaut Kru (NAV 6–7) | Joseph Jenkins Roberts (D7) | Pulau Providence (7) | Aksara Vai (I7) |
+| CIV | Pantai Gading | Perkebunan menghasilkan 20% lebih banyak Kekayaan | Kavaleri Kong (CAV 6) | Abla Pokou (D6) | Kota Kong (6) | Kakao (E) |
+| GHA | Ghana | Tiap Tambang emas menambah batas populasi 2, sampai 12 | Prajurit Asante (RNG 6–7) | Yaa Asantewaa (K7) | Istana Manhyia (8) | Kain kente (B) |
+| BFA | Burkina Faso | Kavaleri punya HP 10% lebih besar. Rumah 25% lebih murah | Kavaleri Mossi (CAV 4–6) | Yennenga (K4) | Reruntuhan Loropéni (4) | Faso dan fani (E) |
 | NER | Niger | Karavan kebal penjarahan; pembangkit nuklir −25% biaya | Imajeghen Tuareg (CAV 5–7) | Sarraounia Mangou (D7) | Istana Sultan Agadez (5) | Perhiasan Perak Agadez (E) |
-| NGA | Nigeria | Batas populasi +10% | Lifidi Hausa (CAV 5–6) | Ratu Amina (K5) | Tembok Benin (4) | Perunggu Benin (B) |
-| BEN | Benin | Unit unik dilatih dan naik veteran 25% lebih cepat | Agojie (INF 6–7) | Béhanzin (K7) | Istana Abomey (5) | Kain aplikasi Abomey (B) |
-| TGO | Togo | Tiap bangsa mitra dagang +3% kekayaan (maks 15%) | Kavaleri Anufo (CAV 6) | Mlapa III (D7) | Menara Takienta (5) | Kain wax Lomé (E8) |
-| CPV | Tanjung Verde | Dermaga −40% biaya dan memperbaiki kapal gratis | Gerilyawan Badiu (INF 5–6) | Eugénio Tavares (C7) | Benteng São Filipe (5) | Pano di terra (E) |
+| NGA | Nigeria | Batas populasi 10% lebih tinggi | Lifidi Hausa (CAV 5–6) | Ratu Amina (K5) | Tembok Benin (4) | Perunggu Benin (B) |
+| BEN | Benin | Unit khas dilatih 25% lebih cepat dan menjadi veteran 25% lebih cepat | Agojie (INF 6–7) | Béhanzin (K7) | Istana Abomey (5) | Kain aplikasi Abomey (B) |
+| TGO | Togo | Tiap mitra dagang menambah Kekayaan 3%, sampai 15% | Kavaleri Anufo (CAV 6) | Mlapa III (D7) | Menara Takienta (5) | Kain wax Lomé (E8) |
+| CPV | Tanjung Verde | Dermaga 40% lebih murah dan memperbaiki kapal dua kali lebih cepat | Gerilyawan Badiu (INF 5–6) | Eugénio Tavares (C7) | Benteng São Filipe (5) | Pano di terra (E) |
 
 ### B.10 Afrika Timur dan Tanduk Afrika (`east_africa`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| ETH | Ethiopia | Kota terakhir +50% pertahanan; unit bebas atrisi di pegunungan | Prajurit Shotel (INF 4–6) | Taytu Betul (K7) | Obelisk Aksum (3) | Teff (P) |
-| ERI | Eritrea | Menara dan benteng pesisir +2 petak jangkauan | Pengawal Bahr Negash (INF 5) | Bahta Hagos (K7) | Asmara Modernis (8) | Sepeda balap Asmara (B8) |
-| DJI | Djibouti | Sekutu bisa menyewa pangkalan: +40 kekayaan per menit per sekutu | Prajurit Afar (INF 4–7) | Homed Loïta (D7) | Rel Djibouti–Addis (8) | Garam Danau Assal (E) |
-| SOM | Somalia | Kapal dagang dan nelayan −20% biaya dan 10% lebih cepat | Beden (NAV 4–6) | Ahmed Gurey (K5) | Kota Tua Mogadishu (4) | Getah mur (E) |
-| KEN | Kenya | Sejak zaman 9, menukar sumber daya tanpa biaya | Moran Maasai (INF 5–7) | Mekatilili wa Menza (K7) | Thimlich Ohinga (5) | Kain shuka (M) |
-| UGA | Uganda | Kapal angkut memuat 2× lebih banyak dan 10% lebih cepat | Armada Kano Buganda (NAV 6–7) | Kabalega (K7) | Bigo bya Mugenyi (4) | Kain kulit kayu (E) |
-| RWA | Rwanda | Sejak zaman 9, unit di mana pun dianggap tersuplai | Intore (INF 5–7) | Ndabaga (K6) | Istana Raja Nyanza (7) | Keranjang agaseke (E) |
-| BDI | Burundi | Unit di sekitar Balai Kota menyerang 15% lebih cepat | Penabuh Kerajaan (SUP 5–7) | Mwezi IV Gisabo (K7) | Suaka Genderang Gishora (7) | Inanga (B) |
-| TZA | Tanzania | Hutan utuh di wilayahmu menghasilkan kekayaan (maks 60 per menit) | Prajurit Hehe (INF 7) | Mkwawa (K7) | Kilwa Kisiwani (4) | Tanzanit (E8) |
-| SSD | Sudan Selatan | Peternakan +25% pangan | Penggembala Tombak Dinka (ACV 5–7) | Ratu Abudok (D5) | Fashoda (5) | Sapi tanduk panjang (P) |
+| ETH | Ethiopia | Bangunan di kota terakhirmu punya HP dan serangan 50% lebih besar. Pasukan tidak terkena atrisi di pegunungan | Prajurit Shotel (INF 4–6) | Taytu Betul (K7) | Obelisk Aksum (3) | Teff (P) |
+| ERI | Eritrea | Menara dan Benteng di dekat air menembak 2 petak lebih jauh | Pengawal Bahr Negash (INF 5) | Bahta Hagos (K7) | Asmara Modernis (8) | Sepeda balap Asmara (B8) |
+| DJI | Djibouti | Tiap sekutu membayar 40 Kekayaan per menit dan boleh menaruh pasukannya di Dermagamu | Prajurit Afar (INF 4–7) | Homed Loïta (D7) | Rel Djibouti–Addis (8) | Garam Danau Assal (E) |
+| SOM | Somalia | Kapal dagang dan kapal nelayan 20% lebih murah dan 10% lebih cepat | Beden (NAV 4–6) | Ahmed Gurey (K5) | Kota Tua Mogadishu (4) | Getah mur (E) |
+| KEN | Kenya | Sejak Zaman 9, menukar barang di Pasar tidak dipungut biaya | Moran Maasai (INF 5–7) | Mekatilili wa Menza (K7) | Thimlich Ohinga (5) | Kain shuka (M) |
+| UGA | Uganda | Kapal angkut memuat dua kali lebih banyak dan 10% lebih cepat | Armada Kano Buganda (NAV 6–7) | Kabalega (K7) | Bigo bya Mugenyi (4) | Kain kulit kayu (E) |
+| RWA | Rwanda | Sejak Zaman 9, pasukanmu selalu tersuplai di mana pun | Intore (INF 5–7) | Ndabaga (K6) | Istana Raja Nyanza (7) | Keranjang agaseke (E) |
+| BDI | Burundi | Pasukan di sekitar Balai Kota menyerang 15% lebih cepat | Penabuh Kerajaan (SUP 5–7) | Mwezi IV Gisabo (K7) | Suaka Genderang Gishora (7) | Inanga (B) |
+| TZA | Tanzania | Tiap kawasan hutan utuh di wilayahmu memberi 12 Kekayaan per menit, sampai 60 | Prajurit Hehe (INF 7) | Mkwawa (K7) | Kilwa Kisiwani (4) | Tanzanit (E8) |
+| SSD | Sudan Selatan | Peternakan menghasilkan 25% lebih banyak Pangan | Penggembala Tombak Dinka (ACV 5–7) | Ratu Abudok (D5) | Fashoda (5) | Sapi tanduk panjang (P) |
 
 ### B.11 Afrika Tengah (`central_africa`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| TCD | Chad | Kavaleri +2 armor; ikan danau +10% | Kavaleri Kanem (CAV 4) | Dunama Dabbalemi (K4) | Reruntuhan Ouara (5) | Spirulina dihé (P) |
-| CMR | Kamerun | Riset sipil −15% biaya | Prajurit Bamum (INF 6–7) | Sultan Njoya (C8) | Istana Foumban (8) | Kain ndop (B) |
-| CAF | Republik Afrika Tengah | Kota yang diserang memanggil 3 milisi gratis, jeda 3 menit | Pejuang Kongo-Wara (INF 8) | Karnou (D8) | Megalit Bouar (2) | Seni sayap kupu-kupu (B) |
-| COG | Republik Kongo | Dermaga sungai +15% kekayaan | Pengawal Loango (INF 5–6) | Makoko Iloo I (D7) | Istana Raja Mbé (7) | Setelan sapeur (B8) |
-| COD | Republik Demokratik Kongo | Bangunan zaman 9–10 −25% biaya mineral | Prajurit Luba (INF 5–6) | Shyaam aMbul aNgoong (P5) | Nsheng (5) | Kobalt Katanga (T9) |
-| GAB | Gabon | Kayu +20% | Prajurit Fang (INF 6–7) | Wongo (K8) | Petroglif Lopé-Okanda (3) | Kayu okoumé (E) |
-| GNQ | Guinea Khatulistiwa | Anjungan lepas pantai −30% biaya | Prajurit Bubi (ACV 6–7) | Malabo Löpèlo (D8) | Riaba (6) | Lonceng kayu elëbó (B) |
-| STP | Sao Tome dan Principe | Seluruh peta terlihat 10 detik setiap naik zaman | Pejuang Angolar (INF 5–6) | Rei Amador (K5) | Roça Sundy (8) | Teater tchiloli (B) |
-| AGO | Angola | Unit di wilayah sendiri pulih 2× lebih cepat di luar pertempuran | Prajurit Ndongo (INF 5) | Ratu Nzinga (K5) | Mbanza Kongo (5) | Gambar pasir sona (I) |
+| TCD | Chad | Armor kavaleri bertambah 2. Dermaga menghasilkan 10% lebih banyak Pangan | Kavaleri Kanem (CAV 4) | Dunama Dabbalemi (K4) | Reruntuhan Ouara (5) | Spirulina dihé (P) |
+| CMR | Kamerun | Riset sipil 15% lebih murah | Prajurit Bamum (INF 6–7) | Sultan Njoya (C8) | Istana Foumban (8) | Kain ndop (B) |
+| CAF | Republik Afrika Tengah | Kota yang diserang memanggil 3 milisi gratis, paling sering tiap 3 menit | Pejuang Kongo-Wara (INF 8) | Karnou (D8) | Megalit Bouar (2) | Seni sayap kupu-kupu (B) |
+| COG | Republik Kongo | Rute dagang laut dari dermaga di dekat sungai menghasilkan 15% lebih banyak Kekayaan | Pengawal Loango (INF 5–6) | Makoko Iloo I (D7) | Istana Raja Mbé (7) | Setelan sapeur (B8) |
+| COD | Republik Demokratik Kongo | Bangunan Zaman 9 dan 10 memakai 25% lebih sedikit Mineral | Prajurit Luba (INF 5–6) | Shyaam aMbul aNgoong (P5) | Nsheng (5) | Kobalt Katanga (T9) |
+| GAB | Gabon | Hasil Kayu naik 20% | Prajurit Fang (INF 6–7) | Wongo (K8) | Petroglif Lopé-Okanda (3) | Kayu okoumé (E) |
+| GNQ | Guinea Khatulistiwa | Anjungan Lepas Pantai 30% lebih murah | Prajurit Bubi (ACV 6–7) | Malabo Löpèlo (D8) | Riaba (6) | Lonceng kayu elëbó (B) |
+| STP | Sao Tome dan Principe | Tiap naik zaman, seluruh peta terlihat selama 10 detik | Pejuang Angolar (INF 5–6) | Rei Amador (K5) | Roça Sundy (8) | Teater tchiloli (B) |
+| AGO | Angola | Di wilayah sendiri, pasukan yang tidak bertempur pulih 0,5% HP per detik | Prajurit Ndongo (INF 5) | Ratu Nzinga (K5) | Mbanza Kongo (5) | Gambar pasir sona (I) |
 
 ### B.12 Afrika bagian selatan (`southern_africa`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| ZMB | Zambia | Pembangkit air +30% energi | Tongkang Nalikwanda (NAV 6–8) | Lewanika (D7) | Situs Kalambo (1) | Tembaga Copperbelt (E) |
-| MWI | Malawi | Ikan di danau tidak pernah habis | Prajurit Maravi (INF 5) | John Chilembwe (K8) | Seni Batu Chongoni (1) | Ikan chambo (P) |
-| MOZ | Mozambik | Tiap rute laut aktif +3% kekayaan (maks 15%) | Prajurit Gaza-Nguni (INF 7) | Ngungunyane (K7) | Pulau Mozambik (5) | Timbila (B) |
-| ZWE | Zimbabwe | Tembok −40% biaya dan +15% HP | Prajurit Rozvi (INF 5) | Changamire Dombo (K5) | Zimbabwe Raya (4) | Mbira (B) |
-| BWA | Botswana | Barang langka +30% kekayaan | Resimen Mophato (INF 6–7) | Khama III (D7) | Tsodilo (1) | Berlian Jwaneng (E9) |
-| NAM | Namibia | Unit pulih perlahan di gurun, bukan terkena atrisi | Penunggang Witbooi (CAV 7) | Hendrik Witbooi (K7) | Twyfelfontein (1) | Welwitschia (P) |
-| ZAF | Afrika Selatan | Deposit mineral bertahan 50% lebih lama | Impi Zulu (INF 6–7) | Shaka (K6) | Mapungubwe (4) | Emas Witwatersrand (E7) |
-| LSO | Lesotho | Garnisun di kota pegunungan tetap pulih walau sedang diserang | Penunggang Basotho (CAV 7) | Moshoeshoe I (D7) | Thaba Bosiu (7) | Selimut Basotho (M7) |
-| SWZ | Eswatini | Tambang pertama gratis; mineral +25% di zaman 1–3 | Emabutfo (INF 6–7) | Labotsibeni Mdluli (D7) | Tambang Ngwenya (1) | Kain emahiya (B) |
+| ZMB | Zambia | Pembangkit Air menghasilkan 30% lebih banyak Energi | Tongkang Nalikwanda (NAV 6–8) | Lewanika (D7) | Situs Kalambo (1) | Tembaga Copperbelt (E) |
+| MWI | Malawi | Ikan di perairan dangkal tidak pernah habis | Prajurit Maravi (INF 5) | John Chilembwe (K8) | Seni Batu Chongoni (1) | Ikan chambo (P) |
+| MOZ | Mozambik | Tiap rute laut yang aktif menambah Kekayaan 3%, sampai 15% | Prajurit Gaza-Nguni (INF 7) | Ngungunyane (K7) | Pulau Mozambik (5) | Timbila (B) |
+| ZWE | Zimbabwe | Tembok 40% lebih murah dan HP-nya 15% lebih besar | Prajurit Rozvi (INF 5) | Changamire Dombo (K5) | Zimbabwe Raya (4) | Mbira (B) |
+| BWA | Botswana | Barang langka memberi 30% lebih banyak Kekayaan | Resimen Mophato (INF 6–7) | Khama III (D7) | Tsodilo (1) | Berlian Jwaneng (E9) |
+| NAM | Namibia | Di gurun, pasukan pulih perlahan dan tidak terkena atrisi | Penunggang Witbooi (CAV 7) | Hendrik Witbooi (K7) | Twyfelfontein (1) | Welwitschia (P) |
+| ZAF | Afrika Selatan | Tambang bertahan 50% lebih lama sebelum habis | Impi Zulu (INF 6–7) | Shaka (K6) | Mapungubwe (4) | Emas Witwatersrand (E7) |
+| LSO | Lesotho | Garnisun di kota pegunungan tetap pulih walau kotanya sedang diserang | Penunggang Basotho (CAV 7) | Moshoeshoe I (D7) | Thaba Bosiu (7) | Selimut Basotho (M7) |
+| SWZ | Eswatini | Tambang pertama gratis. Hasil Mineral naik 25% sampai Zaman 3 | Emabutfo (INF 6–7) | Labotsibeni Mdluli (D7) | Tambang Ngwenya (1) | Kain emahiya (B) |
 
 ### B.13 Samudra Hindia (`indian_ocean`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| MDG | Madagaskar | Objek khas memberi efek 2× | Menalamba (INF 7) | Andrianampoinimerina (K6) | Ambohimanga (6) | Vanila Sava (E) |
+| MDG | Madagaskar | Semua objek khas memberi efek dua kali lipat | Menalamba (INF 7) | Andrianampoinimerina (K6) | Ambohimanga (6) | Vanila Sava (E) |
 | COM | Komoro | Separuh efek objek khas sekutu juga berlaku untukmu | Perahu Ngalawa (NAV 5–7) | Djoumbé Fatima (D7) | Benteng Mutsamudu (6) | Ylang-ylang (E) |
-| SYC | Seychelles | Kapal dagang tidak bisa diserang di luar wilayah musuh | Goélette Mahé (NAV 6–7) | Quéau de Quinssy (D6) | Menara Jam Victoria (7) | Coco de mer (E) |
-| MUS | Mauritius | Kota pertama boleh punya dua spesialisasi | Fregat Grand Port (NAV 6) | Pierre Poivre (C6) | Menara Martello (7) | Perangko Post Office (E7) |
+| SYC | Seychelles | Kapal dagang tidak bisa diserang di luar wilayah musuh, selama kapal perangmu tidak menyerang lebih dulu | Goélette Mahé (NAV 6–7) | Quéau de Quinssy (D6) | Menara Jam Victoria (7) | Coco de mer (E) |
+| MUS | Mauritius | Ibu kota boleh punya dua spesialisasi sekaligus | Fregat Grand Port (NAV 6) | Pierre Poivre (C6) | Menara Martello (7) | Perangko Post Office (E7) |
 
 ### B.14 Mediterania (`mediterranean`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | ITA | Italia | Jalan otomatis antarkota: unit 10% lebih cepat di jalan | Legiun Romawi (INF 3) | Leonardo da Vinci (C5) | Koloseum (3) | Beton Romawi (T3) |
-| SMR | San Marino | Maksimal 1 kota; semua pendapatan +70%, waktu merebutnya 2× | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
-| VAT | Vatikan | Maksimal 1 kota; semua pendapatan +60%, pengaruh 2× | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
-| GRC | Yunani | Pengetahuan +15%; unit anti-kavaleri +1 armor | Hoplites (ACV 3) | Perikles (D3) | Parthenon (3) | Mekanisme Antikythera (I3) |
-| CYP | Siprus | Mulai dengan +300 mineral; unit zaman 2–3 −10% biaya | Kapal Kyrenia (NAV 3) | Zeno dari Kition (C3) | Khirokitia (1) | Ingot tembaga oxhide (E) |
-| MLT | Malta | Benteng pesisir +30% HP; rumah sakit menyembuhkan 2× | Ksatria Hospitaller (INF 5) | Jean de Valette (K5) | Kuil Ġgantija (1) | Perahu luzzu (P) |
-| ESP | Spanyol | Hadiah penjelajahan 2× lipat | Tercio (ACV 5) | El Cid (K4) | Alhambra (4) | Real de a ocho (E5) |
-| AND | Andorra | Penyerangmu kehilangan 20% pendapatan dagang selama perang | Sometent (INF 4–7) | Guillem d'Areny-Plandolit (D7) | Casa de la Vall (5) | Besi tempa Rossell (M7) |
-| PRT | Portugal | Kapal pengintai +40% pandang; pos dagang di pantai netral | Karavel (NAV 5) | Pedro Nunes (C5) | Menara Belém (5) | Ubin azulejo (B5) |
-| MCO | Monako | Karavan asing yang singgah memberi 30% lebih banyak kekayaan | Carabinier Monako (RNG 7–9) | François Grimaldi (J4) | Museum Oseanografi (7) | Kapal riset Princesse Alice (I7) |
+| SMR | San Marino | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 70% dan kotanya dua kali lebih lama direbut | Korps Busur Silang (RNG 4–5) | Antonio Onofri (D6) | Tiga Menara Titano (4) | Statuta 1600 (I5) |
+| VAT | Vatikan | Hanya boleh punya satu kota. Sebagai gantinya, semua hasil naik 60% dan pengaruhnya dua kali lipat | Garda Swiss (INF 5) | Kaspar Röist (K5) | Perpustakaan Apostolik (5) | Radio Vatikan (B8) |
+| GRC | Yunani | Hasil Pengetahuan naik 15%. Armor antikavaleri bertambah 1 | Hoplites (ACV 3) | Perikles (D3) | Parthenon (3) | Mekanisme Antikythera (I3) |
+| CYP | Siprus | Mulai dengan tambahan 300 Mineral. Unit Zaman 2 dan 3 10% lebih murah | Kapal Kyrenia (NAV 3) | Zeno dari Kition (C3) | Khirokitia (1) | Ingot tembaga oxhide (E) |
+| MLT | Malta | Benteng di dekat air punya HP 30% lebih besar. Rumah Sakit menyembuhkan dua kali lebih cepat | Ksatria Hospitaller (INF 5) | Jean de Valette (K5) | Kuil Ġgantija (1) | Perahu luzzu (P) |
+| ESP | Spanyol | Hadiah menjelajahi peta dua kali lipat | Tercio (ACV 5) | El Cid (K4) | Alhambra (4) | Real de a ocho (E5) |
+| AND | Andorra | Pemain yang berperang denganmu kehilangan 20% pemasukan Kekayaan selama perang | Sometent (INF 4–7) | Guillem d'Areny-Plandolit (D7) | Casa de la Vall (5) | Besi tempa Rossell (M7) |
+| PRT | Portugal | Kapal pengintai melihat 40% lebih jauh. Pos Dagang bisa dibangun di pantai yang belum dimiliki siapa pun | Karavel (NAV 5) | Pedro Nunes (C5) | Menara Belém (5) | Ubin azulejo (B5) |
+| MCO | Monako | Karavan dan kapal dagang asing yang singgah memberimu 30% lebih banyak Kekayaan | Carabinier Monako (RNG 7–9) | François Grimaldi (J4) | Museum Oseanografi (7) | Kapal riset Princesse Alice (I7) |
 
 ### B.15 Eropa Barat dan Tengah (`western_europe`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| FRA | Prancis | Benteng +20% HP dan −15% biaya | Garda Tua (RNG 6) | Vauban (P5) | Menara Eiffel (7) | Meter standar (I6) |
-| GBR | Britania Raya | Pabrik tersedia satu zaman lebih awal; kapal perang dilatih 15% lebih cepat | Pemanah Longbow (RNG 4–5) | Ada Lovelace (C7) | Stonehenge (2) | Mesin uap Watt (T6) |
-| IRL | Irlandia | Peternakan +15% pangan; pusat data −15% biaya | Gallowglass (INF 4–5) | Gráinne Ní Mháille (J5) | Newgrange (1) | Harpa Gaelik (B) |
-| NLD | Belanda | Perairan dangkal bisa diubah menjadi daratan | Geuzen Laut (NAV 5) | Jan Leeghwater (P5) | Kincir Angin Kinderdijk (6) | Tulip (E5) |
-| BEL | Belgia | Kota yang berdekatan saling menambah +4% kekayaan (maks 20%) | Milisi Goedendag (ACV 4) | Gerardus Mercator (C5) | Menara Lonceng Brugge (4) | Saksofon (B7) |
-| LUX | Luksemburg | Kekayaan tersimpan berbunga 2% per menit (maks 60) | Penjaga Kasemat (RNG 5–6) | Jean si Buta (K4) | Kasemat Bock (6) | Baja Minett (M7) |
-| DEU | Jerman | Kendaraan +8% HP; riset zaman 7–8 −20% biaya | Landsknecht (ACV 5) | Gottfried Leibniz (C5) | Gerbang Brandenburg (6) | Mesin cetak Gutenberg (I5) |
-| AUT | Austria | Tiap aliansi +5% semua pendapatan (maks 10%) | Kaiserjäger (RNG 7) | Maria Theresia (D6) | Istana Schönbrunn (6) | Partitur Wina (B6) |
-| CHE | Swiss | Lawan harus menyatakan perang 90 detik sebelum menyerang | Reisläufer (ACV 4–5) | Guillaume-Henri Dufour (K7) | Terowongan Gotthard (7) | Jam mekanik (T5) |
-| LIE | Liechtenstein | Regu yang pulang utuh dari pertempuran mendapat 1 prajurit gratis | Kontingen Delapan Puluh (RNG 7) | Johann I Josef (K6) | Kastel Vaduz (4) | Gigi porselen (E8) |
+| FRA | Prancis | Benteng punya HP 20% lebih besar dan 15% lebih murah | Garda Tua (RNG 6) | Vauban (P5) | Menara Eiffel (7) | Meter standar (I6) |
+| GBR | Britania Raya | Pabrik terbuka sejak Zaman 6. Kapal perang dilatih 15% lebih cepat | Pemanah Longbow (RNG 4–5) | Ada Lovelace (C7) | Stonehenge (2) | Mesin uap Watt (T6) |
+| IRL | Irlandia | Peternakan menghasilkan 15% lebih banyak Pangan. Pusat Data 15% lebih murah | Gallowglass (INF 4–5) | Gráinne Ní Mháille (J5) | Newgrange (1) | Harpa Gaelik (B) |
+| NLD | Belanda | Perairan dangkal bisa dikeringkan menjadi daratan dengan Polder | Geuzen Laut (NAV 5) | Jan Leeghwater (P5) | Kincir Angin Kinderdijk (6) | Tulip (E5) |
+| BEL | Belgia | Tiap kota lain dalam jarak 30 petak menambah Kekayaan 4%, sampai 20% | Milisi Goedendag (ACV 4) | Gerardus Mercator (C5) | Menara Lonceng Brugge (4) | Saksofon (B7) |
+| LUX | Luksemburg | Kekayaan yang tersimpan berbunga 2% per menit, paling banyak 60 | Penjaga Kasemat (RNG 5–6) | Jean si Buta (K4) | Kasemat Bock (6) | Baja Minett (M7) |
+| DEU | Jerman | Kendaraan punya HP 8% lebih besar. Riset Zaman 7 dan 8 20% lebih murah | Landsknecht (ACV 5) | Gottfried Leibniz (C5) | Gerbang Brandenburg (6) | Mesin cetak Gutenberg (I5) |
+| AUT | Austria | Tiap aliansi menambah semua hasil 5%, sampai 10% | Kaiserjäger (RNG 7) | Maria Theresia (D6) | Istana Schönbrunn (6) | Partitur Wina (B6) |
+| CHE | Swiss | Perang denganmu harus diumumkan 90 detik sebelumnya. Kamu pun harus mengumumkannya lebih dulu | Reisläufer (ACV 4–5) | Guillaume-Henri Dufour (K7) | Terowongan Gotthard (7) | Jam mekanik (T5) |
+| LIE | Liechtenstein | Regu berisi minimal 8 prajurit yang pulang bertempur tanpa korban membawa satu infanteri gratis | Kontingen Delapan Puluh (RNG 7) | Johann I Josef (K6) | Kastel Vaduz (4) | Gigi porselen (E8) |
 
 ### B.16 Nordik dan Baltik (`nordic_baltic`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| SWE | Swedia | Serangan pertama infanteri +25% | Karoliner (INF 5–6) | Gustav II Adolf (K5) | Ales Stenar (4) | Dinamit Nobel (M7) |
-| NOR | Norwegia | 10% hasil energi masuk dana abadi yang menghasilkan kekayaan | Kapal Panjang (NAV 4) | Roald Amundsen (J7) | Bryggen Bergen (4) | Ikan kering Lofoten (P4) |
-| DNK | Denmark | Ladang angin tersedia sejak zaman 7 dan +25% energi | Huskarl (INF 4) | Harald Blåtand (D4) | Benteng Cincin Trelleborg (4) | Turbin angin (T9) |
-| FIN | Finlandia | Unit bebas atrisi di salju dan tidak terlihat di hutan bersalju | Pasukan Ski Sissi (RNG 8) | Elias Lönnrot (C7) | Suomenlinna (6) | Sauna (M) |
-| ISL | Islandia | Pusat data −30% energi; pembangkit panas bumi pertama gratis | Knarr (NAV 4) | Leif Erikson (J4) | Althing Þingvellir (4) | Panas bumi (T8) |
-| EST | Estonia | Tahan siber +30%; sejak zaman 9 bangunan sipil −20% biaya | Pelaut Ösel (NAV 4) | Lembitu (K4) | Tembok Kota Tallinn (4) | e-Residency (T9) |
-| LVA | Latvia | Unit jarak jauh di parit +15% serangan | Penembak Latvia (RNG 8) | Namejs (K4) | Rumah Kepala Hitam (4) | Lemari Dainas (B7) |
-| LTU | Lituania | Radius wilayah +15% | Leičiai (CAV 4) | Vytautas Agung (K5) | Kastel Trakai (5) | Ambar Baltik (E) |
+| SWE | Swedia | Serangan pertama infanteri 25% lebih kuat | Karoliner (INF 5–6) | Gustav II Adolf (K5) | Ales Stenar (4) | Dinamit Nobel (M7) |
+| NOR | Norwegia | 10% hasil Energi masuk dana abadi. Tiap menit dana itu memberi Kekayaan 3% dari isinya | Kapal Panjang (NAV 4) | Roald Amundsen (J7) | Bryggen Bergen (4) | Ikan kering Lofoten (P4) |
+| DNK | Denmark | Ladang Angin terbuka sejak Zaman 7 dan menghasilkan 25% lebih banyak Energi | Huskarl (INF 4) | Harald Blåtand (D4) | Benteng Cincin Trelleborg (4) | Turbin angin (T9) |
+| FIN | Finlandia | Pasukan tidak terkena atrisi di salju, dan tidak terlihat di hutan bersalju sampai menyerang atau didekati | Pasukan Ski Sissi (RNG 8) | Elias Lönnrot (C7) | Suomenlinna (6) | Sauna (M) |
+| ISL | Islandia | Pembangkit Panas Bumi pertama gratis. Pusat Data memakai 30% lebih sedikit Energi | Knarr (NAV 4) | Leif Erikson (J4) | Althing Þingvellir (4) | Panas bumi (T8) |
+| EST | Estonia | Serangan siber 30% kurang berpengaruh padamu. Sejak Zaman 9, bangunan sipil 20% lebih murah | Pelaut Ösel (NAV 4) | Lembitu (K4) | Tembok Kota Tallinn (4) | e-Residency (T9) |
+| LVA | Latvia | Pasukan jarak jauh di Parit menyerang 15% lebih kuat | Penembak Latvia (RNG 8) | Namejs (K4) | Rumah Kepala Hitam (4) | Lemari Dainas (B7) |
+| LTU | Lituania | Wilayah tiap kota menjangkau 15% lebih jauh | Leičiai (CAV 4) | Vytautas Agung (K5) | Kastel Trakai (5) | Ambar Baltik (E) |
 
 ### B.17 Eropa Timur (`eastern_europe`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| RUS | Rusia | Musuh di salju wilayahmu terkena atrisi +60% | Streltsy (RNG 5) | Peter Agung (P6) | Istana Musim Dingin (6) | Sputnik (T8) |
-| UKR | Ukraina | Ladang di padang rumput +25% pangan | Cossack Zaporizhia (CAV 5) | Taras Shevchenko (C7) | Gerbang Emas Kyiv (4) | Gandum chernozem (P) |
-| BLR | Belarus | Rawa tidak memperlambat unitmu; musuh di rawamu 20% lebih lambat | Druzhina Polotsk (INF 4) | Francysk Skaryna (C5) | Kastel Mir (5) | Anyaman jerami (B) |
-| POL | Polandia | Serangan pertama kavaleri +30% di padang rumput | Hussar Bersayap (CAV 5) | Nicolaus Copernicus (C5) | Tambang Garam Wieliczka (4) | Bomba kriptologi (T8) |
-| CZE | Ceko | Kendaraan dan gerobak bisa membentuk benteng bergerak | Kereta Perang Hussite (SGE 5) | Jan Žižka (K5) | Jam Astronomi Praha (5) | Naskah R.U.R. (T8) |
-| SVK | Slowakia | Pasukan payung −30% biaya | Zbojník (INF 5–6) | Juraj Jánošík (J6) | Kastel Spiš (4) | Parasut Banič (M8) |
-| HUN | Hungaria | Unit militer zaman 4–6 dilatih 15% lebih cepat | Pasukan Hitam (INF 5) | Matthias Corvinus (D5) | Kastel Buda (5) | Paprika Szeged (P6) |
-| ROU | Rumania | Bangunan ekonomimu yang hancur melukai musuh di sekitarnya | Prajurit Falx Dacia (INF 3) | Decebalus (K3) | Kastel Corvin (5) | Pena tinta Poenaru (I7) |
-| MDA | Moldova | 60% sumber daya tersimpan aman dari jarahan | Călăraș (CAV 5–6) | Stefan Agung (K5) | Benteng Soroca (5) | Gudang Mileștii Mici (E8) |
+| RUS | Rusia | Atrisi pasukan musuh di salju wilayahmu 60% lebih besar | Streltsy (RNG 5) | Peter Agung (P6) | Istana Musim Dingin (6) | Sputnik (T8) |
+| UKR | Ukraina | Ladang di padang rumput menghasilkan 25% lebih banyak Pangan | Cossack Zaporizhia (CAV 5) | Taras Shevchenko (C7) | Gerbang Emas Kyiv (4) | Gandum chernozem (P) |
+| BLR | Belarus | Rawa tidak memperlambat pasukanmu. Musuh di rawa wilayahmu 20% lebih lambat | Druzhina Polotsk (INF 4) | Francysk Skaryna (C5) | Kastel Mir (5) | Anyaman jerami (B) |
+| POL | Polandia | Serangan pertama kavaleri di padang rumput 30% lebih kuat | Hussar Bersayap (CAV 5) | Nicolaus Copernicus (C5) | Tambang Garam Wieliczka (4) | Bomba kriptologi (T8) |
+| CZE | Ceko | Minimal 6 mesin kepung atau kendaraan bisa membentuk benteng gerobak yang melindungi pasukan di dalamnya | Kereta Perang Hussite (SGE 5) | Jan Žižka (K5) | Jam Astronomi Praha (5) | Naskah R.U.R. (T8) |
+| SVK | Slowakia | Pasukan payung dari Pangkalan Udara 30% lebih murah | Zbojník (INF 5–6) | Juraj Jánošík (J6) | Kastel Spiš (4) | Parasut Banič (M8) |
+| HUN | Hungaria | Pasukan Zaman 4 sampai 6 dilatih 15% lebih cepat | Pasukan Hitam (INF 5) | Matthias Corvinus (D5) | Kastel Buda (5) | Paprika Szeged (P6) |
+| ROU | Rumania | Bangunan ekonomimu yang dihancurkan musuh melukai pasukan musuh di sekitarnya | Prajurit Falx Dacia (INF 3) | Decebalus (K3) | Kastel Corvin (5) | Pena tinta Poenaru (I7) |
+| MDA | Moldova | 60% barang yang tersimpan aman dari jarahan | Călăraș (CAV 5–6) | Stefan Agung (K5) | Benteng Soroca (5) | Gudang Mileștii Mici (E8) |
 
 ### B.18 Balkan (`balkan`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| BGR | Bulgaria | Perkebunan −30% biaya dan +10% kekayaan | Bagatur (CAV 4) | Simeon Agung (K4) | Benteng Tsarevets (4) | Minyak mawar (E6) |
-| SRB | Serbia | Unit di sekitar kota sendiri +12% serangan | Hajduk (RNG 5–6) | Mihajlo Pupin (C7) | Benteng Golubac (4) | Rasberi Arilje (P8) |
-| HRV | Kroasia | Tembok pesisir −30% biaya; kapal kecil +10% serangan | Uskok Senj (NAV 5) | Faust Vrančić (C5) | Tembok Dubrovnik (4) | Dasi cravat (E5) |
-| SVN | Slovenia | Artileri +1 petak jangkauan | Ksatria Celje (CAV 4–5) | Jurij Vega (C6) | Kastel Predjama (5) | Kuda Lipizzan (M5) |
-| BIH | Bosnia dan Herzegovina | Jembatan −40% biaya dan +60% HP | Kapetan Perbatasan (CAV 5–6) | Husein Gradaščević (K7) | Jembatan Tua Mostar (5) | Stećak (B) |
-| MNE | Montenegro | Pekerja bertempur setara infanteri di pegunungan | Perjanik (INF 6–7) | Marko Miljanov (K7) | Tembok Kotor (5) | Topi kapa (B) |
-| MKD | Makedonia Utara | Menara dan pengintai +25% pandang | Komita Ilinden (RNG 7) | Nikola Karev (D7) | Observatorium Kokino (2) | Mutiara Ohrid (E8) |
-| ALB | Albania | Bunker −40% biaya | Stradiot (CAV 5) | Skanderbeg (K5) | Kastel Krujë (5) | Bunker jamur (M9) |
+| BGR | Bulgaria | Perkebunan 30% lebih murah dan menghasilkan 10% lebih banyak Kekayaan | Bagatur (CAV 4) | Simeon Agung (K4) | Benteng Tsarevets (4) | Minyak mawar (E6) |
+| SRB | Serbia | Serangan pasukan di sekitar Balai Kota sendiri 12% lebih kuat | Hajduk (RNG 5–6) | Mihajlo Pupin (C7) | Benteng Golubac (4) | Rasberi Arilje (P8) |
+| HRV | Kroasia | Tembok di dekat air 30% lebih murah. Serangan kapal kecil 10% lebih kuat | Uskok Senj (NAV 5) | Faust Vrančić (C5) | Tembok Dubrovnik (4) | Dasi cravat (E5) |
+| SVN | Slovenia | Mesin kepung menembak 1 petak lebih jauh | Ksatria Celje (CAV 4–5) | Jurij Vega (C6) | Kastel Predjama (5) | Kuda Lipizzan (M5) |
+| BIH | Bosnia dan Herzegovina | Jembatan 40% lebih murah dan HP-nya 60% lebih besar | Kapetan Perbatasan (CAV 5–6) | Husein Gradaščević (K7) | Jembatan Tua Mostar (5) | Stećak (B) |
+| MNE | Montenegro | Di dekat pegunungan wilayahmu, pekerja bertempur sekuat infanteri | Perjanik (INF 6–7) | Marko Miljanov (K7) | Tembok Kotor (5) | Topi kapa (B) |
+| MKD | Makedonia Utara | Menara dan pengintai melihat 25% lebih jauh | Komita Ilinden (RNG 7) | Nikola Karev (D7) | Observatorium Kokino (2) | Mutiara Ohrid (E8) |
+| ALB | Albania | Bunker 40% lebih murah | Stradiot (CAV 5) | Skanderbeg (K5) | Kastel Krujë (5) | Bunker jamur (M9) |
 
 ### B.19 Mesoamerika (`mesoamerica`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | MEX | Meksiko | Ladang bisa dibangun di atas danau; ladang danau +15% pangan | Ocelotl (INF 5) | Nezahualcoyotl (P5) | Piramida Matahari Teotihuacan (3) | Obsidian Pachuca (M) |
-| GTM | Guatemala | Tiap landmark dan balai budaya +5% pengetahuan (maks 20%) | Prajurit K'iche' (INF 5) | Tecun Uman (K5) | Tikal (4) | Bulu quetzal (E) |
-| BLZ | Belize | Kapal musuh terkena atrisi di perairan dangkal wilayahmu | Perahu Baymen (NAV 6) | Thomas Vincent Ramos (D8) | Caracol (4) | Kayu logwood (E5) |
-| HND | Honduras | Kota netral yang bergabung membawa 3 unit gratis | Pejuang Lenca (INF 5) | Lempira (K5) | Copán (4) | Tembikar Lenca (B) |
-| SLV | El Salvador | Ladang di dekat pegunungan +20% pangan | Prajurit Pipil (INF 5) | Anastasio Aquino (K7) | Joya de Cerén (4) | Indigo añil (E) |
-| NIC | Nikaragua | Kapal kecil bisa diseret melintasi daratan sempit | Pejuang Miskito (NAV 5–6) | Rubén Darío (C7) | Petroglif Ometepe (3) | Hamaka Masaya (E) |
-| CRI | Kosta Rika | Tanpa barak sampai zaman 4; pengetahuan +20%, milisi gratis saat diserang | Relawan 1856 (RNG 7) | Juan Santamaría (K7) | Bola Batu Diquís (4) | Gerobak carreta (E7) |
-| PAN | Panama | Bisa menggali kanal antarperairan dan memungut tol | Cimarrón Bayano (INF 5) | Urracá (K5) | Terusan Panama (8) | Mola Guna (B7) |
+| GTM | Guatemala | Tiap Landmark dan Balai Budaya menambah Pengetahuan 5%, sampai 20% | Prajurit K'iche' (INF 5) | Tecun Uman (K5) | Tikal (4) | Bulu quetzal (E) |
+| BLZ | Belize | Kapal musuh di perairan dangkal wilayahmu terkena atrisi | Perahu Baymen (NAV 6) | Thomas Vincent Ramos (D8) | Caracol (4) | Kayu logwood (E5) |
+| HND | Honduras | Tiap kota netral yang bergabung membawa 3 prajurit gratis | Pejuang Lenca (INF 5) | Lempira (K5) | Copán (4) | Tembikar Lenca (B) |
+| SLV | El Salvador | Ladang di dekat pegunungan menghasilkan 20% lebih banyak Pangan | Prajurit Pipil (INF 5) | Anastasio Aquino (K7) | Joya de Cerén (4) | Indigo añil (E) |
+| NIC | Nikaragua | Kapal kecil bisa diseret melewati daratan sempit sampai 8 petak | Pejuang Miskito (NAV 5–6) | Rubén Darío (C7) | Petroglif Ometepe (3) | Hamaka Masaya (E) |
+| CRI | Kosta Rika | Barak terkunci sampai Zaman 4. Sebagai gantinya, Pengetahuan naik 20% dan kota yang diserang mendapat 4 milisi gratis | Relawan 1856 (RNG 7) | Juan Santamaría (K7) | Bola Batu Diquís (4) | Gerobak carreta (E7) |
+| PAN | Panama | Bisa menggali Kanal antarperairan. Kapal dagang asing yang melewatinya membayar tol 10% dari nilai muatannya | Cimarrón Bayano (INF 5) | Urracá (K5) | Terusan Panama (8) | Mola Guna (B7) |
 
 ### B.20 Karibia (`caribbean`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| CUB | Kuba | Medis −25% biaya dan menyembuhkan 30% lebih cepat | Mambí (CAV 7) | José Martí (C7) | Benteng El Morro (5) | Mobil klasik almendrón (B8) |
+| CUB | Kuba | Medis 25% lebih murah dan menyembuhkan 30% lebih cepat | Mambí (CAV 7) | José Martí (C7) | Benteng El Morro (5) | Mobil klasik almendrón (B8) |
 | DOM | Republik Dominika | Benteng pertama gratis | Pejuang Trinitaria (RNG 7) | Enriquillo (K5) | Benteng Ozama (5) | Larimar (E) |
-| HTI | Haiti | Setelah kehilangan kota, semua unit +20% serangan selama 2 menit | Armée Indigène (RNG 6) | Toussaint Louverture (K6) | Citadelle Laferrière (6) | Ukiran drum besi (B8) |
-| JAM | Jamaika | Serangan pertama dari hutan +40% | Maroon Windward (INF 6) | Nanny dari Maroon (K6) | Port Royal (5) | Sound system (B8) |
-| BHS | Bahama | Kapal perang menjarah 2× lebih banyak dari kapal dagang | Sloop Bahama (NAV 6) | Pompey dari Exuma (D7) | Fort Charlotte (6) | Kostum Junkanoo (B) |
-| BRB | Barbados | Tiap perkebunan juga menghasilkan 8 energi per menit sejak zaman 7 | Barbados Landship (SUP 7–8) | Bussa (K6) | Kincir Morgan Lewis (6) | Gula muscovado (E) |
-| TTO | Trinidad dan Tobago | Kendaraan 12% lebih cepat; energi lepas pantai +15% | Petarung Kalinda (INF 6–7) | Hyarima (K5) | Danau Aspal La Brea (7) | Steelpan (B8) |
-| ATG | Antigua dan Barbuda | Kapal diperbaiki 2× lebih cepat di dermaga dan +5% HP | Garnisun Shirley Heights (RNG 6) | Prince Klaas (K6) | Nelson's Dockyard (6) | Nanas hitam Antigua (P) |
-| DMA | Dominika | Kota tepi sungai mendapat pembangkit air kecil gratis sejak zaman 7 | Perahu Perang Kalinago (NAV 4–6) | Jacko (K6) | Benteng Shirley (6) | Anyaman larouma (E) |
-| GRD | Grenada | Kapal zaman 4–7 −25% biaya kayu | Pejuang Belvidere (RNG 6) | Julien Fédon (K6) | Fort Frederick (6) | Perahu Carriacou (E7) |
-| KNA | Saint Kitts dan Nevis | Benteng di pegunungan +2 petak jangkauan | Artileri Brimstone (SGE 6) | Tegremante (K5) | Benteng Brimstone Hill (6) | Kereta gula (E8) |
-| LCA | Saint Lucia | Unit di sekitar kota pulih 50% lebih cepat | Pejuang Brigand (RNG 6) | Flore Bois Gaillard (K6) | Pigeon Island (6) | Mandi belerang Soufrière (M) |
-| VCT | Saint Vincent dan Grenadine | Setiap naik zaman, ladang +2% pangan permanen | Garifuna (INF 6) | Joseph Chatoyer (K6) | Kebun Raya Kingstown (6) | Tepung arrowroot (P) |
+| HTI | Haiti | Setelah kehilangan kota, serangan semua pasukan naik 20% selama 2 menit | Armée Indigène (RNG 6) | Toussaint Louverture (K6) | Citadelle Laferrière (6) | Ukiran drum besi (B8) |
+| JAM | Jamaika | Serangan pertama dari dalam hutan 40% lebih kuat | Maroon Windward (INF 6) | Nanny dari Maroon (K6) | Port Royal (5) | Sound system (B8) |
+| BHS | Bahama | Kapal perang menjarah dua kali lebih banyak dari kapal dagang | Sloop Bahama (NAV 6) | Pompey dari Exuma (D7) | Fort Charlotte (6) | Kostum Junkanoo (B) |
+| BRB | Barbados | Sejak Zaman 7, tiap Perkebunan juga memberi 8 Energi per menit | Barbados Landship (SUP 7–8) | Bussa (K6) | Kincir Morgan Lewis (6) | Gula muscovado (E) |
+| TTO | Trinidad dan Tobago | Kendaraan 12% lebih cepat. Anjungan Lepas Pantai menghasilkan 15% lebih banyak Energi | Petarung Kalinda (INF 6–7) | Hyarima (K5) | Danau Aspal La Brea (7) | Steelpan (B8) |
+| ATG | Antigua dan Barbuda | Dermaga memperbaiki kapal dua kali lebih cepat, dan HP kapal 5% lebih besar | Garnisun Shirley Heights (RNG 6) | Prince Klaas (K6) | Nelson's Dockyard (6) | Nanas hitam Antigua (P) |
+| DMA | Dominika | Sejak Zaman 7, tiap kota di tepi sungai memberi 60 Energi per menit | Perahu Perang Kalinago (NAV 4–6) | Jacko (K6) | Benteng Shirley (6) | Anyaman larouma (E) |
+| GRD | Grenada | Kapal Zaman 4 sampai 7 memakai 25% lebih sedikit Kayu | Pejuang Belvidere (RNG 6) | Julien Fédon (K6) | Fort Frederick (6) | Perahu Carriacou (E7) |
+| KNA | Saint Kitts dan Nevis | Benteng di dekat pegunungan menembak 2 petak lebih jauh | Artileri Brimstone (SGE 6) | Tegremante (K5) | Benteng Brimstone Hill (6) | Kereta gula (E8) |
+| LCA | Saint Lucia | Pasukan di sekitar Balai Kota pulih 50% lebih cepat | Pejuang Brigand (RNG 6) | Flore Bois Gaillard (K6) | Pigeon Island (6) | Mandi belerang Soufrière (M) |
+| VCT | Saint Vincent dan Grenadine | Tiap naik zaman, hasil Ladang bertambah 2% untuk seterusnya | Garifuna (INF 6) | Joseph Chatoyer (K6) | Kebun Raya Kingstown (6) | Tepung arrowroot (P) |
 
 ### B.21 Andes dan Amerika Selatan (`andes_southcone`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| COL | Kolombia | Pedagang mengumpulkan barang langka 2× lebih cepat | Güecha (INF 5) | Policarpa Salavarrieta (J6) | Ciudad Perdida (4) | Zamrud Muzo (E) |
-| VEN | Venezuela | Deposit energi bertahan 2× lebih lama | Llanero (CAV 6) | Simón Bolívar (K6) | Kota Tanah Liat Coro (5) | Minyak Maracaibo (T8) |
-| GUY | Guyana | Panah beracun: sasaran unit jarak jauh kehilangan 6% HP dalam 6 detik (zaman 1–5) | Pejuang Berbice (INF 6) | Kofi dari Berbice (K6) | Umana Yana (9) | Curare Makushi (M) |
-| SUR | Suriname | Boleh membangun satu bangunan khas dari kit budaya lain | Gerilyawan Saamaka (INF 6) | Boni (K6) | Kota Kayu Paramaribo (6) | Kain pangi (B) |
-| ECU | Ekuador | Hutan utuh di wilayahmu menghasilkan pengetahuan (maks 40 per menit) | Prajurit Cañari (ACV 5) | Manuela Sáenz (J7) | Ingapirca (5) | Topi toquilla (E) |
-| PER | Peru | Ladang bisa dibangun di lereng pegunungan | Chasqui (SUP 5) | Pachacuti (P5) | Machu Picchu (5) | Quipu (I) |
-| BOL | Bolivia | Kendaraan dan drone −20% biaya energi | Colorados (RNG 7) | Juana Azurduy (K6) | Tiwanaku (4) | Litium Uyuni (T9) |
-| CHL | Chile | Ikan laut +20%; dermaga −20% biaya | Weichafe Mapuche (ACV 5–7) | Lautaro (K5) | Moai Rapa Nui (4) | Teleskop Atacama (I9) |
-| ARG | Argentina | Tiap peternakan juga menghasilkan 8 kekayaan per menit | Gaucho (CAV 6–7) | José de San Martín (K6) | Cueva de las Manos (1) | Boleadoras (M) |
-| URY | Uruguay | Unit bertahan 60 detik lebih lama tanpa suplai | Blandengue (CAV 6) | José Artigas (K6) | Pabrik Fray Bentos (7) | Tambor candombe (B) |
-| PRY | Paraguay | Benteng di tepi sungai menutup jalur kapal musuh | Milisi Mbororé (RNG 5) | José Félix Estigarribia (K8) | Reruntuhan Trinidad (6) | Tereré (P) |
-| BRA | Brasil | Hutan tidak memperlambat unit dan tumbuh kembali 2× lebih cepat | Capoeirista (INF 6) | Alberto Santos-Dumont (C7) | Teatro Amazonas (7) | Karet Amazon (E7) |
+| COL | Kolombia | Barang langka memberi Kekayaan dua kali lipat | Güecha (INF 5) | Policarpa Salavarrieta (J6) | Ciudad Perdida (4) | Zamrud Muzo (E) |
+| VEN | Venezuela | Deposit minyak bertahan dua kali lebih lama | Llanero (CAV 6) | Simón Bolívar (K6) | Kota Tanah Liat Coro (5) | Minyak Maracaibo (T8) |
+| GUY | Guyana | Sampai Zaman 5, sasaran pasukan jarak jauh terkena racun dan kehilangan 6% HP dalam 6 detik | Pejuang Berbice (INF 6) | Kofi dari Berbice (K6) | Umana Yana (9) | Curare Makushi (M) |
+| SUR | Suriname | Sejak Zaman 4, boleh memilih satu bangunan khas dari budaya lain | Gerilyawan Saamaka (INF 6) | Boni (K6) | Kota Kayu Paramaribo (6) | Kain pangi (B) |
+| ECU | Ekuador | Tiap kawasan hutan utuh di wilayahmu memberi 8 Pengetahuan per menit, sampai 40 | Prajurit Cañari (ACV 5) | Manuela Sáenz (J7) | Ingapirca (5) | Topi toquilla (E) |
+| PER | Peru | Ladang bisa dibangun di pegunungan dengan hasil penuh | Chasqui (SUP 5) | Pachacuti (P5) | Machu Picchu (5) | Quipu (I) |
+| BOL | Bolivia | Kendaraan dan unit otonom memakai 20% lebih sedikit Energi | Colorados (RNG 7) | Juana Azurduy (K6) | Tiwanaku (4) | Litium Uyuni (T9) |
+| CHL | Chile | Kapal nelayan membawa 20% lebih banyak Pangan. Dermaga 20% lebih murah | Weichafe Mapuche (ACV 5–7) | Lautaro (K5) | Moai Rapa Nui (4) | Teleskop Atacama (I9) |
+| ARG | Argentina | Tiap Peternakan juga memberi 8 Kekayaan per menit | Gaucho (CAV 6–7) | José de San Martín (K6) | Cueva de las Manos (1) | Boleadoras (M) |
+| URY | Uruguay | Pasukan bertahan 60 detik lebih lama tanpa suplai | Blandengue (CAV 6) | José Artigas (K6) | Pabrik Fray Bentos (7) | Tambor candombe (B) |
+| PRY | Paraguay | Benteng di tepi sungai menutup jalur kapal musuh dengan rantai | Milisi Mbororé (RNG 5) | José Félix Estigarribia (K8) | Reruntuhan Trinidad (6) | Tereré (P) |
+| BRA | Brasil | Hutan tidak memperlambat pasukan dan tumbuh kembali dua kali lebih cepat | Capoeirista (INF 6) | Alberto Santos-Dumont (C7) | Teatro Amazonas (7) | Karet Amazon (E7) |
 
 ### B.22 Amerika Utara (`north_america`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
 | USA | Amerika Serikat | Sejak zaman 4, tiap naik zaman mendapat 1 pekerja gratis; riset zaman 10 −15% biaya | Milisi Siaga (RNG 6) | Harriet Tubman (J7) | Patung Liberty (7) | Transistor (T8) |
-| CAN | Kanada | Pos dagang di wilayah netral +15 kekayaan per menit (maks 5) | Voyageur (NAV 5–7) | Frederick Banting (C8) | Citadelle Québec (7) | Sirup mapel (P) |
+| CAN | Kanada | Pos Dagang bisa dibangun di tanah yang belum dimiliki siapa pun. Tiap pos memberi 15 Kekayaan per menit, paling banyak 5 pos | Voyageur (NAV 5–7) | Frederick Banting (C8) | Citadelle Québec (7) | Sirup mapel (P) |
 
 ### B.23 Oseania (`oceania`)
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| AUS | Australia | Tambang di gurun +25% mineral | Light Horse (CAV 7–8) | John Monash (K8) | Budj Bim (1) | Wol merino (E6) |
-| NZL | Selandia Baru | Benteng menerima kerusakan artileri −35% | Toa Māori (INF 5–7) | Ernest Rutherford (C8) | Pā Ruapekapeka (7) | Perahu jet (T8) |
-| PNG | Papua Nugini | Tiap kota memilih satu bonus lokal tambahan | Prajurit Huli (RNG 5–7) | Boe Vagi (D7) | Kebun Purba Kuk (1) | Kapal lakatoi (E) |
-| FJI | Fiji | Unit yang baru mendarat +20% serangan selama 20 detik | Bati (INF 5–7) | Ratu Seru Cakobau (D7) | Levuka (7) | Kapal drua (M) |
-| SLB | Kepulauan Solomon | Kapal perang zaman 1–6 tidak terlihat sampai jarak 3 petak | Tomoko (NAV 5–7) | Monilaws Soga (D7) | Benteng Nusa Roviana (5) | Uang bulu tevau (E) |
-| VUT | Vanuatu | Membangun ulang bangunan yang hancur −40% biaya dan waktu | Pejuang Malakula (INF 4–6) | Roi Mata (D5) | Domain Roi Mata (5) | Gading babi lingkar (E) |
-| WSM | Samoa | Kebijakan nasional bisa diganti tanpa masa tunggu | Pendekar Nifo'oti (INF 5–7) | Salamasina (D5) | Gundukan Pulemelei (4) | Tikar 'ie sāmoa (B) |
-| TON | Tonga | Tiap pulau sekutu atau taklukan +20 kekayaan per menit (maks 100) | Kalia (NAV 5–6) | George Tupou I (D7) | Ha'amonga 'a Maui (4) | Kain ngatu (B) |
-| KIR | Kiribati | Semua pendapatan +10% selama 60 detik pertama tiap zaman | Prajurit Te Otanga (ACV 5–7) | Tem Binoka (D7) | Maneaba (5) | Pedang gigi hiu (M) |
-| MHL | Kepulauan Marshall | Semua pulau terlihat sejak awal; kapal 15% lebih cepat di laut dalam | Walap (NAV 3–6) | Kabua Agung (D7) | Kampung Laura (3) | Peta tongkat (I) |
-| FSM | Federasi Mikronesia | Kekayaan tersimpan tidak bisa dijarah | Perahu Waa (NAV 3–6) | Isokelekel (K5) | Nan Madol (4) | Uang batu Rai (E) |
-| PLW | Palau | Ikan di wilayahmu beregenerasi 2× lebih cepat | Kabekl (NAV 5–6) | Pangeran Lee Boo (J6) | Monolit Badrulchau (3) | Manik udoud (E) |
-| NRU | Nauru | Mineral +40% di zaman 1–5 | Pemburu Fregat (SUP 3–6) | Timothy Detudamo (D8) | Kantilever Fosfat (8) | Fosfat (P7) |
-| TUV | Tuvalu | Kota yang jatuh tetap memberi pengetahuan dan komputasi selama 5 menit | Kano Paopao (NAV 3–6) | Telematua (J4) | Lubang Bor Funafuti (7) | Domain .tv (T9) |
+| AUS | Australia | Tambang di gurun menghasilkan 25% lebih banyak Mineral | Light Horse (CAV 7–8) | John Monash (K8) | Budj Bim (1) | Wol merino (E6) |
+| NZL | Selandia Baru | Benteng menerima 35% lebih sedikit kerusakan dari mesin kepung | Toa Māori (INF 5–7) | Ernest Rutherford (C8) | Pā Ruapekapeka (7) | Perahu jet (T8) |
+| PNG | Papua Nugini | Tiap kota memilih satu bonus tambahan 5%: Pangan, bahan baku, atau niaga dan ilmu | Prajurit Huli (RNG 5–7) | Boe Vagi (D7) | Kebun Purba Kuk (1) | Kapal lakatoi (E) |
+| FJI | Fiji | Pasukan yang baru mendarat menyerang 20% lebih kuat selama 20 detik | Bati (INF 5–7) | Ratu Seru Cakobau (D7) | Levuka (7) | Kapal drua (M) |
+| SLB | Kepulauan Solomon | Kapal perang sampai Zaman 6 tidak terlihat sebelum berjarak 3 petak | Tomoko (NAV 5–7) | Monilaws Soga (D7) | Benteng Nusa Roviana (5) | Uang bulu tevau (E) |
+| VUT | Vanuatu | Membangun ulang bangunan yang hancur 40% lebih murah dan lebih cepat | Pejuang Malakula (INF 4–6) | Roi Mata (D5) | Domain Roi Mata (5) | Gading babi lingkar (E) |
+| WSM | Samoa | Kebijakan nasional bisa diganti tanpa menunggu | Pendekar Nifo'oti (INF 5–7) | Salamasina (D5) | Gundukan Pulemelei (4) | Tikar 'ie sāmoa (B) |
+| TON | Tonga | Tiap pulau yang kamu rebut atau dimiliki sekutu memberi 20 Kekayaan per menit, sampai 100 | Kalia (NAV 5–6) | George Tupou I (D7) | Ha'amonga 'a Maui (4) | Kain ngatu (B) |
+| KIR | Kiribati | Semua hasil naik 10% selama 60 detik pertama tiap zaman | Prajurit Te Otanga (ACV 5–7) | Tem Binoka (D7) | Maneaba (5) | Pedang gigi hiu (M) |
+| MHL | Kepulauan Marshall | Semua pulau terlihat sejak awal. Kapal 15% lebih cepat di laut dalam | Walap (NAV 3–6) | Kabua Agung (D7) | Kampung Laura (3) | Peta tongkat (I) |
+| FSM | Federasi Mikronesia | Kekayaan yang tersimpan tidak bisa dijarah | Perahu Waa (NAV 3–6) | Isokelekel (K5) | Nan Madol (4) | Uang batu Rai (E) |
+| PLW | Palau | Ikan di wilayahmu pulih dua kali lebih cepat | Kabekl (NAV 5–6) | Pangeran Lee Boo (J6) | Monolit Badrulchau (3) | Manik udoud (E) |
+| NRU | Nauru | Hasil Mineral naik 40% sampai Zaman 5 | Pemburu Fregat (SUP 3–6) | Timothy Detudamo (D8) | Kantilever Fosfat (8) | Fosfat (P7) |
+| TUV | Tuvalu | Kota yang jatuh tetap memberi Pengetahuan dan Komputasi selama 5 menit | Kano Paopao (NAV 3–6) | Telematua (J4) | Lubang Bor Funafuti (7) | Domain .tv (T9) |
 
 ## Lampiran C. Versi yang dipakai
 

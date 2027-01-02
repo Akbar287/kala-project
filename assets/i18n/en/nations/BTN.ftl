@@ -1,0 +1,24 @@
+# Contents of nation BTN: unique items. .about shows during a match, .story in the Library.
+btn_pemanah_pazap = Pazap Archer
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = དཔའ་མཛངས་པ
+    .meaning = Bhutanese militia
+    .say = PAH-zahp
+    .story = Bhutan once had no standing army. In times of danger, people were called up as pazap militia, with the bow and arrow among their main weapons. Oral tradition says that at Punakha they marched out of the front gate and back in through a hidden one, over and over, until the besiegers thought their numbers had no end.
+btn_jigme_namgyal = Jigme Namgyal
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = འཇིགས་མེད་རྣམ་རྒྱལ
+    .say = JIG-may NAHM-gyel
+    .story = Jigme Namgyal led Bhutan’s forces against the British in the Duar War. Early in 1865 they won back Deothang for a time, although Bhutan lost the Duars in the end. His teacher designed the Raven Crown for him. His son, Ugyen Wangchuck, became the first king in 1907, and the kings of Bhutan still wear that crown.
+btn_dzong_drukgyal = Drukgyal Dzong
+    .about = Landmark. Makes Bhutan’s main strength 25% greater and extends your territory.
+    .native = འབྲུག་རྒྱལ་རྫོང
+    .meaning = fortress of the victorious Drukpas
+    .say = DROOK-gyel dzong
+    .story = Tenzin Drukdra built this fortress in 1649 in the upper Paro valley, after two attacks from Tibet had been beaten back. Its store of weapons and war records was lost in a fire in 1951, which left only the stone and earth walls. Work to rebuild it began in 2016.
+btn_kain_kishuthara = Kishuthara Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = kishuthara
+    .meaning = silk cloth with raised patterns
+    .say = kee-shoo-TAH-rah
+    .story = Kishuthara is silk cloth for the kira, the dress of Bhutanese women, and its home is the village of Khoma in Lhuentse. Extra threads are wrapped by hand around the base threads until the patterns stand up, so it is often mistaken for embroidery. The most intricate pieces can take a year to weave.

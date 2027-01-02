@@ -1,0 +1,48 @@
+// Korea Selatan (Lampiran B.3). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KOR",
+    kit: "east_asia",
+    level: C,
+    styles: [Science, Defensive],
+    bonuses: [
+        (effect: Cost(of: Units((classes: [Sge])), percent: -15)),
+        (effect: Time(of: Research, percent: -10)),
+    ],
+    units: [
+        (
+            id: "kor_hwacha", class: Sge, ages: (5, 5),
+            rig: "gun", parts: ["engine-kor-hwacha", "crew-medieval"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hwacha",
+                "https://warfarehistorynetwork.com/article/the-feudal-korean-fire-cart-was-a-precursor-to-modern-barrage-rocket-systems/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kor_yi_sun_sin", role: Commander, age: 5, died: Some(1598),
+            rig: "human", parts: ["legs-kor-yi-sun-sin", "body-kor-yi-sun-sin", "head-kor-yi-sun-sin", "right-kor-yi-sun-sin", "back-kor-yi-sun-sin"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Yi_Sun-sin",
+                "https://www.unesco.org/en/memory-world/nanjung-ilgi-war-diary-admiral-yi-sun-sin",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "kor_istana_gyeongbokgung", age: 4, recipe: "kor_istana_gyeongbokgung",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gyeongbokgung",
+                "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=87740",
+            ],
+    ),
+    goods: [
+        (
+            id: "kor_tempayan_onggi", category: Food, recipe: "kor_tempayan_onggi",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Onggi",
+                "https://biosciences.gatech.edu/news/want-better-kimchi-make-it-ancients-did",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Hwacha, onggi, dan istana Joseon adalah warisan bersama orang Korea di selatan dan utara."),
+)

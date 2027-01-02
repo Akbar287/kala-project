@@ -1,0 +1,47 @@
+// Vietnam (Lampiran B.2). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "VNM",
+    kit: "mekong",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(Tunnels)),
+    ],
+    units: [
+        (
+            id: "vnm_penembak_no_co_loa", class: Rng, ages: (3, 3),
+            rig: "gunner", parts: ["legs-vnm-penembak-no-co-loa", "body-vnm-penembak-no-co-loa", "head-vnm-penembak-no-co-loa", "right-vnm-penembak-no-co-loa", "back-vnm-penembak-no-co-loa"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Citadel_of_C%E1%BB%95_Loa",
+                "https://nhandan.vn/dong-chay/Mũi-tên-đồng-Cổ-Loa:-Từ-huyền-thoại-đến-lịch-sử-504549",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "vnm_nguyen_trai", role: Scholar, age: 5, died: Some(1442),
+            rig: "human", parts: ["legs-vnm-nguyen-trai", "body-vnm-nguyen-trai", "head-vnm-nguyen-trai", "right-vnm-nguyen-trai", "left-vnm-nguyen-trai"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_Tr%C3%A3i",
+                "https://suviet.org/nhan-vat/nguyen-trai/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "vnm_kota_kekaisaran_hue", age: 6, recipe: "vnm_kota_kekaisaran_hue",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Imperial_City_of_Hu%E1%BA%BF",
+                "https://mocban.vn/ngo-mon-tuyet-tac-kien-truc-cung-dinh-hue/",
+            ],
+    ),
+    goods: [
+        (
+            id: "vnm_genderang_dong_son", category: Culture, recipe: "vnm_genderang_dong_son",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ngoc_Lu_drum",
+                "https://vietnamnet.vn/en/the-most-beautiful-dong-son-bronze-drum-E164801.html",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Genderang perunggu sejenis ditemukan dari Tiongkok selatan sampai Indonesia timur."),
+)

@@ -1,0 +1,25 @@
+# Contents of nation PRK: unique items. .about shows during a match, .story in the Library.
+prk_gaemamusa = Gaemamusa
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = 개마무사
+    .meaning = warrior on an armoured horse
+    .say = geh-mah-MOO-sah
+    .story = The gaemamusa were the heavy cavalry of the Goguryeo kingdom. Riders wore armour of small iron plates laced together, and their horses were armoured too, right up to the head. They charged first to break the enemy ranks. Eight of them are painted on the wall of a tomb from the year 357.
+prk_eulji_mundeok = Eulji Mundeok
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = 을지문덕
+    .say = ool-jee moon-DUK
+    .story = In 612 the army of the Sui dynasty attacked Goguryeo. The commander Eulji Mundeok entered their camp pretending to surrender and learned that they were starving. In one day he fell back seven times on purpose so that they would tire of chasing him. Before winning at the Salsu River, he sent a poem suggesting they go home.
+prk_makam_goguryeo = Goguryeo Tombs
+    .about = Landmark. Makes North Korea’s main strength 25% greater and extends your territory.
+    .native = 고구려 고분군
+    .meaning = painted tombs of the Goguryeo kingdom
+    .say = goh-goo-RYUH
+    .story = Beneath an earth mound in Anak County, South Hwanghae, are stone rooms full of paintings: a procession of more than 200 people, a horse stable, a kitchen and wrestlers. An ink inscription inside gives the year 357. Who was buried there is still debated.
+prk_ginseng_kaesong = Kaesong Ginseng
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = 개성 인삼
+    .meaning = ginseng root from Kaesong
+    .say = KEH-suhng
+    .story = Kaesong, once called Songdo, grew prosperous on ginseng. In the 1890s the British traveller Isabella Bird saw its farms: the plants grew under reed roofs and matured only in their sixth or seventh year. The roots were steamed for 24 hours in large jars, then dried in the sun to become red ginseng.
+heritage-PRK = Goguryeo covered what is now North Korea and north-eastern China. Its heritage is also studied and cared for in South Korea and China.

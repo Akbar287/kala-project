@@ -1,0 +1,25 @@
+# Contents of nation TJK: unique items. .about shows during a match, .story in the Library.
+tjk_chakar_sogdiana = Sogdian Chakar
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = čākar
+    .meaning = personal soldiers of Sogdian nobles
+    .say = CHAH-kar
+    .story = The chakar were the personal soldiers of Sogdian nobles. The Chinese monk Xuanzang, who stopped in Samarkand in the 7th century, wrote that they were brave, did not fear death, and that no enemy could stand before them. Chinese texts called them zhejie.
+tjk_ismail_samani = Ismail Samani
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Исмоили Сомонӣ
+    .say = is-mah-EEL sah-mah-NEE
+    .story = Ismail defeated his elder brother Nasr in 888, but sent him back to Samarkand with honour as head of the family. In 900, with 20,000 horsemen, he captured the Saffarid ruler Amr near Balkh. The currency of Tajikistan today, the somoni, is named after him.
+tjk_penjikent_kuno = Ancient Panjakent
+    .about = Landmark. Makes Tajikistan’s main strength 25% greater and extends your territory.
+    .native = Панҷакент
+    .meaning = five towns
+    .say = pahn-jah-KENT
+    .story = In this Sogdian city of the 5th century, houses of two and three storeys stood close together behind a wall. About a third of the houses excavated turned out to have wall paintings, from the tales of the hero Rustam to a goose that laid golden eggs. It is often called the Pompeii of Central Asia.
+tjk_spinel_kuh_i_lal = Kuh-i-Lal Spinel
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = Кӯҳи Лаъл
+    .meaning = mountain of rubies
+    .say = koo-hee-LAHL
+    .story = According to al-Biruni, this mine was found after an earthquake split the mountain and scattered its red stones. People first ground them up, thinking they were a dye for cloth. For centuries the stones were called rubies, until in 1783 chemists showed that spinel is a different mineral.
+heritage-TJK = The Sogdian and Samanid heritage is shared with Uzbekistan, where their centres Samarkand and Bukhara stand today.

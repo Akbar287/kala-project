@@ -1,0 +1,49 @@
+// Maladewa (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MDV",
+    kit: "south_asia",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(AtollCity)),
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 15)),
+    ],
+    units: [
+        (
+            id: "mdv_odi_kalhuoffummi", class: Nav, ages: (5, 5),
+            rig: "ship", parts: ["hull-mdv-odi-kalhuoffummi", "wake-medium"],
+            status: Draft, sources: [
+                "https://maldivesindependent.com/politics/government-to-replicate-legendary-boat-98984",
+                "https://edition.mv/features/53402",
+                "https://themaldivesexpert.com/2657/mulaku-atoll-islands-meemu/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mdv_muhammad_thakurufaanu", role: Commander, age: 5, died: Some(1585),
+            rig: "human", parts: ["legs-mdv-muhammad-thakurufaanu", "body-mdv-muhammad-thakurufaanu", "head-mdv-muhammad-thakurufaanu", "right-mdv-muhammad-thakurufaanu", "left-mdv-muhammad-thakurufaanu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Muhammad_Thakurufaanu_al-Auzam",
+                "https://edition.mv/features/53402",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mdv_hawitta_fuvahmulah", age: 4, recipe: "mdv_hawitta_fuvahmulah",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fua_Mulaku_Havitta",
+                "https://maritimeasiaheritage.cseas.kyoto-u.ac.jp/of-cowries-and-conch-shells-maldives-and-the-indian-ocean-networks/",
+            ],
+    ),
+    goods: [
+        (
+            id: "mdv_cangkang_kauri", category: Economy, recipe: "mdv_cangkang_kauri",
+            status: Draft, sources: [
+                "http://www.conchsoc.org/interests/shell-money.php",
+                "https://maldivesindependent.com/history/the-price-of-mankind-how-maldivian-shells-bought-human-lives-687e",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

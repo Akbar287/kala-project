@@ -1,0 +1,48 @@
+// Bangladesh (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BGD",
+    kit: "south_asia",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: PopCap(flat: 8), when: PerRiverCity(max: 5)),
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 10)),
+    ],
+    units: [
+        (
+            id: "bgd_lathial", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-bgd-lathial", "body-bgd-lathial", "head-bgd-lathial", "right-bgd-lathial", "left-bgd-lathial"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lathi_khela",
+                "https://en.banglapedia.org/index.php/Lathial",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bgd_isa_khan", role: Commander, age: 5, died: Some(1599),
+            rig: "human", parts: ["legs-bgd-isa-khan", "body-bgd-isa-khan", "head-bgd-isa-khan", "right-bgd-isa-khan", "left-bgd-isa-khan", "back-bgd-isa-khan"],
+            status: Draft, sources: [
+                "https://en.banglapedia.org/index.php/Isa_Khan",
+                "https://en.wikipedia.org/wiki/Isa_Khan",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bgd_reruntuhan_paharpur", age: 4, recipe: "bgd_reruntuhan_paharpur",
+        status: Draft, sources: [
+                "https://en.banglapedia.org/index.php/Paharpur",
+                "https://en.wikipedia.org/wiki/Somapura_Mahavihara",
+            ],
+    ),
+    goods: [
+        (
+            id: "bgd_muslin_dhaka", category: Economy, recipe: "bgd_muslin_dhaka",
+            status: Draft, sources: [
+                "https://www.bbc.com/future/article/20210316-the-legendary-fabric-that-no-one-knows-how-to-make",
+                "https://en.wikipedia.org/wiki/Muslin_trade_in_Bengal",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Permainan lathi dan tenun muslin juga hidup di Benggala Barat, India."),
+)

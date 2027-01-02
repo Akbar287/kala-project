@@ -1,0 +1,24 @@
+# Isi bangsa KHM: item khas. .about tampil di laga, .story di Pustaka.
+khm_gajah_busur_ganda = Gajah Busur Ganda
+    .about = Pengepung. Serangannya ke bangunan 20% lebih kuat.
+    .native = ទ័ពដំរី
+    .meaning = pasukan gajah
+    .say = toap dam-rei
+    .story = Relief di candi Bayon dan Banteay Chhmar memperlihatkan senjata yang langka, yaitu busur silang besar di punggung gajah dengan dua busur yang saling berhadapan. Para ahli menduga idenya datang dari Tiongkok atau dibawa prajurit Champa. Lewat percobaan, peneliti mencoba memahami lagi cara memakainya.
+khm_jayavarman_vii = Jayavarman VII
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = ជ័យវរ្ម័នទី៧
+    .say = ja-ya-war-man ke-tu-juh
+    .story = Jayavarman VII naik takhta pada 1181 setelah mengusir pasukan Champa dari Angkor. Ia membangun kota Angkor Thom, jalan raya dengan 121 rumah singgah, dan 102 rumah sakit. Batu prasasti di luar rumah sakit itu mengundang orang sakit untuk masuk dan dirawat tanpa membayar.
+khm_teras_gajah_angkor_thom = Teras Gajah Angkor Thom
+    .about = Landmark. Memperbesar kekuatan utama Kamboja 25% dan memperluas wilayahmu.
+    .native = ព្រះលានជល់ដំរី
+    .meaning = teras adu gajah
+    .say = pre-ah lean col dam-rei
+    .story = Teras sepanjang lebih dari 300 meter ini dibangun di depan istana Angkor Thom pada akhir abad ke-12. Dindingnya penuh ukiran gajah berukuran hampir asli beserta pawangnya. Raja memakainya untuk upacara umum. Bangunan kayu yang dulu berdiri di atasnya sudah lama hilang.
+khm_baray = Baray
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = បារាយណ៍
+    .meaning = waduk besar
+    .say = ba-rai
+    .story = Baray adalah waduk raksasa di sekitar Angkor yang dibuat dengan menimbun tanggul tanah. Yang terbesar, Baray Barat dari abad ke-11, panjangnya hampir 8 kilometer dan masih berisi air sampai sekarang. Para ahli belum sepakat apakah airnya untuk mengairi sawah atau melambangkan samudra dalam mitos Hindu.

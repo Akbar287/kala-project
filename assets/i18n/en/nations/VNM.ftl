@@ -1,0 +1,25 @@
+# Contents of nation VNM: unique items. .about shows during a match, .story in the Library.
+vnm_penembak_no_co_loa = Cổ Loa Crossbowman
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = nỏ Cổ Loa
+    .meaning = crossbow of Cổ Loa
+    .say = naw koh LWAH
+    .story = In 1959 road workers at Cổ Loa, near Hanoi, found a pit holding almost 10,000 bronze arrowheads. Three quarters were fresh from the mould and had never been used. Legend tells of a magic crossbow owned by King An Dương Vương, with a trigger made from the claw of a golden turtle.
+vnm_nguyen_trai = Nguyễn Trãi
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = 阮廌
+    .say = ngwee-en CHY
+    .story = Nguyễn Trãi, a poet and adviser to Lê Lợi, wrote the Bình Ngô đại cáo in 1428. It proclaimed victory over the Ming dynasty and the independence of Đại Việt. In 1442 he and his family were executed, accused of killing the emperor. Twenty-two years later, that emperor’s own son declared him innocent.
+vnm_kota_kekaisaran_hue = Imperial City of Huế
+    .about = Landmark. Makes Vietnam’s main strength 25% greater and extends your territory.
+    .native = Hoàng thành Huế
+    .meaning = the emperor’s city in Huế
+    .say = HWAY
+    .story = Work on this palace city of the Nguyễn dynasty began in 1804. Its main gate, Ngọ Môn, followed in 1833 in a project that used 10,000 soldiers. The gate has five entrances, and the middle one was for the emperor alone. Here the last emperor, Bảo Đại, gave up the throne on 30 August 1945.
+vnm_genderang_dong_son = Đông Sơn Drum
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = trống đồng Đông Sơn
+    .meaning = bronze drum of Đông Sơn
+    .say = dong SUHN
+    .story = The Ngọc Lũ bronze drum, seen as the most beautiful of its kind, was found by accident in 1893 by workers building a dike. Its top shows a star, birds, deer, stilt houses and people pounding rice. Around its side are boats carrying armed people. About 200 drums like it have been found.
+heritage-VNM = Bronze drums of this kind have been found from southern China to eastern Indonesia.

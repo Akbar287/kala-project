@@ -6,15 +6,38 @@ use kala_data::{
     UnitClass, When,
 };
 
+use std::collections::BTreeMap;
+
 const SPECIFICATION: &str = include_str!("../../../specification.md");
 
-/// Baris tabel Lampiran B: kode dan semua kolomnya.
-fn roster() -> Vec<Vec<&'static str>> {
+/// Baris tabel Lampiran B yang diawali kode bangsa dan punya sekian kolom.
+fn rows(columns: usize) -> Vec<Vec<&'static str>> {
     let appendix = SPECIFICATION.split("\n## Lampiran B.").nth(1).unwrap().split("\n## Lampiran C.").next().unwrap();
     let cells = |line: &'static str| line.trim_matches('|').split('|').map(str::trim).collect::<Vec<_>>();
     let is_code =
-        |row: &Vec<&str>| row.len() == 7 && row[0].len() == 3 && row[0].bytes().all(|c| c.is_ascii_uppercase());
+        |row: &Vec<&str>| row.len() == columns && row[0].len() == 3 && row[0].bytes().all(|c| c.is_ascii_uppercase());
     appendix.lines().filter(|line| line.starts_with('|')).map(cells).filter(is_code).collect()
+}
+
+/// Isi dasar semua bangsa, B.1 sampai B.23.
+fn roster() -> Vec<Vec<&'static str>> {
+    rows(7)
+}
+
+/// Isi tambahan bangsa tingkat menengah, B.24.
+fn middles() -> Vec<Vec<&'static str>> {
+    rows(6)
+}
+
+/// Nama item di teks Indonesia, tanpa penjelasannya.
+fn names() -> BTreeMap<String, String> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/i18n/id/nations");
+    let files = std::fs::read_dir(folder).unwrap().map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+    let lines = |text: String| {
+        let named = text.lines().filter(|line| !line.starts_with([' ', '#'])).filter_map(|line| line.split_once(" = "));
+        named.map(|(id, name)| (id.to_owned(), name.to_owned())).collect::<Vec<_>>()
+    };
+    files.flat_map(lines).collect()
 }
 
 /// Folder bangsa: yang sudah jadi, lalu yang masih draf. Draf sudah punya angka, tetapi belum diteliti dan
@@ -77,6 +100,75 @@ fn bgs_1_all_195_rows_of_the_appendix_match_their_data() {
         problems.extend(found.iter().filter(|(_, fits)| !fits).map(|(what, _)| format!("{} {what}", row[0])));
     }
     assert!(problems.is_empty(), "berbeda dari Lampiran B: {problems:?}");
+}
+
+/// Nama yang dibaca pemain sama dengan nama di Lampiran B. Delapan bangsa acuan rinciannya di Lampiran A.
+#[test]
+fn bgs_1_the_appendix_names_items_as_the_game_does() {
+    let (names, mut problems) = (names(), Vec::new());
+    let called = |cell: &str| cell.rsplit_once(" (").unwrap().0.to_owned();
+    for (_, text) in texts("nations") {
+        let nation: NationDef = ron::from_str(&text).unwrap();
+        if nation.level == Level::A {
+            continue;
+        }
+        let code = nation.code.as_str();
+        let units = nation.units.iter().map(|unit| &unit.id);
+        let mut ids: Vec<&String> = units.chain(nation.heroes.iter().map(|hero| &hero.id)).collect();
+        ids.extend(nation.buildings.iter().map(|building| &building.id));
+        ids.extend(nation.goods.iter().map(|good| &good.id).chain([&nation.landmark.id]));
+        let mut written: Vec<String> = Vec::new();
+        for row in roster().iter().filter(|row| row[0] == code) {
+            written.extend(row[3..].iter().map(|cell| called(cell)));
+        }
+        for row in middles().iter().filter(|row| row[0] == code) {
+            written.extend(row[2].split("; ").chain([row[3], row[4]]).map(called));
+        }
+        let mut shown: Vec<String> = ids.iter().map(|id| names.get(*id).cloned().unwrap_or_default()).collect();
+        written.sort();
+        shown.sort();
+        if written != shown {
+            problems.push(format!("{code}: {written:?} di Lampiran B, {shown:?} di permainan"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// Bagian B.24 memuat isi tambahan tiap bangsa tingkat menengah, dan datanya sama.
+#[test]
+fn bgs_3_the_middle_nations_match_their_table() {
+    let (table, nations) = (middles(), everyone());
+    let middle: Vec<&NationDef> = nations.iter().filter(|nation| nation.level == Level::B).collect();
+    let mut codes: Vec<&str> = table.iter().map(|row| row[0]).collect();
+    let mut expected: Vec<&str> = middle.iter().map(|nation| nation.code.as_str()).collect();
+    codes.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(codes, expected);
+    let (names, mut problems) = (names(), Vec::new());
+    for nation in middle {
+        let row = table.iter().find(|row| row[0] == nation.code.as_str()).unwrap();
+        for cell in row[2].split("; ") {
+            let (class, ages) = note(cell);
+            let fits = |unit: &kala_data::NativeUnit| {
+                format!("{:?}", unit.class).to_uppercase() == class && unit.ages == (ages[0], *ages.last().unwrap())
+            };
+            if !nation.units.iter().any(fits) {
+                problems.push(format!("{} {cell}", row[0]));
+            }
+        }
+        let (_, age) = note(row[3]);
+        if !nation.heroes.iter().any(|hero| hero.age == age[0]) {
+            problems.push(format!("{} {}", row[0], row[3]));
+        }
+        let history: Vec<&str> = row[5].split(" · ").collect();
+        let shown: Vec<&str> = (1..=GameData::AGES)
+            .map(|age| names.get(&format!("history-{}-{age}", row[0])).map_or("", String::as_str))
+            .collect();
+        if history != shown {
+            problems.push(format!("{} garis sejarah", row[0]));
+        }
+    }
+    assert!(problems.is_empty(), "berbeda dari B.24: {problems:?}");
 }
 
 #[test]

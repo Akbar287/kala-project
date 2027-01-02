@@ -1,0 +1,24 @@
+# Isi bangsa MDV: item khas. .about tampil di laga, .story di Pustaka.
+mdv_odi_kalhuoffummi = Odi Kalhuoffummi
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = ކަޅުއޮއްފުންމި
+    .meaning = ikan kalhuoh melompat
+    .say = o-di ka-lu-of-fum-mi
+    .story = Kalhuoffummi adalah perahu layar Muhammad Thakurufaanu dan dua saudaranya saat melawan Portugis di Maladewa. Menurut penelitian untuk membuat replikanya, panjangnya sekitar 15,6 meter. Lawannya lebih besar, tetapi kalah cepat. Selama delapan tahun mereka menyerang pada malam hari dan pergi sebelum matahari terbit.
+mdv_muhammad_thakurufaanu = Muhammad Thakurufaanu
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = މުޙައްމަދު ތަކުރުފާނު
+    .say = mu-ham-mad ta-ku-ru-fa-nu
+    .story = Muhammad Thakurufaanu berasal dari Utheemu, pulau kecil di utara Maladewa. Lewat serangan malam pada 1573, ia dan kawan-kawannya merebut Malé dan mengakhiri lima belas tahun kekuasaan Portugis. Ia memerintah sampai wafat pada 1585 dan menjadi sultan pertama yang membentuk pasukan militer.
+mdv_hawitta_fuvahmulah = Hawitta Fuvahmulah
+    .about = Landmark. Memperbesar kekuatan utama Maladewa 25% dan memperluas wilayahmu.
+    .native = ހަވިއްތަ
+    .meaning = gundukan bekas stupa
+    .say = ha-wit-ta
+    .story = Hawitta adalah sisa stupa Buddha dari masa sebelum orang Maladewa memeluk Islam pada abad ke-12. Saat arkeolog H.C.P. Bell datang pada 1922, tingginya masih sekitar 12 meter. Penggalian sesudahnya menemukan tiga peti batu, tetapi bentuk gundukannya telanjur rusak.
+mdv_cangkang_kauri = Cangkang Kauri
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ބޮޅި
+    .meaning = cangkang yang dipakai sebagai uang
+    .say = bo-li
+    .story = Orang Maladewa menaruh ikatan pelepah kelapa di laguna dangkal, lalu mengangkatnya saat siput kauri sudah menempel. Sampai abad ke-18, kepulauan ini pemasok utama cangkang yang dipakai sebagai uang di India dan Afrika Barat. Pedagang Eropa juga memakainya untuk membeli orang yang diperbudak.

@@ -1,0 +1,48 @@
+// Laos (Lampiran B.2). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LAO",
+    kit: "mekong",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Cost(of: Units((kin: [Native])), percent: -25)),
+        (effect: TerrainImmune(who: (classes: [Cav]), terrain: [Forest])),
+    ],
+    units: [
+        (
+            id: "lao_gajah_lan_xang", class: Cav, ages: (4, 5),
+            rig: "elephant", parts: ["mount-elephant", "saddle-lao-gajah-lan-xang", "rider-lao-gajah-lan-xang"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lan_Xang",
+                "https://thaoworra.blogspot.com/2011/10/dutch-reach-vientiane-in-1641.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lao_fa_ngum", role: Commander, age: 4, died: Some(1393),
+            rig: "human", parts: ["legs-lao-fa-ngum", "body-lao-fa-ngum", "head-lao-fa-ngum", "right-lao-fa-ngum", "back-lao-fa-ngum"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fa_Ngum",
+                "https://countrystudies.us/laos/6.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lao_dataran_guci", age: 3, recipe: "lao_dataran_guci",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Plain_of_Jars",
+                "https://www.eurekalert.org/news-releases/845759",
+            ],
+    ),
+    goods: [
+        (
+            id: "lao_khaen", category: Culture, recipe: "lao_khaen",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/khaen-music-of-the-lao-people-01296",
+                "https://www.arts.gov/honors/heritage/bounxeung-synanonh",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Khaen juga dimainkan orang Isan di timur laut Thailand."),
+)

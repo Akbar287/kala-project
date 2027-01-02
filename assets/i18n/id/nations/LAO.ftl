@@ -1,0 +1,25 @@
+# Isi bangsa LAO: item khas. .about tampil di laga, .story di Pustaka.
+lao_gajah_lan_xang = Gajah Lan Xang
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = ຊ້າງລ້ານຊ້າງ
+    .meaning = gajah dari negeri sejuta gajah
+    .say = sang lan sang
+    .story = Nama Lan Xang berarti sejuta gajah, antara lain karena banyaknya gajah perang kerajaan Laos ini. Pada 1641 pedagang Belanda Gerrit van Wuysthoff melihatnya sendiri di Vientiane. Raja menemuinya sambil menunggang gajah putih, diiringi tiga ratus pengawal dan enam belas gajah perang.
+lao_fa_ngum = Fa Ngum
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = ຟ້າງູ່ມ
+    .say = fa ngum
+    .story = Fa Ngum dibuang dari Muang Sua waktu kecil, konon karena lahir dengan 33 gigi yang dianggap pertanda buruk. Di Angkor ia menikahi putri raja Khmer, lalu pada 1349 berangkat pulang dengan 10.000 prajurit. Sekitar 1353 ia mendirikan Lan Xang. Dua puluh tahun kemudian ia kehilangan takhta dan pindah ke Nan.
+lao_dataran_guci = Dataran Guci
+    .about = Landmark. Memperbesar kekuatan utama Laos 25% dan memperluas wilayahmu.
+    .native = ທົ່ງໄຫຫີນ
+    .meaning = padang guci batu
+    .say = tong hai hin
+    .story = Lebih dari 2.000 guci batu, ada yang setinggi tiga meter, tersebar di dataran tinggi Xiangkhoang. Legenda menyebutnya tempat arak beras milik seorang raja raksasa. Arkeolog menemukan kuburan di sekitarnya, dan memperkirakan guci ini diletakkan paling awal antara 1240 dan 660 SM.
+lao_khaen = Khaen
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = ແຄນ
+    .meaning = organ mulut dari bambu
+    .say = khen
+    .story = Khaen adalah alat musik tiup dari pipa bambu, biasanya enam belas batang, masing-masing dengan lidah logam kecil. Di pesta desa Laos, orang yang mendengarnya biasa ikut bernyanyi dan menari, tidak hanya menonton. UNESCO memasukkan musik khaen ke daftar warisan budaya takbenda pada 2017.
+heritage-LAO = Khaen juga dimainkan orang Isan di timur laut Thailand.

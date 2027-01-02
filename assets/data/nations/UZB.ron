@@ -1,0 +1,49 @@
+// Uzbekistan (Lampiran B.4). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "UZB",
+    kit: "steppe",
+    level: C,
+    styles: [Trade, Cavalry],
+    bonuses: [
+        (effect: TradeIncome(route: Land, percent: 25)),
+    ],
+    units: [
+        (
+            id: "uzb_qauchin_timuriyah", class: Cav, ages: (4, 5),
+            rig: "horse", parts: ["mount-horse", "saddle-uzb-qauchin-timuriyah", "rider-uzb-qauchin-timuriyah"],
+            status: Draft, sources: [
+                "https://dergipark.org.tr/tr/download/article-file/4494549",
+                "https://www.gutenberg.org/cache/epub/895/pg895.txt",
+                "https://en.wikipedia.org/wiki/Timurid_Empire",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "uzb_ulugh_beg", role: Scholar, age: 5, died: Some(1449),
+            rig: "human", parts: ["legs-uzb-ulugh-beg", "body-uzb-ulugh-beg", "head-uzb-ulugh-beg", "right-uzb-ulugh-beg", "left-uzb-ulugh-beg", "back-uzb-ulugh-beg"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ulugh_Beg",
+                "http://mathshistory.st-andrews.ac.uk/Biographies/Ulugh_Beg.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "uzb_registan_samarkand", age: 5, recipe: "uzb_registan_samarkand",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ulugh_Beg_Madrasa",
+                "http://mathshistory.st-andrews.ac.uk/Biographies/Ulugh_Beg.html",
+                "https://sam.uz/en/places/ulugbek-madrasasi",
+            ],
+    ),
+    goods: [
+        (
+            id: "uzb_kain_atlas", category: Economy, recipe: "uzb_kain_atlas",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/BSP/margilan-crafts-development-centre-safeguarding-of-the-atlas-and-adras-making-traditional-technologies-01254",
+                "https://unframed.lacma.org/2019/01/29/opening-week-power-pattern",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Kain atlas dan adras juga ditenun di Tajikistan."),
+)

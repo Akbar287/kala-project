@@ -1,0 +1,24 @@
+# Isi bangsa IND: item khas. .about tampil di laga, .story di Pustaka.
+ind_bargir_maratha = Bargir Maratha
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = बारगीर
+    .meaning = penunggang dengan kuda milik negara
+    .say = bar-gir ma-ra-ta
+    .story = Bargir adalah penunggang kuda Maratha yang kuda dan perlengkapannya milik negara, sedangkan shiledar membawa kuda sendiri. Di masa Shivaji, tiap 25 bargir dipimpin seorang havaldar. Untuk tiap 25 kuda disediakan pula seorang pembawa air dan seorang tukang ladam.
+ind_rani_lakshmibai = Rani Lakshmibai
+    .about = Komandan berkuda. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = रानी लक्ष्मीबाई
+    .say = ra-ni lak-smi-ba-i
+    .story = Pada 1854 Perusahaan Hindia Timur Inggris mengambil alih Jhansi. Kepada pengacaranya, John Lang, Rani Lakshmibai berseru “Mera Jhansi nahin dengee”, artinya aku tidak akan menyerahkan Jhansi milikku. Empat tahun kemudian ia lolos dari kepungan dengan berkuda, lalu gugur dalam pertempuran di Gwalior.
+ind_jantar_mantar_jaipur = Jantar Mantar Jaipur
+    .about = Landmark. Memperbesar kekuatan utama India 25% dan memperluas wilayahmu.
+    .native = जंतर मंतर
+    .meaning = alat hitung
+    .say = jan-tar man-tar
+    .story = Raja Sawai Jai Singh membangun 19 alat astronomi di Jaipur, kebanyakan dari bata dan plester, dan selesai pada 1734. Yang terbesar, Samrat Yantra, adalah jam matahari setinggi lebih dari 22 meter. Ketelitiannya sekitar dua detik, dan bayangannya bergeser kira-kira 6 sentimeter tiap menit.
+ind_kain_kaliko = Kain Kaliko
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = chaliyan
+    .meaning = kain katun dari Calicut
+    .say = ka-li-ko
+    .story = Kaliko dinamai menurut Calicut, sekarang Kozhikode, di pantai barat daya India. Kain katun bercap warna cerah ini begitu laku di Inggris sampai industri wol dan sutra di sana menuntut perlindungan. Sejak 25 Desember 1722, kaliko bermotif dilarang dipakai di Inggris, bahkan untuk perabot rumah.

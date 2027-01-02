@@ -1,0 +1,24 @@
+# Contents of nation LKA: unique items. .about shows during a match, .story in the Library.
+lka_pendekar_angampora = Angampora Fighter
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = අංගම්පොර
+    .meaning = combat with the body
+    .say = ahn-gahm-POH-rah
+    .story = Angampora is a Sri Lankan martial art that combines locks, strikes at weak points and dozens of kinds of weapon. The most dangerous is the velayudaya, a whip of four flexible metal strips that can cut its own user. In the Kingdom of Kandy, its two schools fought each other in front of the king.
+lka_parakramabahu_i = Parakramabahu I
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = මහා පරාක්‍රමබාහු
+    .say = puh-RAH-kruh-muh-BAH-hoo
+    .story = King Parakramabahu I ruled from Polonnaruwa from 1153 to 1186. The Culavamsa chronicle says he built or repaired 3,910 canals and more than 2,500 reservoirs. The largest, Parakrama Samudra, covers about 2,400 hectares. He is famous for saying that not a drop of rain should reach the sea before it has served people.
+lka_sigiriya = Sigiriya
+    .about = Landmark. Makes Sri Lanka’s main strength 25% greater and extends your territory.
+    .native = සීගිරිය
+    .meaning = lion rock
+    .say = SEE-gih-ree-yah
+    .story = King Kashyapa, who ruled from 477 to 495, built his palace on top of a rock about 180 metres high. The stairs pass between two giant lion paws, all that is left of the statue at the gate. In the rainy season the limestone fountains in the gardens still bubble, 1,500 years later.
+lka_kayu_manis_ceylon = Ceylon Cinnamon
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = කුරුඳු
+    .meaning = rolled inner bark
+    .say = koo-ROON-doo
+    .story = Ceylon cinnamon is the inner bark of a tree, peeled thin and rolled into quills. The Dutch held the coast of Sri Lanka from 1658 and kept a monopoly on the spice. The Salagama people were forced to peel bark in the forests for months at a time, until they rebelled in 1760.

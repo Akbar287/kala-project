@@ -1,0 +1,48 @@
+// Myanmar (Lampiran B.2). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MMR",
+    kit: "mekong",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 4), when: PerBuilding(kinds: [Landmark, CultureHall], max: 5)),
+    ],
+    units: [
+        (
+            id: "mmr_pasukan_ahmudan", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-mmr-pasukan-ahmudan", "body-mmr-pasukan-ahmudan", "head-mmr-pasukan-ahmudan", "right-mmr-pasukan-ahmudan", "left-mmr-pasukan-ahmudan"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Royal_Burmese_Armed_Forces",
+                "https://www.burmalibrary.org/sites/burmalibrary.org/files/obl/the_making_of_modern_burma.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mmr_shin_sawbu", role: Diplomat, age: 5, died: Some(1471),
+            rig: "human", parts: ["legs-mmr-shin-sawbu", "body-mmr-shin-sawbu", "head-mmr-shin-sawbu", "right-mmr-shin-sawbu", "left-mmr-shin-sawbu", "back-mmr-shin-sawbu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Shin_Sawbu",
+                "https://archive.org/stream/historyofburmafr00harv/historyofburmafr00harv_djvu.txt",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mmr_jembatan_u_bein", age: 7, recipe: "mmr_jembatan_u_bein",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/U_Bein_Bridge",
+                "https://www.nationthailand.com/life/30238938",
+                "https://elevenmyanmar.com/news/u-bein-bridge-collapses-due-to-overload",
+            ],
+    ),
+    goods: [
+        (
+            id: "mmr_pernis_bagan", category: Economy, recipe: "mmr_pernis_bagan",
+            status: Draft, sources: [
+                "https://www.turquoisemountain.org/blog/the-art-of-lacquer",
+                "https://artsofasia.com/highlights-of-the-lacquer-collection-from-myanmar-burma-in-the-victoria-and-albert-museum-2/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

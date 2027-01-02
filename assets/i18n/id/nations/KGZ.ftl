@@ -1,0 +1,25 @@
+# Isi bangsa KGZ: item khas. .about tampil di laga, .story di Pustaka.
+kgz_berkutchi = Berkutchi
+    .about = Pendukung. Memulihkan pasukan di dekatnya saat tidak bertempur.
+    .native = бүркүтчү
+    .meaning = pemburu dengan elang emas
+    .say = ber-kut-ci
+    .story = Berkutchi adalah pemburu yang memakai elang emas, bürküt dalam bahasa Kirgiz. Anak elang diambil dari sarang lalu dilatih sekitar tiga bulan. Seorang pemburu di tepi Danau Issyk-Kul berburu bersama elangnya selama dua puluh tahun, lalu melepasnya ke alam pada 2021 sesuai adat.
+kgz_kurmanjan_datka = Kurmanjan Datka
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Курманжан датка
+    .say = kur-man-jan dat-ka
+    .story = Pada usia 18 tahun Kurmanjan meninggalkan suami yang dijodohkan dengannya, lalu pada 1832 menikah dengan Alymbek, penguasa Alai. Setelah suaminya dibunuh pada 1862, ia diakui sebagai penguasa dengan gelar datka. Ketika Rusia mencaplok Alai pada 1876, ia memilih berunding agar rakyatnya selamat.
+kgz_menara_burana = Menara Burana
+    .about = Landmark. Memperbesar kekuatan utama Kirgizstan 25% dan memperluas wilayahmu.
+    .native = Бурана мунарасы
+    .meaning = menara bata di Balasagun
+    .say = bu-ra-na
+    .story = Menara bata ini dulunya menara masjid di Balasagun, kota Dinasti Karakhaniyah yang kini tinggal reruntuhan. Tingginya pernah 45 meter, sampai gempa pada abad ke-15 meruntuhkan separuh atasnya. Dulu di puncaknya ada penjaga berlentera yang menuntun kafilah agar tidak tersesat.
+kgz_ak_kalpak = Ak-kalpak
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = ак калпак
+    .meaning = topi putih
+    .say = ak kal-pak
+    .story = Ak-kalpak berarti "topi putih". Topi laki-laki Kirgiz ini dijahit dari empat potong kain kempa wol oleh perajin perempuan, dan ada lebih dari 80 ragamnya. Bentuknya disamakan dengan puncak gunung bersalju. Sejak 2017, tanggal 5 Maret dirayakan sebagai hari ak-kalpak.
+heritage-KGZ = Berburu dengan elang juga warisan orang Kazakh dan bangsa stepa lain.

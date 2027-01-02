@@ -1,0 +1,25 @@
+# Isi bangsa TJK: item khas. .about tampil di laga, .story di Pustaka.
+tjk_chakar_sogdiana = Chakar Sogdiana
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = čākar
+    .meaning = prajurit pribadi bangsawan Sogdiana
+    .say = ca-kar sog-di-a-na
+    .story = Chakar adalah prajurit pribadi para bangsawan Sogdiana. Biksu Tiongkok Xuanzang, yang singgah di Samarkand pada abad ke-7, menulis bahwa mereka pemberani, tidak takut mati, dan tidak ada lawan yang sanggup menghadapi mereka. Tulisan Tiongkok menyebut mereka zhejie.
+tjk_ismail_samani = Ismail Samani
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Исмоили Сомонӣ
+    .say = is-ma-il sa-ma-ni
+    .story = Ismail mengalahkan kakaknya, Nasr, pada 888, tetapi memulangkannya dengan hormat ke Samarkand sebagai kepala keluarga. Pada 900, dengan 20.000 penunggang kuda, ia menawan Amr, penguasa Saffari, di dekat Balkh. Mata uang Tajikistan sekarang, somoni, dinamai menurut dirinya.
+tjk_penjikent_kuno = Penjikent Kuno
+    .about = Landmark. Memperbesar kekuatan utama Tajikistan 25% dan memperluas wilayahmu.
+    .native = Панҷакент
+    .meaning = lima kota
+    .say = pen-ji-kent
+    .story = Di kota Sogdiana dari abad ke-5 ini, rumah bertingkat dua dan tiga berdiri rapat di balik tembok. Sekitar sepertiga rumah yang digali ternyata berhias lukisan dinding, dari kisah pahlawan Rustam sampai angsa bertelur emas. Kota ini sering dijuluki Pompeii dari Asia Tengah.
+tjk_spinel_kuh_i_lal = Spinel Kuh-i-Lal
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = Кӯҳи Лаъл
+    .meaning = gunung batu merah delima
+    .say = ku-hi-lal
+    .story = Menurut al-Biruni, tambang ini ditemukan setelah gempa membelah gunung dan batu merahnya berhamburan. Orang sempat menggilingnya karena dikira pewarna kain. Selama berabad-abad batu ini disebut rubi, sampai pada 1783 ahli kimia membuktikan bahwa spinel adalah mineral lain.
+heritage-TJK = Warisan Sogdiana dan Samani juga milik Uzbekistan: Samarkand dan Bukhara, pusat keduanya, sekarang berada di sana.

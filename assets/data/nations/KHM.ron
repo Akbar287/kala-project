@@ -1,0 +1,49 @@
+// Kamboja (Lampiran B.2). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KHM",
+    kit: "mekong",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 25), when: Near([Reservoir], 8)),
+    ],
+    units: [
+        (
+            id: "khm_gajah_busur_ganda", class: Sge, ages: (4, 4),
+            rig: "elephant", parts: ["mount-elephant", "saddle-khm-gajah-busur-ganda", "rider-khm-gajah-busur-ganda"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ballista_elephant",
+                "https://nomadit.co.uk/conference/euraseaa15/paper/25622",
+                "https://choukhmer.wordpress.com/2021/07/01/elephant-good-luck-animal/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "khm_jayavarman_vii", role: Builder, age: 4, died: Some(1218),
+            rig: "human", parts: ["legs-khm-jayavarman-vii", "body-khm-jayavarman-vii", "head-khm-jayavarman-vii", "right-khm-jayavarman-vii", "left-khm-jayavarman-vii"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jayavarman_VII",
+                "https://www.medievalists.net/2026/10/khmer-empire-developed-massive-state-healthcare-system-study-finds/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "khm_teras_gajah_angkor_thom", age: 4, recipe: "khm_teras_gajah_angkor_thom",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Terrace_of_the_Elephants",
+                "https://www.unesco.org/en/articles/closing-ceremony-world-heritage-committee-brings-life-ancient-culture-angkor",
+            ],
+    ),
+    goods: [
+        (
+            id: "khm_baray", category: Food, recipe: "khm_baray",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/West_Baray",
+                "https://science.nasa.gov/earth/earth-observatory/angkor-cambodia-8170/",
+                "https://science.nasa.gov/earth/earth-observatory/angkor-ruins-4995/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

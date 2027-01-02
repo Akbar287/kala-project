@@ -1,0 +1,25 @@
+# Isi bangsa PRK: item khas. .about tampil di laga, .story di Pustaka.
+prk_gaemamusa = Gaemamusa
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = 개마무사
+    .meaning = prajurit di atas kuda berzirah
+    .say = gae-ma-mu-sa
+    .story = Gaemamusa adalah pasukan berkuda berat kerajaan Goguryeo. Penunggangnya memakai zirah dari kepingan besi kecil yang diikat, dan kudanya pun berzirah sampai ke kepala. Mereka maju paling dulu untuk memecah barisan lawan. Delapan di antaranya terlukis di dinding sebuah makam dari tahun 357.
+prk_eulji_mundeok = Eulji Mundeok
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = 을지문덕
+    .say = eul-ji mun-deok
+    .story = Pada 612 tentara Dinasti Sui menyerang Goguryeo. Panglima Eulji Mundeok masuk ke kubu mereka sambil pura-pura menyerah, lalu tahu bahwa mereka kelaparan. Dalam sehari ia sengaja mundur tujuh kali supaya mereka lelah mengejar. Sebelum menang di Sungai Salsu, ia mengirim sajak yang menyarankan mereka pulang.
+prk_makam_goguryeo = Makam Goguryeo
+    .about = Landmark. Memperbesar kekuatan utama Korea Utara 25% dan memperluas wilayahmu.
+    .native = 고구려 고분군
+    .meaning = makam berlukisan dari kerajaan Goguryeo
+    .say = go-gu-ryeo
+    .story = Di balik gundukan tanah di Kabupaten Anak, Hwanghae Selatan, ada ruang-ruang batu penuh lukisan: iring-iringan lebih dari 200 orang, kandang kuda, dapur, dan adu gulat. Tulisan tinta di dalamnya menyebut tahun 357. Siapa yang dimakamkan di sana masih diperdebatkan.
+prk_ginseng_kaesong = Ginseng Kaesong
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = 개성 인삼
+    .meaning = akar ginseng dari Kaesong
+    .say = ke-song
+    .story = Kaesong, dulu bernama Songdo, makmur berkat ginseng. Pada 1890-an pengelana Inggris Isabella Bird melihat kebunnya: tanaman dinaungi atap gelagah dan baru matang pada tahun keenam atau ketujuh. Akarnya dikukus 24 jam dalam tempayan besar, lalu dijemur sampai menjadi ginseng merah.
+heritage-PRK = Wilayah Goguryeo mencakup Korea Utara dan Tiongkok timur laut sekarang. Warisannya juga dipelajari dan dirawat di Korea Selatan dan Tiongkok.

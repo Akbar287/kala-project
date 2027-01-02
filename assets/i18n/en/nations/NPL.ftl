@@ -1,0 +1,24 @@
+# Contents of nation NPL: unique items. .about shows during a match, .story in the Library.
+npl_gorkhali = Gorkhali
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = गोर्खाली
+    .meaning = people of Gorkha
+    .say = gor-KAH-lee
+    .story = The Gorkhali were the soldiers of Nepal when it was ruled by the House of Gorkha. Besides a sword, each man carried a khukuri, a curved knife used every day like a hatchet. In 1814 about 600 people held Nalapani fort for a month, and the British who besieged it later put up a memorial to them.
+npl_araniko = Araniko
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = अरनिको
+    .say = ah-rah-NEE-koh
+    .story = At 17, Araniko led 80 Nepali artists sent to build a golden stupa in Tibet. When the king doubted him because he was so young, he answered, "My body is young, but my mind is not." Kublai Khan later called him to China. The White Stupa he designed in Beijing is still standing and is 50.9 metres tall.
+npl_istana_55_jendela = Palace of 55 Windows
+    .about = Landmark. Makes Nepal’s main strength 25% greater and extends your territory.
+    .native = पचपन्न झ्याले दरबार
+    .meaning = palace with fifty-five windows
+    .say = putch-PUN-nuh JYAH-lay door-BAR
+    .story = King Bhupatindra Malla rebuilt an old palace in Bhaktapur in the early 18th century and gave it 55 carved wooden windows. There is no evidence for the tale that each window was made for one of his wives. The earthquake of 1934 destroyed the top floor. In 2006 the palace was restored closer to its original form.
+npl_kertas_lokta = Lokta Paper
+    .about = Science heirloom. Gives as much Knowledge as one worker from Age 5.
+    .native = लोक्ता कागज
+    .meaning = paper from Daphne bark
+    .say = LOHK-tah
+    .story = Lokta paper is made from the inner bark of Daphne shrubs that grow wild in the mountains of Nepal. The shrubs are cut without harming the roots and grow back in four to eight years. Insects dislike the paper, so people used it for sacred texts, land records and government documents.

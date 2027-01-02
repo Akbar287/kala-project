@@ -1,0 +1,25 @@
+# Isi bangsa PAK: item khas. .about tampil di laga, .story di Pustaka.
+pak_khyber_rifles = Khyber Rifles
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = خیبر رائفلز
+    .meaning = penembak dari Celah Khyber
+    .say = kai-ber rai-fels
+    .story = Sekitar 1880, pemerintah kolonial Inggris membentuk pasukan dari orang Afridi untuk menjaga Celah Khyber. Senjatanya jezail, bedil panjang buatan setempat, dan seragamnya hanya secarik kain merah di serban. Setiap Selasa dan Jumat mereka mengawal karavan melewati celah itu.
+pak_muhammad_iqbal = Muhammad Iqbal
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = محمد اقبال
+    .say = mu-ham-mad ik-bal
+    .story = Muhammad Iqbal, anak penjahit dari Sialkot, belajar di Cambridge dan meraih gelar doktor filsafat di München. Ia menulis puisi dalam bahasa Urdu dan Persia. Dalam Javid Nama, sang penyair berkelana melewati planet-planet dengan Rumi sebagai pemandu.
+pak_mohenjo_daro = Mohenjo-daro
+    .about = Landmark. Memperbesar kekuatan utama Pakistan 25% dan memperluas wilayahmu.
+    .native = موهن جو دڙو
+    .meaning = bukit orang mati
+    .say = mo-hen-jo da-ro
+    .story = Kota ini dibangun sekitar 2500 SM di dekat Sungai Indus, tetapi belum ditemukan istana atau bukti adanya raja. Yang menonjol justru urusan air: lebih dari 700 sumur dan sebuah kolam besar dari bata, 12 kali 7 meter, yang dilapisi aspal alam supaya tidak bocor.
+pak_truk_hias = Truk Hias
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = ٹرک آرٹ
+    .meaning = seni hias truk
+    .say = truk hi-as
+    .story = Di Pakistan, truk dipasangi badan baru di bengkel, lalu dilukis dengan bunga, pahlawan, dan bait puisi. Truk Bedford dari Inggris termasuk yang pertama dihias. Di atas kabin ada ruang untuk tidur, dan rantai di bemper bergemerincing saat truk melaju.
+heritage-PAK = Kota-kota peradaban Lembah Indus juga ditemukan di India, dan puisi Iqbal dibaca di kedua negeri.

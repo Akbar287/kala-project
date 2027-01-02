@@ -1,0 +1,25 @@
+# Contents of nation LAO: unique items. .about shows during a match, .story in the Library.
+lao_gajah_lan_xang = Lan Xang Elephant
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = ຊ້າງລ້ານຊ້າງ
+    .meaning = elephant of the land of a million elephants
+    .say = sahng lahn SAHNG
+    .story = The name Lan Xang means a million elephants, partly because this Lao kingdom had so many war elephants. In 1641 the Dutch merchant Gerrit van Wuysthoff saw them for himself in Vientiane. The king came to meet him on a white elephant, with three hundred bodyguards and sixteen war elephants.
+lao_fa_ngum = Fa Ngum
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = ຟ້າງູ່ມ
+    .say = fah NGOOM
+    .story = Fa Ngum was banished from Muang Sua as a child, reportedly because he was born with 33 teeth, seen as a bad omen. In Angkor he married a daughter of the Khmer king, and in 1349 he set out for home with 10,000 soldiers. Around 1353 he founded Lan Xang. Twenty years later he lost the throne and moved to Nan.
+lao_dataran_guci = Plain of Jars
+    .about = Landmark. Makes Laos’ main strength 25% greater and extends your territory.
+    .native = ທົ່ງໄຫຫີນ
+    .meaning = field of stone jars
+    .say = tohng hai HIN
+    .story = More than 2,000 stone jars, some of them three metres tall, are scattered across the Xiangkhoang plateau. Legend says they held the rice wine of a giant king. Archaeologists have found burials around them, and estimate that the jars were put in place as early as 1240 to 660 BCE.
+lao_khaen = Khaen
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = ແຄນ
+    .meaning = bamboo mouth organ
+    .say = KEN
+    .story = The khaen is a mouth organ made of bamboo pipes, usually sixteen of them, each with a small metal reed. At village festivals in Laos, listeners usually join in the songs and dances instead of only watching. UNESCO added khaen music to its list of intangible cultural heritage in 2017.
+heritage-LAO = The khaen is also played by the Isan people of northeastern Thailand.

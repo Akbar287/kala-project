@@ -1,0 +1,47 @@
+// Sri Lanka (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LKA",
+    kit: "south_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Range, buildings: [Reservoir], percent: 100)),
+    ],
+    units: [
+        (
+            id: "lka_pendekar_angampora", class: Inf, ages: (3, 5),
+            rig: "human", parts: ["legs-lka-pendekar-angampora", "body-lka-pendekar-angampora", "head-lka-pendekar-angampora", "right-lka-pendekar-angampora", "left-lka-pendekar-angampora"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Angampora",
+                "http://livingheritage.org/angampora.htm",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lka_parakramabahu_i", role: Builder, age: 4, died: Some(1186),
+            rig: "human", parts: ["legs-lka-parakramabahu-i", "body-lka-parakramabahu-i", "head-lka-parakramabahu-i", "right-lka-parakramabahu-i", "left-lka-parakramabahu-i"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Parakramabahu_I",
+                "http://archives.sundayobserver.lk/2011/05/29/jun05.asp",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lka_sigiriya", age: 3, recipe: "lka_sigiriya",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Sigiriya",
+                "https://www.bbc.com/travel/article/20211205-sigiriya-sri-lankas-ancient-water-gardens",
+            ],
+    ),
+    goods: [
+        (
+            id: "lka_kayu_manis_ceylon", category: Economy, recipe: "lka_kayu_manis_ceylon",
+            status: Draft, sources: [
+                "https://lab.plant-humanities.org/cinnamon",
+                "https://www.aljazeera.com/features/2021/10/18/harvesting-true-cinnamon-the-story-of-the-ceylon-spice",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

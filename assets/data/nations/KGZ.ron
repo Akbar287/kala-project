@@ -1,0 +1,48 @@
+// Kirgizstan (Lampiran B.4). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KGZ",
+    kit: "steppe",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: TerrainImmune(terrain: [Mountain])),
+        (effect: Stat(stat: Sight, flat: 1)),
+    ],
+    units: [
+        (
+            id: "kgz_berkutchi", class: Sup, ages: (4, 7), like: "healer",
+            rig: "horse", parts: ["mount-kgz-berkutchi", "saddle-kgz-berkutchi", "rider-kgz-berkutchi"],
+            status: Draft, sources: [
+                "https://magazine.atavist.com/2025/the-eagle-hunters-of-kyrgyzstan-world-nomad-games",
+                "https://en.wikipedia.org/wiki/Hunting_with_eagles",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kgz_kurmanjan_datka", role: Diplomat, age: 7, died: Some(1907),
+            rig: "human", parts: ["legs-kgz-kurmanjan-datka", "body-kgz-kurmanjan-datka", "head-kgz-kurmanjan-datka", "right-kgz-kurmanjan-datka", "back-kgz-kurmanjan-datka"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kurmanjan_Datka",
+                "https://nbkr.kg/index1.jsp?item=3634&lang=ENG",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "kgz_menara_burana", age: 4, recipe: "kgz_menara_burana",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Burana_Tower",
+                "https://unesco.ru/en/news/47-balasagun/",
+            ],
+    ),
+    goods: [
+        (
+            id: "kgz_ak_kalpak", category: Culture, recipe: "kgz_ak_kalpak",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/ak-kalpak-craftsmanship-traditional-knowledge-and-skills-in-making-and-wearing-kyrgyz-men-s-headwear-01496",
+                "https://en.wikipedia.org/wiki/Ak-kalpak",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Berburu dengan elang juga warisan orang Kazakh dan bangsa stepa lain."),
+)

@@ -1,0 +1,25 @@
+# Contents of nation KGZ: unique items. .about shows during a match, .story in the Library.
+kgz_berkutchi = Berkutchi
+    .about = Support. Heals nearby troops out of combat.
+    .native = бүркүтчү
+    .meaning = golden eagle hunter
+    .say = behr-koot-CHEE
+    .story = A berkutchi is a hunter who works with a golden eagle, called bürküt in Kyrgyz. A young eagle is taken from the nest and trained for about three months. One hunter on the shore of Lake Issyk-Kul hunted with his eagle for twenty years, then returned her to the wild in 2021, as custom asks.
+kgz_kurmanjan_datka = Kurmanjan Datka
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Курманжан датка
+    .say = koor-mahn-JAHN daht-KAH
+    .story = At 18 Kurmanjan left the husband chosen for her, and in 1832 she married Alymbek, the ruler of Alai. After he was murdered in 1862, she was recognised as ruler with the title of datka. When Russia annexed Alai in 1876, she chose to negotiate so that her people would survive.
+kgz_menara_burana = Burana Tower
+    .about = Landmark. Makes Kyrgyzstan’s main strength 25% greater and extends your territory.
+    .native = Бурана мунарасы
+    .meaning = brick tower at Balasagun
+    .say = boo-rah-NAH
+    .story = This brick tower was once the minaret of a mosque in Balasagun, a city of the Karakhanid dynasty that now lies in ruins. It stood 45 metres tall until an earthquake in the 15th century brought down its top half. A watchman with a lantern used to stand at the top to guide caravans.
+kgz_ak_kalpak = Ak-kalpak
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = ак калпак
+    .meaning = white hat
+    .say = ahk kahl-PAHK
+    .story = Ak-kalpak means "white hat". This Kyrgyz men’s hat is sewn from four pieces of wool felt by craftswomen, and there are more than 80 kinds. Its shape is compared to a snow-covered peak. Since 2017, 5 March has been celebrated as ak-kalpak day.
+heritage-KGZ = Hunting with eagles is also a heritage of the Kazakhs and other peoples of the steppe.

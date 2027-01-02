@@ -1,0 +1,50 @@
+// Korea Utara (Lampiran B.3). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "PRK",
+    kit: "east_asia",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, buildings: [Tower, Fortress], percent: 25)),
+    ],
+    units: [
+        (
+            id: "prk_gaemamusa", class: Cav, ages: (3, 4),
+            rig: "horse", parts: ["mount-horse", "saddle-prk-gaemamusa", "rider-prk-gaemamusa"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Goguryeo",
+                "https://contents.nahf.or.kr/english/item/level.do?levelId=kk.e_0003_0060_0010_0110",
+                "https://contents.nahf.or.kr/english/item/level.do?levelId=kk.e_0003",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 612; tahun wafatnya tidak diketahui.
+            id: "prk_eulji_mundeok", role: Commander, age: 4, died: None,
+            rig: "human", parts: ["legs-prk-eulji-mundeok", "body-prk-eulji-mundeok", "head-prk-eulji-mundeok", "right-prk-eulji-mundeok", "left-prk-eulji-mundeok", "back-prk-eulji-mundeok"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/%C5%AClchi_Mund%C5%8Fk",
+                "https://accesson.kr/rks/assets/pdf/7856/journal-21-2-165.pdf",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "prk_makam_goguryeo", age: 3, recipe: "prk_makam_goguryeo",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Anak_Tomb_No._3",
+                "https://contents.nahf.or.kr/english/item/level.do?levelId=kk.e_0003",
+                "https://www.ijkaa.org/v.9/0/8/136",
+            ],
+    ),
+    goods: [
+        (
+            id: "prk_ginseng_kaesong", category: Food, recipe: "prk_ginseng_kaesong",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kaesong",
+                "https://www.gutenberg.org/files/69300/69300-h/69300-h.htm",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Wilayah Goguryeo mencakup Korea Utara dan Tiongkok timur laut sekarang. Warisannya juga dipelajari dan dirawat di Korea Selatan dan Tiongkok."),
+)

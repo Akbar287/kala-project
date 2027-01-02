@@ -1,0 +1,49 @@
+// India (Lampiran B.5). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "IND",
+    kit: "south_asia",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Units((kin: [Worker])), percent: -10)),
+        (effect: Time(of: Techs(ages: Some((9, 10))), percent: -20)),
+    ],
+    units: [
+        (
+            id: "ind_bargir_maratha", class: Cav, ages: (5, 6),
+            rig: "horse", parts: ["mount-ind-bargir-maratha", "saddle-ind-bargir-maratha", "rider-ind-bargir-maratha"],
+            status: Draft, sources: [
+                "https://archive.org/stream/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
+                "https://en.wikipedia.org/wiki/Maratha_Army",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ind_rani_lakshmibai", role: Commander, age: 7, died: Some(1858), class: Some(Cav),
+            rig: "horse", parts: ["mount-ind-rani-lakshmibai", "saddle-ind-rani-lakshmibai", "rider-ind-rani-lakshmibai"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lakshmibai%2C_Rani_of_Jhansi",
+                "https://www.gutenberg.org/files/43997/43997-h/43997-h.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ind_jantar_mantar_jaipur", age: 6, recipe: "ind_jantar_mantar_jaipur",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jantar_Mantar%2C_Jaipur",
+                "http://www2.astronomicalheritage.net/index.php/show-entity?idunescowhc=1338",
+            ],
+    ),
+    goods: [
+        (
+            id: "ind_kain_kaliko", category: Economy, recipe: "ind_kain_kaliko",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Calico",
+                "https://wellcomecollection.org/works/fctmr4gy",
+                "https://pseudoerasmus.com/2017/01/05/ca/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

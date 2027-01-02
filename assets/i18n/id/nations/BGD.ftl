@@ -1,0 +1,25 @@
+# Isi bangsa BGD: item khas. .about tampil di laga, .story di Pustaka.
+bgd_lathial = Lathial
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = লাঠিয়াল
+    .meaning = petarung tongkat bambu
+    .say = la-ti-yal
+    .story = Lathial mencari nafkah dengan lathi, tongkat bambu sepanjang 2 sampai 2,4 meter yang kadang diberi cincin besi. Tuan tanah di Bengal menyewa mereka untuk mengawal uang dan berebut pulau pasir yang baru muncul di sungai. Mereka juga dipakai menekan petani. Lathial dari Bakarganj dan Faridpur paling mahal bayarannya.
+bgd_isa_khan = Isa Khan
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = ঈশা খাঁ
+    .say = i-sya khan
+    .story = Semasa kecil Isa Khan dan adiknya dijual sebagai budak kepada pedagang Iran, lalu ditebus pamannya. Ia kemudian memimpin Baro-Bhuiyan, para penguasa setempat di Bengal timur yang menolak tunduk kepada Mughal. Pada 1597 armadanya mengepung dan mengalahkan angkatan laut Mughal di dekat Bikrampur.
+bgd_reruntuhan_paharpur = Reruntuhan Paharpur
+    .about = Landmark. Memperbesar kekuatan utama Bangladesh 25% dan memperluas wilayahmu.
+    .native = সোমপুর মহাবিহার
+    .meaning = biara agung Somapura
+    .say = pa-har-pur
+    .story = Di sini berdiri Somapura, biara Buddha besar yang didirikan Raja Dharmapala sekitar akhir abad ke-8. Sebanyak 177 kamar biksu mengelilingi halamannya, dan di tengah ada kuil bata bertingkat tiga dengan denah salib. Puncaknya sudah runtuh, dan sampai sekarang tidak ada yang tahu bentuknya.
+bgd_muslin_dhaka = Muslin Dhaka
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ঢাকাই মসলিন
+    .meaning = kain kapas tipis dari Dhaka
+    .say = mus-lin da-ka
+    .story = Muslin Dhaka begitu halus sehingga jenis terbaiknya disebut "udara tenunan". Benangnya dipintal perempuan muda di atas perahu pada pagi dan sore hari, saat udara paling lembap. Kain ini lenyap pada awal abad ke-20. Pada 2020 para peneliti di Bangladesh mulai menenunnya lagi.
+heritage-BGD = Permainan lathi dan tenun muslin juga hidup di Benggala Barat, India.

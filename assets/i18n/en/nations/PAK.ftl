@@ -1,0 +1,25 @@
+# Contents of nation PAK: unique items. .about shows during a match, .story in the Library.
+pak_khyber_rifles = Khyber Rifles
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = خیبر رائفلز
+    .meaning = riflemen of the Khyber Pass
+    .say = KY-ber RY-fulz
+    .story = Around 1880 the British colonial government raised a force of Afridi men to guard the Khyber Pass. They carried the jezail, a long gun made locally, and their only uniform was a strip of red cloth on the turban. Every Tuesday and Friday they escorted caravans through the pass.
+pak_muhammad_iqbal = Muhammad Iqbal
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = محمد اقبال
+    .say = moo-HUM-mud ik-BAHL
+    .story = Muhammad Iqbal, a tailor’s son from Sialkot, studied at Cambridge and earned a doctorate in philosophy in Munich. He wrote poetry in Urdu and Persian. In his Javid Nama, the poet travels past the planets with Rumi as his guide.
+pak_mohenjo_daro = Mohenjo-daro
+    .about = Landmark. Makes Pakistan’s main strength 25% greater and extends your territory.
+    .native = موهن جو دڙو
+    .meaning = mound of the dead
+    .say = moh-HEN-joh DAH-roh
+    .story = This city was built around 2500 BC near the Indus River, but no palace or sign of a king has been found. What stands out is the care for water: more than 700 wells and a great brick pool, 12 by 7 metres, lined with natural bitumen so that it would not leak.
+pak_truk_hias = Truck Art
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = ٹرک آرٹ
+    .meaning = decorated trucks
+    .say = truck art
+    .story = In Pakistan, trucks are fitted with a new body at a workshop and then painted with flowers, heroes and lines of poetry. Bedford trucks from Britain were among the first to be decorated. Above the cab there is room to sleep, and chains on the bumper jingle as the truck moves.
+heritage-PAK = Cities of the Indus civilisation have also been found in India, and Iqbal’s poetry is read in both countries.

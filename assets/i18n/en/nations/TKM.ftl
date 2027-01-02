@@ -1,0 +1,25 @@
+# Contents of nation TKM: unique items. .about shows during a match, .story in the Library.
+tkm_penunggang_akhal_teke = Akhal-Teke Riders
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Ahalteke atlylary
+    .meaning = riders of the Akhal-Teke horse
+    .say = ah-KAHL TEH-keh
+    .story = This horse is named after the Akhal oasis and the Teke, a Turkmen tribe. Stallions were tethered beside the tent and covered with up to seven layers of felt. In 1935, 28 riders travelled about 4,300 kilometres from Ashgabat to Moscow in 84 days, crossing the Karakum Desert on the way.
+tkm_sultan_sanjar = Sultan Sanjar
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = احمد سنجر
+    .say = SUL-tahn san-JAR
+    .story = Sanjar ruled the Seljuk sultanate from Merv for almost 40 years. In 1153 he was captured by the Oghuz and only got free three years later. The poet Nizami wrote of an old woman who dared to stop him and complain about his soldiers, and the scene was painted again and again.
+tkm_kyz_kala_besar_merv = Great Kyz Kala, Merv
+    .about = Landmark. Makes Turkmenistan’s main strength 25% greater and extends your territory.
+    .native = Uly Gyzgala
+    .meaning = great maiden’s fortress
+    .say = great kihz kah-LAH
+    .story = Outside the walls of the city of Merv stands an earthen building with walls rippled like a row of giant columns. It has no door on the ground floor, so people entered on the second storey. Experts do not agree on when it was built: in the 6th to 7th century, or in the 8th to 9th.
+tkm_karpet_turkmen = Turkmen Carpet
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = türkmen halysy
+    .meaning = knotted carpet of the Turkmen
+    .say = TURK-men HAH-lih
+    .story = Each Turkmen tribe has its own carpet motif, called a göl. Five of them, those of the Teke, Yomut, Arsary, Chowdur and Saryk, appear on the national flag. The carpets were knotted by women and girls, and one old carpet in Cleveland has 171 knots in every square inch.
+heritage-TKM = The Seljuk sultanate is also part of the history of Iran and Türkiye.
