@@ -2,16 +2,31 @@
 (
     code: "FRA",
     kit: "western_europe",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 20)),
         (effect: Cost(of: Buildings([Fortress]), percent: -15)),
     ],
+    extras: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 5)),
+    ],
     units: [
         (
             id: "fra_garda_tua", class: Rng, ages: (6, 6),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "fra_gendarme_d_ordonnance", class: Cav, ages: (5, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: FirstStrike(percent: 15))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "fra_poilu", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: DamageTaken(percent: -20), when: Near([Trench], 2))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +36,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "fra_emilie_du_chatelet", role: Scholar, age: 6, died: Some(1749), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "fra_menara_eiffel", age: 7, recipe: "fra_menara_eiffel",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "fra_grand_magasin", replaces: Market, ages: (7, 9), recipe: "fra_grand_magasin", 
+            traits: [(effect: Sell(resource: All, percent: 10))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "fra_meter_standar", category: Science, age: 6, recipe: "fra_meter_standar",

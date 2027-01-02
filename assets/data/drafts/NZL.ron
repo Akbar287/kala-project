@@ -2,15 +2,30 @@
 (
     code: "NZL",
     kit: "oceania",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: DamageTaken(buildings: [Fortress], from: [Sge], percent: -35)),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([Ranch]), percent: -20)),
     ],
     units: [
         (
             id: "nzl_toa_maori", class: Inf, ages: (5, 7),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "nzl_waka_taua", class: Nav, ages: (5, 6), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "nzl_batalyon_maori_ke_28", class: Inf, ages: (8, 8), 
+            rig: "human", parts: [],
+            traits: [(effect: FirstStrike(percent: 20))],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "nzl_kate_sheppard", role: Diplomat, age: 7, died: Some(1934), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "nzl_pa_ruapekapeka", age: 7, recipe: "nzl_pa_ruapekapeka",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "nzl_gudang_cukur_domba", replaces: Ranch, ages: (7, 9), recipe: "nzl_gudang_cukur_domba", 
+            traits: [(effect: Gather(resource: Food, building: Some(Ranch), percent: 10))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "nzl_perahu_jet", category: Technology, age: 8, recipe: "nzl_perahu_jet",

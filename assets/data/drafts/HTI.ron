@@ -2,15 +2,30 @@
 (
     code: "HTI",
     kit: "caribbean",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: Stat(stat: Attack, percent: 20), when: AfterCityLost(120)),
+    ],
+    extras: [
+        (effect: Time(of: Units((classes: [Inf, Rng])), percent: -5)),
     ],
     units: [
         (
             id: "hti_armee_indigene", class: Rng, ages: (6, 6),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "hti_pejuang_marron", class: Inf, ages: (5, 6), 
+            rig: "human", parts: [],
+            traits: [(effect: Stealth(tiles: 4), when: Terrain([Forest]))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "hti_pejuang_cacos", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: AttritionImmune())],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "hti_anacaona", role: Diplomat, age: 5, died: Some(1503), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "hti_citadelle_laferriere", age: 6, recipe: "hti_citadelle_laferriere",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "hti_rumah_gingerbread", replaces: House, ages: (7, 8), recipe: "hti_rumah_gingerbread", 
+            traits: [(effect: BuildingStat(stat: Hp, percent: 30))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "hti_ukiran_drum_besi", category: Culture, age: 8, recipe: "hti_ukiran_drum_besi",

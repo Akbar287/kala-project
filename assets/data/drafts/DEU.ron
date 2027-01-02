@@ -2,16 +2,30 @@
 (
     code: "DEU",
     kit: "western_europe",
-    level: C,
+    level: B,
     styles: [Industry, Science],
     bonuses: [
         (effect: Stat(stat: Hp, who: (kin: [Vehicle]), percent: 8)),
         (effect: Cost(of: Techs(ages: Some((7, 8))), percent: -20)),
     ],
+    extras: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 4)),
+    ],
     units: [
         (
             id: "deu_landsknecht", class: Acv, ages: (5, 5),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "deu_kog_hansa", class: Nav, ages: (4, 4), hold: Some((capacity: 15, classes: [Inf, Acv, Rng, Cav, Sge, Sup, Civ])),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "deu_meriam_krupp_c64", class: Sge, ages: (7, 7), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Range, flat: 1))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "deu_maria_sibylla_merian", role: Explorer, age: 6, died: Some(1717), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "deu_gerbang_brandenburg", age: 6, recipe: "deu_gerbang_brandenburg",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "deu_bauhaus_dessau", replaces: University, ages: (8, 9), recipe: "deu_bauhaus_dessau", single: true,
+            traits: [(effect: Cost(of: Civil, percent: -6))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "deu_mesin_cetak_gutenberg", category: Science, age: 5, recipe: "deu_mesin_cetak_gutenberg",

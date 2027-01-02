@@ -2,16 +2,31 @@
 (
     code: "BRA",
     kit: "andes_southcone",
-    level: C,
+    level: B,
     styles: [Trade],
     bonuses: [
         (effect: TerrainImmune(terrain: [Forest])),
         (effect: DepositLife(deposits: [Forest], regrow: 100)),
     ],
+    extras: [
+        (effect: Gather(resource: Wood, building: Some(LumberCamp), percent: 6)),
+    ],
     units: [
         (
             id: "bra_capoeirista", class: Inf, ages: (6, 6),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "bra_pejuang_palmares", class: Inf, ages: (5, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: OwnTerritory)],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "bra_pracinha", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Hp, percent: 15), when: NearTerrain([Mountain], 4))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +36,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "bra_maria_quiteria", role: Commander, age: 7, died: Some(1853), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "bra_teatro_amazonas", age: 7, recipe: "bra_teatro_amazonas",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "bra_sambodromo", replaces: CultureHall, ages: (9, 10), recipe: "bra_sambodromo", 
+            traits: [(effect: Influence(percent: 20))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "bra_karet_amazon", category: Economy, age: 7, recipe: "bra_karet_amazon",

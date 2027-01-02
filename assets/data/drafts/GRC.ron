@@ -2,16 +2,31 @@
 (
     code: "GRC",
     kit: "mediterranean",
-    level: C,
+    level: B,
     styles: [Science, Defensive],
     bonuses: [
         (effect: Gather(resource: Knowledge, percent: 15)),
         (effect: Stat(stat: Armor, who: (classes: [Acv]), flat: 1)),
     ],
+    extras: [
+        (effect: Stat(stat: Speed, who: (classes: [Nav]), percent: 6)),
+    ],
     units: [
         (
             id: "grc_hoplites", class: Acv, ages: (3, 3),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "grc_trieres", class: Nav, ages: (3, 3), 
+            rig: "human", parts: [],
+            traits: [(effect: FirstStrike(percent: 30))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "grc_evzones", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: NearTerrain([Mountain], 4))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +36,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "grc_laskarina_bouboulina", role: Commander, age: 7, died: Some(1825), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "grc_parthenon", age: 3, recipe: "grc_parthenon",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "grc_teater_epidauros", replaces: CultureHall, ages: (3, 4), recipe: "grc_teater_epidauros", 
+            traits: [(effect: Influence(percent: 15))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "grc_mekanisme_antikythera", category: Science, age: 3, recipe: "grc_mekanisme_antikythera",

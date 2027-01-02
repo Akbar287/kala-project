@@ -2,16 +2,31 @@
 (
     code: "IRN",
     kit: "persia_caucasus",
-    level: C,
+    level: B,
     styles: [Trade],
     bonuses: [
         (effect: Supply(percent: 50)),
         (effect: Stat(stat: Speed, who: (units: ["caravan", "cargo-truck"]), percent: 15)),
     ],
+    extras: [
+        (effect: Cost(of: Units((kin: [Trader])), percent: -15)),
+    ],
     units: [
         (
             id: "irn_pasukan_abadi", class: Inf, ages: (3, 3),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "irn_aswaran_sasania", class: Cav, ages: (3, 4), 
+            rig: "human", parts: [],
+            traits: [(effect: DamageTaken(from: [Rng], percent: -15))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "irn_jazayerchi", class: Rng, ages: (6, 6), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Range, flat: 1))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +36,21 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "irn_omar_khayyam", role: Scholar, age: 4, died: Some(1131), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "irn_persepolis", age: 3, recipe: "irn_persepolis",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "irn_karvansara", replaces: Market, ages: (4, 6), recipe: "irn_karvansara", supply: 8,
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "irn_qanat", category: Food, recipe: "irn_qanat",

@@ -6,7 +6,9 @@
     styles: [Trade, Science],
     bonuses: [
         (effect: CityLimit(max: 2)),
-        (effect: Gather(percent: 30)),
+        (effect: Gather(percent: 5), when: AgeRange(5, 6)),
+        (effect: Gather(percent: 15), when: AgeRange(7, 8)),
+        (effect: Gather(percent: 30), when: AgeRange(9, 10)),
         (effect: Compute(percent: 20)),
     ],
     units: [

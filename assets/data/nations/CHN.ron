@@ -2,10 +2,13 @@
 (
     code: "CHN",
     kit: "east_asia",
-    level: C,
+    level: B,
     styles: [Science],
     bonuses: [
         (effect: Rule(FreeFirstTech)),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([Wall, Tower]), percent: -15)),
     ],
     units: [
         (
@@ -15,6 +18,18 @@
                 "https://en.wikipedia.org/wiki/Fire_lance",
                 "https://www.medievalists.net/2022/11/origins-gunpowder-age/",
             ],
+        ),
+        (
+            id: "chn_kereta_perang_shang", class: Cav, ages: (2, 2), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: NearHero(8))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "chn_louchuan", class: Nav, ages: (3, 4), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Hp, percent: 20))],
+            status: Draft, sources: [],
         ),
     ],
     heroes: [
@@ -26,6 +41,10 @@
                 "https://www.bbc.co.uk/radio4/history/swimming_dragons.shtml",
             ],
         ),
+        (
+            id: "chn_shen_kuo", role: Scholar, age: 4, died: Some(1095), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "chn_tembok_besar", age: 3, recipe: "chn_tembok_besar",
@@ -34,6 +53,13 @@
                 "http://news.bbc.co.uk/2/hi/asia-pacific/8008108.stm",
             ],
     ),
+    buildings: [
+        (
+            id: "chn_aula_ujian_kekaisaran", replaces: University, ages: (4, 6), recipe: "chn_aula_ujian_kekaisaran", 
+            traits: [(effect: Cost(of: Techs(), percent: -4))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "chn_porselen_jingdezhen", category: Economy, recipe: "chn_porselen_jingdezhen",

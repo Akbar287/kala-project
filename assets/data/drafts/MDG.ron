@@ -2,14 +2,28 @@
 (
     code: "MDG",
     kit: "indian_ocean",
-    level: C,
+    level: B,
     styles: [Trade],
     bonuses: [
         (effect: Rule(DoubleGood)),
     ],
+    extras: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 4)),
+    ],
     units: [
         (
             id: "mdg_menalamba", class: Inf, ages: (7, 7),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "mdg_lakana_vezo", class: Nav, ages: (4, 6), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "mdg_foloalindahy", class: Rng, ages: (7, 7), missile: Some(Bullet), edge: (time: -20),
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
@@ -20,11 +34,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "mdg_ranavalona_iii", role: Diplomat, age: 7, died: Some(1917), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "mdg_ambohimanga", age: 6, recipe: "mdg_ambohimanga",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "mdg_vavahady", replaces: Wall, recipe: "mdg_vavahady", 
+            traits: [(effect: BuildingStat(stat: Hp, percent: 15))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "mdg_vanila_sava", category: Economy, recipe: "mdg_vanila_sava",

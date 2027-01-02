@@ -2,15 +2,30 @@
 (
     code: "PER",
     kit: "andes_southcone",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: Rule(TerraceFarm)),
+    ],
+    extras: [
+        (effect: Cost(of: Buildings([Farm]), percent: -15)),
     ],
     units: [
         (
             id: "per_chasqui", class: Sup, ages: (5, 5), like: "healer",
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "per_prajurit_moche", class: Inf, ages: (3, 3), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: Against((classes: [Inf])))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "per_montonero_brena", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: TerrainImmune(terrain: [Mountain]))],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "per_micaela_bastidas", role: Commander, age: 6, died: Some(1781), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "per_machu_picchu", age: 5, recipe: "per_machu_picchu",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "per_qullqa", replaces: Market, ages: (4, 6), recipe: "per_qullqa", 
+            traits: [(effect: LootProtect(resource: Food, percent: 50))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "per_quipu", category: Science, recipe: "per_quipu",

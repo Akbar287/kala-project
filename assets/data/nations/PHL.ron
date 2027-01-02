@@ -2,11 +2,14 @@
 (
     code: "PHL",
     kit: "nusantara",
-    level: C,
+    level: B,
     styles: [Maritime],
     bonuses: [
         (effect: Cost(of: Units((classes: [Nav])), percent: -15)),
         (effect: Stealth(tiles: 1), when: Terrain([Forest])),
+    ],
+    extras: [
+        (effect: Time(of: Buildings([House, Farm]), percent: -20)),
     ],
     units: [
         (
@@ -16,6 +19,17 @@
                 "https://en.wikipedia.org/wiki/Karakoa",
                 "http://www.gmanetwork.com/news/scitech/content/222283/the-world-of-amaya-unleashing-the-karakoa/story/",
             ],
+        ),
+        (
+            id: "phl_maharlika", class: Inf, ages: (4, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: JustLanded(20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "phl_katipunero", class: Inf, ages: (7, 7), edge: (cost: -25, time: -20),
+            rig: "human", parts: [],
+            status: Draft, sources: [],
         ),
     ],
     heroes: [
@@ -28,6 +42,10 @@
                 "https://www.gutenberg.org/cache/epub/42884/pg42884.txt",
             ],
         ),
+        (
+            id: "phl_jose_rizal", role: Scholar, age: 7, died: Some(1896), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "phl_terasering_ifugao", age: 5, recipe: "phl_terasering_ifugao",
@@ -36,6 +54,13 @@
                 "https://whc.unesco.org/en/news/891",
             ],
     ),
+    buildings: [
+        (
+            id: "phl_bahay_na_bato", replaces: House, ages: (6, 7), recipe: "phl_bahay_na_bato", 
+            traits: [(effect: BuildingStat(stat: Hp, percent: 25))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "phl_jeepney", category: Culture, age: 8, recipe: "phl_jeepney",

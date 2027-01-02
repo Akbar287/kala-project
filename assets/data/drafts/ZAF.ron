@@ -2,15 +2,30 @@
 (
     code: "ZAF",
     kit: "southern_africa",
-    level: C,
+    level: B,
     styles: [Industry],
     bonuses: [
         (effect: DepositLife(deposits: [Metal], percent: 50)),
+    ],
+    extras: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 5)),
     ],
     units: [
         (
             id: "zaf_impi_zulu", class: Inf, ages: (6, 7),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "zaf_pejuang_khoikhoi", class: Inf, ages: (5, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: DamageTaken(from: [Rng], percent: -20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "zaf_marmon_herrington", class: Cav, ages: (8, 8), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "zaf_sol_plaatje", role: Diplomat, age: 7, died: Some(1932), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "zaf_mapungubwe", age: 4, recipe: "zaf_mapungubwe",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "zaf_teras_bokoni", replaces: Ranch, ages: (5, 7), recipe: "zaf_teras_bokoni", 
+            traits: [(effect: Gather(resource: Food, building: Some(Ranch), percent: 10))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "zaf_emas_witwatersrand", category: Economy, age: 7, recipe: "zaf_emas_witwatersrand",

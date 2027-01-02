@@ -2,11 +2,14 @@
 (
     code: "KOR",
     kit: "east_asia",
-    level: C,
+    level: B,
     styles: [Science, Defensive],
     bonuses: [
         (effect: Cost(of: Units((classes: [Sge])), percent: -15)),
         (effect: Time(of: Research, percent: -10)),
+    ],
+    extras: [
+        (effect: Stat(stat: Hp, who: (classes: [Nav]), percent: 5)),
     ],
     units: [
         (
@@ -16,6 +19,18 @@
                 "https://en.wikipedia.org/wiki/Hwacha",
                 "https://warfarehistorynetwork.com/article/the-feudal-korean-fire-cart-was-a-precursor-to-modern-barrage-rocket-systems/",
             ],
+        ),
+        (
+            id: "kor_geobukseon", class: Nav, ages: (5, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: DamageTaken(from: [Nav], percent: -15))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "kor_pemanah_pyeonjeon", class: Rng, ages: (4, 5), missile: Some(Arrow),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Range, flat: 1))],
+            status: Draft, sources: [],
         ),
     ],
     heroes: [
@@ -27,6 +42,10 @@
                 "https://www.unesco.org/en/memory-world/nanjung-ilgi-war-diary-admiral-yi-sun-sin",
             ],
         ),
+        (
+            id: "kor_ratu_seondeok", role: Builder, age: 4, died: Some(647), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "kor_istana_gyeongbokgung", age: 4, recipe: "kor_istana_gyeongbokgung",
@@ -35,6 +54,13 @@
                 "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=87740",
             ],
     ),
+    buildings: [
+        (
+            id: "kor_cheomseongdae", replaces: University, ages: (4, 5), recipe: "kor_cheomseongdae", single: true,
+            traits: [(effect: Time(of: Techs(), percent: -5))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "kor_tempayan_onggi", category: Food, recipe: "kor_tempayan_onggi",

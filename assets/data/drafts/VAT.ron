@@ -6,7 +6,9 @@
     styles: [Science],
     bonuses: [
         (effect: CityLimit(max: 1)),
-        (effect: Gather(percent: 60)),
+        (effect: Gather(percent: 5), when: AgeRange(5, 6)),
+        (effect: Gather(percent: 15), when: AgeRange(7, 8)),
+        (effect: Gather(percent: 30), when: AgeRange(9, 10)),
         (effect: Influence(percent: 100)),
     ],
     units: [

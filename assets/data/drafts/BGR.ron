@@ -2,16 +2,31 @@
 (
     code: "BGR",
     kit: "balkan",
-    level: C,
+    level: B,
     styles: [Cavalry, Trade],
     bonuses: [
         (effect: Cost(of: Buildings([Plantation]), percent: -30)),
         (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 10)),
     ],
+    extras: [
+        (effect: Gather(resource: Food, building: Some(Ranch), percent: 10)),
+    ],
     units: [
         (
             id: "bgr_bagatur", class: Cav, ages: (4, 4),
             rig: "horse", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "bgr_peltast_trakia", class: Rng, ages: (3, 3), missile: Some(Bolt),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "bgr_opalchentsi", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Hp, percent: 15), when: NearTerrain([Mountain], 4))],
             status: Draft, sources: [],
         ),
     ],
@@ -21,11 +36,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "bgr_rayna_knyaginya", role: Diplomat, age: 7, died: Some(1917), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "bgr_benteng_tsarevets", age: 4, recipe: "bgr_benteng_tsarevets",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "bgr_chitalishte", replaces: CultureHall, ages: (7, 10), recipe: "bgr_chitalishte", 
+            traits: [(effect: Gather(resource: Knowledge, building: Some(University), percent: 5))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "bgr_minyak_mawar", category: Economy, age: 6, recipe: "bgr_minyak_mawar",

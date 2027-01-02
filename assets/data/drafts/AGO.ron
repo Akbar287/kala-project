@@ -2,15 +2,30 @@
 (
     code: "AGO",
     kit: "central_africa",
-    level: C,
+    level: B,
     styles: [Defensive],
     bonuses: [
         (effect: Heal(of: Units(()), per_10k: 50), when: All([OwnTerritory, OutOfCombat])),
+    ],
+    extras: [
+        (effect: Time(of: Units((classes: [Inf])), percent: -6)),
     ],
     units: [
         (
             id: "ago_prajurit_ndongo", class: Inf, ages: (5, 5),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "ago_pemanah_mbanza_kongo", class: Rng, ages: (4, 5), missile: Some(Arrow),
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Rate, percent: 15), when: Still(2))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "ago_penunggang_kwanyama", class: Cav, ages: (7, 7), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "ago_ekuikui_ii", role: Diplomat, age: 7, died: Some(1893), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "ago_mbanza_kongo", age: 5, recipe: "ago_mbanza_kongo",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "ago_ombala_bailundo", replaces: CultureHall, ages: (6, 8), recipe: "ago_ombala_bailundo", 
+            traits: [(effect: Influence(percent: 15))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "ago_gambar_pasir_sona", category: Science, recipe: "ago_gambar_pasir_sona",

@@ -2,15 +2,30 @@
 (
     code: "TUR",
     kit: "levant_arabia",
-    level: C,
+    level: B,
     styles: [Industry],
     bonuses: [
         (effect: Unrest(percent: -100)),
+    ],
+    extras: [
+        (effect: Time(of: Units((classes: [Sge])), percent: -10)),
     ],
     units: [
         (
             id: "tur_janissary", class: Rng, ages: (5, 5),
             rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "tur_kereta_perang_het", class: Cav, ages: (2, 2), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Hp, percent: 15))],
+            status: Draft, sources: [],
+        ),
+        (
+            id: "tur_akinci", class: Cav, ages: (4, 5), 
+            rig: "human", parts: [],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
             status: Draft, sources: [],
         ),
     ],
@@ -20,11 +35,22 @@
             rig: "human", parts: [],
             status: Draft, sources: [],
         ),
+        (
+            id: "tur_piri_reis", role: Explorer, age: 5, died: Some(1553), rig: "human", parts: [],
+            status: Draft, sources: [],
+        ),
     ],
     landmark: (
         id: "tur_gobekli_tepe", age: 1, recipe: "tur_gobekli_tepe",
         status: Draft, sources: [],
     ),
+    buildings: [
+        (
+            id: "tur_tophane", replaces: SiegeWorkshop, ages: (5, 7), recipe: "tur_tophane", 
+            traits: [(effect: Cost(of: Units((classes: [Sge])), percent: -8))],
+            status: Draft, sources: [],
+        ),
+    ],
     goods: [
         (
             id: "tur_keramik_iznik", category: Economy, recipe: "tur_keramik_iznik",
