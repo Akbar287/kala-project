@@ -329,6 +329,7 @@ impl Bot {
             && age >= 3
             && workers >= 20
             && self.threat.is_none()
+            && self.can_spend(view, &view.building_cost(BuildingKind::TownCenter))
             && allowed(BuildingKind::TownCenter)
         {
             return Some((BuildingKind::TownCenter, None));
