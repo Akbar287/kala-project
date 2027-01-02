@@ -1,0 +1,49 @@
+// Namibia (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "NAM",
+    kit: "southern_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: AttritionImmune(), when: Terrain([Desert])),
+        (effect: Heal(of: Units(()), per_10k: 25), when: Terrain([Desert])),
+    ],
+    units: [
+        (
+            id: "nam_penunggang_witbooi", class: Cav, ages: (7, 7),
+            rig: "horsegun", parts: ["mount-nam-penunggang-witbooi", "saddle-nam-penunggang-witbooi", "rider-nam-penunggang-witbooi"],
+            status: Draft, sources: [
+                "https://www.namibiadigitalrepository.com/items/show/185",
+                "http://www.germancolonialuniforms.co.uk/dswa%20auxiliaries.htm",
+                "https://en.wikipedia.org/wiki/Hendrik_Witbooi_%28Nama_chief%29",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "nam_hendrik_witbooi", role: Commander, age: 7, died: Some(1905),
+            rig: "human", parts: ["legs-nam-hendrik-witbooi", "body-nam-hendrik-witbooi", "head-nam-hendrik-witbooi", "right-nam-hendrik-witbooi", "left-nam-hendrik-witbooi", "back-nam-hendrik-witbooi"],
+            status: Draft, sources: [
+                "https://www.unesco.org/en/memory-world/letter-journals-hendrik-witbooi",
+                "https://en.wikipedia.org/wiki/Hendrik_Witbooi_%28Nama_chief%29",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "nam_twyfelfontein", age: 1, recipe: "nam_twyfelfontein",
+        status: Draft, sources: [
+                "https://africanrockart.britishmuseum.org/country/namibia/twyfelfontein/",
+                "https://en.wikipedia.org/wiki/Twyfelfontein",
+            ],
+    ),
+    goods: [
+        (
+            id: "nam_welwitschia", category: Food, recipe: "nam_welwitschia",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Welwitschia",
+                "https://www.npr.org/sections/krulwich/2014/05/21/314225165/so-what-if-its-ugly-it-just-keeps-on-going",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

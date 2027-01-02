@@ -1,0 +1,24 @@
+# Contents of nation STP: unique items. .about shows during a match, .story in the Library.
+stp_pejuang_angolar = Angolar Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = n'golá
+    .meaning = fighter of the Angolar community of the south
+    .say = ahn-goo-LAR WOR-ee-er
+    .story = The Angolar people live in the south of São Tomé Island. Historians hold that their ancestors escaped slavery and lived in forest that was very hard to enter. Their own oral story speaks of shipwreck survivors. Their language took many words from Kimbundu of Angola.
+stp_rei_amador = Rei Amador
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Rei Amador
+    .say = HAY ah-mah-DOR
+    .story = Amador led a great uprising of enslaved people on São Tomé from 9 July 1595. In three weeks many plantations and sugar mills were destroyed before the rebels were defeated. He was executed in 1596. From 1976 his portrait appeared on the country’s banknotes.
+stp_roca_sundy = Roça Sundy
+    .about = Landmark. Makes São Tomé and Príncipe’s main strength 25% greater and extends your territory.
+    .native = Roça Sundy
+    .meaning = the Sundy plantation estate on Príncipe
+    .say = HAW-sah SOON-dee
+    .story = Roça Sundy held the country’s first cocoa plantation from 1822, and it ran on forced labour. On 29 May 1919 Arthur Eddington photographed stars around the eclipsed sun from here. The results helped to confirm Einstein’s theory of relativity.
+stp_teater_tchiloli = Tchiloli Theatre
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Tchiloli
+    .meaning = folk drama about the emperor Charlemagne
+    .say = chee-LOH-lee THEE-uh-ter
+    .story = Tchiloli stages a 16th-century play by Baltasar Dias, a blind poet from Madeira. The son of the emperor Charlemagne kills his friend and is put on trial. The players are mostly men in masks, wearing coats trimmed with ribbons and white gloves. A show can last six hours.

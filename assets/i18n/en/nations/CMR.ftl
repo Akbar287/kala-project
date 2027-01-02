@@ -1,0 +1,25 @@
+# Contents of nation CMR: unique items. .about shows during a match, .story in the Library.
+cmr_prajurit_bamum = Bamum Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Bamum
+    .meaning = the Bamum people
+    .say = bah-MOOM
+    .story = Bamum warriors defended a kingdom in the grassland highlands of western Cameroon, centred on the town of Foumban. In the early 19th century, after a Fulani attack, King Mbuembue fortified the town. Its defensive ditch held off attacking horsemen.
+cmr_sultan_njoya = Sultan Njoya
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Ibrahim Njoya
+    .say = n-JOY-uh
+    .story = Njoya, sultan of Bamum in Foumban, created a writing system of his own for the language of his people and used it to write books. He also set up schools that taught the script. In 1931 the French colonial rulers exiled him to Yaoundé, where he died in 1933.
+cmr_istana_foumban = Foumban Royal Palace
+    .about = Landmark. Makes Cameroon’s main strength 25% greater and extends your territory.
+    .native = Palais royal de Foumban
+    .meaning = palace of the Bamum king
+    .say = foom-BAHN
+    .story = Sultan Njoya built this palace in 1917 in reddish brick, after his old palace burned down. It has three storeys, arched galleries, wooden balconies and a central tower. The Bamum king still lives here, and it also holds a museum.
+cmr_kain_ndop = Ndop Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = ndop
+    .meaning = indigo-dyed display cloth
+    .say = n-DOHP
+    .story = Ndop is made from narrow strips of woven cotton sewn together. Patterns are stitched tightly with raffia thread before the cloth is dyed in indigo. When the stitches are removed, white designs appear on blue. In Cameroon it marked royal and ritual spaces.
+heritage-CMR = Ndop is also used by the Bamileke, and similar cloth was made by the Jukun of Nigeria.

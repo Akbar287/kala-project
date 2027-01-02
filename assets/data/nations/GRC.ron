@@ -1,0 +1,88 @@
+// Yunani (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GRC",
+    kit: "mediterranean",
+    level: B,
+    styles: [Science, Defensive],
+    bonuses: [
+        (effect: Gather(resource: Knowledge, percent: 15)),
+        (effect: Stat(stat: Armor, who: (classes: [Acv]), flat: 1)),
+    ],
+    extras: [
+        (effect: Stat(stat: Speed, who: (classes: [Nav]), percent: 6)),
+    ],
+    units: [
+        (
+            id: "grc_hoplite_athena", class: Acv, ages: (3, 3),
+            rig: "human", parts: ["legs-grc-hoplite-athena", "body-grc-hoplite-athena", "head-grc-hoplite-athena", "right-grc-hoplite-athena", "left-grc-hoplite-athena"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hoplite",
+                "https://blog.oup.com/2017/03/battle-of-marathon-ancient-greece/",
+            ],
+        ),
+        (
+            id: "grc_trieres", class: Nav, ages: (3, 3),
+            rig: "ship", parts: ["hull-grc-trieres", "wake-medium"],
+            traits: [(effect: FirstStrike(percent: 30))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Trireme",
+                "https://www.virtueandpower.com/warfare/trireme",
+            ],
+        ),
+        (
+            id: "grc_evzones", class: Rng, ages: (7, 7), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-grc-evzones", "body-grc-evzones", "head-grc-evzones", "right-grc-evzones", "back-grc-evzones"],
+            traits: [(effect: Stat(stat: Attack, percent: 15), when: NearTerrain([Mountain], 4))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Evzones",
+                "http://www.greece-greece.info/tsolias/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "grc_perikles", role: Diplomat, age: 3, died: Some(-429),
+            rig: "human", parts: ["legs-grc-perikles", "body-grc-perikles", "head-grc-perikles", "right-grc-perikles"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Pericles",
+                "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0178:text%3DGorg.:section%3D515e",
+                "https://catalogo.bn.gov.ar/F/?func=direct&local_base=BNA10&doc_number=000044638",
+            ],
+        ),
+        (
+            id: "grc_laskarina_bouboulina", role: Commander, age: 7, died: Some(1825),
+            rig: "gunner", parts: ["legs-grc-laskarina-bouboulina", "body-grc-laskarina-bouboulina", "head-grc-laskarina-bouboulina", "right-grc-laskarina-bouboulina", "left-grc-laskarina-bouboulina"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Laskarina_Bouboulina",
+                "https://www.hellenicinstitute.ca/news/laskarina-bouboulina-the-female-naval-commander-of-the-national-rebirth",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "grc_parthenon", age: 3, recipe: "grc_parthenon",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Parthenon",
+                "https://www.nationalgeographic.com/archaeology-and-history/magazine/2017/03-04/parthenon-sculptures-british-museum-controversy/",
+            ],
+    ),
+    buildings: [
+        (
+            id: "grc_teater_epidauros", replaces: CultureHall, ages: (3, 4), recipe: "grc_teater_epidauros",
+            traits: [(effect: Influence(percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus",
+                "https://www.livescience.com/7269-mystery-greek-amphitheater-amazing-sound-finally-solved.html",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "grc_mekanisme_antikythera", category: Science, age: 3, recipe: "grc_mekanisme_antikythera",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Antikythera_mechanism",
+                "http://www.math.nyu.edu/~crorres/Archimedes/Sphere/SphereIntro.html",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

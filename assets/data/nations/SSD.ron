@@ -1,0 +1,48 @@
+// Sudan Selatan (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SSD",
+    kit: "east_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Ranch), percent: 25)),
+    ],
+    units: [
+        (
+            id: "ssd_penggembala_tombak_dinka", class: Acv, ages: (5, 7),
+            rig: "human", parts: ["legs-ssd-penggembala-tombak-dinka", "body-ssd-penggembala-tombak-dinka", "head-ssd-penggembala-tombak-dinka", "right-ssd-penggembala-tombak-dinka", "left-ssd-penggembala-tombak-dinka"],
+            status: Draft, sources: [
+                "https://combonimissionaries.co.uk/index.php/2017/11/09/south-sudan-dinka-culture/",
+                "https://artsandculture.google.com/story/dinka-legendary-cattle-keepers-of-sudan-african-ceremonies/HAWRQAnmgQYA8A?hl=en",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1660; tahun wafatnya tidak diketahui.
+            id: "ssd_ratu_abudok", role: Diplomat, age: 5, died: None,
+            rig: "human", parts: ["legs-ssd-ratu-abudok", "body-ssd-ratu-abudok", "head-ssd-ratu-abudok", "right-ssd-ratu-abudok", "left-ssd-ratu-abudok"],
+            status: Draft, sources: [
+                "https://davidgraeber.org/wp-content/uploads/2011-The-divine-kingship-of-the-Shilluk.pdf",
+                "https://www.encyclopedia.com/history/asia-and-africa/middle-eastern-history/shilluk",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ssd_fashoda", age: 5, recipe: "ssd_fashoda",
+        status: Draft, sources: [
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Fashoda",
+                "https://en.wikipedia.org/wiki/Shilluk_Kingdom",
+            ],
+    ),
+    goods: [
+        (
+            id: "ssd_sapi_tanduk_panjang", category: Food, recipe: "ssd_sapi_tanduk_panjang",
+            status: Draft, sources: [
+                "https://www.csmonitor.com/1990/0223/ddinka.html",
+                "https://artsandculture.google.com/story/dinka-legendary-cattle-keepers-of-sudan-african-ceremonies/HAWRQAnmgQYA8A?hl=en",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

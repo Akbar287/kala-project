@@ -1,0 +1,25 @@
+# Isi bangsa COM: item khas. .about tampil di laga, .story di Pustaka.
+com_perahu_ngalawa = Perahu Ngalawa
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = ngalawa
+    .meaning = perahu lesung bercadik
+    .say = nga-la-wa
+    .story = Ngalawa adalah perahu lesung bercadik yang dipakai nelayan Komoro, tanpa mesin pada cara tradisionalnya. Kerabatnya di pantai Swahili bercadik dua, bertiang satu, dan berlayar segitiga. Gagasan cadiknya diwarisi dari perahu orang Malagasy, yang leluhurnya datang dari Asia Tenggara.
+com_djoumbe_fatima = Djoumbé Fatima
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Djoumbé Fatima
+    .say = jum-be fa-ti-ma
+    .story = Djoumbé Fatima mewarisi takhta Pulau Mohéli pada 1842 saat masih anak-anak. Di tengah tarik-menarik Prancis dan Zanzibar, ia mengusir pengasuh kiriman Prancis dan menolak menjadikan pulaunya koloni. Ia turun takhta untuk putranya, lalu kembali berkuasa sampai wafat pada 1878.
+com_benteng_mutsamudu = Benteng Mutsamudu
+    .about = Landmark. Memperbesar kekuatan utama Komoro 25% dan memperluas wilayahmu.
+    .native = Citadelle de Mutsamudu
+    .meaning = benteng di atas kota pelabuhan
+    .say = mut-sa-mu-du
+    .story = Benteng ini berdiri di bukit di atas pelabuhan dan kota lama Mutsamudu di Pulau Anjouan. Sultan Abdallah I membangunnya pada 1780-an, dengan bantuan Inggris, untuk melindungi penduduk dari serangan pemburu budak lewat laut. Temboknya yang bergerigi masih tampak dari kota.
+com_ylang_ylang = Ylang-Ylang
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = ylang-ylang
+    .meaning = bunga penghasil minyak wangi
+    .say = i-lang i-lang
+    .story = Bunga kuning berkelopak panjang ini berasal dari Asia Tenggara dan disuling menjadi minyak untuk parfum. Di Komoro, bunganya dipetik pagi hari dan disuling pada hari yang sama. Selama hampir setengah abad negeri kecil ini menjadi penghasil utama minyaknya di dunia.
+heritage-COM = Perahu ngalawa juga dipakai di pantai Swahili, dan ylang-ylang juga ditanam di Madagaskar serta Mayotte.

@@ -6,7 +6,7 @@ Diperiksa Januari 2027. Semua halaman di bawah dibuka saat isinya ditulis. Cara 
 
 | Item | Semula | Menjadi | Alasan |
 |---|---|---|---|
-| Unit | Janissary (RNG 5) | Yeniçeri (RNG 5) | Memakai nama aslinya dalam bahasa Turki, sesuai keputusan. |
+| Unit | Janissary (RNG 5) | Yeniçeri (RNG 5) | memakai nama aslinya dalam bahasa Turki |
 
 ## Unit: Yeniçeri
 

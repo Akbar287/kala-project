@@ -1,0 +1,48 @@
+// Malta (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MLT",
+    kit: "mediterranean",
+    level: C,
+    styles: [Defensive, Maritime],
+    bonuses: [
+        (effect: BuildingStat(stat: Hp, buildings: [Fortress], percent: 30), when: NearTerrain([Shallow, Deep], 3)),
+        (effect: Heal(of: By([Hospital]), percent: 100)),
+    ],
+    units: [
+        (
+            id: "mlt_dejma", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-mlt-dejma", "body-mlt-dejma", "head-mlt-dejma", "right-mlt-dejma", "left-mlt-dejma"],
+            status: Draft, sources: [
+                "https://www.um.edu.mt/library/oar/bitstream/123456789/107811/1/Wettinger%20Godfrey_The%20militia%20roster%20of%20watch%20duties%20of%201417_Armed%20forces%20of%20Malta%20Journal,%2022_1979.pdf",
+                "https://en.wikipedia.org/wiki/Dejma",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mlt_jean_de_valette", role: Commander, age: 5, died: Some(1568),
+            rig: "human", parts: ["legs-mlt-jean-de-valette", "body-mlt-jean-de-valette", "head-mlt-jean-de-valette", "right-mlt-jean-de-valette", "left-mlt-jean-de-valette"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jean_Parisot_de_Valette",
+                "http://smom-za.org/grandmasters/49.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mlt_kuil_ggantija", age: 1, recipe: "mlt_kuil_ggantija",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/%C4%A0gantija",
+                "https://heritagemalta.mt/explore/ggantija-temples/",
+            ],
+    ),
+    goods: [
+        (
+            id: "mlt_perahu_luzzu", category: Food, recipe: "mlt_perahu_luzzu",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Luzzu",
+                "https://www.um.edu.mt/think/luzzu-truths/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

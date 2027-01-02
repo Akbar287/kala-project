@@ -1,0 +1,48 @@
+// Mauritius (Lampiran B.13). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MUS",
+    kit: "indian_ocean",
+    level: C,
+    styles: [Trade, Science],
+    bonuses: [
+        (effect: Rule(DualSpecialization)),
+    ],
+    units: [
+        (
+            id: "mus_fregat_grand_port", class: Nav, ages: (6, 6),
+            rig: "flagship", parts: ["hull-mus-fregat-grand-port", "wake-large"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Grand_Port",
+                "https://www.rmg.co.uk/collections/objects/rmgc-object-128913",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mus_lislet_geoffroy", role: Scholar, age: 6, died: Some(1836),
+            rig: "human", parts: ["legs-mus-lislet-geoffroy", "body-mus-lislet-geoffroy", "head-mus-lislet-geoffroy", "right-mus-lislet-geoffroy", "left-mus-lislet-geoffroy"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jean-Baptiste_Lislet_Geoffroy",
+                "https://patrimoineenperil.mu/tombeau-de-lislet-geoffroy/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mus_menara_martello", age: 7, recipe: "mus_menara_martello",
+        status: Draft, sources: [
+                "https://martellotowers.co.uk/mauritius",
+                "https://www.lonelyplanet.com/points-of-interest/martello-tower/1345048",
+                "https://www.mauritiusinsideout.com/martello-tower.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "mus_perangko_post_office", category: Economy, age: 7, recipe: "mus_perangko_post_office",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mauritius_%22Post_Office%22_stamps",
+                "https://www.cg-collectors-world.com/en/our-dates-news/news-detail/event/175-jahre-blaue-und-rote-mauritius",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

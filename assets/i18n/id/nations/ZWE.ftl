@@ -1,0 +1,24 @@
+# Isi bangsa ZWE: item khas. .about tampil di laga, .story di Pustaka.
+zwe_prajurit_rozvi = Prajurit Rozvi
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = VaRozvi
+    .meaning = prajurit negara Rozvi
+    .say = ro-zwi
+    .story = Negara Rozvi milik orang Shona didirikan Changamire Dombo di Dataran Tinggi Zimbabwe pada abad ke-17. Pada 1684 pasukannya mengalahkan gabungan tentara Mutapa dan Portugis di Maungwe. Susunan komando tentaranya lebih rapi dan terlatih daripada laskar di kerajaan Mutapa.
+zwe_changamire_dombo = Changamire Dombo
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Changamire Dombo
+    .say = ca-nga-mi-re dom-bo
+    .story = Changamire Dombo semula pejabat di bawah raja Mutapa. Ia memakai kekayaan berupa ternak untuk menarik pengikut, lalu memberontak. Pada 1684 ia mengalahkan pasukan Mutapa dan Portugis, dan pada 1690-an mengusir pedagang Portugis dari dataran tinggi lewat perang. Ia wafat sekitar 1696.
+zwe_zimbabwe_raya = Zimbabwe Raya
+    .about = Landmark. Memperbesar kekuatan utama Zimbabwe 25% dan memperluas wilayahmu.
+    .native = Dzimbabwe
+    .meaning = rumah-rumah batu
+    .say = zim-bab-we ra-ya
+    .story = Kota batu ini menjadi ibu kota sebuah kerajaan Shona sejak abad ke-13. Temboknya disusun dari balok batu tanpa semen. Tembok luar Pagar Besar panjangnya sekitar 250 meter dan tingginya sampai kira-kira 10 meter. Di dalamnya berdiri sebuah menara batu berbentuk kerucut.
+zwe_mbira = Mbira
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = mbira
+    .meaning = alat musik bilah logam orang Shona
+    .say = m-bi-ra
+    .story = Mbira adalah alat musik orang Shona: papan kayu dengan bilah logam yang dipetik jari. Bilahnya bisa dibuat dari gagang sendok, jeruji sepeda, atau kawat pegas. Agar lebih nyaring, mbira sering dipasang pada wadah gema dari labu atau kayu. Sejak 2020 seni membuat dan memainkannya masuk daftar UNESCO.

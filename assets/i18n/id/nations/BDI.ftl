@@ -1,0 +1,25 @@
+# Isi bangsa BDI: item khas. .about tampil di laga, .story di Pustaka.
+bdi_penabuh_kerajaan = Penabuh Kerajaan
+    .about = Pendukung. Memulihkan pasukan di dekatnya saat tidak bertempur.
+    .native = Abatimbo
+    .meaning = para penabuh genderang
+    .say = a-ba-tim-bo
+    .story = Di kerajaan Burundi, genderang adalah benda suci yang dibunyikan saat penobatan dan pemakaman raja. Sedikitnya sekitar selusin genderang, selalu berjumlah ganjil, disusun setengah lingkaran mengelilingi satu genderang pusat. Sebagian penabuh menari sambil yang lain menjaga irama.
+bdi_mwezi_iv_gisabo = Mwezi IV Gisabo
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Mwezi IV Gisabo
+    .say = mwe-zi gi-sa-bo
+    .story = Mwezi Gisabo adalah raja merdeka terakhir Burundi sebelum dijajah Jerman. Ia menolak pendudukan Jerman, tetapi busur dan panah pasukannya kalah oleh senjata api. Pada 1903 ia terpaksa tunduk lewat Perjanjian Kiganda.
+bdi_suaka_genderang_gishora = Suaka Genderang Gishora
+    .about = Landmark. Memperbesar kekuatan utama Burundi 25% dan memperluas wilayahmu.
+    .native = Gishora
+    .meaning = bukit tempat genderang kerajaan disimpan
+    .say = gi-sho-ra
+    .story = Gishora adalah bukit di utara kota Gitega, tempat genderang kerajaan Burundi disimpan dengan pondok beratap jerami. Tempat ini berasal dari abad ke-19. Sumber tidak sepakat siapa pendirinya: ada yang menyebut Raja Ntare Rugamba, ada yang menyebut Mwezi Gisabo.
+bdi_inanga = Inanga
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = inanga
+    .meaning = sitar palung
+    .say = i-na-nga
+    .story = Inanga adalah alat musik petik berupa palung kayu dangkal. Di kedua ujungnya ada takik yang menahan dawai di atas rongga, biasanya enam sampai delapan dawai. Alat ini dimainkan di Burundi, Rwanda, Uganda, dan sebagian Republik Demokratik Kongo.
+heritage-BDI = Inanga juga dimainkan di Rwanda, Uganda, dan sebagian Republik Demokratik Kongo.

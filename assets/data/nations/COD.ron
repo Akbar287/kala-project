@@ -1,0 +1,48 @@
+// Republik Demokratik Kongo (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "COD",
+    kit: "central_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Cost(of: BuildingsOf(9, 10), resource: Mineral, percent: -25)),
+    ],
+    units: [
+        (
+            id: "cod_prajurit_luba", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-cod-prajurit-luba", "body-cod-prajurit-luba", "head-cod-prajurit-luba", "right-cod-prajurit-luba", "left-cod-prajurit-luba", "back-cod-prajurit-luba"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Luba_Empire",
+                "https://dice.missouri.edu/assets/docs/niger-congo/Luba.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1625; tahun wafatnya tidak diketahui.
+            id: "cod_shyaam_ambul_angoong", role: Builder, age: 5, died: None,
+            rig: "human", parts: ["legs-cod-shyaam-ambul-angoong", "body-cod-shyaam-ambul-angoong", "head-cod-shyaam-ambul-angoong", "right-cod-shyaam-ambul-angoong", "left-cod-shyaam-ambul-angoong", "back-cod-shyaam-ambul-angoong"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kuba_Kingdom",
+                "https://encyclopaediaafricana.com/shyaam-ambul-angoong/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "cod_nsheng", age: 5, recipe: "cod_nsheng",
+        status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/the-art-of-power-in-central-africa",
+                "https://exhibitions.psu.edu/s/african-brilliance/page/catalogue-42",
+            ],
+    ),
+    goods: [
+        (
+            id: "cod_kain_kuba", category: Culture, age: 9, recipe: "cod_kain_kuba",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kuba_textiles",
+                "https://www.clothinghistory.com/topics/kuba-raffia-cloth",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

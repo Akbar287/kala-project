@@ -1,0 +1,24 @@
+# Isi bangsa MLT: item khas. .about tampil di laga, .story di Pustaka.
+mlt_dejma = Dejma
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Id-Dejma
+    .meaning = milisi rakyat Malta
+    .say = dej-ma
+    .story = Dejma adalah milisi rakyat Malta pada Abad Pertengahan. Daftar jaga tahun 1417 menunjukkan 24 pos pantai yang dijaga tiap malam, terutama oleh warga desa terdekat. Kalau ada serangan, api dinyalakan di menara pengawas agar pos lain dan para lelaki bersenjata segera tahu.
+mlt_jean_de_valette = Jean de Valette
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Jean Parisot de Valette
+    .say = zhan de va-let
+    .story = Jean de Valette memimpin Ordo Santo Yohanes saat Malta dikepung pasukan Utsmaniyah pada 1565. Usianya sekitar 70 tahun. Pengepungan hampir empat bulan itu gagal. Pada 1566 ia meletakkan batu pertama kota baru, Valletta, yang memakai namanya.
+mlt_kuil_ggantija = Kuil Ġgantija
+    .about = Landmark. Memperbesar kekuatan utama Malta 25% dan memperluas wilayahmu.
+    .native = Ġgantija
+    .meaning = tempat raksasa
+    .say = ji-gan-ti-ya
+    .story = Dua bangunan batu raksasa di Pulau Gozo ini didirikan pada Zaman Batu, lebih tua daripada piramida Mesir. Batu kapur kerasnya disusun melingkar membentuk ruang-ruang lonjong. Cerita rakyat Gozo mengisahkan raksasa perempuan bernama Sansuna yang membangunnya.
+mlt_perahu_luzzu = Perahu Luzzu
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = luzzu
+    .meaning = perahu nelayan tradisional Malta
+    .say = lu-tsu
+    .story = Luzzu adalah perahu nelayan Malta dengan dua ujung runcing, dicat kuning, merah, hijau, dan biru cerah. Di haluannya ada sepasang mata, yang mungkin warisan kebiasaan orang Fenisia. Bentuk ini berkembang pada awal abad ke-20 dari perahu yang lebih tua.

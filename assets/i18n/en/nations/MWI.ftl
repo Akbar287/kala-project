@@ -1,0 +1,24 @@
+# Contents of nation MWI: unique items. .about shows during a match, .story in the Library.
+mwi_prajurit_maravi = Maravi Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Maravi
+    .meaning = fighter of the Maravi confederacy
+    .say = mah-RAH-vee WOR-ee-er
+    .story = Maravi was a confederacy of Chewa kingdoms around Lake Malawi from the 15th century. Its king was the Kalonga, and lesser rulers paid tribute, often in ivory. The Portuguese considered them very warlike. The name of the country Malawi comes from Maravi.
+mwi_john_chilembwe = John Chilembwe
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = John Chilembwe
+    .say = jon chi-LEM-bway
+    .story = John Chilembwe studied in the United States, then founded a mission and schools in Chiradzulu. He protested against the treatment of plantation workers and against sending Africans to the First World War. He led a rising against British rule in January 1915 and was shot dead a few weeks later.
+mwi_seni_batu_chongoni = Chongoni Rock Art
+    .about = Landmark. Makes Malawi’s main strength 25% greater and extends your territory.
+    .native = Chongoni
+    .meaning = paintings on rock in the Chongoni hills
+    .say = chong-GOH-nee
+    .story = In the granite hills of Chongoni near Dedza there are 127 rock art sites. BaTwa hunters of the Stone Age painted in red. The Chewa farmers who came later used white clay. Some places are still linked to ceremonies, and UNESCO has listed the area since 2006.
+mwi_ikan_chambo = Chambo Fish
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = chambo
+    .meaning = tilapia native to Lake Malawi
+    .say = CHAHM-boh
+    .story = Chambo is the name for three closely related kinds of tilapia in Lake Malawi. The mother carries her eggs in her mouth. The fish matters greatly to fishers, but its numbers have fallen sharply because of overfishing.

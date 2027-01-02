@@ -1,0 +1,24 @@
+# Contents of nation GAB: unique items. .about shows during a match, .story in the Library.
+gab_prajurit_fang = Fang Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Fang
+    .meaning = warrior of the Fang people
+    .say = FAHNG
+    .story = In the 19th century the Fang of Gabon used a wooden crossbow with a split-stock trigger, a rare and old design. It shot either iron-headed arrows or thin poisoned ones. The explorer Paul du Chaillu collected one such crossbow in the 1850s.
+gab_wongo = Wongo
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Wongo
+    .say = WONG-goh
+    .story = Wongo, a chief of the Awandji near Lastourville, opposed the harsh forced work imposed by French colonial rule. The resistance in the forest ended when he surrendered in 1929. He was deported to Bangui, and his statue now stands in Lastourville.
+gab_petroglif_lope_okanda = Lopé-Okanda Petroglyphs
+    .about = Landmark. Makes Gabon’s main strength 25% greater and extends your territory.
+    .native = Lopé-Okanda
+    .meaning = rock carvings in the Ogooué valley
+    .say = loh-PAY oh-KAHN-dah
+    .story = In the Ogooué River valley, between savanna and rainforest, people long ago carved pictures into rock. Reports count more than 1,600 of them, about 1,800 according to UNESCO. The area also holds traces of ironworking and of a route of Bantu migration.
+gab_kayu_okoume = Okoume Wood
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = okoumé
+    .meaning = wood of the Aucoumea klaineana tree
+    .say = oh-koo-MAY
+    .story = Okoume is a large tree of Gabon and its neighbours that can grow 40 metres tall. Its wood is light, about 430 kilograms per cubic metre when dry. That is why much of it becomes plywood, including plywood for boats.

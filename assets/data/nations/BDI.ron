@@ -1,0 +1,49 @@
+// Burundi (Lampiran B.10). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BDI",
+    kit: "east_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Stat(stat: Rate, percent: 15), when: Near([TownCenter], 8)),
+    ],
+    units: [
+        (
+            id: "bdi_penabuh_kerajaan", class: Sup, ages: (5, 7), like: "healer",
+            rig: "human", parts: ["legs-bdi-penabuh-kerajaan", "body-bdi-penabuh-kerajaan", "head-bdi-penabuh-kerajaan", "right-bdi-penabuh-kerajaan", "left-bdi-penabuh-kerajaan"],
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/ritual-dance-of-the-royal-drum-00989",
+                "https://en.wikipedia.org/wiki/Ritual_dance_of_the_royal_drum",
+                "https://burunditravel.bi/en/le-palais-royal-de-gishora-au-burundi/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bdi_mwezi_iv_gisabo", role: Commander, age: 7, died: Some(1908),
+            rig: "human", parts: ["legs-bdi-mwezi-iv-gisabo", "body-bdi-mwezi-iv-gisabo", "head-bdi-mwezi-iv-gisabo", "right-bdi-mwezi-iv-gisabo", "left-bdi-mwezi-iv-gisabo"],
+            status: Draft, sources: [
+                "https://www.dandc.eu/en/article/early-20th-century-burundi-was-german-colony-traces-past-can-still-be-seen",
+                "https://en.wikipedia.org/wiki/Mwezi_IV_of_Burundi",
+                "http://www.netpress.bi/hist/colal.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bdi_suaka_genderang_gishora", age: 7, recipe: "bdi_suaka_genderang_gishora",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gishora",
+                "https://burunditravel.bi/en/le-palais-royal-de-gishora-au-burundi/",
+            ],
+    ),
+    goods: [
+        (
+            id: "bdi_inanga", category: Culture, recipe: "bdi_inanga",
+            status: Draft, sources: [
+                "http://music.africamuseum.be/instruments/english/rwanda/inanga.html",
+                "https://en.wikipedia.org/wiki/Inanga_%28instrument%29",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Inanga juga dimainkan di Rwanda, Uganda, dan sebagian Republik Demokratik Kongo."),
+)

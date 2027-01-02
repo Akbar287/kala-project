@@ -1,0 +1,24 @@
+# Contents of nation MUS: unique items. .about shows during a match, .story in the Library.
+mus_fregat_grand_port = Grand Port Frigate
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = frégate
+    .meaning = frigate of the Battle of Grand Port
+    .say = GRAHN POR FRIG-it
+    .story = In August 1810, in the bay of Grand Port, Captain Duperré with the frigates Bellone and Minerve faced four British frigates. Reefs and shallows left ships aground, and the British squadron was destroyed or surrendered. A few months later Britain took the island anyway.
+mus_lislet_geoffroy = Lislet Geoffroy
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Jean-Baptiste Lislet Geoffroy
+    .say = lee-LAY zho-FRWAH
+    .story = Born on Réunion in 1755 to a formerly enslaved mother from Senegal, Lislet Geoffroy became a mapmaker in Mauritius. He charted islands of the Indian Ocean, and in 1786 was named a corresponding member of the Paris Academy of Sciences. In 1801 he founded a learned society.
+mus_menara_martello = Martello Tower
+    .about = Landmark. Makes Mauritius’ main strength 25% greater and extends your territory.
+    .native = Martello Tower
+    .meaning = coastal gun tower
+    .say = mar-TEL-oh
+    .story = Between 1832 and 1835 the British built five Martello towers on the west coast of Mauritius against a French attack that never came. The one at La Preneuse has walls 3 metres thick, with cannon on its flat roof. Today it is a museum.
+mus_perangko_post_office = Post Office Stamp
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 7.
+    .native = Post Office
+    .meaning = Mauritius stamps of 1847
+    .say = POHST OFF-iss STAMP
+    .story = In September 1847 Mauritius issued an orange-red one penny stamp and a deep blue two pence stamp, only 500 of each. Joseph Barnard engraved them with Queen Victoria’s head and the words Post Office. Today they are among the rarest stamps in the world.

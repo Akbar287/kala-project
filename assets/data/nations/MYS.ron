@@ -2,10 +2,13 @@
 (
     code: "MYS",
     kit: "nusantara",
-    level: C,
+    level: B,
     styles: [Trade, Maritime],
     bonuses: [
         (effect: Rule(SeaToll)),
+    ],
+    extras: [
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 6)),
     ],
     units: [
         (
@@ -14,6 +17,24 @@
             status: Draft, sources: [
                 "https://en.wikipedia.org/wiki/Hulubalang",
                 "https://sites.google.com/site/yalaorg/malay-annals-a-companion-handbook/research-material-for-malay-annals/3-sejarahmelayu",
+            ],
+        ),
+        (
+            id: "mys_lancaran_melaka", class: Nav, ages: (5, 5),
+            rig: "ship", parts: ["hull-mys-lancaran-melaka", "wake-medium"],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lancaran_%28ship%29",
+                "https://archive.org/stream/lancaran-ghurab-and-ghali/Lancaran,%20ghurab,%20and%20ghali_djvu.txt",
+            ],
+        ),
+        (
+            id: "mys_askar_melayu", class: Rng, ages: (8, 8), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-mys-askar-melayu", "body-mys-askar-melayu", "head-mys-askar-melayu", "right-mys-askar-melayu", "back-mys-askar-melayu"],
+            traits: [(effect: Stat(stat: Hp, percent: 15), when: OwnTerritory)],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Royal_Malay_Regiment",
+                "https://www.roots.gov.sg/stories-landing/stories/lieutenant-adnan-and-the-battle-of-bukit-chandu/story",
             ],
         ),
     ],
@@ -26,6 +47,14 @@
                 "https://museumvolunteersjmm.com/2021/04/19/tales-from-the-malay-annals-the-wisdom-of-tun-perak/",
             ],
         ),
+        (
+            id: "mys_yap_ah_loy", role: Builder, age: 7, died: Some(1885),
+            rig: "human", parts: ["legs-mys-yap-ah-loy", "body-mys-yap-ah-loy", "head-mys-yap-ah-loy", "right-mys-yap-ah-loy", "left-mys-yap-ah-loy"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Yap_Ah_Loy",
+                "https://the-epoch-institute.org/encyclopedia/yap-ah-loy",
+            ],
+        ),
     ],
     landmark: (
         id: "mys_istana_kesultanan_melaka", age: 5, recipe: "mys_istana_kesultanan_melaka",
@@ -34,6 +63,16 @@
                 "https://www.mbmb.gov.my/ms/pelancongan/tempat-bersejarah/istana-kesultanan-melaka",
             ],
     ),
+    buildings: [
+        (
+            id: "mys_pasar_malam", replaces: Market, ages: (8, 10), recipe: "mys_pasar_malam",
+            traits: [(effect: MarketFee(percent: -20))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Pasar_malam",
+                "https://www.malaymail.com/news/malaysia/2025/05/02/more-than-a-night-hustle-how-malaysias-pasar-malam-empower-women-preserve-culture-and-boost-informal-economy/175134",
+            ],
+        ),
+    ],
     goods: [
         (
             id: "mys_timah_kinta", category: Economy, recipe: "mys_timah_kinta",

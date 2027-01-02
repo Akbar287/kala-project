@@ -1,0 +1,47 @@
+// Zambia (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ZMB",
+    kit: "southern_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Energy, building: Some(HydroPlant), percent: 30)),
+    ],
+    units: [
+        (
+            id: "zmb_tongkang_nalikwanda", class: Nav, ages: (6, 8),
+            rig: "boat", parts: ["hull-zmb-tongkang-nalikwanda", "wake-small"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kuomboka",
+                "https://www.trtafrika.com/english/article/cc3567bb1d3c",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zmb_lewanika", role: Diplomat, age: 7, died: Some(1916),
+            rig: "human", parts: ["legs-zmb-lewanika", "body-zmb-lewanika", "head-zmb-lewanika", "right-zmb-lewanika", "back-zmb-lewanika"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lewanika",
+                "https://www.kuomboka.com/history",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "zmb_situs_kalambo", age: 1, recipe: "zmb_situs_kalambo",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kalambo_structure",
+                "https://www.cnn.com/2023/09/20/africa/oldest-wooden-structure-zambia-scn/index.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "zmb_tembaga_copperbelt", category: Economy, recipe: "zmb_tembaga_copperbelt",
+            status: Draft, sources: [
+                "https://www.zambianhistory.com/mining",
+                "https://en.wikipedia.org/wiki/1935_Copperbelt_strike",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Air Terjun Kalambo berada di perbatasan Zambia dan Tanzania."),
+)

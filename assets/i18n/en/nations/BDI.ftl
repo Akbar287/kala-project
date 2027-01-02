@@ -1,0 +1,25 @@
+# Contents of nation BDI: unique items. .about shows during a match, .story in the Library.
+bdi_penabuh_kerajaan = Royal Drummers
+    .about = Support. Heals nearby troops out of combat.
+    .native = Abatimbo
+    .meaning = the drummers
+    .say = ah-bah-TEEM-boh
+    .story = In the kingdom of Burundi, drums were sacred and sounded at royal coronations and funerals. At least a dozen or so drums, always an odd number, stand in a half circle around a central drum. Some drummers dance while the others keep the rhythm going.
+bdi_mwezi_iv_gisabo = Mwezi IV Gisabo
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Mwezi IV Gisabo
+    .say = MWEH-zee ghee-SAH-boh
+    .story = Mwezi Gisabo was the last independent king of Burundi before German colonial rule. He resisted the German occupation, but the bows and arrows of his army were no match for firearms. In 1903 he was forced to submit in the Treaty of Kiganda.
+bdi_suaka_genderang_gishora = Gishora Drum Sanctuary
+    .about = Landmark. Makes Burundi’s main strength 25% greater and extends your territory.
+    .native = Gishora
+    .meaning = the hill where the royal drums were kept
+    .say = ghee-SHOH-rah
+    .story = Gishora is a hill north of the city of Gitega where royal drums of Burundi were kept among thatched houses. The site dates to the 19th century. Sources disagree about its founder: some name King Ntare Rugamba, others Mwezi Gisabo.
+bdi_inanga = Inanga
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = inanga
+    .meaning = trough zither
+    .say = ee-NAHN-gah
+    .story = The inanga is a plucked instrument shaped like a shallow wooden trough. Notches at both ends hold the strings above the hollow, usually six to eight of them. It is played in Burundi, Rwanda, Uganda and parts of the Democratic Republic of the Congo.
+heritage-BDI = The inanga is also played in Rwanda, Uganda and parts of the Democratic Republic of the Congo.

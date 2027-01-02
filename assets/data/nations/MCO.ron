@@ -1,0 +1,48 @@
+// Monako (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MCO",
+    kit: "mediterranean",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: TradeIncome(route: Guests, percent: 30)),
+    ],
+    units: [
+        (
+            id: "mco_carabinier_monako", class: Rng, ages: (7, 9),
+            rig: "gunner", parts: ["legs-mco-carabinier-monako", "body-mco-carabinier-monako", "head-mco-carabinier-monako", "right-mco-carabinier-monako"],
+            status: Draft, sources: [
+                "https://www.palais.mc/fr/maison-souveraine/la-compagnie-des-carabiniers-de-s-a-s-le-prince-1-24.html",
+                "http://www.gouv.mc/Gouvernement-et-Institutions/Le-Gouvernement/Departement-de-l-Interieur/Compagnie-des-Carabiniers-du-Prince",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mco_francois_grimaldi", role: Explorer, age: 4, died: Some(1309),
+            rig: "human", parts: ["legs-mco-francois-grimaldi", "body-mco-francois-grimaldi", "head-mco-francois-grimaldi", "right-mco-francois-grimaldi", "left-mco-francois-grimaldi", "back-mco-francois-grimaldi"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Grimaldi",
+                "https://monaconow.com/the-grimaldi-dynasty-a-presence-in-monaco-for-over-seven-centuries/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mco_museum_oseanografi", age: 7, recipe: "mco_museum_oseanografi",
+        status: Draft, sources: [
+                "https://www.citedelarchitecture.fr/fr/article/le-musee-oceanographique-de-monaco",
+                "https://princealbert1.mc/espace-documentaire/engagements/oceanographie/musee-oceanographique",
+                "https://en.wikipedia.org/wiki/Oceanographic_Museum_of_Monaco",
+            ],
+    ),
+    goods: [
+        (
+            id: "mco_kapal_riset_princesse_alice", category: Science, age: 7, recipe: "mco_kapal_riset_princesse_alice",
+            status: Draft, sources: [
+                "https://yachtclass.mc/en/yachting-in-monaco-en/yacht-class-monaco-history-oceanography-albert-ier/",
+                "https://www.oceano.org/en/monacos-actions-for-the-poles/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

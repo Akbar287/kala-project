@@ -1,0 +1,24 @@
+# Contents of nation MCO: unique items. .about shows during a match, .story in the Library.
+mco_carabinier_monako = Monaco Carabinier
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = Carabinier du Prince
+    .meaning = the Prince’s carabineer
+    .say = KAR-uh-bin-eer
+    .story = Monaco’s Corps of Carabiniers was created on 8 December 1817. Its men protect the Prince, his family and the palace, and help keep public order. Every day at 11.55 they perform the changing of the guard in front of the palace, a ceremony many people wait to see.
+mco_francois_grimaldi = François Grimaldi
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = Francesco Grimaldi
+    .say = frahn-SWAH grih-MAHL-dee
+    .story = François Grimaldi, a Genoese nobleman nicknamed Malizia, the cunning one, took the fortress of Monaco on 8 January 1297. As the story goes, he was let in after asking for shelter disguised as a friar. The Grimaldi family still rules Monaco today.
+mco_museum_oseanografi = Oceanographic Museum
+    .about = Landmark. Makes Monaco’s main strength 25% greater and extends your territory.
+    .native = Musée océanographique
+    .meaning = museum of marine science
+    .say = oh-shuh-NOG-ruh-fik myoo-ZEE-um
+    .story = This museum of the sea clings to the cliff of the Rock of Monaco, rising more than 85 metres above the water. Its first stone was laid in 1899, and Prince Albert I opened it in 1910. It holds marine animals, model ships and research tools.
+mco_kapal_riset_princesse_alice = Princesse Alice
+    .about = Science heirloom. Gives as much Knowledge as one worker from Age 7.
+    .native = Princesse Alice
+    .meaning = Princess Alice, Albert I’s research ship
+    .say = pran-SESS ah-LEESS
+    .story = Prince Albert I used two ships named Princesse Alice to study the sea. The first, 53 metres long, had three laboratories. Her 73-metre successor sailed as far as Spitsbergen in the Arctic and carried equipment that could work at depths of up to 6,000 metres.

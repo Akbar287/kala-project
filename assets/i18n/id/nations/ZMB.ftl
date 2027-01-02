@@ -1,0 +1,25 @@
+# Isi bangsa ZMB: item khas. .about tampil di laga, .story di Pustaka.
+zmb_tongkang_nalikwanda = Tongkang Nalikwanda
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Nalikwanda
+    .meaning = untuk rakyat
+    .say = na-li-kwan-da
+    .story = Nalikwanda adalah perahu kerajaan Litunga, raja orang Lozi. Saat Sungai Zambezi meluap, raja pindah dengan perahu ini dari Lealui ke Limulunga yang lebih tinggi. Perahunya dicat hitam putih, dan di atasnya ada tiruan gajah besar yang telinganya bisa digerakkan. Para pendayungnya memakai baret merah.
+zmb_lewanika = Lewanika
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Lubosi Lewanika
+    .say = le-wa-ni-ka
+    .story = Lewanika adalah Litunga orang Lozi dari 1878 sampai 1916, sempat tersingkir sebentar. Pada 1890 ia menerima perlindungan Inggris lewat perusahaan milik Cecil Rhodes, lalu merasa ditipu oleh isinya. Pada 1902 ia pergi ke London menghadiri penobatan Raja Edward VII.
+zmb_situs_kalambo = Situs Kalambo
+    .about = Landmark. Memperbesar kekuatan utama Zambia 25% dan memperluas wilayahmu.
+    .native = Kalambo
+    .meaning = situs purba di dekat Air Terjun Kalambo
+    .say = ka-lam-bo
+    .story = Di tepi Sungai Kalambo ditemukan dua batang kayu yang disambung menyilang lewat takikan buatan. Umurnya sekitar 476.000 tahun, lebih tua daripada Homo sapiens. Mungkin ini bagian dari lantai atau jalan setapak. Tanah yang selalu basah membuat kayunya awet.
+zmb_tembaga_copperbelt = Tembaga Copperbelt
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = Copperbelt
+    .meaning = tembaga dari Sabuk Tembaga
+    .say = tem-ba-ga ko-per-belt
+    .story = Pada 1902 W. C. Collier berangkat dari Bulawayo dengan 14 keledai untuk mencari tembaga. Tambang besar Roan Antelope dan Nkana mulai berproduksi pada 1931. Tahun itu juga depresi dunia menjatuhkan harga tembaga, sehingga hanya dua tambang yang terus bekerja.
+heritage-ZMB = Air Terjun Kalambo berada di perbatasan Zambia dan Tanzania.

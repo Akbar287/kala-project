@@ -1,0 +1,53 @@
+// San Marino (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SMR",
+    kit: "mediterranean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: CityLimit(max: 1)),
+        (effect: Gather(percent: 5), when: AgeRange(5, 6)),
+        (effect: Gather(percent: 15), when: AgeRange(7, 8)),
+        (effect: Gather(percent: 30), when: AgeRange(9, 10)),
+        (effect: CaptureTime(percent: 100)),
+    ],
+    units: [
+        (
+            id: "smr_korps_busur_silang", class: Rng, ages: (4, 5),
+            rig: "gunner", parts: ["legs-smr-korps-busur-silang", "body-smr-korps-busur-silang", "head-smr-korps-busur-silang", "right-smr-korps-busur-silang", "back-smr-korps-busur-silang"],
+            status: Draft, sources: [
+                "https://www.federazionebalestrieri.sm/la-storia-dei-balestrieri-di-san-marino/",
+                "https://www.federazioneitalianabalestrieri.it/federazione-balestrieri-sammarinesi/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "smr_antonio_onofri", role: Diplomat, age: 6, died: Some(1825),
+            rig: "human", parts: ["legs-smr-antonio-onofri", "body-smr-antonio-onofri", "head-smr-antonio-onofri", "right-smr-antonio-onofri"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Antonio_Onofri",
+                "https://www.libertas.sm/san-marino-oggi-l-italia-regala-a-san-marino-due-cannoni-oto-melara-89599/",
+                "http://www.paleani.eu/beniculturali/SanMarino/1500_napoleone.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "smr_tiga_menara_titano", age: 4, recipe: "smr_tiga_menara_titano",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Three_Towers_of_San_Marino",
+                "https://www.castellidisanmarino.com/guaita-san-marino/",
+                "https://www.visitsanmarino.com/pub2/VisitSM/en/luogo/Arte-e-cultura/Prima-Torre.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "smr_statuta_1600", category: Science, age: 5, recipe: "smr_statuta_1600",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Constitution_of_San_Marino",
+                "https://constitutions.albasio.eu/wp-content/uploads/costituzioni/SRM_Leges_Statutae_Reipublicae_Sancti_Marini_1600_LA.pdf",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

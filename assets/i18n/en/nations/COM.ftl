@@ -1,0 +1,25 @@
+# Contents of nation COM: unique items. .about shows during a match, .story in the Library.
+com_perahu_ngalawa = Ngalawa Canoe
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = ngalawa
+    .meaning = outrigger dugout canoe
+    .say = ngah-LAH-wah
+    .story = The ngalawa is an outrigger dugout canoe used by Comorian fishers, without an engine in its traditional form. Its relative on the Swahili coast has two outriggers, one mast and a triangular sail. The outrigger idea came from the boats of the Malagasy, whose ancestors arrived from Southeast Asia.
+com_djoumbe_fatima = Djoumbé Fatima
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Djoumbé Fatima
+    .say = JOOM-bay FAH-tee-mah
+    .story = Djoumbé Fatima inherited the throne of Mohéli in 1842 while still a child. Caught between France and Zanzibar, she dismissed the governess sent by France and resisted making her island a colony. She gave up the throne to her son, then ruled again until her death in 1878.
+com_benteng_mutsamudu = Mutsamudu Citadel
+    .about = Landmark. Makes Comoros’ main strength 25% greater and extends your territory.
+    .native = Citadelle de Mutsamudu
+    .meaning = fort above the port town
+    .say = moot-sah-MOO-doo
+    .story = This fort stands on a hill above the port and old town of Mutsamudu on Anjouan. Sultan Abdallah I built it in the 1780s, with British help, to protect people from slave raiders coming by sea. Its crenellated walls can still be seen from the town.
+com_ylang_ylang = Ylang-Ylang
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = ylang-ylang
+    .meaning = flower that gives a perfume oil
+    .say = EE-lahng EE-lahng
+    .story = This yellow flower with long petals comes from Southeast Asia and is distilled into an oil for perfume. In the Comoros the blooms are picked in the morning and distilled the same day. For nearly half a century this small country has been the world’s main producer of the oil.
+heritage-COM = The ngalawa is also used on the Swahili coast, and ylang-ylang is also grown in Madagascar and Mayotte.

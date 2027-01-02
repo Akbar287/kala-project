@@ -1,0 +1,24 @@
+# Isi bangsa AND: item khas. .about tampil di laga, .story di Pustaka.
+and_sometent = Sometent
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Sometent
+    .meaning = barisan warga bersenjata
+    .say = so-me-tent
+    .story = Sometent adalah barisan warga bersenjata di Andorra, yang lama tidak punya tentara maupun polisi. Semua warga usia 18 sampai 60 tahun termasuk di dalamnya, dan tiap kepala keluarga wajib punya senapan, mesiu, dan peluru. Pada banjir 1982 barisan ini masih dipanggil.
+and_guillem_dareny_plandolit = Guillem d'Areny-Plandolit
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Guillem d'Areny-Plandolit
+    .say = gi-yem da-reny plan-do-lit
+    .story = Guillem d’Areny-Plandolit, bangsawan pengusaha besi, memimpin Reformasi Baru Andorra pada 1866. Sebelumnya dewan negeri dikuasai segelintir keluarga kaya. Sejak itu semua kepala keluarga boleh memilih dan dipilih, dan ia menjadi syndic, pemimpin dewan.
+and_casa_de_la_vall = Casa de la Vall
+    .about = Landmark. Memperbesar kekuatan utama Andorra 25% dan memperluas wilayahmu.
+    .native = Casa de la Vall
+    .meaning = rumah lembah
+    .say = ka-sa de la val
+    .story = Rumah batu di Andorra la Vella ini dibangun keluarga Busquets pada akhir abad ke-16, dengan perisai bertahun 1580 di atas pintunya. Dewan negeri membelinya pada Desember 1701, lalu bersidang di sana mulai 1702 sampai 2011. Rumah yang sama juga dipakai sebagai tempat pengadilan.
+and_besi_tempa_rossell = Besi Tempa Rossell
+    .about = Objek khas militer. Unit khas 8% lebih murah dan HP-nya 5% lebih besar.
+    .native = Farga Rossell
+    .meaning = bengkel tempa besi milik keluarga Rossell
+    .say = be-si tem-pa ro-sel
+    .story = Farga Rossell di La Massana dibangun antara 1842 dan 1846. Di sini bijih besi diolah menjadi batangan dengan cara Catalunya, dibantu palu raksasa yang digerakkan air, lalu dijual ke pasar Catalunya. Bengkel ini padam pada 1876 dan kini menjadi museum.

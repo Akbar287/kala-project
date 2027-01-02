@@ -1,0 +1,48 @@
+// Siprus (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "CYP",
+    kit: "mediterranean",
+    level: C,
+    styles: [Industry, Trade],
+    bonuses: [
+        (effect: Grant(stock: (mineral: 300))),
+        (effect: Cost(of: Units((ages: Some((2, 3)))), percent: -10)),
+    ],
+    units: [
+        (
+            id: "cyp_kapal_kyrenia", class: Nav, ages: (3, 3),
+            rig: "ship", parts: ["hull-cyp-kapal-kyrenia", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/The_Kyrenia_Ship",
+                "https://www.penn.museum/sites/expedition/the-kyrenia-shipwreck/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cyp_zeno_dari_kition", role: Scholar, age: 3, died: Some(-262),
+            rig: "human", parts: ["legs-cyp-zeno-dari-kition", "body-cyp-zeno-dari-kition", "head-cyp-zeno-dari-kition", "right-cyp-zeno-dari-kition", "left-cyp-zeno-dari-kition"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Zeno_of_Citium",
+                "http://www.iep.utm.edu/stoicism/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "cyp_khirokitia", age: 1, recipe: "cyp_khirokitia",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Khirokitia",
+                "https://www.visitcyprus.com/discover-cyprus/culture/sites-and-monuments/choirokoitia-archaeological-site-neolithic-settlement/",
+            ],
+    ),
+    goods: [
+        (
+            id: "cyp_ingot_tembaga", category: Economy, recipe: "cyp_ingot_tembaga",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Oxhide_ingot",
+                "https://archaeology.org/issues/january-february-2024/features/in-the-time-of-the-copper-kings/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

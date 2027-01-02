@@ -1,0 +1,48 @@
+// Lesotho (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LSO",
+    kit: "southern_africa",
+    level: C,
+    styles: [Defensive, Cavalry],
+    bonuses: [
+        (effect: Garrison(heal_per_10k: 100), when: NearTerrain([Mountain], 8)),
+    ],
+    units: [
+        (
+            id: "lso_penunggang_basotho", class: Cav, ages: (7, 7),
+            rig: "horsegun", parts: ["mount-lso-penunggang-basotho", "saddle-lso-penunggang-basotho", "rider-lso-penunggang-basotho"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Basuto_Gun_War",
+                "http://samilitaryhistory.org/vol163ds.html",
+                "https://hqmagazine.co.za/the-basuto-pony/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lso_moshoeshoe_i", role: Diplomat, age: 7, died: Some(1870),
+            rig: "human", parts: ["legs-lso-moshoeshoe-i", "body-lso-moshoeshoe-i", "head-lso-moshoeshoe-i", "right-lso-moshoeshoe-i"],
+            status: Draft, sources: [
+                "https://www.sahistory.org.za/people/king-moshoeshoe-i",
+                "http://samilitaryhistory.org/vol163ds.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lso_thaba_bosiu", age: 7, recipe: "lso_thaba_bosiu",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Thaba_Bosiu",
+                "http://samilitaryhistory.org/vol163ds.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "lso_selimut_basotho", category: Military, age: 7, recipe: "lso_selimut_basotho",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Basotho_blanket",
+                "https://nationalmuseumpublications.co.za/the-protective-blanket/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

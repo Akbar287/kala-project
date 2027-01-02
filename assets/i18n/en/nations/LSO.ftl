@@ -1,0 +1,24 @@
+# Contents of nation LSO: unique items. .about shows during a match, .story in the Library.
+lso_penunggang_basotho = Basotho Horsemen
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Basotho
+    .meaning = mounted fighters of the Basotho
+    .say = bah-SOO-too
+    .story = In the early 19th century the Basotho were raided by armed horsemen. They then gathered horses and guns of their own and became skilled riders on ponies that could handle rocky ground. In 1880 to 1881 they defeated the Cape Colony’s attempt to take away their guns.
+lso_moshoeshoe_i = Moshoeshoe I
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Moshoeshoe I
+    .say = mo-SHWEH-shweh
+    .story = In 1824 Moshoeshoe led his followers to the mountain of Thaba Bosiu. He took in refugees of the wars and united them into the Basotho nation. Tradition says he sent cattle to retreating attackers, supposing hunger had driven them to come. In 1868 he asked for British protection.
+lso_thaba_bosiu = Thaba Bosiu
+    .about = Landmark. Makes Lesotho’s main strength 25% greater and extends your territory.
+    .native = Thaba Bosiu
+    .meaning = mountain at night
+    .say = TAH-bah bo-SEE-oo
+    .story = Thaba Bosiu is a sandstone plateau ringed by cliffs that Moshoeshoe occupied from July 1824. Its summit is reached through six passes and has eight springs. Ndebele and later Boer forces attacked it, but this natural fortress was never taken.
+lso_selimut_basotho = Basotho Blanket
+    .about = Military heirloom. Unique units cost 8% less and have 5% more HP.
+    .native = Kobo
+    .meaning = a blanket worn as a cloak
+    .say = bah-SOO-too BLANG-kit
+    .story = Legend says the first blanket was given to King Moshoeshoe I in 1860 by a trader named Howell. The king draped it over his shoulders like a skin cloak, and his people followed. In 1867 he spoke of the protection he sought from Queen Victoria as her spreading her blanket.

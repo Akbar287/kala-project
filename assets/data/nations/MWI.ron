@@ -1,0 +1,47 @@
+// Malawi (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MWI",
+    kit: "southern_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: DepositLife(deposits: [Fish], percent: 10000), when: Terrain([Shallow])),
+    ],
+    units: [
+        (
+            id: "mwi_prajurit_maravi", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-mwi-prajurit-maravi", "body-mwi-prajurit-maravi", "head-mwi-prajurit-maravi", "right-mwi-prajurit-maravi", "left-mwi-prajurit-maravi", "back-mwi-prajurit-maravi"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Maravi",
+                "https://balagan.info/armies-and-enemies-of-the-portuguese-in-africa-1415-1670",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mwi_john_chilembwe", role: Commander, age: 8, died: Some(1915),
+            rig: "human", parts: ["legs-mwi-john-chilembwe", "body-mwi-john-chilembwe", "head-mwi-john-chilembwe", "right-mwi-john-chilembwe"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/John_Chilembwe",
+                "https://www.bbc.co.uk/news/world-africa-62824881",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mwi_seni_batu_chongoni", age: 1, recipe: "mwi_seni_batu_chongoni",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Chongoni_Rock_Art_Area",
+                "https://wesm.mw/2024/11/21/preserving-the-legacy-of-chongoni-rock-art-a-chiefs-commitment-and-wesms-vital-role-in-conservation/",
+            ],
+    ),
+    goods: [
+        (
+            id: "mwi_ikan_chambo", category: Food, recipe: "mwi_ikan_chambo",
+            status: Draft, sources: [
+                "https://www.fao.org/4/ad202e/ad202e01.htm",
+                "https://en.wikipedia.org/wiki/Oreochromis_karongae",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,24 @@
+# Contents of nation GNQ: unique items. .about shows during a match, .story in the Library.
+gnq_prajurit_bubi = Bubi Warrior
+    .about = Anti-cavalry. Hits cavalry 15% harder.
+    .native = Bubi
+    .meaning = warrior of the Bubi people
+    .say = BOO-bee
+    .story = The Bubi of Bioko Island made their weapons mainly of wood, including long spears. A doctor who visited in the 1840s saw them in small flat grass hats held on with a skewer, their bodies daubed with red and yellow clay.
+gnq_malabo_lopelo = Malabo Löpèlo
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Malabo Löpèlo Mëlaka
+    .say = mah-LAH-boh LOH-peh-loh
+    .story = Malabo Löpèlo Mëlaka, son of King Moka, was king of the Bubi of Bioko Island from 1904 until his death in 1937, while Spain ruled the island. His power was largely symbolic. The capital of Equatorial Guinea now bears his name.
+gnq_riaba = Riaba
+    .about = Landmark. Makes Equatorial Guinea’s main strength 25% greater and extends your territory.
+    .native = Riabba
+    .meaning = land of the abba, the supreme Bubi leader
+    .say = ree-AH-bah
+    .story = Riaba is the Bubi name for a highland on Bioko that Europeans called Moka, after its king. It was the seat of the supreme Bubi leader. In October 1899, Sas-Ebuera was crowned king there.
+gnq_lonceng_kayu_elebo = Elëbó Wooden Bell
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = ëlëbó
+    .meaning = wooden bell of the Bubi
+    .say = eh-leh-BOH
+    .story = The ëlëbó is a Bubi bell carved from a single block of wood. It is trapezoid in shape, with wooden clappers hanging inside that strike its walls. It was used in healing rituals and is now a symbol of the Bubi people.

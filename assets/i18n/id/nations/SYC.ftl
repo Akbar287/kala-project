@@ -1,0 +1,24 @@
+# Isi bangsa SYC: item khas. .about tampil di laga, .story di Pustaka.
+syc_goelette_mahe = Goélette Mahé
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = goélette
+    .meaning = kapal layar dua tiang
+    .say = go-a-let ma-he
+    .story = Dulu goélette, sejenis sekunar, adalah angkutan utama antara Mahé, Praslin, La Digue, dan pulau-pulau terluar Seychelles. Layarnya dipasang memanjang pada dua tiang atau lebih. Kini tinggal sedikit yang berlayar karena sudah digantikan kapal feri dan kapal kargo modern.
+syc_lazare_picault = Lazare Picault
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = Lazare Picault
+    .say = la-zar pi-ko
+    .story = Atas perintah Gubernur La Bourdonnais, pelaut Prancis Lazare Picault berangkat memetakan pulau-pulau di timur laut Madagaskar. Pada November 1742 ia berlabuh di pulau terbesar dan menamainya Pulau Kelimpahan. Saat kembali pada 1744, ia menggantinya menjadi Mahé.
+syc_menara_jam_victoria = Menara Jam Victoria
+    .about = Landmark. Memperbesar kekuatan utama Seychelles 25% dan memperluas wilayahmu.
+    .native = Lorloz
+    .meaning = menara jam di pusat Victoria
+    .say = me-na-ra jam vik-to-ri-a
+    .story = Menara jam besi tuang setinggi sekitar 5 meter ini dipasang di tengah kota Victoria pada 1 April 1903 untuk mengenang Ratu Victoria. Bentuknya meniru Little Ben di London. Semula hitam, menara itu dicat perak pada 1935, dan warga menyebutnya Lorloz.
+syc_coco_de_mer = Coco de Mer
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = koko-d-mer
+    .meaning = kelapa laut
+    .say = ko-ko de mer
+    .story = Palem ini tumbuh alami hanya di Pulau Praslin dan Curieuse, dan bijinya terbesar di antara semua tumbuhan. Buahnya bisa seberat 25 sampai 45 kilogram. Sebelum asalnya diketahui pada 1768, orang mengira buah yang hanyut itu berasal dari pohon di dasar laut.

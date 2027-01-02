@@ -6,7 +6,7 @@ Diperiksa Januari 2027. Semua halaman di bawah dibuka saat isinya ditulis. Cara 
 
 | Item | Semula | Menjadi | Alasan |
 |---|---|---|---|
-| Tokoh | Ratu Arwa al-Sulayhi (4) | Al-Hamdani (4) | keputusan: Ratu Arwa memegang otoritas keagamaan |
+| Tokoh | Ratu Arwa al-Sulayhi (4) | Al-Hamdani (4) | Ratu Arwa memegang otoritas keagamaan |
 
 ## Unit: Prajurit Himyar
 

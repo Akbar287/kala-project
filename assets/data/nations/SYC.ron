@@ -1,0 +1,48 @@
+// Seychelles (Lampiran B.13). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SYC",
+    kit: "indian_ocean",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Rule(NeutralFlag)),
+    ],
+    units: [
+        (
+            id: "syc_goelette_mahe", class: Nav, ages: (6, 7),
+            rig: "ship", parts: ["hull-syc-goelette-mahe", "wake-medium"],
+            status: Draft, sources: [
+                "https://eturbonews.com/seychellois-schooners-locally-crafted-treasures-on-the-market/",
+                "https://en.wikipedia.org/wiki/Schooner",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "syc_lazare_picault", role: Explorer, age: 6, died: Some(1748),
+            rig: "human", parts: ["legs-syc-lazare-picault", "body-syc-lazare-picault", "head-syc-lazare-picault", "right-syc-lazare-picault", "left-syc-lazare-picault"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lazare_Picault",
+                "https://seychellesnationalmuseums.org/history/",
+                "https://www.historytoday.com/archive/seychelles",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "syc_menara_jam_victoria", age: 7, recipe: "syc_menara_jam_victoria",
+        status: Draft, sources: [
+                "https://mayorsofficeseychelles.com/victoria-clock-tower/",
+                "https://en.wikipedia.org/wiki/Little_Ben",
+            ],
+    ),
+    goods: [
+        (
+            id: "syc_coco_de_mer", category: Economy, recipe: "syc_coco_de_mer",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lodoicea",
+                "https://www.sif.sc/vdm",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,24 @@
+# Contents of nation TCD: unique items. .about shows during a match, .story in the Library.
+tcd_kavaleri_kanem = Kanem Cavalry
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = Kanem
+    .meaning = horsemen of the Kanem kingdom
+    .say = KAH-nem
+    .story = The kingdom of Kanem around Lake Chad relied on horsemen as its main striking force. Mai Dunama built up a large cavalry in the 13th century. Al-Maqrizi wrote that the army of Kanem, counting horsemen, foot soldiers and porters, numbered 100,000.
+tcd_dunama_dabbalemi = Dunama Dabbalemi
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Dunama Dibalami
+    .say = doo-NAH-mah dah-bah-LEH-mee
+    .story = Dunama ruled Kanem in the 13th century and extended its power as far as the Fezzan, in present-day Libya. In 1257 his envoys reached Tunis with gifts that included a giraffe. A school in Cairo that also lodged travellers from Kanem was founded in his time.
+tcd_reruntuhan_ouara = Ruins of Ouara
+    .about = Landmark. Makes Chad’s main strength 25% greater and extends your territory.
+    .native = Wara
+    .meaning = old capital of the Wadai Sultanate
+    .say = WAH-rah
+    .story = Ouara was the capital of the Wadai Sultanate in eastern Chad from the 17th century. Among the hills the remains of the sultan’s palace and its defensive wall still stand. The town was abandoned in the 19th century and the seat of government moved to Abéché.
+tcd_spirulina_dihe = Dihé Spirulina
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = dihé
+    .meaning = dried algae cake
+    .say = dee-HAY
+    .story = Kanembu women gather spirulina algae from shallow pools on the edges of Lake Chad. They spread the green paste on sand to dry in the sun, then cut it into squares to sell at the market. The method has been handed down for generations.

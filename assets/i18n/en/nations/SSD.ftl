@@ -1,0 +1,24 @@
+# Contents of nation SSD: unique items. .about shows during a match, .story in the Library.
+ssd_penggembala_tombak_dinka = Dinka Spear Herder
+    .about = Anti-cavalry. Hits cavalry 15% harder.
+    .native = Muonyjang
+    .meaning = the Dinka name for themselves
+    .say = MOO-ohn-jahng
+    .story = In the dry season the Dinka drive their cattle to the swamplands along the Nile. Young men who have been initiated become guardians of the cattle camp. They protect it from lions, hyenas and raiders, and practise sparring with spears, sticks and shields.
+ssd_ratu_abudok = Queen Abudok
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Abudok nya Bwoc
+    .say = ah-BOO-dohk
+    .story = Abudok is remembered as the only woman to rule as reth, the king of the Shilluk, around the middle of the 17th century. The story says the chiefs objected to a woman ruler and asked her to step down. She agreed and named Tugo, a young man in her care, to follow her.
+ssd_fashoda = Fashoda
+    .about = Landmark. Makes South Sudan’s main strength 25% greater and extends your territory.
+    .native = Kodok
+    .meaning = the Shilluk capital on the White Nile
+    .say = fuh-SHOH-duh
+    .story = From the late 17th century Fashoda, on the west bank of the White Nile, was the capital and royal residence of the Shilluk. In 1898 a French force occupied the place, bringing France and Britain close to war. In 1904 it was renamed Kodok.
+ssd_sapi_tanduk_panjang = Long-Horned Cattle
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = weng
+    .meaning = cow
+    .say = weng
+    .story = For the Dinka, cattle give milk and are paid as bride wealth. Their horns are long and curved, and owners decorate the horns of favourite oxen with tassels. Many Dinka names come from cattle colours, which are told apart in great detail.

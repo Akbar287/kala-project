@@ -1,0 +1,24 @@
+# Isi bangsa TZA: item khas. .about tampil di laga, .story di Pustaka.
+tza_prajurit_hehe = Prajurit Hehe
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Wahehe
+    .meaning = orang-orang Hehe
+    .say = wa-he-he
+    .story = Prajurit Hehe dari dataran tinggi Iringa terutama bersenjata tombak dan perisai. Pada 17 Agustus 1891 sekitar 3.000 dari mereka menyergap pasukan Jerman di Lugalo. Mereka bersembunyi di kedua sisi jalan, lalu menyerbu barisan yang membawa senjata jauh lebih modern.
+tza_mkwawa = Mkwawa
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Mkwavinyika Munyigumba
+    .say = mkwa-wa
+    .story = Mkwawa memimpin orang Hehe di Iringa melawan penjajahan Jerman. Pasukannya menang di Lugalo pada 1891, lalu ia terus melawan sampai wafat pada 1898. Tengkoraknya dibawa ke Jerman dan baru dikembalikan pada 1954.
+tza_kilwa_kisiwani = Kilwa Kisiwani
+    .about = Landmark. Memperbesar kekuatan utama Tanzania 25% dan memperluas wilayahmu.
+    .native = Husuni Kubwa
+    .meaning = istana besar
+    .say = kil-wa ki-si-wa-ni
+    .story = Di tebing Pulau Kilwa, Sultan al-Hasan ibn Sulaiman membangun istana Husuni Kubwa pada awal abad ke-14. Dindingnya dari batu karang. Di dalamnya ada halaman berundak, kamar tamu untuk pedagang, dan sebuah kolam renang bersegi delapan.
+tza_tanzanit = Tanzanit
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 8.
+    .native = tanzanite
+    .meaning = permata biru keunguan dari Tanzania
+    .say = tan-za-nit
+    .story = Tanzanit adalah permata biru keunguan yang hanya ditemukan di Tanzania, di daerah Mererani. Jumanne Ngoma diakui sebagai penemunya pada 1967. Banyak batu mentahnya bercampur warna kecokelatan, lalu dipanaskan agar biru ungunya lebih kuat.

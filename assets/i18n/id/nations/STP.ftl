@@ -1,0 +1,24 @@
+# Isi bangsa STP: item khas. .about tampil di laga, .story di Pustaka.
+stp_pejuang_angolar = Pejuang Angolar
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = n'golá
+    .meaning = pejuang komunitas Angolar di selatan
+    .say = pe-ju-ang ang-go-lar
+    .story = Orang Angolar tinggal di selatan Pulau São Tomé. Para sejarawan menilai leluhur mereka adalah orang yang lari dari perbudakan dan hidup di hutan yang sulit ditembus. Cerita tutur mereka sendiri menyebut penyintas kapal karam. Bahasa mereka banyak menyerap bahasa Kimbundu dari Angola.
+stp_rei_amador = Rei Amador
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Rei Amador
+    .say = rei a-ma-dor
+    .story = Amador memimpin pemberontakan besar orang yang diperbudak di São Tomé mulai 9 Juli 1595. Dalam tiga minggu banyak kebun dan pabrik gula dihancurkan sebelum mereka dikalahkan. Ia dihukum mati pada 1596. Mulai 1976 potretnya tampil di uang kertas negara itu.
+stp_roca_sundy = Roça Sundy
+    .about = Landmark. Memperbesar kekuatan utama Sao Tome dan Principe 25% dan memperluas wilayahmu.
+    .native = Roça Sundy
+    .meaning = perkebunan Sundy di Pulau Príncipe
+    .say = ro-sa sun-di
+    .story = Di Roça Sundy berdiri perkebunan kakao pertama di negeri ini sejak 1822, yang hidup dari kerja paksa. Pada 29 Mei 1919 Arthur Eddington memotret bintang di sekitar matahari yang sedang gerhana dari sini. Hasilnya ikut membuktikan teori relativitas Einstein.
+stp_teater_tchiloli = Teater Tchiloli
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Tchiloli
+    .meaning = drama rakyat tentang Kaisar Karel Agung
+    .say = te-a-ter ci-lo-li
+    .story = Tchiloli mementaskan lakon abad ke-16 karya Baltasar Dias, penyair tunanetra dari Madeira. Putra Kaisar Karel Agung membunuh sahabatnya, lalu diadili. Pemainnya kebanyakan laki-laki bertopeng, memakai jas berhias pita dan sarung tangan putih. Pertunjukannya bisa berlangsung enam jam.

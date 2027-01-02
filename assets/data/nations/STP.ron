@@ -1,0 +1,48 @@
+// Sao Tome dan Principe (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "STP",
+    kit: "central_africa",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Reveal(seconds: 10), when: OnAgeUp(0)),
+    ],
+    units: [
+        (
+            id: "stp_pejuang_angolar", class: Inf, ages: (5, 6),
+            rig: "human", parts: ["legs-stp-pejuang-angolar", "body-stp-pejuang-angolar", "head-stp-pejuang-angolar", "right-stp-pejuang-angolar", "left-stp-pejuang-angolar", "back-stp-pejuang-angolar"],
+            status: Draft, sources: [
+                "https://www.h-net.org/reviews/showrev.php?id=63357",
+                "https://apics-online.info/surveys/36",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "stp_rei_amador", role: Commander, age: 5, died: Some(1596),
+            rig: "human", parts: ["legs-stp-rei-amador", "body-stp-rei-amador", "head-stp-rei-amador", "right-stp-rei-amador", "back-stp-rei-amador"],
+            status: Draft, sources: [
+                "https://www.buala.org/pt/a-ler/rei-amador-historia-e-mito-do-lider-da-revolta-de-escravos-em-sao-tome-1595",
+                "https://en.wikipedia.org/wiki/Rei_Amador",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "stp_roca_sundy", age: 8, recipe: "stp_roca_sundy",
+        status: Draft, sources: [
+                "https://arxiv.org/html/1912.08354v1",
+                "https://en.wikipedia.org/wiki/Sundy%2C_S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe",
+                "https://www.cambridge.org/core/journals/journal-of-african-history/article/recalibrating-sao-tome-and-principe-history-anthropology-and-legacies-of-the-portuguese-colonial-empire/6967120910C25DD619EA520821764B51",
+            ],
+    ),
+    goods: [
+        (
+            id: "stp_teater_tchiloli", category: Culture, recipe: "stp_teater_tchiloli",
+            status: Draft, sources: [
+                "https://www.buala.org/en/stages/tchiloli-of-stome-or-charlemagne-in-africa",
+                "https://www.transcontinentaltimes.com/tchiloli-a-symbol-of-the-coexistence-of-european-and-african-cultures/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

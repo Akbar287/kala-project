@@ -1,0 +1,24 @@
+# Contents of nation VAT: unique items. .about shows during a match, .story in the Library.
+vat_garda_swiss = Swiss Guard
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Schweizergarde
+    .meaning = guards from Switzerland
+    .say = SHVY-tser-gar-duh
+    .story = This corps of guards from Switzerland was founded in 1506 and still serves in the Vatican. Its dress uniform has blue, red and yellow stripes, with a plumed helmet and a halberd. On 6 May 1527, when Rome was sacked, 147 of the 189 guards were killed.
+vat_kaspar_roist = Kaspar Röist
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Kaspar Röist
+    .say = KAHS-par ROYST
+    .story = Kaspar Röist was born in Zürich and served there as a judge. He commanded the Swiss Guard from 1524, succeeding his father. On 6 May 1527 he held out with his men against a far larger army so that the man they guarded could escape. He died that day.
+vat_perpustakaan_apostolik = Apostolic Library
+    .about = Landmark. Makes Vatican City’s main strength 25% greater and extends your territory.
+    .native = Bibliotheca Apostolica Vaticana
+    .meaning = library of the Holy See
+    .say = ap-uh-STOL-ik LY-brer-ee
+    .story = The Vatican Library was formally established in 1475 and is one of the oldest in the world. It holds about 75,000 handwritten codices and more than a million printed books. In 2007 its shelves were said to run for 60 kilometres across seven floors, some of them underground.
+vat_radio_vatikan = Vatican Radio
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Radio Vaticana
+    .meaning = radio station of the Vatican
+    .say = RAH-dyoh vah-tee-KAH-nah
+    .story = Vatican Radio went on air on 12 February 1931. Its station was built by Guglielmo Marconi, the Italian pioneer of radio. The first signal it sent was in Morse code, followed by a voice broadcast. Today its programmes are offered in dozens of languages.

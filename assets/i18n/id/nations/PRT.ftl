@@ -1,0 +1,24 @@
+# Isi bangsa PRT: item khas. .about tampil di laga, .story di Pustaka.
+prt_caravela_redonda = Caravela Redonda
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Caravela redonda
+    .meaning = karavel berlayar persegi
+    .say = ka-ra-ve-la re-don-da
+    .story = Caravela redonda adalah karavel perang Portugis sejak akhir abad ke-15. Tiang depannya memakai layar persegi, dan tiga tiang lainnya layar segitiga. Bobotnya sekitar 150 sampai 180 ton, dan pada abad ke-16 ia mengawal kapal-kapal besar di jalur ke India.
+prt_pedro_nunes = Pedro Nunes
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Pedro Nunes
+    .say = pe-dru nu-nesy
+    .story = Pedro Nunes adalah ahli matematika yang pada 1529 diangkat menjadi kosmografer Kerajaan Portugal. Ia menunjukkan bahwa kapal yang terus memakai satu arah kompas tidak menempuh jalur terpendek, melainkan garis melengkung di bola bumi. Ia juga merancang alat ukur nonius.
+prt_menara_belem = Menara Belém
+    .about = Landmark. Memperbesar kekuatan utama Portugal 25% dan memperluas wilayahmu.
+    .native = Torre de Belém
+    .meaning = menara Betlehem
+    .say = me-na-ra be-leng
+    .story = Menara Belém di muara Sungai Tagus dibangun atas perintah Raja Manuel I mulai 1514 untuk menjaga jalan masuk ke Lisbon. Perancangnya, Francisco de Arruda, berpengalaman dengan benteng di Afrika Utara. Itu terlihat pada menara-menara jaga kecilnya yang berkubah.
+prt_ubin_azulejo = Ubin Azulejo
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Azulejo
+    .meaning = ubin berglasir yang dilukis
+    .say = a-zu-le-zyu
+    .story = Azulejo adalah ubin berglasir yang melapisi dinding dan lantai di Portugal. Di museum ubin Lisbon ada lukisan ubin sepanjang hampir 23 meter yang memperlihatkan kota itu dari Sungai Tagus sebelum gempa besar 1755 menghancurkannya. Namanya berasal dari kata Arab.

@@ -1,0 +1,24 @@
+# Contents of nation COD: unique items. .about shows during a match, .story in the Library.
+cod_prajurit_luba = Luba Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Luba
+    .meaning = warrior of the Luba Kingdom
+    .say = LOO-bah
+    .story = The Luba Kingdom grew up in the marshy grasslands of the Upemba Depression, in today’s southern Congo. Its king was titled mulopwe. In the 19th century, Luba forces still fought far from the capital and made neighbouring lands their subjects.
+cod_shyaam_ambul_angoong = Shyaam aMbul aNgoong
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = Shyaam aMbul aNgoong
+    .say = shahm ahm-BOOL ahng-OHNG
+    .story = Tradition says Shyaam was the adopted son of a queen who travelled west to learn. Around 1625 he united small chiefdoms into the Kuba Kingdom. Many new ways are credited to him, though some of them may only have appeared after his time.
+cod_nsheng = Nsheng
+    .about = Landmark. Makes Democratic Republic of the Congo’s main strength 25% greater and extends your territory.
+    .native = Nsheng
+    .meaning = capital of the Kuba king
+    .say = un-SHENG
+    .story = Nsheng was the capital of the Kuba Kingdom, home of the king, titled the nyim. Buildings in the royal compound had woven walls patterned with diamonds and zigzags. The same designs appear on Kuba cloth and carvings.
+cod_kain_kuba = Kuba Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Kuba
+    .meaning = raffia palm fibre cloth
+    .say = KOO-bah cloth
+    .story = Kuba cloth is woven from the leaf fibres of the raffia palm. By the old division of work, men wove the base cloth and women embroidered it with geometric patterns. Some of the stitches are cut short, so the surface feels like velvet.

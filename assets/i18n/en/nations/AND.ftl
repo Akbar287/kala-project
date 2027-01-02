@@ -1,0 +1,24 @@
+# Contents of nation AND: unique items. .about shows during a match, .story in the Library.
+and_sometent = Sometent
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Sometent
+    .meaning = the armed levy of citizens
+    .say = soo-muh-TEN
+    .story = The sometent was the armed levy of Andorra, which long had neither an army nor police. All Andorrans aged 18 to 60 belonged to it, and every head of a family had to keep a gun, powder and bullets. It was still called out during the floods of 1982.
+and_guillem_dareny_plandolit = Guillem d'Areny-Plandolit
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Guillem d'Areny-Plandolit
+    .say = gee-YEM dah-RAYN plahn-doh-LEET
+    .story = Guillem d’Areny-Plandolit, a nobleman in the iron business, led Andorra’s New Reform of 1866. Until then a few wealthy families had controlled the country’s council. From then on all heads of households could vote and stand, and he became syndic, head of the council.
+and_casa_de_la_vall = Casa de la Vall
+    .about = Landmark. Makes Andorra’s main strength 25% greater and extends your territory.
+    .native = Casa de la Vall
+    .meaning = house of the valley
+    .say = KAH-zuh duh luh VAHL
+    .story = This stone house in Andorra la Vella was built by the Busquets family in the late 16th century, with a shield dated 1580 over its door. The country’s council bought it in December 1701 and met there from 1702 until 2011. The same house also served as a seat of justice.
+and_besi_tempa_rossell = Rossell Forge Iron
+    .about = Military heirloom. Unique units cost 8% less and have 5% more HP.
+    .native = Farga Rossell
+    .meaning = the iron forge of the Rossell house
+    .say = roh-SELL forj EYE-ern
+    .story = The Rossell Forge in La Massana was built between 1842 and 1846. Here iron ore was turned into bars by the Catalan method, with a giant water-driven hammer, and then sold in the markets of Catalonia. The forge closed in 1876 and is now a museum.

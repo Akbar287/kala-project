@@ -1,0 +1,25 @@
+# Contents of nation ZMB: unique items. .about shows during a match, .story in the Library.
+zmb_tongkang_nalikwanda = Nalikwanda Barge
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Nalikwanda
+    .meaning = for the people
+    .say = nah-lee-KWAHN-dah
+    .story = Nalikwanda is the royal barge of the Litunga, king of the Lozi. When the Zambezi floods, the king travels in it from Lealui to higher ground at Limulunga. It is painted black and white, and carries a large model elephant whose ears can move. The paddlers wear red berets.
+zmb_lewanika = Lewanika
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Lubosi Lewanika
+    .say = leh-wah-NEE-kah
+    .story = Lewanika was Litunga of the Lozi from 1878 to 1916, apart from a short time out of power. In 1890 he accepted British protection through Cecil Rhodes’s company, then felt deceived by its terms. In 1902 he went to London for the coronation of King Edward VII.
+zmb_situs_kalambo = Kalambo Falls Site
+    .about = Landmark. Makes Zambia’s main strength 25% greater and extends your territory.
+    .native = Kalambo
+    .meaning = ancient site beside Kalambo Falls
+    .say = kah-LAHM-boh
+    .story = Beside the Kalambo River lie two logs fitted crosswise with a notch cut on purpose. They are about 476,000 years old, older than Homo sapiens. They may have been part of a platform or walkway. Waterlogged ground kept the wood from rotting.
+zmb_tembaga_copperbelt = Copperbelt Copper
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = Copperbelt
+    .meaning = copper from the Copperbelt
+    .say = KOP-er-belt KOP-er
+    .story = In 1902 W. C. Collier set out from Bulawayo with 14 donkeys to prospect for copper. The big Roan Antelope and Nkana mines began production in 1931. That same year the world depression crashed the copper price, and only two mines kept working.
+heritage-ZMB = Kalambo Falls lies on the border of Zambia and Tanzania.

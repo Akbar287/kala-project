@@ -1,0 +1,24 @@
+# Isi bangsa COD: item khas. .about tampil di laga, .story di Pustaka.
+cod_prajurit_luba = Prajurit Luba
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Luba
+    .meaning = prajurit Kerajaan Luba
+    .say = pra-ju-rit lu-ba
+    .story = Kerajaan Luba tumbuh di rawa berumput Cekungan Upemba, di selatan Kongo sekarang. Rajanya bergelar mulopwe. Pada abad ke-19, pasukan Luba masih berperang jauh ke luar ibu kota dan menjadikan daerah tetangga sebagai bawahan.
+cod_shyaam_ambul_angoong = Shyaam aMbul aNgoong
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = Shyaam aMbul aNgoong
+    .say = syam am-bul ang-ong
+    .story = Menurut tradisi, Shyaam adalah anak angkat seorang ratu yang berkelana ke barat untuk belajar. Sekitar 1625 ia menyatukan kerajaan-kerajaan kecil menjadi Kerajaan Kuba. Banyak pembaruan dikaitkan dengannya, meski sebagian mungkin baru muncul sesudahnya.
+cod_nsheng = Nsheng
+    .about = Landmark. Memperbesar kekuatan utama Republik Demokratik Kongo 25% dan memperluas wilayahmu.
+    .native = Nsheng
+    .meaning = ibu kota raja Kuba
+    .say = en-syeng
+    .story = Nsheng adalah ibu kota Kerajaan Kuba, tempat tinggal raja yang bergelar nyim. Rumah di lingkungan istana berdinding anyaman berpola belah ketupat dan zigzag. Pola yang sama muncul pada kain dan ukiran orang Kuba.
+cod_kain_kuba = Kain Kuba
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Kuba
+    .meaning = kain serat palem rafia
+    .say = ka-in ku-ba
+    .story = Kain Kuba ditenun dari serat daun palem rafia. Menurut pembagian kerja lama, laki-laki menenun kain dasarnya dan perempuan menyulamnya dengan pola geometris. Sebagian sulaman dipotong pendek sehingga terasa seperti beludru.

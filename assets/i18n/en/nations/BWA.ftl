@@ -1,0 +1,24 @@
+# Contents of nation BWA: unique items. .about shows during a match, .story in the Library.
+bwa_resimen_mophato = Mophato Regiment
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = mophato
+    .meaning = an age group that serves together
+    .say = moh-PAH-toh
+    .story = Among the Tswana, young people initiated together formed a mophato and stayed members for life. The king, called the kgosi, could summon them to fight, keep order or do public work. In 1948 a regiment called Malekantwa was mobilised to build a secondary school.
+bwa_khama_iii = Khama III
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Kgosi Khama III
+    .say = KAH-mah the third
+    .story = Khama III became kgosi of the Bangwato people in 1875 and led them until his death in 1923. He banned the liquor trade. In 1895 he went to Britain with Sebele I and Bathoen I to stop their lands being handed to Cecil Rhodes’s company. The effort largely succeeded.
+bwa_palapye_lama = Old Palapye
+    .about = Landmark. Makes Botswana’s main strength 25% greater and extends your territory.
+    .native = Phalatswe
+    .meaning = the old Bangwato capital
+    .say = old pah-LAHP-yeh
+    .story = In 1889 Khama III moved the Bangwato capital from Shoshong, which was short of water, to Phalatswe. The town was abandoned in 1902 when its people moved again, to Serowe. Its most striking remain today is the ruin of a brick church built in the early 1890s.
+bwa_berlian_jwaneng = Jwaneng Diamonds
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 9.
+    .native = Jwaneng
+    .meaning = a place of gems
+    .say = JWAH-neng
+    .story = Jwaneng mine, about 170 kilometres from Gaborone, is called the richest diamond mine in the world. Its diamonds come from an open pit above three kimberlite pipes, diamond-bearing rock that meets near the surface. It has run fully since 1982, owned by De Beers with the government.

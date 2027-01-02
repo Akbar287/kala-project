@@ -1,0 +1,86 @@
+// Afrika Selatan (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ZAF",
+    kit: "southern_africa",
+    level: B,
+    styles: [Industry],
+    bonuses: [
+        (effect: DepositLife(deposits: [Metal], percent: 50)),
+    ],
+    extras: [
+        (effect: Gather(resource: Mineral, building: Some(Mine), percent: 5)),
+    ],
+    units: [
+        (
+            id: "zaf_amabutho_zulu", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-zaf-amabutho-zulu", "body-zaf-amabutho-zulu", "head-zaf-amabutho-zulu", "right-zaf-amabutho-zulu", "left-zaf-amabutho-zulu"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Shaka",
+                "http://www.historyofwar.org/articles/weapons_zulu_impi.html",
+            ],
+        ),
+        (
+            id: "zaf_pejuang_khoikhoi", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-zaf-pejuang-khoikhoi", "body-zaf-pejuang-khoikhoi", "head-zaf-pejuang-khoikhoi", "right-zaf-pejuang-khoikhoi", "left-zaf-pejuang-khoikhoi"],
+            traits: [(effect: DamageTaken(from: [Rng], percent: -20))],
+            status: Draft, sources: [
+                "https://sahistory.org.za/dated-event/khoikhoi-warriors-defeat-portuguese-thieves",
+                "https://en.wikipedia.org/wiki/Battle_of_Salt_River",
+            ],
+        ),
+        (
+            id: "zaf_marmon_herrington", class: Cav, ages: (8, 8),
+            rig: "vehicle", parts: ["chassis-zaf-marmon-herrington"],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Marmon-Herrington_armoured_car",
+                "https://www.historyofwar.org/articles/weapons_marmon_herrington_armoured_car.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zaf_shaka", role: Commander, age: 6, died: Some(1828),
+            rig: "human", parts: ["legs-zaf-shaka", "body-zaf-shaka", "head-zaf-shaka", "right-zaf-shaka", "left-zaf-shaka"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Shaka",
+                "http://www.historyofwar.org/articles/weapons_zulu_impi.html",
+            ],
+        ),
+        (
+            id: "zaf_sol_plaatje", role: Diplomat, age: 7, died: Some(1932),
+            rig: "human", parts: ["legs-zaf-sol-plaatje", "body-zaf-sol-plaatje", "head-zaf-sol-plaatje", "right-zaf-sol-plaatje", "left-zaf-sol-plaatje"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Sol_Plaatje",
+                "https://sahistory.org.za/people/solomon-tshekisho-plaatje",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "zaf_mapungubwe", age: 4, recipe: "zaf_mapungubwe",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kingdom_of_Mapungubwe",
+                "https://sahistory.org.za/place/mapungubwe",
+            ],
+    ),
+    buildings: [
+        (
+            id: "zaf_teras_bokoni", replaces: Ranch, ages: (5, 7), recipe: "zaf_teras_bokoni",
+            traits: [(effect: Gather(resource: Food, building: Some(Ranch), percent: 10))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bokoni",
+                "http://theconversation.com/south-africa-risks-losing-rich-insights-into-an-ancient-farming-society-129914",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "zaf_emas_witwatersrand", category: Economy, age: 7, recipe: "zaf_emas_witwatersrand",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Witwatersrand_Gold_Rush",
+                "http://www.thesouthafricaguide.com/famous-south-africans-and-history/south-african-history-gold-in-south-africa-the-witwatersrand/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

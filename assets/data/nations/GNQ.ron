@@ -1,0 +1,48 @@
+// Guinea Khatulistiwa (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GNQ",
+    kit: "central_africa",
+    level: C,
+    styles: [Industry, Maritime],
+    bonuses: [
+        (effect: Cost(of: Buildings([OffshorePlatform]), percent: -30)),
+    ],
+    units: [
+        (
+            id: "gnq_prajurit_bubi", class: Acv, ages: (6, 7),
+            rig: "human", parts: ["legs-gnq-prajurit-bubi", "body-gnq-prajurit-bubi", "head-gnq-prajurit-bubi", "right-gnq-prajurit-bubi", "left-gnq-prajurit-bubi"],
+            status: Draft, sources: [
+                "https://upload.wikimedia.org/wikipedia/commons/8/82/The_Bubis,_or_Edeeyah_of_Fernando_Po_(IA_jstor-3014118).pdf",
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Fernando_Po",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "gnq_malabo_lopelo", role: Diplomat, age: 8, died: Some(1937),
+            rig: "human", parts: ["legs-gnq-malabo-lopelo", "body-gnq-malabo-lopelo", "head-gnq-malabo-lopelo", "right-gnq-malabo-lopelo"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Malabo_Lopelo_Melaka",
+                "http://www.africafederation.net/Bioko_Kings.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gnq_riaba", age: 6, recipe: "gnq_riaba",
+        status: Draft, sources: [
+                "http://www.africafederation.net/Bioko_Kings.htm",
+                "https://www.thebubis.com/Chapters%2055%20to%2058.html",
+                "http://fernandoelafricano.blogspot.com/2012/04/los-reyes-bubis-de-bioko.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "gnq_lonceng_kayu_elebo", category: Culture, recipe: "gnq_lonceng_kayu_elebo",
+            status: Draft, sources: [
+                "https://rumbomalabo.com/en/why-claiming-art-of-equatorial-guinea/",
+                "https://thebubipeople.org/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

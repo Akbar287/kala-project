@@ -1,0 +1,24 @@
+# Isi bangsa GNQ: item khas. .about tampil di laga, .story di Pustaka.
+gnq_prajurit_bubi = Prajurit Bubi
+    .about = Antikavaleri. Serangannya ke kavaleri 15% lebih kuat.
+    .native = Bubi
+    .meaning = prajurit orang Bubi
+    .say = pra-ju-rit bu-bi
+    .story = Orang Bubi di Pulau Bioko membuat senjata terutama dari kayu, termasuk tombak panjang. Seorang dokter yang berkunjung pada 1840-an melihat mereka bertopi rumput kecil dan pipih yang ditahan dengan tusukan, dengan badan berlumur tanah liat merah dan kuning.
+gnq_malabo_lopelo = Malabo Löpèlo
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Malabo Löpèlo Mëlaka
+    .say = ma-la-bo lo-pe-lo
+    .story = Malabo Löpèlo Mëlaka, putra Raja Moka, menjadi raja orang Bubi di Pulau Bioko dari 1904 sampai wafat pada 1937, ketika pulau itu dijajah Spanyol. Kekuasaannya lebih banyak bersifat lambang. Ibu kota Guinea Khatulistiwa kini memakai namanya.
+gnq_riaba = Riaba
+    .about = Landmark. Memperbesar kekuatan utama Guinea Khatulistiwa 25% dan memperluas wilayahmu.
+    .native = Riabba
+    .meaning = wilayah abba, pemimpin tertinggi Bubi
+    .say = ri-a-ba
+    .story = Riaba adalah nama Bubi untuk dataran tinggi di Bioko yang oleh orang Eropa disebut Moka, mengikuti nama rajanya. Di sanalah kedudukan pemimpin tertinggi Bubi. Pada Oktober 1899, Sas-Ebuera dinobatkan menjadi raja di tempat ini.
+gnq_lonceng_kayu_elebo = Lonceng Kayu Elëbó
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = ëlëbó
+    .meaning = lonceng kayu orang Bubi
+    .say = e-le-bo
+    .story = Elëbó adalah lonceng orang Bubi yang dipahat dari sebongkah kayu. Bentuknya trapesium, dan di dalamnya tergantung pemukul kayu yang membentur dindingnya. Lonceng ini dipakai dalam upacara penyembuhan dan kini menjadi lambang orang Bubi.

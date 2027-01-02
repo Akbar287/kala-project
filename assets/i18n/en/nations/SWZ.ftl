@@ -1,0 +1,25 @@
+# Contents of nation SWZ: unique items. .about shows during a match, .story in the Library.
+swz_emabutfo = Emabutfo
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Emabutfo
+    .meaning = age regiments of warriors
+    .say = eh-mah-BOOT-foh
+    .story = Emabutfo are regiments that group young men of about the same age and bind them directly to the king. In the mid-19th century, King Mswati II posted his regiments at lookout posts along the northern frontier. Today they mostly serve in ceremonies and weed the royal fields.
+swz_labotsibeni_mdluli = Labotsibeni Mdluli
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Labotsibeni laMdluli
+    .say = lah-boht-see-BEH-nee um-DLOO-lee
+    .story = Labotsibeni ruled Swaziland as regent for her grandson from 1899 to 1921. When Britain left the Swazi with only about a third of their land, she sent a deputation to London. It failed, and in 1914 she called on her people to contribute money to buy the land back.
+swz_tambang_ngwenya = Ngwenya Mine
+    .about = Landmark. Makes Eswatini’s main strength 25% greater and extends your territory.
+    .native = Ngwenya
+    .meaning = ngwenya means crocodile
+    .say = NGWEH-nyah
+    .story = On Bomvu Ridge, Stone Age people were already digging red ochre about 43,000 years ago. That is why Ngwenya is called the oldest mine in the world. Many centuries later the same place was mined for iron smelting. Ngwenya means crocodile, after the old shape of the mountain.
+swz_kain_emahiya = Emahiya Cloth
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = emahiya
+    .meaning = Swazi wrap cloth
+    .say = eh-mah-HEE-yah
+    .story = A lihiya, plural emahiya, is a rectangle of cotton about 1.5 by 2 metres with a large central picture and bright colours. Swazi people of many ages wear it. Unmarried women knot it over the right shoulder, and married women over the left.
+heritage-SWZ = Swazi people also live in South Africa, and their cloth and regiment traditions are known there too.

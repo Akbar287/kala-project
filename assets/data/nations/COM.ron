@@ -1,0 +1,48 @@
+// Komoro (Lampiran B.13). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "COM",
+    kit: "indian_ocean",
+    level: C,
+    styles: [Maritime],
+    bonuses: [
+        (effect: Rule(SharedGoods)),
+    ],
+    units: [
+        (
+            id: "com_perahu_ngalawa", class: Nav, ages: (5, 7),
+            rig: "boat", parts: ["hull-com-perahu-ngalawa", "wake-small"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ngalawa",
+                "https://openknowledge.fao.org/server/api/core/bitstreams/6944d3ea-0612-4fe1-a630-6f647c81e955/content",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "com_djoumbe_fatima", role: Diplomat, age: 7, died: Some(1878),
+            rig: "human", parts: ["legs-com-djoumbe-fatima", "body-com-djoumbe-fatima", "head-com-djoumbe-fatima", "right-com-djoumbe-fatima", "back-com-djoumbe-fatima"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Djoumb%C3%A9_Fatima",
+                "https://face2faceafrica.com/article/djoumbe-fatima-the-famous-queen-in-comoros-who-ruled-from-the-young-age-of-five-till-her-death",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "com_benteng_mutsamudu", age: 6, recipe: "com_benteng_mutsamudu",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mutsamudu",
+                "https://www.jeuneafrique.com/mag/762558/economie/comores-anjouan-la-sultane/",
+            ],
+    ),
+    goods: [
+        (
+            id: "com_ylang_ylang", category: Economy, recipe: "com_ylang_ylang",
+            status: Draft, sources: [
+                "https://carnets-oi.univ-reunion.fr/965",
+                "https://biolandes.com/lylang-ylang-lor-des-comores/",
+                "https://en.wikipedia.org/wiki/Cananga_odorata",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Perahu ngalawa juga dipakai di pantai Swahili, dan ylang-ylang juga ditanam di Madagaskar serta Mayotte."),
+)

@@ -1,0 +1,24 @@
+# Contents of nation ZWE: unique items. .about shows during a match, .story in the Library.
+zwe_prajurit_rozvi = Rozvi Warriors
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = VaRozvi
+    .meaning = soldiers of the Rozvi state
+    .say = ROZ-wee
+    .story = The Rozvi state of the Shona was founded by Changamire Dombo on the Zimbabwe Plateau in the 17th century. In 1684 his army defeated a joint Mutapa and Portuguese force at Maungwe. It had a more orderly and professional chain of command than the war bands of the Mutapa kingdom.
+zwe_changamire_dombo = Changamire Dombo
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Changamire Dombo
+    .say = chahn-gah-MEE-reh DOM-boh
+    .story = Changamire Dombo began as an official under the Mutapa king. He used wealth in cattle to gather followers, then rebelled. In 1684 he defeated Mutapa and Portuguese forces, and in the 1690s he drove Portuguese traders off the plateau by war. He died around 1696.
+zwe_zimbabwe_raya = Great Zimbabwe
+    .about = Landmark. Makes Zimbabwe’s main strength 25% greater and extends your territory.
+    .native = Dzimbabwe
+    .meaning = houses of stone
+    .say = grayt zim-BAHB-way
+    .story = This stone city was the capital of a Shona kingdom from the 13th century. Its walls are built of stone blocks with no mortar. The outer wall of the Great Enclosure is about 250 metres long and up to roughly 10 metres high. Inside it stands a cone-shaped stone tower.
+zwe_mbira = Mbira
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = mbira
+    .meaning = Shona instrument with metal keys
+    .say = m-BEER-uh
+    .story = The mbira is a Shona instrument: a wooden board with metal keys plucked by the fingers. The keys can be made from spoon handles, bicycle spokes or spring wire. To sound louder, it is often mounted on a gourd or wooden resonator. Since 2020, the art of making and playing it has been on a UNESCO list.

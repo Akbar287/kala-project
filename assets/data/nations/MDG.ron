@@ -1,0 +1,86 @@
+// Madagaskar (Lampiran B.13). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MDG",
+    kit: "indian_ocean",
+    level: B,
+    styles: [Trade],
+    bonuses: [
+        (effect: Rule(DoubleGood)),
+    ],
+    extras: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 4)),
+    ],
+    units: [
+        (
+            id: "mdg_menalamba", class: Inf, ages: (7, 7),
+            rig: "human", parts: ["legs-mdg-menalamba", "body-mdg-menalamba", "head-mdg-menalamba", "right-mdg-menalamba", "left-mdg-menalamba"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Menalamba_rebellion",
+                "https://voyagiste-madagascar.com/menalamba-rebellion-madagascar-french-rule/",
+            ],
+        ),
+        (
+            id: "mdg_lakana_vezo", class: Nav, ages: (4, 6),
+            rig: "boat", parts: ["hull-mdg-lakana-vezo", "wake-small"],
+            traits: [(effect: Stat(stat: Speed, percent: 20))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lakana",
+                "https://www.emkp.org/canoe-building-vezo-tanalana-madagascar/",
+            ],
+        ),
+        (
+            id: "mdg_foloalindahy", class: Rng, ages: (7, 7), missile: Some(Bullet), edge: (time: -20),
+            rig: "gunner", parts: ["legs-mdg-foloalindahy", "body-mdg-foloalindahy", "head-mdg-foloalindahy", "right-mdg-foloalindahy"],
+            status: Draft, sources: [
+                "https://lexpress.mg/25/06/2018/larmee-pilier-de-la-monarchie-merina/",
+                "https://www.africarebirth.com/the-merina-kingdom-ran-factories-printed-books-and-fielded-a-modern-army-france-took-it-anyway/",
+                "https://en.wikipedia.org/wiki/Radama_I",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "mdg_andrianampoinimerina", role: Commander, age: 6, died: Some(1810),
+            rig: "human", parts: ["legs-mdg-andrianampoinimerina", "body-mdg-andrianampoinimerina", "head-mdg-andrianampoinimerina", "right-mdg-andrianampoinimerina"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Andrianampoinimerina",
+                "https://voyagiste-madagascar.com/andrianampoinimerina-king-who-united-imerina/",
+            ],
+        ),
+        (
+            id: "mdg_ranavalona_iii", role: Diplomat, age: 7, died: Some(1917),
+            rig: "human", parts: ["legs-mdg-ranavalona-iii", "body-mdg-ranavalona-iii", "head-mdg-ranavalona-iii", "right-mdg-ranavalona-iii"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ranavalona_III",
+                "https://www.bbc.com/news/world-africa-13861843",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "mdg_rova_antananarivo", age: 7, recipe: "mdg_rova_antananarivo",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Rova_of_Antananarivo",
+                "https://www.madacamp.com/Manjakamiadana_Rova",
+            ],
+    ),
+    buildings: [
+        (
+            id: "mdg_vavahady", replaces: Wall, recipe: "mdg_vavahady",
+            traits: [(effect: BuildingStat(stat: Hp, percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Architecture_of_Madagascar",
+                "https://voyagiste-madagascar.com/ambohimanga-royal-hill-unesco-madagascar/",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "mdg_vanila_sava", category: Economy, recipe: "mdg_vanila_sava",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Vanilla",
+                "https://www.lasaveurvanille.com/en/how-vanilla-is-grown-in-madagascar/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

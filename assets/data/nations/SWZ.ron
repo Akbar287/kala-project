@@ -1,0 +1,49 @@
+// Eswatini (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SWZ",
+    kit: "southern_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Cost(of: Buildings([Mine]), percent: -100), when: First),
+        (effect: Gather(resource: Mineral, percent: 25), when: AgeRange(1, 3)),
+    ],
+    units: [
+        (
+            id: "swz_emabutfo", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-swz-emabutfo", "body-swz-emabutfo", "head-swz-emabutfo", "right-swz-emabutfo", "left-swz-emabutfo"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mswati_II",
+                "https://fromcincytoswazi.wordpress.com/2018/01/14/umbutfo-the-swazi-warrior/",
+                "https://the-epoch-institute.org/empire/swazi-kingdom",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "swz_labotsibeni_mdluli", role: Diplomat, age: 7, died: Some(1925),
+            rig: "human", parts: ["legs-swz-labotsibeni-mdluli", "body-swz-labotsibeni-mdluli", "head-swz-labotsibeni-mdluli", "right-swz-labotsibeni-mdluli"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Labotsibeni_Mdluli",
+                "https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/labotsibeni-gwamile-lamdluli-c-1858-1925",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "swz_tambang_ngwenya", age: 1, recipe: "swz_tambang_ngwenya",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ngwenya_Mine",
+                "https://www.showcaves.com/english/other/mines/Ngwenya.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "swz_kain_emahiya", category: Culture, recipe: "swz_kain_emahiya",
+            status: Draft, sources: [
+                "https://www.vam.ac.uk/blog/projects/traditional-emahiya-attire-as-a-template-for-preserving-eswatini-history-and-culture",
+                "https://nationalclothing.org/africa/106-swaziland/497-how-to-wear-african-swazi-female-traditional-costume.html",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Orang Swazi juga tinggal di Afrika Selatan, dan kain serta tradisi resimen mereka dikenal di sana."),
+)

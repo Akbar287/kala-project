@@ -6,7 +6,7 @@ Diperiksa Januari 2027. Semua halaman di bawah dibuka saat isinya ditulis. Cara 
 
 | Item | Semula | Menjadi | Alasan |
 |---|---|---|---|
-| Tokoh | Nasir bin Murshid (5) | Ahmad bin Na’aman (7) | keputusan: tokoh lama seorang imam. Pelayarannya ke New York terjadi pada 1840 |
+| Tokoh | Nasir bin Murshid (5) | Ahmad bin Na’aman (7) | tokoh lama seorang imam. Pelayaran Ahmad ke New York terjadi pada 1840 |
 
 ## Unit: Baghlah Bersenjata
 

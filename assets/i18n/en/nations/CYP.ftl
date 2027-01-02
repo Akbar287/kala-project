@@ -1,0 +1,24 @@
+# Contents of nation CYP: unique items. .about shows during a match, .story in the Library.
+cyp_kapal_kyrenia = Kyrenia Ship
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Πλοίο της Κερύνειας
+    .meaning = merchant ship from the waters off Kyrenia
+    .say = ky-REE-nee-uh
+    .story = This Greek merchant ship sank off the north coast of Cyprus about 2,300 years ago. The diver Andreas Cariolou found it in 1965. It had a crew of four and carried hundreds of amphoras, most of them from Rhodes, along with almonds still preserved in their shells.
+cyp_zeno_dari_kition = Zeno of Citium
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Ζήνων ὁ Κιτιεύς
+    .say = ZEE-noh of SISH-ee-um
+    .story = Zeno was born around 334 BC in Kition, Cyprus. As the story goes, he was a merchant who survived a shipwreck and then, in Athens, became captivated by a book about Socrates. He taught in a colonnade called the Stoa Poikile, so his followers became known as Stoics.
+cyp_khirokitia = Khirokitia
+    .about = Landmark. Makes Cyprus’ main strength 25% greater and extends your territory.
+    .native = Χοιροκοιτία
+    .meaning = Stone Age village in Cyprus
+    .say = kee-roh-kee-TEE-uh
+    .story = Khirokitia was a Stone Age village lived in from the 7th to the 4th millennium BC. Its round houses were packed together behind a stone wall 2.5 metres thick. The villagers buried their dead just beneath the floors of their homes.
+cyp_ingot_tembaga = Copper Oxhide Ingot
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = oxhide ingot
+    .meaning = copper slab shaped like an ox hide
+    .say = OKS-hyde ING-got
+    .story = In the Bronze Age, Cyprus shipped copper in slabs weighing 20 to 30 kilograms, with four corners that stick out like an ox hide. A ship wrecked at Uluburun in Turkey was carrying more than 300 slabs of this kind.

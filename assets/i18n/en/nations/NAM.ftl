@@ -1,0 +1,24 @@
+# Contents of nation NAM: unique items. .about shows during a match, .story in the Library.
+nam_penunggang_witbooi = Witbooi Riders
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = |Khowesin
+    .meaning = mounted followers of Witbooi
+    .say = VIT-boy
+    .story = Witbooi fighters could be told by the white cloth on their hats. They moved skilfully on horseback. Soon after their base at Hoornkrans was attacked in 1893, they had about 300 horses, while the German troops had only 70. Some 200 of them even appeared before Windhoek.
+nam_hendrik_witbooi = Hendrik Witbooi
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = !Nanseb |Gabemab
+    .say = HEN-drik VIT-boy
+    .story = Hendrik Witbooi led the |Khowesin, one of the Nama groups. He left many letters and journals. Between 1884 and 1894 he tried to build unity so that leaders would not accept German protection treaties. He was killed fighting in 1905, and today his face is on Namibian banknotes.
+nam_twyfelfontein = Twyfelfontein
+    .about = Landmark. Makes Namibia’s main strength 25% greater and extends your territory.
+    .native = |Ui-||Ais
+    .meaning = jumping waterhole
+    .say = TWAY-ful-fon-tayn
+    .story = In this dry valley in north-western Namibia there are more than 2,000 rock engravings, including giraffes, elephants and rhinoceroses. They lie near a small spring that never runs dry. The Damara people call it |Ui-||Ais, and since 2007 it has been a World Heritage Site.
+nam_welwitschia = Welwitschia
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = Welwitschia mirabilis
+    .meaning = a desert plant with two leaves
+    .say = wel-WITCH-ee-uh
+    .story = This plant of the Namib Desert has only two leaves, which keep growing all its life until they are several metres long. Some plants are thought to be thousands of years old. Its Afrikaans name, tweeblaarkanniedood, means two leaves that cannot die.

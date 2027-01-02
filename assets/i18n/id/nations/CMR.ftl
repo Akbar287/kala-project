@@ -1,0 +1,25 @@
+# Isi bangsa CMR: item khas. .about tampil di laga, .story di Pustaka.
+cmr_prajurit_bamum = Prajurit Bamum
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Bamum
+    .meaning = orang Bamum
+    .say = ba-mum
+    .story = Prajurit Bamum mengawal kerajaan di dataran tinggi berumput Kamerun barat, berpusat di kota Foumban. Pada awal abad ke-19, sesudah serangan orang Fulani, Raja Mbuembue membentengi kota itu. Parit pertahanannya menahan pasukan berkuda penyerang.
+cmr_sultan_njoya = Sultan Njoya
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Ibrahim Njoya
+    .say = njo-ya
+    .story = Njoya, sultan Bamum di Foumban, menciptakan sistem tulisan sendiri untuk bahasa rakyatnya dan memakainya untuk menulis buku. Ia juga mendirikan sekolah yang mengajarkan aksara itu. Pada 1931 penjajah Prancis membuangnya ke Yaoundé, dan ia wafat di sana pada 1933.
+cmr_istana_foumban = Istana Foumban
+    .about = Landmark. Memperbesar kekuatan utama Kamerun 25% dan memperluas wilayahmu.
+    .native = Palais royal de Foumban
+    .meaning = istana raja Bamum
+    .say = fum-ban
+    .story = Sultan Njoya membangun istana ini pada 1917 dari bata kemerahan, sesudah istana lamanya terbakar. Bangunannya bertingkat tiga, dengan serambi berlengkung, balkon kayu, dan menara di tengah. Raja Bamum masih tinggal di sini, dan di dalamnya ada museum.
+cmr_kain_ndop = Kain Ndop
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = ndop
+    .meaning = kain kebesaran bercelup nila
+    .say = ndop
+    .story = Ndop dibuat dari jalur-jalur sempit katun tenun yang dijahit menjadi satu. Polanya dijelujur rapat dengan serat rafia, lalu kain dicelup nila. Setelah jahitan dibuka, muncul gambar putih di atas biru. Di Kamerun, kain ini menandai ruang raja dan upacara.
+heritage-CMR = Ndop juga dipakai orang Bamileke, dan kain serupa dibuat orang Jukun di Nigeria.

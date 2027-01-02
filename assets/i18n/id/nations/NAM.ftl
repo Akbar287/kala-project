@@ -1,0 +1,24 @@
+# Isi bangsa NAM: item khas. .about tampil di laga, .story di Pustaka.
+nam_penunggang_witbooi = Penunggang Witbooi
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = |Khowesin
+    .meaning = pasukan berkuda pengikut Witbooi
+    .say = wit-boi
+    .story = Pasukan Witbooi dikenali dari kain putih di topi mereka. Mereka lihai bergerak dengan kuda. Tak lama setelah markas mereka di Hoornkrans diserang pada 1893, mereka punya sekitar 300 kuda, sedangkan pasukan Jerman hanya 70. Sekitar 200 orang bahkan muncul di depan Windhoek.
+nam_hendrik_witbooi = Hendrik Witbooi
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = !Nanseb |Gabemab
+    .say = hen-drik wit-boi
+    .story = Hendrik Witbooi memimpin orang |Khowesin, salah satu kelompok Nama. Ia meninggalkan banyak surat dan jurnal. Antara 1884 dan 1894 ia berusaha menggalang persatuan agar para pemimpin tidak menerima perjanjian perlindungan Jerman. Ia gugur pada 1905, dan kini wajahnya ada di uang Namibia.
+nam_twyfelfontein = Twyfelfontein
+    .about = Landmark. Memperbesar kekuatan utama Namibia 25% dan memperluas wilayahmu.
+    .native = |Ui-||Ais
+    .meaning = mata air yang memancar
+    .say = twei-fel-fon-tein
+    .story = Di lembah kering di barat laut Namibia ini ada lebih dari 2.000 pahatan batu, di antaranya jerapah, gajah, dan badak. Semuanya berada di dekat sebuah mata air kecil yang tidak pernah kering. Orang Damara menyebutnya |Ui-||Ais, dan sejak 2007 tempat ini menjadi Warisan Dunia.
+nam_welwitschia = Welwitschia
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = Welwitschia mirabilis
+    .meaning = tumbuhan gurun berdaun dua
+    .say = wel-wi-cia
+    .story = Tumbuhan Gurun Namib ini hanya punya dua helai daun, yang terus tumbuh sepanjang hidupnya sampai beberapa meter. Sebagian diperkirakan berumur ribuan tahun. Dalam bahasa Afrikaans namanya tweeblaarkanniedood, artinya dua daun yang tidak bisa mati.

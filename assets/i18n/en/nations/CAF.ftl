@@ -1,0 +1,24 @@
+# Contents of nation CAF: unique items. .about shows during a match, .story in the Library.
+caf_pejuang_kongo_wara = Kongo-Wara Fighter
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Kongo-Wara
+    .meaning = hoe handle
+    .say = KONG-goh WAH-rah
+    .story = The Kongo-Wara war broke out in 1928 in French Equatorial Africa, partly because people were forced to build a railway and tap rubber. It takes its name from the small hooked stick, like a hoe handle, that Karnou handed out to his followers.
+caf_karnou = Karnou
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Barka Ngainoumbey
+    .say = KAR-noo
+    .story = Karnou, born Barka Ngainoumbey, was a healer of the Gbaya people. From 1924 he called for non-violent resistance to French colonial rule. The movement then turned into war, and a French patrol killed him on 11 December 1928.
+caf_megalit_bouar = Bouar Megaliths
+    .about = Landmark. Makes Central African Republic’s main strength 25% greater and extends your territory.
+    .native = Tazunu
+    .meaning = standing stones
+    .say = BOO-ar MEG-uh-liths
+    .story = Around the town of Bouar stand mounds with blocks of granite set upright on top. The Gbaya call them tazunu, meaning standing stones. Serious digging began in 1961, when Pierre Vidal excavated seven of the monuments.
+caf_seni_sayap_kupu_kupu = Butterfly Wing Art
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = seni sayap kupu-kupu
+    .meaning = pictures made of wing pieces
+    .say = BUT-er-fly wing art
+    .story = In the Central African Republic, artists arrange pieces of butterfly wings into scenes of daily life, such as women pounding cassava. In a forest outside Bangui, hunters catch butterflies with nets and sell them to the artists.

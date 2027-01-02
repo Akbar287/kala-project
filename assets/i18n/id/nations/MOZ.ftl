@@ -1,0 +1,24 @@
+# Isi bangsa MOZ: item khas. .about tampil di laga, .story di Pustaka.
+moz_prajurit_gaza_nguni = Prajurit Gaza-Nguni
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Gaza
+    .meaning = prajurit Kekaisaran Gaza
+    .say = pra-ju-rit ga-za ngu-ni
+    .story = Soshangane, bekas panglima Ndwandwe, mendirikan Kekaisaran Gaza di Mozambik selatan pada 1820-an. Pemuda dimasukkan ke dalam tentara dan diajari cara bertempur Nguni. Susunannya meniru sistem militer Shaka Zulu, yang terkenal dengan resimen seusia dan tombak tusuk pendek.
+moz_ngungunyane = Ngungunyane
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Ngungunyane
+    .say = ngu-ngu-nya-ne
+    .story = Ngungunyane menjadi raja Gaza sekitar 1884 dan dijuluki Singa Gaza. Ia melawan perluasan kekuasaan Portugis, tetapi ditangkap di desa berbenteng Chaimite pada 28 Desember 1895. Ia dibuang ke Lisbon, lalu ke Pulau Terceira di Azores, dan wafat di sana pada 1906.
+moz_pulau_mozambik = Pulau Mozambik
+    .about = Landmark. Memperbesar kekuatan utama Mozambik 25% dan memperluas wilayahmu.
+    .native = Ilha de Moçambique
+    .meaning = pulau yang memberi nama negeri ini
+    .say = pu-lau mo-zam-bik
+    .story = Pulau karang kecil ini ibu kota Afrika Timur Portugis sampai 1898. Di ujung utaranya berdiri Benteng São Sebastião, yang dibangun pada abad ke-16. Benteng itu menahan serangan Belanda pada 1607 dan 1608, dan kini disebut benteng tertua yang masih berdiri di Afrika di selatan Sahara.
+moz_timbila = Timbila
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = timbila
+    .meaning = gambang kayu orang Chopi
+    .say = tim-bi-la
+    .story = Orang Chopi di Provinsi Inhambane memainkan orkes berisi 5 sampai 30 gambang kayu dengan berbagai ukuran, disertai tarian. Bilahnya dari kayu mwenje yang lambat tumbuh. Di bawah tiap bilah dipasang labu sebagai ruang gema, direkatkan rapat dengan lilin lebah.

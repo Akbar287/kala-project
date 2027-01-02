@@ -1,0 +1,24 @@
+# Isi bangsa MUS: item khas. .about tampil di laga, .story di Pustaka.
+mus_fregat_grand_port = Fregat Grand Port
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = frégate
+    .meaning = fregat dari Pertempuran Grand Port
+    .say = fre-gat gran por
+    .story = Pada Agustus 1810, di teluk Grand Port, Kapten Duperré dengan fregat Bellone dan Minerve menghadapi empat fregat Inggris. Karang dan air dangkal membuat kapal-kapal kandas, dan skuadron Inggris hancur atau menyerah. Beberapa bulan kemudian Inggris tetap merebut pulau itu.
+mus_lislet_geoffroy = Lislet Geoffroy
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Jean-Baptiste Lislet Geoffroy
+    .say = lis-le jo-frwa
+    .story = Lahir di Réunion pada 1755 dari ibu asal Senegal yang pernah diperbudak, Lislet Geoffroy menjadi juru peta di Mauritius. Ia memetakan pulau-pulau di Samudra Hindia, dan pada 1786 diangkat sebagai anggota koresponden Akademi Sains Paris. Pada 1801 ia mendirikan perhimpunan ilmiah.
+mus_menara_martello = Menara Martello
+    .about = Landmark. Memperbesar kekuatan utama Mauritius 25% dan memperluas wilayahmu.
+    .native = Martello Tower
+    .meaning = menara meriam penjaga pantai
+    .say = me-na-ra mar-te-lo
+    .story = Antara 1832 dan 1835 Inggris membangun lima menara Martello di pantai barat Mauritius untuk menangkal serangan Prancis yang ternyata tidak pernah datang. Yang di La Preneuse berdinding setebal 3 meter, dengan meriam di atap datarnya. Kini menara itu menjadi museum.
+mus_perangko_post_office = Perangko Post Office
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 7.
+    .native = Post Office
+    .meaning = perangko Mauritius tahun 1847
+    .say = pe-rang-ko post o-fis
+    .story = Pada September 1847 Mauritius menerbitkan perangko jingga kemerahan 1 penny dan biru tua 2 pence, masing-masing hanya 500 lembar. Joseph Barnard mengukirnya dengan gambar Ratu Victoria dan tulisan Post Office. Kini keduanya termasuk perangko paling langka di dunia.

@@ -1,0 +1,87 @@
+// Angola (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "AGO",
+    kit: "central_africa",
+    level: B,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Heal(of: Units(()), per_10k: 50), when: All([OwnTerritory, OutOfCombat])),
+    ],
+    extras: [
+        (effect: Time(of: Units((classes: [Inf])), percent: -6)),
+    ],
+    units: [
+        (
+            id: "ago_prajurit_ndongo", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-ago-prajurit-ndongo", "body-ago-prajurit-ndongo", "head-ago-prajurit-ndongo", "right-ago-prajurit-ndongo", "left-ago-prajurit-ndongo", "back-ago-prajurit-ndongo"],
+            status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/the-kingdom-of-ndongo-and-the-portuguese",
+                "https://balagan.info/armies-and-enemies-of-the-portuguese-in-africa-1415-1670",
+                "https://en.wikipedia.org/wiki/Kingdom_of_Ndongo",
+            ],
+        ),
+        (
+            id: "ago_pemanah_mbanza_kongo", class: Rng, ages: (4, 5), missile: Some(Arrow),
+            rig: "human", parts: ["legs-ago-pemanah-mbanza-kongo", "body-ago-pemanah-mbanza-kongo", "head-ago-pemanah-mbanza-kongo", "left-ago-pemanah-mbanza-kongo", "back-ago-pemanah-mbanza-kongo"],
+            traits: [(effect: Stat(stat: Rate, percent: 15), when: Still(2))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kingdom_of_Kongo",
+                "https://balagan.info/armies-and-enemies-of-the-portuguese-in-africa-1415-1670",
+            ],
+        ),
+        (
+            id: "ago_penunggang_kwanyama", class: Cav, ages: (7, 7),
+            rig: "horsegun", parts: ["mount-ago-penunggang-kwanyama", "saddle-ago-penunggang-kwanyama", "rider-ago-penunggang-kwanyama"],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
+            status: Draft, sources: [
+                "https://api.repository.cam.ac.uk/server/api/core/bitstreams/d069bb07-77da-4ace-9812-53d7c33596c5/content",
+                "https://en.wikipedia.org/wiki/Ovambo_Uprising",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "ago_ratu_nzinga", role: Commander, age: 5, died: Some(1663),
+            rig: "human", parts: ["legs-ago-ratu-nzinga", "body-ago-ratu-nzinga", "head-ago-ratu-nzinga", "right-ago-ratu-nzinga", "back-ago-ratu-nzinga"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Nzinga_of_Ndongo_and_Matamba",
+                "https://www.africanhistoryextra.com/p/the-kingdom-of-ndongo-and-the-portuguese",
+            ],
+        ),
+        (
+            id: "ago_ekuikui_ii", role: Diplomat, age: 7, died: Some(1893),
+            rig: "human", parts: ["legs-ago-ekuikui-ii", "body-ago-ekuikui-ii", "head-ago-ekuikui-ii", "right-ago-ekuikui-ii", "back-ago-ekuikui-ii"],
+            status: Draft, sources: [
+                "https://escholarship.org/content/qt855644rx/qt855644rx.pdf",
+                "https://pt.wikipedia.org/wiki/Ekuikui_II",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "ago_mbanza_kongo", age: 5, recipe: "ago_mbanza_kongo",
+        status: Draft, sources: [
+                "https://whc.unesco.org/en/news/1687/",
+                "https://en.wikipedia.org/wiki/M%27banza-Kongo",
+            ],
+    ),
+    buildings: [
+        (
+            id: "ago_ombala_bailundo", replaces: CultureHall, ages: (6, 8), recipe: "ago_ombala_bailundo",
+            traits: [(effect: Influence(percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bailundo_%28kingdom%29",
+                "https://repositorio.iscte-iul.pt/bitstream/10071/9130/1/a03_1.pdf",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "ago_gambar_pasir_sona", category: Science, recipe: "ago_gambar_pasir_sona",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/sona-drawings-and-geometric-figures-on-sand-01994",
+                "https://en.wikipedia.org/wiki/Lusona",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Gambar sona juga tradisi orang Chokwe dan tetangganya di RD Kongo dan Zambia."),
+)

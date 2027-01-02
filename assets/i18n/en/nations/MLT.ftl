@@ -1,0 +1,24 @@
+# Contents of nation MLT: unique items. .about shows during a match, .story in the Library.
+mlt_dejma = Dejma Militia
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Id-Dejma
+    .meaning = the people’s militia of Malta
+    .say = DAY-mah
+    .story = The Dejma was the militia of the people of Malta in the Middle Ages. A watch roster of 1417 shows 24 coastal posts manned every night, mostly by people from the nearest villages. In a raid, fires were lit on watchtowers so that other posts and the armed men would know at once.
+mlt_jean_de_valette = Jean de Valette
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Jean Parisot de Valette
+    .say = zhahn duh vah-LET
+    .story = Jean de Valette led the Order of Saint John when Ottoman forces besieged Malta in 1565. He was about 70 years old. The siege lasted nearly four months and failed. In 1566 he laid the foundation stone of a new city, Valletta, which carries his name.
+mlt_kuil_ggantija = Ġgantija Temples
+    .about = Landmark. Makes Malta’s main strength 25% greater and extends your territory.
+    .native = Ġgantija
+    .meaning = place of giants
+    .say = juh-gan-TEE-yah
+    .story = These two huge stone buildings on the island of Gozo were raised in the Stone Age and are older than the pyramids of Egypt. Blocks of hard limestone curve round to form oval chambers. Gozo folklore tells of a giantess named Sansuna who built them.
+mlt_perahu_luzzu = Luzzu Boat
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = luzzu
+    .meaning = traditional Maltese fishing boat
+    .say = LOOTS-oo
+    .story = The luzzu is a Maltese fishing boat with two pointed ends, painted bright yellow, red, green and blue. A pair of eyes watches from the bow, perhaps a survival of a Phoenician custom. This form developed in the early 20th century from much older boats.

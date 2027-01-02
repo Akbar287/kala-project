@@ -1,0 +1,24 @@
+# Isi bangsa SMR: item khas. .about tampil di laga, .story di Pustaka.
+smr_korps_busur_silang = Korps Busur Silang
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = Balestrieri
+    .meaning = pemanah busur silang
+    .say = kor-ps bu-sur si-lang
+    .story = Sejak abad ke-14 ada jejak pasukan busur silang di San Marino yang menjaga tembok kota dan ketertiban. Lomba tembaknya dulu digelar setiap 3 September, hari berdirinya republik. Pada 1956 Giuseppe Rossi menghidupkan lagi lomba itu, dan para pemanahnya masih tampil sampai sekarang.
+smr_antonio_onofri = Antonio Onofri
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Antonio Onofri
+    .say = an-to-ni-o o-no-fri
+    .story = Pada 1797 utusan Napoleon menawari San Marino tambahan wilayah. Antonio Onofri, yang saat itu memimpin republik, menolaknya dengan sopan. Menurutnya, negeri kecil itu paling aman kalau tidak mengingini tanah tetangga. Gandum dan janji meriam dari Prancis tetap ia terima.
+smr_tiga_menara_titano = Tiga Menara Titano
+    .about = Landmark. Memperbesar kekuatan utama San Marino 25% dan memperluas wilayahmu.
+    .native = Guaita, Cesta, Montale
+    .meaning = tiga menara di puncak Gunung Titano
+    .say = ti-ga me-na-ra ti-ta-no
+    .story = Tiga menara berdiri di tiga puncak Gunung Titano dan muncul di bendera San Marino. Guaita yang tertua, dibangun pada abad ke-11. Cesta dari abad ke-13 berada di puncak tertinggi. Montale yang terkecil didirikan pada abad ke-14 dan pernah dipakai sebagai penjara.
+smr_statuta_1600 = Statuta 1600
+    .about = Objek khas ilmu. Memberi Pengetahuan setara satu pekerja sejak Zaman 5.
+    .native = Leges Statutae
+    .meaning = undang-undang tertulis
+    .say = sta-tu-ta se-ri-bu e-nam ra-tus
+    .story = Pada 1600 San Marino mengesahkan kumpulan undang-undang berbahasa Latin dalam enam buku, disusun oleh Camillo Bonelli. Sebagian isinya masih berlaku. Cetakan pertamanya dibuat di Rimini, dan penerbit edisi berikutnya mengeluh bahwa cetakan itu penuh salah ketik.

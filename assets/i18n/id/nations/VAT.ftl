@@ -1,0 +1,24 @@
+# Isi bangsa VAT: item khas. .about tampil di laga, .story di Pustaka.
+vat_garda_swiss = Garda Swiss
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Schweizergarde
+    .meaning = pengawal dari Swiss
+    .say = gar-da swis
+    .story = Pasukan pengawal asal Swiss ini berdiri pada 1506 dan masih bertugas di Vatikan. Seragam upacaranya bergaris biru, merah, dan kuning, lengkap dengan helm berbulu dan kapak tombak. Pada 6 Mei 1527, ketika Roma diserbu, 147 dari 189 pengawal gugur.
+vat_kaspar_roist = Kaspar Röist
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Kaspar Röist
+    .say = kas-par roist
+    .story = Kaspar Röist lahir di Zürich dan pernah menjadi hakim di sana. Ia memimpin Garda Swiss sejak 1524, menggantikan ayahnya. Pada 6 Mei 1527 ia bertahan bersama anak buahnya menghadapi pasukan yang jauh lebih besar, agar orang yang mereka kawal sempat lolos. Ia tewas hari itu.
+vat_perpustakaan_apostolik = Perpustakaan Apostolik
+    .about = Landmark. Memperbesar kekuatan utama Vatikan 25% dan memperluas wilayahmu.
+    .native = Bibliotheca Apostolica Vaticana
+    .meaning = perpustakaan Takhta Suci
+    .say = per-pus-ta-ka-an a-pos-to-lik
+    .story = Perpustakaan Vatikan diresmikan pada 1475 dan termasuk yang tertua di dunia. Koleksinya sekitar 75.000 naskah tulisan tangan dan lebih dari sejuta buku cetak. Pada 2007 raknya disebut sepanjang 60 kilometer, tersebar di tujuh lantai, sebagian di bawah tanah.
+vat_radio_vatikan = Radio Vatikan
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = Radio Vaticana
+    .meaning = stasiun radio Vatikan
+    .say = ra-di-o va-ti-kan
+    .story = Radio Vatikan mulai mengudara pada 12 Februari 1931. Stasiunnya dibangun oleh Guglielmo Marconi, perintis radio asal Italia. Sinyal pertama yang dipancarkannya berupa kode Morse, disusul siaran suara. Kini programnya tersedia dalam puluhan bahasa.

@@ -1,0 +1,24 @@
+# Isi bangsa MCO: item khas. .about tampil di laga, .story di Pustaka.
+mco_carabinier_monako = Carabinier Monako
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = Carabinier du Prince
+    .meaning = karabinir pengawal Pangeran
+    .say = ka-ra-bi-nir mo-na-ko
+    .story = Korps Carabinier Monako dibentuk pada 8 Desember 1817. Tugasnya menjaga Pangeran, keluarganya, dan istana, serta membantu ketertiban umum. Setiap hari pukul 11.55 mereka mengadakan upacara pergantian jaga di depan istana, tontonan yang banyak ditunggu.
+mco_francois_grimaldi = François Grimaldi
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = Francesco Grimaldi
+    .say = frang-swa gri-mal-di
+    .story = François Grimaldi, bangsawan Genoa yang dijuluki Malizia atau si Licik, merebut benteng Monako pada 8 Januari 1297. Menurut kisah, ia diterima masuk setelah meminta tumpangan dengan menyamar sebagai biarawan. Keluarga Grimaldi sampai kini memerintah Monako.
+mco_museum_oseanografi = Museum Oseanografi
+    .about = Landmark. Memperbesar kekuatan utama Monako 25% dan memperluas wilayahmu.
+    .native = Musée océanographique
+    .meaning = museum ilmu laut
+    .say = mu-se-um o-se-a-no-gra-fi
+    .story = Museum ilmu laut ini menempel di tebing Batu Karang Monako, setinggi lebih dari 85 meter di atas laut. Batu pertamanya diletakkan pada 1899, dan Pangeran Albert I meresmikannya pada 1910. Isinya hewan laut, model kapal, dan alat penelitian.
+mco_kapal_riset_princesse_alice = Kapal Riset Princesse Alice
+    .about = Objek khas ilmu. Memberi Pengetahuan setara satu pekerja sejak Zaman 7.
+    .native = Princesse Alice
+    .meaning = Putri Alice, kapal penelitian Albert I
+    .say = prang-ses a-lis
+    .story = Pangeran Albert I memakai dua kapal bernama Princesse Alice untuk meneliti laut. Yang pertama, sepanjang 53 meter, punya tiga laboratorium. Penggantinya, 73 meter, berlayar sampai Spitsbergen di Kutub Utara dan membawa peralatan untuk bekerja hingga kedalaman 6.000 meter.

@@ -1,0 +1,47 @@
+// Mozambik (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "MOZ",
+    kit: "southern_africa",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, percent: 3), when: PerRoute(route: Sea, max: 5)),
+    ],
+    units: [
+        (
+            id: "moz_prajurit_gaza_nguni", class: Inf, ages: (7, 7),
+            rig: "human", parts: ["legs-moz-prajurit-gaza-nguni", "body-moz-prajurit-gaza-nguni", "head-moz-prajurit-gaza-nguni", "right-moz-prajurit-gaza-nguni", "left-moz-prajurit-gaza-nguni", "back-moz-prajurit-gaza-nguni"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gaza_Empire",
+                "https://sahistory.org.za/article/mfecane-understanding-period-transformation-southern-africa",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "moz_ngungunyane", role: Commander, age: 7, died: Some(1906),
+            rig: "human", parts: ["legs-moz-ngungunyane", "body-moz-ngungunyane", "head-moz-ngungunyane", "right-moz-ngungunyane", "back-moz-ngungunyane"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Gungunhana",
+                "http://afrolegends.com/2013/09/21/gungunyane-the-lion-of-gaza-or-the-last-african-king-of-mozambique/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "moz_pulau_mozambik", age: 5, recipe: "moz_pulau_mozambik",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Island_of_Mozambique",
+                "https://www.nationalgeographic.com/travel/article/island-of-mozambique-unesco-world-heritage-site",
+            ],
+    ),
+    goods: [
+        (
+            id: "moz_timbila", category: Culture, recipe: "moz_timbila",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/chopi-timbila-00133",
+                "https://en.wikipedia.org/wiki/Chopi_people",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

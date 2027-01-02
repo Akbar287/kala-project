@@ -1,0 +1,85 @@
+// Spanyol (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ESP",
+    kit: "mediterranean",
+    level: B,
+    styles: [Maritime],
+    bonuses: [
+        (effect: ExploreReward(percent: 100)),
+    ],
+    extras: [
+        (effect: Stat(stat: Sight, who: (classes: [Nav]), flat: 2)),
+    ],
+    units: [
+        (
+            id: "esp_tercio", class: Acv, ages: (5, 5),
+            rig: "human", parts: ["legs-esp-tercio", "body-esp-tercio", "head-esp-tercio", "right-esp-tercio"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tercio",
+                "https://www.iri.upc.edu/people/thomas/Collection/details/73697.html",
+            ],
+        ),
+        (
+            id: "esp_jinete", class: Cav, ages: (4, 5), missile: Some(Bolt), tune: (range: 3500), edge: (attack: -15, cost: -10), knack: (moving_fire: true),
+            rig: "horsegun", parts: ["mount-esp-jinete", "saddle-esp-jinete", "rider-esp-jinete"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jinete",
+                "https://www.military-history.org/feature/battle-tactics-of-la-reconquista.htm",
+            ],
+        ),
+        (
+            id: "esp_guerrillero", class: Rng, ages: (6, 6), missile: Some(Bullet),
+            rig: "gunner", parts: ["legs-esp-guerrillero", "body-esp-guerrillero", "head-esp-guerrillero", "right-esp-guerrillero", "back-esp-guerrillero"],
+            traits: [(effect: AttritionImmune())],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Guerrilla_warfare_in_the_Peninsular_War",
+                "https://elpais.com/diario/2006/10/21/babelia/1161386228_850215.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "esp_el_cid", role: Commander, age: 4, died: Some(1099), class: Some(Cav),
+            rig: "horse", parts: ["mount-esp-el-cid", "saddle-esp-el-cid", "rider-esp-el-cid"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/El_Cid",
+                "https://www.caminodelcid.org/en/cid-history-legend/cid-history",
+            ],
+        ),
+        (
+            id: "esp_juan_sebastian_elcano", role: Explorer, age: 5, died: Some(1526),
+            rig: "human", parts: ["legs-esp-juan-sebastian-elcano", "body-esp-juan-sebastian-elcano", "head-esp-juan-sebastian-elcano", "right-esp-juan-sebastian-elcano", "left-esp-juan-sebastian-elcano", "back-esp-juan-sebastian-elcano"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Juan_Sebasti%C3%A1n_Elcano",
+                "https://www.nationalgeographic.com/history/history-magazine/article/this-man-was-actually-first-to-sail-around-the-world",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "esp_alhambra", age: 4, recipe: "esp_alhambra",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Alhambra",
+                "https://courses.lumenlearning.com/suny-arthistory1/chapter/the-alhambra/",
+            ],
+    ),
+    buildings: [
+        (
+            id: "esp_acequia", replaces: Reservoir, recipe: "esp_acequia", boost: Some((land: Farm, radius: 8, percent: 15)),
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/00171",
+                "http://www.tribunaldelasaguas.com/",
+                "https://en.wikipedia.org/wiki/Acequia",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "esp_real_de_a_ocho", category: Economy, age: 5, recipe: "esp_real_de_a_ocho",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Spanish_dollar",
+                "https://www.bbc.com/mundo/noticias-64425317/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

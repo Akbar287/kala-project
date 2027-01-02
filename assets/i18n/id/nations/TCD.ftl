@@ -1,0 +1,24 @@
+# Isi bangsa TCD: item khas. .about tampil di laga, .story di Pustaka.
+tcd_kavaleri_kanem = Kavaleri Kanem
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Kanem
+    .meaning = pasukan berkuda Kerajaan Kanem
+    .say = ka-nem
+    .story = Kerajaan Kanem di sekitar Danau Chad mengandalkan pasukan berkuda sebagai tenaga pukul utamanya. Mai Dunama membangun kavaleri besar pada abad ke-13. Al-Maqrizi menulis bahwa tentara Kanem, termasuk penunggang kuda, pejalan kaki, dan pemikul, berjumlah 100.000 orang.
+tcd_dunama_dabbalemi = Dunama Dabbalemi
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Dunama Dibalami
+    .say = du-na-ma da-ba-le-mi
+    .story = Dunama memerintah Kanem pada abad ke-13 dan meluaskan pengaruhnya sampai Fezzan, di Libya sekarang. Pada 1257 utusannya tiba di Tunis membawa hadiah, termasuk seekor jerapah. Di Kairo ada sekolah yang juga menampung musafir dari Kanem, didirikan pada masanya.
+tcd_reruntuhan_ouara = Reruntuhan Ouara
+    .about = Landmark. Memperbesar kekuatan utama Chad 25% dan memperluas wilayahmu.
+    .native = Wara
+    .meaning = ibu kota lama Kesultanan Wadai
+    .say = wa-ra
+    .story = Ouara adalah ibu kota Kesultanan Wadai di Chad timur sejak abad ke-17. Di antara perbukitan masih berdiri sisa istana sultan dan tembok pertahanannya. Kota ini ditinggalkan pada abad ke-19, dan pusat pemerintahan pindah ke Abéché.
+tcd_spirulina_dihe = Spirulina Dihé
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = dihé
+    .meaning = kue ganggang kering
+    .say = di-he
+    .story = Perempuan Kanembu mengambil ganggang spirulina dari kolam dangkal di tepi Danau Chad. Lumpur hijaunya dihamparkan di pasir agar kering di bawah matahari, lalu dipotong kotak-kotak dan dijual di pasar. Cara ini diwariskan turun-temurun.

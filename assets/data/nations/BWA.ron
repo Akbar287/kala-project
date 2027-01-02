@@ -1,0 +1,49 @@
+// Botswana (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BWA",
+    kit: "southern_africa",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(RareGood), percent: 30)),
+    ],
+    units: [
+        (
+            id: "bwa_resimen_mophato", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-bwa-resimen-mophato", "body-bwa-resimen-mophato", "head-bwa-resimen-mophato", "right-bwa-resimen-mophato", "left-bwa-resimen-mophato", "back-bwa-resimen-mophato"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bogwera_and_bojale",
+                "http://www.botswana-travel-guide.com/bradt_guide.asp?bradt=26",
+                "https://theswanengstory.wordpress.com/wp-content/uploads/2015/09/20131029c-final-serowe-at1.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bwa_khama_iii", role: Diplomat, age: 7, died: Some(1923),
+            rig: "human", parts: ["legs-bwa-khama-iii", "body-bwa-khama-iii", "head-bwa-khama-iii", "right-bwa-khama-iii", "left-bwa-khama-iii"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Khama_III",
+                "https://dacb.org/stories/botswana/khamaiii/",
+                "https://wanderingthroughmankind.com/stories/three-dikgosi-1895-london/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bwa_palapye_lama", age: 7, recipe: "bwa_palapye_lama",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Old_Palapye",
+                "https://www.botswanatourism.co.bw/explore/old-palapye",
+            ],
+    ),
+    goods: [
+        (
+            id: "bwa_berlian_jwaneng", category: Economy, age: 9, recipe: "bwa_berlian_jwaneng",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jwaneng_diamond_mine",
+                "https://earthobservatory.nasa.gov/images/35585/jwaneng-diamond-mine-botswana",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

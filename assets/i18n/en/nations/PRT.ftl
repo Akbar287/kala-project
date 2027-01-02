@@ -1,0 +1,24 @@
+# Contents of nation PRT: unique items. .about shows during a match, .story in the Library.
+prt_caravela_redonda = Caravela Redonda
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = Caravela redonda
+    .meaning = square-rigged caravel
+    .say = kah-rah-VEH-lah reh-DOHN-dah
+    .story = The caravela redonda was a Portuguese fighting caravel from the late 15th century. Its foremast carried square sails and its other three masts triangular ones. It measured about 150 to 180 tons, and in the 16th century it supported the great ships on the route to India.
+prt_pedro_nunes = Pedro Nunes
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = Pedro Nunes
+    .say = PEH-droo NOO-nish
+    .story = Pedro Nunes was a mathematician who was made Royal Cosmographer of Portugal in 1529. He showed that a ship holding one compass bearing does not follow the shortest route but a curving line across the globe. He also designed a measuring device, the nonius.
+prt_menara_belem = Belém Tower
+    .about = Landmark. Makes Portugal’s main strength 25% greater and extends your territory.
+    .native = Torre de Belém
+    .meaning = Bethlehem tower
+    .say = beh-LENG TOW-er
+    .story = Belém Tower at the mouth of the Tagus was built on the orders of King Manuel I from 1514 to guard the way into Lisbon. Its designer, Francisco de Arruda, knew the forts of North Africa. That shows in the little domed watchtowers on its corners.
+prt_ubin_azulejo = Azulejo Tiles
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = Azulejo
+    .meaning = painted glazed tiles
+    .say = uh-zoo-LAY-zhoo
+    .story = Azulejos are glazed tiles that cover walls and floors in Portugal. The tile museum in Lisbon holds a tile picture nearly 23 metres long that shows the city from the Tagus before the great earthquake of 1755 destroyed it. The name comes from an Arabic word.

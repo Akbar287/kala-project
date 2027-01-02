@@ -1,0 +1,52 @@
+// Vatikan (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "VAT",
+    kit: "mediterranean",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: CityLimit(max: 1)),
+        (effect: Gather(percent: 5), when: AgeRange(5, 6)),
+        (effect: Gather(percent: 15), when: AgeRange(7, 8)),
+        (effect: Gather(percent: 30), when: AgeRange(9, 10)),
+        (effect: Influence(percent: 100)),
+    ],
+    units: [
+        (
+            id: "vat_garda_swiss", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-vat-garda-swiss", "body-vat-garda-swiss", "head-vat-garda-swiss", "right-vat-garda-swiss"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Swiss_Guard",
+                "https://blog.nationalmuseum.ch/en/2023/05/the-darkest-day-in-the-history-of-the-swiss-guard/",
+                "https://www.vaticannews.va/en/vatican-city/news/2026-10/swiss-guards-500th-anniversary-sack-of-rome.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "vat_kaspar_roist", role: Commander, age: 5, died: Some(1527),
+            rig: "human", parts: ["legs-vat-kaspar-roist", "body-vat-kaspar-roist", "head-vat-kaspar-roist", "right-vat-kaspar-roist"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Caspar_R%C3%B6ist",
+                "https://www.vaticannews.va/en/vatican-city/news/2026-10/swiss-guards-500th-anniversary-sack-of-rome.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "vat_perpustakaan_apostolik", age: 5, recipe: "vat_perpustakaan_apostolik",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Vatican_Library",
+                "http://news.bbc.co.uk/1/hi/world/europe/6901606.stm",
+            ],
+    ),
+    goods: [
+        (
+            id: "vat_radio_vatikan", category: Culture, age: 8, recipe: "vat_radio_vatikan",
+            status: Draft, sources: [
+                "https://www.vaticannews.va/en/pope/news/2019-02/pope-pius-xi-vatican-radio-anniversary.html",
+                "https://en.wikipedia.org/wiki/Vatican_Radio",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,24 @@
+# Isi bangsa CAF: item khas. .about tampil di laga, .story di Pustaka.
+caf_pejuang_kongo_wara = Pejuang Kongo-Wara
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Kongo-Wara
+    .meaning = gagang cangkul
+    .say = kong-go wa-ra
+    .story = Perang Kongo-Wara pecah pada 1928 di Afrika Khatulistiwa jajahan Prancis, antara lain karena orang dipaksa membangun rel dan menyadap karet. Namanya berasal dari tongkat kecil berkait, mirip gagang cangkul, yang dibagikan Karnou kepada pengikutnya.
+caf_karnou = Karnou
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Barka Ngainoumbey
+    .say = kar-nu
+    .story = Karnou, yang bernama asli Barka Ngainoumbey, adalah tabib orang Gbaya. Sejak 1924 ia menyerukan perlawanan tanpa kekerasan terhadap penjajah Prancis. Gerakannya lalu berubah menjadi perang, dan ia tewas oleh patroli Prancis pada 11 Desember 1928.
+caf_megalit_bouar = Megalit Bouar
+    .about = Landmark. Memperbesar kekuatan utama Republik Afrika Tengah 25% dan memperluas wilayahmu.
+    .native = Tazunu
+    .meaning = batu berdiri
+    .say = me-ga-lit bu-ar
+    .story = Di sekitar kota Bouar berdiri gundukan batu yang di atasnya ditancapkan balok-balok granit. Orang Gbaya menyebutnya tazunu, artinya batu berdiri. Penggalian sungguh-sungguh dimulai pada 1961, ketika Pierre Vidal menggali tujuh monumen.
+caf_seni_sayap_kupu_kupu = Seni Sayap Kupu-Kupu
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = seni sayap kupu-kupu
+    .meaning = gambar dari potongan sayap
+    .say = se-ni sa-yap ku-pu ku-pu
+    .story = Di Republik Afrika Tengah, seniman menyusun potongan sayap kupu-kupu menjadi gambar kehidupan sehari-hari, misalnya perempuan menumbuk singkong. Di hutan di luar Bangui, para pemburu menangkap kupu-kupu dengan jaring lalu menjualnya kepada seniman.

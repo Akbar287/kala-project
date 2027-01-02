@@ -1,0 +1,24 @@
+# Contents of nation SYC: unique items. .about shows during a match, .story in the Library.
+syc_goelette_mahe = Mahé Schooner
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = goélette
+    .meaning = two-masted sailing ship
+    .say = mah-HAY SKOO-ner
+    .story = The goélette, a kind of schooner, was once the main transport between Mahé, Praslin, La Digue and the outer islands of Seychelles. Its sails run fore and aft on two or more masts. Few still sail today, since modern ferries and cargo boats have replaced them.
+syc_lazare_picault = Lazare Picault
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = Lazare Picault
+    .say = lah-ZAHR pee-KOH
+    .story = On the orders of Governor La Bourdonnais, the French sailor Lazare Picault set out to chart the islands north-east of Madagascar. In November 1742 he anchored off the largest one and named it the Isle of Abundance. When he returned in 1744, he renamed it Mahé.
+syc_menara_jam_victoria = Victoria Clock Tower
+    .about = Landmark. Makes Seychelles’ main strength 25% greater and extends your territory.
+    .native = Lorloz
+    .meaning = clock tower at the heart of Victoria
+    .say = vik-TOR-ee-ah
+    .story = This cast-iron clock tower, about 5 metres tall, was set up in the centre of Victoria on 1 April 1903 in memory of Queen Victoria. It was modelled on Little Ben in London. Black at first, it was painted silver in 1935, and locals call it Lorloz.
+syc_coco_de_mer = Coco de Mer
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = koko-d-mer
+    .meaning = coconut of the sea
+    .say = KOH-koh duh MAIR
+    .story = This palm grows wild only on the islands of Praslin and Curieuse, and it has the largest seed of any plant. Its fruit can weigh 25 to 45 kilograms. Before its source was found in 1768, people thought the drifting nuts came from a tree on the sea floor.

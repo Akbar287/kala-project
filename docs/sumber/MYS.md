@@ -25,3 +25,32 @@ Model mengikuti bangunan ulang tahun 1986, karena rupa istana aslinya tidak dike
 
 - [Kinta Valley, Wikipedia](https://en.wikipedia.org/wiki/Kinta_Valley): demam timah 1884 dan 1889
 - [Barry Wills, Memories of Penang and the Kinta Valley, 2020](https://min-eng.blogspot.com/2020/05/malaysia-memories-of-penang-and-kinta.html): catatan insinyur pertambangan: pompa kerikil, kapal keruk
+
+## Unit: Lancaran Melaka
+
+- [Lancaran (ship), Wikipedia](https://en.wikipedia.org/wiki/Lancaran_%28ship%29): dayung dan layar, dua kemudi, armada perang Melayu
+- [P.-Y. Manguin, Lancaran, Ghurab and Ghali, Internet Archive](https://archive.org/stream/lancaran-ghurab-and-ghali/Lancaran,%20ghurab,%20and%20ghali_djvu.txt): gambar Erédia: dua tiang, layar anyaman, dua kemudi, sepuluh lubang dayung, ukiran
+
+## Unit: Askar Melayu
+
+- [Royal Malay Regiment, Wikipedia](https://en.wikipedia.org/wiki/Royal_Malay_Regiment): 25 dari 1.000 pelamar, 1933, Pasir Panjang 1942
+- [Roots (National Heritage Board): Lieutenant Adnan and the Battle at Bukit Chandu](https://www.roots.gov.sg/stories-landing/stories/lieutenant-adnan-and-the-battle-of-bukit-chandu/story): 1933, 25 terpilih, Bukit Chandu 1942
+
+## Tokoh: Yap Ah Loy
+
+- [Yap Ah Loy, Wikipedia](https://en.wikipedia.org/wiki/Yap_Ah_Loy): Guangdong, Kapitan, kota hancur 1873, dibangun kembali
+- [The Epoch Institute: Yap Ah Loy](https://the-epoch-institute.org/encyclopedia/yap-ah-loy): kebakaran dan banjir 1881, bata, Brickfields
+
+1837–1885.
+
+## Bangunan pengganti: Pasar Malam
+
+- [Pasar malam, Wikipedia](https://en.wikipedia.org/wiki/Pasar_malam): sore hari, permukiman, jalan ditutup mingguan
+- [Malay Mail: How Malaysia’s pasar malam boost the informal economy, 2025](https://www.malaymail.com/news/malaysia/2025/05/02/more-than-a-night-hustle-how-malaysias-pasar-malam-empower-women-preserve-culture-and-boost-informal-economy/175134): harga lebih terjangkau, nafkah bagi yang kehilangan pekerjaan
+
+## Garis sejarah
+
+Zaman 1 sampai 10: Pemburu Lenggong, Pembuat Gerabah Gua Cha, Lembah Bujang, Kedah Tua dan Langkasuka, Kesultanan Melaka, Kesultanan Johor-Riau, Negeri-Negeri Melayu, Kemerdekaan Malaya, Malaysia, Malaysia.
+
+- [History of Malaysia, Wikipedia](https://en.wikipedia.org/wiki/History_of_Malaysia): Lembah Bujang, Langkasuka, Melaka, Johor, kemerdekaan
+- [Museum Volunteers JMM: Archaeology in Malaysia](https://museumvolunteersjmm.com/tag/archaeology-in-malaysia/): Lenggong dan Gua Cha

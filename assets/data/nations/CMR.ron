@@ -1,0 +1,47 @@
+// Kamerun (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "CMR",
+    kit: "central_africa",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Cost(of: Techs(category: Some(Civic)), percent: -15)),
+    ],
+    units: [
+        (
+            id: "cmr_prajurit_bamum", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-cmr-prajurit-bamum", "body-cmr-prajurit-bamum", "head-cmr-prajurit-bamum", "right-cmr-prajurit-bamum", "left-cmr-prajurit-bamum"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kingdom_of_Bamum",
+                "https://www.101lasttribes.com/tribes/bamum.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "cmr_sultan_njoya", role: Scholar, age: 8, died: Some(1933),
+            rig: "human", parts: ["legs-cmr-sultan-njoya", "body-cmr-sultan-njoya", "head-cmr-sultan-njoya", "right-cmr-sultan-njoya", "left-cmr-sultan-njoya"],
+            status: Draft, sources: [
+                "https://www.dw.com/en/njoya-ibrahim-cameroons-inventive-king-african-roots-a-57010798/a-57010798",
+                "https://en.wikipedia.org/wiki/Ibrahim_Njoya",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "cmr_istana_foumban", age: 8, recipe: "cmr_istana_foumban",
+        status: Draft, sources: [
+                "https://panafrocore.com/2026/12/21/royal-palace-of-foumban-bamum-king-njoya/",
+                "https://en.wikipedia.org/wiki/Foumban_Royal_Palace",
+            ],
+    ),
+    goods: [
+        (
+            id: "cmr_kain_ndop", category: Culture, recipe: "cmr_kain_ndop",
+            status: Draft, sources: [
+                "https://textilemuseum.ca/collection/royal-display-cloth-ndop-t94-3021/",
+                "https://thecommononline.org/raffia-memory/",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Ndop juga dipakai orang Bamileke, dan kain serupa dibuat orang Jukun di Nigeria."),
+)

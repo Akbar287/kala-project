@@ -2,11 +2,14 @@
 (
     code: "PHL",
     kit: "nusantara",
-    level: C,
+    level: B,
     styles: [Maritime],
     bonuses: [
         (effect: Cost(of: Units((classes: [Nav])), percent: -15)),
         (effect: Stealth(tiles: 1), when: Terrain([Forest])),
+    ],
+    extras: [
+        (effect: Time(of: Buildings([House, Farm]), percent: -20)),
     ],
     units: [
         (
@@ -15,6 +18,23 @@
             status: Draft, sources: [
                 "https://en.wikipedia.org/wiki/Karakoa",
                 "http://www.gmanetwork.com/news/scitech/content/222283/the-world-of-amaya-unleashing-the-karakoa/story/",
+            ],
+        ),
+        (
+            id: "phl_maharlika", class: Inf, ages: (4, 5),
+            rig: "human", parts: ["legs-phl-maharlika", "body-phl-maharlika", "head-phl-maharlika", "right-phl-maharlika", "left-phl-maharlika"],
+            traits: [(effect: Stat(stat: Attack, percent: 20), when: JustLanded(20))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Maharlika",
+                "https://www.gutenberg.org/files/13701/13701-h/13701-h.htm",
+            ],
+        ),
+        (
+            id: "phl_katipunero", class: Inf, ages: (7, 7), edge: (cost: -25, time: -20),
+            rig: "human", parts: ["legs-phl-katipunero", "body-phl-katipunero", "head-phl-katipunero", "right-phl-katipunero", "back-phl-katipunero"],
+            status: Draft, sources: [
+                "https://guides.loc.gov/world-of-1898/andres-bonifacio",
+                "https://en.wikipedia.org/wiki/List_of_weapons_of_the_Philippine_Revolution",
             ],
         ),
     ],
@@ -28,6 +48,14 @@
                 "https://www.gutenberg.org/cache/epub/42884/pg42884.txt",
             ],
         ),
+        (
+            id: "phl_jose_rizal", role: Scholar, age: 7, died: Some(1896),
+            rig: "human", parts: ["legs-phl-jose-rizal", "body-phl-jose-rizal", "head-phl-jose-rizal", "right-phl-jose-rizal", "left-phl-jose-rizal"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Jos%C3%A9_Rizal",
+                "https://www.joserizal.com/life/rizal-as-polymath/",
+            ],
+        ),
     ],
     landmark: (
         id: "phl_terasering_ifugao", age: 5, recipe: "phl_terasering_ifugao",
@@ -36,6 +64,16 @@
                 "https://whc.unesco.org/en/news/891",
             ],
     ),
+    buildings: [
+        (
+            id: "phl_bahay_na_bato", replaces: House, ages: (6, 7), recipe: "phl_bahay_na_bato",
+            traits: [(effect: BuildingStat(stat: Hp, percent: 25))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bahay_na_bato",
+                "https://arktektura.com/guides/bahay-na-bato/",
+            ],
+        ),
+    ],
     goods: [
         (
             id: "phl_jeepney", category: Culture, age: 8, recipe: "phl_jeepney",

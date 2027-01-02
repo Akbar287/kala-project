@@ -1,0 +1,24 @@
+# Contents of nation TZA: unique items. .about shows during a match, .story in the Library.
+tza_prajurit_hehe = Hehe Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Wahehe
+    .meaning = the Hehe people
+    .say = wah-HEH-heh
+    .story = Hehe warriors from the Iringa highlands fought mainly with spears and shields. On 17 August 1891 about 3,000 of them ambushed a German column at Lugalo. They hid on both sides of the track, then rushed a marching line armed with far more modern weapons.
+tza_mkwawa = Mkwawa
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Mkwavinyika Munyigumba
+    .say = m-KWAH-wah
+    .story = Mkwawa led the Hehe of Iringa against German colonial rule. His army won at Lugalo in 1891, and he fought on until his death in 1898. His skull was taken to Germany and was only returned in 1954.
+tza_kilwa_kisiwani = Kilwa Kisiwani
+    .about = Landmark. Makes Tanzania’s main strength 25% greater and extends your territory.
+    .native = Husuni Kubwa
+    .meaning = the great palace
+    .say = KEEL-wah kee-see-WAH-nee
+    .story = On a cliff on Kilwa Island, Sultan al-Hasan ibn Sulaiman built the palace of Husuni Kubwa in the early 14th century. Its walls are made of coral stone. Inside were a stepped courtyard, guest rooms for merchants and an octagonal swimming pool.
+tza_tanzanit = Tanzanite
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 8.
+    .native = tanzanite
+    .meaning = blue-violet gem from Tanzania
+    .say = TAN-zuh-nite
+    .story = Tanzanite is a blue-violet gemstone found only in Tanzania, in the Mererani area. Jumanne Ngoma is recognised as its discoverer in 1967. Many rough stones carry a brownish tinge and are heated to bring out a stronger blue and violet.

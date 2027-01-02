@@ -33,3 +33,32 @@ Kemiringan dinding jam matahari mengikuti garis lintang Jaipur, sekitar 27 deraj
 - [Calico, Wikipedia](https://en.wikipedia.org/wiki/Calico): asal nama Calicut, warna cerah
 - [Wellcome Collection, teks undang-undang Inggris tentang callicoes](https://wellcomecollection.org/works/fctmr4gy): larangan sejak 25 Desember 1722, pakaian dan perabot
 - [Pseudoerasmus, The Calico Acts, 2017](https://pseudoerasmus.com/2017/01/05/ca/): tekanan industri wol dan sutra
+
+## Unit: Gajah Perang Maurya
+
+- [Strabo, Geography XV, LacusCurtius](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/15A3*.html): milik raja, pawang dan tiga pemanah
+- [War elephant, Wikipedia](https://en.wikipedia.org/wiki/War_elephant): 500 gajah untuk Seleukos, wilayah timur
+
+## Unit: Pasukan Roket Mysore
+
+- [Mysorean rockets, Wikipedia](https://en.wikipedia.org/wiki/Mysorean_rockets): tabung besi, bambu 1 meter, 450 gram mesiu, hampir 1.000 yard
+- [The Hindu: Unearthing a historical treasure, 2019](https://www.thehindu.com/society/history-and-culture/unearthing-a-historical-treasure/article30028648.ece): Haidar dan Tipu, temuan 2002 di sumur Nagara
+
+## Tokoh: Aryabhata
+
+- [Aryabhata, Wikipedia](https://en.wikipedia.org/wiki/Aryabhata): umur 23 pada 499, pi, rotasi Bumi, gerhana oleh bayangan
+- [MacTutor, University of St Andrews: Aryabhata](https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I.html): lahir 476, 499, pi 3,1416
+
+476–550.
+
+## Bangunan pengganti: Karkhana
+
+- [Mughal Karkhanas, Wikipedia](https://en.wikipedia.org/wiki/Mughal_Karkhanas): aula penyulam, tukang emas, pelukis, sutra
+- [The World of Labour in Mughal India, International Review of Social History, Cambridge](https://www.cambridge.org/core/journals/international-review-of-social-history/article/world-of-labour-in-mughal-india-c15001750/5DB14810AF7AA405D1DE44B1A599E4C6): barang untuk rumah tangga dan hadiah, Bernier 1658–1668
+
+## Garis sejarah
+
+Zaman 1 sampai 10: Pelukis Gua Bhimbetka, Harappa di Dholavira, Kekaisaran Maurya, Gupta dan Chola, Vijayanagara dan Mughal, Maratha dan Mysore, Kebangkitan Nasional, Kemerdekaan India, India, India.
+
+- [History of India, Wikipedia](https://en.wikipedia.org/wiki/History_of_India): Bhimbetka, Harappa, Maurya, Gupta, Chola, Vijayanagara, Mughal, Maratha, Mysore
+- [Rough Guides: History of India](https://www.roughguides.com/india/history/): Indus, Maurya, Gupta, Mughal, Maratha, Mysore, kemerdekaan

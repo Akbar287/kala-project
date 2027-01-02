@@ -1,0 +1,47 @@
+// Republik Afrika Tengah (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "CAF",
+    kit: "central_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Grant(militia: 3), when: CityAttacked(wait: 180)),
+    ],
+    units: [
+        (
+            id: "caf_pejuang_kongo_wara", class: Inf, ages: (8, 8),
+            rig: "human", parts: ["legs-caf-pejuang-kongo-wara", "body-caf-pejuang-kongo-wara", "head-caf-pejuang-kongo-wara", "right-caf-pejuang-kongo-wara", "left-caf-pejuang-kongo-wara"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kongo-Wara_rebellion",
+                "https://cystads.com/blog/the-war-of-the-hoe-handle-karnous-defiance-and-the-kongo-wara-rebellion/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "caf_karnou", role: Diplomat, age: 8, died: Some(1928),
+            rig: "human", parts: ["legs-caf-karnou", "body-caf-karnou", "head-caf-karnou", "right-caf-karnou", "back-caf-karnou"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kongo-Wara_rebellion",
+                "https://cystads.com/blog/the-war-of-the-hoe-handle-karnous-defiance-and-the-kongo-wara-rebellion/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "caf_megalit_bouar", age: 2, recipe: "caf_megalit_bouar",
+        status: Draft, sources: [
+                "https://fr.wikipedia.org/wiki/M%C3%A9galithes_de_Bouar",
+                "https://www.persee.fr/doc/jafr_0399-0346_1995_num_65_2_2435",
+            ],
+    ),
+    goods: [
+        (
+            id: "caf_seni_sayap_kupu_kupu", category: Culture, recipe: "caf_seni_sayap_kupu_kupu",
+            status: Draft, sources: [
+                "https://www.nationalgeographic.com/magazine/article/further-central-african-republic-butterfly-art",
+                "https://theweek.com/captured/441588/heartbreaking-beauty-butterfly-mosaics",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,24 @@
+# Isi bangsa MWI: item khas. .about tampil di laga, .story di Pustaka.
+mwi_prajurit_maravi = Prajurit Maravi
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Maravi
+    .meaning = prajurit persekutuan Maravi
+    .say = pra-ju-rit ma-ra-wi
+    .story = Maravi adalah persekutuan kerajaan orang Chewa di sekitar Danau Malawi sejak abad ke-15. Rajanya bergelar Kalonga, dan para pemimpin bawahan membayar upeti, sering berupa gading. Orang Portugis menganggap mereka sangat tangguh berperang. Nama negara Malawi berasal dari Maravi.
+mwi_john_chilembwe = John Chilembwe
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = John Chilembwe
+    .say = jon ci-lem-bwe
+    .story = John Chilembwe belajar di Amerika Serikat, lalu mendirikan misi dan sekolah di Chiradzulu. Ia memprotes perlakuan terhadap pekerja perkebunan dan pengiriman orang Afrika ke Perang Dunia I. Ia memimpin pemberontakan melawan Inggris pada Januari 1915 dan tewas ditembak beberapa minggu kemudian.
+mwi_seni_batu_chongoni = Seni Batu Chongoni
+    .about = Landmark. Memperbesar kekuatan utama Malawi 25% dan memperluas wilayahmu.
+    .native = Chongoni
+    .meaning = lukisan pada batu di bukit Chongoni
+    .say = cong-o-ni
+    .story = Di perbukitan granit Chongoni, dekat Dedza, ada 127 situs lukisan batu. Pemburu BaTwa dari Zaman Batu melukis dengan warna merah. Petani Chewa yang datang kemudian memakai lempung putih. Sebagian tempat itu masih berkaitan dengan upacara, dan sejak 2006 diakui UNESCO.
+mwi_ikan_chambo = Ikan Chambo
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = chambo
+    .meaning = ikan nila asli Danau Malawi
+    .say = cam-bo
+    .story = Chambo adalah sebutan untuk tiga jenis ikan nila yang berkerabat dekat di Danau Malawi. Induk betinanya mengerami telur di dalam mulut. Ikan ini sangat penting bagi nelayan, tetapi jumlahnya turun tajam karena ditangkap berlebihan.

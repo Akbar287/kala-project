@@ -1,0 +1,24 @@
+# Isi bangsa GAB: item khas. .about tampil di laga, .story di Pustaka.
+gab_prajurit_fang = Prajurit Fang
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Fang
+    .meaning = prajurit orang Fang
+    .say = pra-ju-rit fang
+    .story = Pada abad ke-19, orang Fang di Gabon memakai busur silang kayu dengan pemicu berbentuk gagang belah, jenis yang jarang dan kuno. Anak panahnya berujung besi atau berupa bilah kecil beracun. Penjelajah Paul du Chaillu membawa satu busur seperti itu pada 1850-an.
+gab_wongo = Wongo
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = Wongo
+    .say = wong-go
+    .story = Wongo, kepala orang Awandji di daerah Lastourville, menentang kerja berat yang dipaksakan penjajah Prancis. Perlawanan di hutan itu berakhir ketika ia menyerah pada 1929. Ia dibuang ke Bangui, dan kini patungnya berdiri di Lastourville.
+gab_petroglif_lope_okanda = Petroglif Lopé-Okanda
+    .about = Landmark. Memperbesar kekuatan utama Gabon 25% dan memperluas wilayahmu.
+    .native = Lopé-Okanda
+    .meaning = ukiran batu di lembah Sungai Ogooué
+    .say = pe-tro-glif lo-pe o-kan-da
+    .story = Di lembah Sungai Ogooué, di antara sabana dan hutan hujan, orang zaman dahulu memahat gambar pada batu. Jumlahnya dilaporkan lebih dari 1.600, sekitar 1.800 menurut UNESCO. Di daerah ini juga ada jejak pengolahan besi dan jalur perpindahan orang Bantu.
+gab_kayu_okoume = Kayu Okoumé
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = okoumé
+    .meaning = kayu pohon Aucoumea klaineana
+    .say = ka-yu o-ku-me
+    .story = Okoumé adalah pohon besar dari Gabon dan sekitarnya yang bisa setinggi 40 meter. Kayunya ringan, sekitar 430 kilogram per meter kubik setelah kering. Karena itu ia banyak dijadikan tripleks, termasuk untuk membuat perahu.

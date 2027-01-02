@@ -1,0 +1,25 @@
+# Isi bangsa SWZ: item khas. .about tampil di laga, .story di Pustaka.
+swz_emabutfo = Emabutfo
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Emabutfo
+    .meaning = resimen prajurit menurut umur
+    .say = e-ma-but-fo
+    .story = Emabutfo adalah resimen yang menghimpun pemuda seumur dan terikat langsung kepada raja. Pada pertengahan abad ke-19, Raja Mswati II menempatkan resimennya di pos-pos penjagaan sepanjang perbatasan utara. Kini mereka lebih banyak bertugas dalam upacara dan menyiangi ladang raja.
+swz_labotsibeni_mdluli = Labotsibeni Mdluli
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Labotsibeni laMdluli
+    .say = la-bot-si-be-ni em-dlu-li
+    .story = Labotsibeni memerintah Swaziland sebagai wali cucunya dari 1899 sampai 1921. Ketika Inggris menyisakan hanya sekitar sepertiga tanah bagi orang Swazi, ia mengirim utusan ke London. Usaha itu gagal, lalu pada 1914 ia mengajak rakyat beriuran untuk membeli kembali tanah mereka.
+swz_tambang_ngwenya = Tambang Ngwenya
+    .about = Landmark. Memperbesar kekuatan utama Eswatini 25% dan memperluas wilayahmu.
+    .native = Ngwenya
+    .meaning = ngwenya berarti buaya
+    .say = ta-mbang ngwe-nya
+    .story = Di Bukit Bomvu, manusia Zaman Batu sudah menggali oker merah sekitar 43.000 tahun lalu. Karena itu Ngwenya disebut tambang tertua di dunia. Berabad-abad kemudian tempat yang sama ditambang untuk melebur besi. Nama ngwenya berarti buaya, dari bentuk gunungnya dulu.
+swz_kain_emahiya = Kain Emahiya
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = emahiya
+    .meaning = kain lilit orang Swazi
+    .say = ka-in e-ma-hi-ya
+    .story = Lihiya, jamaknya emahiya, adalah kain katun persegi panjang sekitar 1,5 kali 2 meter dengan gambar besar di tengah dan warna cerah. Orang Swazi dari berbagai usia memakainya. Perempuan lajang mengikatnya di bahu kanan, sedangkan yang sudah menikah di bahu kiri.
+heritage-SWZ = Orang Swazi juga tinggal di Afrika Selatan, dan kain serta tradisi resimen mereka dikenal di sana.

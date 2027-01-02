@@ -1,0 +1,48 @@
+// Gabon (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "GAB",
+    kit: "central_africa",
+    level: C,
+    styles: [Industry],
+    bonuses: [
+        (effect: Gather(resource: Wood, percent: 15), when: AgeRange(5, 10)),
+    ],
+    units: [
+        (
+            id: "gab_prajurit_fang", class: Inf, ages: (6, 7),
+            rig: "human", parts: ["legs-gab-prajurit-fang", "body-gab-prajurit-fang", "head-gab-prajurit-fang", "right-gab-prajurit-fang", "left-gab-prajurit-fang", "back-gab-prajurit-fang"],
+            status: Draft, sources: [
+                "https://web.prm.ox.ac.uk/weapons/index.php/tour-by-region/oceania/africa/crossbow-1884162-224/",
+                "https://lifeartearth.blogspot.com/2022/01/a-fang-axe-and-accounts-by-du-chaillu.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1929; tahun wafatnya tidak diketahui.
+            id: "gab_wongo", role: Commander, age: 8, died: None,
+            rig: "human", parts: ["legs-gab-wongo", "body-gab-wongo", "head-gab-wongo", "right-gab-wongo"],
+            status: Draft, sources: [
+                "https://www.gabonreview.com/tribune-libre-an-61-au-detour-de-lhistoire-par-le-pr-jean-francois-owaye/",
+                "https://www.souverainetegabon.com/histoire-du-gabon/frise-chronologique/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "gab_petroglif_lope_okanda", age: 3, recipe: "gab_petroglif_lope_okanda",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Lop%C3%A9_National_Park",
+                "https://worldheritageoutlook.iucn.org/explore-sites/ecosystem-and-relict-cultural-landscape-lope-okanda",
+            ],
+    ),
+    goods: [
+        (
+            id: "gab_kayu_okoume", category: Economy, recipe: "gab_kayu_okoume",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Aucoumea",
+                "https://www.wood-database.com/okoume/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

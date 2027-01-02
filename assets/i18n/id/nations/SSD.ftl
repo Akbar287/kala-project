@@ -1,0 +1,24 @@
+# Isi bangsa SSD: item khas. .about tampil di laga, .story di Pustaka.
+ssd_penggembala_tombak_dinka = Penggembala Tombak Dinka
+    .about = Antikavaleri. Serangannya ke kavaleri 15% lebih kuat.
+    .native = Muonyjang
+    .meaning = sebutan orang Dinka untuk diri mereka
+    .say = mu-on-jang
+    .story = Pada musim kemarau orang Dinka menggiring ternak ke padang rawa di sekitar Sungai Nil. Pemuda yang sudah menjalani upacara kedewasaan menjadi penjaga kemah ternak. Mereka melindunginya dari singa, hiena, dan penyerang, dan berlatih tanding dengan tombak, tongkat, serta perisai.
+ssd_ratu_abudok = Ratu Abudok
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Abudok nya Bwoc
+    .say = a-bu-dok
+    .story = Abudok tercatat sebagai satu-satunya perempuan yang menjadi reth, raja orang Shilluk, sekitar pertengahan abad ke-17. Menurut cerita, para kepala suku menolak diperintah perempuan dan memintanya turun. Ia setuju dan menunjuk Tugo, pemuda asuhannya, sebagai pengganti.
+ssd_fashoda = Fashoda
+    .about = Landmark. Memperbesar kekuatan utama Sudan Selatan 25% dan memperluas wilayahmu.
+    .native = Kodok
+    .meaning = ibu kota orang Shilluk di tepi Nil Putih
+    .say = fa-syo-da
+    .story = Sejak akhir abad ke-17, Fashoda di tepi barat Nil Putih menjadi ibu kota dan tempat tinggal raja Shilluk. Pada 1898 pasukan Prancis menduduki tempat ini sehingga Prancis dan Inggris nyaris berperang. Sejak 1904 namanya menjadi Kodok.
+ssd_sapi_tanduk_panjang = Sapi Tanduk Panjang
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = weng
+    .meaning = sapi
+    .say = weng
+    .story = Bagi orang Dinka, sapi memberi susu dan menjadi mas kawin. Tanduknya panjang dan melengkung, dan sapi jantan kesayangan dihiasi rumbai di tanduknya. Banyak nama orang Dinka diambil dari warna ternak, yang ragamnya dibedakan dengan sangat teliti.

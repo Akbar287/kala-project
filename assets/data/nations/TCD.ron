@@ -1,0 +1,50 @@
+// Chad (Lampiran B.11). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "TCD",
+    kit: "central_africa",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: Stat(stat: Armor, who: (classes: [Cav]), flat: 2)),
+        (effect: Gather(resource: Food, building: Some(Dock), percent: 10)),
+    ],
+    units: [
+        (
+            id: "tcd_kavaleri_kanem", class: Cav, ages: (4, 4),
+            rig: "horse", parts: ["mount-horse", "saddle-tcd-kavaleri-kanem", "rider-tcd-kavaleri-kanem"],
+            status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/war-and-peace-in-ancient-and-medieval",
+                "https://www.africanhistoryextra.com/p/a-forgotten-african-empire-the-history",
+                "https://en.wikipedia.org/wiki/Dunama_II_Dibalemi",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 1221 sampai 1259; tahun wafatnya tidak diketahui.
+            id: "tcd_dunama_dabbalemi", role: Commander, age: 4, died: None,
+            rig: "human", parts: ["legs-tcd-dunama-dabbalemi", "body-tcd-dunama-dabbalemi", "head-tcd-dunama-dabbalemi", "right-tcd-dunama-dabbalemi", "left-tcd-dunama-dabbalemi", "back-tcd-dunama-dabbalemi"],
+            status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/a-forgotten-african-empire-the-history",
+                "https://en.wikipedia.org/wiki/Dunama_II_Dibalemi",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tcd_reruntuhan_ouara", age: 5, recipe: "tcd_reruntuhan_ouara",
+        status: Draft, sources: [
+                "https://www.africanhistoryextra.com/p/the-desert-kingdom-of-africa-a-complete",
+                "https://en.wikipedia.org/wiki/Ouara",
+            ],
+    ),
+    goods: [
+        (
+            id: "tcd_spirulina_dihe", category: Food, recipe: "tcd_spirulina_dihe",
+            status: Draft, sources: [
+                "https://news.un.org/en/story/2010/07/346222",
+                "https://www.spirulinasource.com/smartfarm/spirulina-farms/spirulina-ladies/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

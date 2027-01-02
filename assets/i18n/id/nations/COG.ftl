@@ -1,0 +1,24 @@
+# Isi bangsa COG: item khas. .about tampil di laga, .story di Pustaka.
+cog_prajurit_loango = Prajurit Loango
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = Loango
+    .meaning = prajurit Kerajaan Loango
+    .say = pra-ju-rit lo-ang-go
+    .story = Kerajaan Loango di pesisir Kongo mencapai puncaknya pada abad ke-17. Pasukannya dipimpin pejabat bergelar Makaka, anggota dewan kerajaan. Kerajaan ini meluas lewat perang dan persekutuan, dan pengaruhnya sampai hampir ke muara Sungai Kongo.
+cog_makoko_iloo_i = Makoko Iloo I
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Iloo I
+    .say = ma-ko-ko i-lo
+    .story = Iloo I adalah Makoko, yaitu raja orang Teke, yang beribu kota di Mbé. Pada 1880 ia membuat perjanjian dengan penjelajah Pierre Savorgnan de Brazza yang menempatkan kerajaannya di bawah Prancis. Isi dan maksud perjanjian itu masih diperdebatkan. Ia wafat pada 1892.
+cog_istana_raja_mbe = Istana Raja Mbé
+    .about = Landmark. Memperbesar kekuatan utama Republik Kongo 25% dan memperluas wilayahmu.
+    .native = Mbé
+    .meaning = kediaman Makoko
+    .say = is-ta-na ra-ja em-be
+    .story = Mbé, sekitar 200 kilometer di timur laut Brazzaville, adalah ibu kota dan kediaman Makoko, raja orang Teke. Menurut adat sebelum masa penjajahan, ibu kota ini dipindahkan ketika raja wafat. Bekas-bekas tempatnya lalu menjadi hutan keramat.
+cog_setelan_sapeur = Setelan Sapeur
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = La Sape
+    .meaning = Perkumpulan Orang Bergaya dan Elegan
+    .say = se-te-lan sa-pur
+    .story = La Sape adalah budaya berdandan dari Brazzaville dan Kinshasa. Pengikutnya, para sapeur dan sapeuse, memakai setelan rapi dan mempertontonkannya dengan gaya berjalan yang khas. Sebagian peneliti menelusuri awalnya ke kawasan Bacongo sekitar 1919 dan 1920.

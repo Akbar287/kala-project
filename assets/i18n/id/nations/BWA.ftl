@@ -1,0 +1,24 @@
+# Isi bangsa BWA: item khas. .about tampil di laga, .story di Pustaka.
+bwa_resimen_mophato = Resimen Mophato
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = mophato
+    .meaning = kelompok seangkatan yang bertugas bersama
+    .say = mo-pha-to
+    .story = Di kalangan orang Tswana, pemuda yang diinisiasi bersama membentuk satu mophato dan menjadi anggotanya seumur hidup. Raja, yang disebut kgosi, bisa memanggil mereka untuk berperang, menjaga ketertiban, atau bekerja. Pada 1948 satu resimen bernama Malekantwa dikerahkan membangun sekolah menengah.
+bwa_khama_iii = Khama III
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Kgosi Khama III
+    .say = ka-ma ke-ti-ga
+    .story = Khama III menjadi kgosi orang Bangwato pada 1875 dan memimpin sampai wafat pada 1923. Ia melarang perdagangan minuman keras. Pada 1895 ia ke Inggris bersama Sebele I dan Bathoen I agar tanah mereka tidak diserahkan kepada perusahaan milik Cecil Rhodes. Usaha itu sebagian besar berhasil.
+bwa_palapye_lama = Palapye Lama
+    .about = Landmark. Memperbesar kekuatan utama Botswana 25% dan memperluas wilayahmu.
+    .native = Phalatswe
+    .meaning = ibu kota lama orang Bangwato
+    .say = pa-la-pye la-ma
+    .story = Pada 1889 Khama III memindahkan ibu kota Bangwato dari Shoshong, yang kekurangan air, ke Phalatswe. Kota itu ditinggalkan pada 1902 ketika warganya pindah lagi ke Serowe. Peninggalan paling menonjol sekarang adalah reruntuhan gereja bata yang dibangun pada awal 1890-an.
+bwa_berlian_jwaneng = Berlian Jwaneng
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 9.
+    .native = Jwaneng
+    .meaning = tempat batu permata
+    .say = jwa-neng
+    .story = Tambang Jwaneng, sekitar 170 kilometer dari Gaborone, disebut tambang berlian terkaya di dunia. Berliannya digali dari lubang terbuka di atas tiga pipa kimberlit, batuan pembawa berlian yang bertemu dekat permukaan. Tambang ini berjalan penuh sejak 1982, milik De Beers bersama pemerintah.

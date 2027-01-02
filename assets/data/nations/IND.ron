@@ -2,11 +2,14 @@
 (
     code: "IND",
     kit: "south_asia",
-    level: C,
+    level: B,
     styles: [Science],
     bonuses: [
         (effect: Cost(of: Units((kin: [Worker])), percent: -10)),
         (effect: Time(of: Techs(ages: Some((9, 10))), percent: -20)),
+    ],
+    extras: [
+        (effect: Influence(percent: 8)),
     ],
     units: [
         (
@@ -15,6 +18,24 @@
             status: Draft, sources: [
                 "https://archive.org/stream/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
                 "https://en.wikipedia.org/wiki/Maratha_Army",
+            ],
+        ),
+        (
+            id: "ind_gajah_perang_maurya", class: Cav, ages: (3, 3), tune: (speed: 1300),
+            rig: "elephant", parts: ["mount-elephant", "saddle-ind-gajah-perang-maurya", "rider-ind-gajah-perang-maurya"],
+            traits: [(effect: Stat(stat: Hp, percent: 20))],
+            status: Draft, sources: [
+                "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/15A3*.html",
+                "https://en.wikipedia.org/wiki/War_elephant",
+            ],
+        ),
+        (
+            id: "ind_pasukan_roket_mysore", class: Sge, ages: (6, 6),
+            rig: "gun", parts: ["engine-ind-pasukan-roket-mysore", "crew-coat"],
+            traits: [(effect: Stat(stat: Range, flat: 1000))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mysorean_rockets",
+                "https://www.thehindu.com/society/history-and-culture/unearthing-a-historical-treasure/article30028648.ece",
             ],
         ),
     ],
@@ -27,6 +48,14 @@
                 "https://www.gutenberg.org/files/43997/43997-h/43997-h.htm",
             ],
         ),
+        (
+            id: "ind_aryabhata", role: Scholar, age: 4, died: Some(550),
+            rig: "human", parts: ["legs-ind-aryabhata", "body-ind-aryabhata", "head-ind-aryabhata", "right-ind-aryabhata", "left-ind-aryabhata"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Aryabhata",
+                "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I.html",
+            ],
+        ),
     ],
     landmark: (
         id: "ind_jantar_mantar_jaipur", age: 6, recipe: "ind_jantar_mantar_jaipur",
@@ -35,6 +64,16 @@
                 "http://www2.astronomicalheritage.net/index.php/show-entity?idunescowhc=1338",
             ],
     ),
+    buildings: [
+        (
+            id: "ind_karkhana", replaces: Market, ages: (5, 6), recipe: "ind_karkhana",
+            traits: [(effect: TradeIncome(route: Land, percent: 10))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mughal_Karkhanas",
+                "https://www.cambridge.org/core/journals/international-review-of-social-history/article/world-of-labour-in-mughal-india-c15001750/5DB14810AF7AA405D1DE44B1A599E4C6",
+            ],
+        ),
+    ],
     goods: [
         (
             id: "ind_kain_kaliko", category: Economy, recipe: "ind_kain_kaliko",

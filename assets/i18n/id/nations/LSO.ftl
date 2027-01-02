@@ -1,0 +1,24 @@
+# Isi bangsa LSO: item khas. .about tampil di laga, .story di Pustaka.
+lso_penunggang_basotho = Penunggang Basotho
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = Basotho
+    .meaning = pasukan berkuda orang Basotho
+    .say = ba-su-tu
+    .story = Pada awal abad ke-19 orang Basotho diserang penunggang kuda bersenjata api. Mereka lalu mengumpulkan kuda dan senapan sendiri, dan menjadi penunggang mahir di atas kuda poni yang tahan medan berbatu. Pada 1880 sampai 1881 mereka menang melawan upaya Koloni Tanjung melucuti senjata mereka.
+lso_moshoeshoe_i = Moshoeshoe I
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = Moshoeshoe I
+    .say = mo-sywe-sywe
+    .story = Pada 1824 Moshoeshoe membawa pengikutnya ke gunung Thaba Bosiu. Ia menampung para pengungsi masa perang dan menyatukan mereka menjadi bangsa Basotho. Menurut tradisi, ia mengirimi sapi kepada penyerang yang mundur, karena menduga mereka datang akibat lapar. Pada 1868 ia meminta perlindungan Inggris.
+lso_thaba_bosiu = Thaba Bosiu
+    .about = Landmark. Memperbesar kekuatan utama Lesotho 25% dan memperluas wilayahmu.
+    .native = Thaba Bosiu
+    .meaning = gunung malam
+    .say = ta-ba bo-si-u
+    .story = Thaba Bosiu adalah dataran batu pasir bertebing yang ditempati Moshoeshoe sejak Juli 1824. Puncaknya dicapai lewat enam celah dan punya delapan mata air. Pasukan Ndebele, dan kemudian pasukan Boer, pernah menyerbunya, tetapi benteng alam ini tidak pernah direbut.
+lso_selimut_basotho = Selimut Basotho
+    .about = Objek khas militer. Unit khas 8% lebih murah dan HP-nya 5% lebih besar.
+    .native = Kobo
+    .meaning = selimut yang dipakai sebagai jubah
+    .say = se-li-mut ba-su-tu
+    .story = Menurut cerita, selimut pertama dihadiahkan kepada Raja Moshoeshoe I pada 1860 oleh pedagang bernama Howell. Raja menyampirkannya di bahu seperti jubah kulit, lalu rakyatnya mengikuti. Pada 1867 ia menyebut perlindungan yang dimintanya dari Ratu Victoria sebagai selimut yang dibentangkan.

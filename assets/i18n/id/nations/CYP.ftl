@@ -1,0 +1,24 @@
+# Isi bangsa CYP: item khas. .about tampil di laga, .story di Pustaka.
+cyp_kapal_kyrenia = Kapal Kyrenia
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = Πλοίο της Κερύνειας
+    .meaning = kapal dagang dari perairan Kyrenia
+    .say = ka-pal ki-re-ni-a
+    .story = Kapal dagang Yunani ini tenggelam di lepas pantai utara Siprus sekitar 2.300 tahun lalu. Penyelam Andreas Cariolou menemukannya pada 1965. Awaknya empat orang, dan muatannya ratusan amfora, sebagian besar dari Rhodes, serta buah almon yang masih awet dalam kulitnya.
+cyp_zeno_dari_kition = Zeno dari Kition
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = Ζήνων ὁ Κιτιεύς
+    .say = ze-no da-ri ki-ti-on
+    .story = Zeno lahir sekitar 334 SM di Kition, Siprus. Menurut cerita, ia seorang saudagar yang selamat dari kapal karam, lalu di Athena terpikat pada buku tentang Sokrates. Ia mengajar di serambi bernama Stoa Poikile, sehingga pengikutnya disebut kaum Stoa.
+cyp_khirokitia = Khirokitia
+    .about = Landmark. Memperbesar kekuatan utama Siprus 25% dan memperluas wilayahmu.
+    .native = Χοιροκοιτία
+    .meaning = desa Zaman Batu di Siprus
+    .say = ki-ro-ki-ti-a
+    .story = Khirokitia adalah desa Zaman Batu yang dihuni dari milenium ke-7 sampai ke-4 SM. Rumahnya bundar, berdesakan di balik tembok batu setebal 2,5 meter. Warganya menguburkan orang yang meninggal tepat di bawah lantai rumah.
+cyp_ingot_tembaga = Ingot Tembaga
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = oxhide ingot
+    .meaning = batang tembaga berbentuk kulit sapi
+    .say = ing-got tem-ba-ga
+    .story = Pada Zaman Perunggu, Siprus mengirim tembaga dalam lempengan seberat 20 sampai 30 kilogram dengan empat ujung menonjol mirip kulit sapi. Kapal yang karam di Uluburun, Turki, membawa lebih dari 300 lempeng semacam itu.

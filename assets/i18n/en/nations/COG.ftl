@@ -1,0 +1,24 @@
+# Contents of nation COG: unique items. .about shows during a match, .story in the Library.
+cog_prajurit_loango = Loango Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Loango
+    .meaning = warrior of the Loango Kingdom
+    .say = loh-AHNG-goh
+    .story = The Kingdom of Loango on the Congo coast reached its height in the 17th century. Its army was led by an official titled the Makaka, a member of the royal council. The kingdom grew through war and alliances, and its influence reached almost to the mouth of the Congo River.
+cog_makoko_iloo_i = Makoko Iloo I
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Iloo I
+    .say = mah-KOH-koh EE-loh
+    .story = Iloo I was the Makoko, or king, of the Teke people, with his capital at Mbé. In 1880 he made a treaty with the explorer Pierre Savorgnan de Brazza that placed his kingdom under France. What the treaty meant is still debated. He died in 1892.
+cog_istana_raja_mbe = Royal Seat of Mbé
+    .about = Landmark. Makes Republic of the Congo’s main strength 25% greater and extends your territory.
+    .native = Mbé
+    .meaning = residence of the Makoko
+    .say = um-BAY
+    .story = Mbé, about 200 kilometres northeast of Brazzaville, was the capital and home of the Makoko, king of the Teke. By precolonial custom the capital moved when a king died. Its old sites then became sacred forests.
+cog_setelan_sapeur = Sapeur Suit
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = La Sape
+    .meaning = Society of Ambiance-Makers and Elegant People
+    .say = sah-PUR
+    .story = La Sape is a culture of dressing up from Brazzaville and Kinshasa. Its followers, the sapeurs and sapeuses, wear fine suits and show them off with a distinctive way of walking. Some researchers trace its start to the Bacongo area around 1919 and 1920.

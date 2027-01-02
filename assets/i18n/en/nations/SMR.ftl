@@ -1,0 +1,24 @@
+# Contents of nation SMR: unique items. .about shows during a match, .story in the Library.
+smr_korps_busur_silang = Crossbow Corps
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = Balestrieri
+    .meaning = crossbowmen
+    .say = bah-leh-STREE-air-ee
+    .story = There are traces from the 14th century of a crossbow corps in San Marino that guarded the town walls and kept order. Its shooting contest was held every 3 September, the day the republic was founded. In 1956 Giuseppe Rossi revived the contest, and crossbowmen still perform today.
+smr_antonio_onofri = Antonio Onofri
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = Antonio Onofri
+    .say = an-TOH-nyoh OH-noh-free
+    .story = In 1797 an envoy of Napoleon offered San Marino more territory. Antonio Onofri, who was then one of the heads of the republic, politely said no. In his view the little country was safest if it did not covet its neighbours’ land. He did accept wheat and a promise of cannons from France.
+smr_tiga_menara_titano = Three Towers of Titano
+    .about = Landmark. Makes San Marino’s main strength 25% greater and extends your territory.
+    .native = Guaita, Cesta, Montale
+    .meaning = three towers on the peaks of Mount Titano
+    .say = tee-TAH-noh
+    .story = Three towers stand on the three peaks of Mount Titano, and they appear on the flag of San Marino. Guaita is the oldest, built in the 11th century. Cesta, from the 13th century, sits on the highest summit. Montale, the smallest, went up in the 14th century and was once used as a prison.
+smr_statuta_1600 = Statutes of 1600
+    .about = Science heirloom. Gives as much Knowledge as one worker from Age 5.
+    .native = Leges Statutae
+    .meaning = written laws
+    .say = LEH-gehs stah-TOO-tay
+    .story = In 1600 San Marino gave force to a set of laws in Latin, arranged in six books and compiled by Camillo Bonelli. Parts of it are still in effect. The first printing was made in Rimini, and the editors of a later edition complained that it was full of printing mistakes.

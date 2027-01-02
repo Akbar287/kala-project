@@ -1,0 +1,24 @@
+# Contents of nation MOZ: unique items. .about shows during a match, .story in the Library.
+moz_prajurit_gaza_nguni = Gaza Nguni Warrior
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = Gaza
+    .meaning = soldier of the Gaza Empire
+    .say = GAH-zah n-GOO-nee WOR-ee-er
+    .story = Soshangane, a former Ndwandwe general, founded the Gaza Empire in southern Mozambique in the 1820s. Young men were placed in the army and taught the Nguni way of fighting. It followed the military system of Shaka Zulu, known for regiments of the same age and a short stabbing spear.
+moz_ngungunyane = Ngungunyane
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = Ngungunyane
+    .say = n-goon-goon-YAH-neh
+    .story = Ngungunyane became king of Gaza around 1884 and was called the Lion of Gaza. He resisted Portuguese expansion but was captured in the fortified village of Chaimite on 28 December 1895. He was exiled to Lisbon, then to Terceira in the Azores, where he died in 1906.
+moz_pulau_mozambik = Island of Mozambique
+    .about = Landmark. Makes Mozambique’s main strength 25% greater and extends your territory.
+    .native = Ilha de Moçambique
+    .meaning = the island that gave the country its name
+    .say = EYE-land uv moh-zam-BEEK
+    .story = This small coral island was the capital of Portuguese East Africa until 1898. At its northern end stands Fort São Sebastião, built in the 16th century. The fort held out against Dutch attacks in 1607 and 1608, and today it is called the oldest fort still standing in Africa south of the Sahara.
+moz_timbila = Timbila
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = timbila
+    .meaning = wooden xylophones of the Chopi
+    .say = tim-BEE-lah
+    .story = The Chopi of Inhambane province play orchestras of 5 to 30 wooden xylophones of different sizes, together with dancing. The keys come from the slow-growing mwenje tree. Under each key a gourd is fixed as a resonator, sealed tight with beeswax.

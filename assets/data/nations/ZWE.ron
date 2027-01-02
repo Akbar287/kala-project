@@ -1,0 +1,48 @@
+// Zimbabwe (Lampiran B.12). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ZWE",
+    kit: "southern_africa",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Cost(of: Buildings([Wall]), percent: -40)),
+        (effect: BuildingStat(stat: Hp, buildings: [Wall], percent: 15)),
+    ],
+    units: [
+        (
+            id: "zwe_prajurit_rozvi", class: Inf, ages: (5, 5),
+            rig: "human", parts: ["legs-zwe-prajurit-rozvi", "body-zwe-prajurit-rozvi", "head-zwe-prajurit-rozvi", "right-zwe-prajurit-rozvi", "left-zwe-prajurit-rozvi", "back-zwe-prajurit-rozvi"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Rozvi_Empire",
+                "https://www.africanhistoryextra.com/p/a-history-of-the-rozvi-kingdom-1680",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "zwe_changamire_dombo", role: Commander, age: 5, died: Some(1696),
+            rig: "human", parts: ["legs-zwe-changamire-dombo", "body-zwe-changamire-dombo", "head-zwe-changamire-dombo", "right-zwe-changamire-dombo", "back-zwe-changamire-dombo"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Rozvi_Empire",
+                "https://www.africanhistoryextra.com/p/a-history-of-the-rozvi-kingdom-1680",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "zwe_zimbabwe_raya", age: 4, recipe: "zwe_zimbabwe_raya",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Great_Zimbabwe",
+                "https://www.zimfieldguide.com/sites/masvingo/great-enclosure-great-zimbabwe-photographs-2025",
+            ],
+    ),
+    goods: [
+        (
+            id: "zwe_mbira", category: Culture, recipe: "zwe_mbira",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mbira",
+                "https://ich.unesco.org/en/RL/art-of-crafting-and-playing-mbira-sansi-the-finger-plucking-traditional-musical-instrument-in-malawi-and-zimbabwe-01541",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

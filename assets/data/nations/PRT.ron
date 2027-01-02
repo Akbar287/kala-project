@@ -1,0 +1,50 @@
+// Portugal (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "PRT",
+    kit: "mediterranean",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Stat(stat: Sight, who: (units: ["scout-boat"]), percent: 40)),
+        (effect: Rule(TradePost), when: NearTerrain([Shallow, Deep], 3)),
+    ],
+    units: [
+        (
+            id: "prt_caravela_redonda", class: Nav, ages: (5, 5),
+            rig: "flagship", parts: ["hull-prt-caravela-redonda", "wake-large"],
+            status: Draft, sources: [
+                "https://eve.fcsh.unl.pt/en/themes-and-facts/caravel",
+                "https://en.wikipedia.org/wiki/Square-rigged_caravel",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "prt_pedro_nunes", role: Scholar, age: 5, died: Some(1578),
+            rig: "human", parts: ["legs-prt-pedro-nunes", "body-prt-pedro-nunes", "head-prt-pedro-nunes", "right-prt-pedro-nunes", "left-prt-pedro-nunes", "back-prt-pedro-nunes"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Pedro_Nunes",
+                "http://www-groups.dcs.st-and.ac.uk/~history/Biographies/Nunes.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "prt_menara_belem", age: 5, recipe: "prt_menara_belem",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower",
+                "https://patrimonios.pt/en/torre-de-belem/",
+            ],
+    ),
+    goods: [
+        (
+            id: "prt_ubin_azulejo", category: Culture, age: 5, recipe: "prt_ubin_azulejo",
+            status: Draft, sources: [
+                "https://artsandculture.google.com/story/gAWhceMYFOAfIA",
+                "https://en.wikipedia.org/wiki/Azulejo",
+                "https://www.forbesindia.com/article/recliner/the-telling-of-history-through-tiles/47409/1",
+                "http://azulejos.fr/index_en.html",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

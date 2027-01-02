@@ -1,0 +1,48 @@
+// Andorra (Lampiran B.14). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "AND",
+    kit: "mediterranean",
+    level: C,
+    styles: [Defensive],
+    bonuses: [
+        (effect: Rule(Guardians)),
+    ],
+    units: [
+        (
+            id: "and_sometent", class: Inf, ages: (4, 7),
+            rig: "gunner", parts: ["legs-and-sometent", "body-and-sometent", "head-and-sometent", "right-and-sometent", "back-and-sometent"],
+            status: Draft, sources: [
+                "https://ad.vlex.com/vid/policia-285260",
+                "https://en.wikipedia.org/wiki/Sometent",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "and_guillem_dareny_plandolit", role: Diplomat, age: 7, died: Some(1876),
+            rig: "human", parts: ["legs-and-guillem-dareny-plandolit", "body-and-guillem-dareny-plandolit", "head-and-guillem-dareny-plandolit", "right-and-guillem-dareny-plandolit", "left-and-guillem-dareny-plandolit"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Guillem_d%27Areny-Plandolit",
+                "https://www.elnacional.cat/ca/efemerides/marc-pons-andorra-promulga-nova-reforma_260730_102.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "and_casa_de_la_vall", age: 5, recipe: "and_casa_de_la_vall",
+        status: Draft, sources: [
+                "https://www.casadelavall.ad/en/una-casa-amb-historia",
+                "https://en.wikipedia.org/wiki/Casa_de_la_Vall",
+            ],
+    ),
+    goods: [
+        (
+            id: "and_besi_tempa_rossell", category: Military, age: 7, recipe: "and_besi_tempa_rossell",
+            status: Draft, sources: [
+                "https://museus.ad/en/museums/farga-rossell.-iron-interpretation-center",
+                "https://ca.wikipedia.org/wiki/Farga_Rossell",
+                "https://patrimonigeominer.eu/proyecto/la-farga-rossell-centre-dinterpretacio-la-massana-andorra/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)
