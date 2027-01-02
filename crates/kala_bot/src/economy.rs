@@ -327,8 +327,11 @@ impl Bot {
         // Kota baru membuka lahan dan deposit baru (`EKO-16`).
         if view.has_room_for_city()
             && age >= 3
-            && workers >= 20
+            && workers * 10 >= Self::by_age(&self.level.workers, view) * 8
             && self.threat.is_none()
+            && self.soldiers().map(|unit| unit.population).sum::<i32>() * 10
+                >= Self::by_age(&self.level.army_to_attack, view) * 8
+            && self.can_spend(view, &view.building_cost(BuildingKind::TownCenter))
             && allowed(BuildingKind::TownCenter)
         {
             return Some((BuildingKind::TownCenter, None));
