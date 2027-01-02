@@ -325,12 +325,7 @@ impl Bot {
             return Some((BuildingKind::TradePost, None));
         }
         // Kota baru membuka lahan dan deposit baru (`EKO-16`).
-        if view.has_room_for_city()
-            && age >= 3
-            && workers >= 20
-            && self.threat.is_none()
-            && allowed(BuildingKind::TownCenter)
-        {
+        if self.is_ready_for_city(view) && allowed(BuildingKind::TownCenter) {
             return Some((BuildingKind::TownCenter, None));
         }
         if self.wants_landmark(view) && allowed(BuildingKind::Landmark) {
@@ -344,6 +339,18 @@ impl Bot {
             workers >= *hands && self.count(*kind) < usize::from(*count) && allowed(*kind)
         });
         due.map(|(kind, ..)| (*kind, None))
+    }
+
+    /// Ekonomi dan pasukannya sudah cukup, dan harganya terbayar tanpa menghentikan pelatihan pasukan.
+    fn is_ready_for_city(&self, view: &View<'_>) -> bool {
+        let plan = &self.level.city;
+        let reaches = |have: i32, wanted: i32, percent: i32| have * 100 >= wanted * percent;
+        let army = || self.soldiers().map(|unit| unit.population).sum();
+        view.has_room_for_city()
+            && view.me().age() >= plan.age
+            && self.threat.is_none()
+            && reaches(view.me().workers(), Self::by_age(&self.level.workers, view), plan.workers)
+            && (plan.army == 0 || reaches(army(), Self::by_age(&self.level.army_to_attack, view), plan.army))
     }
 
     /// Mencari tempat, lalu mendirikan bangunan setelah stoknya cukup.
