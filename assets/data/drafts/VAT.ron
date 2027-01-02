@@ -6,7 +6,7 @@
     styles: [Science],
     bonuses: [
         (effect: CityLimit(max: 1)),
-        (effect: Gather(percent: 60)),
+        (effect: Gather(percent: 24)),
         (effect: Influence(percent: 100)),
     ],
     units: [

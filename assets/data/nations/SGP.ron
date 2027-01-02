@@ -6,7 +6,7 @@
     styles: [Trade, Science],
     bonuses: [
         (effect: CityLimit(max: 2)),
-        (effect: Gather(percent: 30)),
+        (effect: Gather(percent: 16)),
         (effect: Compute(percent: 20)),
     ],
     units: [
