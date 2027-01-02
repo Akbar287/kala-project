@@ -1,0 +1,44 @@
+// Kit Andes dan Amerika Selatan (BGS-17). Zaman 2-3 rumah bata lumpur beratap rumput ichu, 4-6 tembok batu pahat rapat dengan
+// atap jerami terjal. Sejak zaman 7 dinding putih bergaris warna dan genteng merah di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "lumpur"), ("lime", "lumpur"), ("brick", "lumpur"), ("plaster-dark", "stone"), ("brick-dark", "stone"), ("thatch", "straw-dark"), ("clay", "straw-dark"), ("stone-dark", "stone-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.5,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "granit"), ("lime", "granit"), ("brick", "granit"), ("plaster-dark", "andesit-light"), ("brick-dark", "andesit-light"), ("thatch", "straw"), ("tile", "straw"), ("slate", "straw"), ("clay", "straw"), ("thatch-dark", "straw-dark"), ("tile-dark", "straw-dark"), ("slate-dark", "straw-dark"), ("clay-dark", "straw-dark"), ("yard", "rumput")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 1.85,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "andesit-dark", spacing: 0.52,
+            finials: [
+                (form: Box, at: (0.0, -0.05, 0.0), size: (0.12, 0.16, 0.5), paint: "straw-dark"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "oker"), ("brick-dark", "oker"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, hall: Some(Tiers(1)), pitch: 0.95,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "hijau-tua", spacing: 0.5,
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "oker"), ("brick-dark", "krem"), ("brick", "white"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 0.7,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.36, 0.0), size: (1.03, 0.05, 0.07), paint: "merah-muda"),
+        (form: Box, at: (0.0, -0.42, 0.0), size: (1.03, 0.05, 0.07), paint: "jingga"),
+        (form: Box, at: (0.0, -0.48, 0.0), size: (1.03, 0.05, 0.07), paint: "hijau"),
+        (form: Box, at: (0.0, -0.54, 0.0), size: (1.03, 0.05, 0.07), paint: "ungu"),
+        (form: Ball, at: (-0.5, -0.72, 0.0), size: (0.15, 0.15, 0.15), sides: 5, paint: "red", repeat: (3, (0.5, 0.0, 0.0)), fine: true),
+    ],
+)

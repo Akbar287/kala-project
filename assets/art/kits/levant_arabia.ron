@@ -1,0 +1,76 @@
+// Kit Anatolia, Levant, dan Arab (BGS-17). Zaman 2-3 rumah bata lumpur beratap datar dengan balok kayu, 4-6 batu kapur
+// beratap datar bergerigi dengan menara penangkap angin. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "lumpur"), ("lime", "lumpur"), ("brick", "lumpur"), ("plaster-dark", "lumpur-tua"), ("brick-dark", "lumpur-tua"), ("thatch", "lumpur"), ("clay", "lumpur"), ("stone-dark", "lumpur-tua")],
+            roofs: ["thatch", "clay"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            extras: [
+                (form: Box, at: (-0.7, -0.14, 0.9), size: (0.06, 0.06, 0.3), paint: "wood-dark"),
+                (form: Box, at: (-0.35, -0.14, 0.9), size: (0.06, 0.06, 0.3), paint: "wood-dark"),
+                (form: Box, at: (0.0, -0.14, 0.9), size: (0.06, 0.06, 0.3), paint: "wood-dark"),
+                (form: Box, at: (0.35, -0.14, 0.9), size: (0.06, 0.06, 0.3), paint: "wood-dark"),
+                (form: Box, at: (0.7, -0.14, 0.9), size: (0.06, 0.06, 0.3), paint: "wood-dark"),
+                (form: Box, at: (0.5, 0.1, -0.5), size: (0.5, 0.3, 0.5), paint: "lumpur-tua"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "kapur"), ("lime", "kapur"), ("brick", "kapur"), ("plaster-dark", "batu-kuning"), ("brick-dark", "batu-kuning"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua"), ("yard", "pasir")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.58,
+            extras: [
+                (form: Box, at: (-0.8, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (-0.4, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.0, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.4, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.8, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (-0.6, 0.05, -0.55), size: (0.4, 0.95, 0.4), paint: "batu-kuning"),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.44, 0.3, 0.2), paint: "black", fine: true),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.2, 0.3, 0.44), paint: "black", fine: true),
+                (form: Box, at: (-0.6, 0.98, -0.55), size: (0.48, 0.07, 0.48), paint: "batu-kuning"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "krem"), ("lime", "krem"), ("brick", "krem"), ("plaster-dark", "batu-kuning"), ("brick-dark", "batu-kuning"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru", spacing: 0.5,
+            extras: [
+                (form: Box, at: (-0.8, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (-0.4, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.0, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.4, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (0.8, 0.1, 0.88), size: (0.15, 0.18, 0.12), paint: "kapur"),
+                (form: Box, at: (-0.6, 0.05, -0.55), size: (0.4, 0.95, 0.4), paint: "krem"),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.44, 0.3, 0.2), paint: "wood-dark", fine: true),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.2, 0.3, 0.44), paint: "wood-dark", fine: true),
+                (form: Box, at: (-0.6, 0.98, -0.55), size: (0.48, 0.07, 0.48), paint: "krem"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "kapur"), ("brick-dark", "kapur"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            extras: [
+                (form: Box, at: (-0.6, 0.05, -0.55), size: (0.4, 0.95, 0.4), paint: "white"),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.44, 0.3, 0.2), paint: "glass-dark", fine: true),
+                (form: Box, at: (-0.6, 0.55, -0.55), size: (0.2, 0.3, 0.44), paint: "glass-dark", fine: true),
+                (form: Box, at: (-0.6, 0.98, -0.55), size: (0.48, 0.07, 0.48), paint: "white"),
+                (form: Box, at: (0.25, 0.05, 0.1), size: (0.55, 0.05, 0.7), turn: (18.0, 0.0, 0.0), paint: "solar"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.36, 0.0), size: (1.03, 0.05, 0.07), paint: "white"),
+        (form: Box, at: (-0.27, -0.62, 0.0), size: (0.44, 0.28, 0.05), paint: "team", repeat: (2, (0.54, 0.0, 0.0)), fine: true),
+        (form: Round, at: (-0.27, -0.78, 0.0), size: (0.1, 0.18, 0.1), sides: 5, taper: 1.4, paint: "red-dark", repeat: (2, (0.54, 0.0, 0.0)), fine: true),
+    ],
+)

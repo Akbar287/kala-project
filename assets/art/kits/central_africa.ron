@@ -1,0 +1,47 @@
+// Kit Afrika Tengah (BGS-17). Zaman 2-3 rumah kulit kayu beratap daun, 4-6 dinding anyaman rafia dengan atap jerami tinggi
+// berbentuk limas seperti di dataran tinggi Kamerun. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "bark"), ("lime", "bark"), ("brick", "bark"), ("plaster-dark", "wood-dark"), ("brick-dark", "wood-dark"), ("thatch", "ijuk"), ("clay", "ijuk"), ("stone-dark", "wood-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Saddle, pitch: 1.15,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "tikar"), ("lime", "tikar"), ("brick", "tikar"), ("plaster-dark", "bamboo-dark"), ("brick-dark", "bamboo-dark"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "ijuk"), ("tile-dark", "ijuk"), ("slate-dark", "ijuk"), ("clay-dark", "ijuk"), ("thatch-dark", "ijuk"), ("yard", "laterit")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), hall: Some(Tiers(1)), pitch: 2.15,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "cokelat", spacing: 0.42,
+            finials: [
+                (form: Round, at: (0.0, -0.08, 0.0), size: (0.16, 0.2, 0.16), sides: 6, taper: 0.4, paint: "straw"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "laterit"), ("lime", "laterit"), ("brick", "laterit"), ("plaster-dark", "laterit-tua"), ("brick-dark", "laterit-tua"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "ijuk"), ("tile-dark", "ijuk"), ("slate-dark", "ijuk"), ("clay-dark", "ijuk")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 1.35,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "krem", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.08, 0.0), size: (0.15, 0.18, 0.15), sides: 6, taper: 0.4, paint: "straw"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "laterit"), ("brick-dark", "laterit"), ("thatch", "laterit-tua"), ("tile", "laterit-tua"), ("slate", "laterit-tua"), ("clay", "laterit-tua"), ("thatch-dark", "cokelat"), ("tile-dark", "cokelat"), ("slate-dark", "cokelat"), ("clay-dark", "cokelat")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 1.0,
+            finials: [
+                (form: Round, at: (0.0, -0.08, 0.0), size: (0.15, 0.18, 0.15), sides: 6, taper: 0.4, paint: "straw"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (-0.3, -0.5, 0.0), size: (0.17, 0.17, 0.07), turn: (0.0, 0.0, 45.0), paint: "krem", repeat: (3, (0.3, 0.0, 0.0))),
+        (form: Box, at: (-0.48, -0.72, 0.0), size: (0.05, 0.26, 0.05), paint: "straw-dark", repeat: (9, (0.12, 0.0, 0.0)), fine: true),
+    ],
+)

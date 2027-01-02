@@ -1,0 +1,52 @@
+// Kit Persia dan Kaukasus (BGS-17). Zaman 2-3 rumah bata tanah beratap kubah rendah, 4-6 bata kuning dan batu dengan
+// kubah pirus berleher. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "batu-kuning"), ("lime", "batu-kuning"), ("brick", "batu-kuning"), ("plaster-dark", "batu-kuning-tua"), ("brick-dark", "batu-kuning-tua"), ("thatch", "batu-kuning"), ("clay", "batu-kuning"), ("stone-dark", "batu-kuning-tua")],
+            roofs: ["thatch", "clay"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            extras: [
+                (form: Ball, at: (0.0, -0.3, 0.0), size: (0.95, 0.85, 0.95), sides: 8, paint: "batu-kuning-tua"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "batu-kuning"), ("lime", "batu-kuning"), ("brick", "batu-kuning"), ("plaster-dark", "bata"), ("brick-dark", "bata"), ("thatch", "batu-kuning-tua"), ("tile", "batu-kuning-tua"), ("slate", "batu-kuning-tua"), ("clay", "batu-kuning-tua"), ("thatch-dark", "batu-kuning-tua"), ("tile-dark", "batu-kuning-tua"), ("slate-dark", "batu-kuning-tua"), ("clay-dark", "batu-kuning-tua"), ("yard", "kapur-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru-tua", spacing: 0.48,
+            extras: [
+                (form: Round, at: (0.0, 0.1, 0.0), size: (0.883, 0.2, 0.883), sides: 8, paint: "biru-tua"),
+                (form: Ball, at: (0.0, -0.16, 0.0), size: (0.92, 0.92, 0.92), sides: 8, paint: "pirus"),
+                (form: Round, at: (0.0, 0.72, 0.0), size: (0.06, 0.2, 0.06), sides: 5, taper: 0.1, paint: "gold"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "batu-kuning"), ("lime", "batu-kuning"), ("brick", "batu-kuning"), ("plaster-dark", "bata"), ("brick-dark", "bata"), ("thatch", "pirus"), ("tile", "pirus"), ("slate", "pirus"), ("clay", "pirus"), ("thatch-dark", "biru-tua"), ("tile-dark", "biru-tua"), ("slate-dark", "biru-tua"), ("clay-dark", "biru-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.9,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "white", spacing: 0.5,
+            finials: [
+                (form: Ball, at: (0.0, -0.06, 0.0), size: (0.14, 0.14, 0.14), sides: 5, paint: "gold"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "batu-kuning"), ("brick-dark", "batu-kuning"), ("thatch", "pirus"), ("tile", "pirus"), ("slate", "pirus"), ("clay", "pirus"), ("thatch-dark", "biru-tua"), ("tile-dark", "biru-tua"), ("slate-dark", "biru-tua"), ("clay-dark", "biru-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.6,
+            finials: [
+                (form: Ball, at: (0.0, -0.06, 0.0), size: (0.14, 0.14, 0.14), sides: 5, paint: "gold"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "gold"),
+        (form: Box, at: (0.0, -0.44, 0.0), size: (1.04, 0.1, 0.07), paint: "pirus"),
+        (form: Box, at: (-0.42, -0.62, 0.0), size: (0.05, 0.17, 0.05), paint: "gold", repeat: (8, (0.12, 0.0, 0.0)), fine: true),
+    ],
+)

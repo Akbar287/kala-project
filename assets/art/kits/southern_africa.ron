@@ -1,0 +1,45 @@
+// Kit Afrika bagian selatan (BGS-17). Zaman 2-3 pondok jerami berbentuk kubah, 4-6 tembok batu tanpa semen dengan atap
+// jerami bundar. Sejak zaman 7 dinding berhias pita warna di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "straw"), ("lime", "straw"), ("brick", "straw"), ("plaster-dark", "straw-dark"), ("brick-dark", "straw-dark"), ("thatch", "straw-dark"), ("clay", "straw-dark"), ("stone-dark", "granit-tua")],
+            roofs: ["thatch", "clay"],
+            crown: Ger, pitch: 1.15,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            finials: [
+                (form: Ball, at: (0.0, -0.07, 0.0), size: (0.18, 0.14, 0.18), sides: 6, paint: "thatch-dark"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "granit"), ("lime", "granit"), ("brick", "granit"), ("plaster-dark", "granit-tua"), ("brick-dark", "granit-tua"), ("thatch", "thatch"), ("tile", "thatch"), ("slate", "thatch"), ("clay", "thatch"), ("thatch-dark", "thatch-dark"), ("tile-dark", "thatch-dark"), ("slate-dark", "thatch-dark"), ("clay-dark", "thatch-dark"), ("thatch", "thatch"), ("yard", "tanah")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Ger, pitch: 1.7,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "granit-tua", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.05, 0.0), size: (0.16, 0.16, 0.16), sides: 6, taper: 0.5, paint: "thatch-dark"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "krem"), ("lime", "krem"), ("brick", "krem"), ("plaster-dark", "granit"), ("brick-dark", "granit"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "soil"), ("tile-dark", "soil"), ("slate-dark", "soil"), ("clay-dark", "soil")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 1.2,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru", spacing: 0.5,
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "krem"), ("brick-dark", "krem"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "soil"), ("tile-dark", "soil"), ("slate-dark", "soil"), ("clay-dark", "soil")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 0.85,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Round, at: (-0.375, -0.52, 0.0), size: (0.25, 0.2, 0.07), sides: 4, taper: 0.0, paint: "white", repeat: (4, (0.25, 0.0, 0.0))),
+        (form: Round, at: (-0.25, -0.52, 0.0), size: (0.25, 0.2, 0.065), sides: 4, turn: (180.0, 0.0, 0.0), taper: 0.0, paint: "red", repeat: (3, (0.25, 0.0, 0.0))),
+        (form: Box, at: (0.0, -0.58, 0.0), size: (1.03, 0.05, 0.07), paint: "black"),
+    ],
+)

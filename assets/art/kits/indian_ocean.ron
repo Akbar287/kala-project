@@ -1,0 +1,48 @@
+// Kit Samudra Hindia (BGS-17). Zaman 2-3 rumah daun palem bertiang rendah, 4-6 rumah kayu beratap sangat terjal dengan
+// tanduk kayu bersilang di puncaknya. Sejak zaman 7 warna rumah Kreol di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "tikar"), ("lime", "tikar"), ("brick", "tikar"), ("plaster-dark", "bamboo"), ("brick-dark", "bamboo"), ("thatch", "straw-dark"), ("clay", "straw-dark"), ("stone-dark", "wood-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.35, stilts: 0.18,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "laterit-tua"), ("lime", "laterit-tua"), ("brick", "laterit-tua"), ("plaster-dark", "wood"), ("brick-dark", "wood"), ("thatch", "sirap"), ("tile", "sirap"), ("slate", "sirap"), ("clay", "sirap"), ("thatch-dark", "sirap-dark"), ("tile-dark", "sirap-dark"), ("slate-dark", "sirap-dark"), ("clay-dark", "sirap-dark"), ("yard", "laterit")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 2.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.5,
+            finials: [
+                (form: Box, at: (-0.154, -0.04, 0.0), size: (0.06, 0.55, 0.06), turn: (0.0, 0.0, 32.0), paint: "wood-dark"),
+                (form: Box, at: (0.154, -0.04, 0.0), size: (0.06, 0.55, 0.06), turn: (0.0, 0.0, -32.0), paint: "wood-dark"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("brick-dark", "krem"), ("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "pirus"), ("brick-dark", "pirus"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, hall: Some(Tiers(1)), pitch: 1.35,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru", spacing: 0.5,
+            finials: [
+                (form: Box, at: (-0.112, -0.04, 0.0), size: (0.06, 0.4, 0.06), turn: (0.0, 0.0, 32.0), paint: "wood-dark"),
+                (form: Box, at: (0.112, -0.04, 0.0), size: (0.06, 0.4, 0.06), turn: (0.0, 0.0, -32.0), paint: "wood-dark"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "pirus"), ("brick-dark", "krem"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, hall: Some(Tiers(1)), pitch: 0.95,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.2, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (-0.6, 0.3, 0.0), size: (0.07, 0.34, 0.08), turn: (0.0, 0.0, 30.0), paint: "wood-dark", fine: true),
+        (form: Box, at: (0.6, 0.3, 0.0), size: (0.07, 0.34, 0.08), turn: (0.0, 0.0, -30.0), paint: "wood-dark", fine: true),
+        (form: Box, at: (0.0, -0.44, 0.0), size: (1.03, 0.1, 0.07), paint: "pirus"),
+        (form: Box, at: (-0.4, -0.7, 0.0), size: (0.12, 0.24, 0.05), paint: "team", repeat: (5, (0.2, 0.0, 0.0)), fine: true),
+    ],
+)

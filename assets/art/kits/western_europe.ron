@@ -1,0 +1,46 @@
+// Kit Eropa Barat dan Tengah (BGS-17). Zaman 2-3 rumah dinding anyam berlumpur dengan atap jerami tebal, 4-6 rumah putih
+// berangka kayu gelap dan beratap batu tulis terjal. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "krem"), ("lime", "krem"), ("brick", "krem"), ("plaster-dark", "lumpur"), ("brick-dark", "lumpur"), ("thatch", "thatch"), ("clay", "thatch"), ("clay-dark", "thatch-dark"), ("stone-dark", "stone-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.6,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "krem"), ("brick-dark", "krem"), ("thatch", "slate"), ("tile", "slate"), ("slate", "slate"), ("clay", "slate"), ("thatch-dark", "slate-dark"), ("tile-dark", "slate-dark"), ("slate-dark", "slate-dark"), ("clay-dark", "slate-dark"), ("slate", "slate"), ("slate-dark", "slate-dark")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 1.75,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.36,
+            extras: [
+                (form: Box, at: (0.5, 0.05, -0.45), size: (0.2, 0.75, 0.2), paint: "brick"),
+                (form: Box, at: (0.5, 0.78, -0.45), size: (0.28, 0.08, 0.28), paint: "brick-dark", fine: true),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "brick"), ("lime", "brick"), ("brick", "brick"), ("plaster-dark", "kapur"), ("brick-dark", "kapur"), ("thatch", "slate"), ("tile", "slate"), ("slate", "slate"), ("clay", "slate"), ("thatch-dark", "slate-dark"), ("tile-dark", "slate-dark"), ("slate-dark", "slate-dark"), ("clay-dark", "slate-dark"), ("slate", "slate"), ("slate-dark", "slate-dark")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, hall: Some(Tiers(1)), pitch: 1.25,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "white", spacing: 0.5,
+            extras: [
+                (form: Box, at: (0.5, 0.05, -0.45), size: (0.2, 0.75, 0.2), paint: "brick-dark"),
+                (form: Box, at: (0.5, 0.78, -0.45), size: (0.28, 0.08, 0.28), paint: "stone-dark", fine: true),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "brick"), ("brick-dark", "brick"), ("thatch", "slate"), ("tile", "slate"), ("slate", "slate"), ("clay", "slate"), ("thatch-dark", "slate-dark"), ("tile-dark", "slate-dark"), ("slate-dark", "slate-dark"), ("clay-dark", "slate-dark"), ("slate", "slate")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 0.9,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "gold-dark"),
+        (form: Round, at: (-0.27, -0.68, 0.0), size: (0.54, 0.34, 0.06), sides: 4, turn: (180.0, 0.0, 0.0), taper: 0.0, paint: "team", repeat: (2, (0.54, 0.0, 0.0)), fine: true),
+        (form: Box, at: (0.0, -0.36, 0.0), size: (1.04, 0.06, 0.07), paint: "gold"),
+    ],
+)

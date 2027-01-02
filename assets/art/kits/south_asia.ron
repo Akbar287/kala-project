@@ -1,0 +1,64 @@
+// Kit Asia Selatan (BGS-17). Zaman 2-3 rumah bata lumpur beratap datar, 4-6 batu pasir merah beratap datar dengan anjungan
+// kecil berkubah putih di dua pojok (chhatri). Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "bata"), ("lime", "bata"), ("brick", "bata"), ("plaster-dark", "bata-dark"), ("brick-dark", "bata-dark"), ("thatch", "lumpur"), ("clay", "lumpur"), ("stone-dark", "bata-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            extras: [
+                (form: Box, at: (-0.55, 0.1, -0.5), size: (0.42, 0.34, 0.4), paint: "bata-dark"),
+                (form: Box, at: (0.0, 0.1, 0.86), size: (0.9, 0.12, 0.08), paint: "bata-dark"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "batu-merah"), ("lime", "batu-merah"), ("brick", "batu-merah"), ("plaster-dark", "batu-merah-tua"), ("brick-dark", "batu-merah-tua"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua"), ("yard", "batu-kuning-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "krem", spacing: 0.5,
+            extras: [
+                (form: Round, at: (-0.74, 0.0, 0.74), size: (0.336, 0.341, 0.336), sides: 6, paint: "krem"),
+                (form: Ball, at: (-0.74, 0.186, 0.74), size: (0.42, 0.558, 0.42), sides: 6, paint: "marmer"),
+                (form: Round, at: (0.74, 0.0, 0.74), size: (0.336, 0.341, 0.336), sides: 6, paint: "krem"),
+                (form: Ball, at: (0.74, 0.186, 0.74), size: (0.42, 0.558, 0.42), sides: 6, paint: "marmer"),
+                (form: Box, at: (0.0, 0.1, 0.0), size: (0.5, 0.16, 0.5), paint: "kapur"),
+                (form: Ball, at: (0.0, 0.0, 0.0), size: (0.62, 0.66, 0.62), sides: 8, paint: "marmer"),
+                (form: Round, at: (0.0, 0.62, 0.0), size: (0.06, 0.2, 0.06), sides: 5, taper: 0.1, paint: "gold"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "batu-merah"), ("lime", "batu-merah"), ("brick", "batu-merah"), ("plaster-dark", "krem"), ("brick-dark", "krem"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "hijau-tua", spacing: 0.5,
+            extras: [
+                (form: Round, at: (-0.74, 0.0, 0.74), size: (0.288, 0.286, 0.288), sides: 6, paint: "krem"),
+                (form: Ball, at: (-0.74, 0.156, 0.74), size: (0.36, 0.468, 0.36), sides: 6, paint: "marmer"),
+                (form: Round, at: (0.74, 0.0, 0.74), size: (0.288, 0.286, 0.288), sides: 6, paint: "krem"),
+                (form: Ball, at: (0.74, 0.156, 0.74), size: (0.36, 0.468, 0.36), sides: 6, paint: "marmer"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "batu-merah"), ("brick-dark", "batu-merah"), ("thatch", "kapur-tua"), ("tile", "kapur-tua"), ("slate", "kapur-tua"), ("clay", "kapur-tua"), ("thatch-dark", "kapur-tua"), ("tile-dark", "kapur-tua"), ("slate-dark", "kapur-tua"), ("clay-dark", "kapur-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Flat, pitch: 1.0,
+            extras: [
+                (form: Round, at: (-0.74, 0.0, 0.74), size: (0.272, 0.275, 0.272), sides: 6, paint: "krem"),
+                (form: Ball, at: (-0.74, 0.15, 0.74), size: (0.34, 0.45, 0.34), sides: 6, paint: "marmer"),
+                (form: Round, at: (0.74, 0.0, 0.74), size: (0.272, 0.275, 0.272), sides: 6, paint: "krem"),
+                (form: Ball, at: (0.74, 0.15, 0.74), size: (0.34, 0.45, 0.34), sides: 6, paint: "marmer"),
+                (form: Box, at: (-0.3, 0.05, 0.1), size: (0.55, 0.05, 0.7), turn: (18.0, 0.0, 0.0), paint: "solar"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.14, 0.08, 0.09), paint: "gold"),
+        (form: Round, at: (-0.375, -0.5, 0.0), size: (0.25, 0.06, 0.25), sides: 8, turn: (90.0, 0.0, 0.0), paint: "team", repeat: (4, (0.25, 0.0, 0.0)), fine: true),
+        (form: Round, at: (-0.5, -0.8, 0.0), size: (0.08, 0.26, 0.08), sides: 5, taper: 1.5, paint: "jingga", repeat: (2, (1.0, 0.0, 0.0)), fine: true),
+    ],
+)

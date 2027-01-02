@@ -1,0 +1,47 @@
+// Kit Asia Tenggara Daratan (BGS-17). Zaman 2-3 rumah bambu di tiang dengan atap jerami terjal, 4-6 dinding kayu jati
+// beratap genteng jingga bersusun dengan ujung emas. Sejak zaman 7 hanya aksen di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "bamboo"), ("lime", "bamboo"), ("brick", "bamboo"), ("plaster-dark", "bamboo-dark"), ("brick-dark", "bamboo-dark"), ("thatch", "straw-dark"), ("clay", "straw-dark"), ("stone-dark", "wood-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.6, stilts: 0.34,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "wood"), ("lime", "wood"), ("brick", "wood"), ("plaster-dark", "wood-dark"), ("brick-dark", "wood-dark"), ("thatch", "genteng-jingga"), ("tile", "genteng-jingga"), ("slate", "genteng-jingga"), ("clay", "genteng-jingga"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua"), ("yard", "tanah")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Saddle, hall: Some(Tiers(3)), pitch: 1.5, stilts: 0.2,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "gold-dark", spacing: 0.55,
+            finials: [
+                (form: Round, at: (0.0, -0.05, 0.0), size: (0.09, 0.42, 0.09), sides: 5, taper: 0.05, paint: "gold"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "krem"), ("lime", "krem"), ("brick", "krem"), ("plaster-dark", "wood"), ("brick-dark", "wood"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Saddle, hall: Some(Tiers(2)), pitch: 1.1,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "hijau-tua", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.08, 0.32, 0.08), sides: 5, taper: 0.05, paint: "gold"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Saddle, hall: Some(Tiers(2)), pitch: 0.8,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.08, 0.28, 0.08), sides: 5, taper: 0.05, paint: "gold"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.16, 0.08, 0.09), paint: "gold"),
+        (form: Round, at: (-0.33, -0.66, 0.0), size: (0.33, 0.28, 0.06), sides: 4, turn: (180.0, 0.0, 0.0), taper: 0.0, paint: "team", repeat: (3, (0.33, 0.0, 0.0)), fine: true),
+        (form: Ball, at: (-0.33, -0.72, 0.0), size: (0.09, 0.09, 0.09), sides: 5, paint: "gold", repeat: (3, (0.33, 0.0, 0.0)), fine: true),
+    ],
+)

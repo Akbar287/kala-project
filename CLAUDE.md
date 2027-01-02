@@ -28,7 +28,7 @@
 ## Subagen
 
 - Cocok untuk membaca sumber crate yang besar, memeriksa fakta sejarah satu bangsa, dan meninjau perubahan tanpa melihat proses pembuatannya.
-- Di M7, satu subagen menangani satu kit budaya. Subagen konten hanya boleh menulis di `assets/data/nations/`, `assets/i18n/`, dan `assets/art/`, tidak di `crates/`.
+- Di M7, satu subagen menangani empat sampai enam bangsa. Subagen konten hanya boleh menulis di `assets/data/nations/`, `assets/i18n/`, `assets/art/`, dan `docs/sumber/`, tidak di `crates/`.
 - Hasil subagen tetap diperiksa dengan `cargo xtask check` sebelum digabung.
 
 ## Menjaga file ini tetap pendek

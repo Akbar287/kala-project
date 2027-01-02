@@ -73,4 +73,6 @@
     ("genteng-merah", 0xB4553A), ("genteng-merah-tua", 0x8F402C), ("timah", 0x8C979C), ("timah-tua", 0x6A757A), ("perunggu-hijau", 0x6FA890), ("perunggu-hijau-tua", 0x4F8570),
     ("bendera-hijau", 0x00843D), ("bendera-hijau-tua", 0x006233), ("bendera-hitam", 0x101010), ("bendera-biru-tua", 0x002B7F), ("bendera-biru-muda", 0x5EB6E4),
     ("bendera-jingga", 0xF77F00), ("bendera-marun", 0x8A1538), ("bendera-emas", 0xC8A200), ("bendera-cokelat", 0x7A4A2C),
+    // Bahan atap dan dinding kit (BGS-17).
+    ("genteng-jingga", 0xC67A42), ("atap-rumput", 0x6F7D3E), ("atap-rumput-tua", 0x58662F), ("oker", 0xD8BC74),
 ]

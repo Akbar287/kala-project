@@ -1,0 +1,48 @@
+// Kit Eropa Timur (BGS-17). Zaman 2-3 rumah kayu gelondong beratap jerami, 4-6 dinding kapur putih dengan atap sirap
+// limas yang tinggi dan bingkai jendela biru. Sejak zaman 7 dinding kuning dan atap tembaga hijau di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "log-light"), ("lime", "log-light"), ("brick", "log-light"), ("plaster-dark", "log"), ("brick-dark", "log"), ("thatch", "straw-dark"), ("clay", "thatch"), ("stone-dark", "log")],
+            roofs: ["thatch", "clay"],
+            crown: Gable, pitch: 1.45,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "log-light"), ("brick-dark", "log-light"), ("thatch", "sirap"), ("tile", "sirap"), ("slate", "sirap"), ("clay", "sirap"), ("thatch-dark", "sirap-dark"), ("tile-dark", "sirap-dark"), ("slate-dark", "sirap-dark"), ("clay-dark", "sirap-dark")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), hall: Some(Tiers(2)), pitch: 1.75,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru", spacing: 0.55,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.1, 0.26, 0.1), sides: 5, taper: 0.3, paint: "wood-dark"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "oker"), ("lime", "oker"), ("brick", "oker"), ("plaster-dark", "krem"), ("brick-dark", "krem"), ("thatch", "perunggu-hijau"), ("tile", "perunggu-hijau"), ("slate", "perunggu-hijau"), ("clay", "perunggu-hijau"), ("thatch-dark", "perunggu-hijau-tua"), ("tile-dark", "perunggu-hijau-tua"), ("slate-dark", "perunggu-hijau-tua"), ("clay-dark", "perunggu-hijau-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), hall: Some(Tiers(2)), pitch: 1.1,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "white", spacing: 0.5,
+            finials: [
+                (form: Ball, at: (0.0, -0.06, 0.0), size: (0.13, 0.13, 0.13), sides: 5, paint: "gold"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "krem"), ("brick-dark", "krem"), ("thatch", "perunggu-hijau"), ("tile", "perunggu-hijau"), ("slate", "perunggu-hijau"), ("clay", "perunggu-hijau"), ("thatch-dark", "perunggu-hijau-tua"), ("tile-dark", "perunggu-hijau-tua"), ("slate-dark", "perunggu-hijau-tua"), ("clay-dark", "perunggu-hijau-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.75,
+            finials: [
+                (form: Ball, at: (0.0, -0.06, 0.0), size: (0.12, 0.12, 0.12), sides: 5, paint: "gold"),
+            ],
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "gold-dark"),
+        (form: Box, at: (0.0, -0.48, 0.0), size: (1.03, 0.18, 0.06), paint: "white"),
+        (form: Box, at: (-0.36, -0.46, 0.0), size: (0.12, 0.12, 0.08), turn: (0.0, 0.0, 45.0), paint: "red", repeat: (4, (0.24, 0.0, 0.0))),
+        (form: Box, at: (-0.45, -0.66, 0.0), size: (0.05, 0.16, 0.05), paint: "gold", repeat: (6, (0.18, 0.0, 0.0)), fine: true),
+    ],
+)

@@ -1,0 +1,47 @@
+// Kit Oseania (BGS-17). Zaman 2-3 balai terbuka beratap daun pandan, 4-6 rumah beratap tinggi melengkung di atas panggung
+// batu karang dengan kerang putih di puncaknya. Sejak zaman 7 atap seng dan papan putih di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "tikar"), ("lime", "tikar"), ("brick", "tikar"), ("plaster-dark", "bamboo-dark"), ("brick-dark", "bamboo-dark"), ("thatch", "straw-dark"), ("clay", "thatch-dark"), ("stone-dark", "koral-tua")],
+            roofs: ["thatch", "clay"],
+            crown: Saddle, pitch: 1.25,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "tikar"), ("lime", "tikar"), ("brick", "tikar"), ("plaster-dark", "bambu-kuning"), ("brick-dark", "bambu-kuning"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "ijuk"), ("tile-dark", "ijuk"), ("slate-dark", "ijuk"), ("clay-dark", "ijuk"), ("thatch-dark", "ijuk"), ("stone-dark", "koral"), ("yard", "koral")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Saddle, hall: Some(Saddle), pitch: 2.0,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.45,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.1, 0.16, 0.1), sides: 5, paint: "wood-dark"),
+                (form: Ball, at: (0.0, 0.08, 0.0), size: (0.13, 0.13, 0.13), sides: 5, paint: "white"),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("brick-dark", "krem"), ("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "pirus"), ("brick-dark", "pirus"), ("thatch", "zinc"), ("tile", "zinc"), ("slate", "zinc"), ("clay", "zinc"), ("thatch-dark", "timah-tua"), ("tile-dark", "timah-tua"), ("slate-dark", "timah-tua"), ("clay-dark", "timah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, pitch: 1.1,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "biru-tua", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.1, 0.16, 0.1), sides: 5, paint: "wood-dark"),
+                (form: Ball, at: (0.0, 0.08, 0.0), size: (0.13, 0.13, 0.13), sides: 5, paint: "white"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "pirus"), ("brick-dark", "krem"), ("thatch", "thatch-dark"), ("tile", "thatch-dark"), ("slate", "thatch-dark"), ("clay", "thatch-dark"), ("thatch-dark", "ijuk"), ("tile-dark", "ijuk"), ("slate-dark", "ijuk"), ("clay-dark", "ijuk")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Saddle, pitch: 1.0,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.44, 0.0), size: (1.03, 0.16, 0.06), paint: "krem"),
+        (form: Round, at: (-0.4, -0.5, 0.0), size: (0.18, 0.14, 0.08), sides: 4, taper: 0.0, paint: "cokelat", repeat: (5, (0.2, 0.0, 0.0))),
+        (form: Box, at: (-0.42, -0.72, 0.0), size: (0.09, 0.26, 0.04), paint: "white", repeat: (6, (0.168, 0.0, 0.0)), fine: true),
+    ],
+)

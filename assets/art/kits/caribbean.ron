@@ -1,0 +1,45 @@
+// Kit Karibia (BGS-17). Zaman 2-3 rumah bundar beratap daun palem, 4-6 rumah papan beratap palem dan batu karang. Sejak
+// zaman 7 rumah kayu berwarna cerah dengan atap limas merah di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "bamboo"), ("lime", "bamboo"), ("brick", "bamboo"), ("plaster-dark", "wood-light"), ("brick-dark", "wood-light"), ("thatch", "straw-dark"), ("clay", "straw-dark"), ("stone-dark", "wood")],
+            roofs: ["thatch", "clay"],
+            crown: Ger, pitch: 1.75,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.16, 0.14, 0.16), sides: 6, taper: 0.5, paint: "straw"),
+            ],
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "koral"), ("lime", "koral"), ("brick", "koral"), ("plaster-dark", "wood-light"), ("brick-dark", "wood-light"), ("thatch", "straw-dark"), ("tile", "straw-dark"), ("slate", "straw-dark"), ("clay", "straw-dark"), ("thatch-dark", "thatch-dark"), ("tile-dark", "thatch-dark"), ("slate-dark", "thatch-dark"), ("clay-dark", "thatch-dark"), ("yard", "pasir")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Gable, hall: Some(Tiers(1)), pitch: 1.5,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "pirus", spacing: 0.6,
+        ),
+        (
+            age: 7,
+            paints: [("brick-dark", "krem"), ("plaster", "merah-muda"), ("lime", "merah-muda"), ("brick", "merah-muda"), ("plaster-dark", "pirus"), ("brick-dark", "pirus"), ("lime", "oker"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 1.25,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "white", spacing: 0.5,
+            finials: [
+                (form: Round, at: (0.0, -0.04, 0.0), size: (0.07, 0.26, 0.07), sides: 5, taper: 0.2, paint: "white"),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "pirus"), ("brick-dark", "krem"), ("brick", "oker"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.9,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "white"),
+        (form: Box, at: (0.0, -0.38, 0.0), size: (1.03, 0.07, 0.07), paint: "kuning"),
+        (form: Box, at: (0.0, -0.46, 0.0), size: (1.03, 0.07, 0.07), paint: "hijau"),
+        (form: Round, at: (-0.4, -0.56, 0.0), size: (0.2, 0.05, 0.2), sides: 8, turn: (90.0, 0.0, 0.0), paint: "team", repeat: (5, (0.2, 0.0, 0.0)), fine: true),
+    ],
+)

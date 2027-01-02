@@ -1,0 +1,48 @@
+// Kit Balkan (BGS-17). Zaman 2-3 rumah batu beratap jerami rendah, 4-6 dinding putih di atas kaki batu dengan atap lempeng
+// batu kelabu yang lebar. Sejak zaman 7 genteng merah dan jendela kayu di atas gaya umum.
+(
+    styles: [
+        (
+            age: 2,
+            paints: [("plaster", "stone"), ("lime", "stone"), ("brick", "stone"), ("plaster-dark", "stone-dark"), ("brick-dark", "stone-dark"), ("thatch", "thatch-dark"), ("clay", "thatch-dark"), ("stone-dark", "stone-dark")],
+            roofs: ["thatch", "clay"],
+            crown: Tiers(1), pitch: 0.95,
+            walls: ["plaster", "plaster-dark"], window: "", spacing: 0.5,
+        ),
+        (
+            age: 4,
+            paints: [("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "stone"), ("brick-dark", "stone"), ("thatch", "stone-dark"), ("tile", "stone-dark"), ("slate", "stone-dark"), ("clay", "stone-dark"), ("thatch-dark", "slate-dark"), ("tile-dark", "slate-dark"), ("slate-dark", "slate-dark"), ("clay-dark", "slate-dark"), ("yard", "cobble")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.95,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.4,
+            extras: [
+                (form: Box, at: (0.5, 0.05, -0.45), size: (0.2, 0.75, 0.2), paint: "white"),
+                (form: Box, at: (0.5, 0.78, -0.45), size: (0.28, 0.08, 0.28), paint: "stone-dark", fine: true),
+            ],
+        ),
+        (
+            age: 7,
+            paints: [("plaster", "white"), ("lime", "white"), ("brick", "white"), ("plaster-dark", "stone"), ("brick-dark", "stone"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.9,
+            walls: ["plaster", "plaster-dark", "lime", "brick", "brick-dark"], window: "wood-dark", spacing: 0.5,
+            extras: [
+                (form: Box, at: (0.5, 0.05, -0.45), size: (0.2, 0.75, 0.2), paint: "white"),
+                (form: Box, at: (0.5, 0.78, -0.45), size: (0.28, 0.08, 0.28), paint: "genteng-merah-tua", fine: true),
+            ],
+        ),
+        (
+            age: 9,
+            paints: [("plaster-dark", "stone"), ("brick-dark", "stone"), ("thatch", "genteng-merah"), ("tile", "genteng-merah"), ("slate", "genteng-merah"), ("clay", "genteng-merah"), ("thatch-dark", "genteng-merah-tua"), ("tile-dark", "genteng-merah-tua"), ("slate-dark", "genteng-merah-tua"), ("clay-dark", "genteng-merah-tua")],
+            roofs: ["thatch", "thatch-dark", "clay", "tile", "tile-dark", "slate", "slate-dark"],
+            crown: Tiers(1), pitch: 0.65,
+        ),
+    ],
+    banner: [
+        (form: Box, at: (0.0, 0.34, 0.0), size: (1.08, 0.07, 0.08), paint: "wood-dark"),
+        (form: Box, at: (0.0, -0.34, 0.0), size: (1.03, 0.05, 0.07), paint: "black"),
+        (form: Box, at: (0.0, -0.5, 0.0), size: (1.03, 0.14, 0.06), paint: "red"),
+        (form: Box, at: (-0.36, -0.48, 0.0), size: (0.1, 0.1, 0.08), turn: (0.0, 0.0, 45.0), paint: "krem", repeat: (4, (0.24, 0.0, 0.0))),
+        (form: Box, at: (-0.48, -0.66, 0.0), size: (0.045, 0.16, 0.05), paint: "krem", repeat: (9, (0.12, 0.0, 0.0)), fine: true),
+    ],
+)
