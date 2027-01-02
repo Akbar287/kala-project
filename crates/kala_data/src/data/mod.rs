@@ -25,8 +25,9 @@ pub use nation::{
     NativeUnit, NomadRules, Origin, REFERENCE_YEAR, Region, RoadRules, Role, RoleDef, SEATS, Status, Style,
 };
 pub use rules::{
-    AgeDef, AttritionRules, BotLevel, BotSkill, Category, Cost, Find, FocusRules, GoodDef, HireRules, LateStart,
-    MarketRules, PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules, TradeRules,
+    AgeDef, AttritionRules, BotLevel, BotSkill, Category, CityPlan, Cost, Find, FocusRules, GoodDef, HireRules,
+    LateStart, MarketRules, PactRules, PolicyRules, RailRules, Resource, Rules, ScoreRules, TechDef, TownRules,
+    TradeRules,
 };
 pub use special::{HaulRules, SpecialRules};
 pub use style::BotStyle;

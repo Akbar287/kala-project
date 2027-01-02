@@ -2,7 +2,9 @@
 //! Test aturan bot §9.
 
 use kala_bot::Bot;
-use kala_data::{BotLevel, BuildingKind, Command, GameData, Lineup, PlayerCommand, Resource, Scenario, UnitClass};
+use kala_data::{
+    BotLevel, BuildingKind, Command, Cost, GameData, Lineup, PlayerCommand, Resource, Scenario, UnitClass,
+};
 use kala_sim::{Survey, World};
 
 struct Match {
@@ -87,6 +89,38 @@ fn bot_2_builds_an_economy_and_reaches_the_third_age() {
     let me = game.world.player(0);
     assert!(me.workers() >= 20, "{} pekerja", me.workers());
     assert!(me.age() >= 3, "masih zaman {}", me.age());
+}
+
+/// Kota kedua menunggu ekonominya siap dan harganya terbayar saat itu juga. Bot yang menabung untuk kota
+/// kalah jumlah.
+#[test]
+fn bot_2_founds_a_second_city_only_when_it_can_afford_one() {
+    let data = GameData::shipped();
+    let level = data.bot("hard");
+    let gift = |amount: i32| Cost { wood: amount, mineral: amount, ..Cost::default() };
+    // Zaman, pekerja, dan menit saat kota kedua dipesan.
+    let founded = |gift: Cost| {
+        let mut game = start(8, 2, []);
+        game.bots.push(Bot::new(level, 8, 0));
+        let founds =
+            |order: &PlayerCommand| matches!(order.command, Command::Build { kind: BuildingKind::TownCenter, .. });
+        for minute in 0..20 {
+            game.world.grant(0, &gift);
+            for _ in 0..600 {
+                let (age, workers) = (game.world.player(0).age(), game.world.player(0).workers());
+                game.run(0, 1);
+                if game.log.iter().any(founds) {
+                    return Some((age, workers, minute));
+                }
+            }
+        }
+        None
+    };
+    assert_eq!(founded(gift(0)), None, "menabung untuk kota dan menghentikan pasukannya");
+    let (age, workers, minute) = founded(gift(300)).expect("yang mampu mendirikan kota kedua");
+    let wanted = level.workers[usize::from(age) - 1];
+    assert!(age >= level.city.age, "menit {minute} masih zaman {age}");
+    assert!(workers * 100 >= wanted * level.city.workers, "menit {minute} baru {workers} dari {wanted} pekerja");
 }
 
 #[test]

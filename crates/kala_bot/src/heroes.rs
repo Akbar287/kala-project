@@ -38,7 +38,8 @@ impl Bot {
         if self.threat.is_some() || population >= room || army < FOLLOWERS * (have + 1) {
             return None;
         }
-        let halls = self.survey.buildings.iter().filter(|site| site.works() && site.queue < 2);
+        // Balai Kota satu-satunya selalu melatih dua pekerja, jadi tokoh mengantre di belakangnya.
+        let halls = self.survey.buildings.iter().filter(|site| site.works() && site.queue < 3);
         halls.into_iter().find_map(|hall| {
             let mut options = view.trainable(hall.kind).into_iter();
             let unit = options.find(|unit| view.data().units[usize::from(*unit)].is_hero())?;

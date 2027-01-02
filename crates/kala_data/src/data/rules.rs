@@ -537,6 +537,16 @@ impl Rules {
     }
 }
 
+/// Kapan bot mendirikan kota berikutnya. Balai Kota semahal sepasukan kecil, jadi bot yang terburu-buru
+/// kalah jumlah.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CityPlan {
+    /// Zaman paling awal.
+    pub age: u8,
+    /// Persen dari pekerja yang dikejar di zaman itu.
+    pub workers: i32,
+}
+
 /// Satu tingkat bot (§9). Gaya mainnya data, bukan kode (`BOT-4`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BotLevel {
@@ -561,6 +571,7 @@ pub struct BotLevel {
     pub army: Vec<(UnitClass, i32)>,
     /// Pekerja minimal sebelum menabung untuk landmark bangsanya. Terlalu dini membuatnya tertinggal.
     pub landmark_workers: i32,
+    pub city: CityPlan,
     /// Bangunan selain tempat kerja: jenis, pekerja minimal, dan jumlah yang dikejar.
     pub buildings: Vec<(BuildingKind, i32, u8)>,
     /// Persen pemasukan yang ditabung untuk naik zaman, per zaman. Kosong berarti naik zaman
@@ -656,6 +667,8 @@ impl BotLevel {
             return invalid(&self.id, "workers dan army_to_attack tidak boleh kosong");
         }
         in_range(&self.id, "landmark_workers", self.landmark_workers, 1, 500)?;
+        in_range(&self.id, "city.age", self.city.age.into(), 1, GameData::AGES.into())?;
+        in_range(&self.id, "city.workers", self.city.workers, 0, 100)?;
         self.army_limit.iter().try_for_each(|limit| in_range(&self.id, "army_limit", *limit, 1, 500))?;
         // Pasukan yang tidak pernah cukup besar untuk berangkat hanya akan diam di kotanya.
         let of_age = |list: &[i32], age: usize| list.get(age).or(list.last()).copied();

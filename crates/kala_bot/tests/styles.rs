@@ -105,7 +105,8 @@ fn bot_4_trains_the_units_only_this_nation_has() {
 
 #[test]
 fn bot_4_builds_the_landmark_without_a_gift() {
-    let mut game = start("Science", PLAIN, [3, 10], 0);
+    // Di kepulauan lawan yang diam tidak kalah sebelum landmarknya sempat berdiri.
+    let mut game = start("Science", PLAIN, [3, 10], 1);
     game.run(20);
     let built = game.survey().buildings.iter().any(|site| site.kind == BuildingKind::Landmark);
     assert!(built, "zaman {} tanpa landmark", game.world.player(0).age());
