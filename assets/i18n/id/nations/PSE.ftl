@@ -1,0 +1,24 @@
+# Isi bangsa PSE: item khas. .about tampil di laga, .story di Pustaka.
+pse_penjaga_tembok_yerikho = Penjaga Tembok Yerikho
+    .about = Infanteri. Dalam barisan rapat, kerusakan yang diterimanya turun 10%.
+    .native = أريحا
+    .meaning = Yerikho, kota kuno di Lembah Yordan
+    .say = a-ri-ha
+    .story = Sekitar 8000 SM penduduk Yerikho membangun tembok batu setinggi 3,6 meter dan menara dengan 22 anak tangga di dalamnya. Tembok itu mungkin menahan musuh, mungkin juga banjir. Nama penjaganya tidak diketahui, jadi sosok ini dibayangkan dari mata panah dan kapak batu yang ditemukan di sana.
+pse_zahir_al_umar = Zahir al-Umar
+    .about = Pembangun. Bangunan dalam jarak 8 petak selesai 25% lebih cepat.
+    .native = ظاهر العمر
+    .say = za-hir al-u-mar
+    .story = Zahir al-Umar menguasai Galilea pada abad ke-18, di bawah Utsmaniyah. Pada 1750 ia berdalih hanya membangun rumah di Akka. Yang berdiri ternyata istana bermeriam, menara pelabuhan, dan tembok kota dengan dua gerbang. Orang Muslim, Kristen, dan Yahudi pindah ke wilayahnya karena merasa aman.
+pse_istana_hisham = Istana Hisham
+    .about = Landmark. Memperbesar kekuatan utama Palestina 25% dan memperluas wilayahmu.
+    .native = قصر هشام
+    .meaning = istana Khalifah Hisyam
+    .say = qasr hi-syam
+    .story = Istana gurun Umayyah di dekat Yerikho ini dibangun pada paruh pertama abad ke-8. Lantai mosaik rumah mandinya seluas sekitar 835 meter persegi, tersusun dari lebih dari lima juta keping batu. Salah satu gambarnya pohon berbuah, seekor singa menerkam rusa, dan dua rusa lain yang tetap tenang.
+pse_sabun_zaitun_nablus = Sabun Zaitun Nablus
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = صابون نابلسي
+    .meaning = sabun dari kota Nablus
+    .say = sa-bun na-bul-si
+    .story = Sabun Nablus dibuat dari tiga bahan saja: minyak zaitun, air, dan alkali. Setelah dipotong dan dicap, sabunnya ditumpuk setinggi langit-langit menjadi kerucut berongga supaya angin bisa lewat. Pengeringannya bisa memakan waktu setahun. Pada 1907 kota Nablus punya 30 pabrik sabun.

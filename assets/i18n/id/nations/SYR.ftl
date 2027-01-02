@@ -1,0 +1,25 @@
+# Isi bangsa SYR: item khas. .about tampil di laga, .story di Pustaka.
+syr_katafrak_palmyra = Katafrak Palmyra
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = κατάφρακτος
+    .meaning = tertutup zirah
+    .say = ka-ta-frak-tos
+    .story = Katafrak adalah penunggang kuda yang zirahnya menutup badannya dan kudanya. Menurut sejarawan Zosimus, pasukan berkuda Palmyra lebih mahir daripada lawannya dari Romawi. Maka pada 272, di dekat Antiokhia, Kaisar Aurelianus menyuruh pasukannya pura-pura lari sampai mereka kelelahan, baru menyerang balik.
+syr_ratu_zenobia = Ratu Zenobia
+    .about = Komandan. Pasukan dalam jarak 8 petak menyerang 10% lebih kuat.
+    .native = 𐡡𐡶𐡦𐡡𐡩
+    .say = ze-no-bi-a
+    .story = Setelah suaminya dibunuh pada 267, Zenobia memerintah Palmyra atas nama putranya. Tiga tahun kemudian pasukannya menguasai Mesir, dan wilayahnya membentang sampai Ankara. Istananya terbuka bagi para filsuf, di antaranya Longinus. Pada 272 ia dikalahkan dan ditawan Kaisar Romawi Aurelianus.
+syr_benteng_aleppo = Benteng Aleppo
+    .about = Landmark. Memperbesar kekuatan utama Suriah 25% dan memperluas wilayahmu.
+    .native = قلعة حلب
+    .meaning = benteng di tengah kota Aleppo
+    .say = qal-at ha-lab
+    .story = Benteng ini berdiri di atas bukit setinggi sekitar 50 meter di tengah kota Aleppo. Bentuknya sekarang terutama karya al-Zahir Ghazi, putra Saladin, yang memperdalam parit dan membangun jembatan batunya. Penyerang yang lolos dari sana masih harus melewati lorong masuk dengan enam belokan.
+syr_baja_damaskus = Baja Damaskus
+    .about = Objek khas militer. Unit khas 8% lebih murah dan HP-nya 5% lebih besar.
+    .native = فولاذ دمشقي
+    .meaning = baja dari Damaskus
+    .say = fu-ladz di-masy-qi
+    .story = Bilah baja Damaskus berpola seperti air mengalir. Bajanya dilebur di dalam wadah tertutup, teknik yang berasal dari India dan Sri Lanka, lalu ditempa menjadi pedang di Damaskus dan tempat lain. Asal namanya diperdebatkan. Ada yang menduga karena orang Eropa pertama kali melihatnya di Damaskus.
+heritage-SYR = Baja wadah lebur untuk bilah ini mula-mula dikembangkan di India dan Sri Lanka.

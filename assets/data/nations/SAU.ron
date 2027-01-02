@@ -1,0 +1,49 @@
+// Arab Saudi (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SAU",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Cavalry],
+    bonuses: [
+        (effect: AttritionImmune(), when: Terrain([Desert])),
+        (effect: Gather(resource: Energy, building: Some(EnergyWell), percent: 25)),
+    ],
+    units: [
+        (
+            id: "sau_penunggang_unta_najd", class: Cav, ages: (4, 7),
+            rig: "camel", parts: ["mount-camel", "saddle-sau-penunggang-unta-najd", "rider-sau-penunggang-unta-najd"],
+            status: Draft, sources: [
+                "https://archive.org/stream/notesonbedouins02burcgoog/notesonbedouins02burcgoog_djvu.txt",
+                "https://austriaca.at/0xc1aa5572%200x002d2446.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 550; tahun wafatnya tidak diketahui.
+            id: "sau_imru_al_qais", role: Scholar, age: 4, died: None,
+            rig: "human", parts: ["legs-sau-imru-al-qais", "body-sau-imru-al-qais", "head-sau-imru-al-qais", "right-sau-imru-al-qais", "left-sau-imru-al-qais", "back-sau-imru-al-qais"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Imru%27_al-Qais",
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Amru%27-ul-Qais",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "sau_at_turaif_diriyah", age: 6, recipe: "sau_at_turaif_diriyah",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Diriyah",
+                "https://saudipedia.com/en/article/2620/history/landmarks-and-monuments/salwa-palace",
+            ],
+    ),
+    goods: [
+        (
+            id: "sau_kurma_al_ahsa", category: Food, recipe: "sau_kurma_al_ahsa",
+            status: Draft, sources: [
+                "https://www.guinnessworldrecords.com/world-records/largest-oasis",
+                "https://www.thenationalnews.com/lifestyle/travel/al-ahsa-inside-saudi-arabia-s-guinness-world-record-holding-oasis-1.1091819",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Suku Kinda semula berasal dari Arab Selatan, sekitar Yaman sekarang, lalu pindah ke Najd."),
+)

@@ -1,0 +1,25 @@
+# Isi bangsa KWT: item khas. .about tampil di laga, .story di Pustaka.
+kwt_boum_kuwait = Boum Kuwait
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = بوم كويتي
+    .meaning = kapal dagang dua tiang dari Kuwait
+    .say = bum ku-wai-ti
+    .story = Boum adalah kapal layar dua tiang yang kedua ujungnya runcing, dengan haluan menjulang. Kapal ini membawa kurma sampai ke India, dan mengambil air tawar dari Shatt al-Arab untuk warga Kuwait. Pada 1938 sampai 1939 pelaut Australia Alan Villiers ikut boum Bayan dari Aden ke Afrika Timur, lalu ke Kuwait.
+kwt_isa_al_qitami = Isa al-Qitami
+    .about = Penjelajah. Melihat jauh, bergerak cepat, dan bisa membuka sebagian peta.
+    .native = عيسى القطامي
+    .say = i-sa al-ki-ta-mi
+    .story = Isa al-Qitami dijuluki al-rubban al-awwal, artinya pandu laut pertama. Bukunya, Dalil al-Muhtar, mencatat rute layar ke India, Yaman, dan Afrika Timur yang sebelumnya hanya diajarkan secara lisan. Ia sengaja memakai bahasa sehari-hari, supaya pelaut yang tidak bisa membaca pun mendapat manfaatnya.
+kwt_benteng_merah_jahra = Benteng Merah Jahra
+    .about = Landmark. Memperbesar kekuatan utama Kuwait 25% dan memperluas wilayahmu.
+    .native = القصر الأحمر
+    .meaning = istana merah
+    .say = al-kasr al-ah-mar
+    .story = Tembok tanah liat merah ini tingginya sekitar 4,5 meter, dengan menara berlubang bidik di keempat sudutnya. Syekh Mubarak membangunnya pada 1897 untuk melindungi kebun-kebun Jahra. Air sumur di dalamnya asin. Saat benteng dikepung pada 1920, orang meminumnya dengan campuran kurma supaya terasa manis.
+kwt_tenun_sadu = Tenun Sadu
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = السدو
+    .meaning = tenun Badui dari alat tenun tanah
+    .say = as-sa-du
+    .story = Perempuan Badui menenun sadu di alat tenun yang dibentangkan di tanah. Hasilnya tenda yang disebut rumah bulu, tas, dan hiasan unta. Gambar unta dan cap ternak milik suku ikut ditenun, jadi sehelai kain bisa bercerita tentang suku penenunnya. Sejak 1980 Sadu House di Kuwait merawat keterampilan ini.
+heritage-KWT = Sadu juga ditenun di Arab Saudi, Qatar, dan Uni Emirat Arab.

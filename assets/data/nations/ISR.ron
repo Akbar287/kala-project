@@ -1,0 +1,50 @@
+// Israel (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "ISR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Science, Defensive],
+    bonuses: [
+        (effect: Gather(resource: Food, building: Some(Farm), percent: 67), when: Terrain([Desert])),
+        (effect: Time(of: Techs(category: Some(Military)), percent: -10)),
+    ],
+    units: [
+        (
+            id: "isr_pengumban_yudea", class: Rng, ages: (2, 3),
+            rig: "human", parts: ["legs-isr-pengumban-yudea", "body-isr-pengumban-yudea", "head-isr-pengumban-yudea", "right-isr-pengumban-yudea", "left-isr-pengumban-yudea"],
+            status: Draft, sources: [
+                "https://www.biblicalarchaeology.org/daily/biblical-topics/hebrew-bible/left-handed-people-in-the-bible/",
+                "https://unisapressjournals.co.za/index.php/JSEM/article/download/2556/1358/11204",
+                "https://biblehub.com/judges/20-16.htm",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "isr_eliezer_ben_yehuda", role: Scholar, age: 7, died: Some(1922),
+            rig: "human", parts: ["legs-isr-eliezer-ben-yehuda", "body-isr-eliezer-ben-yehuda", "head-isr-eliezer-ben-yehuda", "right-isr-eliezer-ben-yehuda", "left-isr-eliezer-ben-yehuda"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Eliezer_Ben-Yehuda",
+                "https://jwa.org/encyclopedia/article/ben-yehuda-hemdah",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "isr_masada", age: 3, recipe: "isr_masada",
+        status: Draft, sources: [
+                "https://www.encyclopedia.com/social-sciences-and-law/anthropology-and-archaeology/archaeology-general/masada",
+                "https://en.wikipedia.org/wiki/Judean_date_palm",
+                "https://arava.org/arava-research-centers/arava-center-for-sustainable-agriculture/methuselah/",
+            ],
+    ),
+    goods: [
+        (
+            id: "isr_irigasi_tetes", category: Food, age: 8, recipe: "isr_irigasi_tetes",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Simcha_Blass",
+                "https://irrigationleadermagazine.com/how-kibbutz-hatzerim-helped-pioneer-drip-irrigation/",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

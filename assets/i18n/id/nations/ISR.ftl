@@ -1,0 +1,24 @@
+# Isi bangsa ISR: item khas. .about tampil di laga, .story di Pustaka.
+isr_pengumban_yudea = Pengumban Yudea
+    .about = Pasukan jarak jauh. Tembakannya 1 petak lebih jauh.
+    .native = קַלָּעֵי יְהוּדָה
+    .meaning = pelempar batu dengan umban dari Yudea
+    .say = ka-la-ei ye-hu-da
+    .story = Kitab Hakim-hakim menyebut 700 pengumban kidal dari suku Benyamin yang mampu mengenai sehelai rambut. Di kota Lakhis, arkeolog menemukan ratusan batu umban bulat seukuran bola tenis, beratnya sekitar 250 gram. Batu seberat itu bisa dilontarkan sampai 240 km per jam.
+isr_eliezer_ben_yehuda = Eliezer Ben-Yehuda
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = אליעזר בן־יהודה
+    .say = e-li-e-zer ben ye-hu-da
+    .story = Eliezer Ben-Yehuda pindah ke Yerusalem pada 1881 dan bertekad memakai bahasa Ibrani untuk percakapan sehari-hari. Anaknya, Ben-Zion, tidak boleh mendengar bahasa lain, sampai ibunya dimarahi karena menyanyikan nina bobo Rusia. Kamusnya mencapai 17 jilid. Jilid terakhir terbit 36 tahun setelah ia wafat.
+isr_masada = Masada
+    .about = Landmark. Memperbesar kekuatan utama Israel 25% dan memperluas wilayahmu.
+    .native = מצדה
+    .meaning = benteng
+    .say = me-tsa-da
+    .story = Di tebing utara Masada, Raja Herodes membangun istana bertingkat tiga. Air banjir dari dua lembah dialirkan ke belasan tangki batu yang muat 40.000 meter kubik. Para arkeolog juga menemukan biji kurma kuno di sini. Pada 2005 satu biji berumur sekitar 2.000 tahun berhasil ditumbuhkan.
+isr_irigasi_tetes = Irigasi Tetes
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 8.
+    .native = השקיה בטפטוף
+    .meaning = pengairan dengan tetesan
+    .say = hasy-ka-ya be-tif-tuf
+    .story = Pada awal 1930-an seorang petani menunjukkan pohon besar yang tumbuh tanpa disiram kepada insinyur Simcha Blass. Setelah tanahnya digali, ternyata ada sambungan pipa bocor yang airnya merembes ke akar. Dari situ Blass membuat penetes plastik, lalu pada 1965 mendirikan Netafim bersama Kibbutz Hatzerim di Gurun Negev.

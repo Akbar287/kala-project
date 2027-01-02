@@ -1,0 +1,25 @@
+# Contents of nation SYR: unique items. .about shows during a match, .story in the Library.
+syr_katafrak_palmyra = Palmyrene Cataphract
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = κατάφρακτος
+    .meaning = covered in armour
+    .say = kah-TAH-frak-toss
+    .story = A cataphract was a horseman whose armour covered both himself and his horse. The historian Zosimus wrote that Palmyra’s cavalry rode better than the Romans they faced. So in 272, near Antioch, Emperor Aurelian had his men pretend to flee until the heavy riders were worn out, and only then turn to attack.
+syr_ratu_zenobia = Queen Zenobia
+    .about = Commander. Troops within 8 tiles attack 10% harder.
+    .native = 𐡡𐡶𐡦𐡡𐡩
+    .say = zeh-NOH-bee-ah
+    .story = After her husband was murdered in 267, Zenobia ruled Palmyra in the name of her son. Three years later her army took Egypt, and her lands reached as far as Ankara. Her court was open to philosophers, among them Longinus. In 272 she was defeated and captured by the Roman emperor Aurelian.
+syr_benteng_aleppo = Citadel of Aleppo
+    .about = Landmark. Makes Syria’s main strength 25% greater and extends your territory.
+    .native = قلعة حلب
+    .meaning = the fortress in the middle of Aleppo
+    .say = KAL-at HA-lab
+    .story = This citadel stands on a mound about 50 metres high in the middle of Aleppo. Its present form is mostly the work of al-Zahir Ghazi, son of Saladin, who deepened the moat and built the stone bridge. Attackers who got that far still had to take six turns through a vaulted entrance.
+syr_baja_damaskus = Damascus Steel
+    .about = Military heirloom. Unique units cost 8% less and have 5% more HP.
+    .native = فولاذ دمشقي
+    .meaning = steel of Damascus
+    .say = foo-LAHTH dee-MASH-kee
+    .story = Damascus steel blades have a pattern like flowing water. The steel was melted in crucibles, a technique from India and Sri Lanka, and then forged into swords in Damascus and elsewhere. The origin of the name is disputed. One idea is that Europeans first came across these swords in Damascus.
+heritage-SYR = The crucible steel for these blades was first developed in India and Sri Lanka.

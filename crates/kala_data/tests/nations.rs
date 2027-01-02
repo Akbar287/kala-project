@@ -252,6 +252,20 @@ fn data_3_validator_rejects_conditions_nothing_reads() {
     assert!(with("(effect: Gather(percent: 5), foes: true)").contains("lawan"));
 }
 
+/// Jangkauan unit ditulis dalam seperseribu petak dan jangkauan bangunan dalam petak. Salah satuan membuat kekuatannya
+/// tidak terasa sama sekali, jadi ditolak.
+#[test]
+fn data_3_validator_rejects_a_range_in_the_wrong_unit() {
+    let with = |power: &str| rejected(POWER, &format!("bonuses: [(effect: {power})]"));
+    assert!(with("Stat(stat: Range, flat: 1)").contains("seperseribu petak"));
+    assert!(with("Stat(stat: Speed, flat: 20)").contains("seperseribu petak"));
+    assert!(with("BuildingStat(stat: Range, buildings: [Tower], flat: 2000)").contains("flat"));
+    for power in ["Stat(stat: Range, flat: 1000)", "Stat(stat: Sight, flat: 1)", "BuildingStat(stat: Range, flat: 2)"] {
+        let bonuses = format!("bonuses: [(effect: {power})]");
+        assert!(built("ZZZ", |text| text.replace(POWER, &bonuses)).is_ok(), "{power}");
+    }
+}
+
 /// Contoh di spesifikasi harus tetap bisa dibaca.
 #[test]
 fn data_1_the_example_in_section_13_1_is_read() {

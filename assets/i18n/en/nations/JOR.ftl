@@ -1,0 +1,24 @@
+# Contents of nation JOR: unique items. .about shows during a match, .story in the Library.
+jor_pengawal_karavan_nabatea = Nabataean Caravan Guard
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = 𐢕𐢃𐢋𐢈
+    .meaning = the Nabataeans
+    .say = nah-BAH-too
+    .story = Nabataean camel caravans carried frankincense, myrrh and spices from southern Arabia to Petra and on to the sea. The geographer Strabo wrote that they moved with so many men and camels that they were no different from an army. Their routes and the source of their goods were kept as trade secrets.
+jor_aretas_iv = Aretas IV
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = 𐢊𐢛𐢞𐢞
+    .say = AIR-uh-tass
+    .story = Aretas IV ruled the Nabataean kingdom from Petra between 9 BC and AD 40. Other kings nearby liked to be called “friend of the Romans”, but his coins read “lover of his people”. The face of his queen was struck on them too. The theatre of Petra was built in his time.
+jor_petra = Petra
+    .about = Landmark. Makes Jordan’s main strength 25% greater and extends your territory.
+    .native = البتراء
+    .meaning = the rock-cut city of the Nabataeans
+    .say = al-bat-RAH
+    .story = Al-Khazneh was carved straight into a cliff of rosy sandstone at Petra in the early 1st century, perhaps as the tomb of King Aretas IV. Its name means the treasury, because people once thought the urn at the top held riches. The urn is in fact solid stone, and bullet marks can still be seen on it.
+jor_mosaik_madaba = Madaba Mosaic
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = فسيفساء مأدبا
+    .meaning = a picture floor made of stone pieces
+    .say = foo-say-FEE-sah MAH-da-bah
+    .story = This floor map in Madaba was laid in the 6th century from coloured stone pieces, more than two million of them at first. It is the oldest surviving map of the Holy Land. Two boats can be seen on the Dead Sea, while fish in the River Jordan are shown turning back from it.

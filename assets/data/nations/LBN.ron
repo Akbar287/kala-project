@@ -1,0 +1,48 @@
+// Lebanon (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "LBN",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Grant(units: [("trade-ship", 1)]), when: Built([Dock])),
+    ],
+    units: [
+        (
+            id: "lbn_bireme_fenisia", class: Nav, ages: (2, 3),
+            rig: "ship", parts: ["hull-lbn-bireme-fenisia", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Bireme",
+                "https://reach.ieee.org/wp-content/uploads/2017/02/IEEE-REACH-Triremes-Primary-Source-Document-1B-2.pdf",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "lbn_hiram_dari_tirus", role: Diplomat, age: 2, died: Some(-947),
+            rig: "human", parts: ["legs-lbn-hiram-dari-tirus", "body-lbn-hiram-dari-tirus", "head-lbn-hiram-dari-tirus", "right-lbn-hiram-dari-tirus", "left-lbn-hiram-dari-tirus", "back-lbn-hiram-dari-tirus"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hiram_I",
+                "https://www.gutenberg.org/files/2849/2849-h/2849-h.htm",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "lbn_baalbek", age: 3, recipe: "lbn_baalbek",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Baalbek",
+                "https://www.livius.org/ba-bd/baalbek/baalbek_history.html",
+            ],
+    ),
+    goods: [
+        (
+            id: "lbn_kayu_aras", category: Economy, recipe: "lbn_kayu_aras",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Cedrus_libani",
+                "http://www.euforgen.org/species/cedrus-libani/",
+                "https://www.ancientportsantiques.com/wp-content/uploads/Documents/ETUDESarchivees/Navires/Documents/Ward2012-EgyptianShip.pdf",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Pohon aras ini juga tumbuh di pegunungan Suriah dan Turki."),
+)

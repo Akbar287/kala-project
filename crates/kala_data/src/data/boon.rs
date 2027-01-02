@@ -338,6 +338,7 @@ pub enum Effect {
         militia: u8,
     },
     /// Stat unit. `flat` ditambahkan sebelum pengganda zaman, `percent` sesudahnya.
+    /// `Range` dan `Speed` memakai seperseribu petak di `flat`, `Sight` memakai petak.
     Stat {
         stat: Stat,
         #[serde(default)]
@@ -616,9 +617,13 @@ impl Effect {
                 if *flat == 0 && *percent == 0 {
                     return invalid(item, "efek tanpa angka");
                 }
+                if matches!(stat, Stat::Range | Stat::Speed) && (1..100).contains(&flat.abs()) {
+                    return invalid(item, format!("flat untuk {stat:?} dihitung dalam seperseribu petak"));
+                }
                 who.validate(item, data)
             }
             Self::BuildingStat { stat, flat, percent, versus, .. } => {
+                in_range(item, "flat", *flat, -20, 20)?;
                 if let Some(id) = versus.iter().find(|id| data.unit_index(id).is_none()) {
                     return invalid(item, format!("efeknya menyebut unit {id} yang tidak ada"));
                 }

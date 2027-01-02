@@ -1,0 +1,26 @@
+# Contents of nation LBN: unique items. .about shows during a match, .story in the Library.
+lbn_bireme_fenisia = Phoenician Bireme
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = biremis
+    .meaning = two rows of oars, from Latin
+    .say = bih-RAY-miss
+    .story = A bireme was a warship with two rows of oars on each side. A relief from King Sennacherib’s palace at Nineveh, carved around 700 BC, shows a Phoenician ship of this kind with a ram at the bow. The upper and lower oars were staggered so that all the rowers could fit in.
+lbn_hiram_dari_tirus = Hiram of Tyre
+    .about = Diplomat. Raises your influence on neutral towns by 25% and trade by 10% in the city this hero stays in.
+    .native = 𐤇𐤓𐤌
+    .meaning = my brother is exalted
+    .say = HY-rum
+    .story = Hiram ruled Tyre in the 10th century BC. Menander of Ephesus, quoted by Josephus, says he lived 53 years and reigned for 34. He enlarged the city with embankments, joined up its two islands and brought cedar down from Mount Lebanon. In his time Tyre became the leading Phoenician city.
+lbn_baalbek = Baalbek
+    .about = Landmark. Makes Lebanon’s main strength 25% greater and extends your territory.
+    .native = بعلبك
+    .meaning = giant Roman temple in the Bekaa Valley
+    .say = BAH-al-bek
+    .story = The Temple of Jupiter at Baalbek was once ringed by 54 Corinthian columns. Six still stand. Its base holds three blocks of stone that weigh about 800 tonnes each. The temple was more or less finished under Emperor Nero, when the town was called Heliopolis, the city of the sun.
+lbn_kayu_aras = Lebanon Cedar
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = خشب الأرز
+    .meaning = wood of the cedar tree
+    .say = KHA-shab al-ARZ
+    .story = Cedar wood resists rot and insects, and its scent lasts for years. The Egyptians used it for ships, statues and coffins. To protect the trees, the Roman emperor Hadrian declared an imperial forest and marked it with inscribed boundary stones. Today the cedar is on the flag of Lebanon.
+heritage-LBN = This cedar also grows in the mountains of Syria and Türkiye.

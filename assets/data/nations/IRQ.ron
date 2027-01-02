@@ -1,0 +1,47 @@
+// Irak (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "IRQ",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Science],
+    bonuses: [
+        (effect: Unlock(building: University, age: 2)),
+    ],
+    units: [
+        (
+            id: "irq_kereta_perang_asyur", class: Cav, ages: (2, 3),
+            rig: "chariot", parts: ["mount-horse", "car-chariot", "rider-irq-kereta-perang-asyur"],
+            status: Draft, sources: [
+                "https://www.eltereader.hu/media/2014/02/AssyrianArmy_I_2.pdf",
+                "https://en.wikipedia.org/wiki/Chariot",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "irq_hammurabi", role: Scholar, age: 2, died: Some(-1750),
+            rig: "human", parts: ["legs-irq-hammurabi", "body-irq-hammurabi", "head-irq-hammurabi", "right-irq-hammurabi", "left-irq-hammurabi"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hammurabi",
+                "https://www.gutenberg.org/cache/epub/17150/pg17150.txt",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "irq_ziggurat_ur", age: 2, recipe: "irq_ziggurat_ur",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Ziggurat_of_Ur",
+                "https://www.penn.museum/sites/journal/1235/",
+            ],
+    ),
+    goods: [
+        (
+            id: "irq_lempung_aksara_paku", category: Science, recipe: "irq_lempung_aksara_paku",
+            status: Draft, sources: [
+                "https://www.liverpool.ac.uk/archaeology-classics-and-egyptology/blog/2025/oldest-complaint-in-the-world-british-museum/",
+                "https://www.nationalgeographic.com/history/article/ea-nasir-copper-merchant-ur",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

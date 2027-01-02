@@ -1,0 +1,47 @@
+// Bahrain (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "BHR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade, Maritime],
+    bonuses: [
+        (effect: MarketRate(percent: 15)),
+    ],
+    units: [
+        (
+            id: "bhr_pelaut_dilmun", class: Nav, ages: (2, 2),
+            rig: "ship", parts: ["hull-bhr-pelaut-dilmun", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Dilmun",
+                "https://www.penn.museum/sites/expedition/the-indus-civilization-and-dilmun-the-sumerian-paradise-land/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "bhr_tarafa_ibn_al_abd", role: Scholar, age: 4, died: Some(569),
+            rig: "human", parts: ["legs-bhr-tarafa-ibn-al-abd", "body-bhr-tarafa-ibn-al-abd", "head-bhr-tarafa-ibn-al-abd", "right-bhr-tarafa-ibn-al-abd", "back-bhr-tarafa-ibn-al-abd"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tarafa",
+                "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Tarafa",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "bhr_qalat_al_bahrain", age: 2, recipe: "bhr_qalat_al_bahrain",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Qal%27at_al-Bahrain",
+                "https://www.thenationalnews.com/uae/heritage/how-the-centuries-old-mystery-of-bahrain-s-lost-civilisation-of-dilmun-was-solved-1.1158588",
+            ],
+    ),
+    goods: [
+        (
+            id: "bhr_mutiara_bahrain", category: Economy, recipe: "bhr_mutiara_bahrain",
+            status: Draft, sources: [
+                "https://www.independent.co.uk/travel/middle-east/the-pearl-fishers-the-waters-surrounding-the-island-of-bahrain-harbour-untold-hidden-wealth-1869100.html",
+                "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/pearl-diving-bahrain",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Dilmun juga mencakup Kuwait dan pesisir timur Arab Saudi. Pada masa Tarafa, nama Bahrain pun mencakup pesisir itu."),
+)

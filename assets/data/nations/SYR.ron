@@ -1,0 +1,49 @@
+// Suriah (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "SYR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: MarketFee(percent: -50)),
+    ],
+    units: [
+        (
+            id: "syr_katafrak_palmyra", class: Cav, ages: (3, 3),
+            rig: "horse", parts: ["mount-horse", "saddle-syr-katafrak-palmyra", "rider-syr-katafrak-palmyra"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Cataphract",
+                "https://www.livius.org/sources/content/zosimus/zosimus-new-history-1/zosimus-new-history-1.50/",
+                "https://www.livius.org/paa-pam/palmyra/zenobia.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            // Hidup sekitar 240 sampai setelah 274; tahun wafatnya tidak diketahui.
+            id: "syr_ratu_zenobia", role: Commander, age: 3, died: None,
+            rig: "human", parts: ["legs-syr-ratu-zenobia", "body-syr-ratu-zenobia", "head-syr-ratu-zenobia", "right-syr-ratu-zenobia", "back-syr-ratu-zenobia"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Zenobia",
+                "https://www.livius.org/paa-pam/palmyra/zenobia.html",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "syr_benteng_aleppo", age: 4, recipe: "syr_benteng_aleppo",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Citadel_of_Aleppo",
+                "https://islamicart.museumwnf.org/database_item.php?id=monument%3Bisl%3Bsy%3Bmon01%3B1%3Ben",
+            ],
+    ),
+    goods: [
+        (
+            id: "syr_baja_damaskus", category: Military, recipe: "syr_baja_damaskus",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Damascus_steel",
+                "https://www.google.com/patents/US5185044",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Baja wadah lebur untuk bilah ini mula-mula dikembangkan di India dan Sri Lanka."),
+)

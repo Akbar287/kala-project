@@ -32,7 +32,7 @@
         (
             id: "kor_pemanah_pyeonjeon", class: Rng, ages: (4, 5), missile: Some(Arrow),
             rig: "human", parts: ["legs-kor-pemanah-pyeonjeon", "body-kor-pemanah-pyeonjeon", "head-kor-pemanah-pyeonjeon", "right-kor-pemanah-pyeonjeon", "left-kor-pemanah-pyeonjeon", "back-kor-pemanah-pyeonjeon"],
-            traits: [(effect: Stat(stat: Range, flat: 1))],
+            traits: [(effect: Stat(stat: Range, flat: 1000))],
             status: Draft, sources: [
                 "https://en.wikipedia.org/wiki/Pyeonjeon",
                 "https://www.bow-international.com/features/the-history-of-korean-archery/",

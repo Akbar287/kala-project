@@ -1,0 +1,25 @@
+# Isi bangsa SAU: item khas. .about tampil di laga, .story di Pustaka.
+sau_penunggang_unta_najd = Penunggang Unta Najd
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = ركب نجد
+    .meaning = rombongan penunggang unta dari Najd
+    .say = rakb najd
+    .story = Di pasukan Najd, penunggang unta berdiri di baris kedua dan maju kalau pasukan berkuda terdesak. Kadang satu unta membawa dua orang. Sekitar 1815 Johann Burckhardt mencatat bekal tiap prajurit: 45 kg tepung, sekitar 25 kg kurma, 9 kg mentega, kantong air, dan sekarung gandum untuk untanya.
+sau_imru_al_qais = Imru' al-Qais
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = امرؤ القيس
+    .say = im-ru al-kais
+    .story = "Berhentilah, mari kita menangis." Begitu Imru' al-Qais membuka puisi panjangnya, di bekas perkemahan orang yang ia cintai. Pembuka itu lalu ditiru penyair Arab lain. Ia pangeran suku Kinda yang ayahnya dibunuh. Ia mencari bantuan sampai ke Kaisar Justinianus, lalu wafat di dekat Ankara saat pulang.
+sau_at_turaif_diriyah = At-Turaif Diriyah
+    .about = Landmark. Memperbesar kekuatan utama Arab Saudi 25% dan memperluas wilayahmu.
+    .native = حي الطريف
+    .meaning = kawasan istana At-Turaif
+    .say = hayy at-tu-raif
+    .story = Istana Salwa di kawasan At-Turaif berlantai empat, padahal dindingnya dari bata lumpur. Istana ini dibangun bagian demi bagian, dan namanya berarti pelipur lara. Setelah pengepungan 1818 kotanya ditinggalkan. Kini sebagian istananya menjadi museum, dan kawasannya masuk Warisan Dunia UNESCO pada 2010.
+sau_kurma_al_ahsa = Kurma Al-Ahsa
+    .about = Objek khas pangan. Memberi Pangan setara dua pekerja sejak Zaman 3.
+    .native = تمر الأحساء
+    .meaning = kurma dari oasis Al-Ahsa
+    .say = tamr al-ah-sa
+    .story = Oasis Al-Ahsa punya lebih dari 2,5 juta pohon palem di tengah gurun. Airnya naik dari bawah tanah lewat lebih dari 280 mata air, jadi kebunnya bisa ditanami sepanjang tahun. Guinness mencatatnya sebagai oasis mandiri terbesar di dunia, dan kurma khalas adalah hasilnya yang paling dikenal.
+heritage-SAU = Suku Kinda semula berasal dari Arab Selatan, sekitar Yaman sekarang, lalu pindah ke Najd.

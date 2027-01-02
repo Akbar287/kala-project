@@ -1,0 +1,24 @@
+# Contents of nation PSE: unique items. .about shows during a match, .story in the Library.
+pse_penjaga_tembok_yerikho = Jericho Wall Guard
+    .about = Infantry. Takes 10% less damage in close ranks.
+    .native = أريحا
+    .meaning = Jericho, an ancient town in the Jordan Valley
+    .say = ah-REE-hah
+    .story = Around 8000 BC the people of Jericho built a stone wall 3.6 metres high and a tower with 22 steps inside. The wall may have kept out enemies, or perhaps floods. No one knows what its guards were called, so this figure is imagined from the stone arrowheads and axes found at the site.
+pse_zahir_al_umar = Zahir al-Umar
+    .about = Builder. Buildings within 8 tiles go up 25% faster.
+    .native = ظاهر العمر
+    .say = ZAH-heer al-OO-mar
+    .story = Zahir al-Umar controlled Galilee in the 18th century, under Ottoman rule. In 1750 he claimed to be building just a house in Acre. What went up was a palace with cannon, harbour towers and a town wall with two gates. Muslims, Christians and Jews moved to his lands because they felt safe there.
+pse_istana_hisham = Hisham’s Palace
+    .about = Landmark. Makes Palestine’s main strength 25% greater and extends your territory.
+    .native = قصر هشام
+    .meaning = palace of Caliph Hisham
+    .say = KASR hee-SHAHM
+    .story = This Umayyad desert palace near Jericho dates from the first half of the 8th century. The mosaic floor of its bath house covers about 835 square metres and is made of more than five million pieces of stone. One picture shows a fruit tree, a lion bringing down a gazelle and two others that stay calm.
+pse_sabun_zaitun_nablus = Nablus Olive Soap
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = صابون نابلسي
+    .meaning = soap from the city of Nablus
+    .say = sah-BOON NAH-bul-see
+    .story = Nablus soap is made from just three things: olive oil, water and lye. Once cut and stamped, the cubes are stacked up to the ceiling in hollow cones so that air can pass through. Drying can take as long as a year. In 1907 the city of Nablus had 30 soap factories.

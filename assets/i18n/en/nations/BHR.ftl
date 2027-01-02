@@ -1,0 +1,25 @@
+# Contents of nation BHR: unique items. .about shows during a match, .story in the Library.
+bhr_pelaut_dilmun = Dilmun Seafarers
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = 𒈣𒉌𒌇𒆠
+    .meaning = ship of Dilmun
+    .say = mah DIL-moon
+    .story = Around 2500 BC King Ur-Nanshe of Lagash recorded that ships of Dilmun had brought him wood from a far-off land. It is one of the oldest records of Dilmun, the sea-trading centre in Bahrain. Later King Sargon boasted of Dilmun ships at the docks of his capital. Other cargoes were copper, gold, and ivory.
+bhr_tarafa_ibn_al_abd = Tarafa ibn al-Abd
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = طرفة بن العبد
+    .say = TAH-rah-fah ib-nool-AHBD
+    .story = Tarafa died at about 26. As the old story goes, King Amr of Hira was stung by his mocking verses and sent him with a sealed letter to the ruler of Bahrain. It ordered the death of the man who carried it. Tarafa refused to break the seal. In his famous ode, nearly 30 verses describe his camel.
+bhr_qalat_al_bahrain = Qal'at al-Bahrain
+    .about = Landmark. Makes Bahrain’s main strength 25% greater and extends your territory.
+    .native = قلعة البحرين
+    .meaning = fort of Bahrain
+    .say = KAHL-aht al-bah-RAYN
+    .story = This 12-metre hill on the coast of Bahrain was made by people: seven layers of city ruins that began to pile up in 2300 BC. Buried low down is the capital of Dilmun, with stone walls, gates for donkey caravans, and a palace of storerooms. The fort that gave the hill its name was built on top much later.
+bhr_mutiara_bahrain = Bahrain Pearls
+    .about = Economic heirloom. Gives as much Wealth as one worker from Age 5.
+    .native = لؤلؤ البحرين
+    .meaning = pearls from the seas of Bahrain
+    .say = LOO-loo al-bah-RAYN
+    .story = Some 30,000 divers once searched for pearls in the seas off Bahrain, mostly from June to September. They held their breath, with only a nose peg, leather finger guards, a weighted rope, and a bag. Many stayed in debt to captains and merchants. In 1923 a formal code was drawn up to put this right.
+heritage-BHR = Dilmun also took in Kuwait and the east coast of Saudi Arabia. In Tarafa’s day the name Bahrain covered that coast too.

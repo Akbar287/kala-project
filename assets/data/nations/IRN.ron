@@ -32,7 +32,7 @@
         (
             id: "irn_jazayerchi", class: Rng, ages: (6, 6), missile: Some(Bullet),
             rig: "gunner", parts: ["legs-irn-jazayerchi", "body-irn-jazayerchi", "head-irn-jazayerchi", "right-irn-jazayerchi", "back-irn-jazayerchi"],
-            traits: [(effect: Stat(stat: Range, flat: 1))],
+            traits: [(effect: Stat(stat: Range, flat: 1000))],
             status: Draft, sources: [
                 "https://en.wikipedia.org/wiki/Military_of_Afsharid_Iran",
                 "https://archive.org/stream/latermughals02irviuoft/latermughals02irviuoft_djvu.txt",

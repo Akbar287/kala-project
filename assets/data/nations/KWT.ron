@@ -1,0 +1,51 @@
+// Kuwait (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "KWT",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Maritime, Trade],
+    bonuses: [
+        (effect: Sell(resource: Energy, percent: 25)),
+        (effect: Stat(stat: Hp, who: (units: ["trade-ship", "freighter"]), percent: 10)),
+    ],
+    units: [
+        (
+            id: "kwt_boum_kuwait", class: Nav, ages: (7, 8),
+            rig: "ship", parts: ["hull-kwt-boum-kuwait", "wake-medium"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Boom_(ship)",
+                "https://kuwaittimes.com/article/11449/kuwait/other-news/preserving-kuwaits-maritime-heritage/",
+                "https://www.dfat.gov.au/people-to-people/foundations-councils-institutes/caar/stories/alan-villiers-sons-sindbad-australian-1930s-kuwait",
+                "https://kuwaittimes.com/remembering-maritime-past/",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "kwt_isa_al_qitami", role: Explorer, age: 8, died: Some(1929),
+            rig: "human", parts: ["legs-kwt-isa-al-qitami", "body-kwt-isa-al-qitami", "head-kwt-isa-al-qitami", "right-kwt-isa-al-qitami", "left-kwt-isa-al-qitami"],
+            status: Draft, sources: [
+                "https://almuntaqa.dohainstitute.org/en/issue018/Documents/almuntaqa-18-2025-Bishara.pdf",
+                "https://sama-kuwait.com/%D8%A7%D9%84%D9%86%D9%88%D8%AE%D8%B0%D9%87-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8-%D8%B9%D9%8A%D8%B3%D9%89-%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D9%85%D9%8A/",
+                "https://www.okaz.com.sa/specialized-corners/na/2163581",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "kwt_benteng_merah_jahra", age: 7, recipe: "kwt_benteng_merah_jahra",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Kuwait_Red_Fort",
+                "https://kuwaittimes.com/exploring-jahras-red-palace/",
+            ],
+    ),
+    goods: [
+        (
+            id: "kwt_tenun_sadu", category: Culture, recipe: "kwt_tenun_sadu",
+            status: Draft, sources: [
+                "https://ich.unesco.org/en/RL/traditional-weaving-of-al-sadu-01586",
+                "https://en.wikipedia.org/wiki/Al_Sadu",
+            ],
+        ),
+    ],
+    shared_heritage: Some("Sadu juga ditenun di Arab Saudi, Qatar, dan Uni Emirat Arab."),
+)

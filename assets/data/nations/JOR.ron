@@ -1,0 +1,49 @@
+// Yordania (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "JOR",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Cost(of: Buildings([Reservoir]), percent: -40)),
+        (effect: Gather(resource: Wealth, percent: 15), when: Terrain([Desert])),
+    ],
+    units: [
+        (
+            id: "jor_pengawal_karavan_nabatea", class: Cav, ages: (3, 3),
+            rig: "camel", parts: ["mount-camel", "saddle-jor-pengawal-karavan-nabatea", "rider-jor-pengawal-karavan-nabatea"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Nabataeans",
+                "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16D*.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "jor_aretas_iv", role: Diplomat, age: 3, died: Some(40),
+            rig: "human", parts: ["legs-jor-aretas-iv", "body-jor-aretas-iv", "head-jor-aretas-iv", "right-jor-aretas-iv", "left-jor-aretas-iv", "back-jor-aretas-iv"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Aretas_IV_Philopatris",
+                "http://jewishencyclopedia.com/view.jsp?letter=A&artid=1752",
+                "https://www.livius.org/articles/people/nabataeans/",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "jor_petra", age: 3, recipe: "jor_petra",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Al-Khazneh",
+                "http://www.nationalgeographic.com/archaeology-and-history/archaeology/lost-city-petra/",
+            ],
+    ),
+    goods: [
+        (
+            id: "jor_mosaik_madaba", category: Culture, recipe: "jor_mosaik_madaba",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Madaba_Map",
+                "https://www.nationalgeographic.com/history/history-magazine/article/madaba-mosaic-oldest-map-jerusalem-holy-land",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

@@ -1,0 +1,87 @@
+// Turki (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "TUR",
+    kit: "levant_arabia",
+    level: B,
+    styles: [Industry],
+    bonuses: [
+        (effect: Unrest(percent: -100)),
+    ],
+    extras: [
+        (effect: Time(of: Units((classes: [Sge])), percent: -10)),
+    ],
+    units: [
+        (
+            id: "tur_yeniceri", class: Rng, ages: (5, 5),
+            rig: "gunner", parts: ["legs-tur-yeniceri", "body-tur-yeniceri", "head-tur-yeniceri", "right-tur-yeniceri"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Janissary",
+                "https://warfarehistorynetwork.com/article/17th-century-ottoman-janissary-musketeer/",
+                "https://www.dailysabah.com/arts/rare-ottoman-janissary-headgear-goes-on-display-in-istanbul/news",
+            ],
+        ),
+        (
+            id: "tur_kereta_perang_het", class: Cav, ages: (2, 2),
+            rig: "chariot", parts: ["mount-horse", "car-chariot", "rider-tur-kereta-perang-het"],
+            traits: [(effect: Stat(stat: Hp, percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Battle_of_Kadesh",
+                "http://www.historynet.com/battle-of-kadesh.htm",
+            ],
+        ),
+        (
+            id: "tur_akinci", class: Cav, ages: (4, 5),
+            rig: "horse", parts: ["mount-tur-akinci", "saddle-tur-akinci", "rider-tur-akinci"],
+            traits: [(effect: Stat(stat: Speed, percent: 15))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Akinji",
+                "https://islamansiklopedisi.org.tr/akinci",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "tur_mimar_sinan", role: Builder, age: 5, died: Some(1588),
+            rig: "human", parts: ["legs-tur-mimar-sinan", "body-tur-mimar-sinan", "head-tur-mimar-sinan", "right-tur-mimar-sinan", "left-tur-mimar-sinan", "back-tur-mimar-sinan"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Mimar_Sinan",
+                "https://www.dailysabah.com/arts/mimar-sinan-architect-extraordinaire-of-ottoman-grandeur/news",
+            ],
+        ),
+        (
+            id: "tur_piri_reis", role: Explorer, age: 5, died: Some(1553),
+            rig: "human", parts: ["legs-tur-piri-reis", "body-tur-piri-reis", "head-tur-piri-reis", "right-tur-piri-reis", "left-tur-piri-reis", "back-tur-piri-reis"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Piri_Reis",
+                "https://www.unesco.org/en/memory-world/piri-reis-world-map-1513",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "tur_gobekli_tepe", age: 1, recipe: "tur_gobekli_tepe",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe",
+                "https://www.penn.museum/sites/expedition/cult-as-a-driving-force-of-human-history/",
+            ],
+    ),
+    buildings: [
+        (
+            id: "tur_tophane", replaces: SiegeWorkshop, ages: (5, 7), recipe: "tur_tophane",
+            traits: [(effect: Cost(of: Units((classes: [Sge])), percent: -8))],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tophane",
+                "https://galatahub.com/en/place/tophane-i-amire",
+            ],
+        ),
+    ],
+    goods: [
+        (
+            id: "tur_keramik_iznik", category: Economy, recipe: "tur_keramik_iznik",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Iznik_pottery",
+                "https://fitzmuseum.cam.ac.uk/learn-with-us/look-think-do/iznik-tile",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

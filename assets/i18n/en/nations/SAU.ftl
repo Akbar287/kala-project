@@ -1,0 +1,25 @@
+# Contents of nation SAU: unique items. .about shows during a match, .story in the Library.
+sau_penunggang_unta_najd = Najdi Camel Rider
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = ركب نجد
+    .meaning = party of camel riders from Najd
+    .say = RAHKB nahjd
+    .story = In the armies of Najd, camel riders stood in the second line and advanced if the horsemen were driven back. Sometimes one camel carried two men. Around 1815 Johann Burckhardt listed each soldier’s provisions: 45 kg of flour, about 25 kg of dates, 9 kg of butter, a water-skin, and a sack of grain for the camel.
+sau_imru_al_qais = Imru' al-Qais
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = امرؤ القيس
+    .say = im-ROO al-KICE
+    .story = "Stop, and let us weep." So begins the long poem of Imru' al-Qais, at the abandoned camp of someone he loved. Other Arab poets went on to copy that opening. He was a prince of Kinda whose father had been killed. He sought help as far away as Emperor Justinian, then died near Ankara on the way home.
+sau_at_turaif_diriyah = At-Turaif, Diriyah
+    .about = Landmark. Makes Saudi Arabia’s main strength 25% greater and extends your territory.
+    .native = حي الطريف
+    .meaning = the palace quarter of At-Turaif
+    .say = high at-too-RAYF
+    .story = Salwa Palace in the At-Turaif quarter rose four storeys high, though its walls are only mud brick. It was built section by section, and its name means solace. After the siege of 1818 the town was abandoned. Part of the palace is now a museum, and the quarter joined UNESCO’s World Heritage List in 2010.
+sau_kurma_al_ahsa = Al-Ahsa Dates
+    .about = Food heirloom. Gives as much Food as two workers from Age 3.
+    .native = تمر الأحساء
+    .meaning = dates from the Al-Ahsa oasis
+    .say = TAHMR al-AH-sah
+    .story = The Al-Ahsa oasis has more than 2.5 million palm trees in the middle of a desert. Water rises from underground through more than 280 springs, so its gardens can be farmed all year. Guinness lists it as the largest self-contained oasis in the world, and khalas dates are its best-known crop.
+heritage-SAU = The Kinda tribe first came from South Arabia, around present-day Yemen, and later moved to Najd.

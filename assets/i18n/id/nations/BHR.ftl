@@ -1,0 +1,25 @@
+# Isi bangsa BHR: item khas. .about tampil di laga, .story di Pustaka.
+bhr_pelaut_dilmun = Pelaut Dilmun
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = 𒈣𒉌𒌇𒆠
+    .meaning = kapal Dilmun
+    .say = ma dil-mun
+    .story = Sekitar 2500 SM Raja Ur-Nanshe dari Lagash mencatat bahwa kapal Dilmun membawakan kayu untuknya dari negeri jauh. Itu salah satu catatan tertua tentang Dilmun, pusat dagang laut di Bahrain. Kelak Raja Sargon membanggakan kapal Dilmun di dermaga ibu kotanya. Muatan lainnya tembaga, emas, dan gading.
+bhr_tarafa_ibn_al_abd = Tarafa ibn al-Abd
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = طرفة بن العبد
+    .say = ta-ra-fa ib-nul-abd
+    .story = Tarafa wafat pada umur sekitar 26 tahun. Menurut kisah lama, Raja Amr dari Hira tersinggung oleh sajak ejekannya, lalu menyuruhnya mengantar surat bersegel ke penguasa Bahrain. Isinya perintah membunuh si pengantar. Tarafa menolak membuka segelnya. Di puisinya yang terkenal, hampir 30 bait melukiskan untanya.
+bhr_qalat_al_bahrain = Qal'at al-Bahrain
+    .about = Landmark. Memperbesar kekuatan utama Bahrain 25% dan memperluas wilayahmu.
+    .native = قلعة البحرين
+    .meaning = benteng Bahrain
+    .say = kal-at al-bah-rain
+    .story = Bukit setinggi 12 meter di pantai Bahrain ini buatan manusia, tersusun dari tujuh lapis sisa kota sejak 2300 SM. Di bagian bawahnya terkubur ibu kota Dilmun, dengan tembok batu, gerbang untuk karavan keledai, dan istana berisi gudang. Benteng yang menjadi asal namanya dibangun jauh kemudian, tepat di puncaknya.
+bhr_mutiara_bahrain = Mutiara Bahrain
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = لؤلؤ البحرين
+    .meaning = mutiara dari laut Bahrain
+    .say = lu-lu al-bah-rain
+    .story = Dulu sekitar 30.000 penyelam mencari mutiara di laut Bahrain, terutama dari Juni sampai September. Mereka menahan napas, hanya berbekal jepit hidung, pelindung jari dari kulit, tali berpemberat, dan kantong. Banyak yang terus berutang kepada kapten dan pedagang. Pada 1923 dibuat aturan resmi untuk memperbaikinya.
+heritage-BHR = Dilmun juga mencakup Kuwait dan pesisir timur Arab Saudi. Pada masa Tarafa, nama Bahrain pun mencakup pesisir itu.

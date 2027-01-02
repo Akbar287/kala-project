@@ -1,0 +1,24 @@
+# Contents of nation ISR: unique items. .about shows during a match, .story in the Library.
+isr_pengumban_yudea = Judean Slinger
+    .about = Ranged troops. Shoot 1 tile farther.
+    .native = קַלָּעֵי יְהוּדָה
+    .meaning = stone slingers of Judah
+    .say = kah-lah-AY yeh-hoo-DAH
+    .story = The Book of Judges tells of 700 left-handed slingers from the tribe of Benjamin who could hit a single hair. At the city of Lachish, archaeologists found hundreds of round sling stones the size of tennis balls, each about 250 grams. A stone that heavy could be hurled at up to 240 km per hour.
+isr_eliezer_ben_yehuda = Eliezer Ben-Yehuda
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = אליעזר בן־יהודה
+    .say = eh-lee-EH-zer ben yeh-hoo-DAH
+    .story = Eliezer Ben-Yehuda moved to Jerusalem in 1881, set on using Hebrew for everyday talk. His son Ben-Zion was not allowed to hear any other language, and the boy’s mother was scolded for singing a Russian lullaby. His dictionary grew to 17 volumes. The last was printed 36 years after his death.
+isr_masada = Masada
+    .about = Landmark. Makes Israel’s main strength 25% greater and extends your territory.
+    .native = מצדה
+    .meaning = fortress
+    .say = meh-tsah-DAH
+    .story = On Masada’s northern cliff, King Herod built a palace on three levels. Floodwater from two valleys was led into a dozen rock-cut cisterns that held 40,000 cubic metres. Archaeologists also found ancient date seeds here. In 2005 one seed, about 2,000 years old, was made to sprout.
+isr_irigasi_tetes = Drip Irrigation
+    .about = Food heirloom. Gives as much Food as two workers from Age 8.
+    .native = השקיה בטפטוף
+    .meaning = watering by drops
+    .say = hahsh-kah-YAH beh-teef-TOOF
+    .story = In the early 1930s a farmer showed the engineer Simcha Blass a big tree that grew without being watered. Digging revealed a leaking pipe joint whose water was seeping to its roots. The idea led Blass to a plastic dripper, and in 1965 he founded Netafim with Kibbutz Hatzerim in the Negev Desert.

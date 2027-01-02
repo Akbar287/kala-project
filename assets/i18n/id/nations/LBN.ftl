@@ -1,0 +1,26 @@
+# Isi bangsa LBN: item khas. .about tampil di laga, .story di Pustaka.
+lbn_bireme_fenisia = Bireme Fenisia
+    .about = Kapal perang. HP dan serangannya 12% lebih besar dari kapal biasa.
+    .native = biremis
+    .meaning = dua baris dayung, dari bahasa Latin
+    .say = bi-re-mis
+    .story = Bireme adalah kapal perang dengan dua baris dayung di tiap sisi. Relief istana Raja Sanherib di Niniwe dari sekitar 700 SM memperlihatkan kapal Fenisia seperti ini, lengkap dengan moncong penubruk di haluan. Dayung atas dan bawah dipasang berselang-seling supaya semua pendayung muat.
+lbn_hiram_dari_tirus = Hiram dari Tirus
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = 𐤇𐤓𐤌
+    .meaning = saudaraku ditinggikan
+    .say = hi-ram
+    .story = Hiram memerintah Tirus pada abad ke-10 SM. Menurut Menandros dari Efesus, yang dikutip Yosefus, ia hidup 53 tahun dan bertakhta 34 tahun. Ia meluaskan kota dengan tanggul, menyambungkan dua pulaunya, dan mendatangkan kayu aras dari Gunung Lebanon. Di masanya Tirus menjadi kota Fenisia terpenting.
+lbn_baalbek = Baalbek
+    .about = Landmark. Memperbesar kekuatan utama Lebanon 25% dan memperluas wilayahmu.
+    .native = بعلبك
+    .meaning = kuil Romawi raksasa di Lembah Bekaa
+    .say = ba-al-bak
+    .story = Kuil Jupiter di Baalbek dulu dikelilingi 54 tiang Korintus. Kini enam masih berdiri. Di dasarnya ada tiga balok batu yang masing-masing beratnya sekitar 800 ton. Kuil ini kurang lebih selesai pada masa Kaisar Nero, saat kotanya bernama Heliopolis, kota matahari.
+lbn_kayu_aras = Kayu Aras
+    .about = Objek khas ekonomi. Memberi Kekayaan setara satu pekerja sejak Zaman 5.
+    .native = خشب الأرز
+    .meaning = kayu pohon aras
+    .say = kha-syab al-arz
+    .story = Kayu aras tahan busuk, tidak dimakan serangga, dan wanginya bertahan bertahun-tahun. Orang Mesir memakainya untuk kapal, patung, dan peti mati. Untuk menjaga pohonnya, Kaisar Romawi Hadrianus menetapkan hutan kekaisaran dan menandainya dengan batu batas bertulisan. Kini pohon aras ada di bendera Lebanon.
+heritage-LBN = Pohon aras ini juga tumbuh di pegunungan Suriah dan Turki.

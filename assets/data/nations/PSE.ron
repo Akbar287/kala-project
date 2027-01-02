@@ -1,0 +1,48 @@
+// Palestina (Lampiran B.7). Sumber dibuka Januari 2027. Semua masih Draft (BGS-15).
+(
+    code: "PSE",
+    kit: "levant_arabia",
+    level: C,
+    styles: [Trade],
+    bonuses: [
+        (effect: Gather(resource: Wealth, building: Some(Plantation), percent: 15)),
+        (effect: BuildingStat(stat: Hp, buildings: [Plantation], percent: 50)),
+    ],
+    units: [
+        (
+            id: "pse_penjaga_tembok_yerikho", class: Inf, ages: (1, 2),
+            rig: "human", parts: ["legs-pse-penjaga-tembok-yerikho", "body-pse-penjaga-tembok-yerikho", "head-pse-penjaga-tembok-yerikho", "right-pse-penjaga-tembok-yerikho", "left-pse-penjaga-tembok-yerikho"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Tell_es-Sultan",
+                "https://www.livescience.com/12918-tower-jericho-hunter-gatherer-monument.html",
+            ],
+        ),
+    ],
+    heroes: [
+        (
+            id: "pse_zahir_al_umar", role: Builder, age: 6, died: Some(1775),
+            rig: "human", parts: ["legs-pse-zahir-al-umar", "body-pse-zahir-al-umar", "head-pse-zahir-al-umar", "right-pse-zahir-al-umar", "left-pse-zahir-al-umar", "back-pse-zahir-al-umar"],
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Daher_al-Umar",
+                "https://archive.org/stream/travelsthroughsy02voln/travelsthroughsy02voln_djvu.txt",
+            ],
+        ),
+    ],
+    landmark: (
+        id: "pse_istana_hisham", age: 4, recipe: "pse_istana_hisham",
+        status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Hisham%27s_Palace",
+                "https://www.bbc.com/news/world-middle-east-59087800",
+            ],
+    ),
+    goods: [
+        (
+            id: "pse_sabun_zaitun_nablus", category: Economy, recipe: "pse_sabun_zaitun_nablus",
+            status: Draft, sources: [
+                "https://en.wikipedia.org/wiki/Nabulsi_soap",
+                "https://ich.unesco.org/en/RL/tradition-of-nabulsi-soap-making-in-palestine-02112",
+            ],
+        ),
+    ],
+    shared_heritage: None,
+)

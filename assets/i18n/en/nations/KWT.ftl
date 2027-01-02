@@ -1,0 +1,25 @@
+# Contents of nation KWT: unique items. .about shows during a match, .story in the Library.
+kwt_boum_kuwait = Kuwaiti Boum
+    .about = Warship. Has 12% more HP and attack than common ships.
+    .native = بوم كويتي
+    .meaning = two-masted trading dhow of Kuwait
+    .say = boom koo-WAY-tee
+    .story = The boum is a two-masted sailing ship with pointed ends and a soaring prow. It carried dates as far as India, and fetched fresh water from the Shatt al-Arab for the people of Kuwait. From 1938 to 1939 the Australian sailor Alan Villiers sailed on the boum Bayan from Aden to East Africa, then to Kuwait.
+kwt_isa_al_qitami = Isa al-Qitami
+    .about = Explorer. Sees far, moves fast and can reveal part of the map.
+    .native = عيسى القطامي
+    .say = EE-sah al-kih-TAH-mee
+    .story = Isa al-Qitami was called al-rubban al-awwal, meaning the first pilot. His book, Dalil al-Muhtar, set down the sailing routes to India, Yemen, and East Africa, which until then had been taught only by word of mouth. He used everyday speech on purpose, so that sailors who could not read would benefit too.
+kwt_benteng_merah_jahra = Jahra Red Fort
+    .about = Landmark. Makes Kuwait’s main strength 25% greater and extends your territory.
+    .native = القصر الأحمر
+    .meaning = red palace
+    .say = al-KAHSR al-AH-mar
+    .story = These walls of red clay stand about 4.5 metres high, with a loopholed tower at each of the four corners. Sheikh Mubarak built the fort in 1897 to protect the farms of Jahra. The water in its well is salty. When the fort was besieged in 1920, people drank it mixed with dates to make it taste sweet.
+kwt_tenun_sadu = Al Sadu Weaving
+    .about = Cultural heirloom. Extends city territory and raises your influence by 10%.
+    .native = السدو
+    .meaning = Bedouin weaving from a ground loom
+    .say = ass-SAH-doo
+    .story = Bedouin women weave sadu on a loom stretched out on the ground. From it come tents called houses of hair, bags, and trappings for camels. Camel figures and the brands of tribal herds are woven in, so a cloth can tell you about its weaver’s tribe. Since 1980, Sadu House in Kuwait has kept the craft going.
+heritage-KWT = Al Sadu is also woven in Saudi Arabia, Qatar, and the United Arab Emirates.

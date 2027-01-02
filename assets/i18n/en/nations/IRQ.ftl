@@ -1,0 +1,24 @@
+# Contents of nation IRQ: unique items. .about shows during a match, .story in the Library.
+irq_kereta_perang_asyur = Assyrian War Chariot
+    .about = Cavalry. The first strike hits 25% harder.
+    .native = 𒄑𒇀
+    .meaning = war chariot, read narkabtu
+    .say = nar-KAHB-too
+    .story = Assyrian war chariots were pulled by two to four horses. The crew was usually three: an archer, a driver, and a shield-bearer whose rank was called taslisu, meaning "third man". By the 7th century BC the chariots had grown so big and heavy that a second shield-bearer came aboard.
+irq_hammurabi = Hammurabi
+    .about = Scholar. Speeds up research at the University this hero stays in.
+    .native = 𒄩𒄠𒈬𒊏𒁉
+    .say = hah-moo-RAH-bee
+    .story = The laws of Hammurabi, king of Babylon, were carved on a black stone more than two metres tall. Historians divide them into 282 articles. One is about builders: if a wall they put up falls down, they must repair it with their own money. The stone was found at Susa in Iran between 1901 and 1902.
+irq_ziggurat_ur = Ziggurat of Ur
+    .about = Landmark. Makes Iraq’s main strength 25% greater and extends your territory.
+    .native = 𒂍𒋼𒅎𒅍
+    .meaning = house whose foundation creates terror
+    .say = eh-teh-men-nee-GOO-roo
+    .story = King Ur-Nammu built this ziggurat in the 21st century BC. Three staircases of a hundred steps each meet at a single gate. Its walls of baked brick were given many small holes, so that rain could drain out before the core swelled and burst. King Nabonidus restored it in the 6th century BC.
+irq_lempung_aksara_paku = Cuneiform Clay Tablet
+    .about = Science heirloom. Gives as much Knowledge as one worker from Age 5.
+    .native = 𒁾
+    .meaning = inscribed clay tablet, read tuppu
+    .say = TOOP-poo
+    .story = Around 1750 BC a customer named Nanni sent a letter of complaint to the copper trader Ea-nasir in the city of Ur. The copper was poor, he said, and his messenger had been insulted. The letter was written in cuneiform on a piece of clay 11.6 cm tall, now kept in the British Museum.

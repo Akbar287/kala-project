@@ -1,0 +1,24 @@
+# Isi bangsa JOR: item khas. .about tampil di laga, .story di Pustaka.
+jor_pengawal_karavan_nabatea = Pengawal Karavan Nabatea
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = 𐢕𐢃𐢋𐢈
+    .meaning = orang Nabatea
+    .say = na-ba-tu
+    .story = Kafilah unta Nabatea membawa kemenyan, mur, dan rempah dari Arab selatan ke Petra dan ke laut. Menurut ahli geografi Strabo, orang dan untanya begitu banyak sampai kafilah itu tidak berbeda dari sebuah pasukan. Jalur dan asal barangnya mereka simpan sebagai rahasia dagang.
+jor_aretas_iv = Aretas IV
+    .about = Diplomat. Memperbesar pengaruhmu ke kota netral 25% dan menambah hasil dagang kota tempatnya berada 10%.
+    .native = 𐢊𐢛𐢞𐢞
+    .say = a-re-tas
+    .story = Aretas IV memerintah kerajaan Nabatea dari Petra antara 9 SM dan 40 M. Raja lain di sekitarnya suka bergelar “sahabat orang Romawi”, tetapi uang logamnya berbunyi “pencinta rakyatnya”. Wajah permaisurinya ikut dicetak di sana. Teater Petra dibangun pada masanya.
+jor_petra = Petra
+    .about = Landmark. Memperbesar kekuatan utama Yordania 25% dan memperluas wilayahmu.
+    .native = البتراء
+    .meaning = kota pahatan batu orang Nabatea
+    .say = al-bat-ra
+    .story = Al-Khazneh dipahat langsung di tebing batu pasir kemerahan di Petra pada awal abad ke-1, mungkin sebagai makam Raja Aretas IV. Namanya berarti perbendaharaan, karena orang pernah mengira guci di puncaknya berisi harta. Guci itu ternyata batu padat, dan bekas peluru masih terlihat di sana.
+jor_mosaik_madaba = Mosaik Madaba
+    .about = Objek khas budaya. Memperluas wilayah kota dan memperbesar pengaruhmu 10%.
+    .native = فسيفساء مأدبا
+    .meaning = lantai gambar dari keping batu
+    .say = fu-sai-fi-sa ma-da-ba
+    .story = Peta lantai di Madaba ini dibuat pada abad ke-6 dari keping batu berwarna, mulanya lebih dari dua juta keping. Inilah peta Tanah Suci tertua yang masih ada. Dua perahu tampak di Laut Mati, sedangkan ikan di Sungai Yordan digambar berbalik menjauhinya.

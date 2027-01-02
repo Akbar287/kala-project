@@ -1149,14 +1149,14 @@ Satu baris adalah satu bangsa yang siap diubah menjadi file data. Efek unit, tok
 
 | Kode | Bangsa | Kekuatan utama | Unit unik | Tokoh | Landmark | Objek khas |
 |---|---|---|---|---|---|---|
-| TUR | Turki | Kota yang direbut langsung bekerja penuh | Janissary (RNG 5) | Mimar Sinan (P5) | Göbekli Tepe (1) | Keramik Iznik (E) |
+| TUR | Turki | Kota yang direbut langsung bekerja penuh | Yeniçeri (RNG 5) | Mimar Sinan (P5) | Göbekli Tepe (1) | Keramik Iznik (E) |
 | SYR | Suriah | Biaya menukar barang di Pasar 50% lebih rendah | Katafrak Palmyra (CAV 3) | Ratu Zenobia (K3) | Benteng Aleppo (4) | Baja Damaskus (M) |
-| LBN | Lebanon | Tiap Dermaga baru mendapat satu kapal dagang gratis | Bireme Fenisia (NAV 2–3) | Hiram dari Tirus (D2) | Baalbek (3) | Kayu aras (E) |
+| LBN | Lebanon | Tiap Dermaga baru mendapat satu kapal dagang gratis | Bireme Fenisia (NAV 2–3) | Hiram dari Tirus (D2) | Baalbek (3) | Kayu Aras (E) |
 | JOR | Yordania | Waduk 40% lebih murah. Di gurun, kota menghasilkan 15% lebih banyak Kekayaan | Pengawal Karavan Nabatea (CAV 3) | Aretas IV (D3) | Petra (3) | Mosaik Madaba (B) |
-| PSE | Palestina | Perkebunan menghasilkan 15% lebih banyak Kekayaan dan HP-nya 50% lebih besar | Penjaga Tembok Yerikho (INF 1–2) | Zahir al-Umar (P6) | Istana Hisham (4) | Sabun zaitun Nablus (E) |
-| ISR | Israel | Ladang di gurun menghasilkan sebanyak ladang di tanah subur. Riset militer 10% lebih cepat | Pengumban Yudea (RNG 2–3) | Yudas Makabe (K3) | Masada (3) | Irigasi tetes (P8) |
-| IRQ | Irak | Universitas bisa dibangun sejak Zaman 2, satu zaman lebih awal | Kereta Perang Asyur (CAV 2–3) | Hammurabi (C2) | Ziggurat Ur (2) | Lempung aksara paku (I) |
-| KWT | Kuwait | Energi laku 25% lebih mahal di Pasar. Kapal dagang punya HP 10% lebih besar | Boum Kuwait (NAV 6–7) | Isa al-Qitami (J8) | Benteng Merah Jahra (7) | Tenun sadu (B) |
+| PSE | Palestina | Perkebunan menghasilkan 15% lebih banyak Kekayaan dan HP-nya 50% lebih besar | Penjaga Tembok Yerikho (INF 1–2) | Zahir al-Umar (P6) | Istana Hisham (4) | Sabun Zaitun Nablus (E) |
+| ISR | Israel | Ladang di gurun menghasilkan sebanyak ladang di tanah subur. Riset militer 10% lebih cepat | Pengumban Yudea (RNG 2–3) | Eliezer Ben-Yehuda (C7) | Masada (3) | Irigasi Tetes (P8) |
+| IRQ | Irak | Universitas bisa dibangun sejak Zaman 2, satu zaman lebih awal | Kereta Perang Asyur (CAV 2–3) | Hammurabi (C2) | Ziggurat Ur (2) | Lempung Aksara Paku (I) |
+| KWT | Kuwait | Energi laku 25% lebih mahal di Pasar. Kapal dagang punya HP 10% lebih besar | Boum Kuwait (NAV 7–8) | Isa al-Qitami (J8) | Benteng Merah Jahra (7) | Tenun Sadu (B) |
 | SAU | Arab Saudi | Pasukan tidak terkena atrisi di gurun. Sumur Energi menghasilkan 25% lebih banyak | Penunggang Unta Najd (CAV 4–7) | Imru' al-Qais (C4) | At-Turaif Diriyah (6) | Kurma Al-Ahsa (P) |
 | BHR | Bahrain | Nilai tukar di Pasar 15% lebih baik | Pelaut Dilmun (NAV 2) | Tarafa ibn al-Abd (C4) | Qal'at al-Bahrain (2) | Mutiara Bahrain (E) |
 | QAT | Qatar | Batas niaga Energi dua kali lipat, dan Energi yang tersimpan tidak bisa dijarah | Pasukan Al Wajbah (CAV 7) | Jassim bin Mohammed (K7) | Kota Al Zubarah (6) | Falkon Saker (M) |
@@ -1402,6 +1402,7 @@ Tingkat menengah menambah variasi, bukan kekuatan (`BGS-3`). Tiap bangsa di tabe
 | CHN | Tembok dan Menara 15% lebih murah | Kereta Perang Shang (CAV 2); Lóuchuán (NAV 3–4) | Shen Kuo (C4) | Aula Ujian Kekaisaran (pengganti Universitas) | Kebudayaan Yangshao · Shang dan Zhou Awal · Zhou, Qin, dan Han · Tang, Song, dan Yuan · Dinasti Ming · Dinasti Qing · Qing Akhir · Republik dan Republik Rakyat · Reformasi dan Keterbukaan · Tiongkok |
 | KOR | Kapal punya HP 5% lebih besar | Geobukseon (NAV 5); Pemanah Pyeonjeon (RNG 4–5) | Ratu Seondeok (P4) | Cheomseongdae (pengganti Universitas) | Budaya Jeulmun · Mumun dan Gojoseon · Gojoseon dan Tiga Kerajaan · Tiga Kerajaan, Silla, dan Goryeo · Joseon Awal · Joseon Akhir · Joseon dan Kekaisaran Korea · Masa Jepang dan Republik Korea · Republik Korea · Korea Selatan |
 | IRN | Unit dagang 15% lebih murah | Aswaran Sasania (CAV 3–4); Jazayerchi (RNG 6) | Omar Khayyam (C4) | Karvansara (pengganti Pasar) | Ganj Dareh · Elam · Akhemeniyah, Parthia, dan Sasania · Buwaihiyah dan Seljuk · Safawi · Afshar dan Zand · Qajar · Iran Abad ke-20 · Iran · Iran |
+| TUR | Mesin kepung dibuat 10% lebih cepat | Kereta Perang Het (CAV 2); Akıncı (CAV 4–5) | Piri Reis (J5) | Tophane (pengganti Bengkel Pengepungan) | Pembangun Göbekli Tepe · Kerajaan Het · Frigia dan Lidia · Kesultanan Seljuk Rum · Kesultanan Utsmaniyah · Masa Tulip Utsmaniyah · Pembaruan Utsmaniyah · Republik Turki · Turki · Türkiye |
 | ETH | Perkebunan menghasilkan 8% lebih banyak Kekayaan | Penunggang Oromo (CAV 6–7); Penembak Adwa (RNG 7) | Mentewab (D6) | Fasil Ghebbi (pengganti Benteng) | Manusia awal Omo Kibish · Penggembala Dataran Tinggi · D’mt dan Aksum · Zagwe · Dinasti Solomon · Gondar · Kekaisaran Menelik II · Kekaisaran Etiopia · Etiopia · Etiopia |
 
 ## Lampiran C. Versi yang dipakai

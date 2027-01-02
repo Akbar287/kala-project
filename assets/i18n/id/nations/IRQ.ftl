@@ -1,0 +1,24 @@
+# Isi bangsa IRQ: item khas. .about tampil di laga, .story di Pustaka.
+irq_kereta_perang_asyur = Kereta Perang Asyur
+    .about = Kavaleri. Serangan pertamanya 25% lebih kuat.
+    .native = 𒄑𒇀
+    .meaning = kereta perang, dibaca narkabtu
+    .say = nar-kab-tu
+    .story = Kereta perang Asyur ditarik dua sampai empat kuda. Awaknya biasanya tiga: pemanah, kusir, dan pembawa perisai yang pangkatnya disebut taslisu, artinya "orang ketiga". Pada abad ke-7 SM keretanya makin besar dan berat, sampai naik satu pembawa perisai lagi.
+irq_hammurabi = Hammurabi
+    .about = Cendekia. Mempercepat riset di Universitas tempat tokoh ini berada.
+    .native = 𒄩𒄠𒈬𒊏𒁉
+    .say = ham-mu-ra-bi
+    .story = Hukum Hammurabi, raja Babilonia, dipahat di batu hitam yang tingginya lebih dari dua meter. Sejarawan membaginya menjadi 282 pasal. Salah satunya mengatur tukang bangunan: kalau tembok buatannya roboh, ia harus memperbaikinya dengan uang sendiri. Batu itu ditemukan di Susa, Iran, pada 1901 sampai 1902.
+irq_ziggurat_ur = Ziggurat Ur
+    .about = Landmark. Memperbesar kekuatan utama Irak 25% dan memperluas wilayahmu.
+    .native = 𒂍𒋼𒅎𒅍
+    .meaning = rumah yang fondasinya membuat gentar
+    .say = e-te-men-ni-gu-ru
+    .story = Raja Ur-Nammu membangun ziggurat ini pada abad ke-21 SM. Tiga tangga, masing-masing seratus anak tangga, bertemu di satu gerbang. Dinding bata bakarnya diberi banyak lubang supaya air hujan keluar sebelum inti bangunannya mengembang dan pecah. Raja Nabonidus memperbaikinya pada abad ke-6 SM.
+irq_lempung_aksara_paku = Lempung Aksara Paku
+    .about = Objek khas ilmu. Memberi Pengetahuan setara satu pekerja sejak Zaman 5.
+    .native = 𒁾
+    .meaning = papan lempung bertulisan, dibaca tuppu
+    .say = tup-pu
+    .story = Sekitar 1750 SM seorang pelanggan bernama Nanni mengirim surat keluhan kepada pedagang tembaga Ea-nasir di kota Ur. Tembaganya bermutu rendah dan pesuruhnya dihina, katanya. Surat itu ditulis dengan huruf paku di lempung setinggi 11,6 cm, dan kini disimpan di British Museum.
